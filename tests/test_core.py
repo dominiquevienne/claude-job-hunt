@@ -64482,5 +64482,96 @@ class APremisesStreetIsNamedWhenTheJobPostingFilledItAndOnlyThen(unittest.TestCa
     def test_seemehired(self): self._both_ways("seemehired")
 
 
+
+class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestCase):
+    """**#1321, the four adapters that drop a whole HTML block.** varbi's people rows,
+    reachmee's `section.contact` and prace.cz's «Kontaktní údaje» are never emitted, and
+    each record said `contacts_withheld: True` as a CONSTANT. The block is now READ —
+    never emitted — and the declaration follows what it held: an e-mail or a telephone
+    declares a contact, a name alone does not (`_withheld`: a name is not a channel).
+
+    **Measured 2026-11-28 on three live prace.cz ads:** a person and the company on all
+    three, a telephone on ONE — the constant over-declared two in three. The prace.cz
+    fixture below has the measured shape (`<div><h2>Kontaktní údaje</h2><p>…</p>…
+    <a href="tel:…">`), its values invented. kuntarekry is NOT here: its walk rendered no
+    card on 2026-11-28, so no live ad could be measured and its block is still unlocated."""
+
+    V = AnATSWhoseTenantSiteRendersEveryJobInOneTableWithNoCountAndWhoseJobPageListsTheContactsInItsQuickInfo
+    R = AnATSWhoseListAddressCarriesItsOwnValidatorAndRendersOneTableWithTheTenantsColumnsAndNoCount
+
+    def _ad(self, C, url, ad):
+        c = C()
+        mod = c._mod()
+        code, rows, err, _ = c._run(mod, ["ad", "--url", url], ad=ad)
+        self.assertEqual(code, 0, err)
+        return rows[0]
+
+    def test_varbi_names_each_people_row_by_what_it_held(self):
+        url = "https://su.varbi.com/se/what:job/jobID:969973/"
+        r = self._ad(self.V, url, self.V.AD)
+        self.assertTrue(r["contacts_withheld"])
+        for n in ("contact:e-mail", "contact:telephone", "contact:name", "union-representative:e-mail", "union-representative:telephone"):
+            self.assertIn(n, r["withheld_fields"])
+        clean = (self.V.AD.replace("Frågor: niklas.hedin@su.se, 08-16 20 00.", "Välkommen.")
+                 .replace("Niklas Hedin, professor, 08-16 20 00, niklas.hedin@su.se", "Niklas Hedin, professor")
+                 .replace("<li>- ST/OFR, 08162000, st@st.su.se</li><li>- Saco-S, 08162000, saco@saco.su.se</li>", "<li>- ST/OFR</li>"))
+        self.assertNotEqual(clean, self.V.AD)
+        r = self._ad(self.V, url, clean)
+        self.assertNotIn("contacts_withheld", r, "a name alone is not a contact")
+        self.assertEqual(r["withheld_fields"], ["contact:name", "union-representative:name"])
+        bare = re.sub(r'<tr class="quick-info-(?:contact|union-representative)">.*?</tr>', "", clean, flags=re.S)
+        self.assertNotEqual(bare, clean)
+        r = self._ad(self.V, url, bare)
+        self.assertNotIn("contacts_withheld", r)
+        self.assertIsNone(r["withheld_fields"])
+
+    def test_reachmee_names_the_contact_section_by_what_it_held(self):
+        url = "https://web103.reachmee.com/ext/I011/853/job?site=6&lang=SE&validator=x&job_id=29920"
+        r = self._ad(self.R, url, self.R.AD)
+        self.assertTrue(r["contacts_withheld"])
+        for n in ("contact_section:e-mail", "contact_section:telephone", "contact_section:name"):
+            self.assertIn(n, r["withheld_fields"])
+        named = re.sub(r'<p class="contact-phone">.*?</p><p class="contact-email">.*?</p>', "", self.R.AD, flags=re.S)
+        self.assertNotEqual(named, self.R.AD)
+        r = self._ad(self.R, url, named)
+        # the section now holds a name alone; what still declares a contact is the prose's own marks
+        self.assertEqual(r["withheld_fields"], ["contact_section:name", "e-mail", "telephone"])
+        bare = re.sub(r'<section class="contact">.*?</section>', "", self.R.AD, flags=re.S)
+        self.assertNotEqual(bare, self.R.AD)
+        r = self._ad(self.R, url, bare)
+        self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"], "no section, nothing named from it")
+
+    def _pracecz(self, block, street=True):
+        spec = importlib.util.spec_from_file_location("_pracecz_1321", os.path.join(SCRIPTS, "pracecz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        addr = {"@type": "PostalAddress", "addressLocality": "Praha", "postalCode": "19300"}
+        if street:
+            addr["streetAddress"] = "Ve žlíbku"
+        ld = {"@context": "https://schema.org", "@type": "JobPosting", "title": "Skladník", "description": "<p>Přijmeme skladníka.</p>",
+              "hiringOrganization": {"@type": "Organization", "name": "LAMPS, a.s."}, "jobLocation": {"@type": "Place", "address": addr}}
+        body = ('<html><body><script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script><main>'
+                + '<div><h2 class="typography-heading-small-semibold mb-800">Kontaktní údaje</h2>' + block + '</div></main></body></html>')
+        uid = "2282d8ad-eadb-45b2-a6c0-c0f55e3854e1"
+        mod.request = lambda url: (200, body, url)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            mod.cmd_ad(argparse.Namespace(url=f"https://www.prace.cz/nabidka/{uid}/"))
+        return json.loads(out.getvalue())
+
+    def test_pracecz_names_the_block_and_the_street_by_what_they_held(self):
+        p = '<p class="typography-body-medium-regular mb-500">{}</p>'
+        tel = '<p class="typography-body-medium-semibold"><a class="link-secondary link-underlined" href="tel:{0}">{0}</a></p>'
+        r = self._pracecz(p.format("Jana Nováková") + p.format("LAMPS, a.s.") + tel.format("+420 777 123 456"))
+        self.assertTrue(r["contacts_withheld"])
+        self.assertEqual(r["withheld_fields"], ["contact_block:name", "contact_block:telephone", "jobLocation:postal_address"])
+        self.assertNotIn("777", json.dumps(r, ensure_ascii=False))
+        r = self._pracecz(p.format("Jana Nováková") + p.format("LAMPS, a.s.") + p.format("") + tel.format(""), street=False)
+        self.assertNotIn("contacts_withheld", r, "the measured shape of an ad with a person and no telephone")
+        self.assertEqual(r["withheld_fields"], ["contact_block:name"])
+        r = self._pracecz(p.format("Jana Nováková") + tel.format(""))
+        self.assertTrue(r["contacts_withheld"])
+        self.assertEqual(r["withheld_fields"], ["contact_block:name", "jobLocation:postal_address"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

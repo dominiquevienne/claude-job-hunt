@@ -42,6 +42,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import filled, taken, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -219,10 +220,17 @@ def cmd_ad(a):
     desc = inner_div(body, DESC_OPEN_RE)
     if not h1 or desc is None:
         die(f"{url}: no title or no `job-desc` in the page — not a Varbi job page, or the job is gone.", EXIT_PARTIAL)
-    info, people = {}, []
+    info, people, dropped = {}, [], set()
     for key, tr in QUICK_RE.findall(body):
         if key in PEOPLE_ROWS or "contact" in key or "union" in key:
             people.append(key)                                  # the contact persons and the union representatives: names, telephones, e-mails — withheld
+            # #1321 : what the row HELD is read here and never emitted, so the declaration
+            # follows the row instead of a constant — its e-mails and telephones by the
+            # markers `scrub` writes, and a name left once they are struck.
+            got = scrub(text(re.sub(r"<th[^>]*>.*?</th>", "", tr, flags=re.S))) or ""   # the label is ours to drop, not a name
+            dropped.update(f"{key}:{n}" for n in taken(got))
+            if filled(re.sub(r"\[(?:e-mail|telephone) withheld\]", "", got)):
+                dropped.add(f"{key}:name")
             continue
         cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)
         if len(cells) >= 2:
@@ -241,8 +249,12 @@ def cmd_ad(a):
         "fields": {lab: val for k, (lab, val) in info.items()},   # the tenant's own labels
         "description": (scrub(text(desc)) or "")[:20000] or None,
         "people_rows_withheld": sorted(people),
-        "contacts_withheld": True,
     }
+    # #1321 : the declaration was a CONSTANT `True`; it is now DERIVED from what the people
+    # rows held and from the marks `scrub` wrote in the description.
+    r["withheld_fields"] = sorted(dropped | set(taken(r))) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 

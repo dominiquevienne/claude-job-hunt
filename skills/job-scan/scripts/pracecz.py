@@ -49,6 +49,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import filled, present, taken, withheld_a_contact
 
 HOST = "www.prace.cz"
 BASE = f"https://{HOST}"
@@ -61,6 +62,7 @@ ID_RE = re.compile(r"nabidka/(%s)|originJobAdUuid=(%s)" % (UUID, UUID))
 DETAIL_RE = re.compile(r"^https?://www\.prace\.cz/(?:firma/[^/]+/)?nabidka/(%s)/?(?:\?.*)?$" % UUID)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<!\d)(?:\+420[\s ]?)?\d{3}[\s ]?\d{3}[\s ]?\d{3}(?!\d)")
+CONTACT_BLOCK_RE = re.compile(r"<h2[^>]*>\s*Kontaktní údaje\s*</h2>(.*?)</div>", re.S)   # measured 2026-11-28: <div><h2>Kontaktní údaje</h2><p>…</p>…</div>
 SALARY_RE = re.compile(r"^\s*(\d[\d\s  ]*)\s*(?:[–-]\s*(\d[\d\s  ]*))?\s*Kč(?:\s*/\s*(měsíc|hod\w*|rok|den|týden))?")
 PERIODS = {"měsíc": "MONTH", "hod": "HOUR", "rok": "YEAR", "den": "DAY", "týden": "WEEK"}
 
@@ -259,8 +261,8 @@ def cmd_ad(a):
     val = sal.get("value") if isinstance(sal.get("value"), dict) else {}
     et = d.get("employmentType")
     benefits = [text(x) for x in re.findall(r'data-testid="benefit-item-\d+"[^>]*>(.*?)</', body, re.S)]
-    # the «Kontaktní údaje» block — a company, an address, sometimes a person and a telephone — is never read
-    print(json.dumps({
+    # the «Kontaktní údaje» block — a company, an address, sometimes a person and a telephone — is never EMITTED
+    rec = {
         "source": "pracecz", "country": "CZ", "ledger_id": f"pracecz:{ident}", "id": ident, "url": f"{BASE}/nabidka/{ident}/",
         "title": d.get("title"), "employer": org.get("name"),
         "workplace": ", ".join(x for x in (addr.get("addressLocality"), addr.get("postalCode")) if x) or None,   # locality and postal code — the street stays with the employer's block
@@ -270,9 +272,26 @@ def cmd_ad(a):
         "salary_period": val.get("unitText"), "salary_unit_stated": bool(val.get("unitText")),
         "benefits": [b for b in benefits if b],
         "description": scrub(text(d.get("description") or ""))[:20000] or None,
-        "contacts_withheld": True,
         "language": "cs",
-    }, ensure_ascii=False))
+    }
+    # #1321 : the declaration was a CONSTANT `True`. MEASURED 2026-11-28 on three live ads:
+    # the block held a person and the company on all three, a telephone on ONE — so the
+    # constant over-declared two in three. It is now DERIVED from what the block held (read
+    # here, never emitted), the street of the premises the JobPosting carries, and the marks
+    # `scrub` wrote.
+    dropped = set(present(addr, {"jobLocation:postal_address": [("streetAddress",)]}))
+    for blk in CONTACT_BLOCK_RE.findall(body):
+        for scheme, val in re.findall(r'href="(tel|mailto):([^"]*)"', blk):
+            if filled(val):
+                dropped.add("contact_block:" + ("telephone" if scheme == "tel" else "e-mail"))
+        got = scrub(text(blk)) or ""
+        dropped.update(f"contact_block:{n}" for n in taken(got))
+        if filled(re.sub(r"\[(?:e-mail|telephone) withheld\]", "", got)):
+            dropped.add("contact_block:name")
+    rec["withheld_fields"] = sorted(dropped | set(taken(rec))) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
+    print(json.dumps(rec, ensure_ascii=False))
 
 
 def main():
