@@ -64509,7 +64509,7 @@ class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestC
     def test_varbi_names_each_people_row_by_what_it_held(self):
         url = "https://su.varbi.com/se/what:job/jobID:969973/"
         r = self._ad(self.V, url, self.V.AD)
-        self.assertTrue(r["contacts_withheld"])
+        self.assertIs(r.get("contacts_withheld"), True, "a contact left and was not declared")
         for n in ("contact:e-mail", "contact:telephone", "contact:name", "union-representative:e-mail", "union-representative:telephone"):
             self.assertIn(n, r["withheld_fields"])
         clean = (self.V.AD.replace("Frågor: niklas.hedin@su.se, 08-16 20 00.", "Välkommen.")
@@ -64528,7 +64528,7 @@ class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestC
     def test_reachmee_names_the_contact_section_by_what_it_held(self):
         url = "https://web103.reachmee.com/ext/I011/853/job?site=6&lang=SE&validator=x&job_id=29920"
         r = self._ad(self.R, url, self.R.AD)
-        self.assertTrue(r["contacts_withheld"])
+        self.assertIs(r.get("contacts_withheld"), True, "a contact left and was not declared")
         for n in ("contact_section:e-mail", "contact_section:telephone", "contact_section:name"):
             self.assertIn(n, r["withheld_fields"])
         named = re.sub(r'<p class="contact-phone">.*?</p><p class="contact-email">.*?</p>', "", self.R.AD, flags=re.S)
@@ -64563,14 +64563,14 @@ class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestC
         p = '<p class="typography-body-medium-regular mb-500">{}</p>'
         tel = '<p class="typography-body-medium-semibold"><a class="link-secondary link-underlined" href="tel:{0}">{0}</a></p>'
         r = self._pracecz(p.format("Jana Nováková") + p.format("LAMPS, a.s.") + tel.format("+420 777 123 456"))
-        self.assertTrue(r["contacts_withheld"])
+        self.assertIs(r.get("contacts_withheld"), True, "a contact left and was not declared")
         self.assertEqual(r["withheld_fields"], ["contact_block:name", "contact_block:telephone", "jobLocation:postal_address"])
         self.assertNotIn("777", json.dumps(r, ensure_ascii=False))
         r = self._pracecz(p.format("Jana Nováková") + p.format("LAMPS, a.s.") + p.format("") + tel.format(""), street=False)
         self.assertNotIn("contacts_withheld", r, "the measured shape of an ad with a person and no telephone")
         self.assertEqual(r["withheld_fields"], ["contact_block:name"])
         r = self._pracecz(p.format("Jana Nováková") + tel.format(""))
-        self.assertTrue(r["contacts_withheld"])
+        self.assertIs(r.get("contacts_withheld"), True, "a contact left and was not declared")
         self.assertEqual(r["withheld_fields"], ["contact_block:name", "jobLocation:postal_address"])
         # an EMPTY block — every <p> empty, the `tel:` empty — names nothing from it
         r = self._pracecz(p.format("") + p.format("") + tel.format(""), street=False)
@@ -64580,7 +64580,7 @@ class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestC
         # three live ads the anchor text repeats the number, so the text's own scrub already
         # names it and the href reading is a SECOND LAYER; this case is what exercises it.
         r = self._pracecz(p.format("Jana Nováková") + '<p><a href="tel:+420777123456">Zavolat</a></p>', street=False)
-        self.assertTrue(r["contacts_withheld"])
+        self.assertIs(r.get("contacts_withheld"), True, "a contact left and was not declared")
         self.assertEqual(r["withheld_fields"], ["contact_block:name", "contact_block:telephone"])
 
 if __name__ == "__main__":
