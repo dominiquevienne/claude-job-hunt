@@ -64572,6 +64572,16 @@ class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestC
         r = self._pracecz(p.format("Jana Nováková") + tel.format(""))
         self.assertTrue(r["contacts_withheld"])
         self.assertEqual(r["withheld_fields"], ["contact_block:name", "jobLocation:postal_address"])
+        # an EMPTY block — every <p> empty, the `tel:` empty — names nothing from it
+        r = self._pracecz(p.format("") + p.format("") + tel.format(""), street=False)
+        self.assertNotIn("contacts_withheld", r)
+        self.assertIsNone(r["withheld_fields"])
+        # the number in the HREF only, the anchor a label. NOT the measured shape — on the
+        # three live ads the anchor text repeats the number, so the text's own scrub already
+        # names it and the href reading is a SECOND LAYER; this case is what exercises it.
+        r = self._pracecz(p.format("Jana Nováková") + '<p><a href="tel:+420777123456">Zavolat</a></p>', street=False)
+        self.assertTrue(r["contacts_withheld"])
+        self.assertEqual(r["withheld_fields"], ["contact_block:name", "contact_block:telephone"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
