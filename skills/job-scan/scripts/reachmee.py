@@ -42,6 +42,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import filled, taken, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -249,8 +250,18 @@ def cmd_ad(a):
         "title": text(h1.group(1)), "place": place, "reference": ref,
         "description": (scrub(text(CONTACT_RE.sub("", desc))) or "")[:20000] or None,   # the contact section is never inside the body, but a template could move it
         "contact_section_withheld": bool(CONTACT_RE.search(body)),
-        "contacts_withheld": True,
     }
+    # #1321 : the declaration was a CONSTANT `True`; it is now DERIVED from what the contact
+    # section HELD — read here, never emitted — and from the marks `scrub` wrote.
+    dropped = set()
+    for sec in CONTACT_RE.findall(body):
+        got = scrub(text(re.sub(r"<h[1-6][^>]*>.*?</h[1-6]>", "", sec, flags=re.S))) or ""   # the heading is a label, not a name
+        dropped.update(f"contact_section:{n}" for n in taken(got))
+        if filled(re.sub(r"\[(?:e-mail|telephone) withheld\]", "", got)):
+            dropped.add("contact_section:name")
+    r["withheld_fields"] = sorted(dropped | set(taken(r))) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 
