@@ -41,6 +41,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "emploisburkina.bf"
 ROOT = f"https://{HOST}/"
@@ -63,6 +64,15 @@ DATE_RE = re.compile(r'data-lucide="calendar"[^>]*></i>\s*([^<]+)')
 MONTHS_FR = {"janv.": 1, "févr.": 2, "mars": 3, "avr.": 4, "mai": 5, "juin": 6, "juil.": 7, "août": 8, "sept.": 9, "oct.": 10, "nov.": 11, "déc.": 12}
 
 _PACE = Pace(HOST, own=3.0)   # Crawl-delay 1 written; 3 s is ours — the host refused connections after the eleventh request on 2026-09-08
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -147,13 +157,13 @@ def cards(body):
         p = P_RE.search(a)
         badges = [text(b) for b in BADGE_RE.findall(a)]
         d = DATE_RE.search(a)
-        out.append({
+        out.append(_declared({
             "source": "emploisburkina", "country": "BF", "ledger_id": f"emploisburkina:{m.group(1)}", "id": m.group(1), "url": f"https://{HOST}/post/{m.group(1)}",
             "title": text(h3.group(1)) if h3 else None, "excerpt": scrub(text(p.group(1))) if p else None,
             "level": next((b for b in badges if b and b != "EXCLUSIF"), None),
             "posted": fr_date(d.group(1)) if d else None,
-            "language": "fr", "contacts_withheld": True,
-        })
+            "language": "fr", 
+        }))
     return out, excl
 
 
@@ -206,13 +216,13 @@ def record(body, jid, url):
     after = text(body[h1.end():])   # the page from its heading on, so the <title> is never mistaken for the heading
     j = re.search(r"\n(?:POSTULER|Postuler)\b", after)
     bodytxt = (after[:j.start()] if j else after).strip() or None
-    return {
+    return _declared({
         "source": "emploisburkina", "country": "BF", "ledger_id": f"emploisburkina:{jid}", "id": jid, "url": url,
         "title": text(h1.group(1)) or None,
         "deadline": fr_date(dl.group(1)) if dl else None,
         "description": scrub(bodytxt),
-        "language": "fr", "contacts_withheld": True,
-    }
+        "language": "fr", 
+    })
 
 
 def cmd_ad(a):

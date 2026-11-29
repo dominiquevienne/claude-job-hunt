@@ -21,7 +21,7 @@ description, identifier (a UUID), datePosted, validThrough, employmentType, hiri
 `applicantLocationRequirements`, responsibilities, qualifications, skills, industry,
 occupationalCategory — beside a BreadcrumbList. **The description, responsibilities and
 qualifications are scrubbed of e-mail addresses and Malagasy telephone numbers;
-`contacts_withheld` on every record; the application («Postuler», a candidate account) never
+`contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321); the application («Postuler», a candidate account) never
 touched.**
 
 Measured 2026-09-14 09:48–09:5x UTC by the declared client, the guard on the exact path: the name
@@ -75,6 +75,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "www.asako.mg"
 HOST_FORMS = (HOST, "asako.mg")
@@ -96,6 +97,15 @@ SEEN_OF_RE = re.compile(r"offres? sur\s*(?:<!--\s*-->)?\s*<strong[^>]*>\s*(\d[\d
 TOTAL_RE = re.compile(r'\\?"totalCount\\?"\s*:\s*(\d+)')
 
 _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -280,14 +290,14 @@ def legacy_record(body, jid, url):
     posted = f"{pub.group(3)}-{MONTHS_FR[pub.group(2)]:02d}-{int(pub.group(1)):02d}" if pub and pub.group(2) in MONTHS_FR else None
     place = PLACE_RE.search(body or "")
     secs = {re.sub(r"\s+", " ", text(k)).strip().lower(): scrub(text(v)) for k, v in SECTION_RE.findall(body or "")}
-    return {
+    return _declared({
         "source": "asako", "country": "MG", "ledger_id": f"asako:{jid}", "id": jid, "url": url, "uuid": None,
         "title": text(h1.group(1)) or None, "company": (mt.group(1).strip() if mt else None), "company_profile": None, "company_site": None,
         "employment_type": None, "place": text(place.group(1)) if place else None, "region": None, "remote": False, "applicant_country": None,
         "industry": None, "category": None, "skills": None, "posted": posted, "valid_through": None, "direct_apply": None,
         "description": next((v for k, v in secs.items() if k.startswith("description")), None), "responsibilities": secs.get("missions principales"), "qualifications": secs.get("profil recherché"),
-        "contacts_withheld": True, "language": "fr", "no_jobposting": True,   # the page's own markup, read because the ad carries no JobPosting
-    }
+        "language": "fr", "no_jobposting": True,   # the page's own markup, read because the ad carries no JobPosting
+    })
 
 
 def record(body, jid, url):
@@ -298,7 +308,7 @@ def record(body, jid, url):
     addr = one(one(jp.get("jobLocation")).get("address"))
     alr = one(jp.get("applicantLocationRequirements"))
     ident = jp.get("identifier") if isinstance(jp.get("identifier"), str) else one(jp.get("identifier")).get("value")
-    return {
+    return _declared({
         "source": "asako", "country": "MG", "ledger_id": f"asako:{jid}", "id": jid, "url": url, "uuid": ident or None,
         "title": htmlmod.unescape(jp.get("title") or "").strip() or None,
         "company": (org.get("name") or "").strip() or None, "company_profile": org.get("url") or None, "company_site": org.get("sameAs") or None,
@@ -310,8 +320,8 @@ def record(body, jid, url):
         "posted": (jp.get("datePosted") or "")[:10] or None, "valid_through": (jp.get("validThrough") or "")[:10] or None,
         "direct_apply": jp.get("directApply"),
         "description": scrub(jp.get("description")), "responsibilities": scrub(jp.get("responsibilities")), "qualifications": scrub(jp.get("qualifications")),
-        "contacts_withheld": True, "language": "fr",
-    }
+        "language": "fr",
+    })
 
 
 def cmd_list(a):

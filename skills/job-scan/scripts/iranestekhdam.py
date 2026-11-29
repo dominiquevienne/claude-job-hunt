@@ -69,6 +69,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD, HOST, COUNTRY = "iranestekhdam", "iranestekhdam.ir", "IR"
 BASE = f"https://{HOST}"
@@ -92,6 +93,15 @@ GENDER_RE = re.compile(r"جنسیت")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/$€])\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹](?!\w)")
 _PACE = Pace(HOST, own=2.0)
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -216,14 +226,14 @@ def parse_listing(body):
 
 
 def row(c):
-    return {"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": c["url"],
+    return _declared({"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": c["url"],
             "title": scrub(c["title"]), "company": scrub(c["company"]), "place": scrub(c["place"]),
             "contract_as_written": c["contract_as_written"], "salary_as_written": c["salary_as_written"],
             "posted_as_written": c["posted_as_written"], "badge_as_written": c["badge_as_written"],
             # **No `criteria_withheld` here (#885).** The gender is in the NOTICE, not on the card: measured
             # 2026-09-22, ZERO of thirty-six cards carried «جنسیت» while 4 352 of 4 352 rows declared one.
             # A claim about the board does not belong in a field that reads as a claim about the advert.
-            "contacts_withheld": True}
+            })
 
 
 def cmd_jobs(a):
@@ -309,7 +319,7 @@ def cmd_ad(a):
     ag = re.search(r'<(?:span|div) class="(?:date|time)[^"]*"[^>]*>(.*?)</(?:span|div)>', blk, re.S)
     lines = [text(m.group(1)) if m else None for m in (h1, co, st, ag)]
     og = re.search(r'<meta property="og:description" content="([^"]*)"', body or "")
-    rec = {"source": BOARD, "country": COUNTRY,
+    rec = _declared({"source": BOARD, "country": COUNTRY,
            "ledger_id": f"{BOARD}:{urllib.parse.unquote(parts.path.strip('/'))[:120]}",
            "url": url,
            "title": scrub(lines[0]), "company": scrub(lines[1]), "place": scrub(lines[2]),
@@ -318,7 +328,7 @@ def cmd_ad(a):
            # the page carries no JobPosting — only a BreadcrumbList — and that is said rather than left blank
            "structured_data": "none — the page's only ld+json is a BreadcrumbList",
            "criteria_withheld": ["gender"] if GENDER_RE.search(body or "") else [],
-           "contacts_withheld": True}
+           })
     print(json.dumps(rec, ensure_ascii=False))
 
 

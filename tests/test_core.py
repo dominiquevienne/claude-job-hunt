@@ -36677,8 +36677,8 @@ class AListThatStatesItsOwnCountInPersianDigitsAndPrintsACriterionWeDoNotCarry(u
         self.assertIn("39 emitted over 2 page(s) of 20 — the site states 16 201 «فرصت شغلی», its pager ending at page 811; a BOUNDED read (--pages), not the board", err)
         self.assertIn('the gender is printed on the ADVERT page, not on these cards', err)
         r = rows[0]
-        self.assertEqual((r["ledger_id"], r["id"], r["title"], r["company"], r["place"], r["contract_as_written"], r["posted_as_written"], r["country"], r["contacts_withheld"]),
-                         ("jobinja:t000", "t000", "عنوان 0", "datis | datis", "تهران، تهران", "قرارداد تمام وقت", "امروز", "IR", True))
+        self.assertEqual((r["ledger_id"], r["id"], r["title"], r["company"], r["place"], r["contract_as_written"], r["posted_as_written"], r["country"], r.get("contacts_withheld"), r.get("withheld_fields")),
+                         ("jobinja:t000", "t000", "عنوان 0", "datis | datis", "تهران، تهران", "قرارداد تمام وقت", "امروز", "IR", None, None))   # #1321: a card holding no text withheld nothing
         # **#885: a LIST row declares no criterion at all.** The card does not print one —
         # declaring it withheld there claimed a discretion exercised on an object that never
         # held the thing. The board's fact is true and lives on the card, once.
@@ -38483,8 +38483,8 @@ class AHubThatAnswersLikeAListAndARowThatPretendsToBeAWord(unittest.TestCase):
         self.assertIn("the board prints a gender criterion ON ITS ADVERT PAGES and it is never carried (#183)", err)
         self.assertIn("no row claims to have withheld one", err)
         r = rows[0]
-        self.assertEqual((r["ledger_id"], r["id"], r["title"], r["company"], r["place"], r["posted_as_written"], r["country"], r["contacts_withheld"]),
-                         ("karboom:k00000", "k00000", "عنوان 0", "مام", "تهران", "امروز", "IR", True))
+        self.assertEqual((r["ledger_id"], r["id"], r["title"], r["company"], r["place"], r["posted_as_written"], r["country"], r.get("contacts_withheld"), r.get("withheld_fields")),
+                         ("karboom:k00000", "k00000", "عنوان 0", "مام", "تهران", "امروز", "IR", None, None))   # #1321: a card holding no text withheld nothing
         # **#885: a list row declares NO criterion.** The gender is on the advert page — one card of twenty
         # carried it on 2026-09-22 — so a row that claimed to have withheld one claimed something the card
         # never held. The absence is asserted on EVERY row, not just the first.
@@ -39090,7 +39090,7 @@ class AListThatStatesNoCountAndACardThatOmitsItsMiddleSpan(unittest.TestCase):
         self.assertIn("a BOUNDED read (--pages), not the board", err)
         # **#885: a list row declares NO criterion.** Zero of thirty-six cards carried «جنسیت» on
         # 2026-09-22 while 4 352 of 4 352 rows declared one — the worst instance of the defect measured.
-        self.assertTrue(all("criteria_withheld" not in r and r["contacts_withheld"] for r in rows),
+        self.assertTrue(all("criteria_withheld" not in r and r.get("contacts_withheld") is None and r.get("withheld_fields") is None for r in rows),
                         "a list row still claims a withheld criterion")
         # and a saved copy is bounded BY CONSTRUCTION — one page is not the board, whatever its pager says
         with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as fh:
@@ -64582,6 +64582,68 @@ class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestC
         r = self._pracecz(p.format("Jana Nováková") + '<p><a href="tel:+420777123456">Zavolat</a></p>', street=False)
         self.assertIs(r.get("contacts_withheld"), True, "a contact left and was not declared")
         self.assertEqual(r["withheld_fields"], ["contact_block:name", "contact_block:telephone"])
+
+class TheTenScrubOnlyAdaptersDeclareWhatTheirScrubTookAndOnlyThat(unittest.TestCase):
+    """**#1321, the tranche of 10 multi-site adapters.** allasportal, beetween, asako,
+    emploisburkina, myjobmag, jobsgovgy, pageup, karboom, jobinja and iranestekhdam posed
+    `contacts_withheld: True` as a CONSTANT on every record, card and ad alike, while the only
+    contact any of them removes is the one its `scrub` MARKS in a text. Each now builds its
+    records through `_declared`, which reads the marks through the one point. Played here in
+    BOTH directions per module: a clean record declares nothing and carries no witness; a
+    record whose text the scrub marked declares, and names what was taken."""
+
+    NAMES = ("allasportal", "beetween", "asako", "emploisburkina", "myjobmag", "jobsgovgy",
+             "pageup", "karboom", "jobinja", "iranestekhdam")
+
+    @staticmethod
+    def load(name):
+        spec = importlib.util.spec_from_file_location("_" + name + "_1321x", os.path.join(SCRIPTS, name + ".py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_each_declares_only_what_its_own_scrub_marked(self):
+        for name in self.NAMES:
+            with self.subTest(adapter=name):
+                m = self.load(name)
+                clean = m._declared({"title": "Driver", "description": m.scrub("Drive the truck.")})
+                self.assertNotIn("contacts_withheld", clean)
+                self.assertIs(clean.get("withheld_fields", "ABSENT"), None)
+                text = m.scrub("Write to hr@acme.example")
+                self.assertIn("[e-mail withheld]", text, "the scrub did not mark: the case tests nothing")
+                dirty = m._declared({"title": "Driver", "description": text})
+                self.assertIs(dirty.get("contacts_withheld"), True)
+                self.assertEqual(dirty.get("withheld_fields"), ["e-mail"])
+
+    def test_no_record_site_of_the_ten_still_poses_the_constant(self):
+        for name in self.NAMES:
+            with self.subTest(adapter=name):
+                src = open(os.path.join(SCRIPTS, name + ".py"), encoding="utf-8").read()
+                self.assertNotIn('"contacts_withheld": True', src)
+                self.assertGreaterEqual(src.count("_declared({"), 2, "each of the ten builds a card AND an ad")
+
+    def test_allasportal_names_an_apply_address_that_is_not_a_page(self):
+        h = AnAggregatorThatAsksThirtySecondsWhoseRedirectedAdsHaveNoReadableAddressAndWhoseBodyCarriesTheContactBlock()
+        mod = h._mod()
+        page = ('<html><body><div class="comp-logo"><a href="https://allasportal.hu/munkahely-x/" class="card-head"><h2><span>Acme Kft.</span></h2></a></div><hr><h1>Sofőr</h1>'
+                '<div class="row reorder"><script>send_statistic("/munka/statclick/JOBID", "2656850", false);</script>'
+                '<div class="col-12 col-lg-9 order-1"><div><h1>Sofőr</h1><p>Teherautót vezetni.</p></div>'
+                '<p><a href="APPLY" data-job="2656850" data-jobtype="direct" data-jobapply="1" class="btn">JELENTKEZEM</a></p></div><div class="col-12 col-lg-3 order-3"></div></body></html>')
+        cases = (("https://www.acme.example/apply", None, None),
+                 ("mailto:hr@acme.example", True, ["apply_url:e-mail"]),
+                 ("tel:+3612345678", True, ["apply_url:telephone"]))
+        for href, declared, witness in cases:
+            with self.subTest(apply=href):
+                rows, err, asked, raw = h._run(mod, [(200, page.replace("APPLY", href))], cmd="ad", url="https://allasportal.hu/munka-sofor/")
+                r = rows[0]
+                self.assertIs(r.get("contacts_withheld"), declared)
+                self.assertEqual(r.get("withheld_fields"), witness)
+                if declared:
+                    self.assertIsNone(r["apply_url"])
+                    self.assertNotIn(href, raw)
+                else:
+                    self.assertEqual(r["apply_url"], href)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
