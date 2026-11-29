@@ -34,7 +34,8 @@ run prints the emitted count, the sitemap's own entry count, the window of
 
 WITHHELD: the street address and postal code of the advert, the employer's
 logo and website, the apply route; texts scrubbed of e-mail addresses and
-telephone numbers; `contacts_withheld` on every record. Country IR.
+telephone numbers; `contacts_withheld` (with its witness `withheld_fields`) when a contact
+actually left the record. Country IR.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -54,6 +55,7 @@ from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 BOARD, HOST, COUNTRY = "jobvision", "jobvision.ir", "IR"
 BASE = f"https://{HOST}"
@@ -184,9 +186,13 @@ def row(e):
     rec = {"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{e['id']}", "id": e["id"],
            "url": f"{BASE}/jobs/{e['id']}/x" if leaked else e["url"],
            "slug": scrub(slug) if leaked else slug, "title_from_slug": scrub(title) if leaked else title,
-           "lastmod": e["lastmod"], "contacts_withheld": True}
+           "lastmod": e["lastmod"]}
     if leaked:
         rec["url_neutralised"] = "the site's own slug carried a contact — the canonical address is emitted instead"
+    # a sitemap entry carries nothing but its slug: only the scrub's own markers can say a contact left it
+    rec["withheld_fields"] = taken(rec) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
     return rec
 
 
@@ -240,8 +246,11 @@ def cmd_ad(a):
            "industry": label(p.get("industry")), "employment_type": label(p.get("employmentType")),
            "salary_as_written": p.get("baseSalary") if not isinstance(p.get("baseSalary"), (dict, list)) else label(one(p.get("baseSalary")).get("value")),
            "posted": label(p.get("datePosted")), "valid_through": label(p.get("validThrough")),
-           "description": (scrub(text(label(p.get("description")) or "")) or "")[:20000] or None,
-           "contacts_withheld": True}
+           "description": (scrub(text(label(p.get("description")) or "")) or "")[:20000] or None}
+    # the street is on the SOURCE and never reaches a text; the scrub's own markers say the rest
+    rec["withheld_fields"] = sorted(set(taken(rec)) | set(present(addr, {"premises:street": [("streetAddress",)]}))) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
     print(json.dumps(rec, ensure_ascii=False))
 
 

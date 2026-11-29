@@ -35,7 +35,8 @@ description (HTML, escaped), datePosted, validThrough, employmentType, hiringOrg
 jobLocation (with `streetAddress` and `postalCode`), identifier `J0000<id>` — and a
 `job-ad-contact` block with a name and a telephone. **Emitted: the posting's text, scrubbed;
 locality, region and country of the location. Never: the street, the postal code, the contact
-block, any e-mail address or telephone in the text.** `contacts_withheld` on every record.
+block, any e-mail address or telephone in the text.** `contacts_withheld` (with its witness
+`withheld_fields`) when a contact actually left the record.
 
 `--country-code` filters on `PositionLocation.CountryCode` when the API gives one and says so
 when it does not (Johanniter's list carries `CountryName` only — «Deutschland» — when the code is
@@ -65,6 +66,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import lines, present, taken, withheld_a_contact
 
 VENDOR_DOMAIN = ".beesite.de"
 PAGE_SIZE = 100
@@ -194,6 +196,16 @@ def first_name(d, key):
     return None
 
 
+CONTACT_BLOCK_RE = re.compile(r'class="[^"]*\bjob-ad-contact\b[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
+PARA_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+
+
+def contact_block(body):
+    """The witness names for the page's `job-ad-contact` block, never emitted — #1321."""
+    paras = [text(htmlmod.unescape(x)) for b in CONTACT_BLOCK_RE.findall(body or "") for x in PARA_RE.findall(b)]
+    return lines(paras, MAIL_RE, PHONE_RE, DATE_RE)
+
+
 def record(d, host):
     loc = (d.get("PositionLocation") or [{}])[0] if isinstance(d.get("PositionLocation"), list) else {}
     pid = str(d.get("ID") or "").strip() or None
@@ -284,8 +296,11 @@ def cmd_ad(a):
         "published": (p.get("datePosted") or "")[:10] or None, "expires": (p.get("validThrough") or "")[:10] or None,
         "reference": ident.get("value") or None,
         "description": scrub(text(htmlmod.unescape(p.get("description") or ""))),
-        "contacts_withheld": True,
     }
+    # the street and the contact block are on the SOURCE and never reach a text; the scrub's own markers say the rest
+    row["withheld_fields"] = sorted(set(taken(row)) | set(present(addr, {"premises:street": [("streetAddress",)]})) | contact_block(body)) or None
+    if withheld_a_contact(row["withheld_fields"] or ()):
+        row["contacts_withheld"] = True
     print(json.dumps(row, ensure_ascii=False))
     note(f"{url}: read from the page's JobPosting; the contact block, street and postal code never emitted; text scrubbed.")
 
