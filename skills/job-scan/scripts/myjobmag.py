@@ -29,7 +29,7 @@ printed, so `salary_unit_stated` is true) and its `job-details` text; the page's
 JobPosting, whose `description` carries raw newlines (parsed with `strict=False`; a JobPosting
 `json.loads` rejects is not «none»). **The «Method of Application» block is where an employer
 writes an address to send a CV to: scrubbed of e-mail addresses and telephone numbers, like the
-description; the site's «Apply Now» form is never touched; `contacts_withheld` on every record.**
+description; the site's «Apply Now» form is never touched; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321).**
 
 Measured 2026-09-14 01:3x UTC by the declared client, the guard on the exact path:
 Nigeria 35 cards a page dated 12 September on page 1; Kenya 25 (13 September); South Africa 18
@@ -52,6 +52,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARDS = {"ng": "www.myjobmag.com", "ke": "www.myjobmag.co.ke", "za": "www.myjobmag.co.za",
           "gh": "www.myjobmagghana.com", "uk": "www.myjobmag.co.uk"}
@@ -78,6 +79,15 @@ METHOD_RE = re.compile(r'<h2[^>]*\bid="application-method"[^>]*>.*?</h2>\s*<div[
 SALARY_RE = re.compile(r"([^\d\s]{1,4})\s?([\d,]+)(?:\s*-\s*[^\d\s]{0,4}\s?([\d,]+))?\s*(?:/\s*(\w+))?")
 MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"), 1)}
 MONTHS.update({k[:3]: v for k, v in MONTHS.items()})
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -193,15 +203,15 @@ def cards(body, key, host, today=None):
         employer = htmlmod.unescape(emp.group(2)).strip() if emp else None
         if not employer and " at " in title:
             employer = title.rsplit(" at ", 1)[1].strip() or None   # an employer without a `/jobs-at/` page is named by the card's title only
-        out.append({
+        out.append(_declared({
             "source": f"myjobmag-{key}", "country": COUNTRY[key], "ledger_id": f"myjobmag-{key}:{kind}:{slug}", "id": slug,
             "kind": kind,   # a position, or an advert that holds several — `ad` reads either and emits one record per position
             "url": f"https://{host}{path}",
             "title": title, "employer": employer, "employer_slug": emp.group(1) if emp else None,
             "posted": card_date(date, today), "posted_text": date.strip(),
             "summary": scrub(text(desc.group(1))) if desc else None,
-            "contacts_withheld": True, "language": "en",
-        })
+            "language": "en",
+        }))
     return out
 
 
@@ -296,7 +306,7 @@ def positions(body, url, key, host):
         info = key_info(block)
         det = DETAILS_RE.search(block)
         smin, smax, cur, unit = salary(info.get("salary_range"))
-        out.append({
+        out.append(_declared({
             "source": f"myjobmag-{key}", "country": COUNTRY[key], "ledger_id": f"myjobmag-{key}:position:{pid}", "id": pid,
             "url": f"https://{host}{link.group(1)}" if link else url, "advert_url": url if "/jobs/" in url else None,
             "title": text(head), "employer": htmlmod.unescape(emp.group(2)).strip() if emp else ((ld or {}).get("hiringOrganization") or {}).get("name"),
@@ -312,8 +322,8 @@ def positions(body, url, key, host):
             "region": addr.get("addressRegion"), "address_country": addr.get("addressCountry"),
             "description": scrub(text(det.group(1))) if det else None,
             "application_method": scrub(text(method.group(1))) if method else None,   # where an employer writes an address to send a CV to — scrubbed
-            "contacts_withheld": True, "language": "en",
-        })
+            "language": "en",
+        }))
     return out
 
 

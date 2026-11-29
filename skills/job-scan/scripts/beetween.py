@@ -54,7 +54,7 @@ does not name it.
 
 WITHHELD: the three texts scrubbed of e-mail addresses and telephone
 numbers; the logo never emitted; the application (`/apply/job/`, an
-account or a form) never touched; `contacts_withheld` on every record.
+account or a form) never touched; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321).
 The country is the job's own (`country` → ISO2 when named).
 """
 
@@ -72,6 +72,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD, DOMAIN, APP_HOST, API_HOST = "beetween", "jobs.beetween.com", "app.beetween.com", "apehi.beetween.com"
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -88,6 +89,15 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
 _PACES = {}
 TENANT = {"host": None}
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -187,7 +197,7 @@ def record(j, host, company):
     mission, comp, prof = (scrub(text(j.get(k))) for k in ("descriptionMission", "descriptionCompany", "descriptionProfile"))
     sal = {k: j.get(k) for k in ("salaryMin", "salaryMax", "salaryUnit", "salaryCurrency") if j.get(k) is not None}
     gps = (j.get("gpsCoordinates") or "").split(",")
-    return {
+    return _declared({
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{wid}", "id": wid, "site_id": str(j.get("id")) if j.get("id") is not None else None,
         "url": j.get("url") or f"https://{host}/job/{wid}",
         "title": (j.get("title") or "").strip() or None, "company": company, "agency": j.get("agency") or None,
@@ -198,8 +208,8 @@ def record(j, host, company):
         "salary": sal or None, "language": j.get("language"), "categories": j.get("categories") or None,
         "description": (mission or "")[:20000] or None,
         "sections": {k: v[:8000] for k, v in (("Entreprise", comp), ("Profil", prof)) if v} or None,
-        "contacts_withheld": True,
-    }
+        
+    })
 
 
 def status_of(st, url, host):
@@ -266,12 +276,12 @@ def cmd_ad(a):
         j = parse_json(body, url)
         if not isinstance(j, dict) or not j.get("recruitmentTitle"):
             die(f"{url}: no advert in the answer — the advert is gone.", EXIT_PARTIAL)
-        r = {
+        r = _declared({
             "source": BOARD, "tenant": None, "ledger_id": f"{BOARD}:{wid}", "id": wid, "url": raw,                                    # the address as relayed — its two-character suffix is the page's, not the wid's
             "title": j["recruitmentTitle"].strip(), "company": (j.get("company") or "").strip() or None, "industry": j.get("industry"),
             "location": j.get("location"), "language": j.get("locale"),
-            "description": (scrub(text(j.get("description"))) or "")[:20000] or None, "contacts_withheld": True,
-        }
+            "description": (scrub(text(j.get("description"))) or "")[:20000] or None, 
+        })
         print(json.dumps(r, ensure_ascii=False))
         return
     m = re.fullmatch(r"/(?:html/)?job/([a-z0-9]{10})/?", parts.path or "")

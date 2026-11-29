@@ -44,8 +44,7 @@ site does not have answers 200 with the home page** — no JobPosting, exit 3.
 
 WITHHELD: the description scrubbed of e-mail addresses and telephone
 numbers; the employer's logo never emitted; the application
-(`apply_now.php`, an account) never touched; `contacts_withheld` on every
-record. The country is GY on every row.
+(`apply_now.php`, an account) never touched; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321). The country is GY on every row.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -63,6 +62,7 @@ from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD, HOST, COUNTRY = "jobsgovgy", "jobs.gov.gy", "GY"
 BASE = f"https://{HOST}"
@@ -87,6 +87,15 @@ LOC_RE = re.compile(r">\s*([^<>]{2,80}?,\s*Guyana)\s*<", re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
 _PACE = Pace(HOST, own=2.0)
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -190,9 +199,9 @@ def parse_categories(body):
 
 
 def row(c):
-    return {"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": f"{BASE}/{c['id']}/{re.sub(r'[^A-Za-z0-9]+', '-', c['title'] or 'job').strip('-') or 'job'}.html",
+    return _declared({"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": f"{BASE}/{c['id']}/{re.sub(r'[^A-Za-z0-9]+', '-', c['title'] or 'job').strip('-') or 'job'}.html",
             "title": c["title"], "company": c["company"], "place": c["place"], "kind": c["kind"], "salary": c["salary"], "experience": c["experience"],
-            "posted": c["posted"], "closes": c["closes"], "teaser": scrub(c["teaser"]), "contacts_withheld": True}
+            "posted": c["posted"], "closes": c["closes"], "teaser": scrub(c["teaser"])})
 
 
 def cmd_list(a):
@@ -256,7 +265,7 @@ def cmd_ad(a):
     fields = {k: text(v) for k, v in DL_RE.findall(body)}
     loc = LOC_RE.search(body)
     desc = htmlmod.unescape(label(p.get("description")) or "")
-    r = {
+    r = _declared({
         "source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{jid}", "id": jid, "url": url,
         "title": label(p.get("title")), "company": label(org) if org else None,
         "place": text(loc.group(1)) if loc else None,
@@ -265,8 +274,8 @@ def cmd_ad(a):
         "salary": fields.get("Salary") or (label(one(p.get("baseSalary")), "value") if one(p.get("baseSalary")) else None),
         "experience": fields.get("Experience"), "category": fields.get("Job category"),
         "description": (scrub(text(desc)) or scrub(htmlmod.unescape(label(p.get("disambiguatingDescription")) or "")) or "")[:20000] or None,
-        "contacts_withheld": True,
-    }
+        
+    })
     print(json.dumps(r, ensure_ascii=False))
 
 

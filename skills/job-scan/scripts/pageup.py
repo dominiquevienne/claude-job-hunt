@@ -38,7 +38,7 @@ this job right now» and an empty `#job-content` (exit 3). The advert (24 KB):
 JobPosting; the apply link is the gateway (never emitted).
 
 WITHHELD: the apply and employee-referral gateway links; texts scrubbed of
-e-mail addresses and telephones; `contacts_withheld` on every record; the
+e-mail addresses and telephones; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321); the
 country stamped from `--country-code` (the site names none).
 """
 
@@ -56,6 +56,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD = "pageup"
 VENDOR_HOST = "careers.pageuppeople.com"
@@ -81,6 +82,15 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
 _HOST = {"name": None}
 _PACES = {}
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -188,9 +198,9 @@ def parse_listing(body):
 
 def row(r, host, cc, company=None):
     href = r["href"] if r["href"].startswith("http") else f"https://{host}{r['href']}"
-    rec = {"source": BOARD, "country": cc, "ledger_id": f"{BOARD}:{host}:{r['no']}", "id": r["no"], "url": href,
+    rec = _declared({"source": BOARD, "country": cc, "ledger_id": f"{BOARD}:{host}:{r['no']}", "id": r["no"], "url": href,
            "title": r["title"], "company": company, "place": r["place"], "closes": r["closes"],
-           "summary": scrub(r.get("summary")), "contacts_withheld": True}
+           "summary": scrub(r.get("summary"))})
     return rec
 
 
@@ -255,13 +265,12 @@ def cmd_ad(a):
     dm = DETAILS_RE.search(body) or DETAILS_LOOSE_RE.search(body)
     op, cl, site = OPEN_RE.search(body), CLOSE_RE.search(body), SITE_RE.search(body)
     no = fields.get("job-externalJobNo") or m.group("no")
-    rec = {"source": BOARD, "country": (a.country_code or "").upper() or None, "ledger_id": f"{BOARD}:{host}:{no}", "id": no, "url": url,
+    rec = _declared({"source": BOARD, "country": (a.country_code or "").upper() or None, "ledger_id": f"{BOARD}:{host}:{no}", "id": no, "url": url,
            "title": text(h2.group(1)), "company": htmlmod.unescape(site.group(1)).strip() if site and site.group(1).strip() else None,
            "place": fields.get("location"), "work_type": fields.get("work-type"),
            "categories": [c.strip() for c in (fields.get("categories") or "").split(",") if c.strip()] or None,
            "posted": op.group(1) if op else None, "closes": cl.group(1) if cl else None,
-           "description": (scrub(text(dm.group("body"))) or "")[:20000] or None if dm else None,
-           "contacts_withheld": True}
+           "description": (scrub(text(dm.group("body"))) or "")[:20000] or None if dm else None})
     print(json.dumps(rec, ensure_ascii=False))
 
 

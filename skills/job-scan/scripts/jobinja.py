@@ -50,7 +50,7 @@ short identifier the site puts in its own address (`tou2`).
 
 WITHHELD: e-mail addresses and telephone numbers in every text (Persian
 digits included), the employer's logo, the application route; the gender
-criterion above; `contacts_withheld` on every record. Country IR.
+criterion above; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321). Country IR.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -68,6 +68,7 @@ from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD, HOST, COUNTRY = "jobinja", "jobinja.ir", "IR"
 BASE = f"https://{HOST}"
@@ -90,6 +91,15 @@ GENDER_RE = re.compile(r"جنسیت\s*</?[^>]*>?\s*([^<]{1,20})")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/$€])\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹](?!\w)")
 _PACE = Pace(HOST, own=2.0)
+
+
+def _declared(r):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point.
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -194,10 +204,10 @@ def parse_listing(body):
 
 
 def row(c):
-    return {"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": c["url"],
+    return _declared({"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": c["url"],
             "title": scrub(c["title"]), "company": scrub(c["company"]), "place": scrub(c["place"]),
             "posted_as_written": c["posted_as_written"], "contract_as_written": c.get("contract_as_written"),
-            "contacts_withheld": True}      # no `criteria_withheld`: the CARD prints no criterion (#885)
+            })      # no `criteria_withheld`: the CARD prints no criterion (#885)
 
 
 def cmd_jobs(a):
@@ -268,7 +278,7 @@ def cmd_ad(a):
     p = found[0]
     sal = one(p.get("baseSalary"))
     addr = one(one(p.get("jobLocation")).get("address"))
-    rec = {"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{m.group(2)}", "id": m.group(2), "url": url,
+    rec = _declared({"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{m.group(2)}", "id": m.group(2), "url": url,
            "title": scrub(label(p.get("title"))), "company": scrub(label(p.get("hiringOrganization"))),
            "place": scrub(label(addr.get("addressLocality")) or label(addr.get("addressRegion"))),
            "employment_type": label(p.get("employmentType")), "remote": label(p.get("jobLocationType")),
@@ -277,7 +287,7 @@ def cmd_ad(a):
            "description": (scrub(text(label(p.get("description")) or "")) or "")[:20000] or None,
            # **conditional on what THIS page carried** — an empty list is «read, and there was none»
            "criteria_withheld": ["gender"] if GENDER_RE.search(body) else [],
-           "contacts_withheld": True}
+           })
     print(json.dumps(rec, ensure_ascii=False))
 
 

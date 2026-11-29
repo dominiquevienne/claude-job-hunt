@@ -28,8 +28,7 @@ printed side by side, never merged.
 THE AD (hosted). No JSON-LD: the `<h1>`, the employer (`card-head`), the county (`.loc`), the
 categories (`jobad-categs`), the body (the `order-1` column) — **which carries the employer's
 «Kapcsolati adatok» block (telephone, e-mail): scrubbed of Hungarian telephone numbers and
-e-mail addresses, Cloudflare's «[email protected]» included; `contacts_withheld` on every
-record** — and the employer's own apply address (`apply_url`, another host, never fetched);
+e-mail addresses, Cloudflare's «[email protected]» included; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321)** — and the employer's own apply address (`apply_url`, another host, never fetched);
 the statistics beacons (`/munka/statclick/`) are refused and never sent.
 
 Measured 2026-09-14 02:13–02:2x UTC by the declared client, the guard on the exact path, 30 s
@@ -51,6 +50,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "allasportal.hu"
 LIST = f"https://{HOST}/munka/list"
@@ -78,6 +78,16 @@ CATEG_RE = re.compile(r'<div class="jobad-categs">(.*?)</div>', re.S)
 BODY_RE = re.compile(r'<div class="col-12 col-lg-9 order-1">(.*?)(?:<p><a [^>]*class="btn-fill-orange"|<div class="col-12 col-lg-3 order-3">|<div class="jobad-cta">)', re.S)   # the column ends at the apply button or the sidebar
 STAT_ID_RE = re.compile(r'send_statistic\("/munka/statclick/JOBID",\s*"(\d+)"')
 APPLY_RE = re.compile(r'<a href="([^"]+)"[^>]*data-jobapply="1"')
+
+
+def _declared(r, dropped=()):
+    # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
+    # off the markers `scrub` wrote in this record, through the one point — plus what
+    # was dropped WITHOUT a marker (`dropped`), of which no scrub leaves a trace.
+    r["withheld_fields"] = sorted(set(dropped) | set(taken(r))) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -160,7 +170,7 @@ def cards(body):
         sn = SNIPPET_RE.search(block)
         loc = LOC_RE.search(block)
         hosted = kind == "jobshow"
-        out.append({
+        out.append(_declared({
             "source": "allasportal", "country": "HU", "ledger_id": f"allasportal:{jid}", "id": jid,
             "kind": "hosted" if hosted else "redirect",
             "url": href if hosted else None,
@@ -169,8 +179,8 @@ def cards(body):
             "county": text(loc.group(1)) if loc else None,
             "age": text(age.group(1)) if age else None,   # «3 napja», «tegnapi», «még aktuális» — the site's own words
             "summary": scrub(text(sn.group(1))) if sn else None,
-            "contacts_withheld": True, "language": "hu",
-        })
+            "language": "hu",
+        }))
     return out
 
 
@@ -272,15 +282,19 @@ def cmd_ad(a):
     loc = LOC_RE.search(body)
     cat = CATEG_RE.search(body)
     apply_ = APPLY_RE.search(body)
-    print(json.dumps({
+    # an apply address that is not a page — `mailto:` or `tel:` — leaves `apply_url` with no
+    # marker anywhere, so it is NAMED here or the declaration would stay silent (#1321).
+    _scheme = apply_.group(1).split(":", 1)[0].lower() if apply_ and ":" in apply_.group(1) else ""
+    dropped = {"mailto": ["apply_url:e-mail"], "tel": ["apply_url:telephone"]}.get(_scheme, [])
+    print(json.dumps(_declared({
         "source": "allasportal", "country": "HU", "ledger_id": f"allasportal:{jid.group(1) if jid else 'slug:' + slug}", "id": jid.group(1) if jid else slug, "url": url,
         "title": text(h1.group(1)), "employer": text(emp.group(1)) if emp else None,
         "county": text(loc.group(1)) if loc else None,
         "categories": [re.sub(r"\s+", " ", text(c)) for c in re.findall(r"<a[^>]*>(.*?)</a>", cat.group(1), re.S)] if cat else None,
         "apply_url": apply_.group(1) if apply_ and apply_.group(1).startswith("http") and HOST not in apply_.group(1) else None,   # the employer's own page on another host — never fetched
         "description": scrub(text(bd.group(1))),   # the «Kapcsolati adatok» block the employer writes is in the body — scrubbed
-        "contacts_withheld": True, "language": "hu",
-    }, ensure_ascii=False))
+        "language": "hu",
+    }, dropped), ensure_ascii=False))
     note(f"{url}: read; the body is scrubbed of telephone numbers and e-mail addresses; the statistics beacons and the mail form are refused in writing and never sent.")
 
 
