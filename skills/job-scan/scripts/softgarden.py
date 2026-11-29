@@ -35,7 +35,8 @@ NAME — «Deutschland»), baseSalary (0–0 when not stated), identifier (the o
 `#organization` URL) — and a «Kontakt» footer with the recruiter's name and e-mail. **Emitted:
 the posting's text, scrubbed; locality, region, country name. Never: the street, the postal
 code, the contact footer, the logo, a salary of 0, any e-mail address or telephone in the
-text.** `contacts_withheld` on every record; the application (`jobdb.softgarden.de/…/
+text.** `contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the
+record; the application (`jobdb.softgarden.de/…/
 applyonline`) never touched.
 
 `--country-code` STAMPS: the board states no country on its cards (the ad states a name), so
@@ -63,6 +64,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import lines, present, taken, withheld_a_contact
 
 DOMAIN = "softgarden.io"
 NOT_TENANTS = ("www", "app", "static", "api", "jobdb", "support")
@@ -191,6 +193,16 @@ def board(host, lang):
     return ids, cards_of(body, host, lang)
 
 
+CONTACT_BLOCK_RE = re.compile(r'class="[^"]*\basp-daten\b[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
+LINE_RE = re.compile(r"<(?:p|h[1-6])\b[^>]*>(.*?)</(?:p|h[1-6])>", re.S | re.I)
+
+
+def contact_block(body):
+    """The witness names for the page's «Kontakt» footer (`asp-daten`), never emitted — #1321."""
+    paras = [text(x) for b in CONTACT_BLOCK_RE.findall(body or "") for x in LINE_RE.findall(b)]
+    return lines(paras, MAIL_RE, PHONE_RE, DATE_RE)
+
+
 def record(pid, f, host, lang, stamp):
     return {
         "source": "softgarden", "tenant": host, "country": stamp,
@@ -267,8 +279,11 @@ def cmd_ad(a):
         "employment_type": et if isinstance(et, list) else ([et] if et else None),
         "published": when(p.get("datePosted")), "expires": when(p.get("validThrough")),
         "description": scrub(text(p.get("description") or "")),
-        "contacts_withheld": True,
     }
+    # the street and the contact footer are on the SOURCE and never reach a text; the scrub's own markers say the rest
+    row["withheld_fields"] = sorted(set(taken(row)) | set(present(addr, {"premises:street": [("streetAddress",)]})) | contact_block(body)) or None
+    if withheld_a_contact(row["withheld_fields"] or ()):
+        row["contacts_withheld"] = True
     print(json.dumps(row, ensure_ascii=False))
     note(f"{url}: read from the page's JobPosting; the contact footer, street, postal code and logo never emitted; text scrubbed.")
 

@@ -31,7 +31,8 @@ with a logo, jobLocation (streetAddress, postalCode, locality, region, country),
 `refline-<tenant>-master` — and a contact block (`contactInfo`: a name, a telephone, an e-mail; the
 ZKB writes «Dein Kontakt … Telefon: …» inside the description itself). **Emitted: the posting's
 text, scrubbed; locality, region, country. Never: the street, the postal code, the contact block,
-the logo, any e-mail address or telephone in the text.** `contacts_withheld` on every record; the
+the logo, any e-mail address or telephone in the text.** `contacts_withheld` (with its witness
+`withheld_fields`) when a contact actually left the record; the
 application (`/<tenant>/<id>/pub/<n>/apply`) never touched.
 
 `--country-code` STAMPS on the list (the table states no country; the ad states one) and the run
@@ -58,6 +59,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import lines, present, taken, withheld_a_contact
 
 HOST = "apply.refline.ch"
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -180,6 +182,16 @@ def rows_of(markup, tenant):
     return out
 
 
+CONTACT_BLOCK_RE = re.compile(r'class="[^"]*\bcontactInfo\b[^"]*"[^>]*>(.*?)</div>', re.S | re.I)
+PARA_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.S | re.I)
+
+
+def contact_block(body):
+    """The witness names for the page's `contactInfo` block, never emitted — #1321."""
+    paras = [text(x) for b in CONTACT_BLOCK_RE.findall(body or "") for x in PARA_RE.findall(b)]
+    return lines(paras, MAIL_RE, PHONE_RE, DATE_RE)
+
+
 def record(pid, f, tenant, stamp):
     return {
         "source": "refline", "tenant": tenant, "country": stamp,
@@ -255,8 +267,11 @@ def cmd_ad(a):
         "employment_type": et if isinstance(et, list) else ([et] if et else None),
         "published": when(p.get("datePosted")), "expires": when(p.get("validThrough")),
         "description": scrub(text(p.get("description") or "")),
-        "contacts_withheld": True,
     }
+    # the street and the contact block are on the SOURCE and never reach a text; the scrub's own markers say the rest
+    row["withheld_fields"] = sorted(set(taken(row)) | set(present(addr, {"premises:street": [("streetAddress",)]})) | contact_block(body)) or None
+    if withheld_a_contact(row["withheld_fields"] or ()):
+        row["contacts_withheld"] = True
     if a.country_code and row["country"] and row["country"] != a.country_code.upper():
         note(f"{url}: the ad is in {row['country']}, not {a.country_code.upper()} — 0 emitted.")
         return

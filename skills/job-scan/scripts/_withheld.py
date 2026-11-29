@@ -257,6 +257,29 @@ def present(source, spec):
     return sorted(n for n, paths in spec.items() if any(reach(source, tuple(p)) for p in paths))
 
 
+def lines(texts, mail_re, phone_re, date_re=None, locus="contact"):
+    """The witness names for a contact BLOCK the adapter never emits — one per line it held.
+
+    A block (`job-ad-contact`, `contactInfo`) sits in the page, apart from any text the
+    record carries, so `taken()` cannot see it. Each filled line is judged by the adapter's
+    OWN expressions — the ones its `scrub` uses — so the two cannot drift: an address is
+    `<locus>:e-mail`, a telephone `<locus>:telephone` (a date is not one), anything else
+    `<locus>:name`, which identifies and does not reach. Returns a set.
+    """
+    found = set()
+    for t in texts or ():
+        t = (t or "").strip()
+        if not filled(t):
+            continue
+        if mail_re.search(t):
+            found.add(locus + ":e-mail")
+        elif phone_re.search(t) and not (date_re and date_re.search(t)):
+            found.add(locus + ":telephone")
+        else:
+            found.add(locus + ":name")
+    return found
+
+
 def withheld_a_contact(names, reached_a_person=False):
     """Did something that reaches a person leave this record?
 

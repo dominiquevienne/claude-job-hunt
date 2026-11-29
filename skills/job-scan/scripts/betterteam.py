@@ -31,8 +31,8 @@ Remote • Philippines), Carilion Clinic (`carilionclinic`) 0 — «doesn't have
 `/assistant-manager-general-manager` on Panda: a JobPosting with a USD 72 000–100 000 salary.
 
 **WITHHELD:** descriptions scrubbed of e-mail addresses and telephone numbers; the address
-tooltip's street line not emitted (the place and region are); `contacts_withheld` on every
-record; the application (`/apply`, Betterteam's form) never touched.
+tooltip's street line not emitted (the place and region are); `contacts_withheld` (with its
+witness `withheld_fields`) when a contact actually left the record; the application (`/apply`, Betterteam's form) never touched.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -50,6 +50,7 @@ from _ldjson import one as ld_one, postings as ld_postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 HOST_RE = re.compile(r"^([a-z0-9][a-z0-9\-]*)\.betterteam\.com$")
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -141,6 +142,7 @@ def card_line(tail):
     rest = [p for p in parts if p.lower() != "remote"]
     emp = rest.pop() if rest and re.match(r"^(?:full|part)-time$|^(?:contract|temporary|internship|seasonal|volunteer|per diem)", rest[-1], re.I) else None
     place = region = country = None
+    street = False
     if tip:
         lines = [l.strip() for l in tip.group(1).replace("\\n", "\n").splitlines() if l.strip()]
         if len(lines) >= 2:
@@ -148,13 +150,15 @@ def card_line(tail):
             m = re.match(r"^(.*?)\s+[A-Z0-9 \-]{3,10}$", lines[-2])   # «Tennessee 37312»
             region = (m.group(1) if m else lines[-2]) or None
             place = lines[-3] if len(lines) >= 3 else None
+            street = len(lines) >= 4                                   # the lines ABOVE the place are the street, never emitted
     if rest and (place is None or not tip):
         loc = rest[0]
         if "," in loc and place is None:
             place, region = [x.strip() for x in loc.split(",", 1)]
         elif remote and place is None:
             country = loc
-    return {"remote": remote or None, "place": place, "region": region, "country": country, "employment_type": emp, "location": rest[0] if rest else None}
+    return {"remote": remote or None, "place": place, "region": region, "country": country, "employment_type": emp, "location": rest[0] if rest else None,
+            "_street": street}
 
 
 def cmd_jobs(a):
@@ -179,7 +183,10 @@ def cmd_jobs(a):
         r = {"source": "betterteam", "tenant": slug, "ledger_id": f"betterteam:{slug}:{path.strip('/')}", "id": path.strip("/"),
              "url": f"https://{slug}.betterteam.com{href}", "title": htmlmod.unescape(title).strip() or None, "company": company or None}
         r.update(card_line(tail))
-        r["contacts_withheld"] = True
+        street = r.pop("_street")
+        r["withheld_fields"] = sorted(set(taken(r)) | ({"premises:street"} if street else set())) or None
+        if withheld_a_contact(r["withheld_fields"] or ()):
+            r["contacts_withheld"] = True
         rows.append(r)
     if a.country_code:
         rows = [r for r in rows if (r["country"] or "").upper() in (a.country_code.upper(), _country_name(a.country_code))]
@@ -227,8 +234,11 @@ def cmd_ad(a):
         "posted": (p.get("datePosted") or "")[:10] or None, "employment_type": p.get("employmentType") or None,
         "salary": {"currency": sal.get("currency"), "min": val.get("minValue"), "max": val.get("maxValue"), "unit": val.get("unitText")} if sal else None,
         "description": scrub(text(p.get("description"))),
-        "contacts_withheld": True,
     }
+    # the street is on the SOURCE and never reaches a text; the scrub's own markers say the rest
+    out["withheld_fields"] = sorted(set(taken(out)) | set(present(addr, {"premises:street": [("streetAddress",)]}))) or None
+    if withheld_a_contact(out["withheld_fields"] or ()):
+        out["contacts_withheld"] = True
     print(json.dumps(out, ensure_ascii=False))
 
 

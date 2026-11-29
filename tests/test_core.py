@@ -36118,8 +36118,8 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         self.assertEqual(sent, ["https://jobvision.ir/sitemap/jobposts.xml"])
         self.assertEqual([r["id"] for r in rows], ["1468042", "1468079"])   # the repeat once, the images never
         r = rows[1]
-        self.assertEqual((r["ledger_id"], r["url"], r["slug"], r["title_from_slug"], r["lastmod"], r["country"], r["contacts_withheld"]),
-                         ("jobvision:1468079", "https://jobvision.ir/jobs/1468079/استخدام-بازرس", "استخدام-بازرس", "استخدام بازرس", "2026-09-20T14:34:44Z", "IR", True))
+        self.assertEqual((r["ledger_id"], r["url"], r["slug"], r["title_from_slug"], r["lastmod"], r["country"], r.get("contacts_withheld"), r["withheld_fields"]),
+                         ("jobvision:1468079", "https://jobvision.ir/jobs/1468079/استخدام-بازرس", "استخدام-بازرس", "استخدام بازرس", "2026-09-20T14:34:44Z", "IR", None, None))   # #1321: a sitemap entry carries no contact, so it declares none
         dump = json.dumps(rows, ensure_ascii=False)
         for hidden in ("logo", "jobpost/image", ".jpg", ".jpeg"):
             self.assertNotIn(hidden, dump, hidden)
@@ -54326,7 +54326,12 @@ class ADeclarationOfContactsFollowsWhatTheRedactionActuallyTook(unittest.TestCas
             mut, combien = self.MUTATION.subn(
                 r'\1\2["contacts_withheld"] = True\n', src)
             self.assertNotEqual(mut, src, "%s : la mutation n'a MUTE personne" % nom)
-            gardes = sum(1 for _l, p, g in sites if p and g)
+            # the denominator is what the MUTATION reaches — EVERY guarded site, in scope or
+            # not: a card or sitemap row that reads only `taken()` names no CONTACT literal,
+            # so it is out of scope, and it is guarded all the same (#1321, betterteam and
+            # jobvision). Counting only the in-scope ones accused a complete mutation of being
+            # partial — rouge sur du correct.
+            gardes = sum(1 for _l, _p, g in sites if g)
             self.assertEqual(combien, gardes,
                              "%s : la mutation a atteint %d site(s) sur %d GARDES. Une "
                              "mutation PARTIELLE laisse un site garde et fait accuser le "
@@ -64643,6 +64648,104 @@ class TheTenScrubOnlyAdaptersDeclareWhatTheirScrubTookAndOnlyThat(unittest.TestC
                     self.assertNotIn(href, raw)
                 else:
                     self.assertEqual(r["apply_url"], href)
+
+
+
+class AContactBlockOrStreetNoScrubMarksIsNamedOnTheFiveAdapters(unittest.TestCase):
+    """**#1321, la tranche des cinq** — beesite, refline, softgarden, jobvision, betterteam.
+
+    Leur constante `contacts_withheld: True` disait vrai sur la plupart des annonces, parce
+    que la page porte un bloc de contact (`job-ad-contact`, `contactInfo`, le pied «Kontakt»)
+    ou une rue que le record n'émet jamais — donc que `taken()` ne voit pas. Elle disait FAUX
+    sur une entrée de sitemap jobvision, qui ne retire rien. **Chaque cas se joue dans les DEUX
+    sens** : la source porte le contact → déclaré et nommé ; elle ne le porte pas, et aucun
+    texte n'est marqué → ni témoin ni déclaration.
+    """
+
+    @staticmethod
+    def _mod(nom):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_t1321c_" + nom, os.path.join(SCRIPTS, nom + ".py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _ad(m, body, url):
+        import argparse, contextlib
+        m.request = lambda *a, **k: (200, body)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_ad(argparse.Namespace(url=url, country_code=None))
+        return json.loads(out.getvalue().strip().splitlines()[-1])
+
+    @staticmethod
+    def _page(posting, tail=""):
+        return ('<html><head><script type="application/ld+json">%s</script></head><body>%s</body></html>'
+                % (json.dumps(dict({"@context": "http://schema.org/", "@type": "JobPosting", "title": "T", "description": "<p>Aufgaben.</p>"}, **posting)), tail))
+
+    def _both(self, avec, sans, noms):
+        for n in noms:
+            self.assertIn(n, avec.get("withheld_fields") or [], n)
+        self.assertIs(avec.get("contacts_withheld"), True)
+        self.assertIsNone(sans.get("withheld_fields"))
+        self.assertNotIn("contacts_withheld", sans)
+
+    LOC_RUE = {"jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "streetAddress": "Hauptstrasse 1", "addressLocality": "Bonn", "addressCountry": "DE"}}}
+    LOC_NUE = {"jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Bonn", "addressCountry": "DE"}}}
+
+    def test_lines_classes_each_line_by_the_adapters_own_expressions(self):
+        from _withheld import lines, withheld_a_contact
+        mail = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+        tel = re.compile(r"\+?\d[\d\s/-]{6,}\d")
+        date = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")
+        self.assertEqual(lines(["Frau Muster", "0228 6683-111", "E-Mail: a@b.example", " ", "$undefined"], mail, tel, date),
+                         {"contact:name", "contact:telephone", "contact:e-mail"})
+        self.assertEqual(lines(["ab 15.11.2026"], mail, tel, date), {"contact:name"})   # a date is not a telephone
+        self.assertFalse(withheld_a_contact(sorted(lines(["Frau Muster"], mail, tel, date))))   # a name identifies, it does not reach
+
+    def test_beesite(self):
+        m = self._mod("beesite")
+        url = "https://jobs.lvr.de/index.php?ac=jobad&id=1"
+        bloc = '<div data-jobad-id="1"><div class="col-xs-12 job-ad-contact"><p>Frau Muster</p><p>0228 6683-111</p></div></div>'
+        avec = self._ad(m, self._page(self.LOC_RUE, bloc), url)
+        self._both(avec, self._ad(m, self._page(self.LOC_NUE, '<div data-jobad-id="1"></div>'), url),
+                   ["contact:name", "contact:telephone", "premises:street"])
+        self.assertIs(self._ad(m, self._page(self.LOC_NUE, '<div class="job-ad-contact"><p>0228 6683-111</p></div>'), url).get("contacts_withheld"), True)
+
+    def test_refline(self):
+        m = self._mod("refline")
+        url = "https://apply.refline.ch/673276/2176/pub/1/index.html"
+        bloc = '<div class="contactInfo"><p>Dr. Sandra Muster</p><p>+41 58 765 4066</p></div>'
+        self._both(self._ad(m, self._page(self.LOC_RUE, bloc), url), self._ad(m, self._page(self.LOC_NUE), url),
+                   ["contact:name", "contact:telephone", "premises:street"])
+
+    def test_softgarden(self):
+        m = self._mod("softgarden")
+        url = "https://gruen.softgarden.io/job/66860360/x?jobDbPVId=1&l=de"
+        bloc = '<section id="footer"><h2>Kontakt</h2><div class="asp-daten"><h3>Philipp Muster</h3><p>E-Mail: personal@x.example</p></div></section>'
+        self._both(self._ad(m, self._page(self.LOC_NUE, bloc), url), self._ad(m, self._page(self.LOC_NUE), url),
+                   ["contact:name", "contact:e-mail"])
+
+    def test_jobvision(self):
+        m = self._mod("jobvision")
+        url = "https://jobvision.ir/jobs/1468042/x"
+        m.status_of = lambda *a, **k: None
+        self._both(self._ad(m, self._page(self.LOC_RUE), url), self._ad(m, self._page(self.LOC_NUE), url), ["premises:street"])
+        e = {"id": "1", "url": "https://jobvision.ir/jobs/1/استخدام-بازرس", "lastmod": None}
+        sans = m.row(e)
+        self.assertIsNone(sans["withheld_fields"]); self.assertNotIn("contacts_withheld", sans)
+        avec = m.row(dict(e, url="https://jobvision.ir/jobs/1/تماس-09121234567"))
+        self.assertIs(avec.get("contacts_withheld"), True)
+        self.assertIn("telephone", avec["withheld_fields"])
+
+    def test_betterteam(self):
+        m = self._mod("betterteam")
+        url = "https://pandarg-117.betterteam.com/assistant-manager"
+        self._both(self._ad(m, self._page(self.LOC_RUE), url), self._ad(m, self._page(self.LOC_NUE), url), ["premises:street"])
+        carte = '<div class="text-sm"><span aria-label="%s">Dayton, TN</span></div></div>'
+        self.assertIs(m.card_line(carte % "12 Main St\\nDayton\\nTennessee 37321\\nUnited States")["_street"], True)
+        self.assertIs(m.card_line(carte % "Dayton\\nTennessee 37321\\nUnited States")["_street"], False)
 
 
 if __name__ == "__main__":
