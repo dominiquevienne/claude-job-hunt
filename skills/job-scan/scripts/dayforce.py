@@ -39,7 +39,9 @@ Measured 2026-09-20: Carnegie Museums (`car`) maxCount 15, 15 emitted, equal; th
 
 **WITHHELD:** the client's correspondence address (`site-info`), `postingAppliedStatus`,
 `searchScore`, assessment and template ids never emitted; descriptions scrubbed of e-mail
-addresses and telephone numbers; `contacts_withheld` on every record; the application (an
+addresses and telephone numbers; `contacts_withheld` (with its witness `withheld_fields`) when a
+contact actually left the record — a marker of the scrub, or the correspondence address the
+site-info filled; the application (an
 account, a form) never touched.
 """
 
@@ -58,6 +60,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 HOST = "jobs.dayforcehcm.com"
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -224,11 +227,14 @@ def locations_of(p):
     return [l for l in (p.get("postingLocations") or []) if isinstance(l, dict)]
 
 
-def record(p, lang, slug, board, company):
+CORRESPONDENCE = {"employer_email": [("clientCorrespondanceEmailAddress",)]}
+
+
+def record(p, lang, slug, board, company, si=None):
     locs = locations_of(p)
     first = locs[0] if locs else {}
     jid = p.get("jobPostingId")
-    return {
+    _emis = {
         "source": "dayforce", "tenant": f"{slug}/{board}", "country": first.get("isoCountryCode") or None,
         "countries": sorted({l.get("isoCountryCode") for l in locs if l.get("isoCountryCode")}) or None,
         "ledger_id": f"dayforce:{slug}:{jid}", "id": jid, "ref": p.get("jobReqId"),
@@ -239,8 +245,11 @@ def record(p, lang, slug, board, company):
         "posted": (p.get("postingStartTimestampUTC") or "")[:10] or None, "expires": (p.get("postingExpiryTimestampUTC") or "")[:10] or None,
         "evergreen": bool(p.get("isEvergreen")) or None,
         "description": scrub(text(p.get("jobDescription"))),
-        "contacts_withheld": True,
     }
+    _emis["withheld_fields"] = sorted(set(taken(_emis)) | set(present(si or {}, CORRESPONDENCE))) or None
+    if withheld_a_contact(_emis["withheld_fields"] or ()):
+        _emis["contacts_withheld"] = True
+    return _emis
 
 
 def cmd_jobs(a):
@@ -259,7 +268,7 @@ def cmd_jobs(a):
             die(f"page {page} repeats page 1 — the pager does not page; stopping", EXIT_PARTIAL)
         for p in fresh:
             seen.add(p.get("jobPostingId"))
-            rows.append(record(p, lang, slug, board, company))
+            rows.append(record(p, lang, slug, board, company, si))
         if not got or len(got) < PAGE_SIZE or (isinstance(stated, int) and len(seen) >= stated):
             break
         if a.max_pages and page >= a.max_pages:
@@ -324,8 +333,10 @@ def cmd_ad(a):
         "posted": (job.get("postingStartTimestampUTC") or "")[:10] or None, "expires": (job.get("postingExpiryTimestampUTC") or "")[:10] or None,
         "currency": job.get("isoCurrencyRegion") or None, "pay_type": attrs.get("PayType"), "job_family": attrs.get("JobFamily"),
         "description": scrub(desc),
-        "contacts_withheld": True,
     }
+    out["withheld_fields"] = sorted(set(taken(out)) | set(present(si, CORRESPONDENCE))) or None
+    if withheld_a_contact(out["withheld_fields"] or ()):
+        out["contacts_withheld"] = True
     print(json.dumps(out, ensure_ascii=False))
 
 

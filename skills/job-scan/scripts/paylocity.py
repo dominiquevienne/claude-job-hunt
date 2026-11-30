@@ -30,7 +30,8 @@ with the description as HTML under «Description»; no JobPosting.
 **WITHHELD:** the location's street (`Address`, `Address2`, `Zip`, `SmartyAddressId`) never
 emitted (city, state, country and the location's name are); descriptions scrubbed of e-mail
 addresses and telephone numbers; `TrackingPixels`, logos and the lead-join form not emitted;
-`contacts_withheld` on every record; the application (`/Recruiting/Jobs/Apply/<id>`) never
+`contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record
+(a marker of the scrub, or the street `JobLocation` filled); the application (`/Recruiting/Jobs/Apply/<id>`) never
 touched.
 """
 
@@ -49,6 +50,7 @@ from _iso3 import alpha2
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 HOST_RE = re.compile(r"^(?:\d+)?recruiting\.paylocity\.com$")
 HOST = "recruiting.paylocity.com"
@@ -144,7 +146,7 @@ def page_data(body, url):
 def record(j, host, guid, company):
     loc = j.get("JobLocation") if isinstance(j.get("JobLocation"), dict) else {}
     jid = j.get("JobId")
-    return {
+    _emis = {
         "source": "paylocity", "tenant": guid, "country": alpha2(loc.get("Country")) if loc.get("Country") else None, "country_alpha3": loc.get("Country") or None,
         "ledger_id": f"paylocity:{guid}:{jid}", "id": jid,
         "url": f"https://{host}/Recruiting/Jobs/Details/{jid}",
@@ -153,8 +155,11 @@ def record(j, host, guid, company):
         "remote": bool(j.get("IsRemote")) or None, "department": j.get("HiringDepartment") or None,
         "posted": (j.get("PublishedDate") or "")[:10] or None,
         "summary": scrub(text(j.get("Description"))),
-        "contacts_withheld": True,
     }
+    _emis["withheld_fields"] = sorted(set(taken(_emis)) | set(present(loc, {"premises:street": [("Address",), ("Address2",)]}))) or None
+    if withheld_a_contact(_emis["withheld_fields"] or ()):
+        _emis["contacts_withheld"] = True
+    return _emis
 
 
 def cmd_jobs(a):
@@ -214,8 +219,10 @@ def cmd_ad(a):
         "title": title, "company": (d.get("moduleName") or "").strip() or None,
         "location": (line.splitlines()[-1] if line else None),
         "description": desc,
-        "contacts_withheld": True,
     }
+    out["withheld_fields"] = taken(out) or None
+    if withheld_a_contact(out["withheld_fields"] or ()):
+        out["contacts_withheld"] = True
     print(json.dumps(out, ensure_ascii=False))
 
 
