@@ -30,7 +30,8 @@ WITHHELD: the application form; the workplace's postcode and coordinates
 (locality, region and country kept); the hashed custom fields (unlabelled
 — a salary or a contract type may be among them, but the key does not
 say); e-mail addresses and telephone numbers in the texts;
-`contacts_withheld` on every record. The country is the item's own
+`contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record — a marker of
+the scrub; the postcode and the coordinates reach nobody and are not named. The country is the item's own
 `iso`; `--country-code` filters on it (an item with no location is
 stamped, said aloud).
 """
@@ -50,6 +51,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD = "traffit"
 DOMAIN = "traffit.com"
@@ -173,7 +175,7 @@ def row(it, host, stamp):
     locs = places_of(it)
     first = locs[0] if locs else {}
     job = it.get("job") if isinstance(it.get("job"), dict) else {}
-    return {
+    r = {
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{host}:{it.get('advertId')}", "id": str(it.get("advertId") or ""),
         "recruitment_id": str(it.get("recruitmentId") or ""), "reference": it.get("nrRef") or None,
         "url": (it.get("url") or "").split("?")[0] or None, "title": it.get("name") or it.get("title"),
@@ -184,8 +186,11 @@ def row(it, host, stamp):
         "description": (scrub(text(it.get("description"))) or "")[:20000] or None,
         "sections": {k: scrub(text(it.get(k))) for k in ("requirements", "responsibilities", "benefits") if it.get(k)},
         # applicationForm, headerPhoto, the hashed custom fields, the postcode and the coordinates are not emitted
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def page(host, offset, number):
@@ -264,8 +269,10 @@ def cmd_ad(a):
     r = {
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{host}:an:{m.group(1)[:12]}", "id": m.group(1), "url": url,
         "title": text(h1.group(1)), "description": "\n\n".join(arts)[:20000] or None, "sections": len(arts),
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 

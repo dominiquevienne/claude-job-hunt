@@ -33797,6 +33797,7 @@ class AnATSWhoseListPageCarriesEveryPublicationAsJSONWithItsAddressesAndApplicat
         self.assertEqual((a["id"], a["title"], a["company"], a["places"], a["country"], a["published"], a["url"]),
                          ("71095", "ServiceNow Developer", "Finanz Informatik Technologie Service GmbH & Co. KG", ["Fellbach"], "DE", "2026-02-18", "https://fi-ts-karriere.dvinci-easy.com/de/jobs/71095/senior-servicenow-platform-developer-mwd"))
         self.assertEqual(a["description"], "Wir suchen Dich.\nFragen an Frau Muster: [telephone withheld], [e-mail withheld]. Start ab 01.10.2026.")
+        self.assertEqual((a["withheld_fields"], a.get("contacts_withheld")), (["e-mail", "premises:street", "telephone"], True), "#1321: the ad's scrubbed text joins the street")
         for secret in ("Wilhelm-Pfitzer", "70736", "123 456", "muster@", "logo.png", "applyApi"):
             self.assertNotIn(secret, raw, secret)
         pub2 = self._pub(71095, "Developer"); pub2["jobOpening"]["company"] = None
@@ -64881,6 +64882,69 @@ class AStructuredContactIsNamedOnDayforceHrmanagerEmplyInrecruitingAndPaylocity(
         self.assertIsNone(r["withheld_fields"])
         self.assertNotIn("contacts_withheld", r)
 
+
+class TraffitAndDvinciDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
+    """**#1321, the slice after the ten, 2026-11-30.** Traffit set `contacts_withheld:
+    True` as a CONSTANT; d.vinci's docstring promised it "on every record" and the code
+    never set it at all. Traffit now declares a marker of its scrub (the postcode and the
+    coordinates it drops reach nobody); d.vinci a marker, or the street a location's
+    `address` filled. Both ways for each: present when something reaching a person left,
+    ABSENT when nothing did."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321b_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_traffit_row_reads_the_scrub_markers_both_ways(self):
+        m = self._m("traffit")
+        it = {"advertId": 1, "name": "QA", "description": "<p>Pisz: rekrutacja@scalo.pl</p>",
+              "locations": [{"locality": "Warszawa", "iso": "pl", "postcode": "00-001", "latitude": 52.2, "longitude": 21.0}]}
+        r = m.row(it, "scalo.traffit.com", None)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.row(dict(it, description="<p>Testy.</p>"), "scalo.traffit.com", None)
+        self.assertIsNone(r["withheld_fields"], "a postcode and coordinates reach nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_traffit_ad_reads_the_scrub_markers_both_ways(self):
+        m = self._m("traffit")
+        page = ('<html><body><h1 class="advert-data__name">QA</h1><article class="main__article">'
+                '<div class="article__content"><p>%s</p></div></article></body></html>')
+
+        def ad(t):
+            m.request = lambda u: (200, page % t)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://scalo.traffit.com/public/an/" + "a" * 40))
+            return json.loads(out.getvalue())
+        r = ad("Tel. 512 345 678")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
+        r = ad("Testy oprogramowania.")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_dvinci_names_the_filled_street_and_nothing_when_the_address_carries_none(self):
+        m = self._m("dvinci")
+        loc = {"country": {"isoA2": "DE"}, "latitude": 48.8, "longitude": 9.3,
+               "address": {"address1": None, "address2": "Wilhelm-Pfitzer-Straße 1", "zipCode": "70736", "city": "Fellbach"}}
+        p = {"id": 7, "position": "Azubi", "jobOpening": {"name": "Azubi", "locations": [loc]}}
+        r = m.record(p, "fi-ts-karriere.dvinci-easy.com", "de")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["premises:street"], True))
+        self.assertNotIn("Pfitzer", json.dumps(r, ensure_ascii=False))
+        bare = dict(loc, address={"address1": "", "address2": None, "zipCode": "70736", "city": "Fellbach"})
+        r = m.record(dict(p, jobOpening={"name": "Azubi", "locations": [bare]}), "fi-ts-karriere.dvinci-easy.com", "de")
+        self.assertIsNone(r["withheld_fields"], "a zip and coordinates reach nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_dvinci_ad_adds_the_description_markers_to_the_declaration(self):
+        m = self._m("dvinci")
+        r = m.record({"id": 7, "jobOpening": {"locations": []}}, "x.dvinci-easy.com", "de")
+        self.assertNotIn("contacts_withheld", r)
+        r["description"] = m.scrub("Fragen? 0711 123456 — ab 01.10.2026")
+        m.declare(r, {"locations": []})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
+        self.assertIn("01.10.2026", r["description"], "a date is not a telephone")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
