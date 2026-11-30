@@ -37,7 +37,17 @@ jobLocation, datePosted, validThrough, employmentType, baseSalary as free text i
 määräytyy KVTES … 2 312,36 e» — emitted as `salary_text`, never parsed into a number, unit not
 stated) and the text. **The contact person — name, e-mail, telephone — is on every ad, in its
 own block and often inside the text; the block is dropped and the text is scrubbed of e-mail
-addresses and Finnish telephone numbers before it is emitted.** The «Hae työpaikkaa» application
+addresses and Finnish telephone numbers before it is emitted.**
+
+**RE-MEASURED 2026-11-30 17:59 UTC (#1321).** The walk had returned «the site counts 1576 and the
+first page carries no card»: the ordinary postings are now `<basic-job-card …>` (same attributes,
+12 a page, 132 pages) and `<job-card is-promoted="true">` is kept for the four promoted ones only;
+both are read, the promoted still skipped by their own attribute. The contact block is
+`<ip-details title="Yhteystiedot">`, OUTSIDE the JobPosting, and it writes addresses as
+`name(at)host.fi` — the scrub now strikes that form too. The block is READ, never emitted:
+`withheld_fields` names what it held line by line (`contact:e-mail`, `contact:telephone`,
+`contact:name`), with the scrub's markers and the JobPosting's `streetAddress`
+(`premises:street`); `contacts_withheld` only when one of them reaches a person. The «Hae työpaikkaa» application
 is the site's own form and is never touched.
 """
 
@@ -55,16 +65,20 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import lines, present, taken, withheld_a_contact
 
 BOARDS = {"kuntarekry": "kuntarekry.fi", "valtiolle": "valtiolle.fi"}   # one operator, one template — each host measured before it was listed
 HOST = "kuntarekry.fi"
 BASE = f"https://{HOST}"
 LIST = f"{BASE}/fi/tyopaikat/"
-PAGE_SIZE = 24
-CARD_RE = re.compile(r"<job-card\b([^>]*)>", re.S)
+PAGE_SIZE = 12   # 24 until the site moved its ordinary postings to `<basic-job-card>` (measured 2026-11-30)
+# **2026-11-30: the site renders the ordinary postings as `<basic-job-card>` (12 a page) and keeps `<job-card>`
+# for its promoted ones only** — read as `<job-card>` alone, the first page "carried no card" against a count of 1 576.
+CARD_RE = re.compile(r"<(?:basic-)?job-card\b([^>]*)>", re.S)
 PAGER_RE = re.compile(r'<ip-pagination\b([^>]*)>', re.S)
 DETAIL_RE = re.compile(r"^https?://(?:www\.)?(kuntarekry|valtiolle)\.fi/fi/tyopaikat/([a-z0-9][a-z0-9.-]*-[a-z0-9-]+)/?$", re.I)
-MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# `(at)` / `[at]` are how a municipality writes an address in its contact block («teppo.vuorenpaa(at)kouvola.fi») — an address all the same
+MAIL_RE = re.compile(r"[\w.+-]+(?:@|\(at\)|\[at\])[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d.])(?:\+358|0)\s?\d{1,3}(?:[ -]?\d{2,4}){2,3}(?!\d)")   # a Finnish number in any of its spacings; a date (1.10.2026) never starts with 0 after a dot
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -265,6 +279,26 @@ def jsonld(body):
     return None
 
 
+# the contact block — `<ip-details … title="Yhteystiedot">` — is read, never emitted; its lines are classed by the scrub's own expressions
+CONTACT_OPEN_RE = re.compile(r'<ip-details\b[^>]*\btitle="Yhteystiedot"[^>]*>', re.S)
+DETAILS_RE = re.compile(r"</?ip-details\b[^>]*>", re.S)
+STREET = {"premises:street": [("jobLocation", "address", "streetAddress")]}
+
+
+def contact_block(body):
+    """The witness names of what the dropped contact block held, one per line — a name alone reaches nobody."""
+    m = CONTACT_OPEN_RE.search(body or "")
+    if not m:
+        return set()
+    depth, end = 1, len(body)
+    for t in DETAILS_RE.finditer(body, m.end()):
+        depth += -1 if t.group(0).startswith("</") else 1
+        if depth == 0:
+            end = t.start()
+            break
+    return lines(text(body[m.end():end]).split("\n"), MAIL_RE, PHONE_RE)
+
+
 def cmd_ad(a):
     m = DETAIL_RE.match((a.url or "").strip())
     if not m:
@@ -284,7 +318,7 @@ def cmd_ad(a):
     addr = loc.get("address") if isinstance(loc.get("address"), dict) else {}
     sal = d.get("baseSalary") if isinstance(d.get("baseSalary"), dict) else {}
     key = jv.get("job-ext-id") or m.group(2).rsplit("-", 1)[-1]
-    print(json.dumps({
+    rec = {
         "source": board, "country": "FI", "ledger_id": f"{board}:key:{key}", "key": key, "url": a.url,
         "title": d.get("title") or jv.get("job-title") or None,
         "employer": d.get("hiringOrganization") if isinstance(d.get("hiringOrganization"), str) else (d.get("hiringOrganization") or {}).get("name"),
@@ -295,15 +329,19 @@ def cmd_ad(a):
         "salary_text": scrub(sal.get("value")) if isinstance(sal.get("value"), str) else None,   # free text — «Palkkaus määräytyy KVTES …» — never parsed into a number
         "salary_currency": sal.get("currency") or None, "salary_unit_stated": False,
         "description": scrub(text(d.get("description") or ""))[:20000] or None,
-        "contacts_withheld": True,   # the contact person's block (name, e-mail, telephone) is not read; the text is scrubbed
         "language": "fi",
-    }, ensure_ascii=False))
+    }
+    # the contact block (name, e-mail, telephone) is read and never emitted; the street of the JobPosting is not emitted
+    rec["withheld_fields"] = sorted(set(taken(rec)) | set(present(d, STREET)) | contact_block(body)) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
+    print(json.dumps(rec, ensure_ascii=False))
 
 
 def main():
     p = argparse.ArgumentParser(description="Kuntarekry — Finland's municipal recruitment service through the job cards its pages render; the site's own count beside every walk; no contact ever leaves. Issue #373.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("search", help="the open postings, 24 a page, 2 s apart, 10 pages unless told otherwise; --filter is a path segment the site itself links (espoo, pirkanmaa, sosiaaliala, an organisation's slug)")
+    s = sub.add_parser("search", help="the open postings, 12 a page, 2 s apart, 10 pages unless told otherwise; --filter is a path segment the site itself links (espoo, pirkanmaa, sosiaaliala, an organisation's slug)")
     s.add_argument("--host", default="kuntarekry", help="the board: kuntarekry (default) or valtiolle — one operator, one template")
     s.add_argument("--filter")
     s.add_argument("--pages", type=int, default=10)

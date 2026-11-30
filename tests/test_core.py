@@ -53960,8 +53960,11 @@ class ADeclarationOfWithholdingIsBackedByAnActualRedaction(unittest.TestCase):
         self.assertGreater(len(sites) + derives, 110,
                            "trop peu de sites d'emission : le balayage est inerte "
                            "(%d litteraux + %d derives)" % (len(sites), derives))
-        self.assertGreater(len(sites), 0,
-                           "`_sites` ne voit plus aucun dict litteral : il est inerte")
+        # **#1321 est SOLDÉ le 30.11.2026 : zéro site littéral, et c'est l'état voulu.** Le
+        # plancher `len(sites) > 0` qui vivait ici tirait donc sur une migration achevée ;
+        # ce qui prouve que `_sites` n'est pas devenu inerte est désormais la mutation de
+        # `test_the_guard_reddens_when_a_declaration_loses_its_backing`, qui réinjecte une
+        # constante dans un vrai porteur et exige que `_sites` la voie.
 
     def test_no_record_declares_a_withholding_nothing_in_it_went_through(self):
         """La déclaration suit ce qui a RÉELLEMENT traversé l'expurgation.
@@ -53979,18 +53982,44 @@ class ADeclarationOfWithholdingIsBackedByAnActualRedaction(unittest.TestCase):
                          "dans le record n'a traverse l'expurgation de leur "
                          "adaptateur : " + ", ".join(nus))
 
+    def test_no_adapter_states_the_declaration_as_a_constant_any_more(self):
+        """**#1321, soldé le 30.11.2026 : `contacts_withheld` n'est plus une constante
+        littérale nulle part.** Chaque porteur la DÉRIVE de ce qui a quitté le record
+        (`withheld_a_contact`). Une garde ABSOLUE plutôt qu'un adossement : une
+        constante adossée reste une constante, `True` sur un record dont le scrub n'a
+        rien retiré (le résidu que le docstring de cette classe déclarait)."""
+        litteraux = ["%s:%d" % (nom, ligne) for nom, src in self._porteurs()
+                     for ligne, _a in self._sites(src, nom)]
+        self.assertEqual(litteraux, [], "ces records posent `contacts_withheld` en CONSTANTE : "
+                         "la deriver de `withheld_fields` par `withheld_a_contact` (#1321) — " + ", ".join(litteraux))
+
+    def test_the_constant_reinjected_into_a_real_carrier_is_seen(self):
+        """**La mutation vit DANS la suite** : une constante réinjectée dans un porteur
+        réel doit être vue par `_sites`, sinon la garde absolue ci-dessus est verte en
+        n'ayant pas regardé. `mut != src` est asserté avant de juger."""
+        nom = "traffit.py"
+        with io.open(os.path.join(SCRIPTS, nom), encoding="utf-8") as fh:
+            src = fh.read()
+        mut = src.replace('    r = {\n        "source": BOARD,', '    r = {\n        "contacts_withheld": True, "source": BOARD,', 1)
+        self.assertNotEqual(mut, src, "la mutation n'a MUTE personne")
+        compile(mut, nom, "exec")
+        self.assertEqual(self._sites(src, nom), [])
+        self.assertTrue(self._sites(mut, nom), "`_sites` ne voit pas une constante reinjectee : il est inerte")
+
     def test_the_guard_reddens_when_a_declaration_loses_its_backing(self):
         """**La mutation vit DANS la suite**, pour que le contraste soit rejoué à
         chaque run plutôt que promis une fois dans un rapport.
 
-        On prend un porteur ADOSSÉ, on retire l'appel d'expurgation de son
-        source, et le prédicat doit basculer. Si la mutation ne mutait pas, le
-        vert ne dirait rien : `mut != src` est asserté avant de juger.
+        On prend un porteur, on y réinjecte une constante ADOSSÉE à son scrub, puis
+        on retire l'appel d'expurgation : le prédicat doit basculer. Depuis que #1321
+        a retiré toutes les constantes, le porteur adossé se FABRIQUE ainsi sur un
+        source réel. `mut != src` est asserté avant de juger.
         """
-        candidats = [(nom, src) for nom, src in self._porteurs()
-                     if any(a for _l, a in self._sites(src, nom))]
-        self.assertTrue(candidats, "aucun porteur adosse : rien a muter")
-        nom, src = candidats[0]
+        nom = "traffit.py"
+        with io.open(os.path.join(SCRIPTS, nom), encoding="utf-8") as fh:
+            base = fh.read()
+        src = base.replace('    r = {\n        "source": BOARD,', '    r = {\n        "contacts_withheld": True, "source": BOARD,', 1)
+        self.assertNotEqual(src, base)
         mut = re.sub(r"\bscrub\(", "str(", src, count=0)
         self.assertNotEqual(mut, src, "la mutation n'a MUTE personne")
         compile(mut, nom, "exec")
@@ -65072,6 +65101,59 @@ class ERecruiterTalacomEezyAndNvbDeclareOnlyWhatLeftTheRecord(unittest.TestCase)
         bare = page.replace(', "email": "c@d.eu"', "")
         self.assertNotEqual(bare, page)
         r = ad(bare)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+
+class KuntarekryReadsItsNewCardsAndDeclaresWhatItsContactBlockHeld(unittest.TestCase):
+    """**#1321, kuntarekry, 2026-11-30.** The walk rendered «the site counts 1576 and the
+    first page carries no card»: the ordinary postings moved to `<basic-job-card>` and
+    `<job-card>` stayed for the promoted ones. And the ad set `contacts_withheld: True` as a
+    CONSTANT while dropping its contact block unread. The block —
+    `<ip-details title="Yhteystiedot">`, outside the JobPosting — is now read, never
+    emitted, and declared line by line; an address written `name(at)host.fi` is an
+    address for the scrub too. Both ways."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1321k", os.path.join(SCRIPTS, "kuntarekry.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_basic_job_cards_are_read_and_promoted_ones_still_skipped(self):
+        m = self._m()
+        body = ('<li><basic-job-card theme="kuntarekry" profit-center="Kouvolan kaupunki" title="Juristi" publication-date="30.11.2026" '
+                'publication-end="14.12.2026" publication-end-time="23:59" url="/fi/tyopaikat/juristi-kvl-10-32-26/" job-id="1933827" job-key="KVL-10-32-26"></basic-job-card></li>'
+                '<job-card\n is-promoted="true"\n extended title="Mainos" url="/fi/tyopaikat/mainos-1/" job-id="9"></job-card>')
+        rows = m.cards(body)
+        self.assertEqual([(r["id"], r["key"], r["employer"]) for r in rows], [("1933827", "KVL-10-32-26", "Kouvolan kaupunki")])
+
+    def test_the_scrub_strikes_an_address_written_with_at(self):
+        m = self._m()
+        self.assertEqual(m.scrub("teppo.vuorenpaa(at)kouvola.fi, puh. 020 615 8585"), "[e-mail withheld], puh. [telephone withheld]")
+
+    def test_the_ad_declares_what_its_contact_block_held_and_nothing_when_it_held_no_reach(self):
+        m = self._m()
+        ld = json.dumps({"@context": "https://schema.org", "@type": "JobPosting", "title": "Juristi", "description": "<p>Tehtävä.</p>",
+                         "hiringOrganization": "Hallintopalvelut", "jobLocation": {"@type": "Place", "address": {"addressLocality": "Kouvola", "postalCode": 45100, "streetAddress": "%s"}}})
+        page = ('<html><head><script type="application/ld+json">' + ld + '</script></head><body><job-view job-ext-id="KVL-10-32-26"></job-view>'
+                '<ip-details headerIcon="envelop2" title="Yhteystiedot" relative>%s</ip-details><ip-details title="Muu"><p>Kouvola</p></ip-details></body></html>')
+
+        def ad(street, block):
+            m.request = lambda u, accept=None: (200, page % (street, block))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://kuntarekry.fi/fi/tyopaikat/juristi-kvl-10-32-26/"))
+            return json.loads(out.getvalue())
+        r = ad("Torikatu 10", "<p>Lisätietoja antaa Teppo Vuorenpää</p><p>teppo.vuorenpaa(at)kouvola.fi</p>")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:e-mail", "contact:name", "premises:street"], True))
+        self.assertNotIn("Vuorenp", json.dumps(r, ensure_ascii=False))
+        r = ad("", "<p>puh. 020 615 8585</p>")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:telephone"], True))
+        r = ad("", "<p>Lisätietoja antaa Teppo Vuorenpää</p>")
+        self.assertEqual(r["withheld_fields"], ["contact:name"])
+        self.assertNotIn("contacts_withheld", r, "a name identifies, it does not reach")
+        r = ad("", "")
         self.assertIsNone(r["withheld_fields"])
         self.assertNotIn("contacts_withheld", r)
 
