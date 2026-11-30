@@ -64748,5 +64748,117 @@ class AContactBlockOrStreetNoScrubMarksIsNamedOnTheFiveAdapters(unittest.TestCas
         self.assertIs(m.card_line(carte % "Dayton\\nTennessee 37321\\nUnited States")["_street"], False)
 
 
+class AStructuredContactIsNamedOnDayforceHrmanagerEmplyInrecruitingAndPaylocity(unittest.TestCase):
+    """**#1321, the slice after the five, 2026-11-30.** These five set
+    `contacts_withheld: True` as a CONSTANT. Each now names what left the record —
+    a scrub marker (`taken`), or a STRUCTURED contact the source filled (`present`):
+    Dayforce the site-info correspondence address; HR-Manager the hiring manager and
+    the recruiters, the department's street, and the advert's `contact` block line by
+    line; Emply a contact fact and the street/postcode trimmed off `location`;
+    Inrecruiting the JobPosting's `streetAddress`; Paylocity `JobLocation.Address`.
+    Both ways for each: the declaration when the source filled it, its ABSENCE when it
+    did not — the constant could only pass the first."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_dayforce_names_the_correspondence_address_only_when_site_info_filled_it(self):
+        m = self._m("dayforce")
+        p = {"jobPostingId": 7, "jobTitle": "Educator", "jobDescription": "<p>Teach.</p>", "postingLocations": [{"isoCountryCode": "US", "cityName": "Pittsburgh"}]}
+        r = m.record(p, "en-US", "car", "CANDIDATEPORTAL", "Carnegie", {"clientCorrespondanceEmailAddress": "hr@carnegiemuseums.org"})
+        self.assertEqual(r["withheld_fields"], ["employer_email"])
+        self.assertIs(r["contacts_withheld"], True)
+        self.assertNotIn("hr@carnegie", json.dumps(r))
+        r = m.record(p, "en-US", "car", "CANDIDATEPORTAL", "Carnegie", {"clientCorrespondanceEmailAddress": ""})
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+        r = m.record(dict(p, jobDescription="<p>Write to a.b@c.org</p>"), "en-US", "car", "CANDIDATEPORTAL", "Carnegie", {})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+
+    def test_hrmanager_names_the_people_and_the_street_the_item_filled_and_nothing_else(self):
+        m = self._m("hrmanager")
+        it = {"Id": 1, "Name": "Job", "CustomerName": "Region", "Department": {"Address": "", "City": "Vejle"},
+              "DepartmentTree": {"Address": "Damhaven 12", "Country": "Danmark"},
+              "ProjectLeader": {"Email": "jane@rsyd.dk", "FirstName": "Jane", "Phone": "38633186"}, "ProjectLeaderId": 46459}
+        r = m.row(it, "rsd", None)
+        self.assertEqual(r["withheld_fields"], ["manager:email", "manager:name", "manager:telephone", "premises:street"])
+        self.assertIs(r["contacts_withheld"], True)
+        bare = {"Id": 2, "Name": "Job", "Department": {"Address": "", "POBox": ""}, "DepartmentTree": {"Address": "", "Country": "Danmark"},
+                "ProjectLeader": None, "ProjectLeaderEmail": None, "ProjectLeaderId": 46459, "ProjectAdministratorId": 7}
+        r = m.row(bare, "rsd", None)
+        self.assertIsNone(r["withheld_fields"], "an id reaches nobody")
+        self.assertNotIn("contacts_withheld", r)
+        named = {"Id": 3, "Name": "Job", "ProjectLeader": {"FirstName": "Jane", "LastName": "Doe"}}
+        r = m.row(named, "rsd", None)
+        self.assertEqual(r["withheld_fields"], ["manager:name"])
+        self.assertNotIn("contacts_withheld", r, "a name identifies, it does not reach")
+
+    def test_hrmanager_classes_the_dropped_contact_block_line_by_line(self):
+        m = self._m("hrmanager")
+        blk = ('<p>Om os.</p><div class="contact emptyparent"><div class="question rowheader">Contact</div><div class="contactinfo">'
+               '<div><strong><span>Rikke Dalby</span></strong></div><div>Cheflæge</div><div><span>3062 8065</span></div></div></div>')
+        self.assertEqual(m.contact_block(blk), {"contact:name", "contact:telephone"})
+        nameonly = blk.replace("<div><span>3062 8065</span></div>", "")
+        got = m.contact_block(nameonly)
+        self.assertEqual(got, {"contact:name"})
+        from _withheld import withheld_a_contact
+        self.assertFalse(withheld_a_contact(sorted(got)), "a block that held only a name and a title reached nobody")
+        self.assertEqual(m.contact_block("<p>no block</p>"), set())
+
+    def test_emply_names_a_contact_fact_and_the_trimmed_street_only_when_they_were_there(self):
+        m = self._m("emply")
+        v = {"shortId": "ab", "location": "Kingosvej 1-7, 8230, Åbyhøj, Denmark",
+             "translations": [{"languageKey": "da-DK", "title": "Job", "content": "<p>Ok.</p>",
+                               "factDatas": [{"title": "1. Kontaktperson", "text": "Ole Hansen"}, {"title": "Telefon", "text": "+45 87 15 00 00"}]}]}
+        r = m.row(v, "aarhus.emply.net", "da-DK", None)
+        self.assertEqual(r["withheld_fields"], ["contact:name", "contact:telephone", "premises:street"])
+        self.assertIs(r["contacts_withheld"], True)
+        bare = {"shortId": "cd", "location": "Åbyhøj, Denmark", "translations": [{"languageKey": "da-DK", "title": "Job", "content": "<p>Ok.</p>", "factDatas": []}]}
+        r = m.row(bare, "aarhus.emply.net", "da-DK", None)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_inrecruiting_list_reads_the_markers_and_the_ad_reads_the_street(self):
+        m = self._m("inrecruiting")
+        url = "https://x.intervieweb.it/acme/jobs/dev-1/it/"
+        r = m.row(url, "Dev", {"Sede": "Ascoli"}, "Scrivi a hr@acme.it", "x.intervieweb.it", None)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.row(url, "Dev", {"Sede": "Ascoli"}, "Sviluppatore.", "x.intervieweb.it", None)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+        def ad(street):
+            addr = {"addressLocality": "Ascoli", "addressCountry": "IT"}
+            if street:
+                addr["streetAddress"] = "Via Roma 1"
+            ld = json.dumps({"@context": "https://schema.org", "@type": "JobPosting", "title": "Dev", "description": "<p>Ok.</p>",
+                             "hiringOrganization": {"name": "Acme"}, "jobLocation": {"address": addr}})
+            m.request = lambda u, **k: (200, f'<script type="application/ld+json">{ld}</script>')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://x.intervieweb.it/acme/jobs/dev-1/it/"))
+            return json.loads(out.getvalue())
+        r = ad(True)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["premises:street"], True))
+        self.assertNotIn("Via Roma", json.dumps(r))
+        r = ad(False)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_paylocity_names_the_location_street_only_when_it_was_filled(self):
+        m = self._m("paylocity")
+        j = {"JobId": 5, "JobTitle": "Dev", "Description": "<p>Ok.</p>", "JobLocation": {"City": "Austin", "Country": "USA", "Address": "1 Main St", "Address2": ""}}
+        r = m.record(j, "recruiting.paylocity.com", "g", "Acme")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["premises:street"], True))
+        self.assertNotIn("Main St", json.dumps(r))
+        j["JobLocation"]["Address"] = ""
+        r = m.record(j, "recruiting.paylocity.com", "g", "Acme")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

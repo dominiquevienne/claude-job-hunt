@@ -30,7 +30,8 @@ streetAddress — not emitted —, description).
 
 WITHHELD: the street of the workplace; e-mail addresses and telephone
 numbers in the texts; the application (a form with a session) never
-touched; `contacts_withheld` on every record. The list states a place
+touched; `contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record — a marker of the scrub, or the
+street the job page's JobPosting filled. The list states a place
 («Ascoli Piceno Italia»), no country code; `--country-code` on `jobs`
 stamps the rows and says so.
 """
@@ -51,6 +52,7 @@ from _ldjson import postings as ld_postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 BOARD = "inrecruiting"
 DOMAIN = "intervieweb.it"
@@ -161,13 +163,16 @@ def row(url, title, infos, excerpt, host, stamp):
     m = JOB_RE.match(urllib.parse.urlsplit(url).path)
     slug = m.group(2) if m else url.rstrip("/").split("/")[-2]
     place = infos.get("Sede") or infos.get("Location") or infos.get("Luogo")
-    return {
+    _emis = {
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{host}:{slug}", "id": slug, "url": url,
         "title": title, "place": place, "country": stamp,
         "function": infos.get("Professione/Funzione") or infos.get("Profession/Function") or infos.get("Funzione"),
         "fields": infos, "summary": scrub(excerpt),
-        "contacts_withheld": True,
     }
+    _emis["withheld_fields"] = taken(_emis) or None
+    if withheld_a_contact(_emis["withheld_fields"] or ()):
+        _emis["contacts_withheld"] = True
+    return _emis
 
 
 def list_call(page_body, host, referer, section, number):
@@ -272,8 +277,10 @@ def cmd_ad(a):
         # streetAddress and postalCode are not emitted
         "posted": p.get("datePosted"), "closes": p.get("validThrough"), "employment_type": p.get("employmentType"),
         "description": (scrub(text(p.get("description"))) or "")[:20000] or None,
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = sorted(set(taken(r)) | set(present(addr, {"premises:street": [("streetAddress",)]}))) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 

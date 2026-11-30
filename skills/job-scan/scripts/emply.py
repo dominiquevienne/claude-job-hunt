@@ -34,7 +34,8 @@ facts that name a contact («1. Kontaktperson», telephone, e-mail);
 descriptions scrubbed of e-mail addresses
 and telephone numbers (the adverts name a contact with both); the
 application (`/apply/…`, a form with reCAPTCHA) never touched;
-`contacts_withheld` on every record.
+`contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record — a
+marker of the scrub, a contact fact, the street or postcode trimmed from `location`.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -52,6 +53,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import lines, taken, withheld_a_contact
 
 BOARD = "emply"
 DOMAIN = "career.emply.com"
@@ -189,19 +191,21 @@ def translation_of(v, lang):
 def row(v, host, lang, stamp):
     t = translation_of(v, lang)
     city, cc, cn = place_of(v.get("location"))
-    facts = {}
+    facts, contact = {}, []
     for f in (t.get("factDatas") or []):
         if not isinstance(f, dict) or not f.get("title") or not f.get("text") or f.get("factId") == "job_title":
             continue
         if CONTACT_FACT_RE.search(f["title"]) or CONTACT_FACT_RE.search(str(f.get("factId") or "")):
-            continue                                        # «1. Kontaktperson» and its kind: the contact, withheld
+            contact.append(f["text"])                       # «1. Kontaktperson» and its kind: the contact, withheld
+            continue
         val = f["text"]
         if val == v.get("location"):                        # the location fact repeats the address — trimmed the same way
             val = ", ".join(without_address(val)) or None
         if val:
             facts[f["title"]] = val
     url = v.get("externalCseAdLink") or f"https://{host}/ad/{v.get('titleAsUrl')}/{v.get('shortId')}"
-    return {
+    loc_parts = [p.strip() for p in (v.get("location") or "").split(",") if p.strip()]
+    _emis = {
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{host}:{v.get('shortId') or v.get('id')}", "id": v.get("shortId") or v.get("id"),
         "number": v.get("number"), "url": url, "title": t.get("title") or v.get("title"),
         "department": v.get("department") or None, "place": city, "country": cc or stamp, "country_name": cn,
@@ -209,8 +213,12 @@ def row(v, host, lang, stamp):
         "published": v.get("published"), "closes": v.get("deadline"), "talent_pool": bool(v.get("talentPool")),
         "language": t.get("languageKey"), "fields": facts,
         "description": (scrub(text(t.get("content"))) or "")[:20000] or None,
-        "contacts_withheld": True,
     }
+    trimmed = {"premises:street"} if len(without_address(v.get("location"))) < len(loc_parts) else set()
+    _emis["withheld_fields"] = sorted(set(taken(_emis)) | lines(contact, MAIL_RE, PHONE_RE) | trimmed) or None
+    if withheld_a_contact(_emis["withheld_fields"] or ()):
+        _emis["contacts_withheld"] = True
+    return _emis
 
 
 def list_page(host, pages):
@@ -314,8 +322,10 @@ def cmd_ad(a):
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{host}:{m.group(2)}", "id": m.group(2), "url": url,
         "title": text(t.group(1)),
         "description": (scrub(text(c)) or "")[:20000] or None,
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 

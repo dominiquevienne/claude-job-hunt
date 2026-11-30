@@ -30,7 +30,9 @@ e-mails, telephones, portraits); the department's street, postal code and
 PO box; the advert page's `contact` block dropped whole and the text
 scrubbed of e-mail addresses and telephone numbers; the application form
 (`SkipAdvertisement=True`, refused in writing anyway) never touched;
-`contacts_withheld` on every record.
+`contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record — a
+marker of the scrub, a person the item filled, the department's street, a line of the
+page's contact block.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -48,6 +50,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import lines, present, taken, withheld_a_contact
 
 BOARD = "hrmanager"
 API_HOST = "api.hr-manager.net"
@@ -180,13 +183,33 @@ def country_of(name):
     return COUNTRIES.get(n.lower())
 
 
+# what an item FILLS and a row never carries: the people, and the premises' address. The ids
+# (`ProjectLeaderId`, `ProjectAdministratorId`) reach nobody and are not named.
+PEOPLE = {
+    "manager:email": [("ProjectLeader", "Email"), ("ProjectLeaderEmail",), ("Users", "ProjectLeader", "Email"), ("Users", "ProjectParticipants", "Email")],
+    "manager:telephone": [("ProjectLeader", "Phone"), ("Users", "ProjectLeader", "Phone"), ("Users", "ProjectParticipants", "Phone")],
+    "manager:name": [("ProjectLeader", "FirstName"), ("ProjectLeader", "LastName"), ("Users", "ProjectParticipants", "FirstName"), ("Users", "ProjectParticipants", "LastName")],
+    "premises:street": [("Department", "Address"), ("Department", "POBox"), ("DepartmentTree", "Address"), ("DepartmentTree", "POBox")],
+}
+HEADER_RE = re.compile(r'<div class="question rowheader">.*?</div>', re.S)
+NODE_RE = re.compile(r">([^<>]+)<")
+
+
+def contact_block(c):
+    """The lines of the advert's `contact` block, classed — the block is dropped whole, so what it held is named here."""
+    m = CONTACT_RE.search(c or "")
+    if not m:
+        return set()
+    return lines([htmlmod.unescape(t) for t in NODE_RE.findall(HEADER_RE.sub("", m.group(0)))], MAIL_RE, PHONE_RE)
+
+
 def row(it, alias, country_stamp):
     tree = it.get("DepartmentTree") if isinstance(it.get("DepartmentTree"), dict) else {}
     dept = it.get("Department") if isinstance(it.get("Department"), dict) else {}
     url = it.get("AdvertisementUrlSecure") or it.get("AdvertisementUrl")
     langs = [l.get("Code") for l in (it.get("Languages") or []) if isinstance(l, dict) and l.get("Code")]
     country = country_of(tree.get("Country") or dept.get("Country")) or country_stamp
-    return {
+    _emis = {
         "source": BOARD, "tenant": alias, "ledger_id": f"{BOARD}:{alias}:{it.get('Id')}", "id": it.get("Id"),
         "url": url, "title": it.get("Name"), "company": it.get("CustomerName"),
         "department": (dept.get("Name") or "").strip() or None, "organisation": tree.get("Name"),
@@ -199,8 +222,11 @@ def row(it, alias, country_stamp):
         "starts": "ASAP" if it.get("StartDateASAP") else when(it.get("StartDate")),
         "summary": scrub(text(it.get("ShortDescription"))), "languages": langs or None,
         # ProjectLeader*, ProjectParticipants, Users, ProjectAdministratorId — the hiring manager and the recruiters — are never emitted
-        "contacts_withheld": True,
     }
+    _emis["withheld_fields"] = sorted(set(taken(_emis)) | set(present(it, PEOPLE))) or None
+    if withheld_a_contact(_emis["withheld_fields"] or ()):
+        _emis["contacts_withheld"] = True
+    return _emis
 
 
 def page(alias, skip):
@@ -282,8 +308,10 @@ def cmd_ad(a):
         "title": text(t.group(1)),
         "description": (scrub(text(content)) or "")[:20000] or None,
         # the page's `contact` block (name, title, telephone, portrait) is dropped whole
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = sorted(set(taken(r)) | contact_block(c)) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 
