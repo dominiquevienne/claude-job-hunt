@@ -29,7 +29,8 @@ THE AD. A JSON-LD JobPosting — `datePosted`, `validThrough`, `employmentType`,
 the contract; the description in `d-information`, scrubbed. **The «İletişim» block prints
 telephone numbers the site masks («0537 611 ** **») and unmasks only to a signed-in account
 — never read, never asked for; the description is scrubbed of Turkish telephone numbers and
-e-mail addresses; `contacts_withheld` on every record.** The application form
+e-mail addresses; `contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record — a
+marker of the scrub; a number the site MASKS reaches nobody and is not named.** The application form
 (`basvuru_yap.php`) is refused in writing and never touched.
 
 Measured 2026-09-14 01:5x UTC by the declared client, the guard on the exact path: `/is-ilanlari`
@@ -51,6 +52,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "www.eleman.net"
 LIST = f"https://{HOST}/is-ilanlari"
@@ -157,7 +159,7 @@ def cards(body):
             place = parts[1] if len(parts) > 1 and parts[1] else None
         ben = BENEFITS_RE.search(block)
         texts = TEXT_RE.findall(block)
-        out.append({
+        out.append(declare({
             "source": "eleman", "country": "TR", "ledger_id": f"eleman:{m.group(1)}", "id": m.group(1),
             "url": url, "title": text(t.group(1)) if t else None,
             "employer": employer, "place": place,
@@ -167,9 +169,17 @@ def cards(body):
             "apply_by_telephone": "Telefonla başvuru" in block,   # the badge; the number itself is never read
             "salary_stated": "Maaş Bilgisi Olan" in block,
             "highlighted": "renkli-ilan" in classes,   # a paid, coloured card
-            "contacts_withheld": True, "language": "tr",
-        })
+            "language": "tr",
+        }))
     return out
+
+
+def declare(r):
+    """`withheld_fields` from the scrub's markers; `contacts_withheld` only when one reaches a person."""
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"]):
+        r["contacts_withheld"] = True
+    return r
 
 
 def cmd_list(a):
@@ -282,7 +292,7 @@ def cmd_ad(a):
     unit = (sal.get("unitText") or "").lower() or None
     if value is None and bx["salary_text"]:
         value = num(bx["salary_text"])
-    print(json.dumps({
+    print(json.dumps(declare({
         "source": "eleman", "country": "TR", "ledger_id": f"eleman:{m.group(1)}", "id": m.group(1), "url": url,
         "title": htmlmod.unescape(ld.get("title") or "").strip() or (text(re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S).group(1)) if re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S) else None),
         "employer": htmlmod.unescape(org.get("name") or "").strip() or None, "employer_url": org.get("url") or None,
@@ -296,8 +306,8 @@ def cmd_ad(a):
         "posted": (ld.get("datePosted") or "")[:10] or None, "valid_through": (ld.get("validThrough") or "")[:10] or None,
         "description": scrub(text(desc.group(1))) if desc else scrub(text(htmlmod.unescape(ld.get("description") or ""))),
         # the «İletişim» block — masked telephone numbers, unmasked to a signed-in account only — is never read
-        "contacts_withheld": True, "language": "tr",
-    }, ensure_ascii=False))
+        "language": "tr",
+    }), ensure_ascii=False))
     note(f"{url}: read; the «İletişim» block is never read, the description is scrubbed.")
 
 

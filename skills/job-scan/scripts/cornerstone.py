@@ -43,7 +43,8 @@ narrows to 12 (a filter that reduces); the requisition's `jobDetails` 200 with t
 **WITHHELD:** `hiringManagerId`, `owners`, `reviewers`, `positionOUId` (people and org ids) never
 emitted; the descriptions scrubbed of e-mail addresses and telephone numbers; the application
 (`companyApplyUrl` is the requisition page, printed as `url`; the apply workflow never touched);
-`contacts_withheld` on every record. The token is used for the two calls the page makes and is
+`contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record
+— a marker of the scrub (the people's ids reach nobody and are not named). The token is used for the two calls the page makes and is
 never printed.
 """
 
@@ -62,6 +63,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 TENANT_HOST_RE = re.compile(r"^([a-z0-9][a-z0-9\-]*)\.csod\.com$")
 API_HOST_RE = re.compile(r"^[a-z0-9\-]+\.api\.csod\.com$")
@@ -212,11 +214,19 @@ def search_page(ctx, site, page, country_code=None):
     return data
 
 
+def declare(r):
+    """`withheld_fields` from the scrub's markers; `contacts_withheld` only when one reaches a person."""
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"]):
+        r["contacts_withheld"] = True
+    return r
+
+
 def record(r, slug, site):
     locs = [l for l in (r.get("locations") or []) if isinstance(l, dict)]
     first = locs[0] if locs else {}
     rid = r.get("requisitionId")
-    return {
+    return declare({
         "source": "cornerstone", "tenant": f"{slug}/{site}", "country": first.get("country") or None,
         "countries": sorted({l.get("country") for l in locs if l.get("country")}) or None,
         "ledger_id": f"cornerstone:{slug}:{rid}", "id": rid,
@@ -226,8 +236,7 @@ def record(r, slug, site):
         "posted": r.get("postingEffectiveDate") or None,
         "expires": (r.get("postingExpirationDate") or None) if r.get("postingExpirationDate") not in ("-", "") else None,
         "description": scrub(text(r.get("externalDescription"))),
-        "contacts_withheld": True,
-    }
+    })
 
 
 def cmd_jobs(a):
@@ -305,8 +314,8 @@ def cmd_ad(a):
         "posted": (d.get("openDate") or "")[:10] or None,
         "apply_open": str(d.get("allowApply")).lower() == "true",
         "description": scrub(text(d.get("externalDescription"))),
-        "contacts_withheld": True,
     }
+    declare(out)
     print(json.dumps(out, ensure_ascii=False))
 
 

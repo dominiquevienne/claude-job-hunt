@@ -64946,5 +64946,59 @@ class TraffitAndDvinciDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
         self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
         self.assertIn("01.10.2026", r["description"], "a date is not a telephone")
 
+class AdpCornerstoneAndElemanDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
+    """**#1321, the slice after the twelve, 2026-11-30.** Cornerstone and Eleman set
+    `contacts_withheld: True` as a CONSTANT; ADP Workforce Now promised it "on every
+    record" and never set it. All three now read the markers of their own scrub: ADP's
+    postal code, Cornerstone's people ids and Eleman's MASKED telephone block reach
+    nobody and are not named. Both ways for each."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321c_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_adp_list_declares_nothing_and_the_ad_declares_what_its_scrub_took(self):
+        m = self._m("adpworkforcenow")
+        req = {"itemID": "9", "requisitionTitle": "Nurse", "requisitionLocations": [{"address": {"cityName": "Kalaheo", "postalCode": "96741"}}]}
+        r = m.record(req, "89da4960-0000-0000-0000-000000000000", "19000101_000001", "en_US")
+        self.assertIsNone(r["withheld_fields"], "a postal code reaches nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+        def ad(desc):
+            m.api = lambda *a, **k: {"jobRequisition": dict(req, requisitionDescription=desc)}
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=89da4960-0000-0000-0000-000000000000&jobId=9"))
+            return json.loads(out.getvalue())
+        r = ad("<p>Questions: hr@kauai.example</p>")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = ad("<p>Care for patients.</p>")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_cornerstone_record_reads_the_scrub_markers_both_ways(self):
+        m = self._m("cornerstone")
+        req = {"requisitionId": 5, "displayJobTitle": "Chemist", "hiringManagerId": 77, "owners": [1, 2], "locations": [{"country": "DE", "city": "Düsseldorf"}]}
+        r = m.record(dict(req, externalDescription="<p>Kontakt: jobs@henkel.example</p>"), "henkel", "1")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.record(dict(req, externalDescription="<p>Labor.</p>"), "henkel", "1")
+        self.assertIsNone(r["withheld_fields"], "an id reaches nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_eleman_card_declares_only_when_its_summary_lost_a_contact(self):
+        m = self._m("eleman")
+        h = AnOldGeneralistWhosePagerStatesThePagesAndWhoseTelephoneBlockIsMaskedAndNeverRead()
+        card = h._card("garson", "1", "Garson", "Sinpaş", "Ankara")
+        r = m.cards(card)[0]
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail", "telephone"], True))
+        plain = card.replace("Aranıyor, bilgi için 0537 611 22 33 ya da ik@firma.example ...", "Aranıyor, deneyimli garson.")
+        self.assertNotEqual(plain, card)
+        r = m.cards(plain)[0]
+        self.assertIsNone(r["withheld_fields"], "the telephone BADGE is not a number")
+        self.assertNotIn("contacts_withheld", r)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

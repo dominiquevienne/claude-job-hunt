@@ -37,7 +37,8 @@ tenant `89da4960-…` totalNumber 85, five pages, 85 emitted; the requisition's 
 **WITHHELD:** postal codes not emitted (city, region, country are); descriptions scrubbed of e-mail
 addresses and telephone numbers; internal-only postings (`InternalPostingFlag`) skipped; the
 `screeningRequirements`, `sponsoredVisaTypeCodes` and tracking fields not emitted;
-`contacts_withheld` on every record; the application (an ADP account) never touched.
+`contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record
+— a marker of the scrub (a postal code reaches nobody and is not named); the application (an ADP account) never touched.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -55,6 +56,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "workforcenow.adp.com"
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -176,6 +178,14 @@ def fields(r):
     return out
 
 
+def declare(r):
+    """`withheld_fields` from the scrub's markers; `contacts_withheld` only when one reaches a person."""
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"]):
+        r["contacts_withheld"] = True
+    return r
+
+
 def record(r, cid, cc_id, lang):
     f = fields(r)
     locs = [l for l in (r.get("requisitionLocations") or []) if isinstance(l, dict)]
@@ -185,7 +195,7 @@ def record(r, cid, cc_id, lang):
     name = ((first.get("nameCode") or {}).get("shortName") or "").strip()
     tail = name.rsplit(",", 1)[-1].strip().upper() if "," in name else ""
     country = addr.get("countryCode") or (tail if re.match(r"^[A-Z]{2}$", tail) else None)   # the address carries no countryCode; the location's name ends with it («Kalaheo, HI, US»)
-    return {
+    return declare({
         "source": "adpworkforcenow", "tenant": cid, "country": country,
         "ledger_id": f"adpworkforcenow:{cid}:{r.get('itemID')}", "id": r.get("itemID"), "ref": r.get("clientRequisitionID"), "external_id": ext,
         "url": page_url(cid, cc_id, lang, ext or r.get("itemID")),
@@ -194,7 +204,7 @@ def record(r, cid, cc_id, lang):
         "location": ((first.get("nameCode") or {}).get("shortName") or "").strip() or None,
         "work_level": ((r.get("workLevelCode") or {}).get("shortName") or None), "job_class": f.get("JobClass") or None,
         "posted": (r.get("postDate") or "")[:10] or None,
-    }
+    })
 
 
 def cmd_jobs(a):
@@ -262,6 +272,8 @@ def cmd_ad(a):
     out = record(r, cid, cc_id, lang)
     out["url"] = page_url(cid, cc_id, lang, job)
     out["description"] = scrub(text(r.get("requisitionDescription")))
+    out.pop("contacts_withheld", None)
+    declare(out)
     print(json.dumps(out, ensure_ascii=False))
 
 
