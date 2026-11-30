@@ -37,8 +37,8 @@ benefits}. The offer page: `p.offComp`, `h1`, `#divWorkplace`,
 WITHHELD: e-mail addresses and telephone numbers in the texts (the feed's
 descriptions name a contact on some tenants); the GDPR clause (not
 emitted — legal text, 3 KB per item); the application form never
-touched; the coordinates of the workplace; `contacts_withheld` on every
-record.
+touched; the coordinates of the workplace; `contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record — a
+marker of the scrub (the coordinates reach nobody and are not named).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -55,6 +55,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD = "erecruiter"
 SITE_DOMAIN = "pracujunas.pl"
@@ -162,7 +163,7 @@ def row(it, host, company, stamp):
     region = (it.get("region") or {}).get("name") if isinstance(it.get("region"), dict) else None
     comp = it.get("compensationPackage") if isinstance(it.get("compensationPackage"), dict) else {}
     sections = {k: scrub(text(it.get(k))) for k in ("positionDescription", "requirements", "opportunities", "notes", "companyDescription", "experience") if it.get(k)}
-    return {
+    r = {
         "source": BOARD, "tenant": host, "ledger_id": f"{BOARD}:{host}:{it.get('jobOfferRegionId')}", "id": str(it.get("jobOfferRegionId") or ""),
         "offer_id": str(it.get("jobOfferId") or ""), "url": it.get("url"),
         "title": it.get("title"), "company": (it.get("company") or company or "").strip() or None, "brand": it.get("partnership") or None,
@@ -173,8 +174,11 @@ def row(it, host, company, stamp):
         "description": (sections.get("positionDescription") or "")[:20000] or None,
         "sections": {k: v for k, v in sections.items() if k != "positionDescription" and v},
         # applicationLink (the form), clause (the GDPR text) and geolocations are not emitted
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def cmd_jobs(a):
@@ -252,8 +256,10 @@ def cmd_ad(a):
         "title": text(h1.group(1)), "company": text(comp.group(1)) if comp else None,
         "place": text(wp.group(1)) if wp else None, "region": text(rg.group(1)) if rg else None,
         "description": (first or "")[:20000] or None, "sections": sections,
-        "contacts_withheld": True,
     }
+    r["withheld_fields"] = taken(r) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 

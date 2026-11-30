@@ -35,7 +35,9 @@ adapter reads the object for the facts and the posting for the description.
 **WITHHELD:** every `address` (street, zip), `latitude`/`longitude`, `applicationFormURL`,
 `applicationApplyApiURL`, `applicationApplyWhatsAppURL`, the logo; the description scrubbed of
 e-mail addresses and telephones (a Holzapfel ad prints two telephones in its text) — dates
-(«ab 01.10.2026») left alone; `contacts_withheld` on every record; the application never touched.
+(«ab 01.10.2026») left alone; `contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record
+— a marker of the scrub, or the street a location's `address` filled (the zip and the
+coordinates reach nobody and are not named); the application never touched.
 
 `--country-code` filters on `locations[].country.isoA2` — any of a publication's locations — and
 says when a publication carries no country.
@@ -62,6 +64,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 DOMAIN = "dvinci-easy.com"
 NOT_TENANTS = ("www", "app", "static", "api", "login", "admin")
@@ -176,6 +179,18 @@ def names(seq):
     return out or None
 
 
+# what a location FILLS and a record never carries that reaches a person: the street
+STREET = {"premises:street": [("locations", "address", "address1"), ("locations", "address", "address2")]}
+
+
+def declare(r, jo):
+    """`withheld_fields` from the scrub's markers and the filled street; `contacts_withheld` only when one reaches a person."""
+    r["withheld_fields"] = sorted(set(taken(r)) | set(present(jo, STREET))) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
+
+
 def record(p, host, lang):
     jo = p.get("jobOpening") if isinstance(p.get("jobOpening"), dict) else {}
     locs = [l for l in (jo.get("locations") or []) if isinstance(l, dict)]
@@ -188,7 +203,7 @@ def record(p, host, lang):
     company = jo.get("company") if isinstance(jo.get("company"), dict) else {}
     org = jo.get("orgUnit") if isinstance(jo.get("orgUnit"), dict) else {}
     cp = jo.get("contractPeriod") if isinstance(jo.get("contractPeriod"), dict) else {}
-    return {
+    return declare({
         "source": "dvinci", "tenant": host,
         "country": countries[0] if len(countries) == 1 else None, "countries": countries or None,
         "ledger_id": f"dvinci:{host}:{pid}", "id": pid,
@@ -202,7 +217,7 @@ def record(p, host, lang):
         "salary": jo.get("salary") or jo.get("salaryRange") or None,
         "language": p.get("language") or None,
         "published": (p.get("startDate") or jo.get("createdDate") or "")[:10] or None, "expires": (p.get("endDate") or "")[:10] or None,
-    }
+    }, jo)
 
 
 def cmd_jobs(a):
@@ -265,6 +280,8 @@ def cmd_ad(a):
     row["company"] = row["company"] or org.get("name") or None
     row["description"] = scrub(text(desc)) if desc else None
     row["url"] = url
+    row.pop("contacts_withheld", None)
+    declare(row, p.get("jobOpening") if isinstance(p.get("jobOpening"), dict) else {})
     print(json.dumps(row, ensure_ascii=False))
     note(f"{url}: read from the page's own data and its JobPosting; addresses, coordinates, application routes and the logo never emitted; text scrubbed.")
 

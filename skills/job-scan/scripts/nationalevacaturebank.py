@@ -62,6 +62,7 @@ from _ldjson import absent_reason, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, taken, withheld_a_contact
 
 BOARDS = {"nationalevacaturebank": "www.nationalevacaturebank.nl", "intermediair": "www.intermediair.nl"}   # DPG Media's two boards on one template — each measured before it was listed
 BASE = "https://www.nationalevacaturebank.nl"
@@ -251,12 +252,11 @@ def cmd_ad(a):
             return int(float(v))
         except (TypeError, ValueError):
             return None
-    print(json.dumps({
+    rec = {
         "source": key, "country": "NL", "ledger_id": f"{key}:{ident}", "id": ident, "url": a.url,
         "title": text(d.get("title")), "alternate_name": d.get("alternateName"),
         "employer": org.get("name"),
         # `hiringOrganization.email` is a recruiter's own address on this template (a first name at the employer's domain) — a contact, never emitted (#295 fixed what #287 let through)
-        "contacts_withheld": True,
         "employment_type": et if isinstance(et, list) else ([et] if et else []),
         "work_hours": d.get("workHours"),
         "city": addr.get("addressLocality"), "region": addr.get("addressRegion"), "postal_code": addr.get("postalCode"),
@@ -268,7 +268,11 @@ def cmd_ad(a):
         "months_of_experience": money(exp.get("monthsOfExperience")), "education": edu.get("credentialCategory"),
         "direct_apply": d.get("directApply"),
         "description": MAIL_RE.sub("[e-mail withheld]", text(d.get("description")))[:20000], "language": "nl",
-    }, ensure_ascii=False))
+    }
+    rec["withheld_fields"] = sorted(set(taken(rec)) | set(present(org, {"employer_email": [("email",)], "employer_phone": [("telephone",)]}))) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
+    print(json.dumps(rec, ensure_ascii=False))
 
 
 def main():

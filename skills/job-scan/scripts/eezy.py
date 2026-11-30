@@ -56,6 +56,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import present, withheld_a_contact
 
 HOST = "tyopaikat.eezy.fi"
 LIST = f"https://{HOST}/fi"
@@ -235,9 +236,23 @@ def advert_of(body):
     return ad if isinstance(ad, dict) and ad.get("id") else None
 
 
+# the recruiter the ad FILLS and the record never carries
+RECRUITER = {
+    "recruiter:email": [("recruitmentPerson", "email")],
+    "recruiter:telephone": [("recruitmentPerson", "phoneNumber")],
+    "recruiter:name": [("recruitmentPerson", "firstname"), ("recruitmentPerson", "lastname")],
+}
+
+
+def took(raw):
+    """What `scrub` removes from `raw`, named — its contact LINE collapses both kinds into one marker, so the names are read before it does."""
+    s = MAIL_RE.sub("[e-mail withheld]", raw or "")
+    return ({"e-mail"} if s != (raw or "") else set()) | ({"telephone"} if PHONE_RE.search(s) else set())
+
+
 def record(ad, url):
     desc = ad.get("description") or ad.get("descriptionPlain") or ""
-    return {
+    rec = {
         "source": "eezy", "country": "FI", "ledger_id": f"eezy:{ad['id']}", "id": ad["id"], "url": url,
         "title": (ad.get("name") or "").strip() or None, "work_title": (ad.get("worktitle") or "").strip() or None,
         "company": company(ad), "company_hidden": bool(ad.get("hideCustomer")), "company_text": scrub(text(ad.get("customerDescription") or "")), "agency": "Eezy",
@@ -250,8 +265,12 @@ def record(ad, url):
         "apply_host": urllib.parse.urlsplit(ad.get("applyLink") or "").netloc or None,   # the ATS the site sends to — never followed
         "description": scrub(text(desc)),
         # `recruitmentPerson` — first and last name, photo, e-mail, telephone — is on the ad and is never emitted
-        "language": "fi", "contacts_withheld": True,
+        "language": "fi",
     }
+    rec["withheld_fields"] = sorted(took(text(desc)) | took(text(ad.get("customerDescription") or "")) | set(present(ad, RECRUITER))) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
+    return rec
 
 
 def cmd_ad(a):

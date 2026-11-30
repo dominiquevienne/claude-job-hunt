@@ -42,7 +42,8 @@ its expired adverts, no expiry field) — not the route.
 
 WITHHELD: the applicant's e-mail (protected by the host, and scrubbed
 wherever it appears in text) and every telephone number; the «Postuler»
-link; the employer's logo; `contacts_withheld` on every record. Country CD
+link; the employer's logo; `contacts_withheld` (with its witness `withheld_fields`) when a contact actually left the record
+— a marker of the scrub (the protected address is never decoded, so it is not named). Country CD
 on every row.
 """
 
@@ -60,6 +61,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 BOARD, HOST, COUNTRY = "talacom", "www.tala-com.com", "CD"
 BASE = f"https://{HOST}"
@@ -270,8 +272,10 @@ def cmd_ad(a):
            "region": text(ville.group(1)) if ville else None,
            "expires": "-".join(reversed(exp.group(1).split("/"))) if exp else None,
            "posted": webpage_date(body),
-           "description": (scrub(text(desc.group(1))) or "")[:20000] or None,
-           "contacts_withheld": True}
+           "description": (scrub(text(desc.group(1))) or "")[:20000] or None}
+    rec["withheld_fields"] = taken(rec) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
     print(json.dumps(rec, ensure_ascii=False))
 
 

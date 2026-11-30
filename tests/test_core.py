@@ -33797,6 +33797,7 @@ class AnATSWhoseListPageCarriesEveryPublicationAsJSONWithItsAddressesAndApplicat
         self.assertEqual((a["id"], a["title"], a["company"], a["places"], a["country"], a["published"], a["url"]),
                          ("71095", "ServiceNow Developer", "Finanz Informatik Technologie Service GmbH & Co. KG", ["Fellbach"], "DE", "2026-02-18", "https://fi-ts-karriere.dvinci-easy.com/de/jobs/71095/senior-servicenow-platform-developer-mwd"))
         self.assertEqual(a["description"], "Wir suchen Dich.\nFragen an Frau Muster: [telephone withheld], [e-mail withheld]. Start ab 01.10.2026.")
+        self.assertEqual((a["withheld_fields"], a.get("contacts_withheld")), (["e-mail", "premises:street", "telephone"], True), "#1321: the ad's scrubbed text joins the street")
         for secret in ("Wilhelm-Pfitzer", "70736", "123 456", "muster@", "logo.png", "applyApi"):
             self.assertNotIn(secret, raw, secret)
         pub2 = self._pub(71095, "Developer"); pub2["jobOpening"]["company"] = None
@@ -64878,6 +64879,199 @@ class AStructuredContactIsNamedOnDayforceHrmanagerEmplyInrecruitingAndPaylocity(
         self.assertNotIn("Main St", json.dumps(r))
         j["JobLocation"]["Address"] = ""
         r = m.record(j, "recruiting.paylocity.com", "g", "Acme")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+
+class TraffitAndDvinciDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
+    """**#1321, the slice after the ten, 2026-11-30.** Traffit set `contacts_withheld:
+    True` as a CONSTANT; d.vinci's docstring promised it "on every record" and the code
+    never set it at all. Traffit now declares a marker of its scrub (the postcode and the
+    coordinates it drops reach nobody); d.vinci a marker, or the street a location's
+    `address` filled. Both ways for each: present when something reaching a person left,
+    ABSENT when nothing did."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321b_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_traffit_row_reads_the_scrub_markers_both_ways(self):
+        m = self._m("traffit")
+        it = {"advertId": 1, "name": "QA", "description": "<p>Pisz: rekrutacja@scalo.pl</p>",
+              "locations": [{"locality": "Warszawa", "iso": "pl", "postcode": "00-001", "latitude": 52.2, "longitude": 21.0}]}
+        r = m.row(it, "scalo.traffit.com", None)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.row(dict(it, description="<p>Testy.</p>"), "scalo.traffit.com", None)
+        self.assertIsNone(r["withheld_fields"], "a postcode and coordinates reach nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_traffit_ad_reads_the_scrub_markers_both_ways(self):
+        m = self._m("traffit")
+        page = ('<html><body><h1 class="advert-data__name">QA</h1><article class="main__article">'
+                '<div class="article__content"><p>%s</p></div></article></body></html>')
+
+        def ad(t):
+            m.request = lambda u: (200, page % t)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://scalo.traffit.com/public/an/" + "a" * 40))
+            return json.loads(out.getvalue())
+        r = ad("Tel. 512 345 678")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
+        r = ad("Testy oprogramowania.")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_dvinci_names_the_filled_street_and_nothing_when_the_address_carries_none(self):
+        m = self._m("dvinci")
+        loc = {"country": {"isoA2": "DE"}, "latitude": 48.8, "longitude": 9.3,
+               "address": {"address1": None, "address2": "Wilhelm-Pfitzer-Straße 1", "zipCode": "70736", "city": "Fellbach"}}
+        p = {"id": 7, "position": "Azubi", "jobOpening": {"name": "Azubi", "locations": [loc]}}
+        r = m.record(p, "fi-ts-karriere.dvinci-easy.com", "de")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["premises:street"], True))
+        self.assertNotIn("Pfitzer", json.dumps(r, ensure_ascii=False))
+        bare = dict(loc, address={"address1": "", "address2": None, "zipCode": "70736", "city": "Fellbach"})
+        r = m.record(dict(p, jobOpening={"name": "Azubi", "locations": [bare]}), "fi-ts-karriere.dvinci-easy.com", "de")
+        self.assertIsNone(r["withheld_fields"], "a zip and coordinates reach nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_dvinci_ad_adds_the_description_markers_to_the_declaration(self):
+        m = self._m("dvinci")
+        r = m.record({"id": 7, "jobOpening": {"locations": []}}, "x.dvinci-easy.com", "de")
+        self.assertNotIn("contacts_withheld", r)
+        r["description"] = m.scrub("Fragen? 0711 123456 — ab 01.10.2026")
+        m.declare(r, {"locations": []})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
+        self.assertIn("01.10.2026", r["description"], "a date is not a telephone")
+
+class AdpCornerstoneAndElemanDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
+    """**#1321, the slice after the twelve, 2026-11-30.** Cornerstone and Eleman set
+    `contacts_withheld: True` as a CONSTANT; ADP Workforce Now promised it "on every
+    record" and never set it. All three now read the markers of their own scrub: ADP's
+    postal code, Cornerstone's people ids and Eleman's MASKED telephone block reach
+    nobody and are not named. Both ways for each."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321c_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_adp_list_declares_nothing_and_the_ad_declares_what_its_scrub_took(self):
+        m = self._m("adpworkforcenow")
+        req = {"itemID": "9", "requisitionTitle": "Nurse", "requisitionLocations": [{"address": {"cityName": "Kalaheo", "postalCode": "96741"}}]}
+        r = m.record(req, "89da4960-0000-0000-0000-000000000000", "19000101_000001", "en_US")
+        self.assertIsNone(r["withheld_fields"], "a postal code reaches nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+        def ad(desc):
+            m.api = lambda *a, **k: {"jobRequisition": dict(req, requisitionDescription=desc)}
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=89da4960-0000-0000-0000-000000000000&jobId=9"))
+            return json.loads(out.getvalue())
+        r = ad("<p>Questions: hr@kauai.example</p>")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = ad("<p>Care for patients.</p>")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_cornerstone_record_reads_the_scrub_markers_both_ways(self):
+        m = self._m("cornerstone")
+        req = {"requisitionId": 5, "displayJobTitle": "Chemist", "hiringManagerId": 77, "owners": [1, 2], "locations": [{"country": "DE", "city": "Düsseldorf"}]}
+        r = m.record(dict(req, externalDescription="<p>Kontakt: jobs@henkel.example</p>"), "henkel", "1")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.record(dict(req, externalDescription="<p>Labor.</p>"), "henkel", "1")
+        self.assertIsNone(r["withheld_fields"], "an id reaches nobody")
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_eleman_card_declares_only_when_its_summary_lost_a_contact(self):
+        m = self._m("eleman")
+        h = AnOldGeneralistWhosePagerStatesThePagesAndWhoseTelephoneBlockIsMaskedAndNeverRead()
+        card = h._card("garson", "1", "Garson", "Sinpaş", "Ankara")
+        r = m.cards(card)[0]
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail", "telephone"], True))
+        plain = card.replace("Aranıyor, bilgi için 0537 611 22 33 ya da ik@firma.example ...", "Aranıyor, deneyimli garson.")
+        self.assertNotEqual(plain, card)
+        r = m.cards(plain)[0]
+        self.assertIsNone(r["withheld_fields"], "the telephone BADGE is not a number")
+        self.assertNotIn("contacts_withheld", r)
+
+
+class ERecruiterTalacomEezyAndNvbDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
+    """**#1321, the last four of the structured slice, 2026-11-30.** All four set
+    `contacts_withheld: True` as a CONSTANT. eRecruiter and Tala-Com now read the
+    markers of their scrub (Tala-Com's Cloudflare-protected address is never decoded,
+    so it is not named); Eezy names the `recruitmentPerson` the ad filled and what its
+    scrub took — read BEFORE the contact line collapses both kinds into one marker;
+    Nationale Vacaturebank names `hiringOrganization.email` when the posting filled
+    it. Both ways for each."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321d_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_erecruiter_row_reads_the_scrub_markers_both_ways(self):
+        m = self._m("erecruiter")
+        it = {"jobOfferRegionId": 1, "title": "Kasjer", "positionDescription": "<p>CV: praca@zabka.example</p>"}
+        r = m.row(it, "zabka.pracujunas.pl", "Zabka", None)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.row(dict(it, positionDescription="<p>Obsługa klienta.</p>"), "zabka.pracujunas.pl", "Zabka", None)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_talacom_ad_reads_the_scrub_markers_both_ways(self):
+        m = self._m("talacom")
+        h = ACongoleseDirectoryWhoseJobSectionStatesNoTotalAndWhosePagerIsTheOnlyBound()
+        url = "https://www.tala-com.com/offres-emploi/superviseur-nutrition-sante"
+        code, rows, err, _ = h._run(m, ["ad", "--url", url], lambda u: (200, h.AD))
+        self.assertEqual((rows[0]["withheld_fields"], rows[0].get("contacts_withheld")), (["e-mail", "telephone"], True))
+        old = "COMMENT POSTULER : écrire à recrutement.mweso@acf.example ou appeler le +243 990 123 456, ou remplir https://forms.gle/rmqeg9v3h1xvPj197"
+        self.assertIn(old, h.AD)
+        m = self._m("talacom")
+        code, rows, err, _ = h._run(m, ["ad", "--url", url], lambda u: (200, h.AD.replace(old, "Postulez en ligne.")))
+        self.assertIsNone(rows[0]["withheld_fields"], "the protected address is never decoded, so it is not named")
+        self.assertNotIn("contacts_withheld", rows[0])
+
+    def test_eezy_names_the_recruiter_the_ad_filled_and_what_the_scrub_took(self):
+        m = self._m("eezy")
+        ad = {"id": "7", "name": "Valutyöntekijä", "description": "<p>Valuja.</p>",
+              "recruitmentPerson": {"firstname": "Saara", "lastname": "Saalo", "email": "saara@eezy.example", "phoneNumber": "0401836260"}}
+        r = m.record(ad, "https://tyopaikat.eezy.fi/fi/tyopaikat/7")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["recruiter:email", "recruiter:name", "recruiter:telephone"], True))
+        self.assertNotIn("Saalo", json.dumps(r, ensure_ascii=False))
+        r = m.record(dict(ad, recruitmentPerson={"firstname": "Saara", "email": "", "phoneNumber": None}), "u")
+        self.assertEqual(r["withheld_fields"], ["recruiter:name"])
+        self.assertNotIn("contacts_withheld", r, "a name identifies, it does not reach")
+        r = m.record(dict(ad, recruitmentPerson=None, description="<p>Lisätietoja p. 040 183 6260</p>"), "u")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
+        self.assertIn("[contact withheld]", r["description"], "the line still collapses; the name was read before it did")
+        r = m.record(dict(ad, recruitmentPerson=None), "u")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_nvb_ad_names_the_organisation_address_only_when_the_posting_filled_it(self):
+        m = self._m("nationalevacaturebank")
+        h = ASitemapThatListsWhatHasLeftTheBoardAndASearchRefusedInWriting
+        url = f"https://www.nationalevacaturebank.nl/vacature/{h.U1}/stage"
+
+        def ad(page):
+            m.get = lambda u: (200, page)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                m.cmd_ad(argparse.Namespace(url=url))
+            return json.loads(out.getvalue())
+        page = h._ad("2026-10-07T22:00:00Z")
+        r = ad(page)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["employer_email"], True))
+        self.assertNotIn("c@d.eu", json.dumps(r))
+        bare = page.replace(', "email": "c@d.eu"', "")
+        self.assertNotEqual(bare, page)
+        r = ad(bare)
         self.assertIsNone(r["withheld_fields"])
         self.assertNotIn("contacts_withheld", r)
 
