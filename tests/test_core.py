@@ -64807,6 +64807,28 @@ class AStructuredContactIsNamedOnDayforceHrmanagerEmplyInrecruitingAndPaylocity(
         from _withheld import withheld_a_contact
         self.assertFalse(withheld_a_contact(sorted(got)), "a block that held only a name and a title reached nobody")
         self.assertEqual(m.contact_block("<p>no block</p>"), set())
+        empty = ('<div class="contact emptyparent"><div class="question rowheader">Contact</div><div class="contactinfo">'
+                 '<div class="emptyparent"><span class="empty icontext"></span></div></div></div>')
+        self.assertEqual(m.contact_block(empty), set(), "the block's own header is not a line it held")
+
+    def test_hrmanager_ad_declares_what_its_dropped_block_held_and_nothing_when_it_held_no_reach(self):
+        m = self._m("hrmanager")
+        page = ('<html><body><h1 class="ProjectName">Radiolog</h1><div id="AdvertisementInnerContent"><p>Om afdelingen.</p>'
+                '<div class="contact emptyparent"><div class="question rowheader">Contact</div><div class="contactinfo">'
+                '<div><strong><span>Rikke Dalby</span></strong></div><div>Cheflæge</div>%s</div></div></div></body></html>')
+
+        def ad(phone):
+            m.request = lambda u: (200, page % ('<div><span>3062 8065</span></div>' if phone else ''))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://candidate.hr-manager.net/ApplicationInit.aspx?cid=198&ProjectId=237101"))
+            return json.loads(out.getvalue())
+        r = ad(True)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:name", "contact:telephone"], True))
+        self.assertNotIn("3062", json.dumps(r))
+        r = ad(False)
+        self.assertEqual(r["withheld_fields"], ["contact:name"])
+        self.assertNotIn("contacts_withheld", r)
 
     def test_emply_names_a_contact_fact_and_the_trimmed_street_only_when_they_were_there(self):
         m = self._m("emply")
