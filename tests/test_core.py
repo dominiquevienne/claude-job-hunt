@@ -65000,5 +65000,81 @@ class AdpCornerstoneAndElemanDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
         self.assertNotIn("contacts_withheld", r)
 
 
+class ERecruiterTalacomEezyAndNvbDeclareOnlyWhatLeftTheRecord(unittest.TestCase):
+    """**#1321, the last four of the structured slice, 2026-11-30.** All four set
+    `contacts_withheld: True` as a CONSTANT. eRecruiter and Tala-Com now read the
+    markers of their scrub (Tala-Com's Cloudflare-protected address is never decoded,
+    so it is not named); Eezy names the `recruitmentPerson` the ad filled and what its
+    scrub took — read BEFORE the contact line collapses both kinds into one marker;
+    Nationale Vacaturebank names `hiringOrganization.email` when the posting filled
+    it. Both ways for each."""
+
+    def _m(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321d_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_erecruiter_row_reads_the_scrub_markers_both_ways(self):
+        m = self._m("erecruiter")
+        it = {"jobOfferRegionId": 1, "title": "Kasjer", "positionDescription": "<p>CV: praca@zabka.example</p>"}
+        r = m.row(it, "zabka.pracujunas.pl", "Zabka", None)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["e-mail"], True))
+        r = m.row(dict(it, positionDescription="<p>Obsługa klienta.</p>"), "zabka.pracujunas.pl", "Zabka", None)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_talacom_ad_reads_the_scrub_markers_both_ways(self):
+        m = self._m("talacom")
+        h = ACongoleseDirectoryWhoseJobSectionStatesNoTotalAndWhosePagerIsTheOnlyBound()
+        url = "https://www.tala-com.com/offres-emploi/superviseur-nutrition-sante"
+        code, rows, err, _ = h._run(m, ["ad", "--url", url], lambda u: (200, h.AD))
+        self.assertEqual((rows[0]["withheld_fields"], rows[0].get("contacts_withheld")), (["e-mail", "telephone"], True))
+        old = "COMMENT POSTULER : écrire à recrutement.mweso@acf.example ou appeler le +243 990 123 456, ou remplir https://forms.gle/rmqeg9v3h1xvPj197"
+        self.assertIn(old, h.AD)
+        m = self._m("talacom")
+        code, rows, err, _ = h._run(m, ["ad", "--url", url], lambda u: (200, h.AD.replace(old, "Postulez en ligne.")))
+        self.assertIsNone(rows[0]["withheld_fields"], "the protected address is never decoded, so it is not named")
+        self.assertNotIn("contacts_withheld", rows[0])
+
+    def test_eezy_names_the_recruiter_the_ad_filled_and_what_the_scrub_took(self):
+        m = self._m("eezy")
+        ad = {"id": "7", "name": "Valutyöntekijä", "description": "<p>Valuja.</p>",
+              "recruitmentPerson": {"firstname": "Saara", "lastname": "Saalo", "email": "saara@eezy.example", "phoneNumber": "0401836260"}}
+        r = m.record(ad, "https://tyopaikat.eezy.fi/fi/tyopaikat/7")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["recruiter:email", "recruiter:name", "recruiter:telephone"], True))
+        self.assertNotIn("Saalo", json.dumps(r, ensure_ascii=False))
+        r = m.record(dict(ad, recruitmentPerson={"firstname": "Saara", "email": "", "phoneNumber": None}), "u")
+        self.assertEqual(r["withheld_fields"], ["recruiter:name"])
+        self.assertNotIn("contacts_withheld", r, "a name identifies, it does not reach")
+        r = m.record(dict(ad, recruitmentPerson=None, description="<p>Lisätietoja p. 040 183 6260</p>"), "u")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
+        self.assertIn("[contact withheld]", r["description"], "the line still collapses; the name was read before it did")
+        r = m.record(dict(ad, recruitmentPerson=None), "u")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+    def test_nvb_ad_names_the_organisation_address_only_when_the_posting_filled_it(self):
+        m = self._m("nationalevacaturebank")
+        h = ASitemapThatListsWhatHasLeftTheBoardAndASearchRefusedInWriting
+        url = f"https://www.nationalevacaturebank.nl/vacature/{h.U1}/stage"
+
+        def ad(page):
+            m.get = lambda u: (200, page)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                m.cmd_ad(argparse.Namespace(url=url))
+            return json.loads(out.getvalue())
+        page = h._ad("2026-10-07T22:00:00Z")
+        r = ad(page)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["employer_email"], True))
+        self.assertNotIn("c@d.eu", json.dumps(r))
+        bare = page.replace(', "email": "c@d.eu"', "")
+        self.assertNotEqual(bare, page)
+        r = ad(bare)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
