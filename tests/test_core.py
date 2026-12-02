@@ -65275,5 +65275,159 @@ class KuntarekryReadsItsNewCardsAndDeclaresWhatItsContactBlockHeld(unittest.Test
         self.assertNotIn("contacts_withheld", r)
 
 
+
+class ThePointIsSeenBeingCalledAndItsAnswerIsWhatTheRecordDeclares(unittest.TestCase):
+    """**#1321, item 2 et item 3 — la garde sur l'USAGE, prise a l'EXECUTION.**
+
+    La garde `AWitnessThatCanNameAContactIsNeverLeftUnanswered` lit le SOURCE : elle
+    demande si un batisseur de temoin CONTIENT un appel a `withheld_a_contact`. Un appel
+    present et une derivation privee coexistent sans se contredire — `withheld_a_contact(x)`
+    dont le resultat est jete, puis `if x:` qui decide — et elle reste VERTE dessus. Cette
+    classe ne lit pas le source : elle remplace le point par un ESPION dans chaque module
+    charge, rejoue les cas des classes #1321 qui exercent les adaptateurs, et observe.
+
+    * **transparent** — l'espion rend la reponse du point : les cas doivent passer, sinon
+      c'est le banc qui est mal monte et rien de ce qui suit ne vaut (contingent positif) ;
+    * **observe** — chaque adoptant que ces cas exercent doit avoir APPELE le point ;
+    * **inverse** — l'espion inverse la reponse pour UN adaptateur a la fois : ses propres
+      cas doivent rougir, donc sa declaration SUIT la reponse du point et pas une derivation
+      a cote. L'inversion cree le defaut par construction (une reponse booleenne inversee
+      differe toujours), et l'espion asserte qu'il a bien ete appele pour cet adaptateur.
+
+    **CE QUE CETTE GARDE NE VOIT PAS** : un adoptant qu'aucune classe #1321 n'exerce. La
+    portee est l'intersection des adoptants (lus par la garde statique) et des noms que
+    ces classes citent ; elle se derive, porte un plancher, et le reste — mesure le
+    2026-12-01, 57 exerces sur 149 adoptants — n'est garde que par la lecture du source.
+    """
+
+    STATIQUE = "AWitnessThatCanNameAContactIsNeverLeftUnanswered"
+
+    @classmethod
+    def _classes(cls):
+        import ast
+        here = os.path.abspath(__file__)
+        with io.open(here, encoding="utf-8") as fh:
+            src = fh.read()
+        out = {}
+        for n in ast.parse(src).body:
+            if isinstance(n, ast.ClassDef) and "#1321" in (ast.get_docstring(n) or "") \
+                    and n.name not in (cls.STATIQUE, cls.__name__):
+                out[n.name] = ast.get_source_segment(src, n)
+        return out
+
+    @classmethod
+    def _portee(cls):
+        adoptants = sorted(n[:-3] for n, _s, e in AWitnessThatCanNameAContactIsNeverLeftUnanswered._tous() if e[1])
+        classes = cls._classes()
+        return adoptants, {a: [c for c, s in classes.items() if re.search(r"\b%s\b" % re.escape(a), s)]
+                           for a in adoptants
+                           if any(re.search(r"\b%s\b" % re.escape(a), s) for s in classes.values())}
+
+    @staticmethod
+    def _rejouer(noms, adoptants, cible=None, detour=None):
+        """Rejoue les classes `noms` avec l'espion en place ; `detour` redirige le
+        chargement d'un fichier d'adaptateur vers une copie MUTEE."""
+        import _withheld
+        reel = _withheld.withheld_a_contact
+        vus = []
+
+        def appelant():
+            f = sys._getframe(2)
+            while f is not None:
+                b = os.path.basename(f.f_globals.get("__file__") or "")
+                if b.endswith(".py") and b[:-3] in adoptants:
+                    return b[:-3]
+                f = f.f_back
+            return None
+
+        def espion(*a, **k):
+            r = reel(*a, **k)
+            c = appelant()
+            vus.append(c)
+            return (not r) if (cible is not None and c == cible) else r
+
+        poses = [m for m in list(sys.modules.values()) if getattr(m, "withheld_a_contact", None) is reel]
+        vrai_spec = importlib.util.spec_from_file_location
+
+        def spec(name, location=None, *a, **k):
+            if detour and location and os.path.basename(str(location)) == os.path.basename(detour):
+                location = detour
+            return vrai_spec(name, location, *a, **k)
+
+        for m in poses:
+            m.withheld_a_contact = espion
+        importlib.util.spec_from_file_location = spec
+        try:
+            suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(globals()[n]) for n in noms)
+            res = unittest.TestResult()
+            suite.run(res)
+        finally:
+            importlib.util.spec_from_file_location = vrai_spec
+            for m in poses:
+                m.withheld_a_contact = reel
+        return res, vus
+
+    def test_the_transparent_spy_changes_nothing_and_the_scope_is_not_empty(self):
+        adoptants, portee = self._portee()
+        self.assertGreaterEqual(len(portee), 30, "trop peu d'adoptants exerces : la garde ne mesure plus rien")
+        res, vus = self._rejouer(list(self._classes()), adoptants)
+        self.assertTrue(res.testsRun >= 30, "le rejeu n'a presque rien execute : %d" % res.testsRun)
+        self.assertTrue(res.wasSuccessful(),
+                        "l'espion TRANSPARENT fait rougir des cas — le banc est mal monte, "
+                        "rien de ce que cette classe dit ne vaut : %r"
+                        % [str(t) for t, _ in res.failures + res.errors])
+
+    def test_every_exercised_adopter_is_seen_calling_the_point(self):
+        adoptants, portee = self._portee()
+        _res, vus = self._rejouer(list(self._classes()), adoptants)
+        muets = sorted(a for a in portee if a not in vus)
+        self.assertEqual(muets, [], "ces adoptants sont exerces par leurs cas et n'appellent JAMAIS "
+                                    "le point a l'execution : l'import est la, l'usage non — " + ", ".join(muets))
+
+    def test_inverting_the_point_reddens_each_adopters_own_cases(self):
+        adoptants, portee = self._portee()
+        verts = []
+        for a, classes in sorted(portee.items()):
+            res, vus = self._rejouer(classes, adoptants, cible=a)
+            self.assertIn(a, vus, "%s : l'inversion n'a jamais ete appliquee, le banc ne mesure rien" % a)
+            if res.wasSuccessful():
+                verts.append(a)
+        self.assertEqual(verts, [], "la reponse du point est INVERSEE et leurs cas restent verts : leur "
+                                    "declaration ne suit pas le point — " + ", ".join(verts))
+
+    def test_a_private_derivation_beside_a_kept_call_is_caught_where_the_source_guard_is_not(self):
+        """**La mutation CREE le defaut de l'item 2** dans un vrai adaptateur : l'appel
+        reste, son resultat est jete, et la declaration se derive a cote. La garde statique
+        doit rester VERTE dessus — c'est ce qui prouve que cette classe voit autre chose —
+        et le rejeu inverse doit rester vert, ce qui est le rouge que cette classe rend."""
+        nom = "zangia"
+        with io.open(os.path.join(SCRIPTS, nom + ".py"), encoding="utf-8") as fh:
+            src = fh.read()
+        ancre = '    if withheld_a_contact(rec["withheld_fields"] or ()):\n'
+        self.assertEqual(src.count(ancre), 1, "l'ancre de mutation a bouge dans %s.py" % nom)
+        mut = src.replace(ancre, '    withheld_a_contact(rec["withheld_fields"] or ())\n'
+                                 '    if rec["withheld_fields"]:\n')
+        self.assertNotEqual(mut, src)
+        compile(mut, nom + ".py", "exec")
+        statique = AWitnessThatCanNameAContactIsNeverLeftUnanswered._etat
+        self.assertTrue(statique(src, nom + ".py")[1] and statique(mut, nom + ".py")[1],
+                        "la garde statique ne voit plus l'appel : ce cas ne la distingue plus de celle-ci")
+        adoptants, portee = self._portee()
+        self.assertIn(nom, portee)
+        d = tempfile.mkdtemp()
+        try:
+            chemin = os.path.join(d, nom + ".py")
+            with io.open(chemin, "w", encoding="utf-8") as fh:
+                fh.write(mut)
+            sain, _ = self._rejouer(portee[nom], adoptants, cible=nom)
+            mute, vus = self._rejouer(portee[nom], adoptants, cible=nom, detour=chemin)
+        finally:
+            shutil.rmtree(d)
+        self.assertFalse(sain.wasSuccessful(), "sans mutation, l'inversion doit deja rougir")
+        self.assertIn(nom, vus, "le fichier mute n'a pas ete charge : le detour ne mord pas")
+        self.assertTrue(mute.wasSuccessful(),
+                        "la derivation privee n'est PAS invisible a l'inversion : le cas ne cree pas le defaut")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
