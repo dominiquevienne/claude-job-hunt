@@ -2571,6 +2571,118 @@ class TheListingNowComesFromTheStateObject(unittest.TestCase):
         self.assertIn("the JSON-LD fallback", err)
 
 
+class FiveAdaptersThatSaidItUnderAPrivateKeyNowDeclareThroughTheSharedPoint(unittest.TestCase):
+    """#1321, the private-key tranche: hh, tyomarkkinatori, arbeidsplassen, hellowork_jp, cubisima.
+
+    Each dropped a contact and said so under a key of its own (`contact_dropped`,
+    `contact_withheld`), which no reader of `withheld_fields` sees. Each now names what the
+    SOURCE filled, by class, and passes it through `withheld_a_contact`. **Both directions
+    per adapter**: a filled contact declares, an empty one declares nothing — the private
+    key alone lists `contacts` even when it held `null`, and reading it as a witness would
+    be the #1236 lie.
+    """
+
+    def _load(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321p_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _out(self, fn, ns):
+        import contextlib
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            fn(ns)
+        return json.loads(out.getvalue())
+
+    def test_hh_names_the_filled_members_of_the_contacts_it_drops_and_nothing_for_an_empty_one(self):
+        mod = self._load("hh")
+        vac = {"id": "100005", "name": "x", "area": {"id": "16", "name": "Минск"},
+               "contacts": {"name": "Иван", "email": "ivan@x.by", "phones": [{"number": "123"}], "call_tracking_enabled": True}}
+        mod.api = lambda url: (200, vac)
+        d = self._out(mod.cmd_ad, argparse.Namespace(id="100005"))
+        self.assertEqual(d["withheld_fields"], ["contacts:e-mail", "contacts:name", "contacts:telephone"])
+        self.assertIs(d["contacts_withheld"], True)
+        for vide in ({"contacts": None, "contact_person": ""}, {"contacts": {"call_tracking_enabled": True}}):
+            v = {"id": "100005", "name": "x", "area": {"id": "16"}}
+            v.update(vide)
+            mod.api = lambda url, v=v: (200, v)
+            d = self._out(mod.cmd_ad, argparse.Namespace(id="100005"))
+            self.assertTrue(d["contact_dropped"], "the private key still lists the keys")
+            self.assertIsNone(d["withheld_fields"], vide)
+            self.assertNotIn("contacts_withheld", d, vide)
+
+    def test_tyomarkkinatori_names_a_contact_block_it_cannot_read_and_nothing_for_an_empty_one(self):
+        mod = self._load("tyomarkkinatori")
+        u = "0f0f0f0f-0000-4000-8000-000000000000"
+        posting = {"id": u, "title": {"fi": "Kirvesmies"}, "description": {"fi": "Teemme."},
+                   "contactPersons": [{"name": "Matti", "phone": "040"}], "yhteystiedot": "x"}
+        mod.request = lambda url, payload=None: (200, json.dumps(posting))
+        d = self._out(mod.cmd_ad, argparse.Namespace(id=u))
+        self.assertEqual(d["withheld_fields"], ["contactPersons:name", "contactPersons:telephone", "yhteystiedot:contact_details"])
+        self.assertIs(d["contacts_withheld"], True)
+        posting.update({"contactPersons": [], "yhteystiedot": None})
+        d = self._out(mod.cmd_ad, argparse.Namespace(id=u))
+        self.assertEqual(sorted(d["contact_dropped"]), ["contactPersons", "yhteystiedot"])
+        self.assertIsNone(d["withheld_fields"])
+        self.assertNotIn("contacts_withheld", d)
+
+    def _arbeid(self, section):
+        mod = self._load("arbeidsplassen")
+        page = ('<html><body><main><h1>Bilselger</h1><dl><dt><span>Sektor</span></dt><dd>Privat</dd></dl>'
+                '<h2>Om jobben</h2><p>Salg</p><h2>Kontaktperson for stillingen</h2>' + section +
+                '<h2>Om bedriften</h2><p>Familieeid</p></main></body></html>')
+        mod.get = lambda url, accept="text/html": (200, page)
+        return self._out(mod.cmd_ad, argparse.Namespace(url="https://arbeidsplassen.nav.no/stillinger/stilling/4ff26012-fb75-43ae-bc30-7a1f2a6a40c0"))
+
+    def test_arbeidsplassen_reads_the_section_it_drops_in_both_directions(self):
+        d = self._arbeid("<p>Petter Gudim</p><p>petter@gudimbil.com</p><p>920 27 927</p>")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["contact:e-mail", "contact:telephone"], True))
+        d = self._arbeid("<p>Petter Gudim</p>")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["contact:contact_details"], True))
+        d = self._arbeid("")
+        self.assertEqual(d["contact_dropped"], ["Kontaktperson for stillingen"])
+        self.assertIsNone(d["withheld_fields"])
+        self.assertNotIn("contacts_withheld", d)
+
+    def _hello(self, rows):
+        h = ASessionBoundFormIsWalkedByItsOwnFieldsAndNoContactLeaves("test_the_detail_drops_every_contact_row_and_keeps_the_city")
+        mod = h._mod()
+        detail = "<html><title>ハローワークインターネットサービス - 求人情報</title>" + "".join(f'<tr><th scope="row">{k}</th><td colspan="2"><div>{v}</div></td></tr>' for k, v in rows) + "</html>"
+        it = iter([(200, h.FORM), (200, h._results(33, 1, [h._card("13040-28009562", "x")], 1)), (200, detail)])
+        mod.request = lambda url, data=None: next(it)
+        url = "https://www.hellowork.mhlw.go.jp/kensaku/GECA110010.do?screenId=GECA110010&action=dispDetailBtn&kJNo=1304028009562&kJKbn=1"
+        return mod, self._out(mod.cmd_ad, argparse.Namespace(url=url, pref="13", word="python", kind="1"))
+
+    def test_hellowork_names_each_filled_dropped_row_by_class_and_a_register_number_is_not_a_contact(self):
+        base = [("求人番号", "13040-28009562"), ("事業所名", "株式会社 テスト"), ("職種", "<div>エンジニア</div>"), ("事業所番号", "1304-000001-2")]
+        _, d = self._hello(base + [("所在地", "〒105-0004 東京都港区新橋５－１３－１０"), ("就業場所", "〒105-0004<br>東京都港区新橋５－１３－１０"),
+                                   ("役職／代表者名", "代表取締役 山田 太郎"), ("担当者", "人事部 田中"), ("法人番号", "1234567890123")])
+        self.assertEqual(d["withheld_fields"], ["contact:name", "employer:address", "employer:registration_number", "representative:name", "workplace:street"])
+        self.assertIs(d["contacts_withheld"], True)
+        mod, d = self._hello(base + [("所在地", ""), ("就業場所", "東京都港区"), ("担当者", ""), ("法人番号", "")])
+        self.assertEqual(sorted(d["contact_dropped"]), sorted(["事業所番号", "所在地", "担当者", "法人番号"]))
+        self.assertEqual(d["withheld_fields"], ["employer:registration_number"])
+        self.assertNotIn("contacts_withheld", d)
+        with self.assertRaises(ValueError):
+            mod.withheld_rows({"謎の欄": "x"})
+
+    def test_cubisima_a_sweep_names_what_the_api_filled_and_ad_withholds_nothing(self):
+        mod = self._load("cubisima")
+        rec = {"Contacto": "Ana", "Correo": "ana@x.cu", "Telefono": "-", "Movil": "53000000", "WhatsApp": "", "Web": "", "DireccionContacto": "Calle 1"}
+        r = mod.row("1!2", rec, with_contact=False)
+        self.assertEqual(r["withheld_fields"], ["poster:address", "poster:e-mail", "poster:name", "poster:telephone"])
+        self.assertIs(r["contacts_withheld"], True)
+        for k in ("Correo", "Movil", "DireccionContacto"):
+            self.assertNotIn(k, json.dumps(r["withheld_fields"]))
+        r = mod.row("1!2", {k: "-" for k in rec}, with_contact=False)
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+        r = mod.row("1!2", rec, with_contact=True)
+        self.assertEqual((r["email"], r["withheld_fields"]), ("ana@x.cu", None))
+        self.assertNotIn("contacts_withheld", r)
+
+
 class AnInvocationThatCannotSucceed(unittest.TestCase):
     """`jobup.py search` accepted a call that could only return zero. #126.
 

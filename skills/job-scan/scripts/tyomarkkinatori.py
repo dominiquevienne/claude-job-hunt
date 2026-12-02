@@ -47,6 +47,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import dropped_blocks, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -223,6 +224,11 @@ def cmd_ad(a):
     # any contact block the posting carries — the widget's schema has none in the hit; the posting may — is not emitted
     dropped = sorted(k for k in (j.keys() if isinstance(j, dict) else []) if re.search(r"contact|phone|email|yhteys", k, re.I))
     r.update({"description": (desc or "")[:20000] or None, "description_language": dl, "contact_dropped": dropped})
+    j = j if isinstance(j, dict) else {}
+    # #1321: the shared witness beside the private key — the dropped keys the SOURCE filled, by class
+    r["withheld_fields"] = dropped_blocks(j, dropped) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 

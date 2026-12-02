@@ -75,6 +75,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import present, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -109,6 +110,14 @@ FIELDS = {
 CONTACT = {"contact_name": "Contacto", "email": "Correo", "phone": "Telefono",
            "mobile": "Movil", "whatsapp": "WhatsApp", "web": "Web",
            "address": "DireccionContacto"}
+# #1321: each of them as a witness CLASS under the poster's locus, never under the API's key.
+# A field added to CONTACT without a class here is a KeyError at import: it fails visibly.
+_CLASS = {"contact_name": "poster:name", "email": "poster:e-mail", "phone": "poster:telephone",
+          "mobile": "poster:telephone", "whatsapp": "poster:messaging",
+          "web": "poster:_company_website", "address": "poster:address"}
+HELD = {}
+for _n, _k in CONTACT.items():
+    HELD.setdefault(_CLASS[_n], []).append((_k,))
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -258,6 +267,12 @@ def row(guid, rec, with_contact):
         out["contact_withheld"] = ("this board publishes the poster's e-mail "
                                    "and phone; `ad` emits them, a sweep does "
                                    "not")
+    # #1321: the shared witness beside the private key — what THIS record's source filled
+    # and the sweep left out; `ad` leaves nothing out, so it names nothing.
+    held = [] if with_contact else present(rec, HELD)
+    out["withheld_fields"] = held or None
+    if withheld_a_contact(held):
+        out["contacts_withheld"] = True
     return out
 
 

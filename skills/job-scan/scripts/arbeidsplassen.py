@@ -44,6 +44,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -233,6 +234,28 @@ def cmd_sitemap(a):
         note(f"{th(len(seen))} in the sitemap, the API states {th(total)} — {th(abs(total - len(seen)))} " + ("more in the API" if total > len(seen) else "more in the file") + "; a live board between two reads, and the sitemap is rebuilt on its own clock.")
 
 
+MAIL_IN = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_IN = re.compile(r"\+?\d[\d \u00a0-]{6,}\d")
+
+
+def contact_classes(prose):
+    """What the dropped «Kontaktperson» section carried, as witness names — #1321.
+
+    An address and a number are read by their FORM; a filled section that shows neither
+    still held someone's details (a name, at least), and says `contact:contact_details`.
+    An empty section names nothing.
+    """
+    t = (prose or "").strip()
+    if not t:
+        return []
+    out = []
+    if MAIL_IN.search(t):
+        out.append("contact:e-mail")
+    if PHONE_IN.search(t):
+        out.append("contact:telephone")
+    return out or ["contact:contact_details"]
+
+
 def cmd_ad(a):
     m = AD_RE.match((a.url or "").strip())
     if not m:
@@ -250,24 +273,30 @@ def cmd_ad(a):
     for dm in re.finditer(r"<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", main, re.S):
         fields.setdefault(text(dm.group(1)), text(dm.group(2)))
     # sections by <h2>; «Kontaktperson for stillingen» is dropped whole — names, e-mails, telephones live there
-    sections, dropped = {}, []
+    sections, dropped, held = {}, [], set()
     parts = re.split(r"<h2[^>]*>(.*?)</h2>", main, flags=re.S)
     for i in range(1, len(parts) - 1, 2):
         name = text(parts[i])
         if "Kontaktperson" in name or "Del annonsen" in name or "Lignende" in name:
             if "Kontaktperson" in name:
                 dropped.append(name)
+                held.update(contact_classes(text(parts[i + 1])))
             continue
         sections[name] = text(parts[i + 1])[:20000]
     title = text((re.search(r"<h1[^>]*>(.*?)</h1>", main, re.S) or [None, ""])[1]) or fields.get("Stillingstittel")
-    print(json.dumps({
+    r = {
         "source": "arbeidsplassen", "country": "NO", "ledger_id": f"arbeidsplassen:{ident}", "id": ident, "url": a.url,
         "title": title, "job_title": fields.get("Stillingstittel"), "engagement": fields.get("Type ansettelse"),
         "start": fields.get("Oppstart"), "hours": fields.get("Arbeidstid"), "sector": fields.get("Sektor"),
         "last_changed": fields.get("Sist endret"), "listed_via": fields.get("Hentet fra"), "reference": fields.get("Referanse"),
         "fields": {k: v for k, v in fields.items() if k not in ("Nettsted",)},
         "sections": sections, "contact_dropped": dropped, "language": "no",
-    }, ensure_ascii=False))
+        # #1321: the shared witness beside the private key, read on the section this adapter dropped
+        "withheld_fields": sorted(held) or None,
+    }
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    print(json.dumps(r, ensure_ascii=False))
 
 
 def main():
