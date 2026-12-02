@@ -47,6 +47,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "gov.sr"
 BASE = f"https://{HOST}"
@@ -59,6 +60,21 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+
+# #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,
+# «[phone withheld]» — and the record said nothing of it. The declaration is now READ off
+# those markers in the record about to be emitted, and passes through the one point.
+WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
+
+
+def declare(r):
+    """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
+    w = taken(r, WITHHELD_MARKERS)
+    if withheld_a_contact(w):
+        r["withheld_fields"] = w
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -189,7 +205,7 @@ def cmd_list(a):
             break
     emitted = out[:a.limit] if a.limit else out
     for r in emitted:
-        print(json.dumps(r, ensure_ascii=False))
+        print(json.dumps(declare(r), ensure_ascii=False))
     n = len(emitted)
     if total is None:
         note(f"{th(n)} emitted over {pageno} page(s) of {PAGE_SIZE} at 60 s; no count from the register.")
@@ -223,7 +239,7 @@ def cmd_ad(a):
         # the name as the page's own menu writes it: the anchor whose address ends in the category's slug
         an = re.search(r'href="https://gov\.sr/(?:ministeries|kabinetten)/[^"]*%s/"[^>]*>(?:\s*<[^>]+>)*\s*([^<]{3,160})' % re.escape(mm.group(1)), body)
         ministry = htmlmod.unescape(an.group(1)).strip() if an else None
-    print(json.dumps({
+    print(json.dumps(declare({
         "source": "govsr", "country": "SR", "ledger_id": f"govsr:{pid.group(1) if pid else slug}", "id": pid.group(1) if pid else slug, "url": a.url,
         "title": text(h1.group(1)) or None,
         "employer": ministry,                     # from the post's category slug — the page prints the name in a heading above the title too
@@ -232,7 +248,7 @@ def cmd_ad(a):
         # the deadline, the location, the summary and the terms-of-reference PDF are on the LIST card — `list` reads them
         "detail_is_bare": True,
         "language": "nl",
-    }, ensure_ascii=False))
+    }), ensure_ascii=False))
 
 
 def main():

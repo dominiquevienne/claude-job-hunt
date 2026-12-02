@@ -46,6 +46,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 DOMAIN = "jobslin.com"
 PAGE_SIZE = 12
@@ -58,6 +59,21 @@ _PACES = {}
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+
+# #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,
+# «[phone withheld]» — and the record said nothing of it. The declaration is now READ off
+# those markers in the record about to be emitted, and passes through the one point.
+WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
+
+
+def declare(r):
+    """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
+    w = taken(r, WITHHELD_MARKERS)
+    if withheld_a_contact(w):
+        r["withheld_fields"] = w
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -204,7 +220,7 @@ def cmd_search(a):
             break
     emitted = out[:a.limit] if a.limit else out
     for r in emitted:
-        print(json.dumps(r, ensure_ascii=False))
+        print(json.dumps(declare(r), ensure_ascii=False))
     n = len(emitted)
     bounded = (a.pages and pageno >= a.pages and total > pageno * PAGE_SIZE) or (a.limit and a.limit < total)
     if bounded:
@@ -243,7 +259,7 @@ def cmd_ad(a):
     org = d.get("hiringOrganization") if isinstance(d.get("hiringOrganization"), dict) else {"name": d.get("hiringOrganization")}
     loc = d.get("jobLocation") if isinstance(d.get("jobLocation"), dict) else {}
     addr = loc.get("address") if isinstance(loc.get("address"), dict) else {}
-    print(json.dumps({
+    print(json.dumps(declare({
         "source": "jobslin", "country": cc.upper(), "ledger_id": f"jobslin:{cc}:{ident}", "id": ident, "url": a.url,
         "title": d.get("title"), "employer": org.get("name"),
         "workplace": ", ".join(x for x in (addr.get("addressLocality"), addr.get("addressRegion")) if x) or None,
@@ -251,7 +267,7 @@ def cmd_ad(a):
         "employment_type": d.get("employmentType"), "openings": d.get("totalJobOpenings"),
         "description": MAIL_RE.sub("[e-mail withheld]", text(d.get("description") or ""))[:20000] or None,
         "language": "en",
-    }, ensure_ascii=False))
+    }), ensure_ascii=False))
 
 
 def main():
