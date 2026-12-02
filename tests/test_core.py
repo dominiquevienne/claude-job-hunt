@@ -2454,6 +2454,123 @@ class AWalkHasThreeEndsAndThisOneHadTwo(unittest.TestCase):
         src = open(os.path.join(SCRIPTS, "jobup.py"), encoding="utf-8").read()
         self.assertNotIn('"numberOfItems"', src.split("def stated_total")[1][:400])
 
+class TheListingNowComesFromTheStateObject(unittest.TestCase):
+    """**#1390 — since 2026-11-26 a jobup/jobs.ch listing carries 0 `JobPosting` and 0
+    `ItemList`**, and `jobup.py search` exited 6 on every term. Measured 2026-12-02 through
+    `bin/fetch-body.py`: the cards are in `__INIT__` → `vacancy.results.main.results`, with
+    `meta.totalHits` — jobup `developpeur` 20 + 6 over two pages for a stated 26, jobs.ch
+    `entwickler` 20 for 522, jobup `Laravel` 4 for 4. The real bodies were driven through
+    `cmd_search` before these fixtures were written: 26 rows, «ended by itself».
+
+    **The fixtures here are composed in the measured SHAPE**, and they carry what a real card
+    also carries and a row must never emit — `contacts` and a `street`. The witness is
+    asserted on the BROAD case, where the page count (20) and the site's count (522) differ:
+    a total derived from our own extraction would agree with the page and nothing else."""
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import jobup
+        self.jobup = jobup
+
+    def _page(self, n, total, first=0, classe="bot", ld=False):
+        cards = [{"id": "u%d" % i, "title": "T%d" % i,
+                  "company": {"name": "C%d" % i}, "place": "Lausanne",
+                  "locations": [{"city": "Lausanne", "cantonCode": "VD",
+                                 "countryCode": "CH", "street": "Rue X 1"}],
+                  "contacts": [{"email": "rh@example.ch", "phone": "+41 21 000 00 00"}],
+                  "publicationDate": "2026-12-01T10:00:00+01:00",
+                  "initialPublicationDate": "2026-11-30T10:00:00+01:00",
+                  "employmentTypeIds": ["5"], "employmentGrades": [80, 100],
+                  "isActive": True, "salary": None}
+                 for i in range(first, first + n)]
+        etat = {"vacancy": {"results": {"main": {
+            "results": cards, "meta": {"totalHits": total, "numPages": 9}}}}}
+        return ('<html><script>window.__INIT__ = %s;</script>'
+                '<script>{"clientClassification":"%s"}</script></html>'
+                % (json.dumps(etat), classe))
+
+    def _run(self, bodies, **kw):
+        import argparse
+        import contextlib
+        import io
+        out, err, appels = io.StringIO(), io.StringIO(), []
+
+        def faux_get(url):
+            appels.append(url)
+            return 200, bodies[min(len(appels), len(bodies)) - 1], url, {}
+        base = dict(site="jobup", term="x", location=None, pages=1,
+                    limit=None, delay=0.0)
+        base.update(kw)
+        vrai_get, vrai_verdict = self.jobup.get, self.jobup.robots_verdict
+        self.jobup.get = faux_get
+        self.jobup.robots_verdict = lambda h: {"sweep": True, "reason": "test"}
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.jobup.cmd_search(argparse.Namespace(**base))
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            self.jobup.get, self.jobup.robots_verdict = vrai_get, vrai_verdict
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
+        return code, rows, err.getvalue()
+
+    def test_the_rows_come_from_the_state_and_carry_no_person_nor_street(self):
+        code, rows, err = self._run([self._page(4, total=4)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(rows), 4, err)
+        r = rows[0]
+        self.assertEqual(r["listing_source"], "__INIT__")
+        self.assertEqual(r["ledger_id"], "jobup:u0")
+        self.assertEqual(r["url"], "https://www.jobup.ch/fr/emplois/detail/u0/")
+        self.assertEqual((r["location_text"], r["canton"], r["country"]),
+                         ("Lausanne", "VD", "CH"))
+        self.assertIsNone(r["employment_type"], "no label invented for an opaque id")
+        self.assertEqual(r["employment_type_ids"], ["5"])
+        brut = json.dumps(rows)
+        for jamais in ("rh@example.ch", "+41 21", "Rue X", "contacts", "street"):
+            self.assertNotIn(jamais, brut)
+
+    def test_the_witness_is_the_sites_count_and_not_the_page(self):
+        """The broad case: 20 on the page, 522 stated. A total taken from `len(results)`
+        would print 20 and this case would see it."""
+        code, rows, err = self._run([self._page(20, total=522)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(rows), 20)
+        self.assertIn("board states 522", err)
+        self.assertNotIn("board states 20", err)
+        plein = self._page(20, total=100)
+        code, _rows, err = self._run([plein, plein], pages=2)
+        self.assertEqual(code, 6, err)
+        self.assertIn("80 are missing", err)
+
+    def test_a_zero_with_the_sites_own_zero_is_read_and_exits_zero(self):
+        code, rows, err = self._run([self._page(0, total=0)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(rows, [])
+        self.assertIn("states 0 hits", err)
+
+    def test_an_empty_state_against_a_stated_total_is_indeterminate(self):
+        code, rows, err = self._run([self._page(0, total=30)])
+        self.assertEqual(code, 6, err)
+        self.assertEqual(rows, [])
+
+    def test_the_classification_served_is_printed_and_the_total_is_bounded_by_it(self):
+        _code, _rows, err = self._run([self._page(4, total=4)])
+        self.assertIn("classified this client `bot`", err)
+        self.assertIn("SERVED TO THIS CLIENT", err)
+
+    def test_without_the_state_the_json_ld_is_the_fallback_and_it_says_so(self):
+        ld = ('<html><span data-cy="total-hits" title="1 offres">x</span>'
+              '<script type="application/ld+json">{"@type":"JobPosting",'
+              '"identifier":{"value":"abc"},"title":"X",'
+              '"url":"https://www.jobup.ch/fr/emplois/detail/abc/"}</script></html>')
+        code, rows, err = self._run([ld])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(rows[0]["listing_source"], "json-ld")
+        self.assertIn("the JSON-LD fallback", err)
+
+
 class AnInvocationThatCannotSucceed(unittest.TestCase):
     """`jobup.py search` accepted a call that could only return zero. #126.
 
@@ -65218,6 +65335,159 @@ class NineteenRedactorsDeclareWhatTheirOwnMarkersSay(unittest.TestCase):
             sites = re.findall(r"print\(json\.dumps\((\w+)", src)
             self.assertTrue(sites, name)
             self.assertEqual(set(sites), {"declare"}, name)
+
+
+class ThePointIsSeenBeingCalledAndItsAnswerIsWhatTheRecordDeclares(unittest.TestCase):
+    """**#1321, item 2 et item 3 — la garde sur l'USAGE, prise a l'EXECUTION.**
+
+    La garde `AWitnessThatCanNameAContactIsNeverLeftUnanswered` lit le SOURCE : elle
+    demande si un batisseur de temoin CONTIENT un appel a `withheld_a_contact`. Un appel
+    present et une derivation privee coexistent sans se contredire — `withheld_a_contact(x)`
+    dont le resultat est jete, puis `if x:` qui decide — et elle reste VERTE dessus. Cette
+    classe ne lit pas le source : elle remplace le point par un ESPION dans chaque module
+    charge, rejoue les cas des classes #1321 qui exercent les adaptateurs, et observe.
+
+    * **transparent** — l'espion rend la reponse du point : les cas doivent passer, sinon
+      c'est le banc qui est mal monte et rien de ce qui suit ne vaut (contingent positif) ;
+    * **observe** — chaque adoptant que ces cas exercent doit avoir APPELE le point ;
+    * **inverse** — l'espion inverse la reponse pour UN adaptateur a la fois : ses propres
+      cas doivent rougir, donc sa declaration SUIT la reponse du point et pas une derivation
+      a cote. L'inversion cree le defaut par construction (une reponse booleenne inversee
+      differe toujours), et l'espion asserte qu'il a bien ete appele pour cet adaptateur.
+
+    **CE QUE CETTE GARDE NE VOIT PAS** : un adoptant qu'aucune classe #1321 n'exerce. La
+    portee est l'intersection des adoptants (lus par la garde statique) et des noms que
+    ces classes citent ; elle se derive, porte un plancher, et le reste — mesure le
+    2026-12-01, 57 exerces sur 149 adoptants — n'est garde que par la lecture du source.
+    """
+
+    STATIQUE = "AWitnessThatCanNameAContactIsNeverLeftUnanswered"
+
+    @classmethod
+    def _classes(cls):
+        import ast
+        here = os.path.abspath(__file__)
+        with io.open(here, encoding="utf-8") as fh:
+            src = fh.read()
+        out = {}
+        for n in ast.parse(src).body:
+            if isinstance(n, ast.ClassDef) and "#1321" in (ast.get_docstring(n) or "") \
+                    and n.name not in (cls.STATIQUE, cls.__name__):
+                out[n.name] = ast.get_source_segment(src, n)
+        return out
+
+    @classmethod
+    def _portee(cls):
+        adoptants = sorted(n[:-3] for n, _s, e in AWitnessThatCanNameAContactIsNeverLeftUnanswered._tous() if e[1])
+        classes = cls._classes()
+        return adoptants, {a: [c for c, s in classes.items() if re.search(r"\b%s\b" % re.escape(a), s)]
+                           for a in adoptants
+                           if any(re.search(r"\b%s\b" % re.escape(a), s) for s in classes.values())}
+
+    @staticmethod
+    def _rejouer(noms, adoptants, cible=None, detour=None):
+        """Rejoue les classes `noms` avec l'espion en place ; `detour` redirige le
+        chargement d'un fichier d'adaptateur vers une copie MUTEE."""
+        import _withheld
+        reel = _withheld.withheld_a_contact
+        vus = []
+
+        def appelant():
+            f = sys._getframe(2)
+            while f is not None:
+                b = os.path.basename(f.f_globals.get("__file__") or "")
+                if b.endswith(".py") and b[:-3] in adoptants:
+                    return b[:-3]
+                f = f.f_back
+            return None
+
+        def espion(*a, **k):
+            r = reel(*a, **k)
+            c = appelant()
+            vus.append(c)
+            return (not r) if (cible is not None and c == cible) else r
+
+        poses = [m for m in list(sys.modules.values()) if getattr(m, "withheld_a_contact", None) is reel]
+        vrai_spec = importlib.util.spec_from_file_location
+
+        def spec(name, location=None, *a, **k):
+            if detour and location and os.path.basename(str(location)) == os.path.basename(detour):
+                location = detour
+            return vrai_spec(name, location, *a, **k)
+
+        for m in poses:
+            m.withheld_a_contact = espion
+        importlib.util.spec_from_file_location = spec
+        try:
+            suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(globals()[n]) for n in noms)
+            res = unittest.TestResult()
+            suite.run(res)
+        finally:
+            importlib.util.spec_from_file_location = vrai_spec
+            for m in poses:
+                m.withheld_a_contact = reel
+        return res, vus
+
+    def test_the_transparent_spy_changes_nothing_and_the_scope_is_not_empty(self):
+        adoptants, portee = self._portee()
+        self.assertGreaterEqual(len(portee), 30, "trop peu d'adoptants exerces : la garde ne mesure plus rien")
+        res, vus = self._rejouer(list(self._classes()), adoptants)
+        self.assertTrue(res.testsRun >= 30, "le rejeu n'a presque rien execute : %d" % res.testsRun)
+        self.assertTrue(res.wasSuccessful(),
+                        "l'espion TRANSPARENT fait rougir des cas — le banc est mal monte, "
+                        "rien de ce que cette classe dit ne vaut : %r"
+                        % [str(t) for t, _ in res.failures + res.errors])
+
+    def test_every_exercised_adopter_is_seen_calling_the_point(self):
+        adoptants, portee = self._portee()
+        _res, vus = self._rejouer(list(self._classes()), adoptants)
+        muets = sorted(a for a in portee if a not in vus)
+        self.assertEqual(muets, [], "ces adoptants sont exerces par leurs cas et n'appellent JAMAIS "
+                                    "le point a l'execution : l'import est la, l'usage non — " + ", ".join(muets))
+
+    def test_inverting_the_point_reddens_each_adopters_own_cases(self):
+        adoptants, portee = self._portee()
+        verts = []
+        for a, classes in sorted(portee.items()):
+            res, vus = self._rejouer(classes, adoptants, cible=a)
+            self.assertIn(a, vus, "%s : l'inversion n'a jamais ete appliquee, le banc ne mesure rien" % a)
+            if res.wasSuccessful():
+                verts.append(a)
+        self.assertEqual(verts, [], "la reponse du point est INVERSEE et leurs cas restent verts : leur "
+                                    "declaration ne suit pas le point — " + ", ".join(verts))
+
+    def test_a_private_derivation_beside_a_kept_call_is_caught_where_the_source_guard_is_not(self):
+        """**La mutation CREE le defaut de l'item 2** dans un vrai adaptateur : l'appel
+        reste, son resultat est jete, et la declaration se derive a cote. La garde statique
+        doit rester VERTE dessus — c'est ce qui prouve que cette classe voit autre chose —
+        et le rejeu inverse doit rester vert, ce qui est le rouge que cette classe rend."""
+        nom = "zangia"
+        with io.open(os.path.join(SCRIPTS, nom + ".py"), encoding="utf-8") as fh:
+            src = fh.read()
+        ancre = '    if withheld_a_contact(rec["withheld_fields"] or ()):\n'
+        self.assertEqual(src.count(ancre), 1, "l'ancre de mutation a bouge dans %s.py" % nom)
+        mut = src.replace(ancre, '    withheld_a_contact(rec["withheld_fields"] or ())\n'
+                                 '    if rec["withheld_fields"]:\n')
+        self.assertNotEqual(mut, src)
+        compile(mut, nom + ".py", "exec")
+        statique = AWitnessThatCanNameAContactIsNeverLeftUnanswered._etat
+        self.assertTrue(statique(src, nom + ".py")[1] and statique(mut, nom + ".py")[1],
+                        "la garde statique ne voit plus l'appel : ce cas ne la distingue plus de celle-ci")
+        adoptants, portee = self._portee()
+        self.assertIn(nom, portee)
+        d = tempfile.mkdtemp()
+        try:
+            chemin = os.path.join(d, nom + ".py")
+            with io.open(chemin, "w", encoding="utf-8") as fh:
+                fh.write(mut)
+            sain, _ = self._rejouer(portee[nom], adoptants, cible=nom)
+            mute, vus = self._rejouer(portee[nom], adoptants, cible=nom, detour=chemin)
+        finally:
+            shutil.rmtree(d)
+        self.assertFalse(sain.wasSuccessful(), "sans mutation, l'inversion doit deja rougir")
+        self.assertIn(nom, vus, "le fichier mute n'a pas ete charge : le detour ne mord pas")
+        self.assertTrue(mute.wasSuccessful(),
+                        "la derivation privee n'est PAS invisible a l'inversion : le cas ne cree pas le defaut")
 
 
 if __name__ == "__main__":
