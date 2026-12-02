@@ -2707,7 +2707,7 @@ def _contract_scope():
         if not s:
             continue
         line = next((i for i, l in enumerate(src.split("\n"), 1) if re.match(r"\s*<!--\s*script\s*:", l)), 1)
-        out.setdefault(os.path.basename(s), (os.path.relpath(path, _ROOT_1398), line))
+        out.setdefault(os.path.basename(s), ("shared/boards/" + f, line))   # "/" on every system: a red names card:line
     return out
 
 
