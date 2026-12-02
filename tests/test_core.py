@@ -2454,6 +2454,123 @@ class AWalkHasThreeEndsAndThisOneHadTwo(unittest.TestCase):
         src = open(os.path.join(SCRIPTS, "jobup.py"), encoding="utf-8").read()
         self.assertNotIn('"numberOfItems"', src.split("def stated_total")[1][:400])
 
+class TheListingNowComesFromTheStateObject(unittest.TestCase):
+    """**#1390 — since 2026-11-26 a jobup/jobs.ch listing carries 0 `JobPosting` and 0
+    `ItemList`**, and `jobup.py search` exited 6 on every term. Measured 2026-12-02 through
+    `bin/fetch-body.py`: the cards are in `__INIT__` → `vacancy.results.main.results`, with
+    `meta.totalHits` — jobup `developpeur` 20 + 6 over two pages for a stated 26, jobs.ch
+    `entwickler` 20 for 522, jobup `Laravel` 4 for 4. The real bodies were driven through
+    `cmd_search` before these fixtures were written: 26 rows, «ended by itself».
+
+    **The fixtures here are composed in the measured SHAPE**, and they carry what a real card
+    also carries and a row must never emit — `contacts` and a `street`. The witness is
+    asserted on the BROAD case, where the page count (20) and the site's count (522) differ:
+    a total derived from our own extraction would agree with the page and nothing else."""
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import jobup
+        self.jobup = jobup
+
+    def _page(self, n, total, first=0, classe="bot", ld=False):
+        cards = [{"id": "u%d" % i, "title": "T%d" % i,
+                  "company": {"name": "C%d" % i}, "place": "Lausanne",
+                  "locations": [{"city": "Lausanne", "cantonCode": "VD",
+                                 "countryCode": "CH", "street": "Rue X 1"}],
+                  "contacts": [{"email": "rh@example.ch", "phone": "+41 21 000 00 00"}],
+                  "publicationDate": "2026-12-01T10:00:00+01:00",
+                  "initialPublicationDate": "2026-11-30T10:00:00+01:00",
+                  "employmentTypeIds": ["5"], "employmentGrades": [80, 100],
+                  "isActive": True, "salary": None}
+                 for i in range(first, first + n)]
+        etat = {"vacancy": {"results": {"main": {
+            "results": cards, "meta": {"totalHits": total, "numPages": 9}}}}}
+        return ('<html><script>window.__INIT__ = %s;</script>'
+                '<script>{"clientClassification":"%s"}</script></html>'
+                % (json.dumps(etat), classe))
+
+    def _run(self, bodies, **kw):
+        import argparse
+        import contextlib
+        import io
+        out, err, appels = io.StringIO(), io.StringIO(), []
+
+        def faux_get(url):
+            appels.append(url)
+            return 200, bodies[min(len(appels), len(bodies)) - 1], url, {}
+        base = dict(site="jobup", term="x", location=None, pages=1,
+                    limit=None, delay=0.0)
+        base.update(kw)
+        vrai_get, vrai_verdict = self.jobup.get, self.jobup.robots_verdict
+        self.jobup.get = faux_get
+        self.jobup.robots_verdict = lambda h: {"sweep": True, "reason": "test"}
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.jobup.cmd_search(argparse.Namespace(**base))
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            self.jobup.get, self.jobup.robots_verdict = vrai_get, vrai_verdict
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
+        return code, rows, err.getvalue()
+
+    def test_the_rows_come_from_the_state_and_carry_no_person_nor_street(self):
+        code, rows, err = self._run([self._page(4, total=4)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(rows), 4, err)
+        r = rows[0]
+        self.assertEqual(r["listing_source"], "__INIT__")
+        self.assertEqual(r["ledger_id"], "jobup:u0")
+        self.assertEqual(r["url"], "https://www.jobup.ch/fr/emplois/detail/u0/")
+        self.assertEqual((r["location_text"], r["canton"], r["country"]),
+                         ("Lausanne", "VD", "CH"))
+        self.assertIsNone(r["employment_type"], "no label invented for an opaque id")
+        self.assertEqual(r["employment_type_ids"], ["5"])
+        brut = json.dumps(rows)
+        for jamais in ("rh@example.ch", "+41 21", "Rue X", "contacts", "street"):
+            self.assertNotIn(jamais, brut)
+
+    def test_the_witness_is_the_sites_count_and_not_the_page(self):
+        """The broad case: 20 on the page, 522 stated. A total taken from `len(results)`
+        would print 20 and this case would see it."""
+        code, rows, err = self._run([self._page(20, total=522)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(rows), 20)
+        self.assertIn("board states 522", err)
+        self.assertNotIn("board states 20", err)
+        plein = self._page(20, total=100)
+        code, _rows, err = self._run([plein, plein], pages=2)
+        self.assertEqual(code, 6, err)
+        self.assertIn("80 are missing", err)
+
+    def test_a_zero_with_the_sites_own_zero_is_read_and_exits_zero(self):
+        code, rows, err = self._run([self._page(0, total=0)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(rows, [])
+        self.assertIn("states 0 hits", err)
+
+    def test_an_empty_state_against_a_stated_total_is_indeterminate(self):
+        code, rows, err = self._run([self._page(0, total=30)])
+        self.assertEqual(code, 6, err)
+        self.assertEqual(rows, [])
+
+    def test_the_classification_served_is_printed_and_the_total_is_bounded_by_it(self):
+        _code, _rows, err = self._run([self._page(4, total=4)])
+        self.assertIn("classified this client `bot`", err)
+        self.assertIn("SERVED TO THIS CLIENT", err)
+
+    def test_without_the_state_the_json_ld_is_the_fallback_and_it_says_so(self):
+        ld = ('<html><span data-cy="total-hits" title="1 offres">x</span>'
+              '<script type="application/ld+json">{"@type":"JobPosting",'
+              '"identifier":{"value":"abc"},"title":"X",'
+              '"url":"https://www.jobup.ch/fr/emplois/detail/abc/"}</script></html>')
+        code, rows, err = self._run([ld])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(rows[0]["listing_source"], "json-ld")
+        self.assertIn("the JSON-LD fallback", err)
+
+
 class AnInvocationThatCannotSucceed(unittest.TestCase):
     """`jobup.py search` accepted a call that could only return zero. #126.
 
