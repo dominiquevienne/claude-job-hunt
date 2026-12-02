@@ -141,6 +141,10 @@ SITES = {
 from _ua import UA
 
 DEFAULT_SITE = "jobup"
+# **#1398 — the keys every record of a working run carries**, read by `_contract` from
+# this source. Both readers write them: `card()` from the JSON-LD and `card_init()` from
+# `__INIT__`. A run whose records leave one of them empty everywhere is a degraded read.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id")}
 EXIT_PARTIAL = 6
 # **5, et il est DECLARE parce qu un code hors contrat se lit comme le voisin le
 # plus proche.** Le contrat de ces adaptateurs, mesure sur les 238 du depot par

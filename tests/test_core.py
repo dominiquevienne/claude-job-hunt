@@ -2688,6 +2688,186 @@ class FiveAdaptersThatSaidItUnderAPrivateKeyNowDeclareThroughTheSharedPoint(unit
         self.assertNotIn("contacts_withheld", r)
 
 
+_ROOT_1398 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _contract_scope():
+    """`{script: (card path, line of its `script:` declaration)}` — DERIVED from the cards."""
+    sys.path.insert(0, SCRIPTS)
+    import _cards
+    boards = os.path.join(_ROOT_1398, "shared", "boards")
+    out = {}
+    for f in sorted(os.listdir(boards)):
+        if not f.endswith(".md"):
+            continue
+        path = os.path.join(boards, f)
+        with open(path, encoding="utf-8") as fh:
+            src = fh.read()
+        s = _cards.card_script(src)
+        if not s:
+            continue
+        line = next((i for i, l in enumerate(src.split("\n"), 1) if re.match(r"\s*<!--\s*script\s*:", l)), 1)
+        out.setdefault(os.path.basename(s), ("shared/boards/" + f, line))   # "/" on every system: a red names card:line
+    return out
+
+
+def _contract_backlog():
+    path = os.path.join(_ROOT_1398, "tests", "contract-backlog.txt")
+    with open(path, encoding="utf-8") as fh:
+        return [l.strip() for l in fh if l.strip() and not l.startswith("#")]
+
+
+class EveryAdapterDeclaresTheContractItsRunsAreHeldTo(unittest.TestCase):
+    """#1398, item « chaque adaptateur présent déclare une sonde et son contrat ».
+
+    The scope is DERIVED: every script a card names in `script:`. Each one declares
+    `RUN_CONTRACT`, valid, naming keys its source writes — or is listed in
+    `tests/contract-backlog.txt`, frozen on 2026-12-02 at 319 names, which may only
+    shrink. An adapter added after that date is in no list, so it cannot pass without a
+    contract: that is what covers the adapters « à venir ». A red names `card:line`.
+    """
+
+    FROZEN = 319
+
+    def _bad(self, scope, backlog, read):
+        import _contract
+        out = []
+        for script, (card, line) in sorted(scope.items()):
+            src = read(script)
+            k = _contract.declared(src)
+            if k is None:
+                if script not in backlog:
+                    out.append(f"{card}:{line}: {script} declares no RUN_CONTRACT")
+                continue
+            for why in _contract.problems(k, src):
+                out.append(f"{card}:{line}: {script}: {why}")
+            if script in backlog:
+                out.append(f"tests/contract-backlog.txt: {script} declares RUN_CONTRACT and must leave the backlog")
+        return out
+
+    def _read(self, script):
+        with open(os.path.join(SCRIPTS, script), encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_every_adapter_in_scope_declares_a_valid_contract_or_is_in_the_frozen_backlog(self):
+        scope, backlog = _contract_scope(), set(_contract_backlog())
+        self.assertGreaterEqual(len(scope), 320, "the scope collapsed: the derivation reads nothing")
+        self.assertEqual(self._bad(scope, backlog, self._read), [])
+
+    def test_the_backlog_only_shrinks_and_names_only_adapters_in_scope(self):
+        backlog, scope = _contract_backlog(), _contract_scope()
+        self.assertLessEqual(len(backlog), self.FROZEN, "the backlog grew: a new adapter was listed instead of declared")
+        self.assertEqual(len(backlog), len(set(backlog)), "a name is listed twice")
+        self.assertEqual(sorted(set(backlog) - set(scope)), [], "the backlog names a script no card drives")
+
+    def test_mutation_a_new_adapter_without_contract_reddens_at_its_card_line(self):
+        scope = dict(_contract_scope())
+        scope["zz_nouveau.py"] = ("shared/boards/zz-nouveau.md", 9)
+        reads = {"zz_nouveau.py": 'r = {"title": 1, "url": 2}\n'}
+        bad = self._bad(scope, set(_contract_backlog()), lambda s: reads.get(s) or self._read(s))
+        self.assertEqual(bad, ["shared/boards/zz-nouveau.md:9: zz_nouveau.py declares no RUN_CONTRACT"])
+
+    def test_mutation_jobup_loses_its_contract_and_reddens_at_its_card_line(self):
+        scope = _contract_scope()
+        card, line = scope["jobup.py"]
+        sans = self._read("jobup.py").replace("RUN_CONTRACT = {", "_RETIRE = {", 1)
+        bad = self._bad(scope, set(_contract_backlog()), lambda s: sans if s == "jobup.py" else self._read(s))
+        self.assertEqual(bad, [f"{card}:{line}: jobup.py declares no RUN_CONTRACT"])
+        self.assertRegex(card, r"^shared/boards/jobs?(up|-ch)\.md$")
+
+    def test_mutation_a_contract_naming_a_key_the_script_never_writes_reddens(self):
+        scope = _contract_scope()
+        faux = self._read("jobup.py").replace('("title", "url", "ledger_id")', '("title", "url", "salaire_brut")', 1)
+        bad = self._bad(scope, set(_contract_backlog()), lambda s: faux if s == "jobup.py" else self._read(s))
+        self.assertEqual(len(bad), 1)
+        self.assertIn("['salaire_brut'], which the script never writes", bad[0])
+
+    def test_mutation_a_declared_adapter_left_in_the_backlog_reddens(self):
+        scope = _contract_scope()
+        bad = self._bad(scope, set(_contract_backlog()) | {"jobup.py"}, self._read)
+        self.assertEqual(bad, ["tests/contract-backlog.txt: jobup.py declares RUN_CONTRACT and must leave the backlog"])
+
+
+class AFailureIsClassedAndEachClassHasItsOwnExitCode(unittest.TestCase):
+    """#1398, item 3 — « 500 ne produit pas les mêmes actions qu'une structure HTML modifiée ».
+
+    Eight classes, eight distinct non-zero codes, eight actions; `None` is the contract
+    HELD and the only quiet answer. The replay of the two cases that motivated the issue
+    is on fixtures, never on the network: jobup's page as it was served from 2026-11-26
+    (no JSON-LD, no `__INIT__` read, the site's own count still printed) is a STRUCTURE
+    change; a 503 is a SERVER down; and the two take different actions.
+    """
+
+    def _c(self):
+        sys.path.insert(0, SCRIPTS)
+        import _contract
+        return _contract
+
+    def test_every_class_has_a_distinct_nonzero_code_an_action_and_a_decider(self):
+        c = self._c()
+        codes = [v[0] for v in c.CLASSES.values()]
+        self.assertEqual(len(c.CLASSES), 8)
+        self.assertEqual(len(set(codes)), 8, "two classes share a code")
+        self.assertTrue(all(10 <= k <= 17 for k in codes))
+        for name, (k, action, who, kind) in c.CLASSES.items():
+            self.assertTrue(action and who in ("automatic", "owner") and kind, name)
+        self.assertNotIn(None, [c.code(n) for n in c.CLASSES])
+
+    def test_the_codes_collide_with_no_exit_code_the_adapters_already_use(self):
+        used = set()
+        for f in os.listdir(SCRIPTS):
+            if f.endswith(".py") and f != "_contract.py":
+                for m in re.finditer(r"^EXIT_[A-Z_, ]+=\s*([\d, ]+)", open(os.path.join(SCRIPTS, f), encoding="utf-8").read(), re.M):
+                    used |= {int(x) for x in m.group(1).replace(" ", "").split(",") if x}
+        self.assertTrue(used, "no EXIT_ constant read: the scan sees nothing")
+        self.assertEqual(sorted(used & {v[0] for v in self._c().CLASSES.values()}), [])
+
+    def test_each_signal_reaches_its_class(self):
+        c = self._c()
+        cases = {
+            "server_down": [dict(status=503), dict(status=522), dict(error="timeout"), dict(error="tls")],
+            "host_gone": [dict(error="dns"), dict(status=404, root=True)],
+            "access_refused": [dict(status=403), dict(status=429), dict(status=200, antibot=True, records=0)],
+            "route_closed": [dict(disallowed=True, status=403)],
+            "structure_changed": [dict(status=200, records=0, witness=522), dict(status=200, records=0), dict(status=404)],
+            "partial_degradation": [dict(status=200, records=20, empty_fields=["title"])],
+            "method_stale": [dict(status=200, method_mismatch=True)],
+            "own_defect": [dict(error="exception", status=200)],
+        }
+        for want, signals in cases.items():
+            for sig in signals:
+                self.assertEqual(c.classify(**sig), want, sig)
+        self.assertIsNone(c.classify(status=200, records=20))
+        self.assertIsNone(c.classify(status=200, records=0, witness=0), "the site's own zero is a zero")
+
+    def test_check_names_a_field_empty_on_every_record_and_not_one_empty_on_some(self):
+        c = self._c()
+        k = {"fields": ("title", "url")}
+        self.assertEqual(c.check(k, [{"title": "a", "url": ""}, {"title": "b", "url": None}]), (2, ["url"]))
+        self.assertEqual(c.check(k, [{"title": "a", "url": ""}, {"title": "", "url": "u"}]), (2, []))
+        self.assertEqual(c.check(k, []), (0, []))
+
+    def test_replay_jobup_before_1393_is_a_structure_change_and_a_503_is_a_server_down(self):
+        c = self._c()
+        spec = importlib.util.spec_from_file_location("_jobup_1398", os.path.join(SCRIPTS, "jobup.py"))
+        jobup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(jobup)
+        # the page as served from 2026-11-26: 200, a full body, no JSON-LD, and the count still printed
+        body = ("<html><head><title>Jobs</title></head><body>"
+                '<span data-cy="total-hits" title="522 offres">522 offres</span>' + "<div class=x>" * 20000 + "</body></html>")
+        etat = jobup.init_state(body)
+        records = (etat or {}).get("results") or jobup.postings(body)
+        witness = jobup.stated_total(body)
+        self.assertEqual((etat, list(records), witness), (None, [], 522), "the fixture is not the case it names")
+        avant = c.classify(status=200, records=len(records), witness=witness)
+        panne = c.classify(status=503)
+        self.assertEqual((avant, panne), ("structure_changed", "server_down"))
+        self.assertNotEqual(c.code(avant), c.code(panne))
+        self.assertNotEqual(c.CLASSES[avant][1], c.CLASSES[panne][1], "the two classes take the same action")
+        self.assertEqual(c.CLASSES[avant][3], "board-broken")
+        self.assertEqual(c.CLASSES[panne][3], "board-unavailable")
+
+
 class AnInvocationThatCannotSucceed(unittest.TestCase):
     """`jobup.py search` accepted a call that could only return zero. #126.
 
