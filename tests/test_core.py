@@ -2611,6 +2611,11 @@ class FiveAdaptersThatSaidItUnderAPrivateKeyNowDeclareThroughTheSharedPoint(unit
             self.assertTrue(d["contact_dropped"], "the private key still lists the keys")
             self.assertIsNone(d["withheld_fields"], vide)
             self.assertNotIn("contacts_withheld", d, vide)
+        # a NAME is not a channel: withheld, named, and no contact declared
+        mod.api = lambda url: (200, {"id": "100005", "name": "x", "area": {"id": "16"}, "contacts": {"name": "Иван"}})
+        d = self._out(mod.cmd_ad, argparse.Namespace(id="100005"))
+        self.assertEqual(d["withheld_fields"], ["contacts:name"])
+        self.assertNotIn("contacts_withheld", d)
 
     def test_tyomarkkinatori_names_a_contact_block_it_cannot_read_and_nothing_for_an_empty_one(self):
         mod = self._load("tyomarkkinatori")
