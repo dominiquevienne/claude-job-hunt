@@ -2,7 +2,7 @@
 
 <!-- hosts: www.jobs.ch -->
 <!-- script: jobup.py -->
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-02 -->
 <!-- countries: CH -->
 <!-- overlap: jobstore.md · 18.6 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
 <!-- same-postings: jobup.md · the same posting UUID appears on both — one platform, two brands -->
@@ -19,6 +19,64 @@ rot; re-check before trusting an old note.
 ## The finding that governs everything else: the id is shared with jobup
 
 **An ad published on both boards carries the same UUID on both.** Verified on two
+
+## 2026-12-02 — #1390: the listing lost its JSON-LD, and the state object carries the cards
+
+**Since 2026-11-26 a listing page carries 0 `JobPosting` and 0 `ItemList`, on both
+hosts, and `jobup.py search` exited 6 on every term.** Measured 2026-12-02 through
+`bin/fetch-body.py`: one `application/ld+json` block per listing, typed
+`WebSite`/`CollectionPage`/`BreadcrumbList`. **The cards are in the page's state
+object** — `__INIT__` → `vacancy.results.main.results`, twenty a page, with
+`meta.totalHits` and `meta.numPages`. This is the "complete JSON record per card"
+`jobup.md` already described on 2026-09-02; it is now the only one.
+
+| query, 2026-12-02 | cards read | `meta.totalHits` | rendered `total-hits` |
+| :-- | :-- | :-- | :-- |
+| jobup `developpeur`, pages 1–2 | 20 + 6, 0 overlap, 26 distinct | 26 | 26 |
+| jobup `Laravel` | 4 | 4 | 4 |
+| jobs.ch `entwickler`, page 1 | 20 | 522 | 522 |
+
+**`jobup.py` now reads `__INIT__` first and the JSON-LD only as a fallback**, when
+the state object is absent or does not decode — so the day the JSON-LD returns,
+nothing has to be rewritten, and the run says which source it read
+(`listing_source` on every row, and `listing read from:` on stderr). Run live the
+same morning: jobup `developpeur --pages 2` → **26 rows, exit 0, «ended by
+itself»**; `ad` on a URL built from a card's id → exit 0 on both hosts.
+
+**The witness is `meta.totalHits`, and it is the site's count and not ours**: on
+the broad jobs.ch query the page holds 20 and the state says 522. The rendered
+`data-cy="total-hits"` attribute prints the same number (26/26, 4/4, 522/522), so
+it is the fallback when the state is unreadable, **never a second witness**.
+
+**What the state carries that a row never emits:** `contacts`, and a `street` in
+`locations[]` (9 of 20 cards on the jobs.ch page). A row carries the town, the
+canton and the country — never a person and never a premises address. And
+`employmentTypeIds` are opaque numbers whose labels are not published, so
+`employment_type` is `None` on this path and the ids travel raw; no label is
+invented.
+
+**THE TOTAL IS THE ONE SERVED TO OUR CLIENT, NOT ESTABLISHED AS THE BOARD'S.** The
+page labels us `clientClassification: "bot"`. The reporter of #1390 saw **127**
+hits for a query that a browser labelled `"human"` saw at **240**. Whether the
+`bot` set is reduced is **not established**, and **we do not change our identity
+to find out**: the identity is our declaration, and the second bound forbids
+defeating a sort. Every run prints the classification it was served beside the
+total.
+
+**The browser snippets below were not re-measured for #1390** — no browser was
+used. One thing about them follows from arithmetic and is said rather than
+fixed: the search-results snippet returns one `s` string per card in a single
+`JSON.stringify`, and the verbatim sample line below is ~175 characters with its
+id abbreviated, so **twenty cards are of the order of 3 500 characters against
+the 1 000 at which `javascript_tool` cuts** (`shared/page-js-output-ceiling.md`).
+**Reasoned, not measured**, and left as it stands: changing it belongs to the run
+that re-measures it in a browser.
+
+**On this host the same morning the adapter's own run exited 5**: its gzip key was
+served from the edge's cache at `Age` 42.8 h, stating **434** where the
+`fetch-body` read of the same query, minutes earlier, stated **522**. That is the
+#1260 guard firing on a stale body, not a defect of the new reader — the rows were
+on stdout and the reason on stderr.
 
 ## 2026-11-04 — #1260: the same cache-variant defect, measured on this host too
 
