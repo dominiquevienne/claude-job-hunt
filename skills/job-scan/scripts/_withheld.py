@@ -91,6 +91,14 @@ CONTACT = frozenset({
     # records on 2026-11-26, so this classification is a JUDGEMENT on the field's form
     # and not a measurement of its content — declared as such, and inert today.
     "_company_twitter",
+    # **A BLOCK THE SOURCE NAMES AS CONTACT DETAILS, whose members carry no name this file
+    # reads — #1321, the private-key tranche.** `hh` and `tyomarkkinatori` drop every
+    # top-level key named like a contact, on two APIs this project could not read on the
+    # day (a 403 and a written refusal), so the members' shape is NOT measured. When a
+    # filled member's path names a mail, a phone or a name, `dropped_blocks()` says which;
+    # a filled member it cannot read is named here, under the source's own label: the
+    # adapter dropped it AS a contact, and saying less would hide a removal.
+    "contact_details",
 })
 
 # withheld for a reason that is NOT a contact
@@ -133,6 +141,10 @@ OTHER = frozenset({
     "_application",
     "_company_website",
     "_company_name",
+    # **An identifier of the EMPLOYER in a public register** — `hellowork_jp` drops the
+    # 法人番号 (corporate number) and the 事業所番号 (establishment number) with its contact
+    # rows. A register number reaches nobody: withheld, and not a contact. #1321.
+    "registration_number",
 })
 
 
@@ -237,6 +249,46 @@ def filled(v):
     if isinstance(v, (list, tuple)):
         return any(filled(x) for x in v)
     return False
+
+
+_MAIL_KEY = r"mail"
+_PHONE_KEY = r"phone|puhelin|\btel\b|mobile|gsm|fax"
+_NAME_KEY = r"name|nimi|person|henkil"
+
+
+def dropped_blocks(source, keys):
+    """Witness names for the top-level `keys` an adapter drops BY THEIR NAME, read on `source`.
+
+    A key whose value is not `filled()` names nothing: it was empty in the document. Inside
+    a filled one, every filled leaf (a boolean is a flag, never a datum) is classed by the
+    INNERMOST key of its path that names a mail, a phone or a name, and becomes
+    `<key>:e-mail`, `<key>:telephone` or `<key>:name`; a leaf no key of its path names
+    becomes `<key>:contact_details`. Returns a sorted list.
+    """
+    import re
+    out = set()
+    for k in keys:
+        v = source.get(k) if isinstance(source, dict) else None
+        if not filled(v):
+            continue
+
+        def walk(x, path):
+            if isinstance(x, dict):
+                for kk, vv in x.items():
+                    walk(vv, path + (str(kk),))
+            elif isinstance(x, (list, tuple)):
+                for vv in x:
+                    walk(vv, path)
+            elif not isinstance(x, bool) and filled(x):
+                for cle in reversed(path):
+                    for motif, nom in ((_MAIL_KEY, "e-mail"), (_PHONE_KEY, "telephone"), (_NAME_KEY, "name")):
+                        if re.search(motif, cle, re.I):
+                            out.add(f"{k}:{nom}")
+                            return
+                out.add(f"{k}:contact_details")
+
+        walk(v, (str(k),))
+    return sorted(out)
 
 
 def present(source, spec):

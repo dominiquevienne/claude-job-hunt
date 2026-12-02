@@ -45,6 +45,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import filled, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -278,6 +279,30 @@ def cmd_search(a):
         note(f"{th(n)} emitted over {page} page(s), site states {th(total)} {where} — {th(abs(total - n))} " + ("short" if total > n else "more emitted than the site states") + ".")
 
 
+# label fragment -> witness name, FIRST match wins: «担当者メール» is an e-mail before it is a name
+ROW_CLASSES = (("メール", "employer:e-mail"), ("電話", "employer:telephone"), ("ＦＡＸ", "employer:telephone"),
+               ("FAX", "employer:telephone"), ("所在地", "employer:address"), ("郵便番号", "employer:address"),
+               ("担当者", "contact:name"), ("代表者", "representative:name"),
+               ("法人番号", "employer:registration_number"), ("事業所番号", "employer:registration_number"))
+
+
+def withheld_rows(dropped):
+    """The witness names of the dropped detail rows whose value was FILLED — #1321.
+
+    A fax number is a number one dials, so it is a telephone. A label no fragment names
+    raises, as `_withheld` does: a dropped row nobody classified is the silent direction.
+    """
+    out = set()
+    for k, v in dropped.items():
+        if not filled(v):
+            continue
+        nom = next((n for frag, n in ROW_CLASSES if frag in k), None)
+        if nom is None:
+            raise ValueError(f"dropped row {k!r} has no class in ROW_CLASSES")
+        out.add(nom)
+    return sorted(out)
+
+
 def cmd_ad(a):
     if "action=dispDetailBtn" not in (a.url or "") or not a.url.startswith(SEARCH):
         die(f"{a.url}: not a 詳細を表示 address — expected {SEARCH}?screenId=…&action=dispDetailBtn&kJNo=…")
@@ -303,13 +328,21 @@ def cmd_ad(a):
     place = kept.get("就業場所") or ""
     city = re.search(r"((?:東京都|北海道|(?:京都|大阪)府|.{2,3}県).*?(?:市|区|町|村|郡))", place)
     kept["就業場所"] = city.group(1) if city else re.sub(r"〒\S+\s*", "", place).split("\n")[0]
+    held = set(withheld_rows({k: v for k, v in rows.items() if k not in kept}))
+    if city and re.sub(r"〒\S+\s*", "", place).strip() != city.group(1):
+        held.add("workplace:street")       # the street and the 〒 cut off 就業場所
     kept["職種"] = re.sub(r"\s*職種解説\s*", " ", kept.get("職種") or "").strip() or None   # the «職種解説» link text is not the title
-    print(json.dumps({"source": "hellowork-jp", "country": "JP", "ledger_id": f"hellowork-jp:{ident[:5]}-{ident[5:]}" if ident else None,
+    r = {"source": "hellowork-jp", "country": "JP", "ledger_id": f"hellowork-jp:{ident[:5]}-{ident[5:]}" if ident else None,
                       "id": rows.get("求人番号") or (f"{ident[:5]}-{ident[5:]}" if ident else None), "url": a.url,
                       "title": kept.get("職種"), "employer": kept.get("事業所名"), "workplace": kept.get("就業場所"),
                       "received": kept.get("受付年月日"), "referral_deadline": kept.get("紹介期限日"),
                       "office": kept.get("受理安定所"), "industry": kept.get("産業分類"),
-                      "fields": kept, "contact_dropped": sorted(k for k in rows if k not in kept), "language": "ja"}, ensure_ascii=False))
+                      "fields": kept, "contact_dropped": sorted(k for k in rows if k not in kept), "language": "ja",
+                      # #1321: the shared witness beside the private key, by class and never by label
+                      "withheld_fields": sorted(held) or None}
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    print(json.dumps(r, ensure_ascii=False))
 
 
 def main():

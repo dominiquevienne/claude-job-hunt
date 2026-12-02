@@ -47,6 +47,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _withheld import dropped_blocks, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -227,6 +228,10 @@ def cmd_ad(a):
     r.update({"description": text(j.get("description"))[:20000] or None,
               "key_skills": [k.get("name") for k in (j.get("key_skills") or []) if isinstance(k, dict) and k.get("name")],
               "contact_dropped": dropped})
+    # #1321: the shared witness beside the private key — the dropped keys the SOURCE filled, by class
+    r["withheld_fields"] = dropped_blocks(j, dropped) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
 
 
