@@ -7,6 +7,7 @@
 <!-- host-forms: trabajo.info.bo -->
 <!-- host-forms-basis: read — `boliviatrabajo.py:HOST`, a single literal; `www.` is the canonical the page names for itself and the ad's `AD_RE` accepts both · 2026-09-14 -->
 <!-- countries: BO -->
+<!-- route: none · non faisable — `trabajo.info.bo` NOMME `Claude-User` dans son `robots.txt` et lui écrit `Disallow: /` (mesuré le 2026-11-02, deux lectures concordantes : `allowed('trabajo.info.bo', '/')` → False · host-closed · rule `/`, fichier 200, 3 728 B, md5 702bd3f8ea01), donc aucun de nos jetons ne reste ouvert et la borne 1 ferme aussi la voie navigateur ; fermeture validée par le propriétaire le 30.11.2026 (#1248, verbatim « fermer », §2 sexies), aucune dérogation `override_robots` posée. `boliviatrabajo.py` reste dans l'arbre et ne compte plus (#404) ; la ligne se retire le jour où le fichier de règles rouvre `Claude-User` · 2026-11-30 -->
 <!-- content: measured · **949 emitted over 80 pages by `boliviatrabajo.py list --all` (01:40–01:44 UTC, 3 s between requests), the site states «949 ofertas publicadas en Bolivia» — equal; 949 distinct ids, an employer and a posting date on every row, a salary text on 677; one ad read** · 2026-09-14 -->
 <!-- witness: the list's own «N ofertas publicadas en Bolivia», read on the first page of every walk and printed beside the emitted count — «N emitted over P page(s), site states N (all | q=…) — equal», exit 6 on a gap; the pager's last link (80) stops the walk when the count is not reached; the default walk is bounded (`--pages 10`) and says so, `--all` walks to the count · 2026-09-14 -->
 
@@ -76,3 +77,7 @@ partial (a walk short of the count, HTTP ≠ 200, a page that states no
 count) · 7 refused by the rules · 8 rules undecidable.
 
 **Crawl-delay** — **none written — AND THE RULES NOW REFUSE US.** `trabajo.info.bo`, read twice 2026-11-02 (#907): 200, 3 728 B, md5 702bd3f8ea01 both times, `crawl_delay` None — and `group_for(<the BODY>, ('claude-user',))` returns the group **`claude-user`** with `Disallow: /`. **The file NAMES our own token**, so the owner's 2026-09-07 decision opens nothing here: that one says a named refusal of `ClaudeBot` does not bind `Claude-User`, and this file names BOTH. Borne 1 therefore closes every route, browser included. The 313 B / 2026-09-14 reading above recorded `*` refusing a few paths — **the host has changed its mind**, and this line is a dated MEASURE and not a closure verdict (§2 sexies: that one is the owner's).
+
+## 2026-11-30 — #1248 : fermé par écrit, et validé
+
+La mesure du 2026-09-14 ci-dessus reste juste pour son jour. Depuis, le `robots.txt` de l'hôte nomme `Claude-User` (avec `ClaudeBot`, `anthropic-ai`, `Claude-Web`) et lui refuse `/` : la garde refuse désormais correctement, donc l'adaptateur est inerte sans être cassé. Le propriétaire a validé la fermeture le 30.11.2026 (« fermer », #1248). La ligne `route: none` en tête fait passer la fiche en non faisable : le dénominateur bolivien perd une entrée et le numérateur perd un adaptateur.
