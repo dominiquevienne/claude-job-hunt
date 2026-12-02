@@ -22,6 +22,31 @@ only there. A sweep that reads ad pages for location loses it.
 *(`_ldjson.py` unwraps `ItemList` because of this: it previously saw zero
 postings on a page holding twenty.)*
 
+**THAT JSON-LD IS GONE SINCE 2026-11-26, AND THE LIST NOW COMES FROM THE PAGE'S
+STATE OBJECT — #1390, measured 2026-12-02 through `bin/fetch-body.py`.** Both
+hosts: **0** `JobPosting` and **0** `ItemList` on a listing page, every term
+exiting 6. The cards are in `__INIT__` → `vacancy.results.main.results`, twenty a
+page, with `meta.totalHits` and `meta.numPages`. Measured on jobup `developpeur`:
+20 + 6 over two pages, 0 overlap, 26 distinct, `totalHits` 26; jobs.ch
+`entwickler`: 20 for 522; jobup `Laravel`: 4 for 4. **The JSON-LD reader stays as
+the FALLBACK**, read only when the state object is absent or unreadable, so the
+day it returns nothing has to be rewritten.
+
+**WHAT THE STATE CARRIES AND THE JSON-LD DID NOT, AND WHAT WE DO NOT EMIT.** It
+has `employmentTypeIds` (opaque numbers — the mapping to a label is not
+published, so `employment_type` is `None` on this path and the ids travel raw)
+and `employmentGrades` (the workload). It ALSO carries `contacts` and a
+`street` in `locations[]`: **neither is ever emitted** — a row carries the
+town, the canton and the country, never a premises address or a person.
+
+**AND THE TOTAL IS THE ONE SERVED TO OUR CLIENT, NOT ESTABLISHED AS THE
+BOARD'S.** The page labels us `clientClassification: "bot"`; the reporter of
+#1390 saw **127** hits for a query that showed **240** in a browser labelled
+`"human"`. Whether the `bot` set is reduced is NOT established, and we do NOT
+change our identity to find out — it is our declaration, and the second bound
+forbids defeating a sort. So `totalHits` is a witness of shortfall **within what
+we are served**, and every run prints the classification it was given.
+
 TWO THINGS THE LISTING DOES NOT CARRY: the full description and any salary.
 The description is on the ad page, in its own `JobPosting`, 1 443 to 6 247
 characters. `--with-description` fetches it, one request per ad.
@@ -297,6 +322,87 @@ def card(site, p):
         "salary_stated": bool(figure),
         "salary_value": figure,
         "salary_currency": sal.get("currency"),
+        "listing_source": "json-ld",
+    }
+
+
+def init_state(body):
+    """`vacancy.results.main` from the page's `__INIT__` object, or `None`. #1390.
+
+    **`None` means UNREADABLE, never empty**: no `__INIT__`, a body that does not
+    decode from the first `{` after it, or a state without the listing branch.
+    An empty listing is a dict whose `results` is `[]` — and the caller tells
+    the two apart by `meta.totalHits`, which comes from the site and not from
+    our extraction.
+    """
+    k = (body or "").find("__INIT__")
+    if k < 0:
+        return None
+    i = body.find("{", k)
+    if i < 0:
+        return None
+    try:
+        d, _end = json.JSONDecoder().raw_decode(body, i)
+    except ValueError:
+        return None
+    try:
+        main = d["vacancy"]["results"]["main"]
+    except (KeyError, TypeError):
+        return None
+    if not isinstance(main, dict) or not isinstance(main.get("results"), list):
+        return None
+    return main
+
+
+def init_total(main):
+    """`meta.totalHits`, the site's count — `None` when absent or not an int."""
+    t = (main.get("meta") or {}).get("totalHits") if main else None
+    return t if isinstance(t, int) and not isinstance(t, bool) else None
+
+
+CLIENT_CLASS = re.compile(r'"clientClassification"\s*:\s*"([^"]*)"')
+
+
+def client_class(body):
+    """How the page classified the client it served — `bot` for us, measured."""
+    m = CLIENT_CLASS.search(body or "")
+    return m.group(1) if m else None
+
+
+def card_init(site, r):
+    """One row from a card of `__INIT__`. Values, never keys — and never the
+    `contacts` nor the `street` the state also carries (#1390)."""
+    cfg = SITES[site]
+    ident = r.get("id")
+    locs = [x for x in (r.get("locations") or []) if isinstance(x, dict)]
+    first = locs[0] if locs else {}
+    sal = (r.get("salary") or {}) if isinstance(r.get("salary"), dict) else {}
+    rng = sal.get("range") if isinstance(sal.get("range"), dict) else {}
+    figure = rng.get("minValue") or rng.get("maxValue")
+    grades = [g for g in (r.get("employmentGrades") or [])
+              if isinstance(g, (int, float))]
+    return {
+        "id": ident,
+        "ledger_id": f"{site}:{ident}",
+        "url": f"https://{cfg['host']}{cfg['detail']}{ident}/" if ident else None,
+        "title": r.get("title"),
+        "company": (r.get("company") or {}).get("name"),
+        "location_text": r.get("place") or first.get("city"),
+        "canton": first.get("cantonCode"),
+        "country": first.get("countryCode"),
+        "posted": r.get("publicationDate"),
+        "posted_initial": r.get("initialPublicationDate"),
+        # the ids are not published with their labels: raw, and no label invented
+        "employment_type": None,
+        "employment_type_ids": r.get("employmentTypeIds") or [],
+        "workload": (f"{min(grades):g}-{max(grades):g}%" if grades else None),
+        "active": r.get("isActive"),
+        "salary_stated": bool(figure),
+        "salary_value": figure,
+        "salary_max": rng.get("maxValue"),
+        "salary_currency": sal.get("currency"),
+        "salary_unit": sal.get("unit"),
+        "listing_source": "__INIT__",
     }
 
 
@@ -391,6 +497,7 @@ def cmd_search(a):
         die(f"{site['host']}: {v['reason']}", 8 if v["sweep"] is None else 7)
     seen, rows, repeats, partial = set(), [], 0, False
     board_total, pages_read, last_page, ended = None, 0, 0, "capped"
+    sources, classe = set(), None
     # (page, age en secondes ou None, servi depuis le cache) — #1260
     fraicheur = []
     for page in range(1, a.pages + 1):
@@ -413,9 +520,28 @@ def cmd_search(a):
         if status != 200:
             die(f"{url}: HTTP {status}")
         pages_read = page
+        etat = init_state(body)
         if page == 1:
-            board_total = stated_total(body)
-        found = postings(body)
+            classe = client_class(body)
+            # the state's own count first; the rendered attribute is the SAME
+            # count printed again (26/26, 522/522, 4/4 measured), so the
+            # fallback, never a second witness
+            board_total = init_total(etat)
+            if board_total is None:
+                board_total = stated_total(body)
+        if etat is not None:
+            found = [r for r in etat["results"] if isinstance(r, dict)]
+            sources.add("__INIT__")
+        else:
+            found = postings(body)
+            sources.add("json-ld")
+        if not found and page == 1 and etat is not None and init_total(etat) == 0:
+            # **A zero WITH the site's own count is readable** — `totalHits` 0
+            # does not come from our extraction. Said as a zero, exit 0.
+            note(f"page 1: the site states 0 hits for this query (state object "
+                 f"read, `totalHits` 0) — served to a client classified "
+                 f"`{classe}`.")
+            break
         if not found and page == 1:
             # #181: page 1 with no JobPosting used to print the three-causes
             # sentence below and exit 0 with an empty stdout — the admission
@@ -447,7 +573,8 @@ def cmd_search(a):
                  f"zero from it dates faster than a card can record it. Try "
                  f"a `--term` before reading this as an empty board.")
             break
-        ids = {one(p.get("identifier")).get("value") for p in found}
+        ids = ({r.get("id") for r in found} if etat is not None else
+               {one(p.get("identifier")).get("value") for p in found})
         # Entirely repeated → the pagination did not advance. A few repeats →
         # paid placement, which is what a promoted card looks like.
         if ids and ids <= seen:
@@ -495,7 +622,7 @@ def cmd_search(a):
             break
         last_page = len(found)
         for p in found:
-            row = card(a.site, p)
+            row = card_init(a.site, p) if etat is not None else card(a.site, p)
             if not row["id"] or row["id"] in seen:
                 repeats += 1
                 continue
@@ -536,10 +663,21 @@ def cmd_search(a):
          + (f"; board states {board_total}" if board_total is not None else
             "; the board's own total was not readable")
          + ". "
-         f"salary: {stated} of {len(rows)} carry a figure — **the block is "
-         f"present on all of them and empty on most** (#67). "
+         f"salary: {stated} of {len(rows)} carry a figure"
+         + (" — **the JSON-LD block is present on all of them and empty on "
+            "most** (#67)" if "json-ld" in sources else
+            " — the state object carries `salary: null` where none is stated")
+         + ". "
          f"location: {located} of {len(rows)}; the ad page does not carry it "
-         f"at all, so this is the only source.")
+         f"at all, so this is the only source. "
+         f"listing read from: {', '.join(sorted(sources)) or 'nothing'}"
+         + (" (the JSON-LD fallback — the state object was not readable)"
+            if sources == {"json-ld"} else "")
+         + ". **The page classified this client "
+         + (f"`{classe}`" if classe else "in no readable way")
+         + "**: the board's total above is the one SERVED TO THIS CLIENT, not "
+           "established as the board's (#1390: 127 against 240 in a browser "
+           "classified `human`, one query, unexplained).")
     if repeats:
         note(f"{repeats} card(s) repeated across pages and were deduplicated — "
              f"paid placement, not a pagination failure: one ad was measured "
