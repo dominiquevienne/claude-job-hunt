@@ -65,6 +65,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "clasipar.paraguay.com"
 BASE = f"https://{HOST}"
@@ -90,6 +91,21 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 _PACE = Pace(HOST, own=3.0)
+
+
+# #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,
+# «[phone withheld]» — and the record said nothing of it. The declaration is now READ off
+# those markers in the record about to be emitted, and passes through the one point.
+WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
+
+
+def declare(r):
+    """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
+    w = taken(r, WITHHELD_MARKERS)
+    if withheld_a_contact(w):
+        r["withheld_fields"] = w
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -229,7 +245,7 @@ def cmd_list(a):
             if mode != "all" and r["mode"] != mode:
                 passed += 1
                 continue
-            print(json.dumps(r, ensure_ascii=False))
+            print(json.dumps(declare(r), ensure_ascii=False))
             emitted += 1
             if a.limit and emitted >= a.limit:
                 break
@@ -276,7 +292,7 @@ def cmd_ad(a):
          "posted": iso(details.get("publicado el")) if details.get("publicado el") else None,
          "price_text": clean(price.group(1)) or None if price else None,
          "description": redact(clean(d.group(1))) or None if d else None}
-    print(json.dumps(r, ensure_ascii=False))
+    print(json.dumps(declare(r), ensure_ascii=False))
 
 
 def main():

@@ -66,6 +66,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import count as sitemap_count, count_says, locs as sitemap_locs
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 HOST = "duunitori.fi"
 BASE = "https://" + HOST
@@ -79,6 +80,21 @@ EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+
+# #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,
+# «[phone withheld]» — and the record said nothing of it. The declaration is now READ off
+# those markers in the record about to be emitted, and passes through the one point.
+WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
+
+
+def declare(r):
+    """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
+    w = taken(r, WITHHELD_MARKERS)
+    if withheld_a_contact(w):
+        r["withheld_fields"] = w
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -182,7 +198,7 @@ def cmd_list(a):
     if not rows:
         die(f"{len(walk)} jobentry page(s), {locs_total} <loc>, none of the shape /tyopaikat/tyo/<stem>-<id> — {count_says(body)}", EXIT_PARTIAL)
     for r in rows[:a.limit] if a.limit else rows:
-        print(json.dumps(r, ensure_ascii=False))
+        print(json.dumps(declare(r), ensure_ascii=False))
     bounded = len(walk) < len(pages)
     note(f"{len(walk)} of {len(pages)} jobentry page(s) read, {th(locs_total)} <loc>; **{th(len(rows))} distinct advertisement id(s)**"
          + (f", {th(repeated)} repeated across pages — the paging is not a partition, so as many may be missing at the page boundaries" if repeated else "")
@@ -229,7 +245,7 @@ def cmd_ad(a):
     addr = (loc.get("address") or {}) if isinstance(loc, dict) else {}
     et = d.get("employmentType")
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", body, re.S)
-    print(json.dumps({
+    print(json.dumps(declare({
         "source": "duunitori", "country": ((addr.get("addressCountry") or "").strip() or "FI") if isinstance(addr, dict) else "FI",
         "ledger_id": f"duunitori:{ident}", "id": ident, "url": a.url,
         # the JSON-LD `title` is the normalised occupation («harjoittelija»); the advertisement's own title is the <h1>
@@ -241,7 +257,7 @@ def cmd_ad(a):
         "employment_type": ", ".join(et) if isinstance(et, list) else et,
         "posted": d.get("datePosted"), "valid_through": d.get("validThrough"),
         "description": redact(text(d.get("description")))[:20000], "language": "fi",
-    }, ensure_ascii=False))
+    }), ensure_ascii=False))
 
 
 def main():
