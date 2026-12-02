@@ -65158,5 +65158,67 @@ class KuntarekryReadsItsNewCardsAndDeclaresWhatItsContactBlockHeld(unittest.Test
         self.assertNotIn("contacts_withheld", r)
 
 
+class NineteenRedactorsDeclareWhatTheirOwnMarkersSay(unittest.TestCase):
+    """#1321, the examination of the 171 adapters that neither import `_withheld` nor name
+    `contacts_withheld`. Nineteen of them SCRUB the prose — «[e-mail withheld]», and for
+    seventeen «[phone withheld]» — so a contact DID leave the record, and the record said
+    nothing: the silent direction, where a scrubbed ad reads like an ad that had no contact.
+
+    The declaration is now read off those markers on the record about to be emitted. The
+    guard ties it to each module's OWN scrub, not to a marker written here: a `declare` whose
+    marker table drifts from what `redact` writes would stay green on a hand-made record.
+    """
+
+    NINETEEN = ("avature boliviatrabajo buscojobs caribbeanjobsonline clasificadosonline clasipar "
+                "duunitori eightfold govsr hondutrabajos jobsgarden jobslin jobvite kariera kode24 "
+                "taleo toptalent unmejorempleo uruguayconcursa").split()
+    # a twelve-digit number clears every adapter's own phone threshold (seven to nine digits)
+    PROSE = "Envoyez votre CV à rh.contact@example.org ou appelez le +591 712 345 678 90."
+
+    def _mod(self, name):
+        path = os.path.join(SCRIPTS, name + ".py")
+        spec = importlib.util.spec_from_file_location("n19_" + name, path)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _scrubbed(self, m):
+        if hasattr(m, "redact"):
+            return m.redact(self.PROSE)
+        # govsr and jobslin mark the e-mail inline, with their own expression
+        return m.MAIL_RE.sub("[e-mail withheld]", self.PROSE)
+
+    def test_the_nineteen_import_the_one_point(self):
+        for name in self.NINETEEN:
+            src = open(os.path.join(SCRIPTS, name + ".py"), encoding="utf-8").read()
+            self.assertIn("from _withheld import taken, withheld_a_contact", src, name)
+
+    def test_every_marker_the_scrub_writes_is_declared_by_name(self):
+        for name in self.NINETEEN:
+            m = self._mod(name)
+            text = self._scrubbed(m)
+            self.assertIn("[e-mail withheld]", text, "%s: its scrub no longer marks the address" % name)
+            r = m.declare({"description": text})
+            self.assertIs(r.get("contacts_withheld"), True, name)
+            self.assertIn("e-mail", r.get("withheld_fields") or [], name)
+            if "[phone withheld]" in text:
+                self.assertIn("telephone", r["withheld_fields"],
+                              "%s: its scrub writes «[phone withheld]» and the record does not say so" % name)
+
+    def test_a_record_its_scrub_did_not_touch_declares_nothing(self):
+        for name in self.NINETEEN:
+            m = self._mod(name)
+            r = m.declare({"description": "Développeur Python, Lyon, CDI."})
+            self.assertNotIn("contacts_withheld", r, name)
+            self.assertNotIn("withheld_fields", r, name)
+
+    def test_no_record_leaves_these_adapters_without_passing_through_declare(self):
+        for name in self.NINETEEN:
+            src = open(os.path.join(SCRIPTS, name + ".py"), encoding="utf-8").read()
+            sites = re.findall(r"print\(json\.dumps\((\w+)", src)
+            self.assertTrue(sites, name)
+            self.assertEqual(set(sites), {"declare"}, name)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

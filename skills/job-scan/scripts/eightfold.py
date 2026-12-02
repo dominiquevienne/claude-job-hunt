@@ -51,6 +51,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 PAGE_SIZE = 10
 DEFAULT_PAGES = 10
@@ -63,6 +64,21 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 _PACES = {}
+
+
+# #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,
+# «[phone withheld]» — and the record said nothing of it. The declaration is now READ off
+# those markers in the record about to be emitted, and passes through the one point.
+WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
+
+
+def declare(r):
+    """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
+    w = taken(r, WITHHELD_MARKERS)
+    if withheld_a_contact(w):
+        r["withheld_fields"] = w
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -210,7 +226,7 @@ def cmd_list(a):
             if not r["id"] or r["id"] in seen:
                 continue
             seen.add(r["id"])
-            print(json.dumps(r, ensure_ascii=False))
+            print(json.dumps(declare(r), ensure_ascii=False))
             emitted += 1
             new += 1
             if a.limit and emitted >= a.limit:
@@ -253,7 +269,7 @@ def cmd_ad(a):
     r = record(p, host, domain)
     r["description"] = redact(clean(p.get("job_description") or "")) or None
     r["apply_is_external"] = bool(p.get("apply_redirect_url")) or None
-    print(json.dumps(r, ensure_ascii=False))
+    print(json.dumps(declare(r), ensure_ascii=False))
 
 
 def main():

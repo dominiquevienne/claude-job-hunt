@@ -67,6 +67,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 
 # front -> country — a front enters only once its own listing was read (the counts are in the docstring)
 HOSTS = {
@@ -95,6 +96,21 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 _PACES = {}
+
+
+# #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,
+# «[phone withheld]» — and the record said nothing of it. The declaration is now READ off
+# those markers in the record about to be emitted, and passes through the one point.
+WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
+
+
+def declare(r):
+    """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
+    w = taken(r, WITHHELD_MARKERS)
+    if withheld_a_contact(w):
+        r["withheld_fields"] = w
+        r["contacts_withheld"] = True
+    return r
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -220,7 +236,7 @@ def cmd_list(a):
             if r["id"] in seen:
                 continue
             seen.add(r["id"])
-            print(json.dumps(r, ensure_ascii=False))
+            print(json.dumps(declare(r), ensure_ascii=False))
             emitted += 1
             new += 1
             if a.limit and emitted >= a.limit:
@@ -277,7 +293,7 @@ def cmd_ad(a):
         r[key] = (salary(v) if key == "salary_text" else v) or None
     if not r.get("description") and not r.get("employer"):
         die(f"{a.url}: the article carries neither a description nor an employer — not the template this file reads.", EXIT_PARTIAL)
-    print(json.dumps(r, ensure_ascii=False))
+    print(json.dumps(declare(r), ensure_ascii=False))
 
 
 def main():
