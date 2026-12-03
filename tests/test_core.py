@@ -4491,6 +4491,8 @@ class EveryCardDeclaresItsScript(unittest.TestCase):
         # #1398 T2: runs an adapter and checks its contract on its output. It
         # sweeps nothing of its own, so it has no board and no card.
         "checked_run.py",
+        # #1398 T4: the daily report of open failures. It reads two logs.
+        "board_health.py",
     })
 
     def _paths(self):
@@ -66052,6 +66054,124 @@ class EveryFailedRunWritesItsBoardRequestReportInTheSameRun(unittest.TestCase):
     def test_the_version_is_the_manifests(self):
         with open(os.path.join(_ROOT_1398, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
             self.assertEqual(self.fr.plugin_version(), json.load(fh)["version"])
+
+
+class TheDailyReportIsComputedAndThePilotReadsIt(unittest.TestCase):
+    """#1398 — « les pannes présumées passagères doivent m'être remontées tous les jours ».
+
+    The report is computed from the runs log and the owner's answers, never recomposed.
+    Every rule of the issue's « Relevé quotidien » is tested here on simulated failures,
+    dates included: no threshold, a delay hides until its day and then comes back by itself,
+    an unanswered failure says for how long, an answer to an earlier episode does not count,
+    an alternation keeps its history, and a green CLOSES.
+    """
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import board_health
+        self.bh = board_health
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    @staticmethod
+    def _r(day, classe=None, adapter="jobup", verified=None):
+        return {"at": f"2026-12-{day:02d}T06:00:00Z", "adapter": adapter, "class": classe,
+                "verified": (classe is None) if verified is None else verified}
+
+    def _build(self, runs, answers=(), day=5):
+        return self.bh.build(runs, list(answers), datetime.date(2026, 12, day))
+
+    def test_a_first_failure_is_in_the_report_the_same_day_with_no_threshold(self):
+        t, o, d = self._build([self._r(5, "server_down")])
+        self.assertEqual([i["adapter"] for i in t], ["jobup"])
+        self.assertEqual((o, d), ([], []))
+        self.assertEqual(t[0]["silent_days"], 0)
+
+    def test_an_unanswered_failure_says_for_how_long(self):
+        t, _o, _d = self._build([self._r(2, "server_down"), self._r(3, "server_down")], day=6)
+        self.assertEqual(t[0]["silent_days"], 4)
+        self.assertIn("**sans réponse depuis 4 jour(s)**", self.bh.render(*self._build(
+            [self._r(2, "server_down")], day=6), datetime.date(2026, 12, 6)))
+
+    def test_a_delay_hides_until_its_day_and_then_comes_back_by_itself(self):
+        runs = [self._r(2, "server_down")]
+        ans = [{"at": "2026-12-03", "adapter": "jobup", "verbatim": "revoir le 06.12",
+                "until": "2026-12-06", "action": False}]
+        for day, shown in ((3, False), (5, False), (6, True), (9, True)):
+            with self.subTest(day=day):
+                t, _o, d = self._build(runs, ans, day=day)
+                self.assertEqual(bool(t), shown)
+                self.assertEqual(bool(d), not shown)
+        text = self.bh.render(*self._build(runs, ans, day=6), datetime.date(2026, 12, 6))
+        self.assertIn("**délai échu le 2026-12-06** (« revoir le 06.12 », 2026-12-03)", text)
+        text = self.bh.render(*self._build(runs, ans, day=4), datetime.date(2026, 12, 4))
+        self.assertIn("- jobup jusqu'au 2026-12-06", text)
+
+    def test_an_action_keeps_it_in_the_report_with_the_owners_words(self):
+        ans = [{"at": "2026-12-03", "adapter": "jobup", "verbatim": "corriger le lecteur",
+                "until": None, "action": True}]
+        t, _o, _d = self._build([self._r(2, "server_down")], ans)
+        self.assertIsNone(t[0]["silent_days"])
+        self.assertIn("action décidée le 2026-12-03 : « corriger le lecteur »", self.bh._line(t[0]))
+
+    def test_an_answer_to_an_earlier_episode_does_not_answer_this_one(self):
+        runs = [self._r(1, "server_down"), self._r(2), self._r(4, "server_down")]
+        ans = [{"at": "2026-12-01", "adapter": "jobup", "verbatim": "attendre",
+                "until": "2026-12-20", "action": False}]
+        t, _o, d = self._build(runs, ans)
+        self.assertEqual((len(t), d), (1, []))
+        self.assertEqual(t[0]["silent_days"], 1)
+
+    def test_a_green_closes_and_nothing_else_does(self):
+        self.assertEqual(self._build([self._r(1, "server_down"), self._r(2)]), ([], [], []))
+        unverified = dict(self._r(2), verified=False)       # a 9, or a run that was not a sweep
+        t, _o, _d = self._build([self._r(1, "server_down"), unverified])
+        self.assertEqual(len(t), 1)
+
+    def test_an_alternation_keeps_its_history(self):
+        runs = [self._r(1), self._r(2, "server_down"), self._r(3), self._r(4, "server_down"),
+                self._r(5, "server_down")]
+        t, _o, _d = self._build(runs)
+        self.assertEqual((t[0]["streak"], t[0]["all_time"], t[0]["relapses"]), (2, 3, 2))
+        self.assertIn("3 échecs cumulés, 2 rechute(s) après un vert", self.bh._line(t[0]))
+        self.assertEqual(t[0]["last_held"], "2026-12-03T06:00:00Z")
+
+    def test_a_failure_not_presumed_transient_is_in_the_report_too(self):
+        t, o, _d = self._build([self._r(4, "structure_changed", adapter="a"),
+                                self._r(4, "access_refused", adapter="b")])
+        self.assertEqual((t, [i["adapter"] for i in o]), ([], ["a", "b"]))
+        text = self.bh.render(t, o, _d, datetime.date(2026, 12, 5))
+        self.assertIn("## Autres pannes ouvertes (2)", text)
+        self.assertIn("- **a** — `structure_changed` (14)", text)
+        self.assertIn("- **b** — `access_refused` (12)", text)
+
+    def test_every_class_lands_in_one_section_none_is_dropped(self):
+        runs = [self._r(4, c, adapter=c) for c in self.bh.CLASSES]
+        t, o, d = self._build(runs)
+        self.assertEqual(sorted(i["adapter"] for i in t + o), sorted(self.bh.CLASSES))
+        self.assertEqual(d, [])
+
+    def test_the_cli_writes_the_file_the_pilot_reads_and_records_an_answer(self):
+        health = os.path.join(self.tmp, "board-health")
+        os.makedirs(health)
+        with open(os.path.join(health, "runs.jsonl"), "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(self._r(2, "server_down")) + "\n")
+        cli = [sys.executable, os.path.join(SCRIPTS, "board_health.py"), "--workspace", self.tmp]
+        import subprocess
+        r = subprocess.run(cli + ["report", "--today", "2026-12-04"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with open(os.path.join(health, "report-2026-12-04.md"), encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), r.stdout)
+        self.assertIn("sans réponse depuis 2 jour(s)", r.stdout)
+        r = subprocess.run(cli + ["answer", "--adapter", "jobup", "--until", "2026-12-08",
+                                  "--verbatim", "revoir le 08.12", "--today", "2026-12-04"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run(cli + ["report", "--today", "2026-12-05"], capture_output=True, text=True)
+        self.assertIn("présumées passagères — réponse du propriétaire attendue (0)", r.stdout)
+        self.assertIn("- jobup jusqu'au 2026-12-08", r.stdout)
 
 
 if __name__ == "__main__":
