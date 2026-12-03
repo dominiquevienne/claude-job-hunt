@@ -18,6 +18,8 @@ l'utilisateur », and « le silent failure ne doit jamais faire partie des optio
   — its exit code, its records, and the words of its own stderr.
 - It prints ONE line, `CONTRACT <adapter>: …`, last on stderr, and exits with the CLASS's
   code (10–17, `_contract.CLASSES`), or 0 when the contract held.
+- On every run that ends in a class it writes the `board-request` report of that failure,
+  in the same run (`_failure_report.py`, #1398 T3), and names the file on stderr.
 - It appends one JSON line per run to `<workspace>/board-health/runs.jsonl`: when, which
   adapter and site, the child's exit, the class, the record count, the empty fields.
   **An append log and not a table of last states**, because #1398 asks for the date of the
@@ -57,6 +59,7 @@ sys.path.insert(0, HERE)
 import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
 from _contract import CLASSES, check, classify, code, declared  # noqa: E402
 from _decode import decode_body  # noqa: E402
+from _failure_report import write as write_report  # noqa: E402
 
 EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
 SWEEP_COMMANDS = ("search",)
@@ -223,7 +226,27 @@ def run(script, args, log=None, now=None, out=None, err=None):
     else:
         err.write(f"CONTRACT {adapter}: this run was NOT recorded — no workspace resolved "
                   f"(JOB_HUNT_HOME unset).\n")
+    if classe:
+        _report(adapter, entry, log, stderr, args, err)
     return exit_code
+
+
+def _report(adapter, entry, log, stderr, args, err):
+    """#1398 T3: the `board-request` report of this failure, written in this run."""
+    if not log:
+        err.write(f"REPORT {adapter}: NOT written — no workspace resolved; the failure above is "
+                  f"the only trace of this run. Invoke `board-request` (§2b) now.\n")
+        return
+    workspace = os.path.dirname(os.path.dirname(os.path.abspath(log)))
+    try:
+        path = write_report(workspace, entry, entries(log) or [entry], stderr, args)
+    except OSError as exc:
+        err.write(f"REPORT {adapter}: NOT written ({exc}). Invoke `board-request` (§2b) now.\n")
+        return
+    err.write(f"REPORT {adapter}: {path} — the `board-request` report of this failure. "
+              f"Before the run ends, `board-request` §3–4: search for an open issue for this "
+              f"adapter, comment it or offer to file this one; the user decides what leaves "
+              f"the machine.\n")
 
 
 def entries(log):

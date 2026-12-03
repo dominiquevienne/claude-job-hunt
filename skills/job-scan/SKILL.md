@@ -222,6 +222,11 @@ this skill owns the scoring, the ledger and the reporting.
   bullet says, whatever the class; 9 means the run did not happen here
   (paced, or the browser's route). The class is a hypothesis, never a
   reason to stay quiet.
+  On every such exit it has ALREADY written the `board-request` report
+  (`$JOB_HUNT_HOME/board-requests/<adapter>-broken-<date>.md`, or
+  `finding-…` for a route that changed) and printed its path on a `REPORT`
+  line: take that file into `board-request` §3–4 — duplicate search, then
+  comment or offer to file — instead of writing a second one.
 - **Adapter present but the board fails anyway** — the search page loads and
   nothing extracts, a selector no longer matches, a login wall or consent gate
   appeared, the URL recipe 404s → **skip that board, keep sweeping the others,
