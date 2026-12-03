@@ -4488,6 +4488,9 @@ class EveryCardDeclaresItsScript(unittest.TestCase):
         # the commands that would sweep them. It sweeps nothing itself, so it
         # has no board and no card to have one.
         "employer_pointers.py",
+        # #1398 T2: runs an adapter and checks its contract on its output. It
+        # sweeps nothing of its own, so it has no board and no card.
+        "checked_run.py",
     })
 
     def _paths(self):
@@ -65785,6 +65788,155 @@ class ThePointIsSeenBeingCalledAndItsAnswerIsWhatTheRecordDeclares(unittest.Test
         self.assertIn(nom, vus, "le fichier mute n'a pas ete charge : le detour ne mord pas")
         self.assertTrue(mute.wasSuccessful(),
                         "la derivation privee n'est PAS invisible a l'inversion : le cas ne cree pas le defaut")
+
+
+class EachLaunchChecksItsContractOnItsOwnOutput(unittest.TestCase):
+    """#1398, item 1 — « à chaque lancement d'adaptateur, sur la machine de l'utilisateur ».
+
+    `checked_run.py run <adapter> …` runs the adapter, passes its stdout through byte for
+    byte, checks `RUN_CONTRACT` on what it emitted (no request of its own), exits with the
+    class's code, and appends a dated line per run. The adapters here are FAKES written
+    into a temporary directory: each prints what a real adapter prints in one of the cases,
+    and nothing touches the network.
+    """
+
+    HEAD = 'import sys, json\nRUN_CONTRACT = {"fields": ("title", "url")}\n'
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import checked_run
+        self.cr = checked_run
+        self.tmp = tempfile.mkdtemp()
+        self.log = os.path.join(self.tmp, "board-health", "runs.jsonl")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _adapter(self, body, name="fake", head=None):
+        path = os.path.join(self.tmp, name + ".py")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write((self.HEAD if head is None else head) + body)
+        return path
+
+    def _run(self, body, args=("search", "--term", "x"), name="fake", head=None, now=None):
+        out, err = io.StringIO(), io.StringIO()
+        rc = self.cr.run(self._adapter(body, name, head), list(args), log=self.log,
+                         now=now, out=out, err=err)
+        return rc, out.getvalue(), err.getvalue()
+
+    def _last(self):
+        return self.cr.entries(self.log)[-1]
+
+    REC = 'print(json.dumps({"title": "Dev", "url": "https://x/1"}))\n'
+
+    def test_a_held_contract_exits_zero_passes_stdout_through_and_moves_the_date(self):
+        rc, out, err = self._run(self.REC * 2)
+        self.assertEqual(rc, 0, err)
+        # the child's OWN line ending passes through untouched: `\r\n` from a Windows `print`
+        self.assertEqual(out, ('{"title": "Dev", "url": "https://x/1"}' + os.linesep) * 2)
+        self.assertIn("CONTRACT fake: held — 2 record(s)", err)
+        e = self._last()
+        self.assertTrue(e["verified"])
+        self.assertEqual((e["class"], e["records"], e["contract"]), (None, 2, "declared"))
+        self.assertEqual(list(self.cr.last_verified(self.log)), ["fake"])
+
+    def test_each_case_lands_in_its_class_and_its_code(self):
+        cases = {
+            "structure_changed": 'pass\n',                                     # 200, nothing read
+            "partial_degradation": 'print(json.dumps({"title": "Dev", "url": ""}))\n',
+            "server_down": 'print("ERROR: HTTP 503 on the list", file=sys.stderr); sys.exit(2)\n',
+            "access_refused": 'print("ERROR: HTTP 403 Forbidden", file=sys.stderr); sys.exit(2)\n',
+            "host_gone": 'print("ERROR: <urlopen error [Errno 8] nodename nor servname provided>",'
+                         ' file=sys.stderr); sys.exit(2)\n',
+            "route_closed": 'print("ERROR: robots.txt refuses /jobs", file=sys.stderr); sys.exit(7)\n',
+            "own_defect": 'raise KeyError("title")\n',
+        }
+        for classe, body in cases.items():
+            with self.subTest(classe=classe):
+                rc, _out, err = self._run(body)
+                self.assertEqual(rc, self.cr.code(classe), err)
+                self.assertEqual(self._last()["class"], classe)
+                self.assertIn(f"CONTRACT fake: {classe} (exit {rc};", err)
+                self.assertFalse(self._last()["verified"])
+
+    def test_jobup_before_1393_replayed_through_the_launcher_is_a_structure_change(self):
+        rc, _out, err = self._run(
+            'print("ERROR: no JobPosting in the JSON-LD from 514421 characters", file=sys.stderr)\n'
+            'sys.exit(6)\n')
+        self.assertEqual((rc, self._last()["class"]), (14, "structure_changed"), err)
+
+    def test_no_failing_child_ever_comes_out_zero(self):
+        """THE invariant: a child's non-zero exit is never turned into 0; 9 passes as 9."""
+        for child in list(range(1, 10)) + [11, 64, 99, 127]:
+            with self.subTest(child=child):
+                rc, _o, err = self._run(f'sys.exit({child})\n')
+                self.assertNotEqual(rc, 0, err)
+                if child == 9:
+                    self.assertEqual(rc, 9)
+                    self.assertTrue(self._last()["unverified"])
+                else:
+                    self.assertIn(rc, [c[0] for c in self.cr.CLASSES.values()])
+        self.assertEqual(self.cr.last_verified(self.log), {})
+
+    def test_records_on_a_failing_exit_do_not_make_it_green(self):
+        rc, _o, err = self._run(self.REC + 'sys.exit(6)\n')
+        self.assertEqual((rc, self._last()["class"]), (15, "partial_degradation"), err)
+
+    def test_a_usage_error_is_ours_not_the_boards(self):
+        rc, _o, _e = self._run('print("usage: fake.py search [-h]", file=sys.stderr); sys.exit(2)\n')
+        self.assertEqual(self._last()["class"], "own_defect")
+
+    def test_an_undeclared_contract_is_held_to_the_count_and_says_so(self):
+        rc, _o, err = self._run(self.REC, head="import sys, json\n")
+        self.assertEqual(rc, 0, err)
+        self.assertEqual(self._last()["contract"], "undeclared")
+        self.assertIn("count only", err)
+        rc, _o, _e = self._run("pass\n", head="import sys, json\n")
+        self.assertEqual(rc, 14)
+
+    def test_a_command_that_is_not_a_sweep_is_not_a_verified_run(self):
+        rc, _o, err = self._run(self.REC, args=("ad", "--url", "https://x/1"))
+        self.assertEqual(rc, 0)
+        self.assertFalse(self._last()["verified"])
+        self.assertEqual(self.cr.last_verified(self.log), {})
+        rc, _o, _e = self._run('print("HTTP 503", file=sys.stderr); sys.exit(2)\n',
+                               args=("ad", "--url", "https://x/1"))
+        self.assertEqual(rc, 10)
+
+    def test_an_alternation_accumulates_and_the_last_held_date_is_kept(self):
+        t = [datetime.datetime(2026, 12, d, 6, 0, tzinfo=datetime.timezone.utc) for d in (1, 2, 3, 4)]
+        self._run(self.REC, now=t[0])
+        self._run('sys.exit(2)\n', now=t[1])
+        self._run(self.REC, now=t[2], args=("search", "--site", "jobs-ch"))
+        self._run('print("HTTP 502", file=sys.stderr); sys.exit(2)\n', now=t[3])
+        log = self.cr.entries(self.log)
+        self.assertEqual([e["class"] for e in log],
+                         [None, "structure_changed", None, "server_down"])
+        self.assertEqual(log[2]["site"], "jobs-ch")
+        self.assertEqual(self.cr.last_verified(self.log), {"fake": "2026-12-03T06:00:00Z"})
+
+    def test_a_run_that_cannot_be_recorded_says_so(self):
+        out, err = io.StringIO(), io.StringIO()
+        self.cr.run(self._adapter(self.REC), ["search"], log="", out=out, err=err)
+        self.assertIn("NOT recorded", err.getvalue())
+
+    def test_the_cli_runs_a_real_child_and_reads_the_log_back(self):
+        import subprocess
+        path = self._adapter(self.REC)
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "checked_run.py"), "--log",
+                            self.log, "run", path, "search", "--term", "x"],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, '{"title": "Dev", "url": "https://x/1"}\n')
+        r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "checked_run.py"), "--log",
+                            self.log, "last-verified"], capture_output=True, text=True)
+        self.assertEqual(list(json.loads(r.stdout)), ["fake"])
+
+    def test_the_sweep_instruction_names_the_launcher(self):
+        with open(os.path.join(_ROOT_1398, "skills", "job-scan", "SKILL.md"), encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertIn('checked_run.py" run', text,
+                      "job-scan/SKILL.md must route every adapter sweep through checked_run.py (#1398)")
 
 
 if __name__ == "__main__":

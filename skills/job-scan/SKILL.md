@@ -205,6 +205,23 @@ this skill owns the scoring, the ledger and the reporting.
   URL from it and `cover-letter` will do the rest."* Guessing at an untested
   site's markup returns nothing, or the wrong ads, with no way for the user to
   tell. See `shared/boards/README.md`.
+- **Every adapter command runs through `checked_run.py`** (#1398) — never the
+  adapter alone:
+
+  ```bash
+  python3 "$S/checked_run.py" run "$S/<script>.py" search <the card's arguments>
+  ```
+
+  Its stdout is the adapter's, byte for byte. It checks the adapter's
+  `RUN_CONTRACT` on that output (no extra request), prints one
+  `CONTRACT <adapter>: …` line last on stderr, appends the run to
+  `$JOB_HUNT_HOME/board-health/runs.jsonl`, and exits **0 only when the
+  contract held**. Any other exit is a failure CLASS (10–17: server down,
+  host gone, access refused, route closed, structure changed, partial
+  degradation, method stale, our own defect) and is handled as the next
+  bullet says, whatever the class; 9 means the run did not happen here
+  (paced, or the browser's route). The class is a hypothesis, never a
+  reason to stay quiet.
 - **Adapter present but the board fails anyway** — the search page loads and
   nothing extracts, a selector no longer matches, a login wall or consent gate
   appeared, the URL recipe 404s → **skip that board, keep sweeping the others,
