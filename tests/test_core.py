@@ -66142,6 +66142,10 @@ class TheDailyReportIsComputedAndThePilotReadsIt(unittest.TestCase):
         t, o, _d = self._build([self._r(4, "structure_changed", adapter="a"),
                                 self._r(4, "access_refused", adapter="b")])
         self.assertEqual((t, [i["adapter"] for i in o]), ([], ["a", "b"]))
+        text = self.bh.render(t, o, _d, datetime.date(2026, 12, 5))
+        self.assertIn("## Autres pannes ouvertes (2)", text)
+        self.assertIn("- **a** — `structure_changed` (14)", text)
+        self.assertIn("- **b** — `access_refused` (12)", text)
 
     def test_every_class_lands_in_one_section_none_is_dropped(self):
         runs = [self._r(4, c, adapter=c) for c in self.bh.CLASSES]
