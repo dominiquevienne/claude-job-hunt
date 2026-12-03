@@ -65832,7 +65832,8 @@ class EachLaunchChecksItsContractOnItsOwnOutput(unittest.TestCase):
     def test_a_held_contract_exits_zero_passes_stdout_through_and_moves_the_date(self):
         rc, out, err = self._run(self.REC * 2)
         self.assertEqual(rc, 0, err)
-        self.assertEqual(out, '{"title": "Dev", "url": "https://x/1"}\n' * 2)
+        # the child's OWN line ending passes through untouched: `\r\n` from a Windows `print`
+        self.assertEqual(out, ('{"title": "Dev", "url": "https://x/1"}' + os.linesep) * 2)
         self.assertIn("CONTRACT fake: held — 2 record(s)", err)
         e = self._last()
         self.assertTrue(e["verified"])
