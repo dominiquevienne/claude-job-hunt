@@ -65939,5 +65939,120 @@ class EachLaunchChecksItsContractOnItsOwnOutput(unittest.TestCase):
                       "job-scan/SKILL.md must route every adapter sweep through checked_run.py (#1398)")
 
 
+class EveryFailedRunWritesItsBoardRequestReportInTheSameRun(unittest.TestCase):
+    """#1398, item 2 — « l'ouverture d'issue est MÉCANIQUE, pas une consigne ».
+
+    The owner's protocol is `board-request`'s (« même protocole que boardrequest »), whose
+    step 3 is the guarantee: the local report is written always, in the turn. Here it is
+    written by `checked_run.py` itself on every run that ends in a class — and NO class is
+    exempt (« le silent failure ne doit jamais faire partie des options »).
+    """
+
+    HEAD = 'import sys, json\nRUN_CONTRACT = {"fields": ("title", "url")}\n'
+    REC = 'print(json.dumps({"title": "Dev", "url": "https://x/1"}))\n'
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import checked_run
+        import _failure_report
+        self.cr, self.fr = checked_run, _failure_report
+        self.tmp = tempfile.mkdtemp()
+        self.log = os.path.join(self.tmp, "board-health", "runs.jsonl")
+        self.reports = os.path.join(self.tmp, "board-requests")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self, body, day=3, args=("search", "--term", "x")):
+        path = os.path.join(self.tmp, "fake.py")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(self.HEAD + body)
+        out, err = io.StringIO(), io.StringIO()
+        now = datetime.datetime(2026, 12, day, 6, 0, tzinfo=datetime.timezone.utc)
+        rc = self.cr.run(path, list(args), log=self.log, now=now, out=out, err=err)
+        return rc, err.getvalue()
+
+    def _files(self):
+        return sorted(os.listdir(self.reports)) if os.path.isdir(self.reports) else []
+
+    def test_no_class_is_silent_each_writes_a_report_with_its_class_and_code(self):
+        for classe, (num, _action, decider, kind) in self.cr.CLASSES.items():
+            with self.subTest(classe=classe):
+                entry = {"at": "2026-12-03T06:00:00Z", "adapter": "a_" + classe, "site": None,
+                         "command": "search", "child_exit": 2, "class": classe, "records": 0,
+                         "empty_fields": [], "verified": False, "exit": num}
+                path = self.fr.write(self.tmp, entry, [entry], "ERROR: x", ["search"])
+                text = open(path, encoding="utf-8").read()
+                self.assertIn(f"`{classe}` — exit {num}", text)
+                self.assertIn(f"**Decides:** {decider}", text)
+                self.assertTrue(os.path.basename(path).startswith("finding-") == (kind == "finding"),
+                                path)
+
+    def test_the_launcher_writes_it_in_the_run_and_names_it(self):
+        rc, err = self._run('print("ERROR: HTTP 503", file=sys.stderr); sys.exit(2)\n')
+        self.assertEqual(rc, 10)
+        self.assertEqual(self._files(), ["fake-broken-2026-12-03.md"])
+        self.assertIn("REPORT fake: " + os.path.join(self.reports, "fake-broken-2026-12-03.md"), err)
+        text = open(os.path.join(self.reports, self._files()[0]), encoding="utf-8").read()
+        self.assertIn("ERROR: HTTP 503", text)
+        self.assertIn("Board broken: fake — server down", text)
+        self.assertIn('--search "fake in:title"', text)
+
+    def test_every_failing_case_of_the_launcher_exits_nonzero_prints_and_reports(self):
+        cases = ['pass\n', 'print(json.dumps({"title": "Dev", "url": ""}))\n',
+                 'print("HTTP 403", file=sys.stderr); sys.exit(2)\n', 'sys.exit(3)\n',
+                 'sys.exit(7)\n', 'raise KeyError(1)\n']
+        for i, body in enumerate(cases):
+            with self.subTest(body=body):
+                rc, err = self._run(body, day=i + 1)
+                self.assertNotEqual(rc, 0)
+                self.assertIn("CONTRACT fake: ", err)
+                self.assertIn("REPORT fake: ", err)
+        self.assertEqual(len(self._files()), len(cases))
+
+    def test_a_held_run_writes_no_report(self):
+        rc, err = self._run(self.REC)
+        self.assertEqual((rc, self._files()), (0, []))
+        self.assertNotIn("REPORT", err)
+
+    def test_a_dated_report_is_never_overwritten_a_second_run_appends(self):
+        self._run('print("HTTP 503 first", file=sys.stderr); sys.exit(2)\n')
+        path = os.path.join(self.reports, "fake-broken-2026-12-03.md")
+        before = open(path, encoding="utf-8").read()
+        self._run('print("HTTP 502 second", file=sys.stderr); sys.exit(2)\n')
+        after = open(path, encoding="utf-8").read()
+        self.assertTrue(after.startswith(before))
+        self.assertEqual(after.count("\n- 2026-12-03T06:00:00Z · class"), 2)
+        self.assertNotIn("second", after)
+
+    def test_the_streak_and_the_last_known_working_come_from_the_log(self):
+        self._run(self.REC, day=1)
+        self._run('sys.exit(2)\n', day=2)
+        self._run('sys.exit(2)\n', day=3)
+        text = open(os.path.join(self.reports, "fake-broken-2026-12-03.md"), encoding="utf-8").read()
+        self.assertIn("**Last known working:** 2026-12-01T06:00:00Z", text)
+        self.assertIn("first failure 2026-12-02T06:00:00Z, 2 failing run(s)", text)
+
+    def test_an_alternation_does_not_hide_behind_a_green(self):
+        self._run('sys.exit(2)\n', day=1)
+        self._run(self.REC, day=2)
+        self._run('sys.exit(2)\n', day=3)
+        self.assertEqual(self.fr.streak(self.cr.entries(self.log), "fake"),
+                         ("2026-12-03T06:00:00Z", 1, "2026-12-02T06:00:00Z"))
+        self.assertEqual(len(self._files()), 2)
+
+    def test_no_workspace_is_said_not_swallowed(self):
+        path = os.path.join(self.tmp, "fake.py")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(self.HEAD + 'sys.exit(2)\n')
+        err = io.StringIO()
+        self.cr.run(path, ["search"], log="", out=io.StringIO(), err=err)
+        self.assertIn("REPORT fake: NOT written", err.getvalue())
+
+    def test_the_version_is_the_manifests(self):
+        with open(os.path.join(_ROOT_1398, ".claude-plugin", "plugin.json"), encoding="utf-8") as fh:
+            self.assertEqual(self.fr.plugin_version(), json.load(fh)["version"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
