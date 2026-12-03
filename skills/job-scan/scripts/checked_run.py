@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Run an adapter, and **check its contract on its own output** — #1398, second tranche.
+
+    python3 "$S/checked_run.py" run "$S/jobup.py" search --site jobup --term developpeur
+    python3 "$S/checked_run.py" last-verified          # {adapter: last run that HELD}
+
+**WHY THIS EXISTS.** jobup.ch lost its JSON-LD on 2026-11-26 and `jobup.py search` exited 6
+on every term for six daily scans before anyone opened an issue (#1390). The owner,
+2026-12-02: the check runs « à chaque lancement d'adaptateur, sur la machine de
+l'utilisateur », and « le silent failure ne doit jamais faire partie des options ».
+
+**WHAT IT DOES, AND WHAT IT DOES NOT.**
+
+- It runs the adapter as a child and passes the child's stdout through **byte for byte**,
+  then its stderr. A caller that read the adapter directly reads the same lines here.
+- It makes **no request of its own**: the contract is checked on what the run emitted
+  (`_contract.check`) and the failure is classed on what the run said (`_contract.classify`)
+  — its exit code, its records, and the words of its own stderr.
+- It prints ONE line, `CONTRACT <adapter>: …`, last on stderr, and exits with the CLASS's
+  code (10–17, `_contract.CLASSES`), or 0 when the contract held.
+- It appends one JSON line per run to `<workspace>/board-health/runs.jsonl`: when, which
+  adapter and site, the child's exit, the class, the record count, the empty fields.
+  **An append log and not a table of last states**, because #1398 asks for the date of the
+  first failure, the number of failing runs and the date of the last success, and an
+  alternation between failure and green « est un signal en soi » — all of which a
+  last-state table would erase. `last_verified()` reads it.
+
+**THE INVARIANT, tested:** this launcher exits 0 **only** when the child exited 0 and the
+contract held. A child's non-zero exit is never turned into a zero — the one exception is 9
+(`EXIT_PACED`, `EXIT_NEEDS_BROWSER`), which says the run did NOT happen here (a crawl delay,
+or a route that is the browser's), and which is passed through as 9, logged `unverified`,
+and never counted as a verified run.
+
+**A CLASS IS A HYPOTHESIS** (owner, 2026-12-02). The adapters' own codes predate #1398 and
+mean what they meant (2 broken, 3 gone, 5 stale, 6 partial, 7 refused, 8 rules unreadable);
+the words of the child's stderr come first (a transport error, an HTTP status, a challenge
+page), and the code table only decides what those words leave open. Teaching each adapter
+to state its observation in the classes' own terms is a later tranche, adapter by adapter.
+
+**WHAT A `search` IS HELD TO.** The contract's fields describe the records of a sweep, so
+they are checked on `search` only. Any other command (`ad`, `count`…) is still classed on
+failure, but a success there is not a verified run. An adapter still in
+`tests/contract-backlog.txt` (no `RUN_CONTRACT` yet) is held to the count alone, and its log
+line says `contract: undeclared` — a count-only check is not dressed as a full one.
+"""
+import argparse
+import datetime as _dt
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
+from _contract import CLASSES, check, classify, code, declared  # noqa: E402
+from _decode import decode_body  # noqa: E402
+
+EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
+SWEEP_COMMANDS = ("search",)
+
+# The adapters' own codes, read ONLY when the child's words leave the class open.
+_BY_CODE = {
+    2: "structure_changed",     # EXIT_BROKEN, unless its words say transport or refusal
+    3: "host_gone",
+    5: "partial_degradation",   # EXIT_STALE: the rows are good, the list is not today's
+    7: "route_closed",          # the rules refuse this path (`_robots.allowed` False)
+    8: "server_down",           # the rules could not be read: the host did not answer normally
+}
+
+_TRACEBACK = "Traceback (most recent call last)"
+_DNS = re.compile(r"Name or service not known|nodename nor servname|getaddrinfo failed|"
+                  r"NXDOMAIN|No address associated|Temporary failure in name resolution", re.I)
+_TIMEOUT = re.compile(r"timed out|TimeoutError|ReadTimeout", re.I)
+_TLS = re.compile(r"SSLError|SSL:|CERTIFICATE_VERIFY|certificate verify failed", re.I)
+_CONNECTION = re.compile(r"Connection refused|Connection reset|RemoteDisconnected|"
+                         r"Network is unreachable|URLError", re.I)
+_ANTIBOT = re.compile(r"challenge page|captcha|cf-chl|anti-?bot", re.I)
+_STATUS = re.compile(r"\bHTTP(?:\s+status)?[\s:/]+([1-5]\d\d)\b|\bstatus[\s=:]+([1-5]\d\d)\b", re.I)
+
+
+def observed(returncode, stderr):
+    """The `classify()` arguments that the child's exit code and stderr support."""
+    err = stderr or ""
+    kw = {}
+    if _TRACEBACK in err:
+        kw["error"] = "exception"
+    elif _DNS.search(err):
+        kw["error"] = "dns"
+    elif _TIMEOUT.search(err):
+        kw["error"] = "timeout"
+    elif _TLS.search(err):
+        kw["error"] = "tls"
+    elif _CONNECTION.search(err) and returncode != 0:
+        kw["error"] = "connection"
+    if _ANTIBOT.search(err) and returncode != 0:
+        kw["antibot"] = True
+    statuses = [int(a or b) for a, b in _STATUS.findall(err)]
+    bad = [s for s in statuses if s != 200]
+    if bad and returncode != 0:
+        kw["status"] = bad[0]
+    if returncode == 7:
+        kw["disallowed"] = True
+    return kw
+
+
+def verdict(returncode, stdout, stderr, contract, sweep):
+    """`(class or None, records, empty_fields, verified)` for one finished run.
+
+    `verified` is True only for a sweep whose contract HELD: the one outcome that moves the
+    adapter's last verified date.
+    """
+    records = []
+    for line in (stdout or "").splitlines():
+        line = line.strip()
+        if line.startswith("{"):
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(obj, dict):
+                records.append(obj)
+    count, empty = check(contract or {}, records)
+    if returncode == EXIT_UNVERIFIED:
+        return None, count, empty, False
+    kw = observed(returncode, stderr)
+    if returncode == 0:
+        if not sweep:
+            return None, count, empty, False
+        classe = classify(records=count, empty_fields=empty, **kw)
+        return classe, count, empty, classe is None
+    if (stderr or "").lstrip().lower().startswith("usage:") and "error" not in kw:
+        kw["error"] = "exception"   # argparse refused OUR call: the caller's defect, not the board's
+    classe = classify(records=count, empty_fields=empty, **kw) if kw else None
+    if classe is None:
+        classe = _BY_CODE.get(returncode)
+    if classe is None and returncode == 6:
+        classe = "structure_changed" if count == 0 else "partial_degradation"
+    if classe is None:
+        classe = "own_defect"       # a code outside the adapters' convention, or 1 with no words
+    return classe, count, empty, False
+
+
+def _site(argv):
+    for flag in ("--site", "--host", "--country"):
+        if flag in argv:
+            i = argv.index(flag)
+            if i + 1 < len(argv):
+                return argv[i + 1]
+    return None
+
+
+def default_log():
+    try:
+        from _secrets import _workspace
+        ws = _workspace()
+    except Exception:  # noqa: BLE001 - a missing workspace is said, never invented
+        ws = os.environ.get("JOB_HUNT_HOME")
+    return os.path.join(ws, "board-health", "runs.jsonl") if ws else None
+
+
+def run(script, args, log=None, now=None, out=None, err=None):
+    """Run `script args…`, pass its output through, check, log; return the exit code."""
+    out = out or sys.stdout
+    err = err or sys.stderr
+    adapter = os.path.splitext(os.path.basename(script))[0]
+    try:
+        with open(script, encoding="utf-8") as fh:
+            contract = declared(fh.read())
+    except OSError as exc:
+        err.write(f"CONTRACT {adapter}: own_defect (exit {code('own_defect')}) — "
+                  f"the adapter could not be read: {exc}\n")
+        return code("own_defect")
+    child = subprocess.run([sys.executable, script, *args], capture_output=True)
+    stdout, _enc = decode_body(child.stdout)
+    stderr, _enc = decode_body(child.stderr)
+    if hasattr(out, "buffer"):
+        out.flush()
+        out.buffer.write(child.stdout)
+        out.buffer.flush()
+    else:
+        out.write(stdout)
+    err.write(stderr)
+    sweep = bool(args) and args[0] in SWEEP_COMMANDS
+    classe, count, empty, verified = verdict(child.returncode, stdout, stderr, contract, sweep)
+    when = (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    entry = {"at": when, "adapter": adapter, "site": _site(args),
+             "command": args[0] if args else None, "child_exit": child.returncode,
+             "class": classe, "records": count, "empty_fields": empty,
+             "contract": "declared" if contract else "undeclared",
+             "verified": verified,
+             "unverified": child.returncode == EXIT_UNVERIFIED}
+    if classe:
+        exit_code = code(classe)
+        _num, action, decider, kind = CLASSES[classe]
+        err.write(f"CONTRACT {adapter}: {classe} (exit {exit_code}; the adapter exited "
+                  f"{child.returncode}, {count} record(s)) — {action}. Decides: {decider}. "
+                  f"Issue: {kind}. A class is a hypothesis, not a verdict.\n")
+    elif child.returncode == EXIT_UNVERIFIED:
+        exit_code = EXIT_UNVERIFIED
+        err.write(f"CONTRACT {adapter}: unverified (exit 9) — the run did not happen here; "
+                  f"this is not a verified run.\n")
+    elif verified:
+        exit_code = 0
+        what = ("fields " + ",".join(contract["fields"]) + " filled") if contract \
+            else "count only, no RUN_CONTRACT declared yet"
+        err.write(f"CONTRACT {adapter}: held — {count} record(s), {what}.\n")
+    else:
+        exit_code = 0
+        err.write(f"CONTRACT {adapter}: not a sweep ({entry['command']}) — exit 0, "
+                  f"not counted as a verified run.\n")
+    entry["exit"] = exit_code
+    log = log if log is not None else default_log()
+    if log:
+        try:
+            os.makedirs(os.path.dirname(log), exist_ok=True)
+            with open(log, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except OSError as exc:
+            err.write(f"CONTRACT {adapter}: this run was NOT recorded ({exc}).\n")
+    else:
+        err.write(f"CONTRACT {adapter}: this run was NOT recorded — no workspace resolved "
+                  f"(JOB_HUNT_HOME unset).\n")
+    return exit_code
+
+
+def entries(log):
+    out = []
+    try:
+        with open(log, encoding="utf-8") as fh:
+            for line in fh:
+                try:
+                    obj = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(obj, dict):
+                    out.append(obj)
+    except FileNotFoundError:
+        pass
+    return out
+
+
+def last_verified(log):
+    """`{adapter: "YYYY-MM-DDTHH:MM:SSZ"}` — the last run of each adapter whose contract HELD.
+
+    An adapter absent from the map has never been verified on this machine: an unknown,
+    which is not a green.
+    """
+    seen = {}
+    for e in entries(log):
+        if e.get("verified") and e.get("adapter"):
+            if e["at"] > seen.get(e["adapter"], ""):
+                seen[e["adapter"]] = e["at"]
+    return seen
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("--log", help="the runs log (default: <workspace>/board-health/runs.jsonl)")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="run an adapter and check its contract")
+    r.add_argument("script")
+    r.add_argument("args", nargs=argparse.REMAINDER)
+    sub.add_parser("last-verified", help="the last verified run of each adapter, as JSON")
+    a = p.parse_args(argv)
+    if a.cmd == "run":
+        script = a.script
+        if not os.path.exists(script) and os.path.exists(os.path.join(HERE, script)):
+            script = os.path.join(HERE, script)
+        return run(script, a.args, log=a.log)
+    log = a.log or default_log()
+    if not log:
+        print("no workspace resolved (JOB_HUNT_HOME unset): nothing to read", file=sys.stderr)
+        return 3
+    print(json.dumps(last_verified(log), ensure_ascii=False, indent=1, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
