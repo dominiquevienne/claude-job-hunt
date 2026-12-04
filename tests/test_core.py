@@ -66174,5 +66174,86 @@ class TheDailyReportIsComputedAndThePilotReadsIt(unittest.TestCase):
         self.assertIn("- jobup jusqu'au 2026-12-08", r.stdout)
 
 
+class ThreeSearchRowsDeclareTheStreetTheyDoNotEmit(unittest.TestCase):
+    """#1321, the search rows of hh, arbeidsplassen and tyomarkkinatori.
+
+    Each search hit carries the premises' street address and the row does not emit it — the
+    comment said so, the record did not. Each row now names it `premises:street`, the name
+    beesite and betterteam already give a dropped premises street, and passes it through
+    `withheld_a_contact`. **Both directions per adapter**: a filled street declares, an absent
+    or empty one declares nothing (the #1236 lie would be declaring what nobody filed). hh's
+    search item also drops the contact keys its vacancy drops, and now says so on the row.
+    """
+
+    def _load(self, name):
+        spec = importlib.util.spec_from_file_location("_t1321r_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _rows(self, fn, ns):
+        import contextlib
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            fn(ns)
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+
+    def test_arbeidsplassen_declares_the_hit_street_and_nothing_without_one(self):
+        mod = self._load("arbeidsplassen")
+        U = ["4ff26012-fb75-43ae-bc30-7a1f2a6a40c0", "29b96134-562e-47a2-9d8c-487b94c905e4", "5b145521-4126-4088-8821-db9c1c3320d2"]
+        locs = [[{"country": "NORGE", "address": "Kokstadvegen 50 B", "city": "KOKSTAD"}],
+                [{"country": "NORGE", "address": "", "city": "BERGEN"}],
+                [{"country": "NORGE", "city": "OSLO"}]]
+        hits = [{"_source": {"uuid": u, "title": "x", "locationList": l}} for u, l in zip(U, locs)]
+        body = json.dumps({"hits": {"total": {"value": 3}, "hits": hits}})
+        mod.get = lambda url, accept="text/html": (200, body)
+        rows = self._rows(mod.cmd_search, argparse.Namespace(q=None, county=None, municipal=None, pages=1, limit=None))
+        self.assertEqual([r["id"] for r in rows], U)
+        self.assertEqual((rows[0]["withheld_fields"], rows[0].get("contacts_withheld")), (["premises:street"], True))
+        self.assertNotIn("Kokstadvegen", json.dumps(rows))
+        for r in rows[1:]:
+            self.assertIsNone(r["withheld_fields"], r["city"])
+            self.assertNotIn("contacts_withheld", r)
+
+    def test_tyomarkkinatori_declares_the_hit_street_and_joins_it_to_the_posting_block(self):
+        mod = self._load("tyomarkkinatori")
+        u = "0f0f0f0f-0000-4000-8000-000000000000"
+        street = {"id": u, "title": {"fi": "Kirvesmies"},
+                  "location": {"address": {"streetAddress": "Mannerheimintie 1", "postOffice": "HELSINKI"}}}
+        bare = {"id": u.replace("0f", "1e"), "title": {"fi": "Kokki"},
+                "location": {"address": {"streetAddress": None, "postOffice": "TURKU"}}}
+        mod.request = lambda url, payload=None: (200, json.dumps({"totalElements": 2, "totalPages": 1, "content": [street, bare]}))
+        rows = self._rows(mod.cmd_search, argparse.Namespace(q=None, pages=1, limit=None))
+        self.assertEqual((rows[0]["withheld_fields"], rows[0].get("contacts_withheld")), (["premises:street"], True))
+        self.assertEqual(rows[0]["post_office"], "HELSINKI")
+        self.assertNotIn("Mannerheimintie", json.dumps(rows))
+        self.assertIsNone(rows[1]["withheld_fields"])
+        self.assertNotIn("contacts_withheld", rows[1])
+        # the posting: its own contact block AND the street, neither one overwriting the other
+        posting = dict(street, description={"fi": "Teemme."}, contactPersons=[{"name": "Matti"}])
+        mod.request = lambda url, payload=None: (200, json.dumps(posting))
+        d = self._rows(mod.cmd_ad, argparse.Namespace(id=u))[0]
+        self.assertEqual(d["withheld_fields"], ["contactPersons:name", "premises:street"])
+        self.assertIs(d["contacts_withheld"], True)
+
+    def test_hh_declares_the_item_street_and_contacts_and_nothing_for_a_bare_item(self):
+        mod = self._load("hh")
+        items = [{"id": "1", "name": "a", "address": {"city": "Минск", "street": "проспект Независимости", "raw": "Минск, проспект Независимости, 1"}},
+                 {"id": "2", "name": "b", "address": {"city": "Минск", "street": None, "raw": None}},
+                 {"id": "3", "name": "c", "address": None, "contacts": {"email": "ivan@x.by"}},
+                 {"id": "4", "name": "d", "contacts": None}]
+        mod.api = lambda url: (200, {"found": 4, "items": items})
+        rows = self._rows(mod.cmd_search, argparse.Namespace(area="16", text=None, pages=1, limit=None))
+        got = {r["id"]: (r["withheld_fields"], r.get("contacts_withheld")) for r in rows}
+        self.assertEqual(got, {"1": (["premises:street"], True), "2": (None, None),
+                               "3": (["contacts:e-mail"], True), "4": (None, None)})
+        self.assertNotIn("Независимости", json.dumps(rows))
+        self.assertNotIn("ivan@", json.dumps(rows))
+        # the vacancy says what its search row said
+        mod.api = lambda url: (200, dict(items[0], area={"id": "16"}))
+        d = self._rows(mod.cmd_ad, argparse.Namespace(id="1"))[0]
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["premises:street"], True))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
