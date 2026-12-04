@@ -44,7 +44,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
-from _withheld import withheld_a_contact
+from _withheld import present, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -134,7 +134,7 @@ def row(src):
     props = src.get("properties") if isinstance(src.get("properties"), dict) else {}
     emp = src.get("employer") if isinstance(src.get("employer"), dict) else {}
     ident = src.get("uuid")
-    return {
+    r = {
         "source": "arbeidsplassen", "country": "NO", "ledger_id": f"arbeidsplassen:{ident}", "id": ident,
         "url": f"{BASE}/stillinger/stilling/{ident}",
         "title": src.get("title"), "employer": src.get("businessName") or emp.get("name"),
@@ -150,6 +150,12 @@ def row(src):
         "work_language": props.get("workLanguage"), "education": props.get("education"), "experience": props.get("experience"),
         "language": "no",
     }
+    # #1321: the street address this row does not emit is DECLARED, under the name beesite and
+    # betterteam already give a premises' street — read on the hit, so an empty one names nothing
+    r["withheld_fields"] = present(src, {"premises:street": [("locationList", "address")]}) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def cmd_search(a):

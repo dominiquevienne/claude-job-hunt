@@ -47,7 +47,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
-from _withheld import dropped_blocks, withheld_a_contact
+from _withheld import dropped_blocks, present, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -144,6 +144,18 @@ def api(url):
         die(f"{url}: not JSON ({len(body)} characters)", EXIT_PARTIAL)
 
 
+def contact_keys(it):
+    """The top-level keys this adapter drops BY THEIR NAME: anything named like a contact."""
+    return sorted(k for k in it if re.search(r"contact|phone|email", k, re.I))
+
+
+# **The premises' address, as hh's published OpenAPI specification names it** (`address.street`,
+# `address.raw`). NOT MEASURED here: api.hh.ru answered this project 403 (#1321). Read by
+# `present()`, so a shape that differs names nothing — an under-declaration, said here, never an
+# invented one.
+ADDRESS = {"premises:street": [("address", "street"), ("address", "raw")]}
+
+
 def row(it, area):
     iso, front = AREAS.get(str(area), (None, None))
     emp = it.get("employer") if isinstance(it.get("employer"), dict) else {}
@@ -151,7 +163,7 @@ def row(it, area):
     ar = it.get("area") if isinstance(it.get("area"), dict) else {}
     snip = it.get("snippet") if isinstance(it.get("snippet"), dict) else {}
     lab = lambda k: (it.get(k) or {}).get("name") if isinstance(it.get(k), dict) else None
-    return {
+    r = {
         "source": BOARD, "country": iso, "front": front, "ledger_id": f"{BOARD}:{it.get('id')}", "id": str(it.get("id")),
         "url": it.get("alternate_url") or f"https://hh.ru/vacancy/{it.get('id')}",
         "title": it.get("name"), "employer": emp.get("name"), "employer_id": str(emp.get("id")) if emp.get("id") else None,
@@ -164,6 +176,12 @@ def row(it, area):
         "requirement": text(snip.get("requirement")) or None, "responsibility": text(snip.get("responsibility")) or None,
         "language": "ru",
     }
+    # #1321: a search item drops the same contact keys a vacancy does, and the premises' address
+    # beside them; both are DECLARED here, so the search row and the vacancy say the same thing
+    r["withheld_fields"] = sorted(set(dropped_blocks(it, contact_keys(it))) | set(present(it, ADDRESS))) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def cmd_search(a):
@@ -224,14 +242,12 @@ def cmd_ad(a):
     r = row(j, area_id)
     r["country"] = r["country"] or None
     # **No contact leaves this adapter**: the vacancy's `contacts` (name, e-mail, phones) and anything named like one is dropped and listed
-    dropped = sorted(k for k in j if re.search(r"contact|phone|email", k, re.I))
+    dropped = contact_keys(j)
     r.update({"description": text(j.get("description"))[:20000] or None,
               "key_skills": [k.get("name") for k in (j.get("key_skills") or []) if isinstance(k, dict) and k.get("name")],
               "contact_dropped": dropped})
-    # #1321: the shared witness beside the private key — the dropped keys the SOURCE filled, by class
-    r["withheld_fields"] = dropped_blocks(j, dropped) or None
-    if withheld_a_contact(r["withheld_fields"] or ()):
-        r["contacts_withheld"] = True
+    # #1321: the shared witness beside the private key — `row()` read the dropped keys the SOURCE
+    # filled, by class, and the premises' address, on this same vacancy
     print(json.dumps(r, ensure_ascii=False))
 
 

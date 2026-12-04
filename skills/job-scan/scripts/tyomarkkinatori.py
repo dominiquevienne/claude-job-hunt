@@ -47,7 +47,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
-from _withheld import dropped_blocks, withheld_a_contact
+from _withheld import dropped_blocks, present, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -137,7 +137,7 @@ def row(h):
     muns = [m for m in (loc.get("municipalities") or []) if isinstance(m, dict)]
     regs = [r for r in (loc.get("regions") or []) if isinstance(r, dict)]
     app = h.get("applicationUrl") if isinstance(h.get("applicationUrl"), dict) else {}
-    return {
+    r = {
         "source": BOARD, "country": "FI", "ledger_id": f"{BOARD}:{h.get('id')}", "id": h.get("id"),
         "url": f"{BASE}/henkiloasiakkaat/avoimet-tyopaikat/{h.get('id')}",
         "title": title, "title_language": tl,
@@ -151,6 +151,12 @@ def row(h):
         "tags": h.get("tags"), "application_url": app.get("value"),
         "language": tl or "fi",
     }
+    # #1321: the street address this row does not emit is DECLARED, under the name beesite and
+    # betterteam already give a premises' street — read on the hit, so an empty one names nothing
+    r["withheld_fields"] = present(h, {"premises:street": [("location", "address", "streetAddress")]}) or None
+    if withheld_a_contact(r["withheld_fields"] or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 def page(query, number):
@@ -225,8 +231,9 @@ def cmd_ad(a):
     dropped = sorted(k for k in (j.keys() if isinstance(j, dict) else []) if re.search(r"contact|phone|email|yhteys", k, re.I))
     r.update({"description": (desc or "")[:20000] or None, "description_language": dl, "contact_dropped": dropped})
     j = j if isinstance(j, dict) else {}
-    # #1321: the shared witness beside the private key — the dropped keys the SOURCE filled, by class
-    r["withheld_fields"] = dropped_blocks(j, dropped) or None
+    # #1321: the shared witness beside the private key — the dropped keys the SOURCE filled, by
+    # class, joined to what `row()` already declared (the premises' street)
+    r["withheld_fields"] = sorted(set(r["withheld_fields"] or ()) | set(dropped_blocks(j, dropped))) or None
     if withheld_a_contact(r["withheld_fields"] or ()):
         r["contacts_withheld"] = True
     print(json.dumps(r, ensure_ascii=False))
