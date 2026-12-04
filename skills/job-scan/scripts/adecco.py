@@ -85,6 +85,11 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+33[\s ]?\(?0?\)?[\s ]?\d(?:[\s .-]?\d{2}){4}|0\d(?:[\s .-]?\d{2}){4}|(?:\+47[\s ]?)?(?:\d{2}[\s ]?\d{2}[\s ]?\d{2}[\s ]?\d{2}|\d{3}[\s ]?\d{2}[\s ]?\d{3})|(?:\+358[\s ]?\(?0?\)?[\s ]?|0)\d{1,3}[\s -]?\d{2,4}[\s -]?\d{2,4}(?:[\s -]?\d{1,3})?|(?:\+39|0039)[\s . -]?3\d{2}[\s . -]?\d{3}[\s . -]?\d{3,4}|(?:cell|cel|tel|telefono|cellulare|contattare|chiamare|numero|recapito)[^\d\n]{0,24}3\d{2}[\s . -]?\d{3}[\s . -]?\d{3,4})(?!\d)", re.I)
 
 
+# #1398 T5: what a `search` run must produce to count as working — the three keys were
+# filled on every one of the 10 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def use_board(host):
     """`--host fr|no|fi`, a country code or a hostname (`www.adecco.no`) → the board; an unknown one is refused before any request."""
     global BOARD, SITEMAP

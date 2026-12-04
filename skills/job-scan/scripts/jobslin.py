@@ -67,6 +67,11 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
 
 
+# #1398 T5: what a `search` run must produce to count as working — the three keys were
+# filled on every one of the 50 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def declare(r):
     """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
     w = taken(r, WITHHELD_MARKERS)

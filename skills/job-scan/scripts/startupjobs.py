@@ -65,6 +65,11 @@ LOC_XML_RE = re.compile(r"<loc>([^<]+)</loc>")
 WRAPPERS = {"Reactive", "ShallowReactive", "Ref", "ShallowRef", "EmptyRef", "Set", "Map", "Date", "NuxtError", "BigInt", "RegExp"}
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 3 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

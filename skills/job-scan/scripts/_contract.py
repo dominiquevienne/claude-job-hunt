@@ -57,6 +57,19 @@ CLASSES = {
 
 NETWORK_ERRORS = ("dns", "timeout", "tls", "connection")
 
+# **The command whose records the contract describes.** `search` by default — jobup's, where
+# #1398 began — but on 2026-12-04 only 46 of the 319 adapters of the backlog had a `search`
+# subcommand: 89 sweep with `list`, 61 with `jobs`. A contract held only on `search` would
+# never be checked on those, and their runs would never count as verified. So a contract
+# may name its own: `RUN_CONTRACT = {"fields": (...), "sweep": ("list",)}`.
+DEFAULT_SWEEP = ("search",)
+
+
+def sweeps(contract):
+    """The commands whose runs are held to `contract`: its `sweep`, or `DEFAULT_SWEEP`."""
+    s = contract.get("sweep") if isinstance(contract, dict) else None
+    return tuple(s) if s else DEFAULT_SWEEP
+
 
 def code(classe):
     """The exit code of a class; a name this module does not know raises."""
@@ -106,14 +119,25 @@ def problems(contract, src=None):
     if not isinstance(contract, dict):
         return ["RUN_CONTRACT is not a dict literal"]
     out = []
-    extra = sorted(set(contract) - {"fields"})
+    extra = sorted(set(contract) - {"fields", "sweep"})
     if extra:
         out.append(f"RUN_CONTRACT has keys this module does not read: {extra}")
     fields = contract.get("fields")
     if not isinstance(fields, (tuple, list)) or not fields or not all(isinstance(f, str) and f for f in fields):
         out.append("RUN_CONTRACT['fields'] must be a non-empty tuple of key names")
         return out
+    sweep = contract.get("sweep")
+    if sweep is not None and (not isinstance(sweep, (tuple, list)) or not sweep
+                              or not all(isinstance(c, str) and c for c in sweep)):
+        out.append("RUN_CONTRACT['sweep'] must be a non-empty tuple of command names")
+        sweep = None
     if src is not None:
+        import re
+        # a sweep command the script has no subparser for would never be run, so never checked
+        # (the default `search` is not required: a contract without `sweep` predates this key)
+        missing = [c for c in (sweep or ()) if not re.search(r"add_parser\(\s*[\"']%s[\"']" % re.escape(c), src)]
+        if missing:
+            out.append(f"RUN_CONTRACT sweeps {missing}, which the script has no subcommand for")
         # the contract's OWN text names every field, so it is cut out before the search:
         # otherwise this check would hold by construction and measure nothing
         rest = _without_contract(src)

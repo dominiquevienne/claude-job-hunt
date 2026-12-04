@@ -66255,5 +66255,77 @@ class ThreeSearchRowsDeclareTheStreetTheyDoNotEmit(unittest.TestCase):
         self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["premises:street"], True))
 
 
+class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
+    """#1398 T5 — a contract names its sweep command, because most adapters do not say `search`.
+
+    Measured on 2026-12-04: of the 319 adapters of the backlog, 46 had a `search` subcommand,
+    89 swept with `list` and 61 with `jobs`. The launcher held contracts on `search` only, so a
+    `list` run that emitted nothing usable exited 0 as « not a sweep » — never verified, never
+    classed. `RUN_CONTRACT["sweep"]` names the command; without it, `search` stays the default.
+    """
+
+    REC = 'print(json.dumps({"title": "Dev", "url": "https://x/1", "ledger_id": "f:1"}))\n'
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import checked_run
+        import _contract
+        self.cr, self.k = checked_run, _contract
+        self.tmp = tempfile.mkdtemp()
+        self.log = os.path.join(self.tmp, "board-health", "runs.jsonl")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _run(self, contract, body, verb):
+        path = os.path.join(self.tmp, "fake.py")
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write("import sys, json\n" + (f"RUN_CONTRACT = {contract!r}\n" if contract else "") + body)
+        rc = self.cr.run(path, [verb], log=self.log, out=io.StringIO(), err=io.StringIO())
+        return rc, self.cr.entries(self.log)[-1]
+
+    def test_a_list_sweep_is_verified_when_its_contract_names_list(self):
+        rc, e = self._run({"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}, self.REC * 2, "list")
+        self.assertEqual((rc, e["verified"], e["class"], e["records"]), (0, True, None, 2))
+
+    def test_a_list_sweep_that_fills_no_title_is_classed_and_not_quiet(self):
+        body = 'print(json.dumps({"title": "", "url": "https://x/1", "ledger_id": "f:1"}))\n'
+        rc, e = self._run({"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}, body, "list")
+        self.assertEqual((e["class"], e["empty_fields"], e["verified"]), ("partial_degradation", ["title"], False))
+        self.assertEqual(rc, self.k.code("partial_degradation"))
+        rc, e = self._run({"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}, "pass\n", "list")
+        self.assertEqual((e["class"], e["records"]), ("structure_changed", 0))
+
+    def test_the_default_stays_search_and_a_named_sweep_replaces_it(self):
+        rc, e = self._run({"fields": ("title",)}, self.REC, "search")
+        self.assertTrue(e["verified"])
+        rc, e = self._run({"fields": ("title",)}, self.REC, "list")
+        self.assertEqual((rc, e["verified"], e["class"]), (0, False, None))
+        rc, e = self._run({"fields": ("title",), "sweep": ("list",)}, self.REC, "search")
+        self.assertEqual((rc, e["verified"], e["class"]), (0, False, None))
+
+    def test_a_sweep_the_script_has_no_subcommand_for_is_refused(self):
+        src = 'p.add_parser("list")\nr = {"title": 1}\n'
+        self.assertEqual(self.k.problems({"fields": ("title",), "sweep": ("list",)}, src), [])
+        self.assertEqual(self.k.problems({"fields": ("title",), "sweep": ("jobs",)}, src),
+                         ["RUN_CONTRACT sweeps ['jobs'], which the script has no subcommand for"])
+        for bad in ((), "list", ("",), (3,)):
+            self.assertIn("RUN_CONTRACT['sweep'] must be a non-empty tuple of command names",
+                          self.k.problems({"fields": ("title",), "sweep": bad}))
+
+    def test_every_declared_sweep_in_the_repository_is_a_subcommand_of_its_script(self):
+        n = 0
+        for name in sorted(os.listdir(SCRIPTS)):
+            if not name.endswith(".py"):
+                continue
+            with open(os.path.join(SCRIPTS, name), encoding="utf-8") as fh:
+                src = fh.read()
+            k = self.k.declared(src)
+            if k and k.get("sweep"):
+                n += 1
+                self.assertEqual(self.k.problems(k, src), [], name)
+        self.assertGreaterEqual(n, 101, "the named sweeps vanished: the derivation reads nothing")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

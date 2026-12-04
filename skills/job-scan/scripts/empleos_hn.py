@@ -68,6 +68,11 @@ FIELD_RE = re.compile(r'<div class="field__label">\s*([^<]+?)\s*</div>\s*<div cl
 _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 7 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

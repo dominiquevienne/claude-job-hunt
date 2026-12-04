@@ -90,6 +90,11 @@ TEL_RE = re.compile(r"\+?\s*\(?\s*1?\s*758\s*\)?[\s.\-]?\d[\d\s.\-]{5,}\d")
 _CADENCE = {}
 
 
+# #1398 T5: what a `jobs` run must produce to count as working — the three keys were
+# filled on every one of the 14 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

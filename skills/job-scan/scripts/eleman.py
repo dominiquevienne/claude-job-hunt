@@ -76,6 +76,11 @@ DESC_RE = re.compile(r'<div class="d-information">\s*<div[^>]*>(.*?)</div>\s*<p'
 NUM_RE = re.compile(r"(\d{1,3}(?:\.\d{3})+|\d+)")   # «45.000» is forty-five thousand; «45000» is too
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 12 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

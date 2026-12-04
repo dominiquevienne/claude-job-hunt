@@ -123,6 +123,11 @@ ALERTE_RE = re.compile(r"<div[^>]*class=['\"][^'\"]*elementskit_alert[^'\"]*['\"
 DIV_RE = re.compile(r"<div\b|</div\s*>", re.I)
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 6 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def sans_affilie(markup):
     """Drops the author's affiliate block from a post body -- **only when it CARRIES an
     affiliate link**, never on the class alone.

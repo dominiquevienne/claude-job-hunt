@@ -95,6 +95,11 @@ _OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
 WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 10 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def declare(r):
     """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
     w = taken(r, WITHHELD_MARKERS)
