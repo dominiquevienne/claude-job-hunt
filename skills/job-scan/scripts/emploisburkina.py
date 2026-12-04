@@ -66,6 +66,11 @@ MONTHS_FR = {"janv.": 1, "févr.": 2, "mars": 3, "avr.": 4, "mai": 5, "juin": 6,
 _PACE = Pace(HOST, own=3.0)   # Crawl-delay 1 written; 3 s is ours — the host refused connections after the eleventh request on 2026-09-08
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 7 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def _declared(r):
     # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
     # off the markers `scrub` wrote in this record, through the one point.

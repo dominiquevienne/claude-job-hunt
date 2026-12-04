@@ -99,6 +99,11 @@ TOTAL_RE = re.compile(r'\\?"totalCount\\?"\s*:\s*(\d+)')
 _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 4 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def _declared(r):
     # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
     # off the markers `scrub` wrote in this record, through the one point.

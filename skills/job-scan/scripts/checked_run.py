@@ -39,9 +39,10 @@ the words of the child's stderr come first (a transport error, an HTTP status, a
 page), and the code table only decides what those words leave open. Teaching each adapter
 to state its observation in the classes' own terms is a later tranche, adapter by adapter.
 
-**WHAT A `search` IS HELD TO.** The contract's fields describe the records of a sweep, so
-they are checked on `search` only. Any other command (`ad`, `count`…) is still classed on
-failure, but a success there is not a verified run. An adapter still in
+**WHAT A SWEEP IS HELD TO.** The contract's fields describe the records of a sweep, so
+they are checked on the contract's `sweep` commands — `search` when it names none, `list` or
+`jobs` for the adapters that sweep under those names (#1398 T5). Any other command (`ad`,
+`count`…) is still classed on failure, but a success there is not a verified run. An adapter still in
 `tests/contract-backlog.txt` (no `RUN_CONTRACT` yet) is held to the count alone, and its log
 line says `contract: undeclared` — a count-only check is not dressed as a full one.
 """
@@ -57,12 +58,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
-from _contract import CLASSES, check, classify, code, declared  # noqa: E402
+from _contract import CLASSES, DEFAULT_SWEEP, check, classify, code, declared, sweeps  # noqa: E402
 from _decode import decode_body  # noqa: E402
 from _failure_report import write as write_report  # noqa: E402
 
 EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
-SWEEP_COMMANDS = ("search",)
+SWEEP_COMMANDS = DEFAULT_SWEEP   # when the adapter declares no `sweep` of its own
 
 # The adapters' own codes, read ONLY when the child's words leave the class open.
 _BY_CODE = {
@@ -186,7 +187,7 @@ def run(script, args, log=None, now=None, out=None, err=None):
     else:
         out.write(stdout)
     err.write(stderr)
-    sweep = bool(args) and args[0] in SWEEP_COMMANDS
+    sweep = bool(args) and args[0] in (sweeps(contract) if contract else SWEEP_COMMANDS)
     classe, count, empty, verified = verdict(child.returncode, stdout, stderr, contract, sweep)
     when = (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
     entry = {"at": when, "adapter": adapter, "site": _site(args),

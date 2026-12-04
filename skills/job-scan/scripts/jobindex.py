@@ -75,6 +75,11 @@ STASH = re.compile(r"var Stash = (\{.*?\});\s*(?://\]\]>|</script>)", re.S)
 TID = re.compile(r"^[a-z]\d+$")
 
 
+# #1398 T5: what a `search` run must produce to count as working — the three keys were
+# filled on every one of the 20 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

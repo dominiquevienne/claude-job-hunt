@@ -81,6 +81,11 @@ MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "
 MONTHS.update({k[:3]: v for k, v in MONTHS.items()})
 
 
+# #1398 T5: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 14 records this command emitted in the suite on 2026-12-04.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def _declared(r):
     # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
     # off the markers `scrub` wrote in this record, through the one point.
