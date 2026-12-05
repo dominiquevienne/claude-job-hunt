@@ -43,6 +43,7 @@ from _employer_ats import command as registry_command
 from _employer_ats import search as registry_search
 from _decode import decode_body
 from _ldjson import one
+from _withheld import present, withheld_a_contact
 import sys
 import time
 import unicodedata
@@ -796,6 +797,9 @@ def join_list(tenant, _want_content=True, _a=None):
     return jobs
 
 
+JOIN_CONTACT = {"contact:name": [("contactName",)], "contact:e-mail": [("contactEmail",)]}
+
+
 def join_card(tenant, j, with_description=False):
     company = j.get("_company") or j.get("company") or {}
     city = j.get("city") or {}
@@ -851,11 +855,11 @@ def join_card(tenant, j, with_description=False):
         # never report a salary because it is true.
         out["salary"] = None
         out["salary_flag_without_amount"] = True
-    if j.get("contactName") or j.get("contactEmail"):
-        # Published in the clear by the employer, on the public ad, for
-        # candidates to use. Nothing is de-obfuscated to get it.
-        out["contact"] = {k: v for k, v in (("name", j.get("contactName")),
-                                            ("email", j.get("contactEmail"))) if v}
+    # **A contact published in the clear does NOT leave this adapter** (#1321,
+    # the owner's decision of 2026-12-04, « q2 non »): `contactName` and
+    # `contactEmail` are a person's, and `shared/reading-terms.md` keeps personal
+    # data out of scope with no exception. They are NAMED, never carried.
+    held = set(present(j, JOIN_CONTACT))
     if with_description:
         full = join_state(url)
         job = (full or {}).get("job") or {}
@@ -874,16 +878,17 @@ def join_card(tenant, j, with_description=False):
                     out[dst] = job[src]
             out["description"] = job.get("description") or to_text(
                 job.get("schemaDescription"))
-            for extra in ("contactName", "contactEmail"):
-                if job.get(extra):
-                    out.setdefault("contact", {})[
-                        "name" if extra == "contactName" else "email"] = job[extra]
+            held |= set(present(job, JOIN_CONTACT))
             lo = join_money(job.get("salaryAmountFrom"))
             hi = join_money(job.get("salaryAmountTo"))
             if lo or hi:
                 out["salary"] = {"from": lo, "to": hi,
                                  "period": job.get("salaryFrequency")}
                 out.pop("salary_flag_without_amount", None)
+    if held:
+        out["withheld_fields"] = sorted(held)
+        if withheld_a_contact(out["withheld_fields"]):
+            out["contacts_withheld"] = True
     return out
 
 

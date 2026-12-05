@@ -23029,12 +23029,75 @@ class ASitemapAndAFooterThatBothCountTheArchiveAndAListingThatDatesTheLive(unitt
         d = rows[0]
         self.assertEqual((d["id"], d["title"], d["employer"], d["employer_site"], d["city"], d["posted"], d["job_type"], d["applications"], d["over_90_days"]),
                          ("580783", "Consultor (m/f)", "IOR - Parque das Nações", "http://www.melhoremprego.pt", "Lisboa", "2026-09-12", "Full-time", 3, False))
-        self.assertEqual(d["description"], "Candidaturas:\nrecrutamento@ior.pt\nENVIE JÁ!")
+        # #1321, « q1 oui » (2026-12-04): the CDN's masked address is NOT reversed — its placeholder stays, and the record says one was there
+        self.assertEqual((d["description"], d["email_protected"]), ("Candidaturas:\n[e-mail]\nENVIE JÁ!", True))
+        self.assertNotIn("recrutamento@ior.pt", json.dumps(d, ensure_ascii=False))
         unlinked = '<strong itemprop="hiringOrganization">Yupi!</strong>'
         rows, err = self._run(mod, mod.cmd_ad, [(200, self._page(unlinked, old=True))], url=None, id="520128")
         d = rows[0]
         self.assertEqual((d["employer"], d["employer_site"], d["over_90_days"]), ("Yupi!", None, True))
         self.assertIn("«mais de 90 dias»", err)
+
+class AContactPublishedInTheClearIsNamedAndNeverCarried(unittest.TestCase):
+    """**#1321, the owner's decision of 2026-12-04: « q1 oui / q2 non ».**
+
+    Q1 — `empregoxl` stops decoding `data-cfemail`, like the three adapters
+    that already refused to: `[e-mail]` stays in the text, `email_protected` says one was
+    there (the empregoxl ad test above asserts it). Q2 — a contact published in
+    the CLEAR does not leave the adapter either: `fhf`'s *Personne à contacter*
+    (names, roles, a direct line) and JOIN's `contactName`/`contactEmail` are
+    named in `withheld_fields`, `contacts_withheld` when one reaches a person,
+    and never carried. `shared/reading-terms.md` keeps personal data out of
+    scope with no exception.
+    """
+
+    def _mod(self, name):
+        spec = importlib.util.spec_from_file_location("_q2_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    BLOCK = ("<div class=\"section\"><div class=\"section-title\">Personne à contacter</div>"
+             "<p>MAESEELE Arnaud<br>Arnaud MAESEELE (DRH)<br>03 20 44 55 66<br>"
+             "<a href=\"/cdn-cgi/l/email-protection\" data-cfemail=\"17657274\">[email&#160;protected]</a><br>"
+             "https://ch-x.softy.pro/offre/1</p></div>")
+
+    def _fhf_ad(self, block):
+        mod = self._mod("fhf")
+        page = ("<html><body><h1 class=\"page-title\">Infirmier</h1>" + block
+                + "<div class=\"section\"><div class=\"section-title\">Descriptif</div><p>Soins.</p></div></div></body></html>")
+        mod.get = lambda url, params=None: (page, 200)
+        return mod.read_ad("42", False)
+
+    def test_fhf_names_the_people_and_their_line_and_carries_neither(self):
+        r = self._fhf_ad(self.BLOCK)
+        self.assertEqual(r["contact"], {"email_protected": True, "apply_url": "https://ch-x.softy.pro/offre/1"})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:name", "contact:telephone"], True))
+        dumped = json.dumps(r, ensure_ascii=False)
+        for gone in ("MAESEELE", "03 20 44 55 66", "DRH"):
+            self.assertNotIn(gone, dumped)
+
+    def test_fhf_a_name_alone_is_withheld_and_is_not_a_contact(self):
+        r = self._fhf_ad(self.BLOCK.replace("03 20 44 55 66<br>", ""))
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:name"], None))   # a name identifies, it does not reach
+
+    def test_fhf_a_block_that_is_only_a_link_withholds_nothing(self):
+        r = self._fhf_ad("<div class=\"section\"><div class=\"section-title\">Personne à contacter</div><p>https://ch-x.softy.pro/offre/1</p></div>")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld"), r["contact"]["apply_url"]),
+                         (None, None, "https://ch-x.softy.pro/offre/1"))
+
+    def test_join_names_the_recruiter_from_the_card_and_from_the_ad_and_carries_neither(self):
+        mod = self._mod("ats")
+        card = {"id": 7, "idParam": "7-dev", "title": "Dev", "contactName": "Anna Muster"}
+        mod.join_state = lambda url: {"job": {"description": "Code.", "contactEmail": "anna@acme.example"}}
+        r = mod.join_card("acme", card, with_description=True)
+        self.assertNotIn("contact", r)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:e-mail", "contact:name"], True))
+        dumped = json.dumps(r, ensure_ascii=False)
+        self.assertNotIn("anna@acme.example", dumped); self.assertNotIn("Anna Muster", dumped)
+        bare = mod.join_card("acme", {"id": 8, "idParam": "8-dev", "title": "Dev"})
+        self.assertEqual((bare.get("withheld_fields"), bare.get("contacts_withheld")), (None, None))
+
 
 class ASitemapThatIsASubsetIsPrintedBesideTheWholeTheSiteStates(unittest.TestCase):
     """**`enjapan.py`, 2026-09-12.** The job file holds 10 811 dated
