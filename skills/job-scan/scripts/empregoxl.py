@@ -29,8 +29,12 @@ THE ADVERTISEMENT is schema.org microdata (`itemscope itemtype=JobPosting`,
 not JSON-LD): title, hiringOrganization/name (with the employer's site as the
 link), jobLocation/addressLocality, datePosted (dd-mm-yyyy), description
 (HTML). Employer e-mail addresses in the body are Cloudflare-obfuscated
-(`data-cfemail`) and are decoded — the employer published them for
-candidates to use. An advertisement over 90 days old carries the site's
+(`data-cfemail`) and are **NOT decoded** (#1321, the owner's decision of
+2026-12-04, « q1 oui »): the CDN's placeholder stays as `[e-mail]` in the text
+and the record says `email_protected: true` — as `fhf`, `jobo` and
+`empleos-hn` do. A sweep decoding it on every ad is harvesting whatever the
+intent; the candidate reads the address in one click on the page they apply
+to. An advertisement over 90 days old carries the site's
 own label and the adapter emits it as `over_90_days: true`.
 
 `/rss/all/` answered HTTP 500 with an empty body on 2026-09-12 — no feed
@@ -117,20 +121,13 @@ def get(url):
         die(f"{url}: {type(e).__name__}: {e}")
 
 
-def cf_decode(hexstr):
-    """Cloudflare's e-mail obfuscation: first byte is the key, the rest XOR it."""
-    try:
-        b = bytes.fromhex(hexstr)
-        return bytes(x ^ b[0] for x in b[1:]).decode("utf-8")
-    except (ValueError, IndexError):
-        return None
+CF_EMAIL = r'<a[^>]*class="__cf_email__"[^>]*data-cfemail="[0-9a-f]+"[^>]*>.*?</a>'
 
 
 def text(markup):
     markup = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", markup or "")
-    # the employer's published address, obfuscated by the CDN — decoded, because the employer put it there for candidates
-    markup = re.sub(r'<a[^>]*class="__cf_email__"[^>]*data-cfemail="([0-9a-f]+)"[^>]*>.*?</a>',
-                    lambda m: cf_decode(m.group(1)) or "[e-mail]", markup, flags=re.S)
+    # the address the CDN obfuscates is NOT reversed (#1321, 2026-12-04): its placeholder stays, and `cmd_ad` says one was there
+    markup = re.sub(CF_EMAIL, "[e-mail]", markup, flags=re.S)
     markup = re.sub(r"(?i)<br\s*/?>|</p>|</li>|</div>", "\n", markup)
     markup = re.sub(r"(?s)<[^>]+>", " ", markup)
     out = re.sub(r"[ \t]+", " ", htmlmod.unescape(markup))
@@ -301,6 +298,7 @@ def cmd_ad(a):
         "job_type": kind.group(1) if kind else None,
         "posted": f"{pm.group(3)}-{pm.group(2)}-{pm.group(1)}" if pm else None, "posted_as_printed": posted,
         "over_90_days": OVER_90 in b,
+        "email_protected": bool(re.search(CF_EMAIL, b, re.S)),
         "applications": (lambda m: int(m.group(1)) if m else None)(re.search(r'id="applied-to-job">\s*(\d+)', b)),
         "description": prop("description", "div")[:20000] if prop("description", "div") else None, "language": "pt",
     }, ensure_ascii=False))

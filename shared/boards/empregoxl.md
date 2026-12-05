@@ -73,7 +73,7 @@ thousands of cards; `--max-pages` bounds the walk.
 listing's sidebar renders `()` empty beside every category, and the only
 figure on the site is the archive's.
 
-## The advertisement — microdata, a decoded e-mail, and the site's own age label
+## The advertisement — microdata, a masked e-mail left masked, and the site's own age label
 
 ```
 <div id="job-details" itemscope itemtype="http://schema.org/JobPosting">
@@ -91,9 +91,13 @@ figure on the site is the archive's.
 reads both. **The description spans an `<a>`** — the employer's application
 e-mail, obfuscated by Cloudflare — so a capture that stops at the first
 closing tag returns the 1 154-character body cut at the e-mail; the adapter
-captures to the element's own closing tag, and decodes the address
-(`recrutamento@ior.pt`), because the employer published it for candidates
-to write to. `over_90_days: true` when the site's own banner is on the page;
+captures to the element's own closing tag. **The address is NOT decoded**
+(#1321, the owner's decision of 2026-12-04, « q1 oui » — it was until then):
+the text keeps `[e-mail]` where the CDN's placeholder sat, and the record says
+`email_protected: true`, as `fhf.md`, `jobo.md` and `empleos-hn.md` do. That
+obfuscation exists to stop harvesting, and a sweep decoding it on every ad is
+harvesting whatever the intent; the candidate reads the address in one click
+on the page they are applying to. `over_90_days: true` when the site's own banner is on the page;
 `applications` is the site's counter. Read in full on two: `580783`
 (12-09-2026, linked employer, e-mail in the body) and `520128` (10-11-2022,
 bare employer, over 90 days).

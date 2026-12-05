@@ -17,7 +17,8 @@ Three things it gives that most boards do not:
   * **a full postal address on every ad** — establishment, street, postcode,
     town: 36 out of 36 sampled. That is the field the `job-room-ch` module
     records as the one most often missing from a PRE;
-  * **a named contact** — a person, their role, their line — on half of them;
+  * **a named contact** — a person, their role, their line — on half of them,
+    which this adapter NAMES in `withheld_fields` and never carries (#1321);
   * **the employer itself**, never an intermediary. The board belongs to the
     hospitals' own federation.
 
@@ -53,6 +54,7 @@ from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+from _withheld import lines as witness_lines, withheld_a_contact
 SITE = "https://emploi.fhf.fr"
 SEARCH = SITE + "/emploi/search"
 AD = SITE + "/emploi/{}"
@@ -296,25 +298,34 @@ def parse_contact(block: str) -> dict:
     card says an address is there and gives the ad URL; a candidate opening the
     page they are about to apply to reads it in one click.
     """
-    lines = [l.strip() for l in block.splitlines() if l.strip()]
     url = re.search(r"https?://[^\s<\"]+", block)
-    phone = PHONE_RE.search(block)
-    rest = [l for l in lines
-            if "[email" not in l and not URL_LINE_RE.search(l)
-            and not (phone and l == phone.group(0))]
-    # **No `name` and no `role` field, deliberately.** The block's shape is not
-    # stable: one ad reads `MAESEELE Arnaud / Arnaud MAESEELE (DRH) /
-    # Laetitia KUBIAK (Cadre de santé)` — two people, not a person and a job
-    # title — the next reads `Pour plus de simplicité, postulez…`. Any rule
-    # that promotes line 2 to "role" produces a field that is filled, plausible
-    # and wrong on a third of ads. What is recognisable is labelled; the rest
-    # is handed over as lines, for a human to read.
+    # **The people, their roles and their lines do NOT leave this adapter**
+    # (#1321, the owner's decision of 2026-12-04, « q2 non »): a contact the
+    # hospital published in the clear is still personal data, and
+    # `shared/reading-terms.md` keeps it out of scope with no exception. They
+    # are named in `withheld_fields` by `contact_witness`; the letter takes its
+    # addressee from the ad's page when it is written.
     return {
-        "lines": rest or None,
-        "phone": phone.group(0) if phone else None,
         "email_protected": "[email" in block,
         "apply_url": url.group(0) if url else None,
     }
+
+
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def contact_witness(block: str) -> list:
+    """What the contact block held that the record does not carry, one name per kind.
+
+    The masked address is the HOST's placeholder, not a value we hold — it is
+    said by `email_protected`, never counted here (the line `jobo` draws). The
+    apply URL stays on the record. Every other line is judged by `_withheld.lines`:
+    a telephone, an address in the clear, or a name, which identifies and does
+    not reach.
+    """
+    rest = [l.strip() for l in (block or "").splitlines()
+            if l.strip() and "[email" not in l and not URL_LINE_RE.search(l)]
+    return sorted(witness_lines(rest, MAIL_RE, PHONE_RE))
 
 
 def read_ad(ad_id: str, fresh: bool) -> dict | None:
@@ -333,13 +344,14 @@ def read_ad(ad_id: str, fresh: bool) -> dict | None:
     lim = re.search(r"Date de limite de candidatures\s+(.+)", info_txt)
     address = parse_address(secs.get("Etablissement", ""))
     contact = parse_contact(secs.get("Personne à contacter", ""))
+    withheld = contact_witness(secs.get("Personne à contacter", "")) or None
     # `Contrat` is multi-valued and semicolon-separated on this board —
     # "Détachement; Mutation; Stage" is one ad open to three statuses, not
     # three ads. Splitting it is what lets a status filter mean anything.
     contracts = [c.strip() for c in secs.get("Contrat", "").split(";")
                  if c.strip()]
     external = contact.get("apply_url")
-    return {
+    r = {
         "id": ad_id,
         "ledger_id": f"fhf:{ad_id}",
         "url": AD.format(ad_id),
@@ -361,7 +373,11 @@ def read_ad(ad_id: str, fresh: bool) -> dict | None:
         "external_host": (urllib.parse.urlparse(external).netloc
                           if external else None),
         "description": secs.get("Descriptif") or None,
+        "withheld_fields": withheld,
     }
+    if withheld_a_contact(withheld or ()):
+        r["contacts_withheld"] = True
+    return r
 
 
 MONTHS = {"janv": 1, "fév": 2, "fev": 2, "mars": 3, "avr": 4, "mai": 5,

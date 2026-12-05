@@ -126,14 +126,19 @@ the marketing bleeds into the must-haves. Present on 20 of 22 sampled ads.
 
 | Field | Coverage on 22 sampled |
 | :-- | --: |
-| `contact` — name **and** email, in the clear | 20 |
+| a contact — name **and** email, in the clear: **withheld**, see below | 20 |
 | `coordinates` | 22 |
 | `language` — the ad's own locale | 22 |
 | `address` — postcode, town, region | 16 |
 | `status` (`ONLINE`) | 22 |
 
-The contact is published by the employer on the public ad for candidates to use;
-nothing is de-obfuscated to get it, unlike `fhf.md`.
+The contact is published by the employer on the public ad, in the clear — and
+**it does not leave the adapter** (#1321, the owner's decision of 2026-12-04,
+« q2 non »; until then it was emitted as `contact`). A recruiter's name and
+address are personal data, which `shared/reading-terms.md` keeps out of scope
+with no exception. The record names them in `withheld_fields`
+(`contact:name`, `contact:e-mail`) and says `contacts_withheld: true` when the
+address was there; the letter takes its addressee from the ad's page.
 
 `language` earns its place: this board is DACH-first and mixes `de-de`, `fr-fr`
 and `en-*` **within one tenant**, and `cover-letter` sets `LANG` from the ad

@@ -132,11 +132,18 @@ carries `email_protected: true` and the ad URL; a candidate opening the page
 they are about to apply to reads the address in one click. Same reasoning as
 `softy.md`: the rule is read for what it is for, not for what it literally says.
 
-The rest of the block is handed over as **`contact.lines`, unlabelled**, with
-only the phone number and the apply URL pulled out by pattern. One ad reads
+**The rest of the block does not leave the adapter** (#1321, the owner's
+decision of 2026-12-04, « q2 non »). Until then it was handed over as
+`contact.lines` and `contact.phone`; a person's name and direct line published
+in the clear are still personal data, which `shared/reading-terms.md` keeps out
+of scope with no exception. The record keeps `contact.apply_url` and
+`contact.email_protected`, and names what it held back in `withheld_fields` —
+`contact:name`, `contact:telephone`, `contact:e-mail` for an address in the
+clear — with `contacts_withheld: true` when one of them reaches a person. The
+letter takes its addressee from the ad's page when it is written. (One ad read
 *MAESEELE Arnaud / Arnaud MAESEELE (DRH) / Laetitia KUBIAK (Cadre de santé)* —
-two people, not a person and a job title. A rule promoting line 2 to `role`
-would be filled, plausible and wrong on a third of ads.
+two people, not a person and a job title: the block was never labelled, and is
+now not carried at all.)
 
 ## What FHF is worth beyond its own ads
 
