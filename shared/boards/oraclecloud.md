@@ -136,6 +136,9 @@ tenant may fill them, and reported as absent rather than dropped.
 `search` does not fetch it and says so; `read` does.
 `ExternalQualificationsStr` and `ExternalResponsibilitiesStr` exist and were
 empty on both.
+`ExternalContactName` (and `ExternalContactEmail`) is **never carried** (#1321, the
+owner's « q2 non » of 2026-12-04): `read` names it in `withheld_fields`
+(`contact:name`, `contact:e-mail`), with `contacts_withheld` when an e-mail was there.
 
 ## Verification
 

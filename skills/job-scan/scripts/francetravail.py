@@ -49,6 +49,7 @@ TOKEN_URL = ("https://entreprise.francetravail.fr/connexion/oauth2/"
 API = "https://api.francetravail.io/partenaire/offresdemploi/v2"
 AD_URL = "https://candidat.francetravail.fr/offres/recherche/detail/{}"
 from _ua import UA
+from _withheld import withheld_a_contact
 
 SCOPE = "api_offresdemploiv2 o2dsoffre"
 
@@ -263,6 +264,30 @@ def build_params(a):
     return p
 
 
+def contact_withheld(contact):
+    """#1321: what the offer's `contact` block filled that the card does not carry.
+
+    Read on 150 offers of département 75 on 2026-12-05: `nom` filled on 73 (25 with a
+    civility, a named person), `coordonnees1` a street on 33 and a URL on 64,
+    `coordonnees2` a postcode on 33, `courriel` filled on 27 and **never an address** —
+    the sentence « Pour postuler, utiliser le lien suivant » with a URL — and
+    `telephone` on none. So `courriel` counts only when it carries an `@`, and a
+    coordinate only when it is not a link: declaring an e-mail for a sentence would
+    say we withheld what nobody published.
+    """
+    held = []
+    if (contact.get("nom") or "").strip():
+        held.append("contact:name")
+    coords = [contact.get(k) or "" for k in ("coordonnees1", "coordonnees2", "coordonnees3")]
+    if any(c.strip() and not re.search(r"https?://|www\.", c) for c in coords):
+        held.append("contact:address")
+    if "@" in (contact.get("courriel") or ""):
+        held.append("contact:e-mail")
+    if (contact.get("telephone") or "").strip():
+        held.append("contact:telephone")
+    return sorted(held)
+
+
 def card(o, with_description=False):
     lieu = o.get("lieuTravail") or {}
     ent = o.get("entreprise") or {}
@@ -312,6 +337,11 @@ def card(o, with_description=False):
         "apply_host": (urllib.parse.urlparse(apply_url).netloc
                        if apply_url else None),
     }
+    held = contact_withheld(contact)
+    if held:
+        out["withheld_fields"] = held
+        if withheld_a_contact(held):
+            out["contacts_withheld"] = True
     if with_description:
         out["description"] = to_text(o.get("description"))
     return out

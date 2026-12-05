@@ -87,6 +87,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
 from _ua import UA
+from _withheld import present, withheld_a_contact
 REST = "/hcmRestApi/resources/latest/"
 # limit=200 was served in full; the whole board is reachable — offset 1 425 of
 # 1 428 returned the last 3 and 1 430 returned none. No window here.
@@ -95,6 +96,11 @@ PAGE = 200
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 
+
+DETAIL_WITHHELD = {
+    "contact:name": [("ExternalContactName",)],
+    "contact:e-mail": [("ExternalContactEmail",)],
+}
 
 def gate_path(url):
     """Ask on the exact URL, before anything leaves. #176.
@@ -247,11 +253,17 @@ def card(host, site, r, detail=None):
             "corporate_description": text_of(
                 detail.get("CorporateDescriptionStr")),
             "category": detail.get("Category"),
-            "contact_name": detail.get("ExternalContactName") or None,
             "posted_start": detail.get("ExternalPostedStartDate"),
             "posted_end": detail.get("ExternalPostedEndDate"),
             "detail_read": True,
         })
+        # #1321, the owner's decision of 2026-12-04 (« q2 non »): a contact published
+        # in the clear does not leave the adapter. It is named, never carried.
+        held = present(detail, DETAIL_WITHHELD)
+        if held:
+            out["withheld_fields"] = held
+            if withheld_a_contact(held):
+                out["contacts_withheld"] = True
     return out
 
 

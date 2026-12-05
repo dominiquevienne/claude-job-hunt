@@ -23187,6 +23187,93 @@ class AContactDroppedWithoutAMarkerIsNamedAllTheSame(unittest.TestCase):
         self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld"), r["apply_mailbox"]), (None, None, None))
 
 
+class FourAllowListsNameTheContactTheyNeverCopy(unittest.TestCase):
+    """**#1321, the 43 adapters the suite never exercised — read one by one, 2026-12-05.**
+
+    Thirty-four never read nor name a contact field: their records are allow-lists of
+    job fields. Four drop a contact the source fills, and three of them said so only in
+    prose: `vieclam24h` (the payload's `contact_name` / `_email` / `_phone` /
+    `_address`, filled on 90 of 90 ads measured), `hrge` (`contactName`,
+    `contactEmail`, `contactMobilePhoneNumber`, even under `hideContactPerson`) and
+    `francetravail` (the offer's `contact` block). The fourth, `oraclecloud`, EMITTED
+    `ExternalContactName` as `contact_name` — against the owner's « q2 non » of
+    2026-12-04. Each now names what the source filled through the shared point, and
+    an empty block declares nothing.
+
+    `francetravail`'s rule is the measured one: on 150 offers of département 75,
+    `courriel` was filled 27 times and never with an address (« Pour postuler,
+    utiliser le lien suivant » and a URL), and `coordonnees1` was a URL 64 times. So an
+    e-mail is declared only on an `@`, an address only on a coordinate that is not a
+    link.
+    """
+
+    def _mod(self, name):
+        spec = importlib.util.spec_from_file_location("_four_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_vieclam24h_names_the_four_contact_fields_and_only_when_filled(self):
+        mod = self._mod("vieclam24h")
+        job = {"id": 7, "title": "Kế toán", "title_slug": "ke-toan", "salary_min": 0,
+               "contact_name": "Nguyễn A", "contact_email": "a@acme.example",
+               "contact_phone": "0901 234 567", "contact_address": "12 Lê Lợi"}
+        r = mod.card(job)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")),
+                         (["contact:address", "contact:e-mail", "contact:name", "contact:telephone"], True))
+        for value in ("Nguyễn A", "a@acme.example", "0901", "Lê Lợi"):
+            self.assertNotIn(value, json.dumps(r, ensure_ascii=False))
+        r = mod.card(dict(job, contact_email="", contact_phone=None, contact_address=""))
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:name"], None))
+        r = mod.card({"id": 8, "title": "X", "title_slug": "x"})
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
+
+    def test_hrge_names_the_contact_the_ad_asked_to_hide(self):
+        mod = self._mod("hrge")
+        ann = {"announcementId": 5, "title": "Dev", "hideContactPerson": True,
+               "contactName": "Nino B", "contactEmail": "nino@acme.example",
+               "contactMobilePhoneNumber": "+995 555 00 00 00"}
+        r = mod.card(ann, 1, "www.hr.ge")
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")),
+                         (["contact:e-mail", "contact:name", "contact:telephone"], True))
+        self.assertNotIn("nino@acme.example", json.dumps(r)); self.assertNotIn("555 00", json.dumps(r))
+        r = mod.card({"announcementId": 6, "title": "Dev", "contactName": "", "contactEmail": None}, 1, "www.hr.ge")
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
+
+    def test_francetravail_declares_only_what_the_block_really_holds(self):
+        mod = self._mod("francetravail")
+        offer = {"id": "1A", "intitule": "Cariste",
+                 "contact": {"nom": "ACME - Mme Martin", "coordonnees1": "12 rue de la Paix",
+                             "coordonnees2": "75002 PARIS",
+                             "courriel": "Pour postuler, utiliser le lien suivant : https://x.example/1",
+                             "urlPostulation": "https://x.example/1"}}
+        r = mod.card(offer)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:address", "contact:name"], True))
+        self.assertEqual(r["apply_url"], "https://x.example/1")
+        self.assertNotIn("Martin", json.dumps(r)); self.assertNotIn("rue de la Paix", json.dumps(r))
+        links_only = {"id": "1B", "contact": {"coordonnees1": "Pour postuler : https://x.example/2",
+                                              "courriel": "Pour postuler, utiliser le lien suivant : https://x.example/2"}}
+        r = mod.card(links_only)
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None),
+                         "a sentence with a link is not an address and not an e-mail")
+        r = mod.card({"id": "1C", "contact": {"courriel": "rh@acme.example", "telephone": "01 02 03 04 05"}})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:e-mail", "contact:telephone"], True))
+        r = mod.card({"id": "1D"})
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
+
+    def test_oraclecloud_no_longer_carries_the_contact_name(self):
+        mod = self._mod("oraclecloud")
+        row = {"Id": "300", "Title": "Analyst"}
+        r = mod.card("ex.fa.ocs.oraclecloud.com", "CX_1", row, detail={"ExternalContactName": "Jane Roe"})
+        self.assertNotIn("contact_name", r); self.assertNotIn("Jane Roe", json.dumps(r))
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:name"], None))
+        r = mod.card("ex.fa.ocs.oraclecloud.com", "CX_1", row,
+                     detail={"ExternalContactName": "Jane Roe", "ExternalContactEmail": "jane@acme.example"})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:e-mail", "contact:name"], True))
+        r = mod.card("ex.fa.ocs.oraclecloud.com", "CX_1", row, detail={"ExternalContactName": None})
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
+
+
 class ASitemapThatIsASubsetIsPrintedBesideTheWholeTheSiteStates(unittest.TestCase):
     """**`enjapan.py`, 2026-09-12.** The job file holds 10 811 dated
     `/desc_<id>/`; the front page states «求人数 125248 件» — twelve times

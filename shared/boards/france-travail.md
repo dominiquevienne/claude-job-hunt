@@ -315,8 +315,12 @@ market signal.
 There is no in-site apply flow to drive, and **the plugin does not create
 accounts and does not fill credential fields.** Hand the user `apply_url` when
 there is one, the France Travail page otherwise, with their documents. Many ads
-are answered by email or phone; `contact` carries that, and it goes to the user,
-never into an automated send.
+are answered by email or phone. **The card does not carry `contact`** (#1321): it
+names what the block filled in `withheld_fields` — `contact:name`, `contact:address`
+(a coordinate that is not a link), `contact:e-mail` (only a `courriel` with an `@`;
+on 150 offers of département 75 on 2026-12-05 it was filled 27 times and never
+with an address), `contact:telephone` — and the user reads it on the France
+Travail page, never through an automated send.
 
 ## Pace, and the note on access
 
