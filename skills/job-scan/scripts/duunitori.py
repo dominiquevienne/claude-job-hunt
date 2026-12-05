@@ -88,6 +88,11 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[phone withheld]"))
 
 
+# #1398 T5 lot 2: what a `list` run must produce to count as working — the keys every one
+# of the 5 records this command emitted in the suite on 2026-12-04 filled. `title` is not one of them: the list is an index of addresses, and the title is read by the advert command.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def declare(r):
     """Name what the markers in `r` say was withheld, and declare it when it reaches a person."""
     w = taken(r, WITHHELD_MARKERS)

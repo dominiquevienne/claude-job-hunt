@@ -7,11 +7,9 @@
 # here, so it cannot pass without a contract. When a tranche declares one, its name
 # leaves this file in the same commit: the guard reddens on a name that is listed and
 # declared, and on a list longer than its frozen length.
-abgovag.py
 adpworkforcenow.py
 adzuna.py
 albedis.py
-allasportal.py
 anefa.py
 angoemprego.py
 angolaemprego.py
@@ -45,10 +43,7 @@ dadlijobs.py
 dayforce.py
 didata.py
 digitalrecruiters.py
-dom767.py
-duunitori.py
 dziseldra.py
-easyprace.py
 eestekhdam.py
 ejobsfiji.py
 ekonomikibris.py
@@ -57,7 +52,6 @@ emploilenouvelliste.py
 emploiscongo.py
 emploiterritorial.py
 emploitic.py
-employmentgovsc.py
 employtt.py
 emply.py
 empregoxl.py
@@ -89,7 +83,6 @@ hellojob.py
 hellowork.py
 hiringcafe.py
 hiringroom.py
-hotnigerianjobs.py
 hrge.py
 hrmanager.py
 icims.py
@@ -101,7 +94,6 @@ iranestekhdam.py
 irantalent.py
 iscikler.py
 isgar.py
-isinolsun.py
 iskibris.py
 jobam.py
 jobartis.py
@@ -141,11 +133,9 @@ labonnealternance.py
 lambdaglobal.py
 landingjobs.py
 laura.py
-lesjeudis.py
 lmisjm.py
 mabumbe.py
 manpowerno.py
-mauritiusjobs.py
 mellikar.py
 merojob.py
 merorojgari.py
@@ -162,7 +152,6 @@ myworldla.py
 myworldmm.py
 nationalevacaturebank.py
 naydizdes.py
-netempregos.py
 ntchito.py
 ofertapune.py
 onape.py
@@ -176,9 +165,6 @@ philjobnet.py
 pinpoint.py
 platsbanken.py
 prekoveze.py
-profesia.py
-profession.py
-pscgovvc.py
 randstadfr.py
 reachmee.py
 recruitee.py

@@ -66,6 +66,11 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+# #1398 T5 lot 2: what a `list` run must produce to count as working — the keys every one
+# of the 3 records this command emitted in the suite on 2026-12-04 filled. `title` is not one of them: the list is the sitemaps' index of addresses, and `ad` reports the page it cannot read.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

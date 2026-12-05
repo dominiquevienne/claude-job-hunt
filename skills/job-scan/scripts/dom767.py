@@ -161,6 +161,11 @@ MONTHS = {m: i for i, m in enumerate(
 DEADLINE = re.compile(r"(\d{1,2})\s*(?:st|nd|rd|th)?\s*([A-Za-z]{3,9})[,.]?\s*(\d{4})")
 
 
+# #1398 T5 lot 2: what a `list` run must produce to count as working — the keys every one
+# of the 5 records this command emitted in the suite on 2026-12-04 filled. `title` is not one of them: the list is an index of addresses, and the title is read by the advert command.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"[dom767] {msg}", file=sys.stderr)
     sys.exit(code)

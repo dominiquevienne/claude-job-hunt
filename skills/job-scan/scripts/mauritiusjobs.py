@@ -96,6 +96,11 @@ FIELDS = {
 _PACES = {}
 
 
+# #1398 T5 lot 2: what a `jobs` run must produce to count as working — the keys every one
+# of the 9 records this command emitted in the suite on 2026-12-04 filled. `url` is not one of them: the record has no `url` key at all (`record()`).
+RUN_CONTRACT = {"fields": ("title", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

@@ -80,6 +80,11 @@ STAT_ID_RE = re.compile(r'send_statistic\("/munka/statclick/JOBID",\s*"(\d+)"')
 APPLY_RE = re.compile(r'<a href="([^"]+)"[^>]*data-jobapply="1"')
 
 
+# #1398 T5 lot 2: what a `list` run must produce to count as working — the keys every one
+# of the 11 records this command emitted in the suite on 2026-12-04 filled. `url` is not one of them: a redirect advert carries `url: None` and says why in `url_withheld`.
+RUN_CONTRACT = {"fields": ("title", "ledger_id"), "sweep": ("list",)}
+
+
 def _declared(r, dropped=()):
     # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
     # off the markers `scrub` wrote in this record, through the one point — plus what
