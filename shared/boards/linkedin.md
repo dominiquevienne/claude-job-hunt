@@ -15,6 +15,17 @@ extraction snippet was corrected.
 Applies to both skills: scanning search results (`job-scan`) and filling an
 Easy Apply form (`cover-letter`).
 
+> **2026-12-04 (#1408): the search page LinkedIn serves changed, and every
+> selector this file read the list and the detail pane with matched 0.**
+> `/jobs/search/` now lands on `/jobs/search-results/`, dropping `location` and
+> `sortBy` from the arrival URL; `li[data-occludable-job-id]`, `[data-job-id]`,
+> `#job-details` and both `job-details-jobs-unified-top-card__*` classes counted
+> **0** on a page that carried 30 `a[href*="currentJobId"]` links. Nothing raised:
+> the list came back empty and the click fallback read two empty strings — the
+> silent failure #1398 forbids. **The health check below runs first on every
+> search, and it says which layout was served — or that none was recognised.**
+> One account, one evening, a 3440 px window in the foreground.
+
 ## Configuration
 
 This adapter runs only when it is switched on in the user's `config.yml`:
@@ -103,7 +114,8 @@ log in rather than trying to authenticate.
 | :-- | :-- |
 | The automated tab is **usually** `document.hidden === true` (its window is in the background) | `setTimeout` is throttled to ~1 s per tick. An in-page loop of 25 × 200 ms sleeps **times out the 45 s CDP budget**. Never sleep in page JS — use `computer{action:"wait"}` between steps inside a `browser_batch`. **It is not an invariant** — see the last trap |
 | The results list is virtualized **and** the tab is hidden | Only the **first ~7 job cards** hydrate at the first extraction. Scrolling from page JS (`window`, the container, `scrollIntoView`) does **not** hydrate more — **a real wheel scroll does** (`computer{scroll}` on the list): 7 → 13 → 22 of 25 on one page, 2026-09-21, the tab hidden; 7 → 16 and 9 → 18 after a click and a scroll, 2026-09-14 (#586). So: extract, `computer{scroll, down, 5}` over the list, `wait 3`, extract again — two or three times for 25 cards; and keep the searches narrow, the account's cadence is the same |
-| The job description pane only loads on a **real** mouse click on a card | `element.click()` from JS updates the URL but renders nothing. `/jobs/view/<id>/` standalone renders nothing either. You must `screenshot` → read the card's y-position → `computer{left_click}` at those coordinates |
+| The job description pane only loads on a **real** mouse click on a card — *the card layout before 2026-12-04* | `element.click()` from JS updates the URL but renders nothing. `/jobs/view/<id>/` standalone rendered nothing either **then**; on 2026-12-04, in a wide foreground window, it rendered the whole description on **4 ads of 4** (#1408). In the card layout: `screenshot` → read the card's y-position → `computer{left_click}` at those coordinates |
+| `/jobs/search/` redirects to `/jobs/search-results/` (2026-12-04, #1408) | `location` and `sortBy` are **gone from the arrival URL**; `keywords`, `f_TPR` and `currentJobId` survive. The one list measured was centred on the profile's area, not on the requested place — one query, so not established. **The health check reports `locationKept`/`sortKept`; a dropped place is said in the run report, never absorbed** |
 | `fetch()` of `/jobs/view/...` or `/jobs-guest/jobs/api/...` | Returns HTTP **999** or an empty body. There is no API shortcut |
 | `localStorage` is unavailable in the injected world | Silently no-ops. Accumulate results in the tool output, not in the page |
 | Returning `location.href` (or anything carrying a query string or cookie) from `javascript_tool` | The whole result is replaced by `[BLOCKED: Cookie/query string data]`. **Never return URLs from page JS** — rebuild them from the job ID |
@@ -142,7 +154,9 @@ instead of six hundred of noise. Unquoted keywords are matched very loosely (a
 
 ## The ad id and its URL
 
-The id is `data-occludable-job-id` on the result card. In the ledger it is
+The id is `data-occludable-job-id` on the result card in the card layout, and
+the `currentJobId` of the list's links in the id layout (the health check
+returns it either way). In the ledger it is
 recorded **prefixed**, as `linkedin:<ID>`. Rebuild the canonical URL from it:
 
 ```
@@ -171,22 +185,35 @@ zero-result page the suggestion block is rendered *inside* it. Seven unrelated
 ads were about to enter the ledger as new Laravel matches in Switzerland for a
 query whose true answer is zero. Issue #46.
 
-**So run this first, and act on it before mapping any card:**
+**So run this first — the health check — and act on it before mapping any
+card.** It returns no URL (a path segment and two booleans, never
+`location.href`), so it is never blocked:
 
 ```js
 (()=>{const t=document.body.innerText;
  const ZERO=[/No matching jobs found/i,/Aucune offre correspondante/i];
  const SUGG=[/Jobs you may be interested in/i,/Offres susceptibles de vous int/i];
+ const cards=document.querySelectorAll('li[data-occludable-job-id]').length;
+ const ids=[...new Set([...document.querySelectorAll('a[href*="currentJobId"]')]
+   .map(a=>(/[?&]currentJobId=(\d+)/.exec(a.getAttribute('href')||'')||[])[1]).filter(Boolean))];
+ const q=new URLSearchParams(location.search), noResults=ZERO.some(r=>r.test(t));
  return JSON.stringify({
-   noResults: ZERO.some(r=>r.test(t)),
-   suggestions: SUGG.some(r=>r.test(t)),
+   noResults, suggestions: SUGG.some(r=>r.test(t)),
    knownLanguage: /\b(jobs?|results?|offres?|résultats?)\b/i.test(t),
-   cards: document.querySelectorAll('li[data-occludable-job-id]').length
+   route: location.pathname.split('/')[2]||'',
+   locationKept: q.has('location'), sortKept: q.has('sortBy'),
+   cards, idCount: ids.length, ids: ids.slice(0,40),
+   layout: noResults?'zero':cards>0?'cards':ids.length>0?'ids':'BROKEN'
  });})()
 ```
 
+- **`layout: "BROKEN"` → stop this board and report it broken** — neither the
+  card layout nor the id layout was found, and the page did not say it was a
+  zero. **Never record it as a search that returned nothing.** That is the
+  state #1408 measured on the old check: 0 cards, read as an empty list.
+  Report it through `board-request` (*an adapter that has stopped working*).
 - **`noResults` true → the search is a genuine zero.** Report the zero and
-  **discard every card on the page**, whatever the count.
+  **discard every card and every id on the page**, whatever the count.
 - **`suggestions` true while `noResults` is false** → the page mixes both.
   Extract, and say in the run report that a suggestion block was present.
 - **`knownLanguage` false** → *the guard could not read this interface
@@ -194,6 +221,19 @@ query whose true answer is zero. Issue #46.
   user look. **A search that could not be checked is not a search that
   returned results** — the two strings above are the only ones measured, and
   the banner is localised.
+- **`layout: "cards"`** → the card layout: *Extracting search results* below.
+- **`layout: "ids"`** → the layout served on 2026-12-04: *The id layout* below.
+  **The zero banner was not measured in this layout** (the one search of
+  2026-12-04 had results), so a zero that renders recommendations as
+  `currentJobId` links would read as results here: **check every title against
+  the query** before anything enters the ledger, and say in the run report that
+  the zero guard is unverified in this layout.
+- **`locationKept` false while the URL asked for a `location`** → LinkedIn
+  dropped the place. Say it in the run report — *"LinkedIn ignored the location
+  <place>; the list is LinkedIn's choice"* — and keep the commute filter of
+  `shared/scoring-rubric.md` as the only geographic judge. **`sortKept` false**
+  → the order is LinkedIn's, not `R`/`DD`: the *top ~7 are the useful ones*
+  advice below does not hold, say so.
 
 **Card count can never establish a zero on its own**, and the previous version
 of this file said the selector *"does not reach"* the recommendations — true on
@@ -256,6 +296,31 @@ the detail pane while the tab is hidden.** Do not build on the foreground
 behaviour — it depends on where the user's attention is, which the plugin does
 not control and must never assume.
 
+## The id layout (2026-12-04, #1408)
+
+The list's ids come from the health check (`ids`, at most 40 returned;
+`idCount` is the whole). **No card text is read in this layout** — no selector
+for it was measured — so each ad is read by its own URL:
+
+```
+https://www.linkedin.com/jobs/view/<ID>/        navigate -> computer{wait:5} -> get_page_text
+```
+
+measured 4 of 4 on 2026-12-04 (the `currentJobId` route below, 5 of 5 the same
+evening). The ad's title is the page's title, which named the ad on every one of
+them; `get_page_text` carries the description under the heading *About the job*
+(4 300, 5 767, 3 175 and 6 324 characters).
+
+**Pace:** one page view per ad. Read the first **10** ids of a search and say in
+the run report *"10 of <idCount> ids read"* — a cap that is said is a choice, a
+cap that is not is a silent loss.
+
+**The contract, on the first ad of every sweep (#1398):** the title is not empty
+**and** the text holds *About the job* (or *À propos de l'offre d'emploi*) with
+something after it. **If either fails, stop the board and report it broken**
+exactly as for `layout: "BROKEN"` — one empty ad is the whole route failing,
+not an ad without a description.
+
 ## Extracting one job description
 
 ### First route, measured 2026-11-01 — no click at all
@@ -292,9 +357,12 @@ re-measures it. **The constraint table remains right about what to DO when the
 tab is hidden**, and nothing here licenses building on the foreground
 behaviour.
 
-### Fallback — a real click, unchanged
+### Fallback — a real click, the card layout only
 
-When `#job-details` comes back empty, do what the constraint table says:
+**In the id layout these selectors match nothing (2026-12-04, #1408): `t` and
+`m` come back as two empty strings, which is a broken route, not an ad without
+a title.** Use `/jobs/view/<ID>/` there. In the card layout, when
+`#job-details` comes back empty, do what the constraint table says:
 `screenshot`, read the card's y-position, `computer{left_click}` at those
 coordinates, then `computer{wait:4}`. Then read the two short fields from page
 JS, and the description with `get_page_text`:

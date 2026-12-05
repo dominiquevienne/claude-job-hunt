@@ -55147,6 +55147,76 @@ class AWitnessThatCanNameAContactIsNeverLeftUnanswered(unittest.TestCase):
                                 % atteints)
 
 
+class TheLinkedInHealthCheckNamesTheLayoutItWasServedOrSaysItIsBroken(unittest.TestCase):
+    """**#1408, 2026-12-04.** LinkedIn's `/jobs/search/` began landing on
+    `/jobs/search-results/`, and every selector `shared/boards/linkedin.md` read
+    the list with counted 0 — `li[data-occludable-job-id]` 0, `#job-details` 0 —
+    on a page that carried 30 `a[href*="currentJobId"]` links. The old zero
+    guard returned `cards: 0`, nothing raised, and the sweep read as an empty
+    search: the silent failure #1398 forbids.
+
+    The card's check now runs here, under node, on a fake DOM in the four
+    states: the card layout, the layout of 2026-12-04 (ids from the links,
+    `location`/`sortBy` gone from the arrival URL), a declared zero, and a page
+    that is none of them — which must say `BROKEN`, never 0 results.
+    """
+
+    STUB = r"""
+function page(o){
+  const lis=Array.from({length:o.cards||0},(_,k)=>({k}));
+  const links=(o.links||[]).map(h=>({getAttribute:n=>n==='href'?h:null}));
+  global.document={body:{innerText:o.text||'Jobs · 25 results'},
+    querySelectorAll(sel){ if(sel==='li[data-occludable-job-id]') return lis;
+                           if(sel==='a[href*="currentJobId"]') return links; return []; }};
+  global.location={pathname:o.path, search:o.search};
+  return JSON.parse((SNIPPET));
+}
+const ids=['4497321236','4496095578','4496751596','4497675764','4497519685','4490000001','4490000002','4490000003','4490000004','4490000005'];
+const links=[].concat(...ids.map(i=>[`/jobs/search-results/?currentJobId=${i}&keywords=x`, `/jobs/search-results/?keywords=x&currentJobId=${i}`, `https://www.linkedin.com/jobs/search-results/?currentJobId=${i}`]));
+console.log(JSON.stringify({
+  served: page({links:links.concat(['/jobs/search-results/?currentJobIdx=9','/feed/']), path:'/jobs/search-results/', search:'?currentJobId=4497321236&keywords=%22IT%20manager%22&f_TPR=r604800'}),
+  cards:  page({cards:8, path:'/jobs/search/', search:'?keywords=x&location=Switzerland&sortBy=R'}),
+  zero:   page({cards:8, text:'No matching jobs found · Jobs you may be interested in', path:'/jobs/search/', search:'?keywords=x&location=Switzerland'}),
+  broken: page({path:'/jobs/search-results/', search:'?keywords=x'}),
+}));
+"""
+
+    def _snippet(self):
+        card = pathlib.Path(SCRIPTS).parent.parent.parent / "shared" / "boards" / "linkedin.md"
+        text = card.read_text(encoding="utf-8")
+        i = text.index("**So run this first — the health check —")
+        m = re.search(r"```js\n(.*?)```", text[i:], re.S)
+        return m.group(1).strip()
+
+    def test_each_served_state_gets_its_own_verdict_and_an_unknown_one_is_broken(self):
+        import shutil, subprocess, tempfile
+        if not shutil.which("node"):
+            self.skipTest("node is not installed here — the check's logic is exercised where it is")
+        fd, t = tempfile.mkstemp(suffix=".js")
+        os.write(fd, self.STUB.replace("(SNIPPET)", self._snippet()).encode()); os.close(fd)
+        try:
+            r = subprocess.run(["node", t], capture_output=True, text=True, encoding="utf-8", timeout=60)
+        finally:
+            os.unlink(t)
+        self.assertEqual(r.returncode, 0, r.stderr[:500])
+        out = json.loads(r.stdout)
+        s = out["served"]
+        self.assertEqual((s["layout"], s["cards"], s["idCount"], s["ids"][:2], s["route"], s["locationKept"], s["sortKept"]),
+                         ("ids", 0, 10, ["4497321236", "4496095578"], "search-results", False, False))   # 30 links, 10 ids: one id per ad, whatever the link's order of parameters
+        c = out["cards"]
+        self.assertEqual((c["layout"], c["cards"], c["route"], c["locationKept"], c["sortKept"]), ("cards", 8, "search", True, True))
+        self.assertEqual((out["zero"]["layout"], out["zero"]["noResults"]), ("zero", True))
+        b = out["broken"]
+        self.assertEqual((b["layout"], b["cards"], b["idCount"], b["noResults"]), ("BROKEN", 0, 0, False))
+
+    def test_the_check_returns_no_url_and_the_card_says_what_broken_means(self):
+        snip = self._snippet()
+        self.assertNotIn("location.href", snip)       # the extension blanks a whole result that carries a query string
+        text = (pathlib.Path(SCRIPTS).parent.parent.parent / "shared" / "boards" / "linkedin.md").read_text(encoding="utf-8")
+        self.assertIn("**Never record it as a search that returned nothing.**", text)
+        self.assertIn("stop the board and report it broken", text)
+
+
 class ACardThatReturnsADescriptionFromPageJsNamesTheOutputCeiling(unittest.TestCase):
     """**#1241, 2026-11-01.** Le canal qui ramène ce qu'un bloc de JS de page
     RETOURNE — `javascript_tool`, seul ou dans `browser_batch` — s'arrête à
