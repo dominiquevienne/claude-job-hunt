@@ -139,6 +139,7 @@ SITES = {
                 "detail": "/de/stellenangebote/detail/"},
 }
 from _ua import UA
+from _withheld import present, withheld_a_contact
 
 DEFAULT_SITE = "jobup"
 # **#1398 — the keys every record of a working run carries**, read by `_contract` from
@@ -373,9 +374,19 @@ def client_class(body):
     return m.group(1) if m else None
 
 
+# #1321: what a `__INIT__` card carried that its row does not — a contact on the card and
+# the street of the premises — named on the card itself, so an empty block declares nothing.
+INIT_WITHHELD = {
+    "contact:e-mail": [("contacts", "email")],
+    "contact:telephone": [("contacts", "phone")],
+    "premises:street": [("locations", "street")],
+}
+
+
 def card_init(site, r):
     """One row from a card of `__INIT__`. Values, never keys — and never the
-    `contacts` nor the `street` the state also carries (#1390)."""
+    `contacts` nor the `street` the state also carries (#1390) — and the row names
+    them in `withheld_fields` when the card filled them (#1321)."""
     cfg = SITES[site]
     ident = r.get("id")
     locs = [x for x in (r.get("locations") or []) if isinstance(x, dict)]
@@ -385,7 +396,7 @@ def card_init(site, r):
     figure = rng.get("minValue") or rng.get("maxValue")
     grades = [g for g in (r.get("employmentGrades") or [])
               if isinstance(g, (int, float))]
-    return {
+    row = {
         "id": ident,
         "ledger_id": f"{site}:{ident}",
         "url": f"https://{cfg['host']}{cfg['detail']}{ident}/" if ident else None,
@@ -408,6 +419,12 @@ def card_init(site, r):
         "salary_unit": sal.get("unit"),
         "listing_source": "__INIT__",
     }
+    held = present(r, INIT_WITHHELD)
+    if held:
+        row["withheld_fields"] = held
+        if withheld_a_contact(held):
+            row["contacts_withheld"] = True
+    return row
 
 
 def resolve_site(chosen):

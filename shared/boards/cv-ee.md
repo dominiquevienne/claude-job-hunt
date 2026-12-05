@@ -70,7 +70,9 @@ title/content pairs), `file` (an image or PDF behind
 `/api/v1/files-service/<id>` — `details_url`), `url` (the employer's page),
 `styled`. *On the two pages read: the Töötukassa one is text, the library's
 is a file.* **The state also carries `contacts` — a recruiter's e-mail and
-phone. It is not emitted, and the test asserts it.**
+phone. It is not emitted, and the test asserts it.** The record names what the
+block filled in `withheld_fields` (`contact:name`, `contact:e-mail`,
+`contact:telephone`), with `contacts_withheld` when a channel was among them (#1321).
 
 ## The other two hosts of the stack — measured, and refused today
 

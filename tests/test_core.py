@@ -2528,8 +2528,9 @@ class TheListingNowComesFromTheStateObject(unittest.TestCase):
         self.assertIsNone(r["employment_type"], "no label invented for an opaque id")
         self.assertEqual(r["employment_type_ids"], ["5"])
         brut = json.dumps(rows)
-        for jamais in ("rh@example.ch", "+41 21", "Rue X", "contacts", "street"):
+        for jamais in ("rh@example.ch", "+41 21", "Rue X", '"contacts":', '"street":'):
             self.assertNotIn(jamais, brut)
+        self.assertEqual(r["withheld_fields"], ["contact:e-mail", "contact:telephone", "premises:street"])
 
     def test_the_witness_is_the_sites_count_and_not_the_page(self):
         """The broad case: 20 on the page, 522 stated. A total taken from `len(results)`
@@ -23097,6 +23098,93 @@ class AContactPublishedInTheClearIsNamedAndNeverCarried(unittest.TestCase):
         self.assertNotIn("anna@acme.example", dumped); self.assertNotIn("Anna Muster", dumped)
         bare = mod.join_card("acme", {"id": 8, "idParam": "8-dev", "title": "Dev"})
         self.assertEqual((bare.get("withheld_fields"), bare.get("contacts_withheld")), (None, None))
+
+
+class AContactDroppedWithoutAMarkerIsNamedAllTheSame(unittest.TestCase):
+    """**#1321, the examination of the 145 that neither import `_withheld` nor name
+    `contacts_withheld` — taken at RUN time this time, not by reading the source.**
+
+    The static reading of 2026-12-02 looked for redaction markers; an adapter that
+    simply does not COPY a block leaves no marker. Replaying the suite with a profiler
+    on every adapter function (2026-12-05, 102 of the 145 exercised) found no address
+    or number in any emitted record, and two state readers whose page carries a
+    contact block the record silently drops: `cvonline` (the vacancy's `contacts`:
+    names, e-mail, phone) and `jobup` (a card's `contacts`, and the premises
+    `street`). A third, `didata`, said a mailbox was withheld on EVERY ad page without
+    reading whether the page had one. Each now names what the source filled, through
+    the shared point, and declares nothing when the block is empty or absent.
+    """
+
+    def _mod(self, name):
+        spec = importlib.util.spec_from_file_location("_dyn_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _cvonline(self, contacts):
+        import contextlib
+        mod = self._mod("cvonline")
+        v = {"id": "7", "position": "Müügijuht", "employerName": "Acme OÜ", "status": "PUBLISHED",
+             "settings": {}, "details": {"standardDetails": [{"title": "Töö", "content": "Müük"}]},
+             "highlights": {}, "employer": {}}
+        if contacts is not None:
+            v["contacts"] = contacts
+        page = ('<html><body><script id="__NEXT_DATA__" type="application/json">'
+                + json.dumps({"props": {"pageProps": {"vacancy": {"7": v}, "locations": {}}}}) + "</script></body></html>")
+        mod.get = lambda u: (200, page)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="https://www.cv.ee/et/vacancy/7/x/y"))
+        return json.loads(out.getvalue()), out.getvalue()
+
+    def test_cvonline_names_the_contacts_it_drops_and_only_those(self):
+        r, raw = self._cvonline({"firstName": "Mari", "lastName": "Tamm", "email": "mari@acme.example", "phone": "+372 5111 2222"})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")),
+                         (["contact:e-mail", "contact:name", "contact:telephone"], True))
+        for value in ("Mari", "Tamm", "mari@acme.example", "5111"):
+            self.assertNotIn(value, raw)
+        r, _ = self._cvonline({"firstName": "Mari", "lastName": "", "email": None, "phone": ""})
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["contact:name"], None),
+                         "a name alone is not a channel: named, not declared a contact")
+        for empty in ({}, {"email": "", "phone": None}, None):
+            r, _ = self._cvonline(empty)
+            self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None), empty)
+
+    def test_jobup_names_the_card_contact_and_street_and_only_when_filled(self):
+        mod = self._mod("jobup")
+        card = {"id": "u1", "title": "Dev", "company": {"name": "C"}, "place": "Lausanne",
+                "locations": [{"city": "Lausanne", "cantonCode": "VD", "countryCode": "CH", "street": "Rue X 1"}],
+                "contacts": [{"email": "rh@acme.example", "phone": "+41 21 111 22 33"}]}
+        r = mod.card_init("jobup", card)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")),
+                         (["contact:e-mail", "contact:telephone", "premises:street"], True))
+        self.assertNotIn("rh@acme.example", json.dumps(r)); self.assertNotIn("Rue X", json.dumps(r))
+        street_only = dict(card, contacts=[])
+        r = mod.card_init("jobup", street_only)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["premises:street"], True))
+        bare = dict(card, contacts=[{"email": "", "phone": None}], locations=[{"city": "Lausanne", "street": ""}])
+        r = mod.card_init("jobup", bare)
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
+
+    def _didata(self, with_mailto):
+        import contextlib
+        mod = self._mod("didata")
+        page = ("<html><head><title>Backend | DiData</title></head><body><h1>Backend</h1>"
+                + ('<a href="mailto:x@example.invalid">apply</a>' if with_mailto else "<p>Apply on the form.</p>")
+                + "</body></html>")
+        mod.get = lambda _u: (200, page)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="https://swissdidata.com/careers/back-end"))
+        return json.loads(out.getvalue()), out.getvalue()
+
+    def test_didata_declares_the_mailbox_only_when_the_page_carries_one(self):
+        r, raw = self._didata(True)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["apply:mailto"], True))
+        self.assertIn("mailto link", r["apply_mailbox"])
+        self.assertNotIn("example.invalid", raw)
+        r, _ = self._didata(False)
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld"), r["apply_mailbox"]), (None, None, None))
 
 
 class ASitemapThatIsASubsetIsPrintedBesideTheWholeTheSiteStates(unittest.TestCase):
