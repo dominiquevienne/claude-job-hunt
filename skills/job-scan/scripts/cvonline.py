@@ -57,6 +57,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
+from _withheld import present, withheld_a_contact
 from _zero import empty_first_page
 
 HOSTS = {"www.cv.ee": ("EE", "et"), "www.cv.lv": ("LV", "lv"), "www.cvonline.lt": ("LT", "lt")}
@@ -72,6 +73,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 # #1398 T5: what a `search` run must produce to count as working — the three keys were
 # filled on every one of the 5 records this command emitted in the suite on 2026-12-04.
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
+# #1321: the vacancy page's `contacts` block — a recruiter's name, e-mail and phone — is
+# never emitted, and the record SAYS so, read on the block itself: a page whose block is
+# empty or absent declares nothing.
+AD_WITHHELD = {
+    "contact:name": [("contacts", "firstName"), ("contacts", "lastName")],
+    "contact:e-mail": [("contacts", "email")],
+    "contact:telephone": [("contacts", "phone")],
+}
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -289,7 +300,8 @@ def cmd_ad(a):
     countries = {int(k): x for k, x in (loc.get("countries") or {}).items()} if isinstance(loc.get("countries"), dict) else {}
     where = hi.get("location") or {}
     emp = v.get("employerName") or ""
-    print(json.dumps({
+    held = present(v, AD_WITHHELD)
+    r = {
         "source": "cvonline", "board": host,
         "country": (countries.get(where.get("countryId")) or {}).get("iso") or HOSTS[host][0],
         "ledger_id": f"cvonline:{host}:{ident}", "id": ident, "url": a.url,
@@ -307,8 +319,14 @@ def cmd_ad(a):
         "language": v.get("languageIso"), "status": v.get("status"),
         "details_kind": kind, "details_url": body_url,
         "description": "\n".join(parts)[:20000],
-        # `contacts` — a recruiter's e-mail and phone — is on the page and is not emitted
-    }, ensure_ascii=False))
+        # `contacts` — a recruiter's e-mail and phone — is on the page and is not emitted;
+        # `withheld_fields` names what it carried (#1321)
+    }
+    if held:
+        r["withheld_fields"] = held
+        if withheld_a_contact(held):
+            r["contacts_withheld"] = True
+    print(json.dumps(r, ensure_ascii=False))
 
 
 def main():

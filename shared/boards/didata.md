@@ -169,7 +169,8 @@ is the employer's own candidate contact, and `README.md` distinguishes that from
 a leak — but this is produced under a standing instruction that no e-mail
 address appears in this session's output.* **A rule given to me is not mine to
 relax because a precedent would allow it**: the row says an address is present
-and where to read it, and the question of whether an employer's published
+and where to read it — only when the ad page carries a `mailto` link, with
+`withheld_fields: ["apply:mailto"]` and `contacts_withheld` (#1321) — and the question of whether an employer's published
 application mailbox falls inside that instruction is raised rather than worked
 around.
 

@@ -153,7 +153,9 @@ it is the fallback when the state is unreadable, **never a second witness**.
 
 **What the state carries that a row never emits:** `contacts`, and a `street` in
 `locations[]` (9 of 20 cards on the jobs.ch page). A row carries the town, the
-canton and the country — never a person and never a premises address. And
+canton and the country — never a person and never a premises address — and
+names what the card filled in `withheld_fields` (`contact:e-mail`,
+`contact:telephone`, `premises:street`; `contacts_withheld` with them, #1321). And
 `employmentTypeIds` are opaque numbers whose labels are not published, so
 `employment_type` is `None` on this path and the ids travel raw; no label is
 invented.

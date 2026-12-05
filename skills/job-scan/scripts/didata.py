@@ -117,7 +117,9 @@ WHAT THE BOARD PUBLISHES, AND WHAT IT DOES NOT
 - **The mailbox itself is NOT emitted here.** It is the employer's own
   candidate contact and `README.md` distinguishes that from a leak, *but this
   session works under a standing instruction that no e-mail address appears in
-  its output*, so the row says an address is present and where to read it. **A
+  its output*, so the row says an address is present and where to read it —
+  only when the rendering carries a `mailto` link, and then `withheld_fields`
+  names it through `_withheld` (#1321). **A
   rule I was given is not mine to relax because a precedent would allow it**;
   it is raised, not worked around.
 - **The employer is this employer**, so `employer` is filled — unusual here,
@@ -150,6 +152,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import withheld_a_contact
 
 BASE = "https://swissdidata.com"
 LIST = BASE + "/careers"
@@ -173,6 +176,9 @@ SECTION = re.compile(r'md:w-1/6 md:py-4"><h2[^>]*>([^<]+)</h2>')
 # exactly like a board that publishes no locations.
 FIELD = r"%s:</span>\s*(?:<!--\s*-->)?\s*([^<]*)"
 H1 = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
+# #1321: the apply mailbox is withheld only when the ad page carries one — read on
+# the rendering, never asserted.
+MAILTO = re.compile(r'href\s*=\s*["\']mailto:[^"\']+', re.I)
 TOKEN = re.compile(r"application email:\s*([A-Za-z0-9]+)")
 LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 # The default locale only: `/fr/` and `/de/` are translations of the same
@@ -364,9 +370,16 @@ def detail(url, row):
         "and #864 read `backendev23` on this very slug on 2026-09-22. So it "
         "is year-shaped and it MOVED — it cannot date an individual "
         "advertisement and it is not a stable key")
-    # The address is deliberately not emitted — see the module docstring.
-    row["apply_mailbox"] = ("present on the ad page as a mailto link; the "
-                            "value is not emitted by this adapter")
+    # The address is deliberately not emitted — see the module docstring. It is
+    # declared only when the rendering carries a mailto link (#1321).
+    if MAILTO.search(body):
+        row["apply_mailbox"] = ("present on the ad page as a mailto link; the "
+                                "value is not emitted by this adapter")
+        row["withheld_fields"] = ["apply:mailto"]
+        if withheld_a_contact(row["withheld_fields"]):
+            row["contacts_withheld"] = True
+    else:
+        row["apply_mailbox"] = None
     row["detail_says_availability"] = False
     return row, None
 
