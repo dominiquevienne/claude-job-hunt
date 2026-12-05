@@ -55,7 +55,9 @@ field:**
   different reason: **proportion, not leakage** — a mass sweep records
   hundreds of ads the person will never apply to, and a named recruiter's
   direct line does not need to sit in a local file for each of them. The
-  person gets them at the ad, at the moment they apply.
+  person gets them at the ad, at the moment they apply. The record names the
+  ones the payload filled in `withheld_fields` (`contact:name`, `contact:e-mail`,
+  `contact:telephone`, `contact:address`), with `contacts_withheld` (#1321).
 
 A rule written from the leak alone would strip exactly what the employer put
 there for the reader; a rule written from proportion alone would miss that one

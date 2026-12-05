@@ -97,7 +97,8 @@ contactName / contactEmail / contactMobilePhoneNumber   all populated
 instruction.** The record has **150 keys**, about forty of them Google Ads slot
 configuration, and `KEEP` in `hrge.py` names the twenty a ledger has any use
 for. Nothing outside it is copied, so a field added tomorrow cannot leak
-through.
+through. The ad record names the three contact fields the payload filled in
+`withheld_fields`, with `contacts_withheld` (#1321).
 
 **And `similarAnnouncements` embeds other ads inside an ad.** A reader that
 harvests every `announcementId` in the payload collects the neighbours — the

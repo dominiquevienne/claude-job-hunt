@@ -71,6 +71,7 @@ from _robots import allowed as robots_allowed, full_path
 
 BASE = "https://vieclam24h.vn"
 from _ua import UA
+from _withheld import present, withheld_a_contact
 NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
 # **The allow-list.** Every field the card may carry, and nothing else is
@@ -151,6 +152,16 @@ def payload(html, where):
         die(f"{where}: __NEXT_DATA__ did not parse ({e}).")
 
 
+# #1321: the allow-list never copies the payload's contact block, and the record SAYS
+# what that block filled — the four fields the 90-ad measurement of 2026-09-02 names.
+CONTACT_WITHHELD = {
+    "contact:name": [("contact_name",)],
+    "contact:e-mail": [("contact_email",)],
+    "contact:telephone": [("contact_phone",)],
+    "contact:address": [("contact_address",)],
+}
+
+
 def card(item):
     """Only what KEEP names. Never a copy of the record."""
     out = {k: item.get(k) for k in KEEP}
@@ -172,6 +183,11 @@ def card(item):
     # absent, because it compares* (`shared/plausible-and-false.md`, 1).
     out["salary_currency_of_the_board"] = "VND"
     out["salary_stated"] = bool((out.get("salary_min") or 0) > 0)
+    held = present(item, CONTACT_WITHHELD)
+    if held:
+        out["withheld_fields"] = held
+        if withheld_a_contact(held):
+            out["contacts_withheld"] = True
     return out
 
 

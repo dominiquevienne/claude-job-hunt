@@ -88,6 +88,7 @@ from _zero import zero_note
 
 API = "https://api.p.hr.ge/public-portal/tenant/{tenant}/api/v3"
 from _ua import UA
+from _withheld import present, withheld_a_contact
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -302,6 +303,15 @@ def cmd_search(a):
          f"never what you fetched.")
 
 
+# #1321: the contact the payload carries — even on an ad whose `hideContactPerson` is
+# true — is never copied, and the record names what it filled.
+CONTACT_WITHHELD = {
+    "contact:name": [("contactName",)],
+    "contact:e-mail": [("contactEmail",)],
+    "contact:telephone": [("contactMobilePhoneNumber",)],
+}
+
+
 def card(ann, tenant, host):
     """Only what KEEP names. Never a copy of the record — see the header."""
     out = {k: ann.get(k) for k in KEEP}
@@ -312,6 +322,11 @@ def card(ann, tenant, host):
     # Values, not keys: `showSalary` is false and both bounds are null on the
     # measured ad, so a "salary field present" count would report 100%.
     out["salary_stated"] = bool(out.get("salaryFrom") or out.get("salaryTo"))
+    held = present(ann, CONTACT_WITHHELD)
+    if held:
+        out["withheld_fields"] = held
+        if withheld_a_contact(held):
+            out["contacts_withheld"] = True
     return out
 
 
