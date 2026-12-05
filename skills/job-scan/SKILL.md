@@ -487,10 +487,14 @@ the reason on the next run — but **never rewrite an `applied`, `rejected` or
 
 ## 4 — Read the descriptions of the survivors
 
-The description is only readable through a **real click** on the card — see
-`shared/boards/linkedin.md` for the click-by-coordinates procedure and the
-extraction snippet. Several clicks on one search page chain in a single
-`browser_batch`: one screenshot, then three to six descriptions.
+On LinkedIn, run the health check of `shared/boards/linkedin.md` first: it
+says which layout was served. In the card layout the description is read
+through a **real click** on the card (the click-by-coordinates procedure and
+the extraction snippet are there; several clicks on one search page chain in a
+single `browser_batch`: one screenshot, then three to six descriptions). In the
+id layout served since 2026-12-04 (#1408) each ad is read at `/jobs/view/<ID>/`.
+**A layout the check does not recognise is a broken board, reported — never an
+empty search.**
 
 Confirm the extracted title matches the ad you meant to open; the list re-orders
 between visits.
