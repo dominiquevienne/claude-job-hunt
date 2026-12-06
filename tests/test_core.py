@@ -66649,7 +66649,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 101, "the named sweeps vanished: the derivation reads nothing")
+        self.assertGreaterEqual(n, 186, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06)
 
 
 if __name__ == "__main__":

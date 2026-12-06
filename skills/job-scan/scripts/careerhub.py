@@ -113,6 +113,11 @@ AD_RE = re.compile(r"^/(?:fr|en)/jobs/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a
 _PACES = {}
 
 
+# #1398 T5 lot 3: what a `jobs` run must produce to count as working — the three keys were
+# filled on every one of the 12 records this command emitted in the suite on 2026-12-06.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

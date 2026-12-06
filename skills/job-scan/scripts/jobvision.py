@@ -71,6 +71,12 @@ PHONE_RE = re.compile(r"(?<![\w/$€])\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹](
 _PACE = Pace(HOST, own=2.0)
 
 
+# #1398 T5 lot 3: what a `jobs` run must produce to count as working — the keys every one
+# of the 10 records this command emitted in the suite on 2026-12-06 filled. `title` is not one of
+# them: the sweep reads advert ADDRESSES and carries `title_from_slug`; the real title comes from `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
