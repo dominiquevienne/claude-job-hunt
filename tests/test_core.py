@@ -66652,5 +66652,113 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
         self.assertGreaterEqual(n, 186, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06)
 
 
+_T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class BrowserRoutesCheckTheirContractOnTheFirstAdvert(unittest.TestCase):
+    """#1398 T6 — « Les routes navigateur vérifient leur contrat sur la première annonce ».
+
+    75 cards declared `route: browser` on 2026-12-06 and none was ever verified: a browser
+    route has no child process for `checked_run.py run` to watch, so a list that emptied or a
+    detail pane that stopped answering failed in silence — the very case of LinkedIn on
+    2026-12-04 (#1408). `checked_run.py browser <card>` takes what the session SAW on the list
+    and the first advert, and holds it to one contract (title, url, body), logged and reported
+    like a script run, under `<card>.browser` so a script's streak and a browser's never mix.
+    """
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import checked_run
+        import _contract
+        self.cr, self.k = checked_run, _contract
+        self.tmp = tempfile.mkdtemp()
+        self.log = os.path.join(self.tmp, "board-health", "runs.jsonl")
+        self.card = "pracuj"
+        self.assertTrue(os.path.exists(os.path.join(_T6_ROOT, "shared", "boards", self.card + ".md")))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _b(self, **kw):
+        err = io.StringIO()
+        args = dict(listed=12, title="Dev", url="https://x/1", text_chars=900)
+        args.update(kw)
+        rc = self.cr.browser(self.card, log=self.log, err=err, **args)
+        log = self.cr.entries(self.log)
+        return rc, (log[-1] if log else None), err.getvalue()
+
+    def _reports(self):
+        d = os.path.join(self.tmp, "board-requests")
+        return sorted(os.listdir(d)) if os.path.isdir(d) else []
+
+    def test_a_first_advert_that_holds_is_a_verified_run_of_the_card(self):
+        rc, e, err = self._b()
+        self.assertEqual((rc, e["class"], e["verified"], e["adapter"], e["route"]),
+                         (0, None, True, "pracuj.browser", "browser"))
+        self.assertIn("CONTRACT pracuj.browser: held", err)
+        self.assertEqual(self.cr.last_verified(self.log), {"pracuj.browser": e["at"]})
+        self.assertEqual(self._reports(), [])
+
+    def test_each_failure_is_classed_loud_and_reported(self):
+        cases = [
+            (dict(listed=0), "structure_changed"),
+            (dict(title=""), "partial_degradation"),
+            (dict(text_chars=0), "partial_degradation"),
+            (dict(url=""), "partial_degradation"),
+            (dict(antibot=True), "access_refused"),
+            (dict(status=503), "server_down"),
+            (dict(mismatch="the pane needs a click"), "method_stale"),
+        ]
+        for kw, want in cases:
+            with self.subTest(**{k: str(v) for k, v in kw.items()}):
+                rc, e, err = self._b(**kw)
+                self.assertEqual((e["class"], rc, e["verified"]), (want, self.k.code(want), False))
+                self.assertNotEqual(rc, 0)
+                self.assertIn(f"CONTRACT pracuj.browser: {want}", err)
+                self.assertIn("REPORT pracuj.browser: ", err)
+        self.assertEqual(self._reports(), ["finding-pracuj.browser-%s.md" % e["at"][:10],
+                                           "pracuj.browser-broken-%s.md" % e["at"][:10]])
+
+    def test_the_report_names_the_card_not_a_script_and_keeps_no_advert_text(self):
+        self._b(listed=0)
+        path = os.path.join(self.tmp, "board-requests", self._reports()[0])
+        with open(path, encoding="utf-8") as fh:
+            body = fh.read()
+        self.assertIn("browser route of the card `shared/boards/pracuj.md`", body)
+        self.assertNotIn("scripts/pracuj.browser.py", body)
+        self.assertNotIn(".browser.py", body)
+
+    def test_a_list_the_site_itself_says_is_empty_is_not_a_failure(self):
+        rc, e, _ = self._b(listed=0, witness=0)
+        self.assertEqual((rc, e["class"], e["verified"]), (0, None, True))
+
+    def test_a_card_that_does_not_exist_is_our_defect_and_logs_nothing(self):
+        err = io.StringIO()
+        for bad in ("nope-no-such-board", "../README", ""):
+            rc = self.cr.browser(bad, 3, "t", "u", 9, log=self.log, err=err)
+            self.assertEqual(rc, self.k.code("own_defect"))
+        self.assertFalse(os.path.exists(self.log))
+
+    def test_the_command_skill_md_prescribes_is_one_the_launcher_accepts(self):
+        with open(os.path.join(_T6_ROOT, "skills", "job-scan", "SKILL.md"), encoding="utf-8") as fh:
+            src = fh.read()
+        m = re.search(r'python3 "\$S/checked_run.py" browser (.*?)\n  ```', src, re.S)
+        self.assertIsNotNone(m, "SKILL.md no longer prescribes the browser check")
+        line = re.sub(r"\\\n\s*", " ", m.group(1)).replace("[", "").replace("]", "")
+        subst = {"<card>": self.card, "<N>": "4", '"<title>"': "Dev", '"<ad URL>"': "https://x/1",
+                 "<length of the body read>": "900", "<count the site states>": "4",
+                 "<code>": "200", '"<what did not behave as the card says>"': "x"}
+        for k, v in subst.items():
+            self.assertIn(k, line)
+            line = line.replace(k, v)
+        argv = ["--log", self.log, "browser"] + line.split()
+        with contextlib.redirect_stderr(io.StringIO()):
+            rc = self.cr.main(argv)
+        # every flag given at once: the antibot is read first (`classify`'s order) — what this
+        # test holds is that each flag the prose names is one the parser takes
+        self.assertEqual(self.cr.entries(self.log)[-1]["class"], "access_refused")
+        self.assertEqual(rc, self.k.code("access_refused"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
