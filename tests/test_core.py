@@ -23228,6 +23228,23 @@ class FourAllowListsNameTheContactTheyNeverCopy(unittest.TestCase):
         r = mod.card({"id": 8, "title": "X", "title_slug": "x"})
         self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
 
+    def test_vieclam24h_names_the_employer_blocks_contact_too(self):
+        """2026-12-06: `employer_info` repeats a contact name and an address, and
+        sometimes a fax; `support_info` was a list of integers on the 3 pages read."""
+        mod = self._mod("vieclam24h")
+        job = {"id": 9, "title": "X", "title_slug": "x",
+               "employer_info": {"contact_name": "Trần B", "address": "5 Hai Bà Trưng",
+                                 "fax": "028 3822 0000", "support_info": [17], "name": "Acme"}}
+        r = mod.card(job)
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")),
+                         (["employer:address", "employer:fax", "employer:name"], True))
+        for value in ("Trần B", "Hai Bà Trưng", "3822"):
+            self.assertNotIn(value, json.dumps(r, ensure_ascii=False))
+        r = mod.card(dict(job, employer_info={"contact_name": "Trần B", "fax": None, "address": ""}))
+        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["employer:name"], None))
+        r = mod.card(dict(job, employer_info={"support_info": [17], "name": "Acme"}))
+        self.assertEqual((r.get("withheld_fields"), r.get("contacts_withheld")), (None, None))
+
     def test_hrge_names_the_contact_the_ad_asked_to_hide(self):
         mod = self._mod("hrge")
         ann = {"announcementId": 5, "title": "Dev", "hideContactPerson": True,
