@@ -91,6 +91,12 @@ CONTACT = frozenset({
     # records on 2026-11-26, so this classification is a JUDGEMENT on the field's form
     # and not a measurement of its content — declared as such, and inert today.
     "_company_twitter",
+    # **A fax number, #1321 (`vieclam24h`'s `employer_info.fax`).** A line one can send a
+    # document to is a channel that reaches someone. Measured on 2026-12-06 against the
+    # derived scope of `ADeclarationOfContactsFollowsWhatTheRedactionActuallyTook`: 80
+    # carriers and 89 sites before as after, on a bench armed by emptying CONTACT
+    # (which collapses it to 0).
+    "fax",
     # **A BLOCK THE SOURCE NAMES AS CONTACT DETAILS, whose members carry no name this file
     # reads — #1321, the private-key tranche.** `hh` and `tyomarkkinatori` drop every
     # top-level key named like a contact, on two APIs this project could not read on the

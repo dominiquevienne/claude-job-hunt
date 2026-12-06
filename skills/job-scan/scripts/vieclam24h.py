@@ -159,6 +159,13 @@ CONTACT_WITHHELD = {
     "contact:e-mail": [("contact_email",)],
     "contact:telephone": [("contact_phone",)],
     "contact:address": [("contact_address",)],
+    # The employer's own block repeats a contact name and an address, and sometimes a
+    # fax. Measured on 3 ad pages on 2026-12-06: `contact_name`, `contact_address` and
+    # `address` filled on 3, `fax` on 1; `support_info` was a list of integers, not a
+    # person. None of it is in KEEP, so none of it was ever copied.
+    "employer:name": [("employer_info", "contact_name")],
+    "employer:address": [("employer_info", "contact_address"), ("employer_info", "address")],
+    "employer:fax": [("employer_info", "fax")],
 }
 
 

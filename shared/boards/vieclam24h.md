@@ -58,6 +58,10 @@ field:**
   person gets them at the ad, at the moment they apply. The record names the
   ones the payload filled in `withheld_fields` (`contact:name`, `contact:e-mail`,
   `contact:telephone`, `contact:address`), with `contacts_withheld` (#1321).
+  The employer's own block repeats a contact name, an address and sometimes a
+  fax (3 ad pages, 2026-12-06: name and address on 3, fax on 1; `support_info`
+  a list of integers, not a person): named `employer:name`, `employer:address`,
+  `employer:fax`.
 
 A rule written from the leak alone would strip exactly what the employer put
 there for the reader; a rule written from proportion alone would miss that one
