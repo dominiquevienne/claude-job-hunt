@@ -89,6 +89,11 @@ PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
 _PACE = Pace(HOST, own=2.0)
 
 
+# #1398 T5 lot 3: what a `list` run must produce to count as working — the three keys were
+# filled on every one of the 12 records this command emitted in the suite on 2026-12-06.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def _declared(r):
     # #1321 : the declaration was a CONSTANT `True` on every record; it is now READ
     # off the markers `scrub` wrote in this record, through the one point.

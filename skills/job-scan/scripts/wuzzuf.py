@@ -68,6 +68,12 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 # here the refusal is a challenge, and the message says so.
 
 
+# #1398 T5 lot 3: what a `sitemap` run must produce to count as working — the keys every one
+# of the 14 records this command emitted in the suite on 2026-12-06 filled. `title` is not one of
+# them: a sitemap entry is an address, and the title is read by `ad`, one advert at a time.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
