@@ -232,6 +232,69 @@ def run(script, args, log=None, now=None, out=None, err=None):
     return exit_code
 
 
+# #1398 T6 — a BROWSER route has no child process to watch: the session that drives the user's
+# browser reads the list and the first advert, and hands what it SAW to `browser()`. The contract
+# is the same for every browser card, because what the session reads is the same: an advert has
+# a title, an address, and a body. No text of the advert is kept — its length only.
+BROWSER_CONTRACT = {"fields": ("title", "url", "text")}
+BOARDS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "boards"))
+
+
+def browser(card, listed, title=None, url=None, text_chars=0, witness=None, status=None,
+            antibot=False, mismatch=None, log=None, now=None, err=None, boards=None):
+    """Check a browser sweep's contract on its FIRST advert; log it, report it; return the code.
+
+    `listed`: the adverts the list page showed; `title`, `url`, `text_chars`: the first advert as
+    read; `witness`: the count the site itself states, when it states one; `status`, `antibot`:
+    what the browser landed on; `mismatch`: in words, what did not behave as the card says.
+    """
+    err = err or sys.stderr
+    boards = boards or BOARDS
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", card or "") or not os.path.exists(os.path.join(boards, card + ".md")):
+        err.write(f"CONTRACT {card}: own_defect (exit {code('own_defect')}) — no card "
+                  f"shared/boards/{card}.md: the caller named a board that does not exist; nothing logged.\n")
+        return code("own_defect")
+    adapter = card + ".browser"
+    records = [] if not listed else [{"title": (title or "").strip(), "url": (url or "").strip(),
+                                      "text": "x" if (text_chars or 0) > 0 else ""}]
+    count, empty = check(BROWSER_CONTRACT, records)
+    count = listed or 0
+    classe = classify(status=status, antibot=antibot, records=count, witness=witness,
+                      empty_fields=empty, method_mismatch=bool(mismatch))
+    when = (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    entry = {"at": when, "adapter": adapter, "site": None, "route": "browser",
+             "command": "first-ad", "child_exit": None, "class": classe, "records": count,
+             "empty_fields": empty, "contract": "declared", "verified": classe is None,
+             "unverified": False, "exit": code(classe) if classe else 0}
+    words = "; ".join(x for x in (
+        f"listed {count}" + (f", the site states {witness}" if witness is not None else ""),
+        f"status {status}" if status is not None else "",
+        "a challenge page" if antibot else "",
+        f"title {'read' if (title or '').strip() else 'EMPTY'}, url {'read' if (url or '').strip() else 'EMPTY'}, "
+        f"body {text_chars or 0} characters" if listed else "",
+        f"not as the card says: {mismatch}" if mismatch else "") if x)
+    if classe:
+        _num, action, decider, kind = CLASSES[classe]
+        err.write(f"CONTRACT {adapter}: {classe} (exit {entry['exit']}; {words}) — {action}. "
+                  f"Decides: {decider}. Issue: {kind}. A class is a hypothesis, not a verdict.\n")
+    else:
+        err.write(f"CONTRACT {adapter}: held — {words}.\n")
+    log = log if log is not None else default_log()
+    if log:
+        try:
+            os.makedirs(os.path.dirname(log), exist_ok=True)
+            with open(log, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except OSError as exc:
+            err.write(f"CONTRACT {adapter}: this run was NOT recorded ({exc}).\n")
+    else:
+        err.write(f"CONTRACT {adapter}: this run was NOT recorded — no workspace resolved "
+                  f"(JOB_HUNT_HOME unset).\n")
+    if classe:
+        _report(adapter, entry, log, words, [], err)
+    return entry["exit"]
+
+
 def _report(adapter, entry, log, stderr, args, err):
     """#1398 T3: the `board-request` report of this failure, written in this run."""
     if not log:
@@ -288,12 +351,25 @@ def main(argv=None):
     r.add_argument("script")
     r.add_argument("args", nargs=argparse.REMAINDER)
     sub.add_parser("last-verified", help="the last verified run of each adapter, as JSON")
+    b = sub.add_parser("browser", help="a browser sweep: check the contract on its FIRST advert (#1398 T6)")
+    b.add_argument("card", help="the card's slug, `shared/boards/<card>.md`")
+    b.add_argument("--listed", type=int, required=True, help="adverts the list page showed")
+    b.add_argument("--title", default="", help="the first advert's title, as read")
+    b.add_argument("--url", default="", help="the first advert's address, as read")
+    b.add_argument("--text-chars", type=int, default=0, help="the length of its body, as read")
+    b.add_argument("--witness", type=int, help="the count the site itself states, if it states one")
+    b.add_argument("--status", type=int, help="the HTTP status the page landed on, when not 200")
+    b.add_argument("--antibot", action="store_true", help="the page is a challenge, a captcha, a wall")
+    b.add_argument("--mismatch", help="in words: what did not behave as the card says")
     a = p.parse_args(argv)
     if a.cmd == "run":
         script = a.script
         if not os.path.exists(script) and os.path.exists(os.path.join(HERE, script)):
             script = os.path.join(HERE, script)
         return run(script, a.args, log=a.log)
+    if a.cmd == "browser":
+        return browser(a.card, a.listed, a.title, a.url, a.text_chars, a.witness, a.status,
+                       a.antibot, a.mismatch, log=a.log)
     log = a.log or default_log()
     if not log:
         print("no workspace resolved (JOB_HUNT_HOME unset): nothing to read", file=sys.stderr)

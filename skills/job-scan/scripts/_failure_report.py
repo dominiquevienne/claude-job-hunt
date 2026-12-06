@@ -84,8 +84,10 @@ def title_for(adapter, classe, site=None):
 
 
 def _run_line(entry):
-    return (f"- {entry['at']} · class `{entry['class']}` (exit {entry['exit']}) · the adapter exited "
-            f"{entry['child_exit']} · {entry['records']} record(s)"
+    who = ("browser, first advert" if entry.get("route") == "browser"
+           else f"the adapter exited {entry['child_exit']}")
+    return (f"- {entry['at']} · class `{entry['class']}` (exit {entry['exit']}) · {who} · "
+            f"{entry['records']} record(s)"
             + (f" · empty everywhere: {', '.join(entry['empty_fields'])}" if entry.get("empty_fields") else "")
             + "\n")
 
@@ -112,9 +114,22 @@ def write(workspace, entry, entries, stderr, argv):
     label = "board-request, bug" if kind != _FINDING else "board-request"
     heading = (f"Board adapter broken — {board}" if kind != _FINDING
                else title_for(entry["adapter"], classe, entry.get("site")))
+    if entry.get("route") == "browser":
+        card = entry["adapter"][:-len(".browser")]
+        target = f"browser route of the card `shared/boards/{card}.md`"
+        ran = f"The browser sweep of `{card}`, checked on its first advert,"
+        basis = "what the session reported it saw on the list and that advert"
+        command = f"checked_run.py browser {card} …   (the session's observation: {stderr})"
+        whose = "session's"
+    else:
+        target = f"adapter script `skills/job-scan/scripts/{entry['adapter']}.py`"
+        ran = f"`{entry['adapter']}.py {entry['command'] or ''}` exited {entry['child_exit']}"
+        basis = "the run's own exit code and words"
+        command = f"{entry['adapter']}.py {' '.join(argv)}"
+        whose = "adapter's own"
     body = f"""# {heading}
 
-- **Board:** {board} · adapter script `skills/job-scan/scripts/{entry['adapter']}.py`
+- **Board:** {board} · {target}
 - **Plugin version:** {version}
 - **Observed:** {day}
 - **Last known working:** {held or "unknown — no run of this adapter has held its contract on this machine"}
@@ -124,9 +139,9 @@ def write(workspace, entry, entries, stderr, argv):
 
 ## Symptom
 
-`{entry['adapter']}.py {entry['command'] or ''}` exited {entry['child_exit']} with {entry['records']} record(s)
+{ran} with {entry['records']} record(s)
 {("and these contract fields empty on every record: " + ", ".join(entry['empty_fields'])) if entry.get('empty_fields') else "on stdout"}.
-The launcher (`checked_run.py`) classed it `{classe}` from the run's own exit code and words.
+The launcher (`checked_run.py`) classed it `{classe}` from {basis}.
 
 ## Where it broke
 
@@ -142,10 +157,10 @@ The command as it ran (**it carries the user's search terms — offer to reduce 
 before filing**):
 
 ```
-{entry['adapter']}.py {" ".join(argv)}
+{command}
 ```
 
-The adapter's own words, last {_TAIL} lines of stderr (**check them for session identifiers or a
+The {whose} words, last {_TAIL} lines (**check them for session identifiers or a
 profile name before anything leaves the machine**):
 
 ```

@@ -227,6 +227,24 @@ this skill owns the scoring, the ledger and the reporting.
   `finding-…` for a route that changed) and printed its path on a `REPORT`
   line: take that file into `board-request` §3–4 — duplicate search, then
   comment or offer to file — instead of writing a second one.
+- **Every browser sweep checks its contract on its FIRST advert** (#1398 T6) —
+  a browser route has no process for `checked_run.py run` to watch, so the
+  session hands it what it saw, once per board and per sweep, right after
+  reading the first advert (or after the list, when it showed none):
+
+  ```bash
+  python3 "$S/checked_run.py" browser <card> --listed <N> --title "<title>" \
+      --url "<ad URL>" --text-chars <length of the body read> \
+      [--witness <count the site states>] [--status <code>] [--antibot] \
+      [--mismatch "<what did not behave as the card says>"]
+  ```
+
+  `<card>` is the slug of `shared/boards/<card>.md`. Only the body's LENGTH is
+  passed, never its text. It logs the sweep as `<card>.browser` in the same
+  `runs.jsonl`, exits 0 only when the contract held, and on any class writes
+  the `board-request` report and prints its `REPORT` line, exactly as a
+  script run does. LinkedIn's health check (`shared/boards/linkedin.md`) runs
+  first; this line records its outcome.
 - **Adapter present but the board fails anyway** — the search page loads and
   nothing extracts, a selector no longer matches, a login wall or consent gate
   appeared, the URL recipe 404s → **skip that board, keep sweeping the others,
