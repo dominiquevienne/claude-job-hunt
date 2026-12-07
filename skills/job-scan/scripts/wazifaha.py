@@ -92,6 +92,10 @@ GENDER_WORDS = ("Male", "Female", "Male/Female", "Any")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
+# #1620, measured 2026-12-07 on the whole board (487 texts the scrub received): ZERO runs of
+# 7-8 digits -- nothing short of the floor went out. Afghanistan's plan writes 10 digits
+# nationally (07X XXX XXXX mobile, 0XX XXX XXXX fixed); a 7-digit local fixed number is
+# possible and was not seen. The floor stays at 9.
 DIGITS_FOR_A_PHONE = 9
 _PACES = {}
 

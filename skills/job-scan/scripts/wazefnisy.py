@@ -104,6 +104,10 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")    # a digit run long enough to be a number someone dials
 DATE_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
+# #1620: NOT measured -- on 2026-12-07 `api.php?action=get_jobs` answered 200 with 0 bytes
+# three times (#1625), so there was no corpus. Syria's plan writes 10 digits nationally
+# (09XX XXX XXX, 011 XXX XXXX); a 7-digit local fixed number is possible. To measure
+# with #1625.
 DIGITS_FOR_A_PHONE = 9                       # 09xxxxxxxx is ten; 1.725.000 is seven — see the docstring
 LIST_RE = r"%s\s*=\s*\["                     # the site's own three lists, read where it keeps them
 PAIR_RE = re.compile(r"\{\s*id:\s*'([^']+)'\s*,\s*name:\s*'([^']+)'\s*\}")
