@@ -99,6 +99,7 @@ from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 TENANT_RE = re.compile(r"https?://([a-z0-9][a-z0-9-]*)\.pinpointhq\.com", re.I)
@@ -168,7 +169,7 @@ def api(tenant, path, retries=2):
         "User-Agent": UA, "Accept": "application/json"})
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return json.loads(decode_body(r.read(), r.headers)[0]), url
         except urllib.error.HTTPError as exc:
             if exc.code == 401:

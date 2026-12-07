@@ -53,6 +53,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD = "inrecruiting"
 DOMAIN = "intervieweb.it"
@@ -73,7 +74,7 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{6,}\d(?!\w)")
 _PACES = {}
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 TENANT = {"host": None}
 
 

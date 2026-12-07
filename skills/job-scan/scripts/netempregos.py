@@ -60,6 +60,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.net-empregos.com"
 BASE = f"https://{HOST}"
@@ -101,7 +102,7 @@ def get(url):
     _robots_gate(url)
     _PACE.wait()
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=90)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

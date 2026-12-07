@@ -114,6 +114,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://uzjobs.uz"
 FEED = BASE + "/rss_vak.cgi"
@@ -181,7 +182,7 @@ def get(url):
         "Accept-Language": "ru-UZ,ru;q=0.9,uz;q=0.8,en;q=0.7",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             # **Never decoded by hand.** Everything here is `windows-1251`,
             # declared in the header and in the feed's XML prologue.
             return r.getcode(), decode_body(r.read(), r.headers)[0]

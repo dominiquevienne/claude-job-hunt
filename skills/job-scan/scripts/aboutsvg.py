@@ -100,6 +100,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 API = "api-next.aboutsvg.com"          # la route de DONNEES — la garde va sur CET hote
 SITE = "aboutsvg.com"                  # la ou un humain lit l annonce
@@ -178,7 +179,7 @@ def get(url):
         "Accept": "application/json, text/html;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0], r.headers
     except urllib.error.HTTPError as e:
         return e.code, decode_body(e.read(), e.headers)[0], e.headers

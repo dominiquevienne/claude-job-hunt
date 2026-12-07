@@ -43,6 +43,7 @@ from _robots import allowed as robots_allowed, full_path
 from _locations import matches_city
 
 from _ua import UA, browser_fallback
+import _gated  # #1607: redirects follow only where the rules allow the target
 API = "https://swissdevjobs.ch/api/jobsLight"
 SITE = "https://swissdevjobs.ch"
 
@@ -99,7 +100,7 @@ def _robots_gate(url, tag, exit_code=7):
 def get_json(url):
     _robots_gate(url, 'swissdevjobs')
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={
                 "User-Agent": UA, "Accept": "application/json"}), timeout=60)
         return json.load(r)
@@ -114,7 +115,7 @@ def get_json(url):
 def head_status(url):
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
     try:
-        return urllib.request.urlopen(req, timeout=30).status
+        return _gated.urlopen(req, timeout=30).status
     except urllib.error.HTTPError as e:
         return e.code
     except Exception:  # noqa: BLE001

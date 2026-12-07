@@ -89,6 +89,7 @@ from _zero import zero_note
 API = "https://api.p.hr.ge/public-portal/tenant/{tenant}/api/v3"
 from _ua import UA
 from _withheld import present, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -164,7 +165,7 @@ def get(url, timeout=90, as_json=False):
         "Accept-Language": "ka-GE,ka;q=0.9,en;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _gated.urlopen(req, timeout=timeout) as r:
             raw = r.read()
             if as_json:
                 return (r.getcode(),

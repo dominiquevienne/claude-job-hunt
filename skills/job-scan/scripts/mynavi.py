@@ -51,6 +51,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://tenshoku.mynavi.jp"
 INDEX = BASE + "/sitemap/sitemap_index.xml"
@@ -100,7 +101,7 @@ def get(url):
         "Accept-Language": "ja,en;q=0.5",
     })
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             raw = r.read()
             # The job files come as `Content-Encoding: x-gzip` — or as a
             # `.gz` body with no such header — and a gzip stream decoded as

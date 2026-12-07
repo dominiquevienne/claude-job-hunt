@@ -1,0 +1,122 @@
+"""Gated redirects: the guard is taken again on EVERY redirect target (#1605, #1607).
+
+A redirect is a NEW request. `urllib`'s default `HTTPRedirectHandler` follows a 30x
+without asking anyone, so a guard taken on the URL we were asked for says nothing about
+the URL the packet is then sent to. On 2026-12-07 `bin/fetch-body.py` read
+`https://www.zhaopin.com/jobs/?jl=530` this way, refused by `Disallow: /*?*`, and an
+audit found 321 adapters built the same way.
+
+Here the guard runs on each target, **on the target's own host** -- a redirect may
+change host, and it is then that host's rules that decide -- and a refusal or an
+unknown stops the chain BEFORE the request is built, with the exit codes every adapter
+already uses: 7 refused by the rules, 8 the rules could not be read.
+
+`RedirectRefused` is a `SystemExit`: it crosses an adapter's
+`except (URLError, OSError)` untouched, so an adapter that never heard of it still ends
+on the right code with the reason on stderr. A caller that wants to RECORD the refusal
+(`bin/fetch-body.py`) catches it by name.
+
+Use:
+
+    from _gated import urlopen          # urlopen's signature: (req, timeout=, context=)
+    from _gated import gated_opener     # an opener, for modules that keep one
+"""
+
+import socket
+import sys
+import urllib.parse
+import urllib.request
+
+import _robots
+from _robots import full_path
+
+EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+
+class RedirectRefused(SystemExit):
+    """A redirect whose target the rules refuse, or cannot decide."""
+
+    def __init__(self, decision, target, status, source):
+        super().__init__(EXIT_UNKNOWN if decision.get("allowed") is None
+                         else EXIT_REFUSED)
+        self.decision, self.target = decision, target
+        self.status, self.source = status, source
+
+    def message(self):
+        word = "INDETERMINATE" if self.code == EXIT_UNKNOWN else "REFUSED"
+        host = urllib.parse.urlsplit(self.target).netloc
+        return (f"{word}: {self.source} answered HTTP {self.status} towards "
+                f"{self.target}, and the rules of {host} say: "
+                f"{self.decision.get('reason')} **The redirect was not followed: "
+                f"no request went to the target.**")
+
+
+class GatedRedirect(urllib.request.HTTPRedirectHandler):
+    """Ask the rules on each target before following it; follow 308 on every Python.
+
+    `allow` is the guard, `_robots.allowed` unless a caller hands its own -- read at
+    CALL time, so a bench that replaces the caller's guard reaches this one too."""
+
+    def __init__(self, allow=None):
+        super().__init__()
+        self.allow = allow
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        target = urllib.parse.urljoin(req.full_url, newurl)
+        t = urllib.parse.urlsplit(target)
+        g = (self.allow or _robots.allowed)(t.netloc, full_path(t))
+        if not g["allowed"]:
+            e = RedirectRefused(g, target, code, req.full_url)
+            print(e.message(), file=sys.stderr)
+            raise e
+        # Python 3.9 does not list 308 among the codes it follows; the guard above
+        # has already run on the real code, so the base class is told 307, which
+        # keeps the method and the body exactly as 308 requires.
+        return super().redirect_request(req, fp, 307 if code == 308 else code,
+                                        msg, headers, newurl)
+
+    def http_error_308(self, req, fp, code, msg, headers):
+        return self.http_error_302(req, fp, code, msg, headers)
+
+
+def gated_opener(context=None, *handlers, allow=None):
+    """An opener whose redirects are gated; `context` is the TLS context, if any.
+
+    A handler passed here that is itself a redirect handler is REFUSED: two of them
+    in one opener race on `http_error_30x`, and the ungated one may win."""
+    for h in handlers:
+        k = h if isinstance(h, type) else type(h)
+        if issubclass(k, urllib.request.HTTPRedirectHandler):
+            raise TypeError(f"{k.__name__} is a redirect handler; the gated one "
+                            f"already follows 30x, 308 included")
+    https = (urllib.request.HTTPSHandler(context=context) if context is not None
+             else urllib.request.HTTPSHandler())
+    return urllib.request.build_opener(GatedRedirect(allow), https, *handlers)
+
+
+# `urllib.request.urlopen` as it was when this module loaded. No script ever assigns it
+# (a test asserts so); only a test bench does, to keep a run off the network.
+_STDLIB_URLOPEN = urllib.request.urlopen
+
+
+def urlopen(url, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, *, context=None,
+            allow=None):
+    """`urllib.request.urlopen`'s signature, with gated redirects.
+
+    **One seam, for benches only.** Seventy-one tests replace the process-wide
+    `urllib.request.urlopen` with a stub to keep an adapter off the network. When that
+    global is NOT the standard library's, the call goes to it -- with exactly the
+    arguments the caller gave, so a stub sees what it saw before #1607 -- instead of
+    to the network. No script assigns that global (`EveryOutgoingClientGoesThroughThe
+    GatedOpener` asserts it), so in a run the gated opener is the only path; the gated
+    path itself is proven by benches on a local server."""
+    if urllib.request.urlopen is not _STDLIB_URLOPEN:
+        kw = {}
+        if data is not None:
+            kw["data"] = data
+        if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+            kw["timeout"] = timeout
+        if context is not None:
+            kw["context"] = context
+        return urllib.request.urlopen(url, **kw)
+    return gated_opener(context, allow=allow).open(url, data, timeout)

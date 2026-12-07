@@ -35,6 +35,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 BASE = "https://www.sozialinfo.ch/arbeitsmarkt/stellenportal"
 # The links are RELATIVE and the trailing token is MIXED CASE. A lowercase-only
 # pattern finds nothing and reads as an empty board.
@@ -94,7 +95,7 @@ def _robots_gate(url, tag, exit_code=7):
 def get(url):
     _robots_gate(url, 'sozialinfo')
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=120)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

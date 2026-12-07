@@ -60,6 +60,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs, maybe_gunzip
 from _ua import UA
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.tecnoempleo.com"
 BASE = "https://" + HOST
@@ -108,7 +109,7 @@ def get(url):
         "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5",
         "Accept-Language": "es,en;q=0.5"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             raw = maybe_gunzip(r.read())
             return r.getcode(), decode_body(raw, r.headers)[0]
     except urllib.error.HTTPError as e:

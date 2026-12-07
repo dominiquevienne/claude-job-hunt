@@ -71,6 +71,7 @@ from _sitemap import count as sitemap_count
 from _sitemap import count_says, locs as sitemap_locs
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 JOBS_SITEMAP = "https://ss.ge/sitemap-jobs.xml"
 EXIT_BROKEN, EXIT_REFUSED, EXIT_PARTIAL = 2, 7, 6
@@ -145,7 +146,7 @@ def get(url, timeout=90):
         "Accept-Language": "ka-GE,ka;q=0.9,en;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _gated.urlopen(req, timeout=timeout) as r:
             return r.getcode(), r.read()
     except urllib.error.HTTPError as e:
         return e.code, b""

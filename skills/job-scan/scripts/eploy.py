@@ -60,6 +60,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+from _gated import gated_opener  # #1607: redirects follow only where the rules allow the target
 
 BOARD = "eploy"
 LIST_PATH = "/vacancies/vacancy-search-results.aspx?view=list"
@@ -99,7 +100,7 @@ COUNTRY_NAMES = {"united kingdom": "GB", "uk": "GB", "great britain": "GB", "eng
 
 _PACES = {}
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 TENANT = {"host": None}
 
 

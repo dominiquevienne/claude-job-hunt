@@ -70,6 +70,7 @@ from _zero import empty_first_page, zero_note
 
 BASE = "https://www.encuentra24.com"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -140,7 +141,7 @@ def get(path, timeout=45):
         "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _gated.urlopen(req, timeout=timeout) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0], r.geturl()
     except urllib.error.HTTPError as e:
         if e.code == 403:

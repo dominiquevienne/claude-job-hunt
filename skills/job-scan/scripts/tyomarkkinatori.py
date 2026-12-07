@@ -51,6 +51,7 @@ from _withheld import dropped_blocks, present, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD = "tyomarkkinatori"
 HOST = "tyomarkkinatori.fi"
@@ -110,7 +111,7 @@ def request(url, payload=None):
         data = json.dumps(payload).encode()
     req = urllib.request.Request(wire_url(url), data=data, headers=headers, method="POST" if payload is not None else "GET")
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""

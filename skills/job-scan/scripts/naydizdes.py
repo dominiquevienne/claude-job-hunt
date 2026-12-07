@@ -98,6 +98,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.naydizdes.com"
 BASE = "https://www.naydizdes.com"
@@ -181,7 +182,7 @@ def get(url):
         "User-Agent": UA, "Accept": "text/html,application/xml;q=0.9",
         "Accept-Language": "en,tk;q=0.8,ru;q=0.5"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

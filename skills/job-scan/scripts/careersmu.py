@@ -62,6 +62,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "careers.mu"
 LIST = f"https://{HOST}/browse-jobs/?jobs_ppp=-1&filter-orderby=newest"
@@ -126,7 +127,7 @@ def get(url, accept="text/html"):
     _PACE.setdefault(HOST, Pace(HOST, own=1.0)).wait()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, decode_body(e.read(), e.headers)[0]

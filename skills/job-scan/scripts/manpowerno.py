@@ -50,6 +50,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.manpower.no"
 SITEMAP = f"https://{HOST}/sitemap.xml"
@@ -93,7 +94,7 @@ def request(url):
     _PACE.wait()
     req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9", "Accept-Language": "nb"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""

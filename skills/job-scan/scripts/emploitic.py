@@ -53,6 +53,7 @@ from _ldjson import label, one, postings, absent_reason
 from _robots import allowed as robots_allowed, full_path
 from _sitemap import count_says, locs as sitemap_locs
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://emploitic.com"
 JOBS_SITEMAP = BASE + "/sitemap-jobs.xml"
@@ -88,7 +89,7 @@ def get(url):
         "Accept-Language": "fr-DZ,fr;q=0.9,ar;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), r.read()
     except urllib.error.HTTPError as e:
         return e.code, b""

@@ -103,6 +103,7 @@ from _sitemap import count as sitemap_count, locs as sitemap_locs
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "yora.tj"
 BASE = "https://yora.tj"
@@ -182,7 +183,7 @@ def get(url):
         "User-Agent": UA, "Accept": "text/html,application/xml;q=0.9",
         "Accept-Language": "en,ru;q=0.8,tg;q=0.5"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

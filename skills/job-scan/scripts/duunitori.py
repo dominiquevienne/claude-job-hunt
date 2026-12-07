@@ -67,6 +67,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import count as sitemap_count, count_says, locs as sitemap_locs
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "duunitori.fi"
 BASE = "https://" + HOST
@@ -130,7 +131,7 @@ def get(url):
     req = urllib.request.Request(wire_url(url), headers={
         "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5", "Accept-Language": "fi,en;q=0.5"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

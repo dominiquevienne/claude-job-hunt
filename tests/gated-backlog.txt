@@ -1,0 +1,13 @@
+# #1607 — scripts that still open URLs through a BARE `urlopen(` / `build_opener(`, frozen
+# on 2026-12-07 at 324 names. Their redirects follow the default handler: the guard is
+# taken on the URL asked for and NOT on the target (#1605, zhaopin.com/jobs/?jl=530).
+#
+# **This list may only SHRINK.** The guard in tests/test_core.py
+# (`EveryOutgoingClientGoesThroughTheGatedOpener`) scans skills/job-scan/scripts/ and holds
+# every script to `_gated`, EXCEPT the names below and its three counted exceptions
+# (_gated.py itself, _robots.py — RFC 9309 follows a robots.txt redirect — and
+# applifly.py, whose `_NoRedirect` does not follow at all). A script that moves to
+# `_gated` leaves this file in the same commit.
+#
+# EMPTY since lot 5 (2026-12-07): every script goes through `_gated`, but for the four
+# counted exceptions. The file stays so that a name can never be added back silently.

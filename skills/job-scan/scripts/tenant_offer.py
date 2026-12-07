@@ -60,6 +60,7 @@ from dormant import read_boards            # noqa: E402  the config parser
 
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 DEFAULT_CONFIG = os.path.join(
     os.environ.get("JOB_HUNT_HOME",
                    os.path.expanduser("~/Documents/job_applications")),
@@ -143,7 +144,7 @@ def final_url(url, follow=True):
         req = urllib.request.Request(current, headers={"User-Agent": UA},
                                      method="HEAD")
         try:
-            with urllib.request.urlopen(req, timeout=20) as r:
+            with _gated.urlopen(req, timeout=20) as r:
                 landed = r.geturl()
         except urllib.error.HTTPError as e:
             landed = e.geturl() if hasattr(e, "geturl") else current

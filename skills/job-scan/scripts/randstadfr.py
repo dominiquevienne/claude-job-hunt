@@ -69,6 +69,7 @@ BASE = "https://www.randstad.fr"
 INDEX = BASE + "/sitemaps/sitemap.xml"
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # French 06 12 34 56 78 / +33 6 …, Czech +420 778 532 370 / 778 532 370, Hungarian +36 70 654 6330 / 06 30 …
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+33[\s ]?\(?0?\)?[\s ]?\d(?:[\s .-]?\d{2}){4}|0\d(?:[\s .-]?\d{2}){4}|(?:\+420[\s ]?|00420[\s ]?)?\d{3}[\s ]?\d{3}[\s ]?\d{3}|(?:\+36|06)[\s /-]?\(?\d{1,2}\)?[\s /-]?\d{3}[\s /-]?\d{3,4})(?!\d)")
@@ -183,7 +184,7 @@ def get(url, gone_is_ok=False, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return decode_body(r.read(), r.headers)[0]
         except urllib.error.HTTPError as e:
             if gone_is_ok and e.code in (404, 410):

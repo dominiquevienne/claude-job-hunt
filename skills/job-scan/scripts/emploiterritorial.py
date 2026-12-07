@@ -50,6 +50,7 @@ SEARCH = BASE + "/rechercher"
 PAGE = BASE + "/recherche_emploi_mobilite/"
 AD = BASE + "/offre/{}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 ROW_RE = re.compile(r"<tr[^>]*>.*?</tr>", re.S)
 LINK_RE = re.compile(r"href='(/offre/(o\d+)-[^']*)'")
 TITLE_RE = re.compile(
@@ -123,7 +124,7 @@ def _robots_gate(url, tag, exit_code=7):
 
 def opener():
     jar = http.cookiejar.CookieJar()
-    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    return _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(jar))
 
 
 def call(op, url, data=None, ajax=False):

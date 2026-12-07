@@ -102,6 +102,7 @@ from _ldjson import absent_reason, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://guyana-careers.com"
 REST = BASE + "/wp-json/wp/v2/job_listing"
@@ -162,7 +163,7 @@ def get(url):
         "Accept": "application/json,text/html;q=0.9",
         "Accept-Language": "en"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

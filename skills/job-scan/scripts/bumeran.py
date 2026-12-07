@@ -77,6 +77,7 @@ from _sitemap import count_says, locs as sitemap_locs
 from _zero import zero_note
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 EXIT_BROKEN, EXIT_PARTIAL, EXIT_REFUSED, EXIT_UNKNOWN = 2, 6, 7, 8
 
@@ -224,7 +225,7 @@ def get(url, timeout=120):
         "Accept-Language": "es-ES,es;q=0.9,en;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _gated.urlopen(req, timeout=timeout) as r:
             return r.getcode(), r.read()
     except urllib.error.HTTPError as e:
         return e.code, b""

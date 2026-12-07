@@ -43,6 +43,7 @@ BASE = "https://www.hays.fr"
 SITEMAP = BASE + "/sitemap/fr-FR/job-sitemap.xml"
 from _pace import Pace
 from _ua import UA, browser_fallback
+import _gated  # #1607: redirects follow only where the rules allow the target
 URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 # **A `<loc>` can be wrapped in CDATA**, and this one is:
 #
@@ -146,7 +147,7 @@ def get(url, gone_is_ok=False, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return decode_body(r.read(), r.headers)[0]
         except urllib.error.HTTPError as e:
             if gone_is_ok and e.code in (404, 410):

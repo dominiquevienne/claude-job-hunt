@@ -94,6 +94,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import EXIT_INDETERMINATE, empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://dziseldra.com"
 API = BASE + "/api/getjobs/"
@@ -219,7 +220,7 @@ def _get(url):
         "Accept": "application/json,text/html;q=0.9",
         "Accept-Language": "en"})
     try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+        with _gated.urlopen(req, timeout=TIMEOUT) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

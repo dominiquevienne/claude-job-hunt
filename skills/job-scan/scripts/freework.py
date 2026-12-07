@@ -42,6 +42,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 API = "https://www.free-work.com/api/job_postings"
 SITE = "https://www.free-work.com"
 PAGE_SIZE = 30
@@ -98,7 +99,7 @@ def _robots_gate(url, tag, exit_code=7):
 def get_json(url):
     _robots_gate(url, 'freework')
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={
                 "User-Agent": UA, "Accept": "application/json"}), timeout=60)
         return json.load(r)

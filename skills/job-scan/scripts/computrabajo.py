@@ -59,6 +59,7 @@ from _zero import empty_first_page, zero_note
 COUNTRIES = ("co", "cl", "pe", "mx", "ar", "ec", "ve", "cr", "pa", "gt",
              "bo", "do", "uy", "sv", "hn", "ni", "py", "pr")
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # The query parameters the shared robots.txt disallows on the listing path.
 # Named here so the refusal can quote them.
@@ -144,7 +145,7 @@ def get(host, path):
         "User-Agent": UA, "Accept": "text/html",
         "Accept-Encoding": "identity"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             ctype = r.headers.get("Content-Type", "")
             if "text/html" not in ctype:
                 die(f"{url}: Content-Type {ctype!r} — this board serves HTML.")

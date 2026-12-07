@@ -83,6 +83,7 @@ from _decode import decode_body
 API = "https://jobsearch.api.jobtechdev.se/search"
 AD_URL = "https://arbetsformedlingen.se/platsbanken/annonser/{}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # Both measured against the live API: 2001 and 101 each answer 400.
 MAX_LIMIT = 100
 MAX_OFFSET = 2000
@@ -123,7 +124,7 @@ def api(**params):
         "User-Agent": UA, "Accept": "application/json"})
     for attempt in range(3):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return json.loads(decode_body(r.read(), r.headers)[0])
         except urllib.error.HTTPError as exc:
             body = decode_body(exc.read(), exc.headers)[0][:300]

@@ -52,6 +52,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _zero import empty_first_page
+import _gated  # #1607
 
 HOST = "gamjobs.com"
 BASE = "https://gamjobs.com"
@@ -89,14 +90,18 @@ def gate(url):
     return a
 
 
-class GatedRedirect(urllib.request.HTTPRedirectHandler):
-    """A redirect is a NEW request: the guard is taken again on its target (#1605)."""
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        gate(urllib.parse.urljoin(req.full_url, newurl))
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+def _allow(host, path):
+    # Read at CALL time, so a bench that replaces `robots_allowed` reaches the handler.
+    return robots_allowed(host, path)
 
 
-_OPENER = urllib.request.build_opener(GatedRedirect)
+def GatedRedirect():
+    """A redirect is a NEW request: the guard is taken again on its target (#1605). The
+    handler is the shared one (#1607): it ends on 7 (8 for an unknown) and follows 308."""
+    return _gated.GatedRedirect(allow=_allow)
+
+
+_OPENER = _gated.gated_opener(None, allow=_allow)
 _PACE = Pace(HOST, own=1.0)   # no Crawl-delay written: the cadence is ours
 
 

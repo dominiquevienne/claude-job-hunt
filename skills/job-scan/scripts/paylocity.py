@@ -51,6 +51,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST_RE = re.compile(r"^(?:\d+)?recruiting\.paylocity\.com$")
 HOST = "recruiting.paylocity.com"
@@ -98,7 +99,7 @@ def request(url):
     _PACES.setdefault(parts.netloc, Pace(parts.netloc, own=2.0)).wait()   # no rules file (404); 2 s is ours
     req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""

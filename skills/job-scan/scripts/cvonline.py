@@ -59,6 +59,7 @@ from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _withheld import present, withheld_a_contact
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOSTS = {"www.cv.ee": ("EE", "et"), "www.cv.lv": ("LV", "lv"), "www.cvonline.lt": ("LT", "lt")}
 SEARCH = "/api/v1/vacancy-search-service/search"
@@ -115,7 +116,7 @@ def get(url):
         "User-Agent": UA, "Accept": "application/json,text/html;q=0.9,*/*;q=0.5",
         "Accept-Language": HOSTS.get(host, ("", "en"))[1]})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

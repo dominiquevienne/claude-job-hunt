@@ -75,6 +75,7 @@ from _zero import zero_note
 
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # `pages` is the number of result pages robots.txt leaves open, per site, and
 # they are not the same number — see stepstone.md, *The depth is a per-site
@@ -329,7 +330,7 @@ class Session:
         if referer:
             req.add_header("Referer", f"https://{self.s['host']}{referer}")
         try:
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with _gated.urlopen(req, timeout=45) as r:
                 for raw in r.headers.get_all("Set-Cookie") or []:
                     k, _, v = raw.split(";")[0].partition("=")
                     self.jar[k.strip()] = v.strip()

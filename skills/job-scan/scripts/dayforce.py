@@ -61,6 +61,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+from _gated import gated_opener  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobs.dayforcehcm.com"
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -76,7 +77,7 @@ AD_RE = re.compile(r"^/([a-z]{2}(?:-[A-Za-z]{2,4})?)/([^/]+)/([^/]+)/jobs/(\d+)/
 NEXT_DATA_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 
 
 # #1398 T5 lot 3: what a `jobs` run must produce to count as working — the three keys were

@@ -55,6 +55,7 @@ from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
 from _withheld import lines as witness_lines, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 SITE = "https://emploi.fhf.fr"
 SEARCH = SITE + "/emploi/search"
 AD = SITE + "/emploi/{}"
@@ -180,7 +181,7 @@ def get(url: str, params: dict | None = None):
         "Accept-Language": "fr-FR,fr;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return decode_body(r.read(), r.headers)[0], r.status
     except urllib.error.HTTPError as e:
         if e.code == 404:

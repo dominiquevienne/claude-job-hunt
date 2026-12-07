@@ -64,6 +64,7 @@ from _ldjson import objects as ldjson_objects
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://bebee.com"
 INDEX = BASE + "/sitemaps"          # declared by robots.txt, not guessed
@@ -110,7 +111,7 @@ def get(url):
         "Accept": "application/xml,text/html;q=0.9,*/*;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with _gated.urlopen(req, timeout=120) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""

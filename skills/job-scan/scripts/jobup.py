@@ -140,6 +140,7 @@ SITES = {
 }
 from _ua import UA
 from _withheld import present, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 DEFAULT_SITE = "jobup"
 # **#1398 — the keys every record of a working run carries**, read by `_contract` from
@@ -286,7 +287,7 @@ def get(url):
         "Accept": "text/html,application/xhtml+xml",
     })
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             # A failure to decompress raises `BadGzipFile`, which IS an
             # `OSError`, so it lands in the clause below and dies naming the
             # URL. It does not fall through as unreadable bytes.

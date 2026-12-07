@@ -57,6 +57,7 @@ from _robots import verdict as robots_verdict
 
 from _pace import Pace
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 PROVIDERS = ("greenhouse", "lever", "ashby", "smartrecruiters", "workable",
              "teamtailor", "join")
 
@@ -187,7 +188,7 @@ def fetch(url):
     # about to be refused.
     pace_for(urllib.parse.urlsplit(url).netloc).wait()
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60)
         return json.load(r)
     except urllib.error.HTTPError as e:
@@ -732,7 +733,7 @@ def join_state(url):
     `initialState.job` in full. Returns None on 404 — an ad that was pulled.
     """
     try:
-        r = urllib.request.urlopen(urllib.request.Request(
+        r = _gated.urlopen(urllib.request.Request(
             url, headers={"User-Agent": UA, "Accept": "text/html"}), timeout=60)
         page = decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

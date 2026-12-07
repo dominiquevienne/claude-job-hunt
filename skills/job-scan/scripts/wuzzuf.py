@@ -50,6 +50,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA, EXIT_NEEDS_BROWSER
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://wuzzuf.net"
 INDEX = BASE + "/sitemap.xml"
@@ -104,7 +105,7 @@ def get(url):
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         try:

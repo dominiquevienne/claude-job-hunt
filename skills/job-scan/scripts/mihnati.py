@@ -68,6 +68,7 @@ from _zero import empty_first_page, zero_note
 
 BASE = "https://www.mihnati.com"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 EXIT_BROKEN, EXIT_GONE, EXIT_REFUSED, EXIT_UNKNOWN = 2, 3, 7, 8
 
@@ -107,7 +108,7 @@ def get(path):
         "Accept-Language": "en-US,en;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             landed = r.geturl()
             if NOT_FOUND.search(landed):
                 # A 200 that is the site's own not-found page. It names the

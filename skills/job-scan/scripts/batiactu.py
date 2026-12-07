@@ -47,6 +47,7 @@ from _robots import allowed as robots_allowed, full_path
 
 BASE = "https://emploi.batiactu.com"
 from _ua import UA, browser_fallback
+import _gated  # #1607: redirects follow only where the rules allow the target
 PER_PAGE = 20
 
 # The site's own region vocabulary, read from its footer on 2026-08-31. It is
@@ -122,7 +123,7 @@ def get(path, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with _gated.urlopen(req, timeout=45) as r:
                 return decode_body(r.read(), r.headers)[0]
         except urllib.error.HTTPError as e:
             if e.code in (403, 429):

@@ -38,6 +38,7 @@ from datetime import datetime, timezone
 from _sitemap import locs as sitemap_locs
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 BASE = "https://live.solique.ch"
 LINK = re.compile(r"/job/details/(\d+)")
 TOTAL = re.compile(r"(\d+)\s*Stellen", re.I)
@@ -90,7 +91,7 @@ def _robots_gate(url, tag, exit_code=7):
 def get(url):
     _robots_gate(url, "solique")
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=60)
         return r.getcode(), r.headers.get_content_type(), r.read()
     except urllib.error.HTTPError as e:

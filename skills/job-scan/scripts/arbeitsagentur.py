@@ -88,6 +88,7 @@ SPEC = "https://jobsuche.api.bund.dev/openapi.yaml"
 # Printed in the operator's own OpenAPI description, for third parties.
 API_KEY = "jobboerse-jobsuche"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # page=101 answers 400. 100 pages of 100 is the whole window.
 PAGE_SIZE = 100
 MAX_PAGE = 100
@@ -119,7 +120,7 @@ def api(url, retries=2, missing_ok=False):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return json.loads(decode_body(r.read(), r.headers)[0])
         except urllib.error.HTTPError as exc:
             if exc.code in (404, 410) and missing_ok:
