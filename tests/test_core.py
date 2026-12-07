@@ -71429,6 +71429,25 @@ class SefMurciaPagesItsTableToTheRowCountItStates(unittest.TestCase):
         self.assertEqual((len(rows), code), (3, 6))
         self.assertIn("states 6", err)
 
+    def test_a_page_that_repeats_the_last_is_short_even_when_every_post_answers(self):
+        """The paginator answers 200 with page 1's rows again: no post fails, no row is
+        unreadable, and only the count against `rowCount` can say the reading fell short."""
+        mod = self._mod()
+        get = ('<input type="hidden" name="javax.faces.ViewState" value="vs-0" />' + self._rows(0, 2)
+               + '<script>PrimeFaces.cw("DataTable","w",{id:"formListado:tablaListado",'
+               'paginator:{id:[\'x\'],rows:2,rowCount:4,page:0}});</script>')
+        mod.fetch = lambda url, data=None: (200, get if data is None else
+                                            '<update id="formListado:tablaListado"><![CDATA[%s]]></update>' % self._rows(0, 2))
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        self.assertEqual((len(out.getvalue().splitlines()), code), (2, 6))
+        self.assertIn("2 fewer than the board states", err.getvalue())
+
     def test_a_refused_post_is_partial_not_the_end_of_the_board(self):
         rows, err, code, posts = self._run(total=5, served=5, post_code=500)
         self.assertEqual((len(rows), code), (2, 6))
