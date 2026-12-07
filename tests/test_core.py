@@ -71453,5 +71453,64 @@ class SefMurciaPagesItsTableToTheRowCountItStates(unittest.TestCase):
         self.assertEqual((len(rows), code), (2, 6))
         self.assertIn("FAILED at row 2 (HTTP 500)", err)
 
+
+class EcylReadsItsNewestPageAndNeverTheRefusedEngine(unittest.TestCase):
+    """#1016, measured LIVE 2026-12-07: the search states «de un total de 868» and pages through
+    `SEResultadosBuscador17`, which robots.txt refuses; our reader says True only because the query
+    spells the slash `%2F`. The intent is honoured: page 1 only. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1016_ecyl", os.path.join(SCRIPTS, "ecyl.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    PAGE = ('<p>Página 1. Resultados del 1 al 2 de un total de 868</p><dl>'
+            '<dt> <a href="https://empleo.jcyl.es/web/jcyl/Empleo/es/Plantilla100Detalle/1284872979757/OfertasEmpleo/1285555555555/Empleo">'
+            'CONDUCTORES DE FURGONETA</a> </dt><dd>CONDUCTORES<ul> <li class="ecyl">ECYL.</li> <li>Burgos.</li> '
+            '<li>7 de diciembre de 2026</li> </ul></dd>'
+            '<dt> <a href="https://empleo.jcyl.es/web/jcyl/Empleo/es/Plantilla100Detalle/1284872979757/OfertasEmpleo/1285555555556/Empleo">'
+            'PEONES</a> </dt><dd>PEONES<ul> <li class="ecyl">ECYL.</li> <li>León.</li> <li>5 de diciembre de 2026</li> </ul></dd></dl>'
+            "<li class=\"siguiente\"><a href='https://empleo.jcyl.es/web/jcyl?idioma=es&pagename=Comun17%2FBuscadores%2F"
+            "SEResultadosBuscador17&posicion=10'>&gt;</a></li>")
+
+    def _run(self, page):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            return 200, page
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace())
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), code, asked
+
+    def test_one_request_the_newest_page_and_the_stated_total(self):
+        rows, err, code, asked = self._run(self.PAGE)
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(len(rows), 2)
+        r = rows[0]
+        self.assertEqual((r["id"], r["ledger_id"], r["title"], r["province"], r["posted"], r["published_by"]),
+                         ("1285555555555", "ecyl:1285555555555", "CONDUCTORES DE FURGONETA", "Burgos", "2026-12-07", "ECYL"))
+        self.assertIn("of 868 stated", r["listing_scope"])
+        self.assertIn("other 866 are not read", err)
+        self.assertEqual(code, 0)
+
+    def test_the_refused_engine_is_refused_even_with_its_slash_encoded(self):
+        mod = self._mod()
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.gate("https://empleo.jcyl.es/web/jcyl?pagename=Comun17%2FBuscadores%2FSEResultadosBuscador17&posicion=10")
+        self.assertEqual(cm.exception.code, 7)
+
+    def test_a_page_without_its_total_is_a_misreading(self):
+        rows, err, code, asked = self._run(self.PAGE.replace("de un total de 868", ""))
+        self.assertEqual((rows, code), ([], 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
