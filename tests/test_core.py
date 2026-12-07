@@ -71754,5 +71754,105 @@ class HaysSpainIsTheSameRouteWithItsLocaleAndItsAdvertPathSwapped(unittest.TestC
                 mod.use_board("www.hays.de")
         self.assertEqual(cm.exception.code, 2)
 
+
+class OptiusWalksItsOffsetsToTheTotalItStatesAndWaitsOutA429Once(unittest.TestCase):
+    """#1433, measured LIVE 2026-12-07: the list states «Aktualna prosta delovna mesta: 1050»
+    and pages by `?s=20`; promoted rows can recur; at 2 s a request it answered 429 on page
+    32. Rows below are INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1433_optius", os.path.join(SCRIPTS, "optius.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(jid, title="Receptor (m/ž)", teaser="Iščemo sodelavce.", exposed=False):
+        cls = "item is-exposed" if exposed else "item"
+        return (f'<li class="{cls}" id="job{jid}"> <a href="/iskalci/prosta-delovna-mesta/receptor-mz-{jid}-{jid}/" class="hover-link"></a>'
+                f'<div class="right"> <h3 class="h4">{title}</h3> </div> <div class="short-desc text-normal typography"> <p>{teaser}</p> </div>'
+                '<div class="job-infos"> <ul> <li><div class="left">Prijave do</div> <div class="right"><span class="date"> 6. 1. 2027</span> '
+                '<span class="job-countdown">Še 29 dni</span></div></li> <li><div class="left">Kraj dela</div> <div class="right">Ljubljana</div></li> </ul> </div>'
+                '<div class="company-data typography"> <div class="company-name"> <p><a href="/podjetja/x/">Klinika Doktor 24 d.o.o</a></p> </div></div></li>')
+
+    def _page(self, total, rows):
+        return (f'<p class="h4">Aktualna prosta delovna mesta: <span class="color-dark-violet">{total}</span></p>'
+                '<div class="job-results-list"><ul>' + "".join(rows) + "</ul></div>")
+
+    def _run(self, pages):
+        mod = self._mod()
+        asked, it = [], iter(pages)
+        def fake(url, _sleep=None):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        mod.PAGE_SIZE = 2
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_offsets_to_the_stated_total_a_promoted_repeat_counted_once(self):
+        rows, err, rc, asked = self._run([
+            (200, self._page(3, [self._row(1, exposed=True), self._row(2)])),
+            (200, self._page(3, [self._row(1, exposed=True), self._row(3)]))])
+        self.assertEqual(asked, ["https://www.optius.com/iskalci/prosta-delovna-mesta/",
+                                 "https://www.optius.com/iskalci/prosta-delovna-mesta/?s=2"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0))
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["title"], r["employer"], r["location"], r["closes"], r["promoted"]),
+                         ("optius:1", "Receptor (m/ž)", "Klinika Doktor 24 d.o.o", "Ljubljana", "2027-01-06", True))
+        self.assertFalse(rows[1]["promoted"])
+        self.assertIn("1 repeated across pages", err)
+
+    def test_a_short_sweep_is_partial_and_says_how_short(self):
+        rows, err, rc, asked = self._run([(200, self._page(5, [self._row(1), self._row(2)])), (429, "")])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("3 fewer than the board states", err)
+
+    def test_the_teaser_is_scrubbed_and_declared(self):
+        rows, err, rc, asked = self._run([(200, self._page(1, [self._row(1, teaser="Pišite na hr@example.si ali 041 123 456, rok 6. 1. 2027.")]))])
+        blob = json.dumps(rows[0], ensure_ascii=False)
+        self.assertNotIn("hr@example.si", blob)
+        self.assertNotIn("041 123 456", blob)
+        self.assertIn("6. 1. 2027", rows[0]["teaser"])
+        self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
+
+    def test_a_429_is_waited_out_once_for_the_hosts_retry_after(self):
+        import urllib.error
+        mod = self._mod()
+        mod.gate = lambda url: None
+        mod._PACE.wait = lambda: None
+        # `mod._gated` IS the shared module: restore its opener, or every later test inherits it.
+        self.addCleanup(setattr, mod._gated, "urlopen", mod._gated.urlopen)
+        calls, slept = [], []
+        class Ok:
+            def __enter__(s): return s
+            def __exit__(s, *a): return False
+            def getcode(s): return 200
+            def read(s): return b"ok"
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+        def opener(req, timeout=60):
+            calls.append(req.full_url)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {"Retry-After": "17"}, None)
+            return Ok()
+        mod._gated.urlopen = opener
+        with contextlib.redirect_stderr(io.StringIO()):
+            code, body = mod.fetch("https://www.optius.com/iskalci/prosta-delovna-mesta/?s=620", _sleep=slept.append)
+        self.assertEqual((code, len(calls), slept), (200, 2, [17.0]))
+        calls.clear(); slept.clear()
+        def always(req, timeout=60):
+            calls.append(1)
+            raise urllib.error.HTTPError(req.full_url, 429, "Too Many", {}, None)
+        mod._gated.urlopen = always
+        with contextlib.redirect_stderr(io.StringIO()):
+            code, body = mod.fetch("https://www.optius.com/iskalci/prosta-delovna-mesta/?s=640", _sleep=slept.append)
+        self.assertEqual((code, len(calls), slept), (429, 2, [60.0]))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
