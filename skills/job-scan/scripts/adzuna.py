@@ -66,6 +66,7 @@ API = "https://api.adzuna.com/v1/api"
 # described the tool as *"personal job search; one user"*, which this
 # repository stopped being. `_ua.UA` is the one declaration. #130.
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # The API's own list, and it publishes it: an unknown code is a 404 whose JSON
 # body names every supported one. Ireland is not among them.
@@ -168,7 +169,7 @@ def get(budget, path, app_id, app_key, retry=True, **params):
     req = urllib.request.Request(url, headers={
         "User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             ctype = r.headers.get("Content-Type", "")
             body = decode_body(r.read(), r.headers)[0]
             if "json" not in ctype:

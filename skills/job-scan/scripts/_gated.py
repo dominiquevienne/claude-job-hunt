@@ -22,6 +22,7 @@ Use:
     from _gated import gated_opener     # an opener, for modules that keep one
 """
 
+import socket
 import sys
 import urllib.parse
 import urllib.request
@@ -93,6 +94,29 @@ def gated_opener(context=None, *handlers, allow=None):
     return urllib.request.build_opener(GatedRedirect(allow), https, *handlers)
 
 
-def urlopen(req, timeout=None, context=None, allow=None):
-    """`urllib.request.urlopen`'s signature, with gated redirects."""
-    return gated_opener(context, allow=allow).open(req, timeout=timeout)
+# `urllib.request.urlopen` as it was when this module loaded. No script ever assigns it
+# (a test asserts so); only a test bench does, to keep a run off the network.
+_STDLIB_URLOPEN = urllib.request.urlopen
+
+
+def urlopen(url, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, *, context=None,
+            allow=None):
+    """`urllib.request.urlopen`'s signature, with gated redirects.
+
+    **One seam, for benches only.** Seventy-one tests replace the process-wide
+    `urllib.request.urlopen` with a stub to keep an adapter off the network. When that
+    global is NOT the standard library's, the call goes to it -- with exactly the
+    arguments the caller gave, so a stub sees what it saw before #1607 -- instead of
+    to the network. No script assigns that global (`EveryOutgoingClientGoesThroughThe
+    GatedOpener` asserts it), so in a run the gated opener is the only path; the gated
+    path itself is proven by benches on a local server."""
+    if urllib.request.urlopen is not _STDLIB_URLOPEN:
+        kw = {}
+        if data is not None:
+            kw["data"] = data
+        if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+            kw["timeout"] = timeout
+        if context is not None:
+            kw["context"] = context
+        return urllib.request.urlopen(url, **kw)
+    return gated_opener(context, allow=allow).open(url, data, timeout)

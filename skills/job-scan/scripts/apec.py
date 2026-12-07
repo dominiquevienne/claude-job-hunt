@@ -41,6 +41,7 @@ API = "https://www.apec.fr/cms/webservices/rechercheOffre"
 AD_URL = ("https://www.apec.fr/candidat/recherche-emploi.html"
           "/emploi/detail-offre/{}")
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # Measured: range=100 returns 100, range=200 silently returns 20. An
 # over-large page is not refused, it is quietly downgraded — so clamp rather
 # than pass the caller's number through.
@@ -106,7 +107,7 @@ def call(body):
         headers={"User-Agent": UA, "Content-Type": "application/json",
                  "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:200]

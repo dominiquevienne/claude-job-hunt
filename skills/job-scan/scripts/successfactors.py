@@ -55,6 +55,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 API = "/services/recruiting/v1/jobs"
 PAGE = 10          # fixed by the service; pageNumber is 0-indexed
 SEARCH = "/search/"
@@ -132,7 +133,7 @@ def die(msg, code=2):
 def get(url):
     gate_path(url)
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
@@ -149,7 +150,7 @@ def get_with_url(url):
     body sees a 200 of the right size and has to guess.
     """
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)
         return r.getcode(), decode_body(r.read(), r.headers)[0], r.geturl()
     except urllib.error.HTTPError as e:
@@ -163,7 +164,7 @@ def post(host, body):
     gate_path(url)
     data = json.dumps(body).encode()
     try:
-        r = urllib.request.urlopen(urllib.request.Request(
+        r = _gated.urlopen(urllib.request.Request(
             url, data=data,
             headers={"User-Agent": UA, "Content-Type": "application/json"}),
             timeout=60)

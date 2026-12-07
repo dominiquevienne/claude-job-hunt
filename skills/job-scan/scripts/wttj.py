@@ -49,6 +49,7 @@ from _robots import allowed as robots_allowed, full_path
 BASE = "https://www.welcometothejungle.com"
 INDEX = BASE + "/sitemaps/index.xml.gz"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # Reads the plain `<loc>https://…</loc>` and the CDATA-wrapped form both, and
 # no longer requires `</loc>` to follow the URL directly — that extra
 # strictness made this the tightest of the four naive readers, failing on a
@@ -118,7 +119,7 @@ def get(url, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=90) as r:
+            with _gated.urlopen(req, timeout=90) as r:
                 waf = r.headers.get("x-amzn-waf-action")
                 if waf:
                     # The signature this whole adapter is shaped around. A 2xx

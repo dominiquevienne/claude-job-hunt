@@ -56,6 +56,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD, HOST, COUNTRY = "jobvision", "jobvision.ir", "IR"
 BASE = f"https://{HOST}"
@@ -109,7 +110,7 @@ def request(url):
     _PACE.wait()
     req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml", "Accept-Language": "fa,en"})
     try:
-        with urllib.request.urlopen(req, timeout=180) as r:
+        with _gated.urlopen(req, timeout=180) as r:
             raw = r.read()
             if raw[:2] == b"\x1f\x8b":
                 raw = gzip.decompress(raw)

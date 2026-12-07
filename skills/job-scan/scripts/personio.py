@@ -81,6 +81,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 POSITION_RE = re.compile(r"(?s)<position>(.*?)</position>")
 # Issue #55's tolerant pattern, carried to a new element: every <value> in this
 # feed is CDATA-wrapped, and a `<value>([^<]*)` extractor returns nothing.
@@ -141,7 +142,7 @@ def get(url, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return decode_body(r.read(), r.headers)[0], r.headers.get(
                     "Content-Type", "")
         except urllib.error.HTTPError as exc:

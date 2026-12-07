@@ -30,6 +30,7 @@ from _robots import allowed as robots_allowed, full_path
 API = "https://api.job-room.ch/jobadservice/api/jobAdvertisements"
 AD_URL = "https://www.job-room.ch/job-search/{}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # A canton code the API does not know returns 0 ads and no error — as does a
 # lowercase one. Both verified on 2026-08-28, hence this list.
@@ -92,7 +93,7 @@ def call(url, body=None):
     if data:
         headers["content-type"] = "application/json"
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, data=data, headers=headers), timeout=60)
         return r.headers.get("X-Total-Count"), json.load(r)
     except urllib.error.HTTPError as e:

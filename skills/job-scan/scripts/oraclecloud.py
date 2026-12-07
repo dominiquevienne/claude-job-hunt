@@ -88,6 +88,7 @@ from _robots import verdict as robots_verdict
 
 from _ua import UA
 from _withheld import present, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 REST = "/hcmRestApi/resources/latest/"
 # limit=200 was served in full; the whole board is reachable — offset 1 425 of
 # 1 428 returned the last 3 and 1 430 returned none. No window here.
@@ -144,7 +145,7 @@ def get(host, resource, query, retries=2):
         "User-Agent": UA, "Accept": "application/json"})
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 body = decode_body(r.read(), r.headers)[0]
             try:
                 return json.loads(body), url

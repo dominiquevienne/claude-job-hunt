@@ -33,6 +33,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 PAGE = 20  # a limit above 20 is answered with HTTP 400
 
 
@@ -70,7 +71,7 @@ def cxs(a, suffix=""):
 def post(url, body):
     gate_path(url)
     try:
-        r = urllib.request.urlopen(urllib.request.Request(
+        r = _gated.urlopen(urllib.request.Request(
             url, data=json.dumps(body).encode(),
             headers={"User-Agent": UA, "content-type": "application/json"}),
             timeout=60)
@@ -95,7 +96,7 @@ def a_host_of(url):
 def get(url):
     gate_path(url)
     try:
-        r = urllib.request.urlopen(urllib.request.Request(
+        r = _gated.urlopen(urllib.request.Request(
             url, headers={"User-Agent": UA, "accept": "application/json"}),
             timeout=60)
         return json.load(r)
@@ -247,7 +248,7 @@ def cmd_sites(a):
     req = urllib.request.Request(f"https://{a.host}/robots.txt",
                                  headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with _gated.urlopen(req, timeout=30) as r:
             body = decode_body(r.read(), r.headers)[0]
     except Exception as exc:  # noqa: BLE001
         die(f"https://{a.host}/robots.txt: {exc}")

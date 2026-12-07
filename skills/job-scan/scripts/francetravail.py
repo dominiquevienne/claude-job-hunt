@@ -50,6 +50,7 @@ API = "https://api.francetravail.io/partenaire/offresdemploi/v2"
 AD_URL = "https://candidat.francetravail.fr/offres/recherche/detail/{}"
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 SCOPE = "api_offresdemploiv2 o2dsoffre"
 
@@ -120,7 +121,7 @@ def token(scope=SCOPE):
         "Content-Type": "application/x-www-form-urlencoded",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             _token = json.load(r)["access_token"]
             return _token
     except urllib.error.HTTPError as e:
@@ -159,7 +160,7 @@ def call(path, params=None, scope=SCOPE):
         "Accept": "application/json",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             # 204 is a real answer with an empty body: zero matches on a
             # search, and "this offer is gone" on a detail read. Returning {}
             # would make it indistinguishable from a parse failure.

@@ -14352,6 +14352,12 @@ class TheFetcherRefusesWhatItCannotRecord(unittest.TestCase):
     then invented a cause for itself.
     """
 
+    def setUp(self):
+        # #1607: a stub of the process-wide `urllib.request.urlopen` is put back after
+        # each test -- `_gated.urlopen` hands the call to a replaced global, so a stub
+        # left behind would answer for every later test.
+        self.addCleanup(setattr, urllib.request, "urlopen", urllib.request.urlopen)
+
     def _tool(self):
         import importlib.util
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33660,6 +33666,12 @@ class AnATSWhoseRulesRefuseTheListCallInAFileWithoutAGroupSoTheDeclaredSitemapIs
     walk, a host without a sitemap (3), a non-sitemap answer (6), the pace
     set to the written 150 s, other hosts refused, bad tenants."""
 
+    def setUp(self):
+        # #1607: a stub of the process-wide `urllib.request.urlopen` is put back after
+        # each test -- `_gated.urlopen` hands the call to a replaced global, so a stub
+        # left behind would answer for every later test.
+        self.addCleanup(setattr, urllib.request, "urlopen", urllib.request.urlopen)
+
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_talentlyft", os.path.join(SCRIPTS, "talentlyft.py"))
         mod = importlib.util.module_from_spec(spec)
@@ -34508,6 +34520,12 @@ class AnATSWhoseTenantListStatesItsCountOnOnePageAndWhoseHostServesARateChalleng
     the real `request`), the 200 «Page not found» as a non-tenant (3), a
     page without the list (6), bad addresses and tenants refused, another
     host never sent (7)."""
+
+    def setUp(self):
+        # #1607: a stub of the process-wide `urllib.request.urlopen` is put back after
+        # each test -- `_gated.urlopen` hands the call to a replaced global, so a stub
+        # left behind would answer for every later test.
+        self.addCleanup(setattr, urllib.request, "urlopen", urllib.request.urlopen)
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_epreselec", os.path.join(SCRIPTS, "epreselec.py"))
@@ -35455,6 +35473,8 @@ class AnATSWhoseListPageCarriesEveryPublicationAsJSONWithItsAddressesAndApplicat
 
         def urlopen(req, timeout=60):
             raise urllib.error.URLError(OSError(8, "nodename nor servname provided, or not known"))
+        # `mod.urllib` IS the process-wide package: restored, or every later test inherits it (#1607).
+        self.addCleanup(setattr, mod.urllib.request, "urlopen", mod.urllib.request.urlopen)
         mod.urllib.request.urlopen = urlopen
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
             mod.request("https://zzz-not-a-tenant.dvinci-easy.com/de/jobs", "zzz-not-a-tenant.dvinci-easy.com")
@@ -40933,6 +40953,12 @@ class TwoTablesOfOneSystemAndACountThatSeesWhatATotalCannot(unittest.TestCase):
     — *a guard the test cannot reach reads exactly like a guard that holds*.
     The column now lands after Title, which is where a real insertion would
     put it, and only the date columns show it."""
+
+    def setUp(self):
+        # #1607: a stub of the process-wide `urllib.request.urlopen` is put back after
+        # each test -- `_gated.urlopen` hands the call to a replaced global, so a stub
+        # left behind would answer for every later test.
+        self.addCleanup(setattr, urllib.request, "urlopen", urllib.request.urlopen)
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_yemenhr", os.path.join(SCRIPTS, "yemenhr.py"))
@@ -57806,6 +57832,12 @@ class AnEmptyBodyIsTheEscapeThisToolNamesAndBothGatesKeyedOnTruthiness(unittest.
     search is a POST the page makes with no body at all on its sibling route.
     """
 
+    def setUp(self):
+        # #1607: a stub of the process-wide `urllib.request.urlopen` is put back after
+        # each test -- `_gated.urlopen` hands the call to a replaced global, so a stub
+        # left behind would answer for every later test.
+        self.addCleanup(setattr, urllib.request, "urlopen", urllib.request.urlopen)
+
     def _tool(self):
         import importlib.util
         repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69135,6 +69167,21 @@ class EveryOutgoingClientGoesThroughTheGatedOpener(unittest.TestCase):
         self.assertEqual(len(_GATED_EXCEPTIONS_1607), 3)
         self.assertTrue(set(_GATED_EXCEPTIONS_1607) <= set(_bare_openers_1607()),
                         "an exception no longer opens a bare opener: drop it")
+
+    def test_no_script_assigns_the_global_urlopen(self):
+        """`_gated.urlopen` hands the call to a REPLACED `urllib.request.urlopen` -- a seam
+        for test stubs. It is safe only while no script ever replaces that global."""
+        assign = re.compile(r"urllib\.request\.urlopen\s*=(?!=)|setattr\([^)]*urllib\.request[^)]*[\"']urlopen")
+        hits = []
+        for d in (_SCRIPTS_1607, os.path.join(_ROOT_1607, "bin")):
+            for f in sorted(os.listdir(d)):
+                p = os.path.join(d, f)
+                if os.path.isfile(p) and f.endswith(".py"):
+                    with open(p, encoding="utf-8") as fh:
+                        if assign.search(fh.read()):
+                            hits.append(f)
+        self.assertEqual(hits, [])
+        self.assertTrue(assign.search("mod.urllib.request.urlopen = spy"))
 
     def test_the_scan_sees_a_reintroduced_bare_urlopen(self):
         with tempfile.TemporaryDirectory() as d:

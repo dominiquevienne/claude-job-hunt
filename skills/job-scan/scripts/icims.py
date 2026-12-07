@@ -74,6 +74,7 @@ from _ua import UA
 # #55's fault repeated: it was fixed in four adapters by pasting, and
 # five kept the naive form until 2026-09-03.
 from _sitemap import locs as sitemap_locs
+import _gated  # #1607: redirects follow only where the rules allow the target
 JOB = re.compile(r"/jobs/(\d+)(?:/([^/?#]*))?")
 # A branded page names its platform host in its own markup — the only reliable
 # way to get it, because the prefix is not guessable.
@@ -139,7 +140,7 @@ def get(url):
     req = urllib.request.Request(url, headers={
         "User-Agent": UA, "Accept": "text/html,application/xml,*/*;q=0.8"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return r.getcode(), r.headers.get("Content-Type", ""), \
                 decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

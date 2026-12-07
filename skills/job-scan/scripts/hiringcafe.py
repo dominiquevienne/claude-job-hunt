@@ -40,6 +40,7 @@ from _locations import drop_report, matches_city
 
 BASE = "https://hiringcafe.com/"
 from _ua import UA
+from _gated import gated_opener  # #1607
 # dateFetchedPastNDays is an ENUM, not a number of days. An unlisted value is
 # silently accepted and WIDENS the result set. Verified live on 2026-08-27.
 POSTED_WITHIN = {
@@ -58,18 +59,11 @@ SORTS = {"relevance": "default", "date": "date", "date_asc": "date_asc",
          "salary": "compensation_desc"}
 
 
-class _Redirect308(urllib.request.HTTPRedirectHandler):
-    """Follow 308, which older urllib versions surface as an error.
-
-    /job/<requisition_id> answers 308 towards the canonical slug URL, so an
-    opener that does not follow it cannot read a single ad.
-    """
-
-    def http_error_308(self, req, fp, code, msg, headers):
-        return self.http_error_307(req, fp, 307, msg, headers)
-
-
-OPENER = urllib.request.build_opener(_Redirect308)
+# /job/<requisition_id> answers 308 towards the canonical slug URL, so an opener that
+# does not follow it cannot read a single ad. **`_Redirect308` followed it WITHOUT asking
+# the rules about the target** (#1607): the shared gated opener follows 308 on every
+# Python and takes the guard again on the target, host included.
+OPENER = gated_opener()
 
 
 # Exit codes, because "the sweep was throttled" and "the adapter is broken"
