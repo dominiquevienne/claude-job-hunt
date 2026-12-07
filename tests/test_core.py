@@ -10777,6 +10777,55 @@ class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
 
 
 
+class FigCareersReadsTheJgpFeedAndWithholdsTheNamedContact(unittest.TestCase):
+    """**`fig_careers.py`, 2026-12-07 (#1547).** The Falkland Islands Government's JGP feed
+    `ats-fig.jgp.co.uk/vacancies.rss` is the only list (the HTML list redirects to an SSO page
+    on another host). One item per vacancy: id from `/vacancies/<n>`, department from the first
+    bold line, salary, closing date («Closing Date for Applications 11 December 2026»), the
+    text with the contact's e-mail withheld. No count is stated: items against records.
+    Mutated (`-B`, detached copy): the dedup removed → the repeated case reddens; the closing
+    pattern broken → the record case reddens; the scrub bypassed → the e-mail case reddens; the
+    `?type=feed` strip removed → the record case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_fig_careers", os.path.join(SCRIPTS, "fig_careers.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(n, title="Systems Accountant"):
+        import html as htmlmod
+        desc = htmlmod.escape("<h3>%s</h3><p><strong>Treasury Department</strong></p><p><strong>Starting Salary</strong>: £59,867 per annum</p>"
+                              "<p><strong>Closing Date for Applications</strong><br>11 December 2026</p>"
+                              "<p>For further details please contact Steven Cannon via email scannon@sec.gov.fk</p>" % title)
+        return (f"<item><title>{title}</title><link>https://ats-fig.jgp.co.uk/vacancies/{n}?type=feed</link>"
+                f"<description>{desc}</description><pubDate>Mon, 23 Nov 2026 14:20:00 +0000</pubDate></item>")
+
+    def _list(self, items):
+        mod = self._mod()
+        mod.get = lambda url: (200, '<?xml version="1.0"?><rss><channel><title>FIG</title>' + "".join(items) + "</channel></rss>")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), out.getvalue()
+
+    def test_the_item_becomes_a_record(self):
+        rows, err, out = self._list([self._item(352811)])
+        r = rows[0]
+        self.assertEqual((r["id"], r["url"], r["title"], r["department"], r["salary"], r["closes"], r["posted"]),
+                         ("352811", "https://ats-fig.jgp.co.uk/vacancies/352811", "Systems Accountant", "Treasury Department",
+                          "£59,867 per annum", "2026-12-11", "2026-11-23T14:20:00Z"))
+        self.assertNotIn("scannon@sec.gov.fk", out)
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["email"], True))
+        self.assertIn("1 item(s) in the feed, **1 distinct vacancy id(s) emitted**", err)
+
+    def test_a_repeated_item_is_emitted_once_and_named(self):
+        rows, err, _ = self._list([self._item(1), self._item(1), self._item(2, "Teacher")])
+        self.assertEqual([r["id"] for r in rows], ["1", "2"])
+        self.assertIn("1 item(s) without a vacancy id or repeated — not emitted.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
