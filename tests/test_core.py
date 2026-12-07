@@ -11221,8 +11221,12 @@ class ZaplataWalksEachCategoryAgainstItsOwnOfferCount(unittest.TestCase):
         mod.END404 = []
         mod.get = lambda url: (200, pages[url]) if url in pages else (404, "")
         out, err = io.StringIO(), io.StringIO()
+        self.code = None
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                self.code = e.code
         return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
 
     def _site(self, it_offer=3):
@@ -11248,6 +11252,7 @@ class ZaplataWalksEachCategoryAgainstItsOwnOfferCount(unittest.TestCase):
 
     def test_a_page_past_the_end_is_the_end_and_is_named(self):
         _, err = self._run(self._site(it_offer=2))
+        self.assertIsNone(self.code, "a 404 past the last linked page must end the list, not the run")
         self.assertIn("1 list(s) linked one page past their end, which answered 404 — taken as the end: https://www.zaplata.bg/it/?page=2.", err)
         self.assertIn("every list yielded exactly its own offerCount.", err)
 
