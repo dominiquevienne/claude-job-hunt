@@ -11099,6 +11099,53 @@ class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
         self.assertIn("a CV list — never read", err.getvalue())
 
 
+class RaadsoJobsTakesTheListAsTheAuthorityAndSaysAZero(unittest.TestCase):
+    """**`raadsojobs.py`, 2026-12-07 (#1577).** The Jobster list `/jobs-list/` states «Showing N
+    jobs» and links the live jobs; the REST collection `/wp-json/wp/v2/job` keeps every published
+    post (19 on 2026-12-07 while the list showed 0). Only listed jobs are emitted, filled from REST;
+    the unlisted are counted and the newest named; the country follows the location slug.
+    Mutated (`-B`, detached copy): REST posts emitted unlisted → the zero case reddens; the place
+    map removed → the listed case reddens; the scrub bypassed → the listed case reddens; the
+    stated pattern broken → the listed case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_raadsojobs", os.path.join(SCRIPTS, "raadsojobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _rest(i, slug, title, date, place):
+        return {"id": i, "slug": slug, "date": date, "title": {"rendered": title}, "link": "https://raadsojobs.com/jobs/%s/" % slug,
+                "content": {"rendered": "<p>Send CV to hr@raadso.com or call +252 63 4412345</p>"},
+                "class_list": ["post-%d" % i, "job", "job_location-" + place, "job_type-full-time"]}
+
+    def _run(self, shown, links, rest):
+        mod = self._mod()
+        page = ('<h2> <span class="pxp-text-light">Showing</span> %d <span class="pxp-text-light">jobs</span> </h2>' % shown
+                + "".join('<a href="https://raadsojobs.com/jobs/%s/">x</a>' % l for l in links))
+        mod.get = lambda url: (200, page) if url == mod.LIST else ((200, json.dumps(rest)) if "page=1" in url else (400, ""))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), out.getvalue()
+
+    def test_only_listed_jobs_are_emitted_with_their_country(self):
+        rest = [self._rest(2959, "office-administrator", "Office Administrator", "2026-01-23T12:35:48", "dji-dj"),
+                self._rest(1777, "video-editor", "Video Editor", "2025-11-03T11:37:45", "hrg-sld")]
+        rows, err, out = self._run(1, ["office-administrator"], rest)
+        self.assertEqual([(r["id"], r["title"], r["country"], r["places"]) for r in rows], [("2959", "Office Administrator", "DJ", ["dji-dj"])])
+        self.assertNotIn("hr@raadso.com", out)
+        self.assertNotIn("4412345", out)
+        self.assertIn("the list states «Showing 1 jobs»; 1 distinct job address(es) linked, **1 emitted**", err)
+        self.assertIn("still publishes 1 job post(s) the list does not show — the newest «Video Editor», dated 2025-11-03", err)
+
+    def test_a_zero_list_emits_nothing_and_says_so(self):
+        rows, err, _ = self._run(0, [], [self._rest(2959, "office-administrator", "Office Administrator", "2026-01-23T12:35:48", "dji-dj")])
+        self.assertEqual(rows, [])
+        self.assertIn("0 open today — the firm's state, not a failure.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 

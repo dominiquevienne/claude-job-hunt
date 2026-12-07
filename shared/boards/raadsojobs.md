@@ -1,12 +1,27 @@
-# Board measurement — Raadso Jobs (`raadsojobs.com`, Somaliland): a Hargeisa recruitment firm's job list, WordPress — **«Showing 0 jobs» today**; rules open; no adapter yet
+# Board adapter — Raadso Jobs (`raadsojobs.com`, Somaliland): a Hargeisa recruitment firm's job list, WordPress Jobster — **«Showing 0 jobs», 0 emitted, said as such**; the REST collection still publishes 19 expired posts, named, never emitted; adapter `raadsojobs.py`
 
 <!-- verified: 2026-12-07 -->
 
 <!-- hosts: raadsojobs.com -->
-<!-- script: none -->
+<!-- script: raadsojobs.py -->
 <!-- countries: SOL -->
-<!-- content: measured · **`https://raadsojobs.com/` 200 ×2 (84 633 B, the body varies), Apache, «Homepage - Raadso», «Find the right job», Hargeisa named 7 times. `/jobs-list/` 200 ×2 (82 398 B, md5 ba69ccab6f98 identical): «Showing 0 jobs». Rules open. Found through a Raadso advert relayed on brightermonday.co.ke («visit our website at raadsojobs.com»)** · 2026-12-07 -->
-<!-- witness: the list's own «Showing 0 jobs» · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1577): the board's own list `/jobs-list/` states «Showing 0 jobs» and links no job (14:52 UTC). The WordPress REST collection `/wp-json/wp/v2/job` publishes 19 job posts the same minute, the newest «Office Administrator and Personal Assistant» dated 2026-01-23 (Djibouti office): the Jobster theme hides from the list the jobs it holds expired, and that expiry is not a REST field. `raadsojobs.py list` takes the list as the authority on what is open, fills listed jobs from REST (title, date, location, type, description), and names the unlisted: 0 emitted on 2026-12-07, said as such. Locations seen: Hargeisa, Berbera, Gabiley/Mogadishu, Djibouti, Kenya, Zimbabwe — the record's country follows the location. Rules open** · 2026-12-07 -->
+<!-- witness: the list's own «Showing N jobs» against the job addresses it links — 0 = 0 on 2026-12-07 14:52 UTC · 2026-12-07 -->
+**Shipped 2026-12-07 for #1577.** Measured 14:50–14:58 UTC by the declared
+client, `bin/fetch-body.py` then the adapter itself:
+
+```
+GET https://raadsojobs.com/jobs-list/                  200 — «Showing 0 jobs», no job link (Jobster theme)
+GET https://raadsojobs.com/wp-json/wp/v2/types          200 — `job`, `company`, `candidate` exposed
+GET https://raadsojobs.com/wp-json/wp/v2/job?per_page=100   200 — 19 published posts, newest 2026-01-23
+raadsojobs.py list   «Showing 0 jobs»; 0 linked, 0 emitted; 19 REST posts the list does not show, named
+```
+
+*What it never gives:* the posts the board itself no longer lists, the
+`candidate` type (CVs — never read), the `company` type, contacts.
+
+## Before the adapter — the country search that found it
+
 **Found by the Somaliland search of #1383 (a country never searched) — the
 hosts the country page already named first, then a search — measured
 2026-12-07 08:49–08:53 UTC by the declared client, the guard on the exact path
