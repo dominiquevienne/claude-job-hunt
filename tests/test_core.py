@@ -67647,7 +67647,8 @@ class JobfinderLuAsksOnceForTheCumulativePageThatHoldsEveryOffer(unittest.TestCa
 
     def test_the_title_is_the_filled_slot_en_first(self):
         mod = self._mod()
-        self.assertEqual(mod.one_language({"fr": "Comptable", "en": "Accountant"}), ("Accountant", "en"))
+        # `de` sorts before `en`: an alphabetical walk would answer «Buchhalter», so the case can fail
+        self.assertEqual(mod.one_language({"de": "Buchhalter", "en": "Accountant"}), ("Accountant", "en"))
         self.assertEqual(mod.one_language({"lb": "Schräiner", "en": "  "}), ("Schräiner", "lb"))
 
     def test_the_advertisement_withholds_the_company_contact_and_the_texts_contacts(self):
