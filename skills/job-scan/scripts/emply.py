@@ -54,6 +54,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import lines, taken, withheld_a_contact
+from _gated import gated_opener  # #1607: redirects follow only where the rules allow the target
 
 BOARD = "emply"
 DOMAIN = "career.emply.com"
@@ -77,7 +78,7 @@ COUNTRIES = {"denmark": "DK", "danmark": "DK", "norway": "NO", "norge": "NO", "s
              "tyskland": "DE", "finland": "FI", "iceland": "IS", "island": "IS", "united kingdom": "GB", "netherlands": "NL", "greenland": "GL", "grønland": "GL"}
 _PACES = {}
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 TENANT = {"host": None}
 
 

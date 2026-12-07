@@ -170,6 +170,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "api.jobsyria.org"            # the API host the BUNDLE declares, not the apex
 SITE = "www.jobsyria.org"            # where `permanent_link` points, never requested
@@ -263,7 +264,7 @@ def request(url):
     req = urllib.request.Request(wire_url(url),
                                  headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             # `decode_body` reads the DECLARATION and SPEAKS on a real replacement; a
             # hand-rolled lossy decode is the probe that cannot go red (#115). **And the
             # guard for it reads the OCTETS of this file**, so naming that form here --

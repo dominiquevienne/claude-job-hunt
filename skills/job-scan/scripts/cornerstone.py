@@ -64,6 +64,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+from _gated import gated_opener  # #1607: redirects follow only where the rules allow the target
 
 TENANT_HOST_RE = re.compile(r"^([a-z0-9][a-z0-9\-]*)\.csod\.com$")
 API_HOST_RE = re.compile(r"^[a-z0-9\-]+\.api\.csod\.com$")
@@ -111,7 +112,7 @@ def is_ours(host):
 def opener(host):
     """One cookie jar per tenant host: the page's session cookies, replayed as the page does."""
     if host not in _JARS:
-        _JARS[host] = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        _JARS[host] = gated_opener(None, urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
     return _JARS[host]
 
 
