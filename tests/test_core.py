@@ -11589,6 +11589,51 @@ class PosaoHrWalksToThePageCountItsTitleStates(unittest.TestCase):
         self.assertIn("2 page(s) walked, the title states 2 — equal", err.getvalue())
 
 
+class TvinnaIsReadInsideAPublicationWindow(unittest.TestCase):
+    """**`tvinna.py`, 2026-12-07 (#1458).** The list never drops an ad — 1 695 over 57 pages, dated
+    back to 2010, one in the last thirty days — and is sorted newest first. So the walk stops at
+    the first page whose oldest card is older than `--window-days`, and only the cards inside the
+    window are emitted. Mutated (`-B`, detached copy): the stop past the window removed → the walk
+    case reddens (the fake refuses page three); the window filter removed → reddens; the dedup
+    removed → reddens; the date conversion removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_tvinna", os.path.join(SCRIPTS, "tvinna.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(slug, days_ago):
+        d = datetime.date.today() - datetime.timedelta(days=days_ago)
+        return ('<li><a href="https://www.tvinna.is/jobs/%s/"><h2>%s</h2><p>50skills<span class="job-separator">'
+                '</span><span class="jtype fullt">Fullt starf</span></p><time class="date"><strong>%d.%d.%02d</strong>'
+                '</time></a></li>') % (slug, slug, d.day, d.month, d.year % 100)
+
+    def test_the_walk_stops_at_the_first_page_past_the_window(self):
+        mod = self._mod()
+        P2 = "https://www.tvinna.is/jobs/page/2/"
+        P3 = "https://www.tvinna.is/jobs/page/3/"
+        pages = {"https://www.tvinna.is/jobs/": self._card("ai-engineer", 1) + self._card("kennari", 10) + P2,
+                 P2: self._card("kennari", 10) + self._card("hönnuður", 20) + self._card("forritari", 200) + P3}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page past the window: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(window_days=90, limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["ai-engineer", "kennari", "hönnuður"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["job_type"], rows[0]["posted"]),
+                         ("https://www.tvinna.is/jobs/ai-engineer/", "50skills", "Fullt starf",
+                          (datetime.date.today() - datetime.timedelta(days=1)).isoformat()))
+        self.assertIn("5 card(s) over 2 page(s); **3 distinct ad(s) emitted**", err.getvalue())
+        self.assertIn("1 read and older than the window, not emitted; the older pages are the archive, not walked.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
