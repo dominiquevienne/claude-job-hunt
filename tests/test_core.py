@@ -68793,5 +68793,36 @@ class AScrubSparesADateNotANumberThatHoldsOne(unittest.TestCase):
         self.assertTrue(bad.search('PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s)'))
         self.assertFalse(bad.search('PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)'))
 
+
+class BusinessTmSaysItsCostUpFrontAndProgressesWhileItWalks(unittest.TestCase):
+    """#1545. The default `list` walks 141 pages 10 s apart and printed NOTHING for 23
+    minutes: to a caller that is a hang. The cost is said after page one, before the walk,
+    and a progress line follows at least every PROGRESS_EVERY seconds."""
+
+    def test_plan_then_progress_then_rows(self):
+        import types
+        spec = importlib.util.spec_from_file_location(
+            "_business_tm_1545", str(pathlib.Path(SCRIPTS) / "business_tm.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        listing = TheBusinessTmFloorIsPositiveAndTheSectionParameterIsAWhitelist.LISTING
+        pager = "".join(f'<a href="?path=rabota%2Fvakansii&page={n}">{n}</a>' for n in range(1, 6))
+        bodies = iter([listing + pager] + [listing.replace("5622", str(5600 + k)).replace("4125", str(4100 + k))
+                                           for k in range(1, 5)])
+        m.get = lambda url: (200, next(bodies))
+        tick = iter(range(0, 1000, 30))
+        m.time = types.SimpleNamespace(monotonic=lambda: next(tick))
+        notes, out = [], io.StringIO()
+        m.note = notes.append
+        a = types.SimpleNamespace(max_pages=None, limit=None, details=False, witness=False)
+        with contextlib.redirect_stdout(out):
+            m.cmd_list(a)
+        self.assertIn("the pager names 5 page(s); this run will make about 5 request(s)", notes[0])
+        self.assertIn("about 1 minute(s)", notes[0])
+        progress = [n for n in notes if n.startswith("progress: page ")]
+        self.assertTrue(progress, notes)
+        self.assertEqual(len(out.getvalue().splitlines()), 10)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
