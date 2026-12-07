@@ -71369,5 +71369,70 @@ class SneReadsEachCommunitysPdfAcrossItsPageBreaks(unittest.TestCase):
         ids = [json.loads(l)["id"] for l in out.getvalue().splitlines()]
         self.assertEqual(ids, ["022026000001", "082026000002", "142026000003"])
 
+
+class SefMurciaPagesItsTableToTheRowCountItStates(unittest.TestCase):
+    """#1016, measured LIVE 2026-12-07: the virtual office's PrimeFaces table states `rowCount`;
+    page 1 comes with the GET, the others are the paginator's ajax posts with the session's
+    ViewState. The pages below are INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1016_sefmurcia", os.path.join(SCRIPTS, "sefmurcia.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _rows(first, n):
+        return "".join(
+            '<tr data-ri="%d" class="ui-widget-content"><td>14202600%04d</td><td><a href="/sefoficinavirtual/public/oferta/'
+            'detalle-oferta.xhtml?id=%d&amp;faces-redirect=true">PEÓN</a></td><td>MURCIA</td><td></td></tr>'
+            % (i, i, 90000 + i) for i in range(first, first + n))
+
+    def _run(self, total, served, post_code=200):
+        mod = self._mod()
+        get = ('<input type="hidden" name="javax.faces.ViewState" value="vs-0" />' + self._rows(0, min(2, served))
+               + '<script>PrimeFaces.cw("DataTable","widget_formListado_tablaListado",{id:"formListado:tablaListado",'
+               'paginator:{id:[\'x\'],rows:2,rowCount:%d,page:0}});</script>' % total)
+        posts = []
+        def fake(url, data=None):
+            if data is None:
+                return 200, get
+            posts.append(data)
+            first = int(data["formListado:tablaListado_first"])
+            n = max(0, min(2, served - first))
+            return post_code, ('<partial-response><changes><update id="formListado:tablaListado"><![CDATA[%s]]></update>'
+                               '<update id="j_id1:javax.faces.ViewState:0"><![CDATA[vs-%d]]></update></changes></partial-response>'
+                               % (self._rows(first, n), first))
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), code, posts
+
+    def test_the_paginator_is_posted_to_the_stated_count_with_the_latest_viewstate(self):
+        rows, err, code, posts = self._run(total=5, served=5)
+        self.assertEqual([p["formListado:tablaListado_first"] for p in posts], ["2", "4"])
+        self.assertEqual([p["javax.faces.ViewState"] for p in posts], ["vs-0", "vs-2"])
+        self.assertEqual(len(rows), 5)
+        r = rows[0]
+        self.assertEqual((r["id"], r["ledger_id"], r["title"], r["location"]),
+                         ("142026000000", "sefmurcia:142026000000", "PEÓN", "MURCIA"))
+        self.assertEqual(r["url"], "https://sefoficinavirtual.carm.es/sefoficinavirtual/public/oferta/detalle-oferta.xhtml?id=90000")
+        self.assertEqual(code, 0)
+
+    def test_fewer_rows_than_the_stated_count_is_partial(self):
+        rows, err, code, posts = self._run(total=6, served=3)
+        self.assertEqual((len(rows), code), (3, 6))
+        self.assertIn("states 6", err)
+
+    def test_a_refused_post_is_partial_not_the_end_of_the_board(self):
+        rows, err, code, posts = self._run(total=5, served=5, post_code=500)
+        self.assertEqual((len(rows), code), (2, 6))
+        self.assertIn("FAILED at row 2 (HTTP 500)", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
