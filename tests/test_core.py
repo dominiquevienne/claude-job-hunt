@@ -11634,6 +11634,55 @@ class TvinnaIsReadInsideAPublicationWindow(unittest.TestCase):
         self.assertIn("1 read and older than the window, not emitted; the older pages are the archive, not walked.", err.getvalue())
 
 
+class PickJobsWalksItsXhrListToTheTotalItReturns(unittest.TestCase):
+    """**`pickjobs.py`, 2026-12-07 (#1449).** `/hr/poslovi?page=N&last_page=0`, asked with an XHR
+    header, answers JSON `{"html", "pagination", "page", "total_pages"}`; one promoted ad sits on
+    every page and pages overlap, so ids count once. Mutated (`-B`, detached copy): the stop at the
+    stated total removed → the walk case reddens (the fake refuses page three); the dedup removed →
+    reddens; `page` read for `total_pages` → the walk stops at page one, reddens; the closing-date
+    conversion removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_pickjobs", os.path.join(SCRIPTS, "pickjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i, kind="adTypeBasic"):
+        return ('<div class="ui-block jobPostItem %s"><div class="ui-block-title company-title">'
+                '<h6 class="title"><a href="https://pick.jobs/profile/X">PEKAR d.o.o.</a></h6>'
+                '<div class="company-subtitle"><span class="category">Zanatska zanimanja</span></div></div>'
+                '<a data-job_id="%d" href="/hr/poslovi/zanatska-zanimanja/bravar-ica-%d" class="adItemLink"><h2 class="adItemTitle">Bravar/ica %d</h2></a>'
+                '<ul><li class="iconLocation">\n<span>Vinkovci, Hrvatska</span></li><li class="iconTime">\n<span>Otvoren do 5.2.2027</span></li></ul></div>') % (kind, i, i, i)
+
+    def test_the_list_is_walked_to_the_total_it_returns(self):
+        mod = self._mod()
+        L = "https://pick.jobs/hr/poslovi?page=%d&last_page=0"
+        promo = self._card(255751, "adTypeAdvanced")
+        pages = {L % 1: {"html": promo + self._card(257799) + self._card(257798), "page": 1, "total_pages": 2},
+                 L % 2: {"html": promo + self._card(257798) + self._card(257797), "page": 2, "total_pages": 2}}
+
+        def get(url, xhr=False):
+            if url == mod.SITEMAP:
+                return 200, "<urlset><url><loc>a</loc></url><url><loc>b</loc></url></urlset>"
+            if url not in pages or not xhr:
+                raise AssertionError(f"asked a page the list does not count: {url}")
+            return 200, json.dumps(pages[url])
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["255751", "257799", "257798", "257797"])
+        self.assertEqual((rows[1]["url"], rows[1]["title"], rows[1]["employer"], rows[1]["category"], rows[1]["place"], rows[1]["expires"]),
+                         ("https://pick.jobs/hr/poslovi/zanatska-zanimanja/bravar-ica-257799", "Bravar/ica 257799", "PEKAR d.o.o.",
+                          "Zanatska zanimanja", "Vinkovci, Hrvatska", "2027-02-05"))
+        self.assertIn("6 card(s) over 2 page(s); **4 distinct ad id(s) emitted**", err.getvalue())
+        self.assertIn("2 page(s) walked, the list states 2 — equal.", err.getvalue())
+        self.assertIn("the Croatian job sitemap holds 2 address(es) — printed, not compared", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
