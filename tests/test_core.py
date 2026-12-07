@@ -66694,7 +66694,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 220, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07)
+        self.assertGreaterEqual(n, 258, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07)
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67381,6 +67381,42 @@ class JobsIrelandReadsTheApiOfItsNewPlatform(unittest.TestCase):
         self.assertIn("positionTitle=developer", url)
         self.assertIn("location=Dublin", url)
         self.assertNotIn("what=", url)
+
+
+class TheLauncherCountsTheRecordsOfAnIndentedEnvelope(unittest.TestCase):
+    """#1398 T5, measured on live runs 2026-12-07: 27 adapters print ONE indented object,
+    `{"source": …, "ads": [ … ]}`. `checked_run.verdict` read stdout line by line, so such a
+    run counted zero records and a healthy sweep was classed `structure_changed`. It now
+    reads the stream value by value and unfolds the `ads` envelope. Both directions."""
+
+    def _cr(self):
+        sys.path.insert(0, SCRIPTS)
+        try:
+            import checked_run
+        finally:
+            sys.path.remove(SCRIPTS)
+        return checked_run
+
+    CONTRACT = {"fields": ("url",), "sweep": ("list",)}
+
+    def test_an_indented_envelope_counts_its_ads(self):
+        cr = self._cr()
+        out = json.dumps({"source": "x", "advertisements": 2,
+                          "ads": [{"url": "https://h/1"}, {"url": "https://h/2"}]}, indent=1)
+        self.assertEqual(len(cr.records_of(out)), 2)
+        classe, count, empty, verified = cr.verdict(0, out, "", self.CONTRACT, True)
+        self.assertEqual((classe, count, verified), (None, 2, True))
+
+    def test_one_record_per_line_still_counts_and_noise_is_skipped(self):
+        cr = self._cr()
+        out = '{"url": "https://h/1"}\nnot json {\n{"url": "https://h/2"}\n'
+        self.assertEqual([r["url"] for r in cr.records_of(out)], ["https://h/1", "https://h/2"])
+
+    def test_an_envelope_with_no_ads_is_still_a_zero(self):
+        cr = self._cr()
+        out = json.dumps({"source": "x", "ads": []}, indent=1)
+        classe, count, _, verified = cr.verdict(0, out, "", self.CONTRACT, True)
+        self.assertEqual((classe, count, verified), ("structure_changed", 0, False))
 
 
 if __name__ == "__main__":

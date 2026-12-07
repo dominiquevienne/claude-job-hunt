@@ -95,6 +95,11 @@ PHONE_RE = re.compile(r"\b0\d(?:[ .-]?\d\d){4}\b")
 URL_LINE_RE = re.compile(r"https?://|URL de l")
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list --category ADM/INF --pages 1`): title, url, ledger_id filled on every one of the 9 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

@@ -189,6 +189,11 @@ _PACE = Pace("swissdidata.com", own=1.0)
 _ANNOUNCED = False
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): title filled on every one of the 19 records of its `ads` envelope.
+RUN_CONTRACT = {"fields": ("title",), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

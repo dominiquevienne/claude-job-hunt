@@ -154,6 +154,11 @@ MONTHS = {"jan": 1, "feb": 2, "march": 3, "april": 4, "may": 5, "june": 6,
 # (exit 7) where the repository has decided we cannot establish one (exit 8).
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): url, ledger_id filled on every one of the 6656 records of its `ads` envelope.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

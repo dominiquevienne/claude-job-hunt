@@ -113,6 +113,11 @@ HEADING = re.compile(r"<h\d[^>]*>\s*(?:<a[^>]*>)?(.*?)(?:</a>)?\s*</h\d>", re.S)
 SECTOR = re.compile(r'/sectors/([^"]+)"')
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): title, url, ledger_id filled on every one of the 10 records of its `ads` envelope.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

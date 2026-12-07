@@ -110,22 +110,46 @@ def observed(returncode, stderr):
     return kw
 
 
+_DECODER = json.JSONDecoder()
+
+
+def records_of(stdout):
+    """The records a run printed: every JSON object on stdout, whatever its layout.
+
+    **#1398 T5, measured 2026-12-07 on live runs: 27 adapters print ONE indented object**
+    — `{"source": …, "ads": [ … ]}` — rather than one record per line. Read line by line,
+    such a run counted ZERO records, so a healthy sweep was classed `structure_changed` on
+    every run and no contract could ever hold for it. The stream is now read value by
+    value (`raw_decode`, indented or not), and an envelope whose `ads` is a list of objects
+    stands for those objects. Anything that does not parse is skipped, as before.
+    """
+    s, i, out = stdout or "", 0, []
+    while True:
+        j = s.find("{", i)
+        if j < 0:
+            return out
+        try:
+            obj, end = _DECODER.raw_decode(s, j)
+        except ValueError:
+            i = j + 1
+            continue
+        i = end
+        if isinstance(obj, dict):
+            ads = obj.get("ads")
+            # An empty `ads` is an envelope too: it counts zero, never the envelope itself.
+            if isinstance(ads, list) and all(isinstance(x, dict) for x in ads):
+                out.extend(ads)
+            else:
+                out.append(obj)
+
+
 def verdict(returncode, stdout, stderr, contract, sweep):
     """`(class or None, records, empty_fields, verified)` for one finished run.
 
     `verified` is True only for a sweep whose contract HELD: the one outcome that moves the
     adapter's last verified date.
     """
-    records = []
-    for line in (stdout or "").splitlines():
-        line = line.strip()
-        if line.startswith("{"):
-            try:
-                obj = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(obj, dict):
-                records.append(obj)
+    records = records_of(stdout)
     count, empty = check(contract or {}, records)
     if returncode == EXIT_UNVERIFIED:
         return None, count, empty, False
