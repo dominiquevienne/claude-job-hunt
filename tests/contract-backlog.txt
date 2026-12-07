@@ -16,7 +16,6 @@ applifly.py
 ats.py
 batiactu.py
 bebee.py
-bnecl.py
 bumeran.py
 burundijobs.py
 business_tm.py

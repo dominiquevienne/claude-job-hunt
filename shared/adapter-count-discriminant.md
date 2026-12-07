@@ -347,7 +347,7 @@ count-bearing lines and the relevant one is not among the first three.*
 | `applifly` | `{kept} ad(s) of {len(ids)} linked from the listing` |
 | `arbeitsagentur` | `{total} match … the API will only ever return {CEILING}` — *and names the unreachable remainder* |
 | `bebee` | `{len(locs)} <loc> in the index: {len(jobs)} job file(s)` |
-| `bnecl` | `{kept} match(es) after reading {read} of {len(ids)} — **say both numbers**` |
+| `bnecl` | *since 2026-12-07 (#1463):* `{kept} emitted after reading {read} over {n} page(s) of {size}; the API states {total}` — the API's own `totalElements`. *Before:* `{kept} match(es) after reading {read} of {len(ids)}` |
 | `bumeran` | `{kept} of {total} ad URL(s)` |
 | `burundijobs` | `parsed to zero entries from {len(body)} characters` |
 | `empleate` | `{total} live ads match` — **written with `.format()`, not an f-string** |
