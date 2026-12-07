@@ -41,7 +41,6 @@ gozambiajobs.py
 guyanacareers.py
 guyanajobs.py
 hellojob.py
-hellowork.py
 hiringcafe.py
 hrge.py
 icims.py
