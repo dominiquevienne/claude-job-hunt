@@ -67630,5 +67630,100 @@ class KosovajobReadsTheSuffixedCardsAndSaysTheGatedOnes(unittest.TestCase):
         self.assertEqual((bad, gated), ([], ["70001"]))
 
 
+class IctjobLuEnumeratesBySitemapAndDescribesByCompanyPages(unittest.TestCase):
+    """**`ictjob_lu.py`, 2026-12-07 (#1427).** The job sitemap `/en/jobs-sitemap.xml` is the
+    enumeration (146 ids on 2026-12-07, equal to the `numResult=146` of the search page); the
+    key is the number AFTER the dash in `/<n>-<id>` (the leading `<n>` is a counter, 1 to 4).
+    The search page and the 19 company pages describe up to 20 advertisements each in
+    microdata, plus a promotional «Create a Job Alert» `li` with no job link, skipped. The
+    pager is `/*/ajax/`, refused by the rules: `gate()` exits 7 on it before the rules are
+    asked. An id no page describes (4 of 146) is emitted from its slug, the longest known
+    employer recognised as its prefix, `from_slug: true`. Mutated (`-B`, detached copy):
+    the key taken from the counter → the ids case reddens; the promotional-`li` skip removed
+    → an AttributeError reddens the walk; «short» in the gap branch made «equal» → the gap
+    case reddens; the longest-employer rule made first-match → the slug case reddens; the
+    `/ajax/` refusal removed → the refusal case reddens (the fake rules allow it); the year
+    roll-back dropped → «28/12» on 2026-12-07 lands in the future and the date case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_ictjob_lu", os.path.join(SCRIPTS, "ictjob_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    J = "https://www.ictjob.lu/en/job/"
+
+    @classmethod
+    def _li(cls, slug, n, ident, title, company, date="05/12", place="Luxembourg", kw="ISTQB, TMap"):
+        return (f'<li class="search-item clearfix" itemtype="http://schema.org/JobPosting" itemscope> <span itemprop="hiringOrganization">'
+                f'<a class="job-logo image-office-link" href="https://www.ictjob.lu/en/search-it-jobs/entity/x/342 "></a></span>'
+                f'<span class="job-info"> <a itemprop="title" class="job-title search-item-link" href="{cls.J}{slug}/{n}-{ident}">'
+                f'<h2 class="job-title"> {title}</h2> </a> <span class="job-company"> {company}</span> <span class="job-details">'
+                f'<span class="job-date" itemprop="datePosted"> {date}</span> <span class="job-location" itemprop="jobLocation">'
+                f'<span itemprop="address"><span itemprop="addressLocality"> {place}</span> </span> </span> </span>'
+                f'<span itemprop="description" class="job-keywords">{kw}</span> </span> </li>')
+
+    PROMO = ('<li class="search-item clearfix"> <a href="#" class="small-main-button" id="create-email-alert-popup-link">'
+             '<span>Create a Job Alert</span> </a> </li>')
+
+    def _served(self, stated):
+        sm = ('<urlset>' + "".join(f"<url><loc>{self.J}{s}</loc></url>" for s in (
+            "europ-it-services-test-manager-operationel/2-21324", "europ-it-services-tech-lead/1-21369",
+            "neofacto-data-engineer/1-20001")) + "<url><loc>https://www.ictjob.lu/en/about</loc></url></urlset>")
+        search = (self._li("europ-it-services-test-manager-operationel", 2, 21324, "Test Manager Op&eacute;rationel", "Europ IT Services")
+                  + self.PROMO + f'<script>q = "keywords=&numResult={stated}";</script>')
+        cos = "<urlset><url><loc>https://www.ictjob.lu/en/search-it-jobs/entity/neofacto/79</loc></url></urlset>"
+        co = self._li("neofacto-data-engineer", 1, 20001, "Data Engineer", "Neofacto", date="28/12") + self.PROMO
+
+        def get(url):
+            return {self._mod_ref.JOBS_SITEMAP: (200, sm), self._mod_ref.SEARCH: (200, search),
+                    self._mod_ref.COMPANIES_SITEMAP: (200, cos),
+                    "https://www.ictjob.lu/en/search-it-jobs/entity/neofacto/79": (200, co)}[url]
+        return get
+
+    def _list(self, stated=3):
+        mod = self._mod_ref = self._mod()
+        mod.get = self._served(stated)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, no_companies=False))
+        return {r["id"]: r for r in (json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{"))}, err.getvalue()
+
+    def test_the_key_is_the_number_after_the_dash_and_the_counts_agree(self):
+        rows, err = self._list()
+        self.assertEqual(sorted(rows), ["20001", "21324", "21369"])
+        self.assertEqual(rows["21324"]["ledger_id"], "ictjob_lu:21324")
+        self.assertEqual((rows["21324"]["title"], rows["21324"]["employer"], rows["21324"]["skills"], rows["21324"]["from_slug"]),
+                         ("Test Manager Opérationel", "Europ IT Services", ["ISTQB", "TMap"], False))
+        self.assertIn("3 in the sitemap, the board states 3 — equal.", err)
+        self.assertIn("1 sitemap URL(s) not of the advertisement form", err)
+
+    def test_a_stated_count_above_the_sitemap_is_named_short(self):
+        _, err = self._list(stated=5)
+        self.assertIn("3 in the sitemap, the board states 5 — 2 short.", err)
+        self.assertNotIn("equal", err)
+
+    def test_an_id_no_page_describes_is_rebuilt_from_its_slug(self):
+        rows, err = self._list()
+        r = rows["21369"]
+        self.assertEqual((r["employer"], r["title"], r["from_slug"], r["place"]), ("Europ IT Services", "Tech lead", True, None))
+        self.assertIn("1 from the sitemap slug alone", err)
+
+    def test_the_longest_known_employer_wins_the_slug(self):
+        mod = self._mod()
+        self.assertEqual(mod.from_slug("europ-it-services-tech-lead", ["Europ", "Europ IT Services"]), ("Europ IT Services", "Tech lead"))
+
+    def test_the_ajax_pager_is_never_asked_for(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "fake rules: open"}
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            mod.gate("https://www.ictjob.lu/en/ajax/SearchResultsContent?page=2")
+        self.assertEqual(cm.exception.code, 7)
+
+    def test_a_day_month_label_after_today_is_last_year(self):
+        self.assertEqual(self._mod().resolve_date("28/12", datetime.date(2026, 12, 7)), "2025-12-28")
+        self.assertEqual(self._mod().resolve_date("05/12", datetime.date(2026, 12, 7)), "2026-12-05")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
