@@ -69083,5 +69083,161 @@ class DziseldraSaysItIsWaitingOnASlowHost(unittest.TestCase):
         self.assertEqual(notes, [])
 
 
+_ROOT_1607 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SCRIPTS_1607 = os.path.join(_ROOT_1607, "skills", "job-scan", "scripts")
+_BARE_1607 = re.compile(r"(?<![\w.])(?:urlopen|build_opener)\s*\(|urllib\.request\.(?:urlopen|build_opener)\s*\(")
+# The three scripts allowed a bare opener, each for a reason that is not «not yet».
+_GATED_EXCEPTIONS_1607 = {
+    "_gated.py": "it IS the gated opener",
+    "_robots.py": "RFC 9309 follows a redirect of robots.txt itself",
+    "applifly.py": "`_NoRedirect` does not follow a redirect at all",
+}
+
+
+def _bare_openers_1607(root=None):
+    d = root or _SCRIPTS_1607
+    out = []
+    for f in sorted(os.listdir(d)):
+        if not f.endswith(".py"):
+            continue
+        with open(os.path.join(d, f), encoding="utf-8") as fh:
+            lines = fh.read().split("\n")
+        if any(_BARE_1607.search(line) and not line.lstrip().startswith("#") for line in lines):
+            out.append(f)
+    return out
+
+
+class EveryOutgoingClientGoesThroughTheGatedOpener(unittest.TestCase):
+    """#1607. 321 adapters followed redirects with the default handler, the guard taken on
+    the URL asked for and never on the target (#1605). A script under
+    skills/job-scan/scripts/ opens URLs through `_gated`, or is in tests/gated-backlog.txt
+    (frozen 2026-12-07, may only shrink), or is one of three counted exceptions."""
+
+    FROZEN = 324
+
+    def _backlog(self):
+        with open(os.path.join(_ROOT_1607, "tests", "gated-backlog.txt"), encoding="utf-8") as f:
+            return [l.strip() for l in f if l.strip() and not l.startswith("#")]
+
+    def test_no_bare_opener_outside_the_backlog_and_the_exceptions(self):
+        bare = set(_bare_openers_1607())
+        listed = set(self._backlog())
+        self.assertEqual(sorted(bare - listed - set(_GATED_EXCEPTIONS_1607)), [],
+                         "a script opens URLs with a BARE opener: use _gated.urlopen / gated_opener")
+        self.assertEqual(sorted(listed - bare), [],
+                         "a script left the bare openers: remove it from tests/gated-backlog.txt")
+
+    def test_the_backlog_only_shrinks_and_the_exceptions_are_counted(self):
+        b = self._backlog()
+        self.assertEqual(len(b), len(set(b)))
+        self.assertLessEqual(len(b), self.FROZEN)
+        self.assertEqual(len(_GATED_EXCEPTIONS_1607), 3)
+        self.assertTrue(set(_GATED_EXCEPTIONS_1607) <= set(_bare_openers_1607()),
+                        "an exception no longer opens a bare opener: drop it")
+
+    def test_the_scan_sees_a_reintroduced_bare_urlopen(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "x.py"), "w", encoding="utf-8") as f:
+                f.write("import urllib.request\nr = urllib.request.urlopen(req, timeout=9)\n")
+            with open(os.path.join(d, "y.py"), "w", encoding="utf-8") as f:
+                f.write("import _gated\nr = _gated.urlopen(req, timeout=9)\n# urlopen( in a comment\n")
+            self.assertEqual(_bare_openers_1607(d), ["x.py"])
+
+
+class TheGatedOpenerStopsARedirectBeforeItsTarget(unittest.TestCase):
+    """#1607. The shared opener, on a local server, no network: a refused target receives
+    ZERO requests and the run ends on 7 (8 for an unknown); another host is asked on ITS
+    rules; a permitted redirect, 308 included, is followed; a second redirect handler is
+    refused rather than left to race the gated one."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1607_gated", os.path.join(_SCRIPTS_1607, "_gated.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _serve(self, status, target):
+        import http.server
+        import threading
+        hits = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                if self.path == "/start":
+                    self.send_response(status)
+                    self.send_header("Location", target(self.server.server_address[1]))
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return srv.server_address[1], hits
+
+    def _allow(self, asked, verdict):
+        def allow(host, path):
+            asked.append((host, path))
+            v = verdict(host, path)
+            return {"allowed": v, "reason": "test rule", "host": host, "path": path}
+        return allow
+
+    def _open(self, m, url, allow):
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            try:
+                with m.urlopen(url, timeout=5, allow=allow) as r:
+                    return 0, r.read(), err.getvalue()
+            except SystemExit as e:
+                return e.code, None, err.getvalue()
+
+    def test_a_refused_target_receives_nothing_and_ends_on_seven(self):
+        m = self._mod()
+        port, hits = self._serve(302, lambda p: f"http://127.0.0.1:{p}/private?q=1")
+        asked = []
+        code, body, err = self._open(m, f"http://127.0.0.1:{port}/start",
+                                     self._allow(asked, lambda h, p: not p.startswith("/private")))
+        self.assertEqual(code, 7, err)
+        self.assertEqual(hits, ["/start"])
+        self.assertIn(("127.0.0.1:%d" % port, "/private?q=1"), asked)
+        self.assertIn("REFUSED", err)
+
+    def test_an_unknown_target_ends_on_eight(self):
+        m = self._mod()
+        port, hits = self._serve(302, lambda p: f"http://127.0.0.1:{p}/maybe")
+        code, body, err = self._open(m, f"http://127.0.0.1:{port}/start",
+                                     self._allow([], lambda h, p: None if p == "/maybe" else True))
+        self.assertEqual(code, 8, err)
+        self.assertEqual(hits, ["/start"])
+
+    def test_another_host_is_asked_on_its_own_rules(self):
+        m = self._mod()
+        port, hits = self._serve(302, lambda p: f"http://localhost:{p}/x")
+        asked = []
+        code, body, err = self._open(m, f"http://127.0.0.1:{port}/start",
+                                     self._allow(asked, lambda h, p: not h.startswith("localhost")))
+        self.assertEqual(code, 7, err)
+        self.assertIn(("localhost:%d" % port, "/x"), asked)
+        self.assertEqual(hits, ["/start"])
+
+    def test_a_permitted_redirect_is_followed_308_included(self):
+        m = self._mod()
+        for status in (301, 302, 307, 308):
+            port, hits = self._serve(status, lambda p: f"http://127.0.0.1:{p}/open")
+            code, body, err = self._open(m, f"http://127.0.0.1:{port}/start", self._allow([], lambda h, p: True))
+            self.assertEqual((code, body, hits), (0, b"ok", ["/start", "/open"]), status)
+
+    def test_a_second_redirect_handler_is_refused(self):
+        m = self._mod()
+        with self.assertRaises(TypeError):
+            m.gated_opener(None, urllib.request.HTTPRedirectHandler)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -104,44 +104,15 @@ import _tls                           # noqa: E402
 from _robots import (allowed, full_path, rules_fingerprint,  # noqa: E402
                      verdict, wire_url)
 from _ua import UA                    # noqa: E402
+import _gated                         # noqa: E402
+from _gated import RedirectRefused    # noqa: E402
 
 
-class RedirectRefused(Exception):
-    """A redirect whose TARGET the rules refuse, or cannot decide (#1605)."""
-
-    def __init__(self, decision, target, code):
-        super().__init__(target)
-        self.decision, self.target, self.code = decision, target, code
-
-
-class GatedRedirect(urllib.request.HTTPRedirectHandler):
-    """**A redirect is a NEW request, and the guard is taken again on its target.**
-
-    #1605, 2026-12-07 12:45Z: `https://www.zhaopin.com/sou/jl530/` answered 30x to
-    `/jobs/?jl=530`, which `Disallow: /*?*` refuses. The default opener followed it,
-    and the guard had been taken on the requested URL only; the record named the
-    target in `final_url` and the packet had already left. Here the guard runs on
-    EVERY target, host included -- a redirect may change host, and then it is that
-    host's rules that decide -- and a refusal or an unknown stops the chain BEFORE
-    the request is built. The model is `zhaopin.py`'s handler (PR #1604)."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        target = urllib.parse.urljoin(req.full_url, newurl)
-        t = urllib.parse.urlsplit(target)
-        g = allowed(t.netloc, full_path(t))
-        if not g["allowed"]:
-            raise RedirectRefused(g, target, code)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
-
-
+# #1605 / #1607: the guard is taken again on EVERY redirect target, host included,
+# by the shared opener; `_urlopen` keeps `urlopen`'s signature so a bench spies on it.
 def _urlopen(req, timeout=None, context=None):
-    """`urlopen`'s signature, through an opener whose redirects are GATED.
-
-    `urlopen(context=…)` builds its own opener with the default redirect handler,
-    so it cannot carry the guard; this is the one call every fetch goes through."""
-    https = (urllib.request.HTTPSHandler(context=context) if context is not None
-             else urllib.request.HTTPSHandler())
-    return urllib.request.build_opener(GatedRedirect, https).open(req, timeout=timeout)
+    return _gated.urlopen(req, timeout=timeout, context=context,
+                          allow=lambda host, path: allowed(host, path))
 
 # **Three codes for three facts, and they are not interchangeable.** This
 # repository spent a day establishing that a refusal written in the rules, an
@@ -550,13 +521,8 @@ def main():
             # rien trouve ». #1262.
             cache = cache_state(r.headers)
     except RedirectRefused as e:
+        # The handler has already said it on stderr; here it is RECORDED.
         g = e.decision
-        code = EXIT_UNKNOWN if g["allowed"] is None else EXIT_REFUSED
-        print(f"{'INDETERMINATE' if code == EXIT_UNKNOWN else 'REFUSED'}: "
-              f"{a.url} answered HTTP {e.code} towards {e.target}, and the rules "
-              f"of {urllib.parse.urlsplit(e.target).netloc} say: {g['reason']} "
-              f"**The redirect was not followed: no request went to the target.**",
-              file=sys.stderr)
         if a.out:
             # Both URLs are named: the one that DID receive a request and
             # answered with a redirect, and the target that received none.
@@ -564,12 +530,12 @@ def main():
                           rules=rules_fingerprint(
                               urllib.parse.urlsplit(e.target).netloc),
                           token=shown_token(),
-                          outcome=("indeterminate" if code == EXIT_UNKNOWN
+                          outcome=("indeterminate" if e.code == EXIT_UNKNOWN
                                    else "refused"),
-                          requested_url=a.url, redirect_status=e.code,
+                          requested_url=a.url, redirect_status=e.status,
                           redirect_target=e.target,
                           **({"would_have_sent": sent} if sent else {}))
-        return code
+        return e.code
     except urllib.error.HTTPError as e:
         status, body, landed = e.code, e.read(), e.geturl()
         enc = (e.headers.get("Content-Encoding") or "").strip().lower()
