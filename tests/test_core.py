@@ -10395,7 +10395,10 @@ class LalafoKgReadsVacanciesNeverCvsAndNeverThePhone(unittest.TestCase):
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None, max_pages=kw.get("max_pages"), since_days=kw.get("since_days")))
+            try:   # a run that exits (the tolerance) still hands its records to the assertions
+                mod.cmd_list(argparse.Namespace(limit=None, max_pages=kw.get("max_pages"), since_days=kw.get("since_days")))
+            except SystemExit:
+                pass
         return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), out.getvalue()
 
     def test_a_walk_with_a_recurring_promoted_card_and_the_two_counts(self):
