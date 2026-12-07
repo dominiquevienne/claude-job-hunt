@@ -67,6 +67,11 @@ PLACE_RE = re.compile(r'id="\d+-job-locations"[^>]*>(.*?)</div>', re.S)
 ICON_RE = re.compile(r'<mat-icon\b.*?</mat-icon>', re.S)
 
 
+# #1398 T5 lot 6: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:22Z (`search --what developpeur`): title, url, ledger_id filled on every one of the 20 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

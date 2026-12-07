@@ -137,6 +137,11 @@ VOID = {"br", "img", "input", "path", "use", "source", "meta", "hr"}
 PAYLOAD = re.compile(r'data-atx-onpageview-payload="([^"]+)"')
 
 
+# #1398 T5 lot 6: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:26Z (`search --site stepstone-de --keyword Informatiker --pages 1`): title, url, ledger_id filled on every one of the 25 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def sweep_exit_code(truncated):
     """0 when the sweep finished, 6 when the platform cut it short.
 
