@@ -1,0 +1,22 @@
+# Board measurement — Employment Vanuatu (`employmentvanuatu.gov.vu`, Vanuatu): the government's employment portal, run with the Chamber of Commerce and the Council of Trade Unions — **the connection times out on two reads**; a public employment service whose transport fails; blocked, a measure to redo
+
+<!-- verified: 2026-12-07 -->
+
+<!-- hosts: employmentvanuatu.gov.vu -->
+<!-- script: none -->
+<!-- countries: VU -->
+<!-- content: indeterminate · **`https://employmentvanuatu.gov.vu/`: `URLError: timed out` on two reads at 20 s (09:09 UTC); no rules read (`certain: False`). A search showed Port Vila listings on its front (office administrator, financial controller) and its own «About the site»** · 2026-12-07 -->
+<!-- witness: none read · 2026-12-07 -->
+<!-- route: none -->
+**Found by the Vanuatu search of #1387 (a country never searched) — the hosts
+the country page already named first, then a search — measured 2026-12-07
+09:09–09:13 UTC by the declared client, the guard on the exact path first,
+`bin/fetch-body.py`, two reads.** The method is written on #1387; no composed
+host names. *A measurement, not an adapter.*
+
+```
+GET https://employmentvanuatu.gov.vu/   timeout ×2
+```
+
+`route: none` under the validated class: a public employment service whose
+transport fails. Its `adapter` ticket is labelled `blocked`.
