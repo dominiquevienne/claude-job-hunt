@@ -85,6 +85,11 @@ ICON = {"map-pin": "location_text", "briefcase": "category", "banknote": "salary
 _PACE = {}
 
 
+# #1398 T5 lot 5: what a `jobs` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:12–06:16Z: title, url, ledger_id filled on every one of the 8 records it emitted.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

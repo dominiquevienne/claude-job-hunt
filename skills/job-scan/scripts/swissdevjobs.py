@@ -47,6 +47,11 @@ API = "https://swissdevjobs.ch/api/jobsLight"
 SITE = "https://swissdevjobs.ch"
 
 
+# #1398 T5 lot 5: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:12–06:16Z: title, url, ledger_id filled on every one of the 202 records it emitted.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
