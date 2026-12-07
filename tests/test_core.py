@@ -6562,6 +6562,77 @@ class CitiesAreComparedThroughTheSharedFold(unittest.TestCase):
         self.assertEqual(swissdevjobs.fold("Zürich"), "zurich")
 
 
+class JobberMdReadsTheApiItsPagesCallAndNeverItsContactFields(unittest.TestCase):
+    """**`jobber_md.py`, 2026-12-07 (#1504).** `jobber.md` renders page one only (`?page=N` and
+    `/en/jobs/N/` serve the same 36 jobs); the list is `api.jobber.md/jobs/filters`, the
+    `API_URL` of the site's own bundle, asked 200 a page to `totalPages` — 1 342 jobs against
+    the API's `total` 1 342, equal. `contactEmail` and `contactPhoneNumber` are fields of the
+    list: never emitted, named in `withheld_fields` when the source filled them. `salaryMin: 1`
+    is a placeholder, emitted as no salary. Mutated (`-B`, detached copy): the `totalPages`
+    stop removed → the fake raises on page 3; the dedup removed → the equal case reddens;
+    «short» made «equal» → the gap case reddens; the placeholder rule dropped → the salary
+    case reddens; the contact declaration made constant `[]` → the contacts case reddens;
+    the anonymity rule dropped → the anonymous case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobber_md", os.path.join(SCRIPTS, "jobber_md.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _job(i, title="Manager", org="VICTORIABANK S.A.", email="", phone="", smin=1, anon=False):
+        return {"id": i, "state": "ACTIVE", "createdAt": "2026-12-07", "salaryMin": smin, "salaryMax": None,
+                "exchangeRange": "MDL", "title": title, "location": "Ungheni, Moldova", "cityName": "Ungheni",
+                "categoryNameKey": "category_sales", "companyAnonymous": anon, "organizationName": org,
+                "contactEmail": email, "contactPhoneNumber": phone, "isHot": False}
+
+    def _list(self, pages, total):
+        mod = self._mod()
+        self.asked = []
+
+        def get_json(url, lang):
+            n = int(re.search(r"page=(\d+)", url).group(1))
+            self.asked.append(n)
+            if n > len(pages):
+                raise AssertionError(f"walked past totalPages: {url}")
+            return 200, {"jobs": pages[n - 1], "page": n, "limit": 200, "total": total, "totalPages": len(pages)}
+        mod.get_json = get_json
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, lang="en"))
+        return {r["id"]: r for r in (json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{"))}, err.getvalue(), out.getvalue()
+
+    def test_two_pages_a_repeated_id_and_the_total_is_equal(self):
+        rows, err, _ = self._list([[self._job(12465), self._job(12474)], [self._job(12474), self._job(7041)]], 3)
+        self.assertEqual(sorted(rows), ["12465", "12474", "7041"])
+        self.assertEqual(self.asked, [1, 2])
+        self.assertEqual((rows["12465"]["ledger_id"], rows["12465"]["url"], rows["12465"]["employer"]),
+                         ("jobber_md:12465", "https://jobber.md/en/job/x/12465/", "VICTORIABANK S.A."))
+        self.assertIn("3 emitted, the board states 3 — equal.", err)
+
+    def test_a_total_above_the_emitted_is_named_short(self):
+        _, err, _ = self._list([[self._job(1)]], 4)
+        self.assertIn("1 emitted, the board states 4 — 3 short", err)
+        self.assertNotIn("equal", err)
+
+    def test_one_is_a_placeholder_not_a_salary(self):
+        rows, _, _ = self._list([[self._job(1, smin=1), self._job(2, smin=15000)]], 2)
+        self.assertEqual((rows["1"]["salary_min"], rows["2"]["salary_min"]), (None, 15000))
+
+    def test_contact_fields_never_leave_and_are_declared_when_filled(self):
+        rows, _, raw = self._list([[self._job(1, email="hr@vb.md", phone="068107575"), self._job(2)]], 2)
+        self.assertNotIn("hr@vb.md", raw)
+        self.assertNotIn("068107575", raw)
+        self.assertEqual((rows["1"]["withheld_fields"], rows["1"].get("contacts_withheld")), (["email", "telephone"], True))
+        self.assertEqual(rows["2"]["withheld_fields"], [])
+        self.assertNotIn("contacts_withheld", rows["2"])
+
+    def test_an_anonymous_company_is_not_named(self):
+        rows, _, _ = self._list([[self._job(1, org="Secret SRL", anon=True)]], 1)
+        self.assertEqual((rows["1"]["employer"], rows["1"]["employer_anonymous"]), (None, True))
+
+
 class TravelIsADegreeNotAFact(unittest.TestCase):
     """The plugin had two configuration keys, a detector and written doctrine
     for the driving licence, and **nothing at all for business travel**, which
