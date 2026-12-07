@@ -11307,6 +11307,56 @@ class ZaplataWalksEachCategoryAgainstItsOwnOfferCount(unittest.TestCase):
         self.assertIn("every list yielded exactly its own offerCount.", err)
 
 
+class AlfredReadsTheJobSitemapAndEachPagesOwnData(unittest.TestCase):
+    """**`alfred.py`, 2026-12-07 (#1456).** The front's `__NEXT_DATA__` carries 27 jobs and the
+    board's `totalCount`; `?page=N` serves page one again and `/api/*` is refused. The job sitemap
+    names every job; each page's `initialJobData.job` says whether it is open (`expired`,
+    `deadline`); a standing general application is told by its slug or title («Almenn umsókn»),
+    NOT by `typeId` (2 covered 316 entries on 2026-12-07, vacancies among them). Vacancies are
+    compared with `totalCount`. Mutated (`-B`, detached copy): the expired filter removed → the
+    walk case reddens; the deadline filter removed → the walk case reddens; the general-application kind
+    removed → the walk case reddens; the string branch of `jobTypes` removed → the walk case
+    reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_alfred", os.path.join(SCRIPTS, "alfred.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(props):
+        return '<script id="__NEXT_DATA__" type="application/json">' + json.dumps({"props": {"pageProps": props}}) + "</script>"
+
+    def _job(self, i, type_id=1, expired=False, deadline="2099-12-18"):
+        return self._page({"initialJobData": {"job": {
+            "id": i, "title": "Almenn umsókn" if type_id == 2 else f"Starf {i}", "slug": f"almenn-umsokn-{i}" if type_id == 2 else f"starf-{i}", "typeId": type_id, "expired": expired, "deadline": deadline,
+            "published": "2026-12-07T15:22:43Z", "brand": {"name": "Hafnarfjarðarbær"}, "jobTypes": ["Fullt starf"],
+            "addresses": [{"formatted": "Hafnarfjörður"}], "description": "Hafið samband: jon@hfj.is"}}})
+
+    def test_the_sitemap_the_pages_and_the_count(self):
+        mod = self._mod()
+        B = "https://alfred.is"
+        pages = {
+            B + "/": self._page({"jobs": {"jobs": [], "totalCount": 2, "totalPages": 1}}),
+            B + "/sitemap-jobs.xml": "".join(f"<url><loc>{B}/starf/s{i}</loc></url>" for i in range(1, 6)),
+            B + "/starf/s1": self._job(1), B + "/starf/s2": self._job(2),
+            B + "/starf/s3": self._job(3, type_id=2, deadline=None),
+            B + "/starf/s4": self._job(4, expired=True), B + "/starf/s5": self._job(5, deadline="2020-01-01"),
+        }
+        mod.get = lambda url: (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([(r["id"], r["kind"]) for r in rows], [("1", "job"), ("2", "job"), ("3", "general_application")])
+        self.assertEqual((rows[0]["employer"], rows[0]["job_types"], rows[0]["places"], rows[0]["closes"]),
+                         ("Hafnarfjarðarbær", ["Fullt starf"], ["Hafnarfjörður"], "2099-12-18"))
+        self.assertNotIn("jon@hfj.is", out.getvalue())
+        self.assertIn("1 held expired by the board, 1 past their own deadline — **3 open emitted** — 2 vacancies, 1 standing general application(s)", err.getvalue())
+        self.assertIn("2 open vacancies, the board states 2 — equal.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
