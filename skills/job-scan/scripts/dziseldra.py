@@ -79,6 +79,8 @@ import json
 import os
 import re
 import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -139,8 +141,41 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 _PACE = Pace("dziseldra.com", own=3.0)
 
 #  This host answers in 60 to 108 seconds, measured. The house default of 60 would
-#  time out on a body that is arriving.
+#  time out on a body that is arriving. On 2026-12-07 its rules file alone took 61 s
+#  and a stack at 75 s was still in `socket.create_connection` (#1546): the slowness
+#  is in ACCEPTING the connection, so 180 s is the slowest answer seen (108 s) with
+#  two thirds of it again as headroom, and not a guess.
 TIMEOUT = 180
+
+#  While a request waits, a line at least this often (#1546): a slow host and a hang
+#  print the same thing -- nothing -- unless the adapter says it is waiting.
+WAIT_NOTE_EVERY = 20
+
+
+class waiting:
+    """Say, every WAIT_NOTE_EVERY seconds, that a request is still waiting.
+
+    A thread and an Event, nothing more: the request itself is untouched, and a
+    fast answer prints nothing at all."""
+
+    def __init__(self, url, every=None):
+        self.url, self.every = url, every or WAIT_NOTE_EVERY
+        self.done = threading.Event()
+
+    def _beat(self):
+        t0 = time.monotonic()
+        while not self.done.wait(self.every):
+            note(f"waiting for {urllib.parse.urlsplit(self.url).netloc}, "
+                 f"{time.monotonic() - t0:.0f} s ({self.url}); this host has answered "
+                 f"in 60-108 s, the timeout is {TIMEOUT} s")
+
+    def __enter__(self):
+        threading.Thread(target=self._beat, daemon=True).start()
+        return self
+
+    def __exit__(self, *exc):
+        self.done.set()
+        return False
 
 
 class ShapeMoved(Exception):
@@ -167,6 +202,11 @@ def gate(url):
 
 
 def get(url):
+    with waiting(url):
+        return _get(url)
+
+
+def _get(url):
     gate(url)
     _PACE.wait()
     req = urllib.request.Request(wire_url(url), headers={
@@ -184,7 +224,10 @@ def get(url):
     except urllib.error.HTTPError as e:
         return e.code, "", url
     except (urllib.error.URLError, OSError) as e:
-        die(f"{url}: {type(e).__name__}: {e}")
+        die(f"{url}: {type(e).__name__}: {e} -- at "
+            f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}, timeout {TIMEOUT} s; "
+            f"this host has answered in 60-108 s, so a transport end here is presumed "
+            f"transient until it repeats")
 
 
 # ---------------------------------------------------------------- pure readers

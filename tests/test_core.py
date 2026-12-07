@@ -68871,5 +68871,33 @@ class BusinessTmSaysItsCostUpFrontAndProgressesWhileItWalks(unittest.TestCase):
         self.assertEqual(len(out.getvalue().splitlines()), 10)
 
 
+class DziseldraSaysItIsWaitingOnASlowHost(unittest.TestCase):
+    """#1546. The host takes about 60 s to ACCEPT a connection; with a 180 s timeout the
+    adapter printed nothing for ten minutes, which reads exactly like a hang. While a
+    request waits it now says so; a fast answer prints nothing."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1546_dz", os.path.join(SCRIPTS, "dziseldra.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_a_slow_request_is_said_and_a_fast_one_is_not(self):
+        import time as _time
+        m = self._m()
+        notes = []
+        m.note = notes.append
+        m.WAIT_NOTE_EVERY = 0.05
+        m._get = lambda url: (_time.sleep(0.3), (200, "[]", url))[1]
+        self.assertEqual(m.get("https://dziseldra.com/api/getjobs/?page=1")[0], 200)
+        slow = [n for n in notes if n.startswith("waiting for dziseldra.com, ")]
+        self.assertTrue(slow, notes)
+        notes.clear()
+        m._get = lambda url: (200, "[]", url)
+        m.get("https://dziseldra.com/api/getjobs/?page=2")
+        _time.sleep(0.15)
+        self.assertEqual(notes, [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
