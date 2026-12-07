@@ -147,7 +147,8 @@ def cmd_list(a):
         if code != 200:
             die(f"{url}: HTTP {code}", EXIT_PARTIAL if page > 1 else EXIT_BROKEN)
         if page == 1:
-            m = TOTAL_RE.search(text(re.sub(r"<title>.*?</title>", " ", body, flags=re.S)) or "")
+            # the title says «총 2,116건의 검색결과»; the in-page figure is «총 2,114 건» — `(?!의)` takes the latter
+            m = TOTAL_RE.search(text(body) or "")
             stated = int(m.group(1).replace(",", "")) if m else None
             pages = min(math.ceil((stated or 0) / PER_PAGE), a.max_pages)
         found = cards(body)

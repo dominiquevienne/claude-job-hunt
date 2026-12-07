@@ -11418,7 +11418,7 @@ class JobKoreaIsReadByQueryNeverWhole(unittest.TestCase):
     serves 20 `CardJob` cards. A run walks to `--max-pages`, names what lies beyond, and always says
     it is a keyword's view, not the board. Mutated (`-B`, detached copy): the cap line removed → the
     cap case reddens; the dedup removed → the cap case reddens; the «not the board» sentence removed
-    → the cap case reddens; the title stripped from the total's source → the cap case reddens (the
+    → the cap case reddens; the `(?!의)` of the total pattern removed → the cap case reddens (the
     title's «총 2,116건의» would be taken)."""
 
     def _mod(self):
