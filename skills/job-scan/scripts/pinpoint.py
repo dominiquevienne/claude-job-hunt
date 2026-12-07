@@ -106,6 +106,11 @@ TENANT_RE = re.compile(r"https?://([a-z0-9][a-z0-9-]*)\.pinpointhq\.com", re.I)
 UUID_RE = re.compile(r"/postings/([0-9a-f-]{36})", re.I)
 
 
+# #1398 T5 lot 9: what a `jobs` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:41–18:24:42Z (`jobs --tenant menzies`): title, url, ledger_id filled on every one of the 83 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

@@ -98,6 +98,11 @@ SECTIONS = {"JobDescription": "description",
             "ApplicantCriteria": "applicant_criteria"}
 
 
+# #1398 T5 lot 9: what a `jobs` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:44–18:24:47Z (`jobs --tenant businessfrance-recrute`): title, url, ledger_id filled on every one of the 21 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

@@ -63,6 +63,11 @@ TIMEOUT = 120
 CRAWL_DELAY = 10.0
 
 
+# #1398 T5 lot 9: what a `jobs` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:32–18:24:36Z (`jobs --domain recrutement.monoprix.fr`): title, url, ledger_id filled on every one of the 667 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

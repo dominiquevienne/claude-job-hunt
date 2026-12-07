@@ -9,18 +9,14 @@
 # declared, and on a list longer than its frozen length.
 adzuna.py
 apec.py
-ats.py
 batiactu.py
 bebee.py
 computrabajo.py
 cubisima.py
-digitalrecruiters.py
 empleate.py
 encuentra24.py
-flatchr.py
 francetravail.py
 hiringcafe.py
-icims.py
 jobology.py
 jobroom.py
 jobstore.py
@@ -30,16 +26,8 @@ michaelpage.py
 mihnati.py
 onape.py
 oposiciones.py
-oraclecloud.py
-personio.py
 philjobnet.py
-pinpoint.py
-recruitee.py
-solique.py
 successfactors.py
-talentsoft.py
-umantis.py
 vieclam24h.py
-workday.py
 wttj.py
 zrs.py
