@@ -10,7 +10,6 @@
 adzuna.py
 albedis.py
 apec.py
-applifly.py
 ats.py
 batiactu.py
 bebee.py

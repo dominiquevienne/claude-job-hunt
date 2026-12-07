@@ -84,6 +84,11 @@ SOURCE = "applifly"
 
 EXIT_BROKEN, EXIT_GONE, EXIT_REFUSED, EXIT_UNKNOWN = 2, 3, 7, 8
 
+# #1398 T5: what a `search` run must produce to count as working -- measured LIVE on
+# 2026-12-07 11:0xZ on jobs.meanquest.ch, read from the open listing (#1550): title, url,
+# ledger_id filled on all 10 records, 10 linked.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
 # The shell, identified by what it *is* rather than by its length: a script
 # that reloads the page with a `source` parameter taken from the referrer.
 SHELL = re.compile(r"document\.referrer[\s\S]{0,400}?location\.href", re.I)
@@ -143,13 +148,25 @@ class Client:
         # `shared/plausible-and-false.md` in its silent, no-flag form.
         self._opener = urllib.request.build_opener(_NoRedirect)
 
-    def url(self, path, **params):
-        q = {"language": self.language, "source": SOURCE}
+    def url(self, path, source=True, **params):
+        q = {"language": self.language}
+        if source:
+            q["source"] = SOURCE
         q.update({k: v for k, v in params.items() if v is not None})
         return f"https://{self.host}{path}?" + urllib.parse.urlencode(q)
 
-    def get(self, path, **params):
+    def refusal(self, path, **params):
+        """The written rule that refuses this path WITH `source`, or `None`.
+
+        #1550: `jobs.meanquest.ch` writes `Disallow: /*?*source=*` to everyone.
+        The intention is honoured, never worked around: `source` is never renamed
+        or encoded, it is simply not sent where it is refused."""
         u = self.url(path, **params)
+        a = robots_allowed(self.host, full_path(urllib.parse.urlsplit(u)))
+        return a.get("rule") if a["allowed"] is False else None
+
+    def get(self, path, source=True, **params):
+        u = self.url(path, source=source, **params)
         req = urllib.request.Request(u, headers={
             "User-Agent": UA,
             "Accept": "text/html,application/xhtml+xml",
@@ -258,12 +275,62 @@ def card(cli, ident, body, url, with_text=False):
     return out
 
 
+LIST_CARD = re.compile(
+    r'<a\b[^>]*?\bhref="(?:\.\./|/)?job/view-job\.php\?id=(\d+)[^"]*"[^>]*>\s*'
+    r'<h3[^>]*>(.*?)</h3>', re.S)
+LIST_PLACE = re.compile(r'Lieu de travail:</label></th>\s*<td[^>]*>(.*?)</td>', re.S)
+LIST_DATE = re.compile(r'<span class="date"\s*>(\d{2}/\d{2}/\d{4})</span>')
+LIST_EMPLOYER = re.compile(r'<span class="empNameList"><span>-\s*</span>(.*?)</span>', re.S)
+
+
+def _txt(s):
+    return re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def listing_cards(cli, body, rule):
+    """What the OPEN listing carries, for a tenant whose advert pages are refused.
+
+    #1550. The advert page needs `source=`, which the tenant refuses in writing, so
+    it is NOT opened: each record says so in `ad_page`, and its `url` is the link the
+    listing itself prints -- the one a person's browser follows."""
+    out, chunks = [], body.split('<div class="singleResult')[1:]
+    for chunk in chunks:
+        m = LIST_CARD.search(chunk)
+        if not m:
+            continue
+        ident = m.group(1)
+        place, when = LIST_PLACE.search(chunk), LIST_DATE.search(chunk)
+        who = LIST_EMPLOYER.search(chunk)
+        out.append({
+            "id": ident,
+            "ledger_id": f"applifly:{cli.host}:{ident}",
+            "url": cli.url("/job/view-job.php", source=False, id=ident),
+            "host": cli.host,
+            "title": _txt(m.group(2)) or None,
+            "company": _txt(who.group(1)) if who else None,
+            # The cell also carries the employer in a HIDDEN span; it is cut off.
+            "location_text": (_txt(place.group(1).split('<span style="display:none"')[0])
+                              .replace(" , ", ", ") or None if place else None),
+            "posted_text": when.group(1) if when else None,
+            "read_from": "listing",
+            "ad_page": f"not opened: this tenant's robots.txt writes "
+                       f"`Disallow: {rule}` to everyone, and the advert page "
+                       f"answers only with `source=`",
+        })
+    return out
+
+
 def cmd_search(a):
     cli = Client(a.host, a.language, a.delay)
     v = cli.check_robots()
     if v["state"] != "read":
         note(f"robots.txt: {v['reason']}")
-    code, body, url = cli.get("/jobs.php")
+    rule = cli.refusal("/jobs.php")
+    if rule:
+        note(f"{cli.host}/robots.txt writes `Disallow: {rule}` to everyone (#1550): "
+             f"`source` is NOT sent -- never renamed, never encoded. The listing "
+             f"is read without it.")
+    code, body, url = cli.get("/jobs.php", source=not rule)
     if code != 200:
         die(f"{url}: HTTP {code}")
     guard(body, url)
@@ -277,6 +344,20 @@ def cmd_search(a):
             "The listing answered 200 and carried no `view-job.php?id=` link. "
             "On this platform that is either an empty board or a shell — "
             "`guard()` ruled out the shell, so it is the board.")))
+        return
+    ad_rule = cli.refusal("/job/view-job.php", id=ids[0])
+    if ad_rule:
+        rows = listing_cards(cli, body, ad_rule)
+        rows = rows[:a.limit] if a.limit else rows
+        for r in rows:
+            print(json.dumps(r, ensure_ascii=False))
+        note(f"{len(rows)} ad(s) from the LISTING of {len(ids)} linked. **The advert "
+             f"pages are not opened**: they answer only with `source=`, and this "
+             f"tenant refuses `Disallow: {ad_rule}` in writing. Each record says so "
+             f"in `ad_page`; no microdata, contract type or description follows.")
+        if len(rows) < min(len(ids), a.limit or len(ids)):
+            note(f"{min(len(ids), a.limit or len(ids)) - len(rows)} linked id(s) "
+                 f"carried no readable card and were not emitted.")
         return
     kept = 0
     for ident in ids[:a.limit] if a.limit else ids:
@@ -308,6 +389,13 @@ def cmd_ad(a):
             f"parameters is not a shorter URL, it is a different page.")
     cli = Client(parts.netloc, (q.get("language") or [a.language])[0], a.delay)
     cli.check_robots()
+    rule = cli.refusal(parts.path, id=ident)
+    if rule:
+        die(f"{a.url}: this tenant's robots.txt writes `Disallow: {rule}` to everyone, "
+            f"and its advert page answers only with `source=` (#1550). **Not "
+            f"opened** -- the parameter is never renamed or encoded. `search "
+            f"--host {cli.host}` emits what the open listing carries for this id.",
+            EXIT_REFUSED)
     code, body, url = cli.get(parts.path, id=ident)
     if code in (301, 302, 303, 307, 308):
         die(f"{a.url}: HTTP {code} — this id does not resolve. On the measured "

@@ -2,7 +2,7 @@
 
 <!-- hosts: per-tenant -->
 <!-- script: applifly.py -->
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-07 -->
 <!-- countries: CH -->
 
 A Swiss applicant-tracking system. **Employers front it with their own vanity
@@ -137,6 +137,19 @@ permission one (#74). It closes `/admin/`, `/candidate/`, `/employer/`,
 `/company_area/`, `/ws/` and the worker back-offices; it **allows**
 `/sitemap.xml` and the public assets; **it names no AI agent**; and neither
 `/jobs.php` nor `/job/view-job.php` is refused.
+
+**Since 2026-12-07 that no longer holds on `jobs.meanquest.ch` (#1550).** Its
+`robots.txt` (HTTP 200, 3 196 bytes) writes **`Disallow: /*?*source=*`** to
+`User-agent: *`. The advert page answers only with `source=`, so on this tenant
+**every advert URL that works is refused in writing**. The intention is honoured
+and `source` is never renamed or encoded. `search` reads `/jobs.php?language=fr`
+WITHOUT the parameter (allowed; 10 links on 2026-12-07 11:01Z) and emits what the
+listing card carries: id, title, employer, place and date, with `read_from:
+listing` and an `ad_page` line quoting the rule. It never opens the advert, so no
+microdata, contract type or description follows. `ad` on this tenant ends with exit 7
+and the rule quoted. Whether other tenants wrote the same rule is not measured;
+the adapter asks `robots.txt` on each exact URL, so a tenant without it is still
+read in full.
 
 **It also names the boards this ATS syndicates to**, one `Disallow` per
 apply-bridge: `adzunaApply.php`, `broadbeanApply.php`, `careerjetApply.php`,

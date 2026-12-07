@@ -67164,7 +67164,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 261, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543
+        self.assertGreaterEqual(n, 262, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -68407,6 +68407,48 @@ class FetchBodyTakesTheGuardAgainOnEveryRedirectTarget(unittest.TestCase):
                                   os.path.join(d, "b.html"))
         self.assertEqual(code, 0, err)
         self.assertEqual(hits, ["/start", "/open"])
+
+
+class AppliflyReadsTheOpenListingWhereSourceIsRefusedInWriting(unittest.TestCase):
+    """#1550. jobs.meanquest.ch writes `Disallow: /*?*source=*` to everyone, and its advert
+    pages answer only with `source=`. The listing is read WITHOUT the parameter (never
+    renamed or encoded), the advert pages are not opened, and each record says so."""
+
+    CARD = ('<div class="singleResult responsiveOnly" role="listitem"><div class="details">'
+            '<a href="../job/view-job.php?id=1479-admin-ecublens&language=fr"  target="_parent" ><h3 >  Administrateur.rice des ventes </h3></a>'
+            '<table><tr><th><label>Lieu de travail:</label></th><td > <span> <span >Suisse</span>, <span >Vaud</span>, '
+            '<span class="citySpan">Ecublens</span> </span> <span style="display:none" > <span class="empNameList"><span>- </span>Meanquest SA</span></span> </td></tr></table>'
+            '<div class="date right "> <span class="date" >04/12/2026</span> </div></div>')
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1550_af", os.path.join(SCRIPTS, "applifly.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_search_reads_the_listing_without_source_and_opens_no_advert(self):
+        m = self._m()
+        asked, body = [], self.CARD + " " * 500
+        m.Client.check_robots = lambda cli: {"state": "read", "sweep": True}
+        m.Client.refusal = lambda cli, path, **p: "/*?*source=*"
+
+        def get(cli, path, source=True, **params):
+            u = cli.url(path, source=source, **params)
+            asked.append(u)
+            return 200, body, u
+        m.Client.get = get
+        m.note = lambda msg: None
+        out = io.StringIO()
+        a = argparse.Namespace(host="jobs.meanquest.ch", language="fr", delay=0, limit=None, with_text=False)
+        with contextlib.redirect_stdout(out):
+            m.cmd_search(a)
+        self.assertEqual(asked, ["https://jobs.meanquest.ch/jobs.php?language=fr"])
+        (r,) = [json.loads(line) for line in out.getvalue().splitlines()]
+        self.assertEqual((r["ledger_id"], r["title"], r["company"], r["location_text"], r["posted_text"]),
+                         ("applifly:jobs.meanquest.ch:1479", "Administrateur.rice des ventes", "Meanquest SA",
+                          "Suisse, Vaud, Ecublens", "04/12/2026"))
+        self.assertNotIn("source", r["url"])
+        self.assertIn("/*?*source=*", r["ad_page"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
