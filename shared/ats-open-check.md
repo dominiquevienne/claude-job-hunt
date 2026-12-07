@@ -446,6 +446,13 @@ names the hiring employer with a `sameAs` link to their own site — see
 
 ### persigo.ch — a clean 404, and no expiry date at all
 
+*Since the Nuxt rebuild of 2026-12 (#1391):* the ad path is `/stelle/<token>`.
+The old path below still serves the same page. The JobPosting is read from the
+page's `__NUXT_DATA__` payload (`GoogleJob`), and **it now carries a
+`validThrough`**. On 7 of 7 ads sampled on 2026-12-07 it lay in the future.
+Whether it is a real expiry is not established, so read `datePosted` too.
+The section below is the board as it was before 2026-12.
+
 - Path: `www.persigo.ch/stelle-finden/stelle/<token>/`, the token six
   alphanumeric characters. **The token alone rebuilds the URL.**
 

@@ -494,7 +494,7 @@ by subtraction on his side: members, not cardinal.*
 | `onape` | **present** | `{raw_count} <loc> in the sitemap, {len(urls)} distinct`; `parsed to zero <loc> from {len(body)} characters` (dies) | READ |
 | `oposiciones` | **present** | `{} announcements match — fq={}` — Solr's `numFound`, **written with `.format()`** (blind spot 3); *a real zero: the live filter was applied and echoed back* | READ |
 | `oraclecloud` | **present** | `the endpoint reports {total} jobs and returned none of them` (dies); `{n} returned of {total}` | READ |
-| `persigo` | **present** | `{kept} emitted, {len(rows)} read, board states {stated} (complete \| — N short)`; *the board is not empty — all N ads were filtered out*; dies on no `listitem` | RUN · `0 emitted, 888 read, board states 888 (complete)` on a filter that matches nothing |
+| `persigo` | **present** | `{kept} emitted, {len(rows)} read over {page} page(s), board states {total} (complete \| — N short)`; *the board is not empty — all N ads were filtered out*; dies on no `jobs-` entry in the Nuxt payload (was: no `listitem`, before 2026-12) | RUN · `0 emitted, 888 read, board states 888 (complete)` on a filter that matches nothing |
 | `personio` | **present** | `no <position> elements in {len(body)} characters of feed` (dies); `{with_text} of {len(blocks)} carry a description` | READ |
 | `philjobnet` | absent | `page {page} carried no job card — stopping`, then `zero_note`; **declares, no second figure** | RUN · 10 on page 1 |
 | `pinpoint` | **present** | dies when the `data` key is missing — *the only container, so its absence is a read failure* — and names *a real zero* on an empty list | READ |

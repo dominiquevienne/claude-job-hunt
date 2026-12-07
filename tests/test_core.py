@@ -10428,7 +10428,7 @@ class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
         "jobstore.py", "jobup.py", "kalibrr.py",
         "keejob.py", "lmisjm.py", "meteojob.py",
         "michaelpage.py", "mihnati.py", "mycareersfuture.py",
-        "onape.py", "oraclecloud.py", "persigo.py",
+        "onape.py", "oraclecloud.py",
         "platsbanken.py", "randstad.py", "randstadfr.py",
         "solique.py", "sozialinfo.py", "ssge.py",
         "successfactors.py", "swissdevjobs.py", "taleez.py",
@@ -66673,7 +66673,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 189, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4 (2026-12-07)
+        self.assertGreaterEqual(n, 190, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07)
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66782,6 +66782,124 @@ class BrowserRoutesCheckTheirContractOnTheFirstAdvert(unittest.TestCase):
         # test holds is that each flag the prose names is one the parser takes
         self.assertEqual(self.cr.entries(self.log)[-1]["class"], "access_refused")
         self.assertEqual(rc, self.k.code("access_refused"))
+
+
+class PersigoReadsItsNuxtPayloadPageByPage(unittest.TestCase):
+    """#1391. On 2026-12-02 persigo.ch left TYPO3 for Nuxt: `list` exited 5
+    on 0 `listitem` blocks. Measured 2026-12-07: the listing serves ten ads per
+    page at `?page=N`, 850 stated, every page carrying its ads and the board's
+    `Total` in a `devalue`-serialised `__NUXT_DATA__`; an ad page carries no
+    ld+json any more, its JobPosting sits in that payload as `GoogleJob`.
+
+    The fixtures are synthetic and keep the SHAPE measured that day: a flat
+    array whose containers hold indices, a `Reactive` wrapper, a `jobs-` key.
+    """
+
+    def _load(self):
+        spec = importlib.util.spec_from_file_location(
+            "_t1391_persigo", os.path.join(SCRIPTS, "persigo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(tokens, total, key="jobs-/stelle-finden-----1"):
+        """A listing page in devalue form: every value is an index."""
+        flat = [None]
+        def put(v):
+            flat.append(v)
+            return len(flat) - 1
+        jobs = []
+        for t in tokens:
+            jobs.append(put({"RefCode": put(t), "JobTitle": put("Monteur " + t),
+                             "Region": put("Nidwalden"), "Sector": put("Holz"),
+                             "ContractTypes": put("Fest"),
+                             "Published": put("2026-12-04T08:00Z")}))
+        entry = put({"Jobs": put(jobs), "Total": put(total)})
+        data = put({key: entry})
+        flat[0] = ["Reactive", put({"data": data})]
+        return ('<html><script type="application/json" data-nuxt-data="nuxt-app" '
+                'id="__NUXT_DATA__">' + json.dumps(flat) + '</script></html>')
+
+    def _run(self, mod, pages, argv=("list",)):
+        import argparse
+        import contextlib
+        calls = []
+        def get(url):
+            calls.append(url)
+            return pages(url)
+        mod.get = get
+        a = argparse.Namespace(cmd="list", search=None, place=None, type=None,
+                               with_detail=False, max_pages=mod.MAX_PAGES)
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(a)
+            except SystemExit as e:
+                code = e.code
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
+        return code, rows, err.getvalue(), calls
+
+    def test_the_payload_is_read_through_its_indices(self):
+        mod = self._load()
+        jobs, total = mod.listing(self._page(["AAA111", "BBB222"], 850))
+        self.assertEqual(total, 850)
+        self.assertEqual([c["token"] for c in mod.cards(jobs)], ["AAA111", "BBB222"])
+        c = mod.cards(jobs)[0]
+        self.assertEqual((c["title"], c["location"], c["contract"], c["published"]),
+                         ("Monteur AAA111", "Nidwalden", "Fest", "2026-12-04T08:00Z"))
+
+    def test_the_sweep_pages_until_the_stated_total(self):
+        mod = self._load()
+        book = {1: ["A00001", "A00002"], 2: ["A00003", "A00004"], 3: ["A00005"]}
+        def pages(url):
+            n = int(url.rsplit("page=", 1)[1]) if "page=" in url else 1
+            return 200, self._page(book.get(n, []), 5, key=f"jobs-/stelle-finden-----{n}")
+        code, rows, err, calls = self._run(mod, pages)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in rows], ["A00001", "A00002", "A00003", "A00004", "A00005"])
+        self.assertEqual(len(calls), 3, "it must stop once the stated Total is read")
+        self.assertIn("board states 5 (complete)", err)
+        self.assertEqual(rows[0]["url"], "https://www.persigo.ch/stelle/A00001")
+        self.assertEqual(rows[0]["ledger_id"], "persigo:A00001")
+
+    def test_a_page_that_repeats_itself_ends_the_sweep_and_says_short(self):
+        mod = self._load()
+        def pages(url):
+            return 200, self._page(["R00001", "R00002"], 850)
+        code, rows, err, calls = self._run(mod, pages)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(calls), 2, "a repeated page is the end, not a loop to the ceiling")
+        self.assertIn("848 short", err)
+
+    def test_a_list_without_its_jobs_entry_is_a_shape_change(self):
+        mod = self._load()
+        code, rows, err, calls = self._run(
+            mod, lambda url: (200, '<div class="row listitem listitem-00G6LE">x</div>'))
+        self.assertEqual((code, rows), (5, []))
+        self.assertIn("page-shape change", err)
+
+    def test_the_ad_reads_googlejob_from_the_payload(self):
+        mod = self._load()
+        flat = [None]
+        def put(v):
+            flat.append(v)
+            return len(flat) - 1
+        g = put({"context": put("https://schema.org/"), "type": put("JobPosting"),
+                 "title": put("Monteur"), "datePosted": put("2026-12-04"),
+                 "validThrough": put("2027-01-04T00:00"),
+                 "jobLocation": put({"type": put("Place"),
+                                     "address": put({"addressLocality": put("Stans"),
+                                                     "addressRegion": put("NW")})})})
+        flat[0] = ["ShallowReactive", put({"data": put({"job": put({"GoogleJob": g,
+                                                                   "JobTitle": put("Monteur")})})})]
+        body = '<script type="application/json" id="__NUXT_DATA__">' + json.dumps(flat) + '</script>'
+        j = mod.job_posting(body)
+        self.assertEqual((j["title"], j["validThrough"]), ("Monteur", "2027-01-04T00:00"))
+        self.assertEqual(mod._address(j)["addressLocality"], "Stans")
+        self.assertIsNone(mod.job_posting("<html>no payload</html>"))
 
 
 if __name__ == "__main__":
