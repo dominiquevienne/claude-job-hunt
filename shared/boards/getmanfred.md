@@ -1,13 +1,45 @@
-# Board measurement — Manfred (`www.getmanfred.com`, Spain): tech and product, salaries shown on the offers — **the declared `sitemap-offers.xml` enumerates 1 661 offers, but it spans 2021→2026 and is NOT a live-inventory witness: only 96 carry a `lastmod` since July 2026 and 9 in October**; rules fully open with no AI agent named; the adapter's first line is how an offer page states its own status, because the sitemap does not
+# Board adapter — Manfred (`www.getmanfred.com`, Spain): tech and product, salaries shown on the offers — shipped as `manfred.py`; the sweep reads each offer's OWN status and emits only `ACTIVE` ones, because the declared sitemap was an archive on 2026-10-02 (1 661 entries over six years) and held 24 live offers on 2026-12-07
 
-<!-- verified: 2026-10-02 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.getmanfred.com -->
-<!-- script: none -->
+<!-- script: manfred.py -->
+<!-- host-forms: www.getmanfred.com -->
+<!-- host-forms-basis: read — `manfred.py:BASE`, a single literal; the sitemap's own `<loc>` are all on `www.` · 2026-12-07 -->
 <!-- countries: ES -->
-<!-- content: measured · **1 661 offer URLs are enumerable and the enumerator is DECLARED, but the count is NOT a live inventory: `sitemap-offers.xml` (200, 286 142 B, md5 2502b8414781) carries 1 661 `<loc>`, all `/ofertas-empleo/<id>/<slug>`, ids 12→8496, all distinct — and its `lastmod` spans SIX YEARS (2021: 54 ; 2022: 296 ; 2023: 413 ; 2024: 372 ; 2025: 290 ; 2026: 236), with only 96 at `lastmod` ≥ 2026-07, 44 ≥ 2026-09 and 9 in 2026-10. WHAT THE ROUTE DOES NOT RETURN: any statement of whether an offer is OPEN — `lastmod` records when a page last changed, not its status, so a 2022 entry and a live one are indistinguishable from the sitemap alone and share an identical URL shape. METHOD: `robots.txt` 183 B (`state: read`, `certain: True`, group `*`, `Disallow` EMPTY, `Allow: /`, **no AI agent named**, no `Crawl-delay` — so 2 s are ours) and it DECLARES both `sitemap.xml` and `sitemap-offers.xml`; guard open and certain on `/`, `/es/job-offers`, `/sitemap.xml` and `/sitemap-offers.xml`; the newest entries are dated 2026-10-02, the day of this reading** · 2026-10-02 -->
+<!-- content: measured · 24 offers in the declared `sitemap-offers.xml`, all 24 read with `status: ACTIVE`, all 24 with a salary in `JobPosting.baseSalary` (YEAR, €), read by `manfred.py jobs` 22:07–22:08Z; on 2026-10-02 the same sitemap held 1 661 entries over six years, so the sweep decides by each offer's own status, never by the sitemap · 2026-12-07 -->
 
-<!-- witness: none yet — 1 661 is the sitemap's extent across six years, NOT a count the board states of its live inventory; no stated total has been found · 2026-10-02 -->
+<!-- witness: none — this site states no running total anywhere measured; 24 is the sitemap's count, each offer's status read on its own page · 2026-12-07 -->
+
+## Shipped 2026-12-07 — `manfred.py`, and the sitemap had been pruned
+
+```
+manfred.py sitemap [--limit N]   addresses from the declared sitemap — never a status
+manfred.py jobs    [--limit N]   each offer read; emitted only when `status == ACTIVE`
+manfred.py ad      --url <URL>   one offer, with its status
+```
+
+**The question this card left open is answered on the page itself.** Every offer carries
+`__NEXT_DATA__` → `props.pageProps.offer`, with `status` (`ACTIVE` on every offer read) and
+`active: true`. `jobs` emits an offer only when its status is `ACTIVE`, names every other status
+on stderr, and counts a page without that object as unreadable — never as closed.
+
+**And the sitemap no longer looks like the 2026-10-02 reading below**: on 2026-12-07 it held **24**
+`<loc>`, every `lastmod` in 2026. All 24 read `ACTIVE`. *The site pruned its index; the adapter
+does not rely on that, because the next reading may be an archive again.*
+
+```
+2026-12-07 22:07–22:08Z   manfred.py jobs
+sitemap-offers.xml        24 <loc>, 24 distinct offers
+status                    ACTIVE 24 · other 0 · gone 0 · unreadable 0
+salary (baseSalary)       24 of 24 stated, unitText YEAR, currency €
+cities                    from `locationsSummary` — the JobPosting's `addressLocality` was EMPTY
+                          on the offers measured, which are `jobLocationType: TELECOMMUTE`
+```
+
+**The salary was verified, not presumed**: `JobPosting.baseSalary` carries `minValue`, `maxValue`
+and `unitText`. An offer without one says `salary_stated: false`. **The recruiters' contacts are
+never carried**; the description is counted, not copied.
 
 ## Measured 2026-10-02 — the enumerator is declared, and it is an ARCHIVE as much as an index
 

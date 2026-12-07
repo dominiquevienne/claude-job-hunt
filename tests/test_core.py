@@ -70094,5 +70094,78 @@ class CubisimaReadsItsListingPageByPageToTheTotalItStates(unittest.TestCase):
             self._run([old])
         self.assertEqual(cm.exception.code, 2)
 
+
+class ManfredEmitsAnOfferOnlyWhenItsOwnPageSaysItIsActive(unittest.TestCase):
+    """#969, measured LIVE 2026-12-07: the declared sitemap held 1 661 entries over six years on
+    2026-10-02 and 24 on 2026-12-07, so it never decides; each offer page's `__NEXT_DATA__`
+    `offer.status` does. 24 of 24 read ACTIVE, 24 of 24 with `JobPosting.baseSalary`. The pages
+    below are INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t969_manfred", os.path.join(SCRIPTS, "manfred.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(status, salary=True, cities=("Madrid",)):
+        offer = {"title": "Backend Engineer", "company": "Acme", "status": status, "active": status == "ACTIVE",
+                 "remote": 100, "updatedAt": "2026-12-01T10:00:00Z",
+                 "locationsSummary": {"trimmedCities": list(cities), "extraCities": [], "trimmedCount": len(cities)}}
+        ld = {"@context": "https://schema.org", "@type": "JobPosting", "title": "Backend Engineer",
+              "datePosted": "2026-11-30T10:00:00Z", "employmentType": "FULL_TIME", "description": "x" * 40,
+              "jobLocationType": "TELECOMMUTE", "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": ""}},
+              "hiringOrganization": {"@type": "Organization", "name": "Acme"}}
+        if salary:
+            ld["baseSalary"] = {"@type": "MonetaryAmount", "currency": "€", "value": {"@type": "QuantitativeValue",
+                                "minValue": 40000, "maxValue": 50000, "unitText": "YEAR"}}
+        return ('<html><head><script type="application/ld+json">%s</script></head><body>'
+                '<script id="__NEXT_DATA__" type="application/json">%s</script></body></html>'
+                % (json.dumps(ld), json.dumps({"props": {"pageProps": {"offer": offer}}})))
+
+    SITEMAP = ("<urlset><url><loc>https://www.getmanfred.com/ofertas-empleo/101/backend-engineer</loc><lastmod>2026-12-01</lastmod></url>"
+               "<url><loc>https://www.getmanfred.com/ofertas-empleo/102/old-offer</loc><lastmod>2021-03-01</lastmod></url>"
+               "<url><loc>https://www.getmanfred.com/ofertas-empleo/103/broken</loc><lastmod>2026-12-02</lastmod></url></urlset>")
+
+    def _jobs(self, pages):
+        mod = self._mod()
+        def fake_get(url):
+            return (200, self.SITEMAP) if url.endswith("sitemap-offers.xml") else pages[url.rsplit("/", 2)[1]]
+        mod.get = fake_get
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), code
+
+    def test_only_the_active_offer_is_emitted_with_its_salary_and_city(self):
+        rows, err, code = self._jobs({"101": (200, self._page("ACTIVE")), "102": (200, self._page("CLOSED")),
+                                      "103": (200, "<html>no data</html>")})
+        self.assertEqual([r["ledger_id"] for r in rows], ["manfred:101"])
+        r = rows[0]
+        self.assertEqual((r["title"], r["url"], r["status"]), ("Backend Engineer", "https://www.getmanfred.com/ofertas-empleo/101/backend-engineer", "ACTIVE"))
+        self.assertEqual((r["salary_stated"], r["salary_min"], r["salary_max"], r["salary_unit"], r["salary_currency"]),
+                         (True, 40000, 50000, "YEAR", "€"))
+        self.assertEqual(r["cities"], ["Madrid"])
+        self.assertIn("'CLOSED': 1", err)
+        self.assertIn("1 unreadable", err)
+        self.assertEqual(code, 6)
+
+    def test_no_salary_is_said_and_never_invented(self):
+        rows, err, code = self._jobs({"101": (200, self._page("ACTIVE", salary=False, cities=())),
+                                      "102": (404, ""), "103": (200, self._page("ACTIVE"))})
+        self.assertEqual([r["id"] for r in rows], ["101", "103"])
+        self.assertEqual((rows[0]["salary_stated"], rows[0]["salary_min"], rows[0]["salary_unit"]), (False, None, None))
+        self.assertEqual(rows[0]["cities"], [])
+        self.assertIn("1 gone", err)
+        self.assertEqual(code, 0)
+
+    def test_a_sweep_that_reads_no_offer_is_broken_not_empty(self):
+        rows, err, code = self._jobs({"101": (200, "<html></html>"), "102": (200, "<html></html>"), "103": (500, "")})
+        self.assertEqual((rows, code), ([], 2))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
