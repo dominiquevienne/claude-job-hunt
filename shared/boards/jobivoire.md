@@ -1,6 +1,6 @@
 # Board adapter — JobIvoire (Côte d'Ivoire)
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-07 -->
 <!-- hosts: www.jobivoire.ci, jobivoire.ci -->
 <!-- siblings: jobivoire.ci 2026-09-04 agree -->
 <!-- script: jobivoire.py -->
@@ -136,3 +136,28 @@ entirely. *That is corroboration; the two do not share a reader.*
 **And the card's old warning has inverted**: it said the sitemap was a trap
 holding 227 of 3 884 — six per cent. **Today the sitemap holds all 89**, and
 its two `lastmod` dates are 2026-09-06 and 2026-09-07.
+
+## Half the adverts carry no JobPosting — measured 2026-12-07 (#1453)
+
+On listing page one, 10 of the 20 adverts answer 200 and are open: an `<h1>`,
+four « postuler », no expiry wording. They hold **no ld+json block at all**.
+The adapter read them as GONE (exit 3), and the first one stopped the whole
+sweep.
+
+**What the page itself carries:**
+- the `<h1>`, which is the title: equal to the JobPosting's `title` on a page
+  that has both;
+- a `<dl>` of `<dt>`/`<dd>` pairs: « Contrat », « Lieu » (equal to
+  `addressLocality`), « Secteur », « Niveau », « Date limite ».
+
+**What the adapter does now:**
+- An advert with no block is read from the page: `title`, `location_text`,
+  `contract_text`, `deadline_text`, with `structured_data: false`.
+- These records have no `posted`, no `employment_type` and no
+  `valid_through`. The board's own words are not mapped onto schema.org
+  values.
+- `search` goes on past such an advert and says how many it read that way.
+- A 200 with no title either is still refused.
+
+**Live run, 06:44Z:** 20 of 20 emitted, exit 0, 10 from the JobPosting and 10
+from the page.

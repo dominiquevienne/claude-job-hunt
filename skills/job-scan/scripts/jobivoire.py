@@ -78,6 +78,12 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 AD_LINK = re.compile(r"/job/(?:details/)?([A-Za-z0-9_-]+)")
 
 
+# #1398 T5: what a `search` run must produce to count as working — measured LIVE on 2026-12-07
+# 06:44Z, after #1453: title, url, ledger_id filled on every one of the 20 records of page one
+# (10 read from the JobPosting, 10 from the page itself).
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def ad_url(slug):
     """The advertisement address, in ONE place.
 
@@ -188,6 +194,50 @@ def card(slug, posting):
         # measured, and 0 of 12 over 200. The page carries more.
         "description_chars": len(desc),
         "description_is_a_teaser": len(desc) < 400,
+        "structured_data": True,
+    }
+
+
+# **#1453, measured 2026-12-07: half the live adverts carry no JobPosting.** 10 of the 20
+# on listing page one answer 200, open (an <h1>, four «postuler», no expiry wording) and
+# hold no ld+json block at all. They were read as GONE (exit 3), and the first one stopped
+# the whole sweep. The page itself carries the advert: the <h1> is the title (equal to the
+# JobPosting's `title` on a page that has both), and a <dl> of <dt>/<dd> pairs gives
+# «Contrat», «Lieu» (equal to `addressLocality`), «Secteur», «Niveau», «Date limite».
+H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
+DT_DD_RE = re.compile(r"<dt>(.*?)</dt>\s*<dd>(.*?)</dd>", re.S)
+
+
+def text(markup):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup or ""))).strip()
+
+
+def page_card(slug, page):
+    """The advert read from its own page when it carries no JobPosting — or None
+    when the page has no title either, which is then not an advert we can read."""
+    h = H1_RE.search(page or "")
+    title = text(h.group(1)) if h else ""
+    if not title:
+        return None
+    facts = {text(k): text(v) for k, v in DT_DD_RE.findall(page)}
+    return {
+        "id": slug,
+        "ledger_id": f"jobivoire:{slug}",
+        "url": ad_url(slug),
+        "title": title,
+        "company": None,
+        "company_field_is_the_board_placeholder": None,
+        "location_text": facts.get("Lieu") or None,
+        "country": None,
+        "employment_type": None,
+        # The board's own words, never mapped onto a schema.org value.
+        "contract_text": facts.get("Contrat") or None,
+        "posted": None,
+        "valid_through": None,
+        "deadline_text": facts.get("Date limite") or None,
+        "description_chars": None,
+        "description_is_a_teaser": None,
+        "structured_data": False,
     }
 
 
@@ -199,6 +249,10 @@ def read_ad(slug, with_text=False):
     found = postings(page)
     if not found:
         why = absent_reason(page)
+        if not why.our_fault:
+            row = page_card(slug, page)
+            if row:
+                return row
         die(f"{url}: {why.text}",
             EXIT_BROKEN if why.our_fault else EXIT_GONE)
     row = card(slug, found[0])
@@ -207,8 +261,16 @@ def read_ad(slug, with_text=False):
     return row
 
 
+def _no_block_note(plain):
+    if plain:
+        note(f"{plain} of them carried no JobPosting and were read from the page itself "
+             f"(the <h1> and the Contrat/Lieu/Date limite list): `structured_data: false`, "
+             f"no posting date, no employment type (#1453).")
+
+
 def cmd_search(a):
     seen, kept, previous = [], 0, None
+    plain = 0
     page = a.page
     while True:
         code, html = get(f"{LIST}?page={page}")
@@ -245,13 +307,15 @@ def cmd_search(a):
                 print(json.dumps({"url": ad_url(slug)},
                                  ensure_ascii=False))
             else:
-                print(json.dumps(read_ad(slug, a.with_text),
-                                 ensure_ascii=False))
+                row = read_ad(slug, a.with_text)
+                plain += row.get("structured_data") is False
+                print(json.dumps(row, ensure_ascii=False))
                 time.sleep(a.delay)
             kept += 1
             if a.limit and kept >= a.limit:
                 note(f"{kept} advertisement(s) over {page - a.page + 1} "
                      f"page(s) of {PER_PAGE}.")
+                _no_block_note(plain)
                 return
         if a.pages and page - a.page + 1 >= a.pages:
             break
@@ -259,6 +323,7 @@ def cmd_search(a):
     if kept == 0:
         note(zero_note("jobivoire"))
         return
+    _no_block_note(plain)
     note(f"{kept} advertisement(s) over {page - a.page + 1} page(s). **The "
          f"sitemap is not the route here**: it holds 227 advertisements with "
          f"a newest `lastmod` of 2026-07-28, against 3 884 on the listing — "
