@@ -67518,6 +67518,117 @@ class TheLauncherCountsTheRecordsOfAnIndentedEnvelope(unittest.TestCase):
         self.assertEqual((classe, count, verified), ("structure_changed", 0, False))
 
 
+class GovjobsLuWalksItsOwnSearchOnTheOneQueryItsRulesReopen(unittest.TestCase):
+    """**`govjobs_lu.py`, 2026-12-07 (#1438).** The site search with no query lists every open
+    post, 20 a page on `?b=0, 20, …`, and states «259 résultat(s) trouvé(s)» — equal to the
+    root's «Nous avons 259 offres d'emploi». The `public.lu` rules refuse `/*?*` and re-open
+    exactly `/*?b=*`: the pager is the one allowed query. The key is the number ending the
+    URL, else the last path segment — the first run emitted 252 against 259 because seven
+    URLs end without a number, and the witness said «7 short». The employer is the commune,
+    else the administration, else the ministry when the administration is «Département
+    ministériel». `ad` reads the «Informations générales» card and the main text up to
+    `<aside>`; the side box «Plus d'informations sur la fonction ?» (a named person, an
+    e-mail, a telephone) is never read. Mutated (`-B`, detached copy): the segment fallback
+    removed (number only) → the unnumbered item is dropped and the equal case reddens; the
+    `pagination-next` stop removed → the fake raises on `?b=40`; «short» made «equal» → the
+    gap case reddens; the «Département ministériel» rule dropped → the employer case
+    reddens; the `<aside>` cut removed → the person's name reaches the description and the
+    ad case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_govjobs_lu", os.path.join(SCRIPTS, "govjobs_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _art(path, title, ministry=None, org=None, commune=None, deadline="22/12/2026"):
+        custom = ""
+        if commune:
+            custom += f"<li><span>Commune/Syndicat de communes</span><b>{commune}</b></li>"
+        if ministry:
+            custom += f"<li><span>Ministère</span><b>{ministry}</b></li>"
+        if org:
+            custom += f"<li><span>Administration/Organisme</span><b>{org}</b></li>"
+        custom += (f'<li class="deadline"><span>Date limite de candidature</span> <b>{deadline}</b></li>'
+                   '<li class="category"> <span> Groupe d\'indemnité </span> <b>B1</b> </li>'
+                   "<li><span>Nombre de postes vacants</span> <b>2</b></li><li><span>Type de contrat</span><b>CDI</b></li>")
+        return ('<li> <article class="article search-result search-result--job"> <header class="article-head"> '
+                f'<h2 class="article-title" itemprop="name"><a href="//govjobs.public.lu{path}" itemprop="url">{title}</a></h2> </header> '
+                '<footer class="article-metas"> <ul class="list--inline list--dotted"> <li>Niveau d\'études: Bachelor</li> '
+                '<li><span>Statut: </span><b>Salarié</b></li> <li>Région: Centre</li> </ul> </footer> '
+                f'<ul class="nude article-custom">{custom}</ul> </article> </li>')
+
+    def _page(self, arts, stated, more):
+        return (f'<div class="search-meta"><span class="search-meta-count">{stated} résultat(s) trouvé(s)</span></div>'
+                '<ol class="search-results">' + "".join(arts) + "</ol>"
+                + ('<a class="pagination-next" href="/content/govjobs/fr/rechercher-parmi-offres-emploi.html?b=20">' if more else ""))
+
+    def _list(self, pages):
+        mod = self._mod()
+
+        def get(url):
+            b = 0 if "?b=" not in url else int(url.rsplit("?b=", 1)[1])
+            if b // 20 >= len(pages):
+                raise AssertionError(f"walked past the last page: {url}")
+            return 200, pages[b // 20]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return {r["id"]: r for r in (json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{"))}, err.getvalue()
+
+    A1 = "/fr/postuler/postes-ouverts/postes-vacants/employes/2026/B1/Novembre/20261123-gestionnaireadministratifagrme-540775.html"
+    A2 = "/fr/secteur-communal/postes-ouverts/postes-vacants/employes/2026/B1/Novembre/20261127-employepourleservicetechnique.html"
+    A3 = "/fr/postuler/postes-ouverts/postes-vacants/fonctionnaires/2026/A2/Decembre/20261201-expertenmodlisationdelarchitec-542823.html"
+
+    def test_two_pages_an_unnumbered_url_and_the_count_is_equal(self):
+        p1 = self._page([self._art(self.A1, "Gestionnaire (réf. E26000946)", ministry="Ministère de l&#39;Éducation nationale", org="Département ministériel"),
+                         self._art(self.A2, "Employé technique", commune="Administration communale de Walferdange")], 3, True)
+        p2 = self._page([self._art(self.A3, "Expert", ministry="Ministère des Affaires intérieures", org="Police grand-ducale"),
+                         self._art(self.A1, "Gestionnaire (réf. E26000946)", ministry="X", org="Département ministériel")], 3, False)
+        rows, err = self._list([p1, p2])
+        self.assertEqual(sorted(rows), ["20261127-employepourleservicetechnique", "540775", "542823"])
+        self.assertIn("3 emitted, the board states 3 — equal.", err)
+        r = rows["540775"]
+        self.assertEqual((r["ledger_id"], r["url"], r["deadline"], r["vacancies"], r["pay_group"], r["study_level"], r["status"]),
+                         ("govjobs_lu:540775", "https://govjobs.public.lu" + self.A1, "2026-12-22", 2, "B1", "Bachelor", "Salarié"))
+        self.assertEqual((rows["20261127-employepourleservicetechnique"]["sector"], rows["542823"]["sector"]), ("municipal", "state"))
+
+    def test_the_employer_is_the_commune_else_the_administration_else_the_ministry(self):
+        rows, _ = self._list([self._page([
+            self._art(self.A1, "G", ministry="Ministère de l&#39;Éducation nationale", org="Département ministériel"),
+            self._art(self.A2, "E", commune="Administration communale de Walferdange"),
+            self._art(self.A3, "X", ministry="Ministère des Affaires intérieures", org="Police grand-ducale")], 3, False)])
+        self.assertEqual([rows[k]["employer"] for k in ("540775", "20261127-employepourleservicetechnique", "542823")],
+                         ["Ministère de l'Éducation nationale", "Administration communale de Walferdange", "Police grand-ducale"])
+
+    def test_a_stated_count_above_the_emitted_is_named_short(self):
+        _, err = self._list([self._page([self._art(self.A1, "G", ministry="M", org="Département ministériel")], 8, False)])
+        self.assertIn("1 emitted, the board states 8 — 7 short.", err)
+        self.assertNotIn("equal", err)
+
+    def test_the_advertisement_never_reads_the_side_box(self):
+        mod = self._mod()
+        body = ('<header class="page-title"> <h1>Gestionnaire (réf. E26000946) </h1> </header>'
+                '<div class="page-text"><h2 id="informations-g-n-rales">Informations générales</h2> <div class="card-result"> <ul class="nude article-custom">'
+                "<li><span>Statut</span> <b>Employé de l&#39;État</b></li><li><span>Ministère</span><b>Ministère de l&#39;Éducation nationale</b></li>"
+                "<li><span>Administration/Organisme</span><b>Département ministériel</b></li><li><span>Lieu</span><b>Luxembourg</b></li>"
+                '<li class="deadline"><span>Date limite de candidature</span><b>07/12/2026</b></li></ul></div>'
+                '<h2 id="qui-recrute-">Qui recrute ?</h2><div><p>Cellule Autorisations</p></div><h2 id="missions">Missions</h2><ul><li>Assurer le support</li></ul>'
+                '</div><aside class="page-secondary"><section class="box box-style1"><h2 class="box-title">Plus d’informations sur la fonction ?</h2>'
+                '<div class="box-content"><p>Ïyoshi ADAM</p><p>E-mail: <a href="mailto:iyoshi.adam@men.lu">iyoshi.adam@men.lu</a></p><p>Tél.: 247-35247</p></div></section></aside></main>')
+        mod.get = lambda u: (200, body)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="//govjobs.public.lu" + self.A1))
+        d = json.loads(out.getvalue())
+        self.assertEqual((d["id"], d["place"], d["employer"], d["deadline"]), ("540775", "Luxembourg", "Ministère de l'Éducation nationale", "2026-12-07"))
+        self.assertEqual(d["description"], "Qui recrute ?\nCellule Autorisations\nMissions\nAssurer le support")
+        self.assertNotIn("ADAM", json.dumps(d))
+        self.assertEqual(d["withheld_fields"], [])
+
+
 class EjobsfijiReadsItsAdvertsOnEitherHostForm(unittest.TestCase):
     """#1542. On 2026-12-07 the sitemap wrote its two adverts on `www.ejobsfiji.com`, and
     `AD_URL`, anchored on the bare host, matched neither: `list` read zero and died. Both
@@ -67727,6 +67838,101 @@ class KosovajobReadsTheSuffixedCardsAndSaysTheGatedOnes(unittest.TestCase):
         ])
         self.assertEqual(rows[1]["url"], "https://kosovajob.com/jobs?id=72036")
         self.assertEqual((bad, gated), ([], ["70001"]))
+
+
+class IctjobLuEnumeratesBySitemapAndDescribesByCompanyPages(unittest.TestCase):
+    """**`ictjob_lu.py`, 2026-12-07 (#1427).** The job sitemap `/en/jobs-sitemap.xml` is the
+    enumeration (146 ids on 2026-12-07, equal to the `numResult=146` of the search page); the
+    key is the number AFTER the dash in `/<n>-<id>` (the leading `<n>` is a counter, 1 to 4).
+    The search page and the 19 company pages describe up to 20 advertisements each in
+    microdata, plus a promotional «Create a Job Alert» `li` with no job link, skipped. The
+    pager is `/*/ajax/`, refused by the rules: `gate()` exits 7 on it before the rules are
+    asked. An id no page describes (4 of 146) is emitted from its slug, the longest known
+    employer recognised as its prefix, `from_slug: true`. Mutated (`-B`, detached copy):
+    the key taken from the counter → the ids case reddens; the promotional-`li` skip removed
+    → an AttributeError reddens the walk; «short» in the gap branch made «equal» → the gap
+    case reddens; the longest-employer rule made first-match → the slug case reddens; the
+    `/ajax/` refusal removed → the refusal case reddens (the fake rules allow it); the year
+    roll-back dropped → «28/12» on 2026-12-07 lands in the future and the date case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_ictjob_lu", os.path.join(SCRIPTS, "ictjob_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    J = "https://www.ictjob.lu/en/job/"
+
+    @classmethod
+    def _li(cls, slug, n, ident, title, company, date="05/12", place="Luxembourg", kw="ISTQB, TMap"):
+        return (f'<li class="search-item clearfix" itemtype="http://schema.org/JobPosting" itemscope> <span itemprop="hiringOrganization">'
+                f'<a class="job-logo image-office-link" href="https://www.ictjob.lu/en/search-it-jobs/entity/x/342 "></a></span>'
+                f'<span class="job-info"> <a itemprop="title" class="job-title search-item-link" href="{cls.J}{slug}/{n}-{ident}">'
+                f'<h2 class="job-title"> {title}</h2> </a> <span class="job-company"> {company}</span> <span class="job-details">'
+                f'<span class="job-date" itemprop="datePosted"> {date}</span> <span class="job-location" itemprop="jobLocation">'
+                f'<span itemprop="address"><span itemprop="addressLocality"> {place}</span> </span> </span> </span>'
+                f'<span itemprop="description" class="job-keywords">{kw}</span> </span> </li>')
+
+    PROMO = ('<li class="search-item clearfix"> <a href="#" class="small-main-button" id="create-email-alert-popup-link">'
+             '<span>Create a Job Alert</span> </a> </li>')
+
+    def _served(self, stated):
+        sm = ('<urlset>' + "".join(f"<url><loc>{self.J}{s}</loc></url>" for s in (
+            "europ-it-services-test-manager-operationel/2-21324", "europ-it-services-tech-lead/1-21369",
+            "neofacto-data-engineer/1-20001")) + "<url><loc>https://www.ictjob.lu/en/about</loc></url></urlset>")
+        search = (self._li("europ-it-services-test-manager-operationel", 2, 21324, "Test Manager Op&eacute;rationel", "Europ IT Services")
+                  + self.PROMO + f'<script>q = "keywords=&numResult={stated}";</script>')
+        cos = "<urlset><url><loc>https://www.ictjob.lu/en/search-it-jobs/entity/neofacto/79</loc></url></urlset>"
+        co = self._li("neofacto-data-engineer", 1, 20001, "Data Engineer", "Neofacto", date="28/12") + self.PROMO
+
+        def get(url):
+            return {self._mod_ref.JOBS_SITEMAP: (200, sm), self._mod_ref.SEARCH: (200, search),
+                    self._mod_ref.COMPANIES_SITEMAP: (200, cos),
+                    "https://www.ictjob.lu/en/search-it-jobs/entity/neofacto/79": (200, co)}[url]
+        return get
+
+    def _list(self, stated=3):
+        mod = self._mod_ref = self._mod()
+        mod.get = self._served(stated)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, no_companies=False))
+        return {r["id"]: r for r in (json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{"))}, err.getvalue()
+
+    def test_the_key_is_the_number_after_the_dash_and_the_counts_agree(self):
+        rows, err = self._list()
+        self.assertEqual(sorted(rows), ["20001", "21324", "21369"])
+        self.assertEqual(rows["21324"]["ledger_id"], "ictjob_lu:21324")
+        self.assertEqual((rows["21324"]["title"], rows["21324"]["employer"], rows["21324"]["skills"], rows["21324"]["from_slug"]),
+                         ("Test Manager Opérationel", "Europ IT Services", ["ISTQB", "TMap"], False))
+        self.assertIn("3 in the sitemap, the board states 3 — equal.", err)
+        self.assertIn("1 sitemap URL(s) not of the advertisement form", err)
+
+    def test_a_stated_count_above_the_sitemap_is_named_short(self):
+        _, err = self._list(stated=5)
+        self.assertIn("3 in the sitemap, the board states 5 — 2 short.", err)
+        self.assertNotIn("equal", err)
+
+    def test_an_id_no_page_describes_is_rebuilt_from_its_slug(self):
+        rows, err = self._list()
+        r = rows["21369"]
+        self.assertEqual((r["employer"], r["title"], r["from_slug"], r["place"]), ("Europ IT Services", "Tech lead", True, None))
+        self.assertIn("1 from the sitemap slug alone", err)
+
+    def test_the_longest_known_employer_wins_the_slug(self):
+        mod = self._mod()
+        self.assertEqual(mod.from_slug("europ-it-services-tech-lead", ["Europ", "Europ IT Services"]), ("Europ IT Services", "Tech lead"))
+
+    def test_the_ajax_pager_is_never_asked_for(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "fake rules: open"}
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            mod.gate("https://www.ictjob.lu/en/ajax/SearchResultsContent?page=2")
+        self.assertEqual(cm.exception.code, 7)
+
+    def test_a_day_month_label_after_today_is_last_year(self):
+        self.assertEqual(self._mod().resolve_date("28/12", datetime.date(2026, 12, 7)), "2025-12-28")
+        self.assertEqual(self._mod().resolve_date("05/12", datetime.date(2026, 12, 7)), "2026-12-05")
 
 
 if __name__ == "__main__":
