@@ -91,7 +91,6 @@ rocken.py
 seychellesyp.py
 solique.py
 ssge.py
-subito.py
 successfactors.py
 taleez.py
 talentsoft.py
