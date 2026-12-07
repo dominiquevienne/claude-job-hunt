@@ -85,6 +85,7 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -347,6 +348,15 @@ def board():
         die(f"{url}: HTTP 404 — the board's own endpoint is gone", EXIT_GONE)
     if code != 200:
         die(f"{url}: HTTP {code}", EXIT_PARTIAL)
+    if not (body or "").strip():
+        # #1625: three times on 2026-12-07 (14:57, 15:00, 15:06Z) and a fourth with a
+        # browser's own Accept and Referer: 200 and ZERO bytes, while the same api.php
+        # answered its other actions and the page's script still calls this one unchanged.
+        # The host fails on this action, for everyone; it is not a shape that moved.
+        die(f"{url}: HTTP 200 with an EMPTY body at "
+            f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} -- the route is the one the "
+            f"page's own script calls, unchanged. Presumed a host failure, transient until it "
+            f"repeats (morning report); it says nothing about the board's size.", EXIT_PARTIAL)
     try:
         data = json.loads(body)
     except ValueError as e:
