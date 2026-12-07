@@ -20,6 +20,5 @@ labonnealternance.py
 mihnati.py
 oposiciones.py
 philjobnet.py
-successfactors.py
 vieclam24h.py
 zrs.py
