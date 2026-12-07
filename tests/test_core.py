@@ -10126,6 +10126,67 @@ class AFetchedBodyCarriesItsProvenanceOrIsNotWritten(unittest.TestCase):
 
 
 
+class DrhfpncReadsNineFiliereTablesAndNamesWhatItCouldNotRead(unittest.TestCase):
+    """**`drhfpnc.py`, 2026-12-07 (#1569).** New Caledonia's vacancy notices are one page, one
+    `<table>` per filière, one `tr.items-row` per notice keyed by `data-pdf`. No total is
+    stated, so the witness is internal: the rows read against the `items-row` the page carries
+    — a row outside the tables, or one without key or post, exits 6 — and a past closing date
+    is said. 173 rows, 173 keys, every date in the future on 2026-12-07. Mutated (`-B`,
+    detached copy): the carried-vs-read check removed → the stray-row case reddens; the
+    filière prefix kept → the record case reddens; the dedup removed → the duplicate case
+    reddens; the past-date branch made silent → the past case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_drhfpnc", os.path.join(SCRIPTS, "drhfpnc.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(n, key, post, emp="Province Sud", date="18/12/2026"):
+        cells = (("cadre", "ACDP "), ("intitule", post), ("categorie", "D"), ("employeur", emp), ("direction", emp.upper()), ("dateCloture", date))
+        return (f'<tr id="items-row-{n}" class="items-row" data-pdf="{key}">'
+                + "".join(f'<td id="row-{n}-{c}" class="col-{c} col-{i}">{v}</td>' for i, (c, v) in enumerate(cells, 1)) + " </tr>")
+
+    @staticmethod
+    def _table(caption, rows):
+        return (f'<table class="table table-hover"> <caption>{caption} </caption> <thead><tr><th>Cadre</th></tr></thead> <tbody> '
+                + "".join(rows) + "</tbody></table>")
+
+    def _list(self, body):
+        mod = self._mod()
+        mod.get = lambda u: (200, body)
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), code
+
+    def test_two_filieres_a_duplicate_key_and_the_record(self):
+        body = (self._table("Filière ACDP", [self._row(1, "67125-c1", "3 Agents d&#039;office", "CDE Nouméa"), self._row(2, "67116-c1", "Agent d'entretien")])
+                + self._table("Filière SANTE-SOCIALE", [self._row(3, "67125-c1", "3 Agents d&#039;office", "CDE Nouméa"), self._row(4, "70001-c2", "Infirmier", date="01/01/2099")]))
+        rows, err, code = self._list(body)
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in rows], ["67125-c1", "67116-c1", "70001-c2"])
+        r = rows[0]
+        self.assertEqual((r["title"], r["employer"], r["filiere"], r["category"], r["url"], r["ledger_id"]),
+                         ("3 Agents d'office", "CDE Nouméa", "ACDP", "D", "https://drhfpnc.gouv.nc/avis-vacances-postes-AVP#67125-c1", "drhfpnc:67125-c1"))
+        self.assertIn("**3 distinct notice(s)** from 4 row(s)", err)
+
+    def test_a_row_outside_the_tables_is_named_and_exits_partial(self):
+        body = self._table("Filière ACDP", [self._row(1, "1-c1", "Agent", date="01/01/2099")]) + self._row(9, "2-c1", "Stray")
+        rows, err, code = self._list(body)
+        self.assertEqual(code, 6)
+        self.assertIn("the page carries 2 `items-row`, the tables gave 1", err)
+
+    def test_a_past_closing_date_is_said(self):
+        rows, err, code = self._list(self._table("Filière ACDP", [self._row(1, "1-c1", "Agent", date="01/01/2001")]))
+        self.assertIn("1 closing date(s) already past", err)
+
+
 class ACrawlDelayIsADirectiveNotARemark(unittest.TestCase):
     """`ejob.az` names `ClaudeBot` to give it `Crawl-delay: 5` and forbids it
     nothing — **named, allowed, conditioned**. The parser dropped every line
