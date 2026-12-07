@@ -237,6 +237,11 @@ _PACE = Pace(HOST, own=OWN_DELAY)
 # A progress line at least this often, so that a long walk never looks like a hang.
 PROGRESS_EVERY = 45.0
 
+# #1398 T5: what a `list` run must produce to count as working -- measured LIVE on
+# 2026-12-07 10:50-11:14Z, a whole walk of 141 pages (#1545): title, url, ledger_id,
+# posted filled on all 1 410 records, 1 410 distinct; 28 progress lines on the way.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "posted"), "sweep": ("list",)}
+
 
 def get(url):
     gate(url)
