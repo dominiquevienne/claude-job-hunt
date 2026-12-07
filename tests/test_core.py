@@ -10828,6 +10828,48 @@ class FinanceGovLsEmitsTheServedRowsAndNamesTheUnreadPages(unittest.TestCase):
         self.assertIn("the pager states 1 item(s), 1 served — equal.", err)
 
 
+class PscVanuatuEmitsTheOpenNoticesAndSaysAZero(unittest.TestCase):
+    """**`psc_vu.py`, 2026-12-07 (#1587).** The Vanuatu Public Service Commission's vacancy page is
+    a timeline: «Deadline 18th March 2026», a title, a PDF. Only notices whose own deadline is not
+    past are emitted; the PDF is the `url` and is never read; a zero names the newest notice's
+    deadline. Mutated (`-B`, detached copy): the closed filter removed → the open case reddens;
+    the ordinal suffix dropped from the deadline pattern → the open case reddens; the zero sentence
+    removed → the zero case reddens; the row split widened → the open case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_psc_vu", os.path.join(SCRIPTS, "psc_vu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(deadline, title, pdf):
+        return ('<div class="sppb-row timeline-movement even"><div class="timeline-badge"></div><div class="timeline-item">'
+                '<p class="timeline-date">Deadline %s</p></div><div class="timeline-item"><div class="timeline-panel">'
+                '<p class="title">%s</p><div class="details"><p><a target="_blank" href="%s">Advert</a></p></div></div></div>'
+                '<div class="timeline-item mobile-hidden"><p class="timeline-date">Deadline %s</p></div></div>') % (deadline, title, pdf, deadline)
+
+    def _run(self, items):
+        mod = self._mod()
+        mod.get = lambda url: (200, '<div class="sppb-addon-timeline-wrapper">' + "".join(items) + "</div></div></div></div></div></div>")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_the_open_notice_is_emitted_and_the_closed_counted(self):
+        rows, err = self._run([self._item("3rd January 2099", "Director, Ministry of Health", "/images/2099/Vacancy/Health.pdf"),
+                               self._item("18th March 2026", "Advertisement - Office of the Public Service Commission", "/images/2026/Vacancy/Advert.pdf")])
+        self.assertEqual([(r["title"], r["closes"], r["url"]) for r in rows],
+                         [("Director, Ministry of Health", "2099-01-03", "https://psc.gov.vu/images/2099/Vacancy/Health.pdf")])
+        self.assertIn("2 notice(s) on the page, **1 open emitted**, 1 past their own deadline.", err)
+
+    def test_a_zero_names_the_newest_deadline(self):
+        rows, err = self._run([self._item("18th March 2026", "Advertisement - Office of the Public Service Commission", "/images/2026/Vacancy/Advert.pdf")])
+        self.assertEqual(rows, [])
+        self.assertIn("0 open today — the newest notice, «Advertisement - Office of the Public Service Commission», closed 2026-03-18", err)
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 

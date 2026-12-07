@@ -122,7 +122,7 @@ board being covered and a card naming it.
 | Job.nc (New Caledonia) | `job-nc.md` | **Measured 2026-12-07 (#1381), no script yet: 10 offers a page, a pager to 9, `Crawl-delay: 10`.** | — |
 | Employment Vanuatu (Vanuatu) | `employmentvanuatu.md` | **Measured 2026-12-07 (#1387): the government's employment portal times out — `route: none`, blocked, a measure to redo.** | — |
 | Lebakonect (Vanuatu) | `lebakonect.md` | **Measured 2026-12-07 (#1387): the read times out — indeterminate.** | — |
-| Public Service Commission vacancies (Vanuatu) | `psc-vu.md` | **Measured 2026-12-07 (#1387), no script yet: one advert, its deadline past.** | — |
+| Public Service Commission vacancies (Vanuatu) | `psc-vu.md` | **SHIPPED 2026-12-07 as `psc_vu.py` (#1587): the Commission's vacancy timeline, only notices whose own deadline is not past emitted — 0 on 2026-12-07 (one notice, closed 2026-03-18, said as such).** The PDF adverts are not read. No key, no browser | `psc_vu.py` |
 | Pacific Island Jobs (Vanuatu) | `pacificislandjobs.md` | **Measured 2026-12-07 (#1387): an application shell — indeterminate.** | — |
 | Pasifiki HR (Vanuatu) | `pasifikihr.md` | **Measured 2026-12-07 (#1387): a Honiara firm, Vanuatu not named — indeterminate.** | — |
 | Emploi.nc (New Caledonia) | `emploi-nc.md` | **Measured 2026-12-07 (#1381), no script yet: the government's employment service, an application shell — the data call is the next measure.** | — |
