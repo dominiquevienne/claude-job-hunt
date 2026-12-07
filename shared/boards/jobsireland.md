@@ -3,6 +3,7 @@
 <!-- hosts: jobsireland.ie -->
 <!-- script: jobsireland.py -->
 <!-- countries: IE -->
+<!-- verified: 2026-12-07 -->
 
 **4 934 live ads** from Ireland's public employment service, run by the
 Department of Social Protection. The **fifth national public employment
@@ -10,7 +11,56 @@ service** here after `job-room.md` (CH), `france-travail.md` (FR),
 `empleate.md` (ES) and `arbeitsagentur.md` (DE), and **the first Irish
 adapter**.
 
-**Everything here was verified against the live site on 2026-09-01.**
+## Since 2026-12: a vendor's single-page app, read through its API (#1464)
+
+**Measured 2026-12-07, declared client.**
+- The board moved to a vendor's Angular app, build `2.23.0-dsp.3`. Its
+  app-link meta tags still name another customer of the same platform,
+  Malaysia's MyFutureJobs.
+- **Every path now answers HTTP 200 with the same 38 436-byte shell**
+  (md5 `3b5d36fbb509`): the old `BrowseJobs` fragment, `/en-US/job-Details`,
+  `sitemap.xml`, and even `robots.txt`.
+- `_robots` therefore reads `unrecognised`: no rule written, `allowed: True`,
+  `certain: False`. The adapter says so on every run.
+
+**The route is the app's own API**, same host, `apiBasePath: "/api"`:
+
+```
+GET /api/jobs?offset=<n>&limit=<m>[&positionTitle=…][&location=…]
+    → {totalCount, resultCount, data[], facets[]}; 4 069 stated; 100 a page at most
+GET /api/jobs/<id>   → one advert, with jobDescription
+public page          → https://jobsireland.ie/search-jobs?jobId=<id>   (the site's own
+                        share URL, `vacancyShare.vacancyBaseUrl` in /assets/config)
+```
+
+**Filters that echo the whole board.** `what`, `where`, `keyword`,
+`searchKey`, `vacancyType` and `filters=VACANCY_TYPE==VTY1` were all accepted,
+and all answered the full 4 069. **Measured to narrow:** `positionTitle`
+(developer → 10) and `location` (Dublin → 811). `--kind` is therefore
+filtered by the adapter, and the run says so.
+
+**The split, from the API's own facet:**
+
+| Type | Count |
+| :-- | --: |
+| Paid Position | 1 648 |
+| Community Employment Programme (CE) | 2 371 |
+| WPEP | 47 |
+| Apprenticeship | 3 |
+| **Total** | **4 069**, equal to `totalCount` |
+
+**The ledger key changed with the platform:** the API's `id` is 32 hex
+characters, and the old numeric `JobId` appears nowhere. Rows keyed before
+2026-12 do not match rows keyed after.
+
+**Live run, 07:11Z:** `search --limit 150` gave 150 of 150. `title`, `url` and
+`ledger_id` were filled on 150 of 150, and the employer on 143 (the board
+hides it on some adverts).
+
+Everything below is the board **as it was until 2026-12**, kept as history.
+Its routes, its card classes and its template rows no longer exist.
+
+**Everything below was verified against the live site on 2026-09-01.**
 
 **The most useful thing this board taught is not the board.** See trap 1.
 
@@ -221,16 +271,11 @@ Ireland on its own.
 
 ```bash
 S=skills/job-scan/scripts/jobsireland.py
-python3 $S count                              # 4 934
-python3 $S count --location Dublin            # 1 209
+python3 $S count                              # 4 069 on 2026-12-07, with the split by kind
+python3 $S count --location Dublin            # 811
 python3 $S search --location Dublin --kind job --limit 100
-python3 $S search --limit 250 --page-size 100 # prints the kind split
+python3 $S search --limit 150                 # prints the kind split
 ```
 
-The parse guard is the one to re-check after any change, because its failure
-mode is a complete-looking result set:
-
-```python
-parse(doc_with_5_links_and_no_matching_cards)   # → must die, not return []
-field('<input id="StartDate" value="#StartDate" />', 'StartDate')   # → None
-```
+**The check to re-run after any change is that a filter NARROWS.** On this
+API an unknown parameter answers the whole board.

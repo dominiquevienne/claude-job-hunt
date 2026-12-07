@@ -10427,7 +10427,7 @@ class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
         "flatchr.py", "francetravail.py", "freework.py", "hellojob.py", "hellowork.py",
         "hrge.py", "infoempleo.py", "jobam.py",
         "jobbkk.py", "jobivoire.py", "jobology.py",
-        "jobroom.py", "jobsbotswana.py", "jobsearchzm.py", "jobsgovpk.py", "jobsireland.py",
+        "jobroom.py", "jobsbotswana.py", "jobsearchzm.py", "jobsgovpk.py",
         "jobstore.py", "jobup.py", "kalibrr.py",
         "keejob.py", "lmisjm.py", "meteojob.py",
         "michaelpage.py", "mihnati.py", "mycareersfuture.py",
@@ -12754,7 +12754,7 @@ class ACardDatesItself(unittest.TestCase):
         "batiactu.md", "crit.md", "empleate.md",
         "emploi-territorial.md", "fhf.md", "freework.md",
         "hays-fr.md", "infoempleo.md", "jobology.md",
-        "jobsireland.md", "join.md", "labonnealternance.md",
+        "join.md", "labonnealternance.md",
         "linkedin.md", "michaelpage.md", "oposiciones.md",
         "personio.md", "pinpoint.md",
         "randstad-fr.md", "recruitee.md", "turijobs.md",
@@ -67314,6 +67314,73 @@ class BneChileReadsTheApiItsOwnJobPagesCall(unittest.TestCase):
             self.assertEqual(r["ledger_id"], "bne.cl:2026-777777")
             self.assertEqual((r["company"], r["salary_min"], r["salary_currency"]),
                              ("Acme Ltda", 600000, "CLP") if shown else (None, None, None))
+
+
+class JobsIrelandReadsTheApiOfItsNewPlatform(unittest.TestCase):
+    """#1464. On 2026-12-07 every path of jobsireland.ie answered the same 38 kB app
+    shell, robots.txt included, and the old BrowseJobs fragment was gone. The route is the
+    app's own `GET /api/jobs` (offset/limit, `totalCount`, a VACANCY_TYPE facet). The ad
+    type is filtered here, because every type filter tried answered the whole board."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1464_ji", os.path.join(SCRIPTS, "jobsireland.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _x(i, vty, hidden=False):
+        return {"id": "%032x" % i, "positionTitle": " Care Assistant ", "companyName": "Acme Ltd",
+                "hideCompanyInformation": hidden, "vacancyType": vty, "referenceNumber": "1234567",
+                "location": {"CITY": "Cork", "COUNTY": "Cork", "COUNTRY": "IE", "POSTAL_CODE": "T12"},
+                "employmentType": {"id": "x", "name": "Full time"}, "datePosted": "2026-12-01"}
+
+    FACETS = [{"id": "VACANCY_TYPE", "options": [{"id": "VTY1", "numberOfMatches": 2},
+                                                 {"id": "VTY4", "numberOfMatches": 1}]}]
+
+    def _search(self, m, pages, **kw):
+        import argparse
+        calls = []
+        def get_json(url):
+            calls.append(url)
+            off = int(re.search(r"offset=(\d+)", url).group(1))
+            return pages.get(off, {"totalCount": 3, "data": [], "facets": self.FACETS})
+        m.get_json = get_json
+        a = argparse.Namespace(keyword=None, location=None, kind=None, limit=None, page_size=100, delay=0)
+        for k, v in kw.items():
+            setattr(a, k, v)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_search(a)
+        return [json.loads(l) for l in out.getvalue().splitlines()], calls, err.getvalue()
+
+    def test_the_api_is_paged_by_offset_and_the_card_says_what_the_ad_is(self):
+        m = self._m()
+        pages = {0: {"totalCount": 3, "data": [self._x(1, "VTY1"), self._x(2, "VTY4", hidden=True)], "facets": self.FACETS},
+                 2: {"totalCount": 3, "data": [self._x(3, "VTY1")], "facets": self.FACETS}}
+        rows, calls, err = self._search(m, pages, limit=10)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(calls), 2, "the walk stops once offset reaches totalCount")
+        self.assertEqual(rows[0]["url"], "https://jobsireland.ie/search-jobs?jobId=" + "%032x" % 1)
+        self.assertEqual([r["offer_kind"] for r in rows], ["job", "ces", "job"])
+        self.assertEqual((rows[0]["title"], rows[0]["company"], rows[1]["company"]), ("Care Assistant", "Acme Ltd", None))
+        self.assertIn("the board's own split: job 2, ces 1", err)
+
+    def test_the_kind_is_filtered_here_and_the_run_says_so(self):
+        m = self._m()
+        pages = {0: {"totalCount": 2, "data": [self._x(1, "VTY1"), self._x(2, "VTY4")], "facets": self.FACETS}}
+        rows, calls, err = self._search(m, pages, kind="job")
+        self.assertEqual([r["offer_kind"] for r in rows], ["job"])
+        self.assertIn("the ad type is filtered HERE", err)
+        self.assertNotIn("kind", calls[0].split("?", 1)[1], "no type filter is sent: the API echoes the board")
+
+    def test_the_keyword_and_place_go_out_under_the_names_that_narrow(self):
+        import argparse
+        m = self._m()
+        url = m.query(argparse.Namespace(keyword="developer", location="Dublin"), 0, 100)
+        self.assertIn("positionTitle=developer", url)
+        self.assertIn("location=Dublin", url)
+        self.assertNotIn("what=", url)
 
 
 if __name__ == "__main__":

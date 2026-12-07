@@ -57,7 +57,6 @@ jobsbotswana.py
 jobsdz.py
 jobsearchzm.py
 jobsgovpk.py
-jobsireland.py
 jobstore.py
 jobtoday.py
 jobwebrwanda.py
