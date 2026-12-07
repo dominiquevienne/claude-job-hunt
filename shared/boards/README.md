@@ -453,7 +453,7 @@ board being covered and a card naming it.
 | Державна служба зайнятості (Ukraine) | `dcz-gov-ua.md` | **Measured 2026-12-07 (#1386), no script yet: the State Employment Service's site served; its `robots.txt` path serves the home page — no rules.** | — |
 | work.ua (Ukraine) | `work-ua.md` | **Measured 2026-12-07 (#1386): the root 403 behind a Cloudflare challenge; the rules served, `ClaudeBot` named with `Crawl-delay: 2`, `*` open.** Consigned, not defeated; a tab next | — |
 | Djinni (Ukraine) | `djinni.md` | **Measured 2026-12-07 (#1386), no script yet: `/jobs/` served with 15 `JobPosting`, rules open, a sitemap declared.** | — |
-| DOU Jobs (Ukraine) | `dou-jobs.md` | **Measured 2026-12-07 (#1386), no script yet: served without a challenge, rules open.** | — |
+| DOU Jobs (Ukraine) | `dou-jobs.md` | **SHIPPED 2026-12-07 as `dou_jobs.py` (#1491): the list and the «more» route its front calls (POST with the page's own CSRF token, 40 a batch) — 5 014 distinct vacancies against «5014 вакансій», equal.** No contact, no vacancy page. No key, no browser | `dou_jobs.py` |
 | robota.ua (Ukraine) | `robota-ua.md` | **Measured 2026-12-07 (#1386): 403 «Just a moment...» ×2, the rules file too.** Consigned, not defeated; a tab next | — |
 | OLX Робота (Ukraine) | `olx-ua.md` | **Measured 2026-12-07 (#1386), no script yet: `/uk/rabota/` served, «понад 1 000 оголошень» — a floor, as on OLX Poland.** | — |
 | Jobs.ua (Ukraine) | `jobs-ua.md` | **Measured 2026-12-07 (#1386), no script yet: served, «20542 вакансій» stated, rules open, a sitemap declared.** | — |

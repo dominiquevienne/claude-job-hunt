@@ -10919,6 +10919,56 @@ class MojposaoCroatiaIsItsOwnPortalAndAnAnonymousEmployerIsSaid(unittest.TestCas
         self.assertIn("1 job(s) whose employer the board keeps anonymous («incognito»)", err)
 
 
+class DouJobsReadsTheListAndItsMoreRoute(unittest.TestCase):
+    """**`dou_jobs.py`, 2026-12-07 (#1491).** `/vacancies/` states «N вакансій» and serves 20 cards;
+    the front loads the rest by `POST /vacancies/xhr-load/` with the page's CSRF token and
+    `count=<shown>`, 40 a batch, until `last`. Hot cards repeat (`?from=list_hot`) and count once;
+    the markup breaks lines inside its tags. Mutated (`-B`, detached copy): the dedup removed → the
+    walk case reddens; `count` frozen at 20 → the walk case reddens (the fake refuses a repeat);
+    the `\\s+` of the company pattern narrowed to a space → the walk case reddens; the `last`
+    stop removed → the walk case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_dou_jobs", os.path.join(SCRIPTS, "dou_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i, hot=False):
+        return ('<li class="l-vacancy%s"><div class="date">2 грудня</div><div class="title"><a class="vt" href="https://jobs.dou.ua/companies/acme/vacancies/%d/%s"\n\t>Dev %d</a>'
+                '&nbsp;<strong>в&nbsp;<a\n\t\tclass="company" href="https://jobs.dou.ua/companies/acme/vacancies/"\n\t><img src="x">&nbsp;ACME</a></strong>'
+                '<span class="salary">$1100–1500</span><span class="cities bi"> Київ, віддалено</span></div><div class="sh-info">Про нас</div></li>') % (
+                    " __hot" if hot else "", i, "?from=list_hot" if hot else "", i)
+
+    def test_the_list_the_more_batches_and_the_count(self):
+        mod = self._mod()
+        mod.csrf = lambda: "tok"
+        calls = []
+
+        def fetch(url, data=None):
+            if data is None:
+                return 200, "<h1>5 вакансій</h1><ul>" + self._card(1, hot=True) + self._card(1) + self._card(2) + "</ul>"
+            q = urllib.parse.parse_qs(data.decode())
+            calls.append(int(q["count"][0]))
+            if calls.count(calls[-1]) > 1:
+                raise AssertionError("the same batch asked twice")
+            if q["count"][0] == "3":
+                return 200, json.dumps({"html": self._card(3) + self._card(4), "num": 5, "last": False})
+            return 200, json.dumps({"html": self._card(5), "num": 6, "last": True})
+        mod.fetch = fetch
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "3", "4", "5"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["places"], rows[0]["salary"]),
+                         ("https://jobs.dou.ua/companies/acme/vacancies/1/", "ACME", ["Київ", "віддалено"], "$1100–1500"))
+        self.assertEqual(calls, [3, 5])
+        self.assertIn("**5 distinct vacancy id(s) emitted**", err.getvalue())
+        self.assertIn("5 read, the list states 5 — equal.", err.getvalue())
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 
