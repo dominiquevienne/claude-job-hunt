@@ -10583,6 +10583,82 @@ class ADnsFailureIsTheResolversAnswerNotTheHosts(unittest.TestCase):
 
 
 
+class JobscarWindowsAnArchiveSitemapAndEmitsOnlyOpenOffers(unittest.TestCase):
+    """**`jobscar.py`, 2026-12-07 (#1537).** The two `jobs` sitemaps are an archive (1 336
+    addresses since 2025-03). The adapter keeps the `/jobs/` addresses whose `lastmod` falls
+    inside a declared window (60 days), reads each page's `JobPosting`, and emits only the
+    open ones (`validThrough` today or later); an empty `JobPosting` is counted and named,
+    never emitted; addresses before the window are counted as unseen. Mutated (`-B`, detached
+    copy): the window ignored → the old address is read and the fake raises; the closed filter
+    removed → the closed case reddens; the empty-posting branch removed → a titleless record
+    is emitted and the empty case reddens; the path filter removed → the blog address is read
+    and the fake raises."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobscar", os.path.join(SCRIPTS, "jobscar.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _sitemap(entries):
+        return "<urlset>" + "".join(f"<url><loc>{u}</loc><lastmod>{l}</lastmod></url>" for u, l in entries) + "</urlset>"
+
+    @staticmethod
+    def _page(ld):
+        return f'<html><script type="application/ld+json">{json.dumps(ld)}</script></html>'
+
+    def _list(self, sitemap_entries, pages, days=60):
+        mod = self._mod()
+        sm = self._sitemap(sitemap_entries)
+
+        def get(url):
+            url = url.replace("http://", "https://")
+            if url.endswith("jobs-sitemap.xml"):
+                return 200, sm
+            if url.endswith("jobs-sitemap2.xml"):
+                return 200, "<urlset></urlset>"
+            if url not in pages:
+                raise AssertionError(f"read an address it should not: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, window_days=days))
+            except SystemExit:
+                pass
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    J = "https://jobscar.info/jobs/"
+    TODAY = datetime.date.today()
+
+    def _ld(self, title, closes, org="INTERSOS"):
+        return {"@context": "http://schema.org", "@type": "JobPosting", "title": title, "datePosted": "2026-11-26T09:34:24+01:00",
+                "validThrough": f"{closes}T00:00:00+00:00", "hiringOrganization": {"@type": "Organization", "name": org},
+                "jobLocation": {"@type": "Place", "address": {"addressLocality": "Ndele"}}, "description": "<p>Tél : 75 12 34 56, avant le 31/12/2026</p>"}
+
+    def test_open_closed_empty_and_out_of_window(self):
+        recent = (self.TODAY - datetime.timedelta(days=3)).isoformat() + "T09:00:00+00:00"
+        old = (self.TODAY - datetime.timedelta(days=400)).isoformat() + "T09:00:00+00:00"
+        future = (self.TODAY + datetime.timedelta(days=5)).isoformat()
+        past = (self.TODAY - datetime.timedelta(days=5)).isoformat()
+        entries = [(self.J + "intersos-specialiste-lavage/", recent), (self.J + "irc-closed/", recent),
+                   (self.J + "un-minusca-sapeur-pompier/", recent), (self.J + "very-old/", old),
+                   ("https://jobscar.info/crise-emploi-centrafrique/", recent)]
+        pages = {self.J + "intersos-specialiste-lavage/": self._page(self._ld("INTERSOS - Spécialiste Lavage", future)),
+                 self.J + "irc-closed/": self._page(self._ld("IRC - Closed", past, "IRC")),
+                 self.J + "un-minusca-sapeur-pompier/": self._page({"@context": "http://schema.org", "@type": "JobPosting"})}
+        rows, err = self._list(entries, pages)
+        self.assertEqual([r["id"] for r in rows], ["intersos-specialiste-lavage"])
+        r = rows[0]
+        self.assertEqual((r["title"], r["employer"], r["place"], r["closes"], r["ledger_id"]),
+                         ("INTERSOS - Spécialiste Lavage", "INTERSOS", "Ndele", future, "jobscar:intersos-specialiste-lavage"))
+        self.assertEqual(r["description"], "Tél : [telephone withheld], avant le 31/12/2026")
+        self.assertIn("3 inside the 60-day window, 1 before it", err)
+        self.assertIn("1 with an empty JobPosting, 1 closed (validThrough past), **1 open emitted**", err)
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 
