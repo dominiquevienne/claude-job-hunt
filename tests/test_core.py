@@ -10873,6 +10873,68 @@ class FigCareersReadsTheJgpFeedAndWithholdsTheNamedContact(unittest.TestCase):
         self.assertIn("1 item(s) without a vacancy id or repeated — not emitted.", err)
 
 
+class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
+    """**`africarrieres.py`, 2026-12-07 (#1540, Eswatini #1385).** One section per country
+    (`djibouti/fr`, `eswatini/en`); the list `/<section>/emplois` states «N offres trouvées» or
+    «N jobs found»; each card links an offer page whose `JobPosting` is the record. The comparison
+    tool `emplois/comparer` is not an offer; a closed or empty posting is counted, not emitted.
+    Mutated (`-B`, detached copy): `comparer` let through → the list case reddens; the closed
+    filter removed → the list case reddens; the stated pattern broken → both cases redden; the
+    section map swapped → the section case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_africarrieres", os.path.join(SCRIPTS, "africarrieres.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _offer(title, closes):
+        ld = {"@context": "https://schema.org", "@type": "JobPosting", "title": title, "description": "<p>Écrire à rh@example.dj ou au +253 77 12 34 56</p>",
+              "datePosted": "2026-10-19T04:30:03+00:00", "validThrough": closes + "T04:30:03+00:00", "employmentType": "FULL_TIME",
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "DJ"}},
+              "hiringOrganization": {"@type": "Organization", "name": "AfricSearch"}}
+        return '<script type="application/ld+json">' + json.dumps(ld) + "</script>"
+
+    def _run(self, pages, country="DJ"):
+        mod = self._mod()
+        seen = []
+        def get(url):
+            seen.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(country=country, section=None, limit=None))
+            except SystemExit:
+                pass
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), seen
+
+    def test_the_list_offers_closed_and_comparer(self):
+        B = "https://africarrieres.com/djibouti/fr/emplois"
+        lst = ('<p>3 offres trouvées</p><a href="%s/comparer">Comparer</a><a href="%s/directeur-financier">x</a>'
+               '<a href="%s/directeur-financier">x</a><a href="%s/comptable-ancien">y</a><a href="%s/stagiaire">z</a>') % (B, B, B, B, B)
+        rows, err, seen = self._run({B: lst, B + "/directeur-financier": self._offer("Directeur Financier (H/F)", "2099-12-25"),
+                                     B + "/comptable-ancien": self._offer("Comptable", "2020-01-31"),
+                                     B + "/stagiaire": "<html>no posting</html>"})
+        self.assertNotIn(B + "/comparer", seen)
+        self.assertEqual([(r["id"], r["employer"], r["country"], r["closes"]) for r in rows],
+                         [("directeur-financier", "AfricSearch", "DJ", "2099-12-25")])
+        self.assertNotIn("rh@example.dj", rows[0]["description"])
+        self.assertNotIn("77 12 34 56", rows[0]["description"])
+        self.assertIn("3 distinct offer address(es) over 1 page(s); 1 without a JobPosting or gone, 1 closed (validThrough past), **1 emitted**", err)
+        self.assertIn("3 distinct offer(s) read, the list states 3 — equal.", err)
+
+    def test_the_eswatini_section_and_a_short_count(self):
+        B = "https://africarrieres.com/eswatini/en/emplois"
+        rows, err, seen = self._run({B: '<p>2 jobs found</p><a href="%s/special-service-agreement">x</a>' % B,
+                                     B + "/special-service-agreement": self._offer("Special Service Agreement", "2099-12-12")}, country="SZ")
+        self.assertEqual(seen[0], B)
+        self.assertEqual([r["section"] for r in rows], ["eswatini/en"])
+        self.assertIn("1 distinct offer(s) read, the list states 2 — 1 short.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
