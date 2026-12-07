@@ -18752,6 +18752,99 @@ class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCas
         self.assertEqual(d["description"], "Remote")
 
 
+class BolhaWalksToItsStatedLastPageBecauseTheCategoryWraps(unittest.TestCase):
+    """**`bolha.py`, 2026-12-07 (#1440).** `/zaposlitve` serves 25 cards a page and a JSON-LD
+    `ItemList` whose `numberOfItems` (1675) is the board's count. Past the last page the
+    category WRAPS — `?page=68` served page one again — so the walk goes to
+    `ceil(numberOfItems/25)` and also stops on a page that brings nothing new. The card's
+    `ownerName` is the ADVERTISER (1 663 of 1 675 were the employment service reposting), not
+    the employer, which `ad` reads in the text («Naziv delodajalca»); the owner's contact block
+    is never read and the description passes the contact scrub. Mutated (`-B`, detached copy):
+    the last-page stop removed → the fake serves page one again and the nothing-new stop must
+    end the walk, so the stop is mutated too: both removed → the fake raises; the nothing-new
+    stop alone removed with no stated count → page 1 is emitted twice-guarded and the wrap case
+    reddens; «short» made «equal» → the gap case reddens; `employer` taken from `ownerName` →
+    the ad case reddens; the owner block read → the ad case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_bolha", os.path.join(SCRIPTS, "bolha.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i, title, owner="ZRSZ - Območna služba Maribor", cat="trgovina-redne-zaposlitve"):
+        return (f'<article class="container" data-v-96dbae04><h3 class="title" data-v-96dbae04><a href="/{cat}/x-m-z-oglas-{i}" class="link" name="{i}" data-v-96dbae04>'
+                f'<!--[--><span>{title}</span><!--]--></a></h3><div class="meta" data-v-96dbae04><time datetime="2026-12-05T23:43:07.000Z" class="createdAt">06.12.2026.</time>'
+                f'<span class="location" data-v-96dbae04><span class="locationText" data-v-96dbae04>Center - Maribor</span></span></div>'
+                f'<div class="owner" data-v-96dbae04><span class="ownerName" data-v-96dbae04>{owner}</span></div></article>')
+
+    @staticmethod
+    def _page(cards, total):
+        items = [{"@type": "ListItem", "position": 1, "item": {"@type": "Product", "url": "https://www.bolha.com/a/b-oglas-1"}}]
+        ld = {"@context": "https://schema.org", "@graph": [{"@type": "CollectionPage", "mainEntity": [
+            {"@type": "ItemList", "name": "Kategorije", "numberOfItems": 1, "itemListElement": [{"item": {"url": "https://www.bolha.com/redne-zaposlitve"}}]},
+            {"@type": "ItemList", "name": "Oglasi na bolha.com", "numberOfItems": total, "itemListElement": items}]}]}
+        return f'<script type="application/ld+json">{json.dumps(ld)}</script>' + "".join(cards)
+
+    def _list(self, pages, max_pages=None):
+        mod = self._mod()
+
+        def get(url):
+            n = 1 if url.endswith("/zaposlitve") else int(url.rsplit("page=", 1)[1])
+            if n > len(pages) + 1:
+                raise AssertionError(f"walked on: {url}")
+            return 200, pages[(n - 1) % len(pages)]      # past the last page, page one again
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=max_pages))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_the_walk_ends_on_the_stated_last_page_and_the_count_is_equal(self):
+        p1 = self._page([self._card(i, f"T{i}") for i in range(1, 26)], 27)
+        p2 = self._page([self._card(26, "T26"), self._card(27, "PRODAJALEC - M/Ž", owner="ULTUS d.o.o.")], 27)
+        rows, err = self._list([p1, p2])
+        self.assertEqual(len(rows), 27)
+        r = rows[-1]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["advertiser"], r["category"], r["place"], r["posted"]),
+                         ("bolha:27", "https://www.bolha.com/trgovina-redne-zaposlitve/x-m-z-oglas-27", "PRODAJALEC - M/Ž",
+                          "ULTUS d.o.o.", "trgovina-redne-zaposlitve", "Center - Maribor", "2026-12-05T23:43:07.000Z"))
+        self.assertIn("27 emitted, the board states 27 — equal.", err)
+
+    def test_a_wrapped_page_ends_the_walk_when_no_count_is_stated(self):
+        p1 = self._page([self._card(i, f"T{i}") for i in range(1, 4)], None)
+        rows, err = self._list([p1])
+        self.assertEqual(len(rows), 3)
+        self.assertIn("page 2: nothing new — the walk stops here.", err)
+
+    def test_a_count_above_the_cards_is_named_short(self):
+        rows, err = self._list([self._page([self._card(1, "T1")], 4)])
+        self.assertIn("1 emitted, the board states 4 — 3 short", err)
+        self.assertNotIn("equal", err)
+
+    def test_the_advertisement_reads_the_employer_in_the_text_and_never_the_owner_block(self):
+        mod = self._mod()
+        body = ('<h1 class="ClassifiedDetailSummary-title">PRODAJALEC - MARIBOR MELJE - M/Ž</h1>'
+                '<dl class="ClassifiedDetailBasicDetails-list cf"><dt class="ClassifiedDetailBasicDetails-listTerm"><span>Lokacija</span></dt>'
+                '<dd class="ClassifiedDetailBasicDetails-listDefinition"><span>Podravska, Maribor, Center</span></dd></dl>'
+                '<div class="ClassifiedDetailDescription-text" data-v-338a75f3>Naziv delodajalca: LIDL Slovenija d.o.o. <br>Prijava do: 13.12.2026<br>'
+                'Kontakt: hr@lidl.si, 01 234 56 78</div>'
+                '<div class="ClassifiedDetailOwnerDetails"><span class="ClassifiedDetailOwnerDetails-contactEntry">041 999 888</span></div>'
+                '<dl class="ClassifiedDetailSystemDetails-list cf"><dt class="ClassifiedDetailSystemDetails-listTerm">Oglas je objavljen</dt>'
+                '<dd class="ClassifiedDetailSystemDetails-listData">06.12.2026. ob 00:43</dd></dl>')
+        mod.get = lambda u: (200, body)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="https://www.bolha.com/trgovina-redne-zaposlitve/prodajalec-maribor-melje-m-z-oglas-16944426"))
+        d = json.loads(out.getvalue())
+        self.assertEqual((d["id"], d["employer"], d["place"], d["published"]),
+                         ("16944426", "LIDL Slovenija d.o.o.", "Podravska, Maribor, Center", "06.12.2026. ob 00:43"))
+        self.assertEqual(d["description"], "Naziv delodajalca: LIDL Slovenija d.o.o.\nPrijava do: 13.12.2026\nKontakt: [e-mail withheld], [telephone withheld]")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["email", "telephone"], True))
+        self.assertNotIn("041 999 888", json.dumps(d))
+
+
 class TheActiveSitemapsAreTheRouteAndTheHandWrittenPathsAreNeverRead(unittest.TestCase):
     """**`founditgulf.py`, 2026-09-12 (#233 lot 4 → adapter).** The rules
     carry a hand-written group naming ClaudeBot with `Disallow: /jobs/`,
