@@ -1,6 +1,6 @@
 # Board adapter — Valtiolle (`valtiolle.fi`, Finland): the State's own board on the municipalities' template — `kuntarekry.py --host valtiolle`, 212 counted by the site and 212 emitted, the contact person on every ad withheld
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: valtiolle.fi, www.valtiolle.fi -->
 <!-- script: kuntarekry.py -->
@@ -48,6 +48,16 @@ the salary as free text in EUR (`salary_text`, never a number), the
 sections; **the contact person's block not read, the description and
 the salary line scrubbed of e-mail addresses and Finnish telephone
 numbers** — «Tiedustelut 0299 326200» leaves as «[telephone withheld]».
+
+**Re-exercised 2026-12-07, 05:58Z (#1355).** `search --host valtiolle --pages 2`:
+24 emitted of the 255 the site counts, 2 of 22 pages walked by request. The
+cards are `<basic-job-card>`, as on Kuntarekry since 2026-11-30.
+**Valtiolle titles its contact block «Yhteystietomme», where Kuntarekry writes
+«Yhteystiedot».** The reader matched the second title alone, so every Valtiolle
+ad dropped the block unread and declared nothing about it. Measured on one ad
+that day: the block held a name and a telephone, and `withheld_fields` was
+empty. Both titles are read now, and that ad declares
+`contact:name, contact:telephone` with `contacts_withheld: true`.
 
 ## Configuration
 

@@ -284,8 +284,10 @@ def jsonld(body):
     return None
 
 
-# the contact block — `<ip-details … title="Yhteystiedot">` — is read, never emitted; its lines are classed by the scrub's own expressions
-CONTACT_OPEN_RE = re.compile(r'<ip-details\b[^>]*\btitle="Yhteystiedot"[^>]*>', re.S)
+# the contact block — `<ip-details … title="Yhteystiedot">` — is read, never emitted; its lines are classed by the scrub's own expressions.
+# **Valtiolle titles the same block «Yhteystietomme»** (measured 2026-12-07, #1355): matched on «Yhteystiedot» alone, every
+# Valtiolle ad dropped its contact block unread and declared nothing — the silent direction of #1321.
+CONTACT_OPEN_RE = re.compile(r'<ip-details\b[^>]*\btitle="Yhteystie(?:dot|tomme)"[^>]*>', re.S)
 DETAILS_RE = re.compile(r"</?ip-details\b[^>]*>", re.S)
 STREET = {"premises:street": [("jobLocation", "address", "streetAddress")]}
 

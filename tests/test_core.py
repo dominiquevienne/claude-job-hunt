@@ -65908,6 +65908,24 @@ class KuntarekryReadsItsNewCardsAndDeclaresWhatItsContactBlockHeld(unittest.Test
         self.assertIsNone(r["withheld_fields"])
         self.assertNotIn("contacts_withheld", r)
 
+    def test_valtiolle_titles_its_contact_block_otherwise_and_it_is_still_read(self):
+        """#1355, 2026-12-07: on valtiolle.fi the block is «Yhteystietomme». Read on the
+        Kuntarekry title alone, a Valtiolle ad held a name and a telephone and declared none."""
+        m = self._m()
+        page = ('<html><body><job-view job-ext-id="VM-1-2-26"></job-view>'
+                '<ip-details headerIcon="envelop2" title="%s" relative><p>Lisätietoja antaa Teppo Vuorenpää</p>'
+                '<p>puh. 0295 123 456</p></ip-details></body></html>')
+        for title, want in (("Yhteystietomme", ["contact:name", "contact:telephone"]),
+                            ("Yhteystiedot", ["contact:name", "contact:telephone"]),
+                            ("Työnantaja", None)):
+            m.request = lambda u, accept=None, t=title: (200, page % t)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(url="https://valtiolle.fi/fi/tyopaikat/juristi-vm-1-2-26/"))
+            r = json.loads(out.getvalue())
+            self.assertEqual(r["withheld_fields"], want, title)
+            self.assertEqual(r.get("contacts_withheld"), True if want else None, title)
+
 
 class NineteenRedactorsDeclareWhatTheirOwnMarkersSay(unittest.TestCase):
     """#1321, the examination of the 171 adapters that neither import `_withheld` nor name
