@@ -71865,5 +71865,58 @@ class OptiusWalksItsOffsetsToTheTotalItStatesAndWaitsOutA429Once(unittest.TestCa
             code, body = mod.fetch("https://www.optius.com/iskalci/prosta-delovna-mesta/?s=640", _sleep=slept.append)
         self.assertEqual((code, len(calls), slept), (429, 2, [60.0]))
 
+
+class PosloviBaReadsTheOnePostItsPageMakesAgainstTheCountItStates(unittest.TestCase):
+    """#1513, measured LIVE 2026-12-07: `/jobs` posts `#form_jobs` to `/jobs/jobs_ajax/0`,
+    which answered «Pronađeno je 22 rezultata pretrage» and the 22 rows. Rows below are
+    INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1513_posloviba", os.path.join(SCRIPTS, "posloviba.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(aid, title="Mesar (m/ž)", emp="Fructa Trade d.o.o", place="Sokolac", day="04.01.2027"):
+        return (f'<div><a class="item-block" href="/job/fructa-trade-doo/mesar-mz-{aid}"> <header class=""> <div class="hgroup">'
+                f'<h4 class="ellipsis-box"><span title="{title}">{title}</span></h4> <h5 class="epl_name_list">{emp} <span class="epl_company_list"></span> </h5>'
+                f'</div></header><footer class=" "> <div class="header-meta"> <span class="status" title="{place}"><i class="fa fa-map-marker"></i>{place}</span>'
+                f' <span class="date" title="Rok">Rok:&nbsp;&nbsp;<span>{day}</span></span> </div> </footer> </a> </div>')
+
+    def _page(self, stated, rows):
+        return (f'<h5 class="no-margin-top" id="ajax_loading">Pronađeno je&nbsp;<strong>{stated}</strong>&nbsp;rezultata pretrage</h5>'
+                + "".join(rows))
+
+    def _run(self, page, code=200):
+        mod = self._mod()
+        mod.post_list = lambda: (code, page)
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace())
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
+
+    def test_every_row_against_the_stated_count(self):
+        rows, err, rc = self._run(self._page(2, [self._row(51010), self._row(51009, title="Skladištar (m/ž)", place="Banja Luka")]))
+        self.assertEqual((len(rows), rc), (2, 0))
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["title"], r["employer"], r["location"], r["closes"], r["url"]),
+                         ("posloviba:51010", "Mesar (m/ž)", "Fructa Trade d.o.o", "Sokolac", "2027-01-04",
+                          "https://www.poslovi.ba/job/fructa-trade-doo/mesar-mz-51010"))
+        self.assertIn("states 2; 2 distinct", err)
+
+    def test_fewer_rows_than_stated_is_partial(self):
+        rows, err, rc = self._run(self._page(30, [self._row(1), self._row(2)]))
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("28 fewer than the board states", err)
+
+    def test_an_answer_without_its_count_is_a_misreading(self):
+        rows, err, rc = self._run("<div>maintenance</div>")
+        self.assertEqual((rows, rc), ([], 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
