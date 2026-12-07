@@ -71692,7 +71692,8 @@ class AdeccoSpainIsADeclaredCountryFileAndItsPhonesAreWithheldOnThatFrontAlone(u
         for phone in ("612 345 678", "+34 612 345 678", "91 123 45 67", "612345678", "0034 612-345-678"):
             self.assertEqual(mod.scrub("Llama al " + phone + " hoy"), "Llama al [telephone withheld] hoy", phone)
         for keep in ("Salario 23.772 EUR brutos", "900.000.000 EUR", "del 01/12/2026 al 31/12/2026",
-                     "Ref. 2026-123456789", "CP 28001", "91.123.45.67"):
+                     "Ref. 2026-123456789", "CP 28001", "91.123.45.67",
+                     "Expediente 123 456 789"):  # nine digits that cannot open a Spanish number
             self.assertEqual(mod.scrub(keep), keep, keep)
 
     def test_the_spanish_branch_does_not_run_on_another_front(self):
