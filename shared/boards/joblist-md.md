@@ -1,0 +1,21 @@
+# Board measurement — Joblist.md («joblist.md», Moldova): **«Platforma nu este disponibilă — Efectuăm lucrări de îmbunătățire, toate anunțurile le puteți găsi pe 999.md»**: the operator's own notice says the platform is down for improvements and sends readers to «999.md»; nothing to read today; no adapter yet
+
+<!-- verified: 2026-12-07 -->
+
+<!-- hosts: joblist.md, www.joblist.md -->
+<!-- script: none -->
+<!-- countries: MD -->
+<!-- content: indeterminate · **`https://joblist.md/` 200 ×2 (4 288 B, md5 8d7ec887bf39 identical), nginx, «Joblist.md - Platforma nu este disponibilă», body «Efectuăm lucrări de îmbunătățire, toate anunțurile le puteți găsi pe 999.md». `/robots.txt` answers the same notice (`certain: False`)** · 2026-12-07 -->
+<!-- witness: the operator's notice · 2026-12-07 -->
+**Found by the Moldova search of #1380 (a country never searched) — the
+hosts the country page already named first, then a search — measured
+2026-12-07 07:03–07:05 UTC by the declared client, the guard on the exact path
+first, `bin/fetch-body.py`, two reads.** The method is written on #1380; no
+composed host names. *A measurement, not an adapter.*
+
+```
+GET https://joblist.md/   200 ×2 — «Platforma nu este disponibilă»
+```
+
+**A maintenance notice is not a closure**: the operator says «improvements»,
+not «closed». A control read is due; the adverts are at `999-md.md`.
