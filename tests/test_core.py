@@ -69085,7 +69085,8 @@ class DziseldraSaysItIsWaitingOnASlowHost(unittest.TestCase):
 
 _ROOT_1607 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SCRIPTS_1607 = os.path.join(_ROOT_1607, "skills", "job-scan", "scripts")
-_BARE_1607 = re.compile(r"(?<![\w.])(?:urlopen|build_opener)\s*\(|urllib\.request\.(?:urlopen|build_opener)\s*\(")
+# Any `urlopen(` / `build_opener(` -- an alias included (`_u.urlopen(`) -- except `_gated.urlopen(`.
+_BARE_1607 = re.compile(r"(?<!_gated\.)(?<!\w)(?:urlopen|build_opener)\s*\(")
 # The three scripts allowed a bare opener, each for a reason that is not «not yet».
 _GATED_EXCEPTIONS_1607 = {
     "_gated.py": "it IS the gated opener",
@@ -69141,7 +69142,9 @@ class EveryOutgoingClientGoesThroughTheGatedOpener(unittest.TestCase):
                 f.write("import urllib.request\nr = urllib.request.urlopen(req, timeout=9)\n")
             with open(os.path.join(d, "y.py"), "w", encoding="utf-8") as f:
                 f.write("import _gated\nr = _gated.urlopen(req, timeout=9)\n# urlopen( in a comment\n")
-            self.assertEqual(_bare_openers_1607(d), ["x.py"])
+            with open(os.path.join(d, "z.py"), "w", encoding="utf-8") as f:
+                f.write("import urllib.request as _u\nr = _u.urlopen(req)\n")
+            self.assertEqual(_bare_openers_1607(d), ["x.py", "z.py"])
 
 
 class TheGatedOpenerStopsARedirectBeforeItsTarget(unittest.TestCase):
