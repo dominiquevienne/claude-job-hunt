@@ -72034,6 +72034,12 @@ class AfricaTalentsReadsTheOneNodeThatServedUsAgainstItsStatedCount(unittest.Tes
         self.assertEqual((len(rows), rc), (2, 6))
         self.assertIn("3 fewer than the board states", err)
 
+    def test_a_sweep_that_reaches_the_count_short_without_any_failure_is_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page(4, [self._card(1), self._card(2)])),
+                                          (200, self._page(4, [self._card(1), self._card(2)]))])
+        self.assertEqual((len(rows), len(asked), rc), (2, 2, 6))
+        self.assertNotIn("FAILED", err)
+
     def test_the_excerpt_is_scrubbed_and_a_sibling_not_exercised_is_refused(self):
         rows, err, rc, asked = self._run([(200, self._page(1, [self._card(1, excerpt="CV à rh@example.cf ou +236 72 12 34 56, avant le 15/12/2026")]))])
         blob = json.dumps(rows[0], ensure_ascii=False)
