@@ -1,6 +1,6 @@
 # Board adapter — Kuntarekry (`kuntarekry.fi`, Finland): the municipalities' and wellbeing counties' recruitment service, its job cards rendered by the server — 1 356 counted by the site, 72 read in three pages by request, the contact person on every ad withheld
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: kuntarekry.fi, www.kuntarekry.fi -->
 <!-- script: kuntarekry.py -->
@@ -118,3 +118,13 @@ The State's board (`valtiolle.md`) is the same operator and the same
 template; this script reads it with `--host valtiolle` — 212 counted, 212
 emitted on the day. The notes name the host since («site counts 1 356
 (kuntarekry.fi)»).
+
+## Re-exercised 2026-12-07 (#1355)
+
+`search --pages 2` at 05:58Z: 24 emitted of the 1 509 the site counts, 2 of
+126 pages walked by request. The cards are `<basic-job-card>`, read since
+the 2026-11-30 repair. `ad` on the first of them declares
+`contact:e-mail, contact:name, contact:telephone, premises:street` with
+`contacts_withheld: true`; no address or number is left in the record. The
+sister board titles the same contact block «Yhteystietomme». It is read too,
+see `valtiolle.md`.
