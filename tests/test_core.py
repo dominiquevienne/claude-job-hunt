@@ -10347,6 +10347,100 @@ class TheModuleNamesTheDirectivesItDoesNotActOn(unittest.TestCase):
 
 
 
+class LalafoKgReadsVacanciesNeverCvsAndNeverThePhone(unittest.TestCase):
+    """**`lalafo_kg.py`, 2026-12-07 (#1556).** The «Работа» category mixes vacancies and CVs;
+    the adapter reads the «Вакансии» subcategory (`/kyrgyzstan/vakansii`) and keeps a card only
+    when its `ad_label` is «Вакансия» — another label is counted and named, never emitted.
+    Promoted cards recur from page to page (deduplicated); `--since-days` stops at the first
+    page whose non-promoted cards are all older. The witness is `ads_count` (6 607 against 6 594
+    distinct on the full walk), within a declared 1 % — beyond it, exit 6; `totalCount` (7 806)
+    is not a count of distinct vacancies and is only printed. The date guard of the scrub keeps
+    a candidate only when it IS a valid date («+996 551 90-93-93» crossed the copied guard).
+    Every card carries `mobile`:
+    never emitted, named in `withheld_fields`. Mutated (`-B`, detached copy): the label filter
+    removed → a «Ищу работу» card is emitted and the CV case reddens; the dedup removed → the
+    walk case reddens; the `pageCount` stop removed → the fake raises; the cutoff ignored → the
+    since case reddens; the phone copied into the record → the phone case reddens; the tolerance
+    branch made silent → the beyond case reddens; the old containment guard restored → the
+    date-shaped-tail case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_lalafo_kg", os.path.join(SCRIPTS, "lalafo_kg.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i, label="Вакансия", vip=False, updated=1796640000, mobile="+996500051192", desc="Требуется повар"):
+        return {"id": i, "title": f"Требуется {i}", "description": desc, "city": "Бишкек", "price": 30000, "currency": "KGS",
+                "is_negotiable": False, "created_time": 1796600000, "updated_time": updated, "is_vip": vip,
+                "ad_label": label, "mobile": mobile, "user": {"username": "Айбек"}, "url": f"/bishkek/ads/x-id-{i}"}
+
+    @staticmethod
+    def _page(cards, page, pages, total=7807, count=6607):
+        d = {"props": {"pageProps": {"dehydratedState": {"queries": [
+            {"queryKey": ["listingFeed", f"category_id=2109&page={page}"], "state": {"data": {"pages": [
+                {"items": cards, "_meta": {"totalCount": total, "pageCount": pages, "currentPage": page, "perPage": 20}}]}}},
+            {"queryKey": ["listingAdsCount", "searchRequestUrl: category_id=2109"], "state": {"data": {"ads_count": str(count)}}}]}}}}
+        return '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(d, ensure_ascii=False) + "</script>"
+
+    def _list(self, pages, **kw):
+        mod = self._mod()
+
+        def get(url):
+            n = int(url.rsplit("page=", 1)[1]) if "page=" in url else 1
+            if n > len(pages):
+                raise AssertionError(f"walked past pageCount: {url}")
+            return 200, pages[n - 1]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=kw.get("max_pages"), since_days=kw.get("since_days")))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), out.getvalue()
+
+    def test_a_walk_with_a_recurring_promoted_card_and_the_two_counts(self):
+        p1 = self._page([self._card(1, vip=True), self._card(2)], 1, 2, count=3)
+        p2 = self._page([self._card(1, vip=True), self._card(3)], 2, 2, count=3)
+        rows, err, _ = self._list([p1, p2])
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "3"])
+        self.assertEqual((rows[1]["url"], rows[1]["city"], rows[1]["salary"], rows[1]["ledger_id"]),
+                         ("https://lalafo.kg/bishkek/ads/x-id-2", "Бишкек", 30000, "lalafo_kg:2"))
+        self.assertIn("3 emitted, the board states 3 (`ads_count`) — 0 apart, within the declared 1%.", err)
+        self.assertIn("the feed's `totalCount` 7 807 is not a count of distinct vacancies — printed, not compared.", err)
+
+    def test_a_cv_card_is_counted_and_never_emitted(self):
+        rows, err, _ = self._list([self._page([self._card(1), self._card(9, label="Ищу работу")], 1, 1, count=1)])
+        self.assertEqual([r["id"] for r in rows], ["1"])
+        self.assertIn("«Ищу работу» 1", err)
+
+    def test_the_phone_never_leaves_and_is_declared(self):
+        rows, _, out = self._list([self._page([self._card(1, desc="Звоните 0555 123 456")], 1, 1, count=1)])
+        self.assertNotIn("+996500051192", out)
+        self.assertNotIn("Айбек", out)
+        self.assertEqual(rows[0]["description"], "Звоните [telephone withheld]")
+        self.assertEqual((rows[0]["withheld_fields"], rows[0]["contacts_withheld"]), (["telephone"], True))
+
+    def test_ads_count_beyond_the_tolerance_exits_partial(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, self._page([self._card(1)], 1, 1, count=6607))
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err, \
+                self.assertRaises(SystemExit) as cm:
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=None, since_days=None))
+        self.assertEqual(cm.exception.code, 6)
+        self.assertIn("BEYOND the declared 1%", err.getvalue())
+
+    def test_a_phone_with_a_date_shaped_tail_is_withheld_and_a_real_date_kept(self):
+        mod = self._mod()
+        self.assertEqual(mod.scrub("Звоните +996 551 90-93-93, тел 0(701)-86-06-04, до 31.12.2026, с 2026-12-07"),
+                         ("Звоните [telephone withheld], тел [telephone withheld], до 31.12.2026, с 2026-12-07", ["telephone"]))
+
+    def test_since_days_stops_on_a_page_of_old_cards(self):
+        p1 = self._page([self._card(1, updated=1)], 1, 3)
+        rows, err, _ = self._list([p1, p1, p1], since_days=7)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("page 1: every non-promoted card updated before the --since-days 7 cutoff", err)
+
+
 class ADateMayCarryATimeButMustBeADate(unittest.TestCase):
     """The `content:` and `hosts-source:` guards wanted a bare `YYYY-MM-DD`.
 
