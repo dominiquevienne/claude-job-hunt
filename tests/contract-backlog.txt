@@ -39,7 +39,6 @@ emploiscongo.py
 emploiterritorial.py
 emploitic.py
 employtt.py
-empregoxl.py
 encuentra24.py
 ergodotisi.py
 eures.py
@@ -66,7 +65,6 @@ inpa.py
 isgar.py
 jobam.py
 jobartis.py
-jobberman.py
 jobivoire.py
 jobology.py
 jobposting.py
@@ -112,7 +110,6 @@ philjobnet.py
 pinpoint.py
 platsbanken.py
 prekoveze.py
-randstadfr.py
 recruitee.py
 rocken.py
 seychellesyp.py
@@ -136,7 +133,6 @@ vieclam24h.py
 workday.py
 wttj.py
 xpressjobs.py
-yemenhr.py
 yora.py
 zaposli.py
 zrs.py

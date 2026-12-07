@@ -109,6 +109,42 @@ def _without_contract(src):
     return "\n".join(lines)
 
 
+def subcommands(src):
+    """The subcommand names `src` declares: `add_parser("name"…)` literally, AND the names
+    a literal loop feeds it — `for name, fn, help_ in (("recent", …), …): sub.add_parser(name…)`.
+
+    #1398 T5 lot 4: jobberman and yemenhr declare their sweeps in such a loop, and a check that
+    read the literal form only refused a contract whose command the script plainly has.
+    Only a loop over a LITERAL tuple or list counts: a name computed at run time is not read.
+    """
+    import re
+    names = set(re.findall(r"add_parser\(\s*[\"']([\w-]+)[\"']", src))
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return names
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.For):
+            continue
+        tgt = node.target
+        first = tgt.elts[0] if isinstance(tgt, ast.Tuple) and tgt.elts else tgt
+        if not isinstance(first, ast.Name):
+            continue
+        fed = any(isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+                  and c.func.attr == "add_parser" and c.args
+                  and isinstance(c.args[0], ast.Name) and c.args[0].id == first.id
+                  for stmt in node.body for c in ast.walk(stmt))
+        if not fed:
+            continue
+        if not isinstance(node.iter, (ast.Tuple, ast.List)):
+            continue
+        for it in node.iter.elts:   # the items may carry functions: only each head is read
+            head = it.elts[0] if isinstance(it, (ast.Tuple, ast.List)) and it.elts else it
+            if isinstance(head, ast.Constant) and isinstance(head.value, str):
+                names.add(head.value)
+    return names
+
+
 def problems(contract, src=None):
     """What is wrong with a declared contract, as sentences; an empty list means none.
 
@@ -135,7 +171,7 @@ def problems(contract, src=None):
         import re
         # a sweep command the script has no subparser for would never be run, so never checked
         # (the default `search` is not required: a contract without `sweep` predates this key)
-        missing = [c for c in (sweep or ()) if not re.search(r"add_parser\(\s*[\"']%s[\"']" % re.escape(c), src)]
+        missing = [c for c in (sweep or ()) if c not in subcommands(src)]
         if missing:
             out.append(f"RUN_CONTRACT sweeps {missing}, which the script has no subcommand for")
         # the contract's OWN text names every field, so it is cut out before the search:

@@ -74,6 +74,12 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+33[\s ]?\(?0?\)?[\s ]?\d(?:[\s .-]?\d{2}){4}|0\d(?:[\s .-]?\d{2}){4}|(?:\+420[\s ]?|00420[\s ]?)?\d{3}[\s ]?\d{3}[\s ]?\d{3}|(?:\+36|06)[\s /-]?\(?\d{1,2}\)?[\s /-]?\d{3}[\s /-]?\d{3,4})(?!\d)")
 
 
+# #1398 T5 lot 4: what a `search` run must produce to count as working — the three keys were
+# filled on every one of the 3 records this command emitted in the suite on 2026-12-07. No `sweep`:
+# `search` is the default.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id")}
+
+
 def use_board(host):
     """`--host fr|cz|hu` or a hostname → the module's BASE/INDEX rewired; an unknown host is refused before any request."""
     global BOARD, BASE, INDEX
