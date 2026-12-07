@@ -66989,5 +66989,101 @@ class EverySentRowLandsInExactlyOneListOfThePlan(unittest.TestCase):
         self.assertIn("declared, nothing to change (1)", text)
 
 
+class HiringCafeNamesAChallengeAChallengeNotAThrottle(unittest.TestCase):
+    """#1404. Since 2026-09-15 hiringcafe.com has answered Cloudflare's managed
+    challenge on every page, the root included (measured again 2026-12-07
+    06:03Z: 403, «Just a moment...», 10 × `cf_chl`). The adapter retried for a
+    minute and said «a throttle, not a breakage, so try again in a few
+    minutes», on every daily sweep for eleven weeks. A challenge is a refusal
+    of the client: said at once, never retried, never passed. A 403 with any
+    other body keeps the throttle reading. Both directions.
+    """
+
+    CHALLENGE = (b"<!DOCTYPE html><html><head><title>Just a moment...</title></head>"
+                 b"<body><script src=\"/cdn-cgi/challenge-platform/h/b/orchestrate/chl_page/v1?ray=x\">"
+                 b"</script><input name=\"cf_chl_opt\"></body></html>")
+    BLOCKED = b"Your request was blocked."
+
+    def _hc(self):
+        spec = importlib.util.spec_from_file_location(
+            "_t1404_hiringcafe", os.path.join(SCRIPTS, "hiringcafe.py"))
+        sys.path.insert(0, SCRIPTS)
+        try:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+        finally:
+            sys.path.remove(SCRIPTS)
+        return mod
+
+    def _refusing(self, hc, body):
+        import urllib.error
+        calls, sleeps = [], []
+
+        class Opener:
+            @staticmethod
+            def open(req, timeout=60):
+                calls.append(req.full_url)
+                raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", {}, io.BytesIO(body))
+        hc.OPENER = Opener
+        hc.gate = lambda url: None
+        hc.time = type("T", (), {"sleep": staticmethod(sleeps.append)})
+        return calls, sleeps
+
+    def test_a_challenge_body_raises_at_once_and_is_not_retried(self):
+        hc = self._hc()
+        calls, sleeps = self._refusing(hc, self.CHALLENGE)
+        with self.assertRaises(hc.Challenged) as cm:
+            hc.get("https://hiringcafe.com/job/abc")
+        self.assertEqual((len(calls), sleeps), (1, []), "a challenge is not waited out")
+        self.assertIn("HTTP 403", str(cm.exception))
+
+    def test_a_bare_403_keeps_the_throttle_reading_and_its_backoff(self):
+        hc = self._hc()
+        calls, sleeps = self._refusing(hc, self.BLOCKED)
+        with self.assertRaises(hc.Throttled):
+            hc.get("https://hiringcafe.com/job/abc")
+        self.assertEqual((len(calls), sleeps), (3, [20.0, 40.0]))
+
+    def _sweep(self, hc, exc):
+        import argparse
+        import contextlib
+
+        def refuse(params):
+            raise exc
+        hc.fetch_page_props = refuse
+        a = argparse.Namespace(page=0, pages=1, delay=0, city_filter=None,
+                               country="CH", city=None, admin1=None, lat=None, lon=None,
+                               radius=25, radius_unit="miles", query=None,
+                               posted_within="week", remote=False, sort="date")
+        hc.build_state = lambda a: {}
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as cm:
+                hc.cmd_search(a)
+        return cm.exception.code, err.getvalue()
+
+    def test_the_sweep_names_the_challenge_and_the_launcher_reads_a_refusal(self):
+        hc = self._hc()
+        code, err = self._sweep(hc, hc.Challenged(
+            "HTTP 403, 5476 bytes, «Just a moment...» — an anti-robot challenge page"))
+        self.assertEqual(code, hc.EXIT_THROTTLED)
+        self.assertIn("challenge page", err)
+        self.assertNotIn("try again in a few minutes", err)
+        sys.path.insert(0, SCRIPTS)
+        try:
+            import checked_run
+        finally:
+            sys.path.remove(SCRIPTS)
+        classe, _, _, verified = checked_run.verdict(code, "", err, {"fields": ("title",)}, True)
+        self.assertEqual((classe, verified), ("access_refused", False))
+
+    def test_a_throttle_still_says_throttle(self):
+        hc = self._hc()
+        code, err = self._sweep(hc, hc.Throttled("HTTP 403 after 3 attempts"))
+        self.assertEqual(code, hc.EXIT_THROTTLED)
+        self.assertIn("this is a throttle", err)
+        self.assertNotIn("challenge page", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

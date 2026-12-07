@@ -1,6 +1,6 @@
 # Board adapter — HiringCafe
 
-<!-- verified: 2026-09-07 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: hiringcafe.com -->
 <!-- script: hiringcafe.py -->
@@ -378,7 +378,42 @@ HiringCafe sweep as an empty market.
 employer's own ATS. Hand the user that URL with their documents, exactly as for
 any external ATS. Never attempt the employer's form from here.
 
+## Since 2026-09-15: a Cloudflare challenge on every page (#1404)
+
+**Measured 2026-12-07 06:03Z by the declared client:** `https://hiringcafe.com/`,
+the root itself, answers **403** with Cloudflare's managed challenge:
+`<title>Just a moment...</title>`, 10 × `cf_chl`, `challenge-platform`. Taken
+twice: 5 476 then 5 478 bytes, md5 `fc4d8a1dfdc7` then `0ad296655a36`. The
+fingerprint moves at near-constant size, which is the challenge's own token,
+the same signature `wuzzuf.md` recorded. `robots.txt` answers **200** (1 488
+bytes), so the host is up and it is the client that is refused.
+
+A real ledger logged this refusal on every daily sweep **from 2026-09-15 on**.
+Each time the adapter called it «a throttle, not a breakage, so try again in a
+few minutes», and the sentence was copied into reports as «not a failure».
+**Eleven weeks of constant refusal on every page is not a throttle.**
+
+**What the adapter does now:**
+- On a 403, it reads the refused body.
+- A challenge page raises at once. No retry: waiting does not pass a
+  challenge.
+- The sweep exits `6`, with a message that names a **challenge page** and the
+  403. `checked_run.py` reads those words as `access_refused`, the client
+  being refused.
+- `ad` says the same.
+- **Nothing tries to pass the challenge**: this repository never defeats an
+  anti-robot.
+- A 403 with any other body is still read as a throttle, with the backoff
+  below.
+
+**What this means for a user:** the board is closed to this client until a
+dated re-check finds the root answering 200. Leave it disabled rather than
+sweeping it every day.
+
 ## The site throttles by pages asked for, and the sweep now says so
+
+*History, 2026-09-02. Since 2026-09-15 the refusal has been the challenge
+above, on every page.*
 
 **Measured 2026-09-02 (issue #59), from a Swiss IP:**
 

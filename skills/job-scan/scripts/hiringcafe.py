@@ -82,6 +82,25 @@ class Throttled(Exception):
     """A 403/429/5xx that survived the backoff. Transient, not broken."""
 
 
+class Challenged(Exception):
+    """A 403 whose BODY is an anti-robot challenge page. Not a throttle.
+
+    #1404, measured 2026-12-07 06:03Z: `https://hiringcafe.com/` answers 403,
+    5 476 then 5 478 bytes (md5 moving, size near constant), `<title>Just a
+    moment...</title>`, 10 × `cf_chl`, `challenge-platform` — Cloudflare's
+    managed challenge, on the root itself, while `robots.txt` answers 200. A
+    real ledger logged it on every daily sweep from 2026-09-15 on, each time
+    under «this is a throttle, try again in a few minutes». **Waiting does not
+    pass a challenge, and nothing here tries to pass it** — the repository
+    never defeats an anti-robot. The client is refused; that is what is said.
+    """
+
+
+# The marks of a challenge page, read on the refused BODY (wuzzuf.py reads the
+# same three). A bare 403 with any other body is still treated as a throttle.
+CHALLENGE_RE = re.compile(r"Just a moment|cf_chl|challenge-platform")
+
+
 # **60 seconds, and the number is a cost ceiling rather than a measured
 # remedy.** It was four attempts from 20s doubling — 140s per call. Nothing
 # measured justifies any particular delay: on 2026-09-03 waiting preceded 298
@@ -172,6 +191,15 @@ def get(url, attempts=3, first_wait=20.0, waived=False):
         except urllib.error.HTTPError as e:
             if e.code not in (403, 429) and e.code < 500:
                 raise
+            try:
+                refused = e.read().decode("utf-8", "replace")
+            except Exception:  # noqa: BLE001 - a body we cannot read is no challenge
+                refused = ""
+            if CHALLENGE_RE.search(refused):
+                # No retry: a challenge does not ease with time, and asking
+                # again is asking the wall to open.
+                raise Challenged(f"HTTP {e.code}, {len(refused)} bytes, "
+                                 f"«Just a moment...» — an anti-robot challenge page")
             if attempt == attempts:
                 raise Throttled(f"HTTP {e.code} after {attempts} attempts")
             # **A claim about a site is dated or it is not made.** This line
@@ -221,7 +249,7 @@ def fetch_page_props(params):
     url = _hiringcafe.search_url(params)
     try:
         raw = get(url, waived=waived)
-    except Throttled:
+    except (Throttled, Challenged):
         raise
     except urllib.error.HTTPError as e:
         die(f"hiringcafe returned HTTP {e.code} for a search request")
@@ -334,6 +362,7 @@ def cmd_search(a):
     asked = a.pages
     got = 0
     throttled = None
+    challenged = None
     dropped, dropped_labels = 0, {}
     for page in range(a.page, a.page + a.pages):
         if page > a.page and a.delay:
@@ -347,6 +376,9 @@ def cmd_search(a):
             pp = fetch_page_props(params)
         except Throttled as exc:
             throttled = exc
+            break
+        except Challenged as exc:
+            challenged = exc
             break
         got += 1
         if total is None:
@@ -383,6 +415,18 @@ def cmd_search(a):
             rows += 1
         if pp.get("ssrIsLastPage"):
             break
+    if challenged:
+        print(f"[hiringcafe] THE SWEEP IS PARTIAL: {got} of {asked} page(s) "
+              f"read, {rows} card(s) returned, before the site answered a "
+              f"challenge page ({challenged}).", file=sys.stderr)
+        die(f"hiringcafe answered an anti-robot challenge page "
+            f"({challenged}). **This is not a throttle, and waiting does not "
+            f"pass it**: the client is refused, on the site's root as on its "
+            f"search, since 2026-09-15 on the record (#1404). Nothing here "
+            f"tries to pass a challenge, and nothing should. Do not re-run "
+            f"this sweep every day: tell the user the board is closed to this "
+            f"client, and leave it off until a dated re-check finds the root "
+            f"answering 200. See shared/boards/hiringcafe.md.", EXIT_THROTTLED)
     if throttled:
         # `shared/never-fail-silently.md` in both directions: a truncated
         # sweep must not exit 0, and it must not look like a broken adapter
@@ -423,6 +467,10 @@ def to_text(markup):
 def cmd_ad(a):
     try:
         raw = get(f"https://hiringcafe.com/job/{a.requisition_id}")
+    except Challenged as e:
+        die(f"hiringcafe answered an anti-robot challenge page for that ad "
+            f"({e}). Not a dead ad and not a throttle: the client is refused "
+            f"(#1404). Nothing here tries to pass it.", EXIT_THROTTLED)
     except urllib.error.HTTPError as e:
         if e.code in (404, 410):
             die(f"ad {a.requisition_id} is gone (HTTP {e.code}) — it expired or was "
