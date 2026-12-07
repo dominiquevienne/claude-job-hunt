@@ -1,0 +1,21 @@
+# Board measurement — 클린아이 잡플러스 Cleaneye Job+ (`job.cleaneye.go.kr`, Korea): the Ministry of the Interior's site for local public bodies' recruitment — **the connection times out on two reads to the declared client**; nothing read; indeterminate, a measure to redo; no adapter yet
+
+<!-- verified: 2026-12-07 -->
+
+<!-- hosts: job.cleaneye.go.kr -->
+<!-- script: none -->
+<!-- countries: KR -->
+<!-- content: indeterminate · **`https://job.cleaneye.go.kr/`: `URLError: timed out` on two reads (06:23–06:28 UTC); no rules read (`certain: False`)** · 2026-12-07 -->
+<!-- witness: none read · 2026-12-07 -->
+<!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait) · 2026-12-07 -->
+**Found by the Korea search of #1376 (a country never searched) — the hosts
+the country page already named first, then two searches — measured 2026-12-07
+06:18–06:32 UTC by the declared client, the guard on the exact path first,
+`bin/fetch-body.py`, two reads.** The method is written on #1376; no composed
+host names. *A measurement, not an adapter.*
+
+```
+GET https://job.cleaneye.go.kr/   URLError: timed out ×2
+```
+
+**A timeout is neither a refusal nor a closure.** A control read is due.
