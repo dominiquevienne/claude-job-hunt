@@ -42017,6 +42017,11 @@ class ThreeFiguresThatPredictOneAnotherAndAFieldReadByWhatItIs(unittest.TestCase
             m = re.search(r"[?&]page=(\d+)", url)
             return pages[int(m.group(1)) if m else 1]
         mod.request = request
+        # #1624: the walk asks the rules before page 2; the bench answers, never the network.
+        refuse = kw.pop("refuse_pager", False)
+        mod.robots_allowed = lambda host, path: (
+            {"allowed": False, "rule": "/jobs?*", "reason": "refused (test)"} if refuse and "?" in path
+            else {"allowed": True, "reason": "open (test)"})
         ns = argparse.Namespace(category=None, since_days=None, country_code=None, max_pages=0)
         for k, v in kw.items():
             setattr(ns, k, v)
@@ -42044,7 +42049,9 @@ class ThreeFiguresThatPredictOneAnotherAndAFieldReadByWhatItIs(unittest.TestCase
         recs, err, asked = self._run(mod, {1: (200, p1), 2: (200, self._page([], pager=(1, 2)))},
                                      country_code="mm")
         self.assertEqual(asked[0], "https://myjobs.com.mm/")
-        self.assertEqual([r["id"] for r in recs], ["aa1111", "bb2222", "cc3333"])
+        # #1624: the key is the WHOLE slug -- the last `-` segment collided on the live board.
+        self.assertEqual([r["id"] for r in recs], ["acme-sales-manager-aa1111", "beta-maths-teacher-bb2222",
+                                                   "nobody-video-editor-cc3333"])
         self.assertEqual((recs[0]["title"], recs[0]["employer"]), ("Sales Manager", "Acme Ltd"))
         self.assertEqual((recs[1]["title"], recs[1]["employer"]), ("Maths Teacher", "Beta Co"))
         self.assertEqual(recs[1]["category"], "Education / Training / Teaching")
@@ -69570,6 +69577,77 @@ class HireLebaneseWithholdsALebaneseNumberInItsNationalForm(unittest.TestCase):
         # counter is proved on the dotted form, which IS one run of seven digits.
         self.assertEqual(m.shortish("Salary 1.500.000 LBP, call 03 000 111"), 1)
         self.assertEqual(m.shortish("Date: 07-12-2026"), 0)
+
+class MyJobsReadsWhatIsOpenWhenItsPagerIsClosedAndTheWholeBoardFromItsSitemap(unittest.TestCase):
+    """#1624. On 2026-12-07 the host's rules refused `/jobs?*` to everyone: `jobs` died on page 2
+    (exit 7). It now emits page 1 and says the pager is closed; `sitemap` reads the whole board
+    from the host's declared sitemap, one advert page's JobPosting each. And the key is the whole
+    slug: the last `-` segment gave 364 live adverts 221 distinct keys."""
+
+    _H = ThreeFiguresThatPredictOneAnotherAndAFieldReadByWhatItIs
+    CATS = _H.CATS
+    _home = _H.__dict__["_home"]
+    _card = _H.__dict__["_card"]
+    _page = _H.__dict__["_page"]
+    _run = _H.__dict__["_run"]
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1624_mm", os.path.join(SCRIPTS, "myjobsmm.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_a_closed_pager_ends_the_walk_not_the_run(self):
+        mod = self._mod()
+        p1 = self._page([self._card("/jobs/acme-sales-manager-2", "Sales Manager", "Acme", "acme"),
+                         self._card("/jobs/beta-sales-manager-2", "Sales Manager", "Beta", "beta")])
+        # A page 2 EXISTS behind the refusal: a walk that ignored the rules would read it.
+        p2 = self._page([self._card("/jobs/gamma-clerk", "Clerk", "Gamma", "gamma")])
+        recs, err, asked = self._run(mod, {1: (200, p1), 2: (200, p2), 3: (200, self._page([]))},
+                                     refuse_pager=True)
+        self.assertEqual([r["ledger_id"] for r in recs], ["myjobsmm:acme-sales-manager-2", "myjobsmm:beta-sales-manager-2"])
+        self.assertFalse([u for u in asked if "page=" in u], "a refused page was requested")
+        self.assertIn("pagination is CLOSED by the host's rules", err)
+        self.assertIn("/jobs?*", err)
+        self.assertNotIn("apart", err)
+
+    def test_the_sitemap_route_reads_each_advert_posting(self):
+        mod = self._mod()
+        sm = ("<urlset>"
+              "<url><loc>https://myjobs.com.mm/jobs/acme-accountant-2</loc></url>"
+              "<url><loc>https://myjobs.com.mm/jobs/category/finance</loc></url>"
+              "<url><loc>https://myjobs.com.mm/jobs/in/yangon</loc></url>"
+              "<url><loc>https://myjobs.com.mm/jobs/beta-accountant-2</loc></url></urlset>")
+        jp = {"@context": "https://schema.org", "@type": "JobPosting", "title": "Accountant",
+              "hiringOrganization": {"@type": "Organization", "name": "Acme"},
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Yangon", "addressRegion": "Yangon"}},
+              "datePosted": "2026-12-01", "validThrough": "2026-12-31", "employmentType": "FULL_TIME",
+              "baseSalary": {"@type": "MonetaryAmount", "currency": "MMK", "value": {"@type": "QuantitativeValue", "minValue": 500000, "maxValue": 700000}},
+              "description": "<p>Call 09 123 456 789 or write hr@acme.example</p>"}
+        page = '<script type="application/ld+json">' + json.dumps(jp) + "</script>"
+        asked = []
+
+        def request(url):
+            asked.append(url)
+            if url.endswith("/sitemap.xml"):
+                return 200, sm
+            if url == "https://myjobs.com.mm/":
+                return 200, self._home((("finance", "Finance", 2),))
+            return 200, page
+        mod.request = request
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_sitemap(argparse.Namespace(limit=None, country_code="mm"))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([r["ledger_id"] for r in recs], ["myjobsmm:acme-accountant-2", "myjobsmm:beta-accountant-2"])
+        self.assertFalse([u for u in asked if "/category/" in u or "/in/" in u])
+        r = recs[0]
+        self.assertEqual((r["title"], r["employer"], r["place"], r["posted"], r["salary_as_written"], r["country"]),
+                         ("Accountant", "Acme", "Yangon, Yangon", "2026-12-01", "500000 - 700000 MMK", "MM"))
+        self.assertNotIn("123 456 789", r["description"])
+        self.assertNotIn("hr@acme", r["description"])
+        self.assertTrue(r["detail_read"])
+        self.assertIn("categories sum to 2 — they agree with the sitemap", err.getvalue())
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -112,17 +112,19 @@ TYPE_WORDS = ("Full-time", "Part-time", "Contract", "Internship", "Freelance", "
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
-# #1620, measured 2026-12-07 on page 1 only (24 texts; the host's rules now refuse
-# `/jobs?*`, #1624): ZERO runs of 7-8 digits. Myanmar's plan: mobiles 09 + 7-9 digits,
-# Yangon fixed 01 + 6-7 digits (8 in national form) -- an 8-digit fixed number WOULD pass
-# this floor; none was seen on a sample this small. Re-measure when #1624 opens a route.
+# #1620, measured 2026-12-07 on the WHOLE board through `sitemap` (#1624): 1 092 texts
+# emitted (title, employer, description of 364 adverts), ZERO runs of 7-8 digits in clear.
+# Myanmar's plan: mobiles 09 + 7-9 digits, Yangon fixed 01 + 6-7 digits (8 in national
+# form) -- an 8-digit fixed number WOULD pass this floor; none was seen. Floor stays at 9.
 DIGITS_FOR_A_PHONE = 9
 _PACES = {}
 
 
-# #1398 T5: what a `jobs` run must produce to count as working — the three keys were
-# filled on every one of the 9 records this command emitted in the suite on 2026-12-04.
-RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+# #1398 T5: what a run must produce to count as working. Since #1624 the board's pager is
+# closed by its rules after page 1, so the sweep is `sitemap` -- the whole board. Measured
+# LIVE 2026-12-07 15:35-15:47Z: 364 emitted of 364 sitemap paths, 364 distinct keys, title,
+# url, ledger_id filled on all; the home page's categories sum to 364.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("sitemap",)}
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -272,8 +274,16 @@ def cards_of(markup, cat_names):
     return out
 
 
+def slug_of(path):
+    """The advert's key: its WHOLE slug. #1624, 2026-12-07: the slugs no longer end in a
+    numeric id (`…-sales-manager-2`, `…-branch-manager`), and the last `-` segment that was
+    the key gave 364 distinct adverts far fewer distinct keys (`2` alone on 18 of them) --
+    adverts that are different were one ledger entry. The 364 slugs are all distinct."""
+    return path.rstrip("/").rsplit("/", 1)[-1]
+
+
 def record(c, stamp):
-    ident = c["path"].rsplit("-", 1)[-1]
+    ident = slug_of(c["path"])
     rec = {
         "source": "myjobsmm", "country": stamp,
         "ledger_id": f"myjobsmm:{ident}", "id": ident,
@@ -327,10 +337,20 @@ def cmd_jobs(a):
             + ", ".join(s for s, _n, _c in cats), EXIT_BROKEN)
 
     base = f"https://{HOST}/jobs/category/{a.category}" if a.category else f"https://{HOST}/jobs"
-    rows, seen, page, bound = [], set(), 0, None
+    rows, seen, page, bound, closed = [], set(), 0, None, None
     while True:
         page += 1
         url = base + (f"?page={page}" if page > 1 else "")
+        if page > 1:
+            # #1624 (2026-12-07): the host's rules now refuse `/jobs?*` to everyone, so the
+            # board's own pager is CLOSED after page 1. Asked BEFORE the request, and a
+            # refusal ends the walk rather than the run: what was open is emitted.
+            parts = urllib.parse.urlsplit(url)
+            g = robots_allowed(parts.netloc, full_path(parts))
+            if not g["allowed"]:
+                closed = g.get("rule") or g.get("reason")
+                page -= 1
+                break
         code, body = request(url)
         if code == 404:
             die(f"{url}: HTTP 404 — the list is gone", EXIT_GONE)
@@ -363,20 +383,24 @@ def cmd_jobs(a):
         print(json.dumps(rec, ensure_ascii=False))
 
     dropped = len(rows) - len(kept)
+    if closed:
+        note(f"the pagination is CLOSED by the host's rules (`Disallow: {closed}`, to everyone, "
+             f"#1624): page {th(page + 1)} was not requested. **That is the cap, not the result "
+             f"count** — `sitemap` reads the whole board from the host's own declared sitemap.")
     note(f"{th(len(kept))} emitted over {th(page)} page(s) of {PAGE_SIZE}"
          + (f", {th(dropped)} left out by --since-days" if dropped else "")
          + (f"; the list states no total, and the home page's {th(len(cats))} categories sum to {th(total)}"
             if cats else "; the list states no total and the categories were not read")
          + (f" — {'they agree' if total == len(rows) else f'{th(abs(total - len(rows)))} apart'}"
-            if total is not None and not (a.category or a.max_pages) else "")
+            if total is not None and not (a.category or a.max_pages or closed) else "")
          + ".")
-    if bound and not (a.category or a.max_pages):
+    if bound and not (a.category or a.max_pages or closed):
         note(f"the pager named {th(bound)} as its largest page on page 1, so {th(bound)} × {PAGE_SIZE} = "
              f"{th(bound * PAGE_SIZE)} bounds the walk; {th(page)} page(s) were walked and the last "
              f"carried {th(len(rows) - PAGE_SIZE * (page - 1))}"
              + (f" — the bound, the categories and the last page's fill agree" if total == len(rows) else
                 f", against the {th(total)} the categories sum to" if total is not None else "") + ".")
-    if cats and not (a.category or a.since_days or a.max_pages):
+    if cats and not (a.category or a.since_days or a.max_pages or closed):
         mine = {}
         for c in rows:
             if c["category"]:
@@ -410,6 +434,100 @@ def cmd_jobs(a):
         note("0 emitted — check the filters before reading this as an empty board.")
 
 
+SITEMAP = f"https://{HOST}/sitemap.xml"
+# An advertisement path of the sitemap: `/jobs/<slug>` -- ONE segment, so a listing subtree
+# (`/jobs/category/…`, `/jobs/in/…`, `/jobs/type/…`) cannot match: its `/` is not in the class.
+SITEMAP_AD_RE = re.compile(r"<loc>https://myjobs\.com\.mm(/jobs/[a-z0-9\-]+)</loc>")
+LD_RE = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S)
+
+
+def posting_of(body):
+    """The page's own `JobPosting`, or None."""
+    for m in LD_RE.finditer(body or ""):
+        try:
+            d = json.loads(m.group(1))
+        except ValueError:
+            continue
+        for x in d if isinstance(d, list) else [d]:
+            if isinstance(x, dict) and x.get("@type") == "JobPosting":
+                return x
+    return None
+
+
+def ad_record(path, jp, stamp):
+    ident = slug_of(path)
+    org = jp.get("hiringOrganization") or {}
+    loc = jp.get("jobLocation") or {}
+    loc = loc[0] if isinstance(loc, list) and loc else loc
+    addr = (loc.get("address") if isinstance(loc, dict) else None) or {}
+    place = ", ".join(x for x in (addr.get("addressLocality"), addr.get("addressRegion")) if x) or None
+    sal = jp.get("baseSalary") or {}
+    val = sal.get("value") if isinstance(sal, dict) else None
+    salary = None
+    if isinstance(val, dict):
+        lo, hi = val.get("minValue"), val.get("maxValue")
+        amount = " - ".join(str(x) for x in (lo, hi) if x not in (None, "", 0)) or val.get("value")
+        if amount:
+            salary = money(f"{amount} {sal.get('currency') or ''}".strip())
+    rec = {
+        "source": "myjobsmm", "country": stamp,
+        "ledger_id": f"myjobsmm:{ident}", "id": ident,
+        "url": f"https://{HOST}{path}",
+        "title": scrub(htmlmod.unescape(jp.get("title") or "")),
+        "employer": scrub(htmlmod.unescape(org.get("name") or "")) if isinstance(org, dict) else None,
+        "place": place, "employment_type": jp.get("employmentType"),
+        "posted": jp.get("datePosted"), "valid_through": jp.get("validThrough"),
+        "description": scrub(" ".join(pieces(jp.get("description") or ""))),
+        "detail_read": True,
+    }
+    if salary:
+        rec["salary_as_written"] = salary
+    rec["withheld_fields"] = taken(rec) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
+        rec["contacts_withheld"] = True
+    return rec
+
+
+def cmd_sitemap(a):
+    """#1624: the whole board through the host's OWN declared sitemap, one advert page each."""
+    stamp = (a.country_code or "").upper() or None
+    code, body = request(SITEMAP)
+    if code != 200 or not body:
+        die(f"{SITEMAP}: HTTP {code}, {len(body)} byte(s)", EXIT_PARTIAL)
+    paths = list(dict.fromkeys(SITEMAP_AD_RE.findall(body)))
+    if not paths:
+        die(f"{SITEMAP}: 200 and no `/jobs/<slug>` advert path — the sitemap changed shape", EXIT_PARTIAL)
+    cats = read_categories() if not a.limit else []
+    total = sum(c for _s, _n, c in cats) if cats else None
+    todo = paths[:a.limit] if a.limit else paths
+    note(f"the declared sitemap names {th(len(paths))} advert path(s); {th(len(todo))} will be read, "
+         f"one request each at 2 s: about {len(todo) * 2 // 60 + 1} minute(s).")
+    out, missing, gone = 0, 0, 0
+    for i, path in enumerate(todo, 1):
+        code, page = request(f"https://{HOST}{path}")
+        if code in (404, 410):
+            gone += 1
+            continue
+        if code != 200:
+            die(f"{path}: HTTP {code} after {th(out)} emitted", EXIT_PARTIAL)
+        jp = posting_of(page)
+        if not jp:
+            missing += 1
+            continue
+        print(json.dumps(ad_record(path, jp, stamp), ensure_ascii=False))
+        out += 1
+        if i % 30 == 0:
+            note(f"progress: {th(i)} of {th(len(todo))} advert page(s) read")
+    note(f"{th(out)} emitted from {th(len(todo))} sitemap path(s)"
+         + (f"; {th(gone)} answered 404/410" if gone else "")
+         + (f"; {th(missing)} carried no JobPosting and were not emitted" if missing else "")
+         + (f". The home page's categories sum to {th(total)} — "
+            + ("they agree with the sitemap" if total == len(paths) else f"{th(abs(total - len(paths)))} apart from the sitemap")
+            if total is not None else "") + ".")
+    note("contacts scrubbed from the title, employer and description; the obfuscated-address path is "
+         "never requested and its hex never decoded.")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="MyJobs (Myanmar) — the list walked by GET, checked against the home page's thirty category counts and the pager's own bound. Issue #636.")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -419,6 +537,11 @@ def main(argv=None):
     j.add_argument("--country-code", dest="country_code", metavar="ISO2", help="STAMP a country on every record")
     j.add_argument("--max-pages", dest="max_pages", type=int, default=0, help="stop after N pages (0 = the board)")
     j.set_defaults(fn=cmd_jobs)
+    sm = sub.add_parser("sitemap", help="the whole board: the host's declared sitemap, then each "
+                                        "advert page's JobPosting (1 request each, 2 s apart)")
+    sm.add_argument("--limit", type=int, help="read only the first N advert paths")
+    sm.add_argument("--country-code", dest="country_code", metavar="ISO2", help="STAMP a country on every record")
+    sm.set_defaults(fn=cmd_sitemap)
     c = sub.add_parser("categories", help="the site's own categories and their counts (1 request)")
     c.set_defaults(fn=cmd_categories)
     a = p.parse_args(argv)

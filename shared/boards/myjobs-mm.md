@@ -1,6 +1,6 @@
 # Board measurement — MyJobs (`myjobs.com.mm`, Myanmar): «Myanmar's Pioneer Job Portal» — **177 adverts emitted, against the 177 its thirty category counts sum to, over the 15 pages its own pager bounds, the last carrying exactly the 9 that arithmetic predicted**; `myjobsmm.py` — Myanmar's second living board
 
-<!-- verified: 2026-09-23 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: myjobs.com.mm -->
 <!-- script: myjobsmm.py -->
@@ -98,3 +98,24 @@ never decoded.**
 nine digits, `contacts_withheld` on every record; **0 leaks measured on the
 177**. The advert pages are not fetched (`detail_read: false`) and no account is
 ever created.
+
+## 2026-12-07 — the pager is closed by the rules; the sitemap carries the board (#1624)
+
+`robots.txt` (1 018 B, `User-Agent: *`) now writes **`Disallow: /jobs?*`**, and also
+`Disallow: /jobs?` and `Disallow: /?`. The board's own pager, `/jobs?page=N`, is therefore
+refused to everyone after page 1. The intention is honoured: no renamed parameter.
+
+- **`jobs`** reads page 1 (12 adverts). It asks the rules before page 2, stops, and says the
+  pager is closed. That is the cap, not the board; it exits 0.
+- **`sitemap`** reads the host's own declared sitemap (`Sitemap:` in the rules). It takes the
+  `/jobs/<slug>` advert paths (not `/jobs/category/`, `/jobs/in/` or `/jobs/type/`), then reads
+  each advert page's `JobPosting` (JSON-LD), 2 s apart.
+- **The key is the whole slug.** The slugs no longer end in a numeric id: the last `-` segment
+  that was the key gave the 364 live adverts **221** distinct keys (`2` alone on 18 of them).
+
+```
+2026-12-07 15:35–15:47Z  sitemap · 364 /jobs/<slug> paths · 364 emitted · 364 distinct keys
+                         categories on the home page sum to 364 — they agree
+                         title, url, ledger_id, employer, place, posted 364/364 · salary 257
+                         #1620: 0 runs of 7–8 digits in clear over 1 092 emitted texts
+```
