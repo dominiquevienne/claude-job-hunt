@@ -11412,6 +11412,51 @@ class AlfredReadsTheJobSitemapAndEachPagesOwnData(unittest.TestCase):
         self.assertIn("2 open vacancies, the board states 2 — equal.", err.getvalue())
 
 
+class JobKoreaIsReadByQueryNeverWhole(unittest.TestCase):
+    """**`jobkorea.py`, 2026-12-07 (#1471).** The rules name `Claude-User` and open the search; the
+    board (204 155) is read a keyword at a time: `/Search/?stext=…&Page_No=N` states «총 N 건» and
+    serves 20 `CardJob` cards. A run walks to `--max-pages`, names what lies beyond, and always says
+    it is a keyword's view, not the board. Mutated (`-B`, detached copy): the cap line removed → the
+    cap case reddens; the dedup removed → the cap case reddens; the «not the board» sentence removed
+    → the cap case reddens; the `(?!의)` of the total pattern removed → the cap case reddens (the
+    title's «총 2,116건의» would be taken)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobkorea", os.path.join(SCRIPTS, "jobkorea.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i):
+        u = "https://www.jobkorea.co.kr/Recruit/GI_Read/%d?Oem_Code=C1&amp;stext=python&amp;listno=1" % i
+        return ('<div data-sentry-component="CardJob"><a href="%s"><img alt="logo"/></a><span>탄탄한 중견기업</span><span>스크랩</span>'
+                '<a href="%s" class="t"><span>[웍스피어] ML Engineer %d</span></a><a href="%s" class="c"><span>웍스피어(유)</span></a>'
+                '<span>서울 서초구</span><span>AI/ML엔지니어</span><span>경력5년↑</span></div>') % (u, u, i, u)
+
+    def _run(self, total, per_page_ids, max_pages=2):
+        mod = self._mod()
+
+        def get(url):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            n = int(q["Page_No"][0])
+            ids = per_page_ids[n - 1] if n <= len(per_page_ids) else []
+            return 200, "<title>'python' | 총 9,999건의 검색결과</title><p>총 %s 건</p>" % f"{total:,}" + "".join(self._card(i) for i in ids)
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(keyword="python", max_pages=max_pages, limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_a_keyword_is_read_to_the_cap_and_the_rest_is_named(self):
+        rows, err = self._run(2114, [[1, 2], [2, 3]], max_pages=2)
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "3"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["employer"], rows[0]["place"], rows[0]["conditions"]),
+                         ("https://www.jobkorea.co.kr/Recruit/GI_Read/1", "[웍스피어] ML Engineer 1", "웍스피어(유)", "서울 서초구", ["AI/ML엔지니어", "경력5년↑"]))
+        self.assertIn("a keyword's view of JobKorea, not the board", err)
+        self.assertIn("3 read of the 2 114 the search states — 2 111 beyond --max-pages 2, not read.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
