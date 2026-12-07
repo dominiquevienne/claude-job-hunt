@@ -11994,7 +11994,9 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
     emitted as employer → the no-poster assertion reddens; the capped-leaf note removed → reddens.
     One 500 is retried (a slice that fails once still reads whole); one that persists leaves its
     slice named as unread and the run exits partial, after emitting what it read — the retry
-    removed → the first case reddens; the per-slice catch removed → the second case reddens."""
+    removed → the first case reddens; the per-slice catch removed → the second case reddens.
+    A phone typed as the company name is cut (2 of 9 816 employers were digits only): the cut
+    removed → reddens; the word-boundary removed → «T6 2003-2015» is eaten, reddens."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_olx_ua", os.path.join(SCRIPTS, "olx_ua.py"))
@@ -12062,6 +12064,9 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
                           {"from": 30000, "to": 40000, "currency": "UAH", "type": "monthly"}, "Повна зайнятість"))
         self.assertFalse(re.search(r"Анна|0671234567|Дзвоніть", out.getvalue()), "the poster or a contact left the record")
         self.assertIn("**5 distinct offer(s) emitted**", err.getvalue())
+        self.assertEqual([mod.employer_of({"company_name": n}) for n in
+                          ("Saha 067 123 45 67", "0671234567", "Запчастини Transporter T5 T6 2003-2015 Київ", "ТОВ  ДОЙЧБУД")],
+                         ["Saha", None, "Запчастини Transporter T5 T6 2003-2015 Київ", "ТОВ ДОЙЧБУД"])
         self.assertIn("5 read against 7 — 2 short: capped leaves «B › Y» 4 (read to 3 each).", err.getvalue())
 
         flaky["always"] = 1

@@ -38,6 +38,7 @@ Measured for #1493 (opened under #1386), 2026-12-07 23:05–23:25 UTC.
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -55,6 +56,18 @@ JOBS = 6
 PER_CALL = 50
 CAP = 1000
 RETRY_WAITS = (5, 15)  # a 5xx is retried twice; one 500 at offset 900 cost a 23-minute run (2026-12-07 23:29 UTC), the same call answered 200 twice after
+
+
+# A phone typed into the company-name field (2 of 9 816 employers on 2026-12-07 were digits only, one a
+# 10-digit number): a run of digits and separators holding at least 9 digits is cut; no letter left → no employer.
+PHONE_RUN = re.compile(r"(?<!\w)\+?\d[\d\s\-()]{7,}\d")  # never from inside a word: «T6 2003-2015» is a model and years
+
+
+def employer_of(user):
+    name = (user.get("company_name") or "").strip()
+    name = PHONE_RUN.sub(lambda m: " " if len(re.sub(r"\D", "", m.group(0))) >= 9 else m.group(0), name)
+    name = re.sub(r"\s+", " ", name).strip(" ,;:-")
+    return name if re.search(r"[^\W\d_]", name) else None
 
 
 class ServerError(Exception):
@@ -148,7 +161,7 @@ def record(o):
         "source": "olx_ua", "country": "UA", "ledger_id": f"olx_ua:{ident}", "id": ident,
         "url": o.get("url"),
         "title": (o.get("title") or "").strip() or None,
-        "employer": (user.get("company_name") or "").strip() or None,
+        "employer": employer_of(user),
         "category_id": (o.get("category") or {}).get("id"),
         "region": (loc.get("region") or {}).get("name"),
         "city": (loc.get("city") or {}).get("name"),
