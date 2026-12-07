@@ -11886,6 +11886,55 @@ class IncruitIsReadByKeywordUntilItsSearchRunsOut(unittest.TestCase):
         self.assertIn("the walk stopped at --max-pages 1, more may lie beyond.", err)
 
 
+class DczIsReadOnTheLatestDumpItPublishesWithoutItsContacts(unittest.TestCase):
+    """**`dcz_gov_ua.py`, 2026-12-07 (#1488).** The service's own API sits behind a proof-of-work
+    gate; its open-data dataset links XML dumps `dczvac<stamp>.xml`, and the latest is read. Every
+    `<job>` carries `phone`, some `email`, and a free-text `description`: none is emitted, and
+    `company` is the registering centre, emitted as `centre`. Mutated (`-B`, detached copy): the
+    OLDEST dump taken → the walk case reddens (the fake refuses it); the dedup removed → reddens;
+    `phone` emitted → the no-contact assertion reddens; the date conversion removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_dcz_gov_ua", os.path.join(SCRIPTS, "dcz_gov_ua.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _job(i):
+        return ('<job id="%d">\n <link>![CDATA[https://www.dcz.gov.ua/userSearch/vacancyNum=%d]]</link>\n <name>![CDATA[лікар-педіатр]]</name>'
+                '\n <region>![CDATA[Миколаївська область, Миколаїв]]</region>\n <description>![CDATA[&lt;p&gt;Телефон: 0512 55 12 34&lt;/p&gt;]]</description>'
+                '\n <pubdate>![CDATA[05.03.2024]]</pubdate>\n <salary>![CDATA[20000₴ за місяць]]</salary>'
+                '\n <company>![CDATA[1405, Миколаївська філія Миколаївського обласного центру зайнятості]]</company>'
+                '\n <expire>![CDATA[05.03.2024]]</expire>\n <jobtype>![CDATA[вакансія]]</jobtype>'
+                '\n <phone>![CDATA[+380512551234]]</phone>\n <email>![CDATA[hr@example.org]]</email>\n</job>') % (i, i)
+
+    def test_the_latest_dump_is_read_and_no_contact_leaves_it(self):
+        mod = self._mod()
+        old = "https://data.gov.ua/dataset/a9/resource/r1/download/dczvac20261109102143067.xml"
+        new = "https://data.gov.ua/dataset/a9/resource/r2/download/dczvac20261113100818120.xml"
+        pages = {mod.DATASET: '<a href="%s">x</a><a href="%s">y</a><a href="https://data.gov.ua/dataset/a9/resource/r0/download/perelik-01-05-2018.xls">z</a>' % (old, new),
+                 new: '<?xml version="1.0"?><jobs>' + self._job(1122403098) + self._job(1123429794) + self._job(1123429794) + "</jobs>"}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked an address the walk should not reach: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["1122403098", "1123429794"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["region"], rows[0]["salary"], rows[0]["centre"], rows[0]["posted"]),
+                         ("https://www.dcz.gov.ua/userSearch/vacancyNum=1122403098", "лікар-педіатр", "Миколаївська область, Миколаїв",
+                          "20000₴ за місяць", "1405, Миколаївська філія Миколаївського обласного центру зайнятості", "2024-03-05"))
+        self.assertFalse(re.search(r"0512|380512|@example|Телефон", out.getvalue()), "a contact left the record")
+        age = (datetime.datetime.now(datetime.timezone.utc).date() - datetime.date(2026, 11, 13)).days
+        self.assertIn(f"the State Employment Service's dump of 2026-11-13 10:08, **{age} day(s) old**", err.getvalue())
+        self.assertIn("3 <job> in the dump, 2 distinct ids — 1 repeated.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
