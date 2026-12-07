@@ -36,7 +36,6 @@ jobroom.py
 jobsgovpk.py
 jobstore.py
 jobtoday.py
-kosovajob.py
 labonnealternance.py
 manpowerno.py
 michaelpage.py

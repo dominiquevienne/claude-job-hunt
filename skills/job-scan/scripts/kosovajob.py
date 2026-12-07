@@ -3,6 +3,7 @@
 
   kosovajob.py list [--expiring-before 2026-10-01] [--city Prishtinë] [--limit 20]
   kosovajob.py ad --employer sonnecto --slug call-agent-deutsch
+  kosovajob.py ad --id 72036
 
 **566 advertisements from one request**, server-rendered, no sitemap declared
 and none composed. `ofertapune.py` gives 481 from the same country the same
@@ -101,10 +102,22 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 # delimiter demanded the character that follows.
 BLOCK = re.compile(r'<div class="jobListCnts[ "]')
 LINK = re.compile(r'href="https://kosovajob\.com/([a-z0-9-]+)/([a-z0-9-]+)"')
-TITLE = re.compile(r'<div class="jobListTitle" date="([^"]*)"[^>]*>(.*?)</div>',
-                   re.S)
-CITY = re.compile(r'<div class="jobListCity">(.*?)</div>', re.S)
+# #1543 (2026-12-07): the class attributes gained suffixes (`jobListTitle
+# kj-jc__title`) and the city moved from a `div` to a `span` wrapping an icon
+# and an inner `span`. Both markups are read; the class is matched as a WORD of
+# the attribute, never as the whole attribute.
+TITLE = re.compile(r'<div class="jobListTitle(?: [^"]*)?" date="([^"]*)"[^>]*>'
+                   r'(.*?)</div>', re.S)
+CITY = re.compile(r'<(div|span) class="jobListCity(?: [^"]*)?">(.*?)</\1>', re.S)
+CITY_SPAN = re.compile(r'<span class="jobListCity(?: [^"]*)?">(?:<svg\b.*?</svg>)?'
+                       r'\s*<span>(.*?)</span>', re.S)
 JOBID = re.compile(r'jobID="(\d+)"')
+# The card's own link since #1543. Two forms carry no `<employer>/<slug>`:
+# `/jobs?id=N` is an OPEN advertisement page (h1, `listingArea3*`, measured
+# 2026-12-07 10:43Z), and `/login?id=N` — 47 of 394 cards at 07:21Z — is one
+# this client cannot open. The first is emitted, the second counted and said.
+HIT = re.compile(r'<a class="kj-jc__hit" href="https://kosovajob\.com/'
+                 r'(jobs|login)\?id=(\d+)"')
 
 # Paths that are not advertisements but match `/<a>/<b>`.
 NOT_AN_AD = {"images", "css", "js", "admin", "blog", "press", "kontakt"}
@@ -132,6 +145,11 @@ def gate(url):
 
 # The host declares no `Crawl-delay`; one second is ours and declared as ours.
 _PACE = Pace("kosovajob.com", own=1.0)
+
+
+# #1398 T5: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 after #1543: title, url, ledger_id, expires filled on every record.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "expires"), "sweep": ("list",)}
 
 
 def get(url):
@@ -181,38 +199,51 @@ def rows_on(page):
     """`(rows, unreadable)`. The second half is what makes the first
     trustworthy: a block carrying an advertisement link that could not be
     parsed comes back as its own text rather than vanishing."""
-    rows, unreadable = [], []
+    rows, unreadable, gated = [], [], []
     for block in BLOCK.split(page):
-        link = LINK.search(block)
-        if not link or link.group(1) in NOT_AN_AD:
+        hit = HIT.search(block)
+        link = None if hit else LINK.search(block)
+        if hit and hit.group(1) == "login":
+            gated.append(hit.group(2))
             continue
-        employer, slug = link.group(1), link.group(2)
+        if hit:
+            employer, slug, key = None, None, f"id/{hit.group(2)}"
+            url = f"{BASE}/jobs?id={hit.group(2)}"
+        elif link and link.group(1) not in NOT_AN_AD:
+            employer, slug = link.group(1), link.group(2)
+            key, url = f"{employer}/{slug}", f"{BASE}/{employer}/{slug}"
+        else:
+            continue
         title = TITLE.search(block)
         if not title:
-            unreadable.append((f"{employer}/{slug}", clean(block)[:140]))
+            unreadable.append((key, clean(block)[:140]))
             continue
-        city = CITY.search(block)
+        city = CITY_SPAN.search(block) or CITY.search(block)
+        city = city.group(city.lastindex) if city else None
+        ident = JOBID.search(block[:400])
         rows.append({
             "source": "kosovajob",
-            "url": f"{BASE}/{employer}/{slug}",
+            "url": url,
             "employer_slug": employer,
             "slug": slug,
-            # **The listing carries no identifier.** `ids=` is a position
-            # counter down the page; the board's `jobID` appears only on the
-            # advertisement page. The path is stable and the counter is not,
-            # so the ledger key is the path and this says which it is.
-            "id": None,
-            "id_source": "the listing publishes none; jobID is on the ad page",
-            "ledger_id": f"kosovajob:{employer}/{slug}",
+            # **The card carries `jobID` since #1543**; before, only the
+            # advertisement page did, and `ids=` is a position counter. The
+            # ledger key stays the PATH where there is one, so a vacancy
+            # recorded before keeps its key; a `/jobs?id=` card has no path
+            # but its number, and is keyed `id/<n>`.
+            "id": ident.group(1) if ident else None,
+            "id_source": "the card's jobID attribute" if ident
+                         else "the listing publishes none; jobID is on the ad page",
+            "ledger_id": f"kosovajob:{key}",
             "title": clean(title.group(2)) or None,
-            "city": clean(city.group(1)) if city else None,
+            "city": clean(city) or None if city else None,
             # **The deadline, from the attribute and not from
             # `jobListExpires`** — that div reads `15 ditë` here, a countdown,
             # where the same div on ofertapune carries a date.
             "expires": iso_attr(title.group(1)),
             "countries": ["XK"],
         })
-    return rows, unreadable
+    return rows, unreadable, gated
 
 
 def cmd_list(a):
@@ -221,7 +252,11 @@ def cmd_list(a):
         die(f"{BASE}/: HTTP {code}")
     if landed and landed.rstrip("/") != BASE:
         die(f"{BASE}/ redirected to {landed} — that is not the listing.")
-    rows, bad = rows_on(page)
+    rows, bad, gated = rows_on(page)
+    if gated:
+        note(f"{len(gated)} card(s) link to /login?id=… — an advertisement this "
+             f"client cannot open. **Counted, not emitted**: they are on the "
+             f"board and not in this output.")
     if not rows:
         die(f"the homepage parsed to zero advertisements from {len(page)} "
             f"characters — read the bytes before believing the zero.")
@@ -254,6 +289,7 @@ def cmd_list(a):
         rows = rows[: a.limit]
     print(json.dumps({"source": "kosovajob", "country": "XK",
                       "returned": len(rows), "unreadable": len(bad),
+                      "login_gated": len(gated),
                       "note": "`expires` is the deadline; this board "
                               "publishes no posting date, so no --since is "
                               "offered. 148 of these are also on ofertapune "
@@ -266,10 +302,17 @@ def cmd_list(a):
 
 
 def cmd_ad(a):
-    url = f"{BASE}/{a.employer}/{a.slug}"
+    if a.id:
+        if a.employer or a.slug:
+            die("pass --id OR --employer with --slug, not both", 1)
+        url, key = f"{BASE}/jobs?id={a.id}", f"id/{a.id}"
+    elif a.employer and a.slug:
+        url, key = f"{BASE}/{a.employer}/{a.slug}", f"{a.employer}/{a.slug}"
+    else:
+        die("pass --employer with --slug, or --id for a /jobs?id= card", 1)
     code, page, _landed = get(url)
     if code in (404, 410):
-        die(f"{a.employer}/{a.slug} is gone (HTTP {code}). Record it as "
+        die(f"{key} is gone (HTTP {code}). Record it as "
             f"discarded.", EXIT_GONE)
     if code != 200:
         die(f"{url}: HTTP {code}")
@@ -294,7 +337,7 @@ def cmd_ad(a):
         # `kosovajob:sonnecto/call-agent-deutsch` from the listing. *A key
         # that depends on the route taken is not a key.* The number travels
         # in `id`, where it costs nothing and claims nothing.
-        "ledger_id": f"kosovajob:{a.employer}/{a.slug}",
+        "ledger_id": f"kosovajob:{key}",
         "title": clean(h1.group(1)) if h1 else None,
         "employer_site": site.group(1) if site else None,
         "category": field.get("Cat"),
@@ -326,9 +369,12 @@ def main():
                     help="print every block the parser could not read")
     li.set_defaults(func=cmd_list)
 
-    ad = sub.add_parser("ad", help="one advertisement, by employer and slug")
-    ad.add_argument("--employer", required=True)
-    ad.add_argument("--slug", required=True)
+    ad = sub.add_parser("ad", help="one advertisement, by employer and slug, "
+                                   "or by --id for a card that links to "
+                                   "/jobs?id=")
+    ad.add_argument("--employer")
+    ad.add_argument("--slug")
+    ad.add_argument("--id", help="the number of a /jobs?id=N card (#1543)")
     ad.set_defaults(func=cmd_ad)
 
     a = p.parse_args()
