@@ -71814,6 +71814,17 @@ class OptiusWalksItsOffsetsToTheTotalItStatesAndWaitsOutA429Once(unittest.TestCa
         self.assertEqual((len(rows), rc), (2, 6))
         self.assertIn("3 fewer than the board states", err)
 
+    def test_a_sweep_that_reaches_the_end_short_of_the_total_is_partial_without_any_failure(self):
+        """Every page answered, the offsets reached the stated total, and repeats left the
+        distinct count short: that alone must make the run partial."""
+        rows, err, rc, asked = self._run([
+            (200, self._page(5, [self._row(1), self._row(2)])),
+            (200, self._page(5, [self._row(1), self._row(2)])),
+            (200, self._page(5, [self._row(3)]))])
+        self.assertEqual((len(rows), len(asked), rc), (3, 3, 6))
+        self.assertNotIn("FAILED", err)
+        self.assertIn("2 fewer than the board states", err)
+
     def test_the_teaser_is_scrubbed_and_declared(self):
         rows, err, rc, asked = self._run([(200, self._page(1, [self._row(1, teaser="Pišite na hr@example.si ali 041 123 456, rok 6. 1. 2027.")]))])
         blob = json.dumps(rows[0], ensure_ascii=False)
