@@ -51,7 +51,6 @@ inpa.py
 isgar.py
 jobam.py
 jobartis.py
-jobivoire.py
 jobology.py
 jobrapide.py
 jobroom.py
