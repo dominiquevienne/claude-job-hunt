@@ -1,37 +1,40 @@
 # Board adapter — Cubisima Empleos (Cuba)
 
-<!-- verified: 2026-09-07 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.cubisima.com -->
 <!-- host-forms: www.cubisima.com -->
 <!-- host-forms-basis: read — `cubisima.py:BASE`, a single literal. The apex `cubisima.com` appears in the site's own links and serves the same rules; only `www.` is fetched · 2026-09-07 -->
 <!-- script: cubisima.py -->
 <!-- countries: CU -->
-<!-- content: measured · 6 068 advertisement ids for `la_habana` from one request, and 9 486 for the unfiltered national set; 30 cards rendered per page against pagination running to page 203 (203 × 30 = 6 090, the same set) · 2026-09-07 -->
-<!-- witness: none published by the site — 6 068 is the length of the result array the listing page writes, and 203 is the last page number it links; the two agree to within one page · 2026-09-07 -->
+<!-- content: measured · 779 advertisements for `Cualquier_municipio_%28La_Habana%29` read over 26 pages, against 779 stated in the page's own <title>; 6 068 ids came from one request on 2026-09-07, before the site dropped that array · 2026-12-07 -->
+<!-- witness: the total the listing page states in its <title> («… – 779 ofertas | …»), read on page 1; the sweep compares what it read to it · 2026-12-07 -->
 
 **Cuba's first adapter.** Its country page recorded three open hosts, no
 declared sitemap, and no measurement — *«ouverts et non mesurés, ce qui est un
 état, pas un échec»*. There is still no sitemap. **There did not need to be
 one.**
 
-## One request returns every advertisement id for a province
+## The listing is read page by page, to the total it states
 
-The listing page renders thirty cards and, in the same response, writes the
-complete result set into a JavaScript array:
+Until 2026-12 one request returned every id: the page wrote the complete result
+set into `localStorage.setItem('searchAnuncios', …)` — 6 068 ids for La Habana
+on 2026-09-07. **On 2026-12-07 that array was gone** (#1646), from two places measured
+three minutes apart, and the adapter stopped with exit 2 rather than report the
+thirty rendered cards as the board.
 
-```js
-localStorage.setItem('searchAnuncios', JSON.stringify(["38600!2", "38599!2", …]))
+The page now renders thirty `<li class="c26-emp-card" id="<guid>">` cards,
+states its total in its `<title>` and links a pager `?page=N`:
+
+```
+Cualquier_municipio_%28La_Habana%29   779 stated · 26 pages · 779 read (2026-12-07)
 ```
 
-```
-la_habana        6 068 ids   ·   30 cards rendered   ·   pagination to page 203
-                 203 × 30 = 6 090 — the same set, to within one page
-```
-
-**So the id list costs one request and the fields cost one request each.**
-Those are different prices and the adapter keeps them apart: `list` gives ids
-plus the thirty cards, `--fetch` calls the advertisement API per id.
+**So the ids cost one request per thirty and the fields one request each.**
+`list` gives the cards (title, url, employer, place, relative date); `--fetch`
+calls the advertisement API per id. A sweep that stops before the total — at
+`--limit`, or because the pager ended first — says how many it read against how
+many the page states.
 
 ## Nothing here is a guessed URL
 
@@ -122,7 +125,7 @@ ways — an invented id exits 3, a real one exits 0.*
 
 ```
 places                                    199 places, from the site's links
-list --place la_habana                    6 068 ids · 30 cards
+list --place la_habana                    6 068 ids · 30 cards (the array, gone since 2026-12)
 list --place la_habana --fetch --limit 3  3 read · 3 kept · 0 unreadable
                                           contact fields absent
 ad --id 38600!2                           contact fields present
