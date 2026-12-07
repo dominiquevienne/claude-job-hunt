@@ -1,12 +1,12 @@
-# Board measurement — Djinni (`djinni.co`, Ukraine): the IT board, `/jobs/` served whole with **15 `JobPosting` blocks on the page**, rules open, a sitemap declared; no adapter yet
+# Board adapter — Djinni (`djinni.co`, Ukraine): the IT board, read on its own Ukrainian filter `/jobs/?country=UKR` through the `JobPosting` each page carries — **1 732 postings over 116 of 116 linked pages on 2026-12-07**; no count stated; adapter `djinni.py`
 
 <!-- verified: 2026-12-07 -->
 
 <!-- hosts: djinni.co -->
-<!-- script: none -->
+<!-- script: djinni.py -->
 <!-- countries: UA -->
-<!-- content: measured · **`https://djinni.co/jobs/` 200 ×2 (328 813 B, md5 542fac4918e3 / bd2a5f5558ed), nginx, «Jobs at Djinni – Djinni», 15 `JobPosting` in the markup, pager `?page=N`, a `?country=UKR` filter in the search engine's index. Rules 146 B, open, `Sitemap: https://djinni.co/sitemap.xml`. No count stated on the page** · 2026-12-07 -->
-<!-- witness: none — no count stated · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1490): `/jobs/?country=UKR` («Jobs Ukraine – Djinni», 200, 328 672 B) carries 15 postings a page as one JSON-LD array of `JobPosting` and a pager to its last page, 116. `djinni.py list` walks it to that page: 22:57–22:59 UTC, 1 732 JobPosting over 116 of 116 pages, 1 732 distinct, posted 2026-11-07 → 2026-12-07; employer on 1 731, localities on 1 492 (`jobLocation` is one Place or a list of them). The `description` is not kept. Rules (146 B) refuse `/jobs2`, `/q`, `/developers`, `/free-jobs`, `/set_lang`; `/jobs/` open** · 2026-12-07 -->
+<!-- witness: the pages walked against the last page the pager links (116 = 116), and the distinct ids; no count is stated · 2026-12-07 -->
 **Found by the Ukraine search of #1386 (a country never searched) — the
 hosts the country page already named first, then a search — measured
 2026-12-07 06:55–06:57 UTC by the declared client, the guard on the exact path
