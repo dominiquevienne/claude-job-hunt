@@ -1,76 +1,47 @@
 #!/usr/bin/env python3
-"""Fetch Irish ads from JobsIreland — the state board, where half the ads
+"""Fetch Irish ads from JobsIreland — the state board, where more than half the ads
 are not jobs.
 
-**4 934 live ads** from Ireland's public employment service, run by the
-Department of Social Protection. The fifth national public employment service
-here after `job-room.md` (CH), `france-travail.md` (FR), `empleate.md` (ES) and
-`arbeitsagentur.md` (DE), and **the first Irish adapter**.
+Ireland's public employment service, run by the Department of Social Protection.
 
-  GET /robots.txt                                  → three lines, no Disallow
-  GET /Jobsireland.API/JobsIreland/BrowseJobs      → the ads, as an HTML fragment
-       ?page=1&pageSize=100&location=&keyWord=
-  GET /en-US/job-Details?id=<id>                   → the ad, for a human
+**REBUILT 2026-12-07 (#1464).** The board moved to a vendor's single-page app (Angular,
+build `2.23.0-dsp.3`; the page's own app-link meta tags still name another customer of
+the same platform, Malaysia's MyFutureJobs). **Every path now answers 200 with the same
+38 436-byte shell** — the old `/Jobsireland.API/JobsIreland/BrowseJobs` fragment,
+`/en-US/job-Details`, `sitemap.xml` and even `robots.txt`. The data is the app's own API,
+on the same host, read from its bundle (`apiBasePath: "/api"`) and measured that day:
 
-**No browser, no account, no key.** `robots.txt` is a `User-agent: *` with
-**no `Disallow` line at all** and a sitemap — the most permissive file in this
-repository. No crawler and no AI agent is named.
+  GET /api/jobs?offset=<n>&limit=<m>[&positionTitle=…][&location=…]
+       → {totalCount, resultCount, data[], facets[]} — 4 069 stated, 100 a page
+  GET /api/jobs/<id>              → one advert, with `jobDescription`
+  the public page of an advert    → https://jobsireland.ie/search-jobs?jobId=<id>
+                                    (the site's own share URL, `/assets/config`)
 
-The parameter names are not guessed: they are read out of the page's own
-`$.ajax` call, which passes `keyWord`, `location`, `page`, `pageSize`,
-`CareerlevelId`, `VacancyTypeId`, `ContractTypeId`, `NaceCode` and
-`RemoteOrBlendedJobType`.
+**`robots.txt` is the app shell, not a rules file.** `_robots` reads it as
+`unrecognised`: no rule written, `allowed: True`, `certain: False`. That is a policy on an
+absence, and it is said on every run rather than assumed.
 
-HALF THIS BOARD IS NOT ORDINARY EMPLOYMENT, AND NOTHING SAYS SO. Across the
-250 newest ads:
+FILTERS THAT ECHO THE WHOLE BOARD. `what`, `where`, `keyword`, `searchKey`,
+`vacancyType` and `filters=VACANCY_TYPE==VTY1` were all ACCEPTED and all answered the
+full 4 069 — a filter that fails towards everything looks like a success. Measured to
+narrow: `positionTitle` (developer → 10) and `location` (Dublin → 811). The ad type is
+therefore filtered HERE, and the run says so.
 
-    #JOB   position-box   106   ordinary paid jobs
-    #CES   scheme-box     135   Community Employment Scheme
-    #WPEP  yess-box         9   Work Placement Experience Programme
+MORE THAN HALF THIS BOARD IS NOT ORDINARY EMPLOYMENT. The API's own facet, 2026-12-07:
 
-**And the mix moves with the page.** The board is sorted newest first, and
-across `pageSize=100` pages the ordinary-job share ran 58, 33, 33, 48, 0 and 0
-percent on pages 1, 2, 5, 20, 45 and 49 — page 45 was 99 scheme rows out of
-100. So a shallow sweep over-samples real jobs and a deep one under-samples
-them. Neither number is the board.
+    VTY1  Paid Position                                   1 648
+    VTY4  Community Employment Programme (CE)             2 371
+    VTY3  Work Placement and Experience Programme (WPEP)     47
+    VTY2  Apprenticeship                                       3      = 4 069, the total
 
-**CES is a state work-placement scheme** — part-time supervised placement for
-long-term unemployed people, paid on a social-welfare rate, entered through an
-Intreo office rather than by applying to an employer. It is a majority of the
-board, and a candidate searching for a job needs to be told which of the three
-they are looking at. `offer_kind` carries it on every card, and every run
+**CE is a state work-placement scheme** — part-time supervised placement for long-term
+unemployed people, paid on a social-welfare rate, entered through an Intreo office rather
+than by applying to an employer. `offer_kind` carries it on every card, and every run
 prints the split.
 
-THE TRAP THAT OUTLIVES THE BOARD: **the card's CSS class changes with the ad
-type, so splitting on the class you see first silently selects one
-population.**
-
-    <div class="job-heading scheme-box"    …>   135
-    <div class="job-heading position-box"  …>   106
-    <div class="job-heading yess-box"      …>     9
-    <div class="job-heading #boxclass"     …>     1
-
-Split on `job-heading scheme-box` — the first variant that appears in the
-response — and you get **136 of 251 cards, of which 135 are CES**. Not a
-truncation you would notice: a full-looking result set, correctly parsed, from
-which you would conclude that Ireland's public board is nothing but placement
-schemes. The anchor here is `job-heading `, the common prefix, and the parse is
-checked against the raw count of ad links in the same document.
-
-AND SOME RESPONSES CARRY A TEMPLATE ROW. The fourth class, `#boxclass`, is an
-uninterpolated template whose fields are the literal strings `#JobReference`,
-`#StartDate`, `#EndDate`, `#VacancyTypeId`.
-
-**It is intermittent** — present on pages 5, 20 and 45 of a `pageSize=100`
-sweep and absent from pages 1, 2 and 49, so a page returns 100 cards or 101.
-Emitted unfiltered it becomes an ad published on `#StartDate`, and a
-spot-check of the first page would never see it. Same species as the
-`#{company.slug}` template another session measured on trampos.co — a
-placeholder that reached production and reads as data — with the intermittence
-of the `Content-Encoding` flap on `infoempleo.md`.
-
-Every field starting with `#` is refused, so the row is dropped whether or not
-its class gives it away.
+THE LEDGER KEY CHANGED WITH THE PLATFORM. The API's `id` is a 32-character hex string;
+the old numeric `JobId` is gone from every answer. Rows keyed before 2026-12 do not match
+rows keyed after — the same advert may be proposed once more.
 
 Usage:
   jobsireland.py count --location Dublin
@@ -83,45 +54,38 @@ Output: one JSON object per line.
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import collections
-import html as html_mod
 import json
-import re
 import sys
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-from _decode import decode_body
+from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
-
-BASE = "https://jobsireland.ie"
-API = BASE + "/Jobsireland.API/JobsIreland/BrowseJobs"
-AD_URL = BASE + "/en-US/job-Details?id={}"
 from _ua import UA
-# The common prefix of all four card classes. Anchoring on any one variant
-# selects one ad type — see the module docstring.
-CARD_SPLIT_RE = re.compile(r'(?=<div class="job-heading )')
-CARD_CLASS_RE = re.compile(r'<div class="job-heading ([^"]*)"')
-LINK_RE = re.compile(r"job-Details\?id=(\d+)", re.I)
-TOTAL_RE = re.compile(r'class="totalCount"[^>]*value="?(\d+)')
-EMPLOYER_RE = re.compile(r'alt="Logo of ([^"]*)"')
-# Irish postcode: one letter, two digits, space, four alphanumerics.
-EIRCODE_RE = re.compile(r"\b([A-Z]\d{2}\s?[A-Z0-9]{4})\b")
-COUNTY_RE = re.compile(r"Co\.\s*([A-Za-zÁ-ÿ' ]+)")
 
-# `VacancyTypeId` → what the ad actually is. Read off the reference prefix as
-# well, which agrees on every card measured.
+HOST = "jobsireland.ie"
+BASE = f"https://{HOST}"
+API = BASE + "/api/jobs"
+AD_URL = BASE + "/search-jobs?jobId={}"
+PAGE_MAX = 100        # the API answers 100 whatever larger limit is asked
+
+# `vacancyType` → what the ad actually is. The names are the API's own facet labels.
 KINDS = {
-    "0": ("job", "an ordinary paid vacancy"),
-    "3": ("ces", "Community Employment Scheme — a state work-placement for "
-                 "long-term unemployed people, entered through an Intreo "
-                 "office, paid on a social-welfare rate"),
-    "10": ("wpep", "Work Placement Experience Programme — a state placement, "
-                   "not an employment contract"),
+    "VTY1": ("job", "Paid Position — an ordinary paid vacancy"),
+    "VTY2": ("apprenticeship", "Apprenticeship"),
+    "VTY3": ("wpep", "Work Placement and Experience Programme — a state placement, "
+                     "not an employment contract"),
+    "VTY4": ("ces", "Community Employment Programme — a state work-placement for "
+                    "long-term unemployed people, entered through an Intreo office, "
+                    "paid on a social-welfare rate"),
 }
 
-WS_RE = re.compile(r"\s+")
+# #1398 T5: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 after the rebuild (#1464): title, url, ledger_id filled on every record.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+_PACE = Pace(HOST, own=0.5)   # the host's rules file is the app shell: no Crawl-delay
 
 
 def die(msg, code=2):
@@ -129,154 +93,53 @@ def die(msg, code=2):
     sys.exit(code)
 
 
-def _robots_gate(url, tag, exit_code=7):
-    """Ask before fetching — per host and **per path**. Issues #100, #101.
-
-    `verdict()` answers *is this host closed in one block*. **A site that
-    refuses its ad path while leaving its root open passes that and refuses
-    every advertisement** — `empleate.gob.hn` does exactly that, closing
-    `/Vacantes/` to `User-agent: *` with `/` absent.
-
-    It sits **inside the fetch function**, so every request is covered rather
-    than the first one, and a refusal **stops the command** with exit 7 and the
-    module's own words. **This adapter decides nothing about what a refusal
-    means** — deciding is what turns a check into a decoration.
-    """
-    parts = urllib.parse.urlsplit(url)
-    if not parts.netloc:
-        return None
-    a = robots_allowed(parts.netloc, full_path(parts))
-    # **An unknown is not a refusal, and `not None` is `True` for both.**
-    # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could
-    # not be read*. Flattening them tells a sweep that an editor closed a host
-    # when nobody knows — and 24 hosts carry the empty-`202` signature that
-    # produces exactly this state, so the miscount would be 24 refusals that
-    # do not exist. **Dying in both cases stays right; what the dying process
-    # declares does not.**
-    if a["allowed"] is None:
-        die(f"{url}: {a['reason']}", 8)
-    if not a["allowed"]:
-        die(f"{url}: {a['reason']}", exit_code)
-    if a.get("requested_host") and a["host"] != a["requested_host"]:
-        print(f"[jobsireland] robots.txt for {a['requested_host']} was read from "
-              f"{a['host']} — a redirect crossed hosts. A platform that has "
-              f"been renamed reaches an adapter this way before it reaches it "
-              f"as a rename.", file=__import__("sys").stderr)
-    return a
-
-
-
 def note(msg):
     print(f"[jobsireland] {msg}", file=sys.stderr)
 
 
-def get(url, retries=2):
-    _robots_gate(url, 'jobsireland')
-    req = urllib.request.Request(url, headers={
-        "User-Agent": UA,
-        "Accept": "text/html,application/xhtml+xml",
-        "Accept-Language": "en-IE,en;q=0.9",
-        "X-Requested-With": "XMLHttpRequest",
-    })
-    for attempt in range(retries + 1):
-        try:
-            with urllib.request.urlopen(req, timeout=120) as r:
-                return decode_body(r.read(), r.headers)[0]
-        except (urllib.error.URLError, OSError) as exc:
-            if attempt == retries:
-                die(f"{url}: {exc}")
-            time.sleep(2.0 * (attempt + 1))
-    return ""
+_SAID = False
 
 
-def field(block, name):
-    m = re.search(r'id="%s"\s+value="([^"]*)"' % name, block)
-    if not m:
-        return None
-    v = html_mod.unescape(m.group(1)).strip()
-    # The template row's fields are the literal placeholders — `#StartDate`,
-    # `#JobReference`. Never let one through as a value.
-    return None if v.startswith("#") else (v or None)
+def _robots_gate(url, exit_code=7):
+    """Ask before fetching — per host and per path. Issues #100, #101."""
+    global _SAID
+    parts = urllib.parse.urlsplit(url)
+    a = robots_allowed(parts.netloc, full_path(parts))
+    if a["allowed"] is None:
+        die(f"{url}: {a['reason']}", 8)
+    if not a["allowed"]:
+        die(f"{url}: {a['reason']}", exit_code)
+    if not _SAID and a.get("certain") is False:
+        _SAID = True
+        note("this host's robots.txt is the app's HTML shell, not a rules file — no "
+             "rule is written, so none is obeyed, and that is an absence, not a "
+             "permission established (`certain: false`).")
 
 
-def is_template(block):
-    """True for the uninterpolated template row. Intermittent — see above."""
-    cls = CARD_CLASS_RE.search(block)
-    if cls and cls.group(1).startswith("#"):
-        return True
-    return field(block, "JobId") is None
+def get_json(url):
+    _robots_gate(url)
+    _PACE.wait()
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=90) as r:
+            raw = r.read()
+            code = r.getcode()
+    except urllib.error.HTTPError as e:
+        die(f"{url}: HTTP {e.code}", 3 if e.code in (404, 410) else 2)
+    except (urllib.error.URLError, OSError) as e:
+        die(f"{url}: {e}")
+    try:
+        return json.loads(raw.decode("utf-8"))
+    except ValueError:
+        die(f"{url}: HTTP {code}, {len(raw)} bytes that are not JSON — on this host every "
+            f"unknown path answers the app's HTML shell, so the API route has moved. A "
+            f"reading fault, not an empty board.")
 
 
-def parse(page):
-    """Every card, checked against the ad links in the same document.
-
-    Zero cards, or fewer cards than there are ad links, means the splitter is
-    wrong rather than the board empty — the invariant from issue #55, applied
-    to HTML instead of a sitemap.
-    """
-    links = set(LINK_RE.findall(page))
-    blocks = [b for b in CARD_SPLIT_RE.split(page) if 'id="JobId"' in b]
-    real = [b for b in blocks if not is_template(b)]
-    if links and len(real) < len(links):
-        die(f"parsed {len(real)} cards but the same document carries "
-            f"{len(links)} ad links. The splitter is wrong, not the board "
-            "empty — the card class varies with the ad type "
-            "(scheme-box / position-box / yess-box), so anchoring on one "
-            "variant silently keeps a single population.")
-    if links and not real:
-        die(f"parsed no cards from {len(page)} characters that contain "
-            f"{len(links)} ad links. A reading fault, not an empty board.")
-    return real, len(blocks) - len(real)
-
-
-def total_of(page):
-    m = TOTAL_RE.search(page)
-    return int(m.group(1)) if m else None
-
-
-def card(block):
-    ident = field(block, "JobId")
-    loc = field(block, "Location")
-    ref = field(block, "JobReference")
-    vtype = field(block, "VacancyTypeId")
-    kind, kind_note = KINDS.get(str(vtype), ("unknown", None))
-    eir = EIRCODE_RE.search(loc or "")
-    county = COUNTY_RE.search(loc or "")
-    emp = EMPLOYER_RE.search(block)
-    published = field(block, "StartDate")
-    closes = field(block, "EndDate")
-    return {
-        "id": ident,
-        "ledger_id": f"jobsireland:{ident}",
-        "url": AD_URL.format(ident),
-        "reference": ref,
-        "title": field(block, "JobTitle"),
-        # Named on 159 of 251 overall — but 89 of 106 on ordinary jobs and
-        # only 61 of 135 on the CES scheme rows, so the coverage depends on
-        # which population you drew.
-        "company": html_mod.unescape(emp.group(1)).strip() if emp else None,
-        # **What the ad actually is.** More than half this board is a state
-        # placement scheme rather than a job — see the module docstring.
-        "offer_kind": kind,
-        "offer_kind_note": kind_note,
-        "vacancy_type_id": vtype,
-        "paid_position": "PAID POSITION" in block,
-        "location_text": loc,
-        # An Eircode on 195 of 251 — a real postcode, which `infoempleo.md`
-        # and `hays-fr.md` have none of.
-        "postcode": eir.group(1) if eir else None,
-        "county": county.group(1).strip() if county else None,
-        "published": (published or "")[:10] or None,
-        # The closing date, real and per ad — 2026-09-02 to 2026-10-27 across
-        # the sample, none of them already past.
-        "closes": (closes or "")[:10] or None,
-    }
-
-
-def query(a, page, size):
-    p = {"page": page, "pageSize": size}
+def query(a, offset, limit):
+    p = {"offset": offset, "limit": limit}
     if a.keyword:
-        p["keyWord"] = a.keyword
+        p["positionTitle"] = a.keyword
     if a.location:
         p["location"] = a.location
     return API + "?" + urllib.parse.urlencode(p)
@@ -293,67 +156,93 @@ def describe(a):
     return " ".join(bits) or "(the whole board)"
 
 
+def split_of(d):
+    """The board's own split by ad type, from the VACANCY_TYPE facet."""
+    for f in d.get("facets") or ():
+        if f.get("id") == "VACANCY_TYPE":
+            return {KINDS.get(o.get("id"), (o.get("id"),))[0]: o.get("numberOfMatches")
+                    for o in f.get("options") or ()}
+    return {}
+
+
+def card(x):
+    loc = x.get("location") if isinstance(x.get("location"), dict) else {}
+    kind, kind_note = KINDS.get(x.get("vacancyType"), ("unknown", None))
+    emp = x.get("employmentType") if isinstance(x.get("employmentType"), dict) else {}
+    return {
+        "id": x.get("id"),
+        "ledger_id": f"jobsireland:{x['id']}" if x.get("id") else None,
+        "url": AD_URL.format(x["id"]) if x.get("id") else None,
+        "reference": x.get("referenceNumber"),
+        "title": (x.get("positionTitle") or "").strip() or None,
+        # The board can hide the employer; then the name is not emitted.
+        "company": None if x.get("hideCompanyInformation") else (x.get("companyName") or None),
+        # **What the ad actually is.** More than half this board is a state placement
+        # scheme rather than a job — see the module docstring.
+        "offer_kind": kind,
+        "offer_kind_note": kind_note,
+        "vacancy_type_id": x.get("vacancyType"),
+        "location_text": ", ".join(v for v in (loc.get("CITY"), loc.get("COUNTY")) if v) or None,
+        "county": loc.get("COUNTY"),
+        "postcode": loc.get("POSTAL_CODE"),
+        "employment_type": emp.get("name"),
+        "published": (x.get("datePosted") or "")[:10] or None,
+        "closes": (x.get("dateClosed") or "")[:10] or None,
+    }
+
+
 def cmd_count(a):
-    page = get(query(a, 1, 1))
-    total = total_of(page)
-    if total is None:
-        die("no totalCount in the response. That hidden input is how the "
-            "board's size is read, so the run stops rather than reporting a "
-            "number it cannot source.")
-    print(json.dumps({"query": describe(a), "matches": total},
-                     ensure_ascii=False))
-
-
-def sweep(a):
-    size = min(a.page_size, 250)
-    first = get(query(a, 1, size))
-    total = total_of(first)
-    if total is None:
-        die("no totalCount in the response — a read failure, not an empty "
-            "board.")
-    note(f"{total} ads match — {describe(a)}")
-    rows, templates = parse(first)
-    pages = 1
-    want = a.limit or total
-    while len(rows) < want and len(rows) < total:
-        pages += 1
-        got, t = parse(get(query(a, pages, size)))
-        templates += t
-        if not got:
-            note(f"page {pages} came back with no cards, stopping at "
-                 f"{len(rows)} of {total}")
-            break
-        rows.extend(got)
-        time.sleep(a.delay)
-    if templates:
-        note(f"{templates} template row(s) dropped across {pages} page(s) — "
-             "an uninterpolated card whose fields are the literal strings "
-             "#JobReference, #StartDate and #EndDate. It appears on some "
-             "pages and not others, so a page returns 100 cards or 101.")
-    return rows[:want], total
+    d = get_json(query(a, 0, 1))
+    if not isinstance(d.get("totalCount"), int):
+        die("no totalCount in the answer — a reading fault, not an empty board.")
+    out = {"query": describe(a), "matches": d["totalCount"], "by_kind": split_of(d)}
+    if a.kind:
+        out["matches_of_kind"] = out["by_kind"].get(a.kind)
+    print(json.dumps(out, ensure_ascii=False))
 
 
 def cmd_search(a):
-    rows, total = sweep(a)
+    size = max(1, min(a.page_size, PAGE_MAX))
+    first = get_json(query(a, 0, size))
+    total = first.get("totalCount")
+    if not isinstance(total, int):
+        die("no totalCount in the answer — a reading fault, not an empty board.")
+    note(f"{total} ads match — {describe(a)}; the board's own split: "
+         + ", ".join(f"{k} {v}" for k, v in split_of(first).items()))
     kinds = collections.Counter()
-    kept = 0
-    for b in rows:
-        c = card(b)
-        kinds[c["offer_kind"]] += 1
-        if a.kind and c["offer_kind"] != a.kind:
-            continue
-        print(json.dumps(c, ensure_ascii=False))
-        kept += 1
-    note(f"{kept} ads returned of {len(rows)} read, out of {total} matching")
+    seen, kept, read, offset, d = set(), 0, 0, 0, first
+    while True:
+        items = d.get("data") or []
+        fresh = 0
+        for x in items:
+            c = card(x)
+            if not c["ledger_id"] or c["ledger_id"] in seen:
+                continue
+            seen.add(c["ledger_id"])
+            fresh += 1
+            read += 1
+            kinds[c["offer_kind"]] += 1
+            if a.kind and c["offer_kind"] != a.kind:
+                continue
+            print(json.dumps(c, ensure_ascii=False))
+            kept += 1
+            if a.limit and kept >= a.limit:
+                break
+        offset += len(items)
+        # A page that adds nothing new has not advanced, whatever it says.
+        if not fresh or offset >= total or (a.limit and kept >= a.limit):
+            break
+        d = get_json(query(a, offset, size))
+    note(f"{kept} ads returned of {read} read, out of {total} matching"
+         + (f" — the ad type is filtered HERE: the API echoes the whole board for every "
+            f"type filter tried" if a.kind else ""))
     note("what they are: " + ", ".join(f"{k} {v}" for k, v in kinds.most_common())
-         + ". `ces` is the Community Employment Scheme — a state placement "
-           "entered through an Intreo office, not a job you apply to; `wpep` "
-           "is the Work Placement Experience Programme. Only `job` is "
-           "ordinary employment.")
+         + ". `ces` is the Community Employment Programme — a state placement entered "
+           "through an Intreo office, not a job you apply to; `wpep` is the Work Placement "
+           "and Experience Programme. Only `job` is ordinary employment.")
     if not a.kind and kinds.get("ces", 0) > kinds.get("job", 0):
-        note("more than half of what was returned is a placement scheme "
-             "rather than a job. Pass --kind job to keep ordinary vacancies "
-             "only.")
+        note("more than half of what was returned is a placement scheme rather than a job. "
+             "Pass --kind job to keep ordinary vacancies only.")
 
 
 def main():
@@ -365,24 +254,22 @@ def main():
                         ("search", cmd_search, "read the ads")):
         c = sub.add_parser(name, help=h)
         c.add_argument("--location", help="free text — Dublin, Cork, a county")
-        c.add_argument("--keyword", help="free text in the title")
-        c.add_argument("--kind", choices=("job", "ces", "wpep"),
-                       help="keep one kind only. **`job` is the one that is "
-                            "ordinary employment** — the other two are state "
-                            "placement schemes")
+        c.add_argument("--keyword", help="free text in the title (the API's positionTitle)")
+        c.add_argument("--kind", choices=("job", "ces", "wpep", "apprenticeship"),
+                       help="keep one kind only. **`job` is the one that is ordinary "
+                            "employment** — `ces` and `wpep` are state placement schemes")
         if name == "search":
             c.add_argument("--limit", type=int)
-            c.add_argument("--page-size", type=int, default=100,
-                           dest="page_size",
-                           help="up to 250; 1000 works but the response is "
-                                "4.5 MB and slow")
-            c.add_argument("--delay", type=float, default=0.5)
+            c.add_argument("--page-size", type=int, default=PAGE_MAX, dest="page_size",
+                           help=f"up to {PAGE_MAX}; the API answers no more")
+            c.add_argument("--delay", type=float, default=0.5,
+                           help="kept for compatibility; pacing is `_pace`'s")
         c.set_defaults(func=fn)
     a = p.parse_args()
     if a.cmd == "search" and not (a.location or a.keyword or a.limit or a.kind):
-        die("give --location, --keyword, --kind or --limit. Without one the "
-            "sweep is all 4 934 ads, and more than half of those are "
-            "placement schemes rather than jobs.")
+        die("give --location, --keyword, --kind or --limit. Without one the sweep is "
+            "the whole board, and more than half of it is placement schemes rather "
+            "than jobs.")
     a.func(a)
 
 
