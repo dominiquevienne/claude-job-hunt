@@ -62,6 +62,11 @@ PROVIDERS = ("greenhouse", "lever", "ashby", "smartrecruiters", "workable",
              "teamtailor", "join")
 
 
+# #1398 T5 lot 9: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:30–18:24:32Z (`list --provider greenhouse --tenant elastic`): title, url, ledger_id filled on every one of the 373 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

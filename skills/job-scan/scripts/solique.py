@@ -44,6 +44,11 @@ LINK = re.compile(r"/job/details/(\d+)")
 TOTAL = re.compile(r"(\d+)\s*Stellen", re.I)
 
 
+# #1398 T5 lot 9: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:43–18:24:43Z (`list --tenant iss`): title, url, ledger_id filled on every one of the 118 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

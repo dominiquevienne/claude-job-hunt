@@ -81,6 +81,12 @@ JOB = re.compile(r"/jobs/(\d+)(?:/([^/?#]*))?")
 PLATFORM = re.compile(r"https?://([a-z0-9][a-z0-9-]*\.icims\.com)", re.I)
 
 
+# #1398 T5 lot 9: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:36–18:24:37Z (`list --host careers-sunrise.icims.com --limit 20`): url, ledger_id filled on every one of the 6 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

@@ -103,6 +103,11 @@ DETAIL_WITHHELD = {
     "contact:e-mail": [("ExternalContactEmail",)],
 }
 
+# #1398 T5 lot 9: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:37–18:24:41Z (`search --host ecwl.fa.us2.oraclecloud.com --limit 20`): title, url, ledger_id filled on every one of the 20 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def gate_path(url):
     """Ask on the exact URL, before anything leaves. #176.
 

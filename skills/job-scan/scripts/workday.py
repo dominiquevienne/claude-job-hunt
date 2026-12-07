@@ -37,6 +37,11 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 PAGE = 20  # a limit above 20 is answered with HTTP 400
 
 
+# #1398 T5 lot 9: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:24:49–18:25:02Z (`list --host logitech.wd5.myworkdayjobs.com --tenant logitech --site logitech`): title, url, ledger_id filled on every one of the 20 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def gate_path(url):
     """Ask on the exact URL, before anything leaves. #176.
 
