@@ -68217,7 +68217,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 297, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550, +1 business_tm #1545, +1 dziseldra #1546, +14 lot 8 live (2026-12-07), +12 lot 9 live (2026-12-07), +7 lot 10 live (2026-12-07)
+        self.assertGreaterEqual(n, 298, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550, +1 business_tm #1545, +1 dziseldra #1546, +14 lot 8 live (2026-12-07), +12 lot 9 live (2026-12-07), +7 lot 10 live (2026-12-07), +1 cubisima #1646 (2026-12-07)
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -69941,6 +69941,69 @@ class SoliqueWithholdsTheRecruitersNumberAndAddressGluedToTheText(unittest.TestC
         self.assertEqual(r["description"], text)
         self.assertNotIn("withheld_fields", r)
         self.assertNotIn("contacts_withheld", r)
+
+
+class CubisimaReadsItsListingPageByPageToTheTotalItStates(unittest.TestCase):
+    """#1646, measured LIVE 2026-12-07: the `searchAnuncios` array that held every id is
+    gone; the page renders thirty `c26-emp-card` cards, states its total in `<title>` and
+    links `?page=N`. 779 read over 26 pages against 779 stated. The cards below are
+    INVENTED, on the markup skeleton of the live page. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1646_cubisima", os.path.join(SCRIPTS, "cubisima.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(guid, title, employer, where=None):
+        pin = ('<span class="c26-emp-card-line"><svg width="14"><path d="M12 21s-7-6"></path></svg> '
+               + where + '</span>') if where else ""
+        return ('<li class="c26-emp-card" id="%s" data-key="%s"> <a class="c26-emp-card-link" href="/empleos/oferta/%s-%s">'
+                ' <span class="c26-emp-card-meta"> <span class="c26-emp-card-when"><svg width="13"><circle></circle></svg>'
+                'Hace 2 días ·<svg width="13"><path d="M2 12"></path></svg><span class="c26-emp-sr">vistas</span>12</span> </span>'
+                ' <strong class="c26-emp-card-title">%s</strong> <span class="c26-emp-card-line"><svg width="14">'
+                '<path d="M4 21V5a1 1"></path></svg> <b>%s</b></span>%s <span class="c26-emp-chips"></span> </a> </li>'
+                % (guid, guid, title.lower().replace(" ", "-"), guid.replace("!", ""), title, employer, pin))
+
+    def _page(self, cards, total):
+        return ("<html><head><title>Empleos en Lugar (Cuba) &#8211; %d ofertas | Cubisima</title></head><body><ul>%s</ul>"
+                '<a href="/empleos/ofertas/-/lugar?page=2">2</a></body></html>' % (total, "".join(cards)))
+
+    def _run(self, pages, limit=None):
+        mod = self._mod()
+        asked = []
+        def fake_get(url):
+            asked.append(url)
+            if url.endswith("/empleos/por-provincias"):
+                return 200, '<a href="/empleos/ofertas/-/lugar">x</a>'
+            n = int(url.rsplit("?page=", 1)[1]) if "?page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, self._page([], 3))
+        mod.get = fake_get
+        return mod, mod.listing("lugar", limit), asked
+
+    def test_the_pages_are_walked_to_the_stated_total_and_each_card_is_read(self):
+        p1 = self._page([self._card("10001!2", "Cocinero", "Paladar Uno", "Plaza"),
+                         self._card("10002!2", "Custodio", "Empresa Dos")], 3)
+        p2 = self._page([self._card("10002!2", "Custodio", "Empresa Dos"),
+                         self._card("10003!2", "Chofer", "Taxi Tres", "Playa")], 3)
+        mod, (url, ids, cards, total, pages), asked = self._run([p1, p2])
+        self.assertEqual((ids, total, pages), (["10001!2", "10002!2", "10003!2"], 3, 2))
+        self.assertEqual(asked[-1], "https://www.cubisima.com/empleos/ofertas/-/lugar?page=2")
+        self.assertEqual(cards["10001!2"], {"title": "Cocinero", "url": "https://www.cubisima.com/empleos/oferta/cocinero-100012",
+                                             "employer": "Paladar Uno", "where": "Plaza", "posted_relative": "Hace 2 días"})
+        self.assertIsNone(cards["10002!2"]["where"])
+
+    def test_a_limit_stops_the_walk_before_the_next_page(self):
+        p1 = self._page([self._card("10001!2", "A", "E"), self._card("10002!2", "B", "E")], 3)
+        mod, (url, ids, cards, total, pages), asked = self._run([p1, p1], limit=2)
+        self.assertEqual((len(ids), pages), (2, 1))
+
+    def test_a_page_with_neither_cards_nor_a_total_is_not_an_empty_place(self):
+        old = "<html><head><title>Empleos</title></head><body>localStorage</body></html>"
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            self._run([old])
+        self.assertEqual(cm.exception.code, 2)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
