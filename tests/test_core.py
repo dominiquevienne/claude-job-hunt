@@ -11545,6 +11545,50 @@ class JobTigerWalksItsListAgainstItsActiveCount(unittest.TestCase):
         self.assertIn("3 read, the list states 3 — equal.", err.getvalue())
 
 
+class PosaoHrWalksToThePageCountItsTitleStates(unittest.TestCase):
+    """**`posao_hr.py`, 2026-12-07 (#1445).** `/poslovi/` is titled «Search results (1/192)» and
+    `/poslovi/stranica/N/` serves the following pages; no count of ads is stated, the title's page
+    count is the witness. From page 16 the classes come in another order («normal_title title»,
+    «location res_date_time_comp»). Mutated (`-B`, detached copy): the stop at the stated count
+    removed → the walk case reddens (the fake refuses a page past it); the dedup removed → reddens;
+    the class matched exactly again → the second page's card is lost, reddens; the title's first
+    number read instead of the second → the walk stops at page one, reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_posao_hr", os.path.join(SCRIPTS, "posao_hr.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i, title_cls="title", loc_cls="res_date_time_comp location"):
+        return ('<a href="https://www.posao.hr/oglasi/prodavac-m-z/%d/" class="ad"><div class="%s">Prodavač %d</div>'
+                '<div class="employer">Konzum plus d.o.o.</div><div class="%s">Zagreb</div>'
+                '<div class="deadline">Expires in 31 days</div></a>') % (i, title_cls, i, loc_cls)
+
+    def test_the_list_is_walked_to_the_page_count_its_title_states(self):
+        mod = self._mod()
+        L = "https://www.posao.hr/poslovi/"
+        pages = {L: "<title>Search results (1/2)</title>" + self._card(101) + self._card(102),
+                 "https://www.posao.hr/poslovi/stranica/2/": "<title>Search results (2/2)</title>" + self._card(102)
+                 + self._card(103, "normal_title title", "location res_date_time_comp")}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page the title does not count: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["101", "102", "103"])
+        self.assertEqual((rows[2]["url"], rows[2]["title"], rows[2]["employer"], rows[2]["place"], rows[2]["expires"]),
+                         ("https://www.posao.hr/oglasi/prodavac-m-z/103/", "Prodavač 103", "Konzum plus d.o.o.", "Zagreb", "Expires in 31 days"))
+        self.assertIn("4 card(s) over 2 page(s); **3 distinct ad id(s) emitted**", err.getvalue())
+        self.assertIn("2 page(s) walked, the title states 2 — equal", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
