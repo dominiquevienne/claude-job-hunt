@@ -67132,5 +67132,64 @@ class HelloworkReadsTheTitleWhetherTheH3HoldsParagraphsOrSpans(unittest.TestCase
             self.assertEqual(c["ledger_id"], "hellowork:86231936")
 
 
+class JobivoireReadsAnAdvertWithoutAJobPostingFromThePageItself(unittest.TestCase):
+    """#1453. Measured 2026-12-07: 10 of the 20 live adverts on listing page one
+    carry no ld+json at all, and are open (200, an <h1>, «postuler», no expiry).
+    They were read as GONE (exit 3), and the first one stopped the sweep. Such an
+    advert is now read from its <h1> and its <dt>/<dd> list, flagged
+    `structured_data: false`, and the sweep goes on. A 200 with no title either
+    still dies as before."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1453_jiv", os.path.join(SCRIPTS, "jobivoire.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    # Real advert pages weigh some 44 kB; under 2 000 characters `absent_reason` reads a wall.
+    PAD = "<!-- " + "page " * 500 + "-->"
+    PLAIN = ('<html><head><meta property="og:title" content="Comptable confirmé | JobIvoire.ci"></head><body>' + PAD +
+             '<h1 class="t">Comptable confirm&eacute;</h1><dl class="x">'
+             '<div><dt>Contrat</dt><dd>CDD</dd></div><div><dt>Lieu</dt><dd>Abidjan</dd></div>'
+             '<div><dt>Date limite</dt><dd>jusqu&#039;au 20 déc. 2026</dd></div></dl></body></html>')
+    LD = ('<html><head><script type="application/ld+json">{"@context":"https://schema.org","@type":"JobPosting",'
+          '"title":"Chauffeur","datePosted":"2026-12-01","jobLocation":{"@type":"Place","address":'
+          '{"addressLocality":"Bouaké","addressCountry":"CI"}},"hiringOrganization":{"name":"Employeur via JobIvoire.ci"}}'
+          '</script></head><body><h1>Chauffeur</h1></body></html>')
+
+    def test_the_page_gives_the_title_and_the_board_s_own_facts(self):
+        m = self._m()
+        m.get = lambda url: (200, self.PLAIN)
+        r = m.read_ad("Abc123")
+        self.assertEqual((r["title"], r["location_text"], r["contract_text"], r["deadline_text"], r["structured_data"]),
+                         ("Comptable confirmé", "Abidjan", "CDD", "jusqu'au 20 déc. 2026", False))
+        self.assertEqual(r["ledger_id"], "jobivoire:Abc123")
+
+    def test_a_page_with_no_title_either_is_still_refused(self):
+        m = self._m()
+        m.get = lambda url: (200, "<html><body>" + self.PAD + "<p>rien</p></body></html>")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            m.read_ad("Abc123")
+        self.assertEqual(cm.exception.code, m.EXIT_GONE)
+
+    def test_the_sweep_goes_past_an_advert_without_a_block_and_says_how_many(self):
+        import argparse
+        m = self._m()
+        pages = {1: '<a href="/job/AAA111">x</a><a href="/job/BBB222">y</a>', 2: ""}
+        m.slugs_on = lambda h: [x for x in ("AAA111", "BBB222") if x in h]
+        def get(url):
+            if "?page=" in url:
+                return 200, pages.get(int(url.rsplit("=", 1)[1]), "")
+            return 200, self.PLAIN if url.endswith("AAA111") else self.LD
+        m.get = get
+        m.time = type("T", (), {"sleep": staticmethod(lambda s: None)})
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_search(argparse.Namespace(page=1, pages=None, limit=None, delay=0, urls_only=False, with_text=False))
+        rows = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([(r["id"], r["structured_data"]) for r in rows], [("AAA111", False), ("BBB222", True)])
+        self.assertIn("1 of them carried no JobPosting", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
