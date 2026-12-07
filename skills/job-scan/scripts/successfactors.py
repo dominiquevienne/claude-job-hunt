@@ -58,6 +58,13 @@ from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
 API = "/services/recruiting/v1/jobs"
 PAGE = 10          # fixed by the service; pageNumber is 0-indexed
+# #1398 T5: what a `list` run must produce to count as working — measured LIVE on 2026-12-07
+# 21:45:19–21:45:21Z (`list --host jobs.fr.ch --pages 6`): title, url, ledger_id filled on every
+# one of the 132 records, the whole total the page states; and on 20 of 20 on `jobs.sicpa.com`.
+# `jobs.bcv.ch` answered exit 8 the same evening, as documented above: it serves its list
+# client-side only and `/services/` is refused to it — an indeterminate, not a broken contract.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
 SEARCH = "/search/"
 JOB = "/job/"
 ROWS = 25          # tiles per /search/ page on the tenants measured; `startrow` is 0-indexed
