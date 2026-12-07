@@ -11788,6 +11788,49 @@ class Work24IsReadByKeywordAgainstItsSearchCount(unittest.TestCase):
         self.assertIn("3 read, the search states 3 — equal.", err.getvalue())
 
 
+class JobAlioIsReadAgainstTheCountItsRowsCarry(unittest.TestCase):
+    """**`job_alio.py`, 2026-12-07 (#1468).** `/recruit.do?pageNo=N&pageSet=50` answers a GET and
+    numbers its rows down from the total; the first row's number is the witness. Mutated (`-B`,
+    detached copy): the stop at the pages the count implies removed → the walk case reddens (the fake
+    refuses page three); the dedup removed → reddens; the count read on the LAST row of page one →
+    the walk stops early, reddens; the deadline read as a four-digit year → `deadline` null, reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_job_alio", os.path.join(SCRIPTS, "job_alio.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(idx, n):
+        return ('<tr><td style="x"><label><input type="checkbox" class="ckbox idxs" name="idxs" value="%d" /></label></td> <td>%d</td>'
+                ' <td class="left"> <a href="/recruitview.do?idx=%d" target="_blank"/>한국도로공사 제설 기간제근로자 채용</a> </td>'
+                ' <td>한국도로공사</td> <td> 충북 </td> <td> 비정규직 </td> <td>2026.12.04</td>'
+                ' <td> 26.12.11</br> <span class="orange">D-3</span> </td> <td><span class="orange"> 진행중</span></td> </tr>') % (idx, n, idx)
+
+    def test_the_list_is_walked_to_the_count_its_first_row_carries(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        L = mod.LIST + "?pageNo=%d&pageSet=2"
+        pages = {L % 1: self._row(307832, 3) + self._row(307830, 2), L % 2: self._row(307830, 2) + self._row(307747, 1)}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page past the count: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["307832", "307830", "307747"])
+        self.assertEqual((rows[2]["url"], rows[2]["title"], rows[2]["employer"], rows[2]["place"], rows[2]["contract"], rows[2]["posted"], rows[2]["deadline"], rows[2]["status"]),
+                         ("https://job.alio.go.kr/recruitview.do?idx=307747", "한국도로공사 제설 기간제근로자 채용", "한국도로공사", "충북", "비정규직",
+                          "2026-12-04", "2026-12-11", "진행중"))
+        self.assertIn("4 row(s) over 2 page(s); **3 distinct recruitment(s) emitted**", err.getvalue())
+        self.assertIn("3 read, the list numbers 3 — equal.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 

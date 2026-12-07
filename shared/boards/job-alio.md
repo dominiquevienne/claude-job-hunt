@@ -1,12 +1,26 @@
-# Board measurement — JOB-ALIO (`job.alio.go.kr`, Korea): the public institutions' recruitment system run by the Ministry of Economy and Finance — the root is a meta-refresh to `/main.do`, which is served; no rules file (404); no count on the front; no adapter yet
+# Board adapter — JOB-ALIO (`job.alio.go.kr`, Korea): the public institutions' recruitment system run by the Ministry of Economy and Finance — **read on its own list, 1895 recruitments in progress over 38 pages, the list numbers 1895**; no rules file (404); adapter `job_alio.py`
 
 <!-- verified: 2026-12-07 -->
 
 <!-- hosts: job.alio.go.kr -->
-<!-- script: none -->
+<!-- script: job_alio.py -->
 <!-- countries: KR -->
-<!-- content: measured · **`https://job.alio.go.kr/` 200 ×2 (547 B, md5 9d37f7284c74 identical), «기획재정부 | 공공기관 채용정보 시스템», a `<meta http-equiv="refresh">` and `window.location` to `/main.do`; `/main.do` 200 (6 882 B), «공공기관 채용정보시스템», no count in the markup. `/robots.txt` 404 (absent, certain)** · 2026-12-07 -->
-<!-- witness: none — no count stated · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1468): `/recruit.do` lists the recruitments in progress («진행중»), newest first, and numbers each row down from the total. Its search form posts with a CSRF token, but the list answers a plain GET: `?pageNo=N&pageSet=50`. `job_alio.py list` (23:05 UTC): 1895 rows over 38 pages, 1895 distinct — the first row numbers 1895, equal. Every row filled title, institution, region, contract type, posting date, deadline and status. One recruitment may announce several job series; it is one row. No contact on the row. `/robots.txt` 404 (absent, certain)** · 2026-12-07 -->
+<!-- witness: the first row's number — the list's own count — against the distinct recruitments read · 2026-12-07 -->
+**Shipped 2026-12-07 for #1468.** Measured 22:55–23:05 UTC by the declared
+client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):
+
+```
+GET /recruit.do                         200 — 10 rows, numbered from 1895, pager to 190
+GET /recruit.do?pageNo=2&pageSet=50     200 — 50 rows, from 1845
+job_alio.py list                        1895 rows over 38 pages — 1895 distinct, numbered 1895
+```
+
+*What it never gives:* the closed recruitments, the recruitment page and its
+attachments, contacts.
+
+## Before the adapter — the country search that found it
+
 **Found by the Korea search of #1376 (a country never searched) — the hosts
 the country page already named first, then two searches — measured 2026-12-07
 06:18–06:32 UTC by the declared client, the guard on the exact path first,
