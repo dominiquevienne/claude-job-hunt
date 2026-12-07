@@ -19,7 +19,6 @@ computrabajo.py
 cubisima.py
 digitalrecruiters.py
 dziseldra.py
-ejobsfiji.py
 empleate.py
 emploitic.py
 encuentra24.py

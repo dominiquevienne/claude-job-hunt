@@ -66694,7 +66694,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 258, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07)
+        self.assertGreaterEqual(n, 259, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67417,6 +67417,26 @@ class TheLauncherCountsTheRecordsOfAnIndentedEnvelope(unittest.TestCase):
         out = json.dumps({"source": "x", "ads": []}, indent=1)
         classe, count, _, verified = cr.verdict(0, out, "", self.CONTRACT, True)
         self.assertEqual((classe, count, verified), ("structure_changed", 0, False))
+
+
+class EjobsfijiReadsItsAdvertsOnEitherHostForm(unittest.TestCase):
+    """#1542. On 2026-12-07 the sitemap wrote its two adverts on `www.ejobsfiji.com`, and
+    `AD_URL`, anchored on the bare host, matched neither: `list` read zero and died. Both
+    host forms are read; a company page on either form is still not an advert."""
+
+    def test_both_host_forms_are_adverts_and_a_company_page_is_not(self):
+        spec = importlib.util.spec_from_file_location("_t1542_ef", os.path.join(SCRIPTS, "ejobsfiji.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        body = ("<urlset>"
+                "<url><loc>https://www.ejobsfiji.com/jobs/view?id=1201</loc><lastmod>2026-07-29</lastmod></url>"
+                "<url><loc>https://ejobsfiji.com/jobs/view?id=1120</loc></url>"
+                "<url><loc>https://www.ejobsfiji.com/companies/acme-ltd-55</loc></url>"
+                "</urlset>")
+        m.get = lambda url: (200, body)
+        ads, other = m.entries()
+        self.assertEqual([a["ledger_id"] for a in ads], ["ejobsfiji:1201", "ejobsfiji:1120"])
+        self.assertEqual(other, 1)
 
 
 if __name__ == "__main__":
