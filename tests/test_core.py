@@ -71334,7 +71334,8 @@ class SneReadsEachCommunitysPdfAcrossItsPageBreaks(unittest.TestCase):
 
     def test_ad_reads_the_title_before_its_location_and_both_dates(self):
         mod = self._mod()
-        page = ("<html><body><p>Descripci\u00f3n de la oferta: ayuda</p><p>Datos de la oferta n\u00famero: 022026000001</p>"
+        # the first «Descripción» has no colon before a «Datos»: only the anchor on «Datos Localidad» skips it
+        page = ("<html><body><p>Descripci\u00f3n de la oferta y Datos de contacto</p><p>Datos de la oferta n\u00famero: 022026000001</p>"
                 "<p>Fecha de inicio: 03/11/2026</p><p>Fecha de fin: 11/12/2026</p><p>Provincia: ZARAGOZA</p>"
                 "<h3>Descripci\u00f3n</h3><p>ADMINISTRATIVO/A CONTABLE</p><h3>Datos</h3><p>Localidad de Ubicaci\u00f3n</p></body></html>")
         mod.fetch = lambda url, binary=False: (200, page)
