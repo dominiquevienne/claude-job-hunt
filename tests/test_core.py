@@ -71701,5 +71701,58 @@ class AdeccoSpainIsADeclaredCountryFileAndItsPhonesAreWithheldOnThatFrontAlone(u
         mod.use_board("fr")
         self.assertEqual(mod.scrub("Llama al 612 345 678"), "Llama al 612 345 678")
 
+
+class HaysSpainIsTheSameRouteWithItsLocaleAndItsAdvertPathSwapped(unittest.TestCase):
+    """**`hays.py --host es`, 2026-12-07 (#1029).** `www.hays.es` declares
+    `/sitemap/es-ES/job-sitemap.xml`, CDATA-wrapped like the French one, and its adverts live
+    under `/detalles-vacante/<slug>_<id>`. The French front stays the default, keys unchanged.
+    Nothing here touches the network."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hays_es", os.path.join(SCRIPTS, "hays.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    SM = ('<urlset><url><loc>\n  <![CDATA[ https://www.hays.es/detalles-vacante/programador-react-python-barcelona_1132236 ]]>\n'
+          '</loc><lastmod><![CDATA[ 2026-12-04T16:50+00:00 ]]></lastmod></url></urlset>')
+
+    def _discover(self, mod, host):
+        asked = []
+        def get(url, gone_is_ok=False, retries=2):
+            asked.append(url)
+            return self.SM.replace("www.hays.es", mod.BOARD["host"])
+        mod.get = get
+        mod.use_board(host)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_discover(argparse.Namespace(lieu="barcelona", since=None, limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], asked
+
+    def test_the_spanish_front_reads_its_own_sitemap_and_keys(self):
+        mod = self._mod()
+        rows, asked = self._discover(mod, "es")
+        self.assertEqual(asked, ["https://www.hays.es/sitemap/es-ES/job-sitemap.xml"])
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["place_from_url"]),
+                         ("hays-es:1132236", "programador-react-python-barcelona"))
+        self.assertEqual(mod.BOARD["lang"], "es-ES,es;q=0.9")
+        for name in ("es", "www.hays.es", "hays.es"):
+            self.assertEqual(mod.use_board(name)["key"], "hays-es", name)
+
+    def test_the_french_front_is_still_the_default_and_unchanged(self):
+        mod = self._mod()
+        self.assertEqual((mod.BASE, mod.SITEMAP), ("https://www.hays.fr", "https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml"))
+        mod.use_board(None)
+        self.assertEqual((mod.BOARD["key"], mod.SITEMAP), ("hays-fr", "https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml"))
+        self.assertIsNone(mod.slug_tail("https://www.hays.es/detalles-vacante/kam-barcelona_1"))
+        self.assertEqual(mod.slug_tail("https://www.hays.fr/description-emploi/comptable-paris_1"), "comptable-paris")
+
+    def test_an_unknown_front_is_refused_before_any_request(self):
+        mod = self._mod()
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.use_board("www.hays.de")
+        self.assertEqual(cm.exception.code, 2)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

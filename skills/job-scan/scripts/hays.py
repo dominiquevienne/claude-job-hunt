@@ -39,6 +39,20 @@ import urllib.request
 
 from _robots import allowed as robots_allowed, full_path
 
+# THE SAME PLATFORM ON THE SPANISH FRONT — `--host es` (#1029, 2026-12-07). `www.hays.es`
+# DECLARES `/sitemap/es-ES/job-sitemap.xml` in its own `robots.txt` — the French route with
+# the locale segment swapped — and the CDATA trap below is on it too (467 `<loc>`, all
+# wrapped, 2026-10-05). What differs is named per board: the host, the sitemap's locale, the
+# advert path (`/description-emploi/` against `/detalles-vacante/`), the language asked for,
+# the ledger key and the country. `www.hays.es` writes `Crawl-delay: 10` for `*`; `Pace`
+# reads it, so the spacing is the host's and not ours.
+BOARDS = {
+    "fr": {"host": "www.hays.fr", "locale": "fr-FR", "ad": "description-emploi",
+           "lang": "fr-FR,fr;q=0.9", "key": "hays-fr", "country": "FR"},
+    "es": {"host": "www.hays.es", "locale": "es-ES", "ad": "detalles-vacante",
+           "lang": "es-ES,es;q=0.9", "key": "hays-es", "country": "ES"},
+}
+BOARD = dict(BOARDS["fr"], code="fr")   # rewired by --host before any request
 BASE = "https://www.hays.fr"
 SITEMAP = BASE + "/sitemap/fr-FR/job-sitemap.xml"
 from _pace import Pace
@@ -62,6 +76,20 @@ URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 LOC_RE = re.compile(r"<loc>\s*(?:<!\[CDATA\[)?\s*([^\s\]<]+)")
 MOD_RE = re.compile(r"<lastmod>\s*(?:<!\[CDATA\[)?\s*([^\s\]<]+)")
 AD_RE = re.compile(r"/description-emploi/(.+)$")
+
+
+def use_board(host):
+    """`--host fr|es` or a hostname → BASE, SITEMAP and AD_RE rewired; an unknown one is refused before any request."""
+    global BOARD, BASE, SITEMAP, AD_RE
+    h = (host or "fr").strip().lower()
+    for k, b in BOARDS.items():
+        if h in (k, b["host"], b["host"].replace("www.", "")):
+            BOARD = dict(b, code=k)
+            BASE = f"https://{b['host']}"
+            SITEMAP = f"{BASE}/sitemap/{b['locale']}/job-sitemap.xml"
+            AD_RE = re.compile(r"/" + re.escape(b["ad"]) + r"/(.+)$")
+            return BOARD
+    die(f"--host {host!r}: not a front this adapter reads — " + ", ".join(f"{k} ({b['host']})" for k, b in BOARDS.items()))
 
 
 # #1398 T5 lot 6: what a `search` run must produce to count as working — measured LIVE on
@@ -143,7 +171,7 @@ def get(url, gone_is_ok=False, retries=2):
     req = urllib.request.Request(safe, headers={
         "User-Agent": UA,
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9",
-        "Accept-Language": "fr-FR,fr;q=0.9",
+        "Accept-Language": BOARD["lang"],
     })
     for attempt in range(retries + 1):
         try:
@@ -155,11 +183,11 @@ def get(url, gone_is_ok=False, retries=2):
                 # sitemap were pre-2026 and every one tested was gone.
                 return None
             if e.code in (403, 429):
-                die(*browser_fallback("www.hays.fr", True, e.code, url))
-            die(f"hays.fr returned HTTP {e.code} for {url}")
+                die(*browser_fallback(BOARD["host"], True, e.code, url))
+            die(f"{BOARD['host']} returned HTTP {e.code} for {url}")
         except Exception as e:  # noqa: BLE001 - network shape varies
             if attempt == retries:
-                die(f"could not reach hays.fr: {e}")
+                die(f"could not reach {BOARD['host']}: {e}")
             time.sleep(2.0)
     return ""
 
@@ -212,7 +240,7 @@ def card(url, lastmod):
     page = get(url, gone_is_ok=True)
     ident = url.rstrip("/").rsplit("_", 1)[-1]
     if page is None:
-        return {"id": ident, "ledger_id": f"hays-fr:{ident}", "url": url,
+        return {"id": ident, "ledger_id": f"{BOARD['key']}:{ident}", "url": url,
                 "gone": True}
     # One reader for every board's ld+json: tolerant of the quote style
     # on the script tag, and strict=False on the parse. Issue #76.
@@ -226,7 +254,7 @@ def card(url, lastmod):
         why = absent_reason(page)
         if why.our_fault:
             die(f"{url}: {why.text}")
-        return {"id": ident, "ledger_id": f"hays-fr:{ident}", "url": url,
+        return {"id": ident, "ledger_id": f"{BOARD['key']}:{ident}", "url": url,
                 "json_ld": False}
     addr = one(jp.get("jobLocation")).get("address") or {}
     # **The pay is in `baseSalary.value.value`, as prose** — not in `minValue`
@@ -238,7 +266,7 @@ def card(url, lastmod):
     post = addr.get("postalCode")
     return {
         "id": ident,
-        "ledger_id": f"hays-fr:{ident}",
+        "ledger_id": f"{BOARD['key']}:{ident}",
         "url": url,
         "reference": jp.get("identifier"),
         "title": jp.get("title"),
@@ -293,7 +321,7 @@ def cmd_discover(a):
     for url, mod in rows[:a.limit or None]:
         ident = url.rstrip("/").rsplit("_", 1)[-1]
         print(json.dumps({"url": url, "id": ident,
-                          "ledger_id": f"hays-fr:{ident}",
+                          "ledger_id": f"{BOARD['key']}:{ident}",
                           "place_from_url": slug_tail(url), "lastmod": mod},
                          ensure_ascii=False))
     print(f"[hays] {min(len(rows), a.limit or len(rows))} ad URLs",
@@ -335,13 +363,15 @@ def main():
                                       "loire-atlantique. Free")
         c.add_argument("--since", help="lastmod >= this ISO date")
         c.add_argument("--limit", type=int)
+        c.add_argument("--host", help="fr (default) · es — the country's front, or its hostname")
         if name == "search":
             c.add_argument("--delay", type=float, default=0.5)
         c.set_defaults(func=fn)
     a = p.parse_args()
+    use_board(a.host)
     if a.cmd == "search" and not (a.lieu or a.since or a.limit):
-        die("give --lieu, --since or --limit. Without one the sweep reads all "
-            "3 193 ads.")
+        die("give --lieu, --since or --limit. Without one the sweep reads every "
+            "ad in the sitemap (3 193 on the French front).")
     a.func(a)
 
 
