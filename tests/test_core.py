@@ -71024,6 +71024,83 @@ class ManfredEmitsAnOfferOnlyWhenItsOwnPageSaysItIsActive(unittest.TestCase):
 
     def test_a_sweep_that_reads_no_offer_is_broken_not_empty(self):
         rows, err, code = self._jobs({"101": (200, "<html></html>"), "102": (200, "<html></html>"), "103": (500, "")})
+
+
+class EmpregoXuntaPostsItsOwnFormAndNeverCarriesTheContactMedium(unittest.TestCase):
+    """#994, measured LIVE 2026-12-07: one Drupal AJAX post rends the table; each offer is a
+    parent row and a detail row; «Medio de Contacto» leaves the record and its KIND is
+    declared; «Detalles» is carried scrubbed; the 012 helpline is not a recruiter's and is not
+    carried. The rows below are INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t994_empregoxunta", os.path.join(SCRIPTS, "empregoxunta.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _rows(did, oid, details, medium):
+        dl = ('<dl class="details"><dt>Identificador da Oferta:</dt><dd>%s</dd><dt>Detalles:</dt><dd>%s</dd>'
+              '<dt>Cargo:</dt><dd>CAMAREIRO</dd>' % (oid, details))
+        if medium is not None:
+            dl += '<dt>Medio de Contacto:</dt><dd>%s</dd>' % medium
+        dl += ('<dd>Para máis información podes poñerte en contacto co <strong>012</strong> ou co '
+               '<strong>981 900 643</strong>.</dd></dl><a class="btn-link" href="https://emprego.xunta.gal/openampro/'
+               'UI/Login?goto=https%%3A%%2F%%2Femprego.xunta.gal%%2Fofivir%%3FidOferta%%3D1">SOLICITAR</a>')
+        return ('<tr class="tr-parent" data-id="%s" tabindex="0"><td>%s</td><td>CAMAREIRO</td><td>VIGO</td>'
+                '<td>05/12/2026</td></tr><tr class="tr-son" data-id="%s"><td colspan="4">%s</td></tr>' % (did, oid, did, dl))
+
+    def _run(self, rows, post_code=200):
+        mod = self._mod()
+        table = "<table><tr><th>Oferta</th></tr>%s</table>" % "".join(rows)
+        answer = json.dumps([{"command": "update_build_id"}, {"command": "insert", "data": table}])
+        sent = []
+        def fake(url, data=None):
+            sent.append((url, data))
+            if data is None:
+                return 200, '<form><input name="form_build_id" value="form-abc"><input name="form_id" value="buscador_emprego_form_id"></form>'
+            return post_code, answer
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), code, sent
+
+    def test_the_post_carries_all_provinces_by_date_and_the_build_id_read_on_the_page(self):
+        rows, err, code, sent = self._run([self._rows("1", "36/2026/00001", "XORNADA COMPLETA", "ofertas@example.org")])
+        self.assertEqual(len(sent), 2)
+        self.assertIn("ajax_form=1", sent[1][0])
+        self.assertEqual({k: sent[1][1][k] for k in ("selector_provincia", "selector_orden", "form_build_id")},
+                         {"selector_provincia": "1", "selector_orden": "4", "form_build_id": "form-abc"})
+        r = rows[0]
+        self.assertEqual((r["id"], r["title"], r["location"], r["dated"]), ("36/2026/00001", "CAMAREIRO", "VIGO", "2026-12-05"))
+        self.assertTrue(r["url"].endswith("#36%2F2026%2F00001"))
+        self.assertTrue(r["apply_behind_login"])
+        self.assertEqual(code, 0)
+
+    def test_the_contact_medium_leaves_by_its_kind_and_the_helpline_is_not_carried(self):
+        rows, err, code, sent = self._run([
+            self._rows("1", "36/2026/00001", "XORNADA COMPLETA", "ofertas@example.org"),
+            self._rows("2", "36/2026/00002", "ENVIAR CV A rrhh@example.org OU CHAMAR AO 600 123 456. INCORPORACIÓN 01/01/2027-31/03/2027", "Teléfono: 986 000 000"),
+            self._rows("3", "EXT/12-345678-90", "SEN CONTACTO", None)])
+        blob = json.dumps(rows)
+        for leaked in ("ofertas@example.org", "rrhh@example.org", "600 123 456", "986 000 000", "981 900 643"):
+            self.assertNotIn(leaked, blob)
+        self.assertEqual(rows[0]["withheld_fields"], ["contact_email"])
+        self.assertEqual(rows[1]["withheld_fields"], ["contact_phone", "e-mail", "telephone"])
+        self.assertIn("01/01/2027-31/03/2027", rows[1]["details"])
+        self.assertNotIn("withheld_fields", rows[2])
+        self.assertNotIn("contacts_withheld", rows[2])
+        self.assertTrue(rows[0]["contacts_withheld"] and rows[1]["contacts_withheld"])
+
+    def test_an_answer_without_a_table_is_a_failed_reading_not_an_empty_board(self):
+        rows, err, code, sent = self._run([])
+        self.assertEqual((rows, code), ([], 6))
+        rows, err, code, sent = self._run([self._rows("1", "36/2026/00001", "X", "a@b.org")], post_code=500)
         self.assertEqual((rows, code), ([], 2))
 
 if __name__ == "__main__":

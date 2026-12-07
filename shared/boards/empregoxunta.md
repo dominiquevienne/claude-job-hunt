@@ -1,14 +1,27 @@
-# Board measurement — Emprego Xunta (`emprego.xunta.gal`, Spain/Galicia): the Galician public employment service — **297 live offers arrive in ONE request through the page's own AJAX route, and all 297 carry the employer's contact, so the withholding rule is the first line of any adapter**; the board's own redirect DOWNGRADES HTTPS to HTTP and its application then refuses its own hostname, so a client that follows redirects faithfully gets a 400 on the root; the declared-nothing sitemap exists anyway and names 286 URLs on a host that does not resolve
+# Board adapter — Emprego Xunta (`emprego.xunta.gal`, Spain/Galicia): the Galician public employment service — shipped as `empregoxunta.py`; ONE post of the page's own Drupal form returns every offer of the four provinces, and the recruiter's contact medium leaves every record, declared by its kind
 
-<!-- verified: 2026-10-05 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: emprego.xunta.gal -->
-<!-- script: none -->
+<!-- script: empregoxunta.py -->
+<!-- host-forms: emprego.xunta.gal -->
 <!-- countries: ES -->
 <!-- host-forms-basis: read — `emprego.xunta.gal` serves rules (`state: read`, `certain: True`, 2 027 B, md5 96ef753f2731) and they are DRUPAL'S STOCK FILE unmodified; `emprego.xunta.es` is a DIFFERENT address (85.91.64.81 against 85.91.64.105) and serves NONE (`state: no-rules`, `certain: False`); `www.emprego.xunta.gal` does not resolve on either 1.1.1.1 or 8.8.8.8; `xunta.gal` serves its own 433 B of rules with 16 `Disallow` — four forms, four different answers, and the one that matters is the first · 2026-10-05 -->
-<!-- content: measured · **297 offers are reachable in ONE request and the count was taken by IDENTIFIER: the page's own AJAX route — `POST /gl/demandantes/busca-emprego/busca-emprego-en-galicia?ajax_form=1`, declared in the page's `drupalSettings` — returns 777 851 B of Drupal commands whose `insert` carries 478 961 B of table (233 314 characters of text, 597 `<tr>`), and `selector_provincia=1` («Ver todas») covers all four Galician provinces at once, so nothing is iterated and nothing is circumvented. TWO ENUMERATORS ON ONE PAGE, AND THEY ARE EQUAL BY MEMBERSHIP: the column identifier gives 297 distinct and the detail's «Identificador da Oferta» gives 297 distinct, intersection 297, zero on either side — compared member by member and never by cardinal. Columns: Oferta; Emprego; Localidade; Data, the newest dated 05/10/2026 which is the day of this reading, every identifier of the year 2026, and no sentinel date. WHAT THE ROUTE RETURNS THAT WE MUST NOT EMIT: 297 of 297 offers carry «Medio de Contacto» and 206 of 297 carry a LABELLED «Teléfono», with 63 e-mail occurrences and 17 distinct — so contact withholding is not an edge case here, it is every record. AND THE WITHHOLDING RULE MUST BE ANCHORED ON THE BOARD'S OWN LABEL, NEVER ON DIGIT SHAPE: a nine-digit Spanish-mobile pattern matches 547 times, of which EXACTLY 297 are the board's own public 012 helpline repeated once per offer in boilerplate, a number published in order to be called. THE ROOT IS A FALSE NEGATIVE: `https://…/` answers 301 to `http://…/gl` — the site downgrades its own scheme — then 301 to `http://…/gl/`, which answers HTTP 400 «The provided host name is not valid for this server», while `https://…/gl` fetched directly answers 200. METHOD: guard taken on each host form and on each exact path separately, in turns distinct from the retrievals; `bin/fetch-body.py` for every GET; the single POST by a scratchpad client reproducing its four disciplines, because our fetcher is GET-only; no `Crawl-delay` is written in the 2 027 B, so the 2 s of our own pace are the ones that apply** · 2026-10-05 -->
+<!-- content: measured · 286 offers read by `empregoxunta.py jobs` on 2026-12-07 in ONE post of the page's own form (GET 200, POST 200, 739 269 B of Drupal commands), 286 distinct identifiers, every row with its detail; 286 records with a contact withheld — 242 a telephone medium, 31 an e-mail medium, 13 an address or number inside «Detalles»; dates printed 2026-10-21 → 2026-12-07; 297 offers on 2026-10-05 · 2026-12-07 -->
 
-<!-- witness: none — the board states no total anywhere, and the result table paginates client-side rather than announcing a count; 297 is OUR count of distinct identifiers, agreed by two enumerators on the same page · 2026-10-05 -->
+<!-- witness: none — the board states no total anywhere and no offer states it is open; 286 is OUR count of distinct identifiers in the one table it returns · 2026-12-07 -->
+
+## Shipped 2026-12-07 — `empregoxunta.py`, one post and two rows per offer
+
+**What it does.** GET the form's own `https://` address (never the root, which degrades itself to a 400 — see below), read `form_build_id`, and POST `selector_provincia=1` («Ver todas»), `selector_orden=4` («Data») to `?ajax_form=1`, with the GET's cookies. The largest `insert` among the AJAX commands is the table; each offer is a `tr.tr-parent` (identifier, trade, locality, date) and a `tr.tr-son` of the same `data-id` carrying a `<dl>`.
+
+**What it emits.** `id` and `ledger_id` (the board's identifier, `dd/dddd/ddddd`, or `EXT/…` for 3 offers relayed from outside), `title` (the trade), `location` (the locality as the board writes it), `dated` (the «Data» column — a date the board prints, not a status), `details` (scrubbed), `apply_url` and `apply_behind_login`.
+
+**No offer has a public page.** The only per-offer link, «SOLICITAR», opens the candidate login — 286 of 286. `url` is the search page with the identifier as its fragment, so a ledger line still names the offer it records.
+
+**Contacts.** «Medio de Contacto» never leaves the board: its KIND goes to `withheld_fields` (`contact_phone` 242, `contact_email` 31, absent on the 3 relayed offers). The 012 helpline printed under every offer is the Xunta's own and is not carried. «Detalles» goes through the e-mail and telephone scrub; *a span of dates joined by a dash without spaces (`01/01/2027-31/03/2027`) is not a number, and the bench holds it.* Residual after the run, measured on the output: 0 `@`, 0 nine-digit run.
+
+**Live run 2026-12-07:** 286 rows, 286 identifiers, 286 emitted, 0 rows without their detail, exit 0.
 
 ## Measured 2026-10-05 — 297 offers in one request, and every one of them carries a contact
 
