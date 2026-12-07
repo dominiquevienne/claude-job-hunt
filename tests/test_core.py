@@ -10728,6 +10728,53 @@ class JobscarWindowsAnArchiveSitemapAndEmitsOnlyOpenOffers(unittest.TestCase):
         self.assertIn("1 with an empty JobPosting, 1 closed (validThrough past), **1 open emitted**", err)
 
 
+class GobBelizeReadsTheNeoPeopleTableAndCountsOpeningsApart(unittest.TestCase):
+    """**`gob_belize.py`, 2026-12-07 (#1533).** The Government of Belize table on
+    `gobjobs.neopeople.bz` states no count of postings; each row prints its openings. One record
+    per posting id carrying `openings`, the places with their own openings, the ministry as
+    employer, the closing date «15-Dec-2026» → ISO. Mutated (`-B`, detached copy): the dedup
+    removed → the repeated case reddens; the places pattern broken → the record case reddens; the
+    date format changed → the record case reddens; the openings sum replaced by a row count → the
+    record case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_gob_belize", os.path.join(SCRIPTS, "gob_belize.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(n, title="Assistant Lands Officer"):
+        return ('<tr> <td> <div class="fw-bold text-dark">%s</div> </td> <td> <div class="text-muted small">Ministry of Natural Resources, Petroleum &amp; Mining</div>'
+                ' <div class="fw-bold" style="font-size: 0.85rem;">Ministry Headquarters</div> </td> <td> <div class="location-allocation">'
+                ' <span class="location-name"> <i class="fas"></i>Orange Walk </span> <span class="opening-count"> 1 opening </span>'
+                ' <span class="location-name"> <i class="fas"></i>Toledo </span> <span class="opening-count"> 1 opening </span> </div> </td>'
+                ' <td> <div class="total-openings">2</div> <small>total openings</small> </td> <td><span class="badge">Established</span></td>'
+                ' <td><span class="fw-bold text-danger">11-Dec-2026</span></td> <td><a href="apply.php?id=%d&amp;ftoken=ab12" class="btn">View</a></td> </tr>') % (title, n)
+
+    def _list(self, rows):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<table><thead><tr><th>Job Title</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table>")
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_a_row_becomes_one_record_with_its_openings(self):
+        rows, err = self._list([self._row(41)])
+        r = rows[0]
+        self.assertEqual((r["id"], r["url"], r["title"], r["employer"], r["department"], r["openings"], r["work_type"], r["closes"]),
+                         ("41", "https://gobjobs.neopeople.bz/apply.php?id=41&ftoken=ab12", "Assistant Lands Officer",
+                          "Ministry of Natural Resources, Petroleum & Mining", "Ministry Headquarters", 2, "Established", "2026-12-11"))
+        self.assertEqual(r["places"], [{"place": "Orange Walk", "openings": 1}, {"place": "Toledo", "openings": 1}])
+        self.assertIn("1 row(s) read, **1 distinct posting id(s) emitted**, 2 opening(s) between them", err)
+
+    def test_a_repeated_row_is_emitted_once(self):
+        rows, err = self._list([self._row(41), self._row(41), self._row(42, "Supervisor")])
+        self.assertEqual([r["id"] for r in rows], ["41", "42"])
+        self.assertIn("3 row(s) read, **2 distinct posting id(s) emitted**, 4 opening(s)", err)
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 
