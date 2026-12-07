@@ -10988,6 +10988,75 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         self.assertIn("1 distinct offer(s) read, the list states 2 — 1 short.", err)
 
 
+class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
+    """**`professionnallink.py`, 2026-12-07 (#1573).** A page per country, newest first, ten a
+    page, `?page=N`; the «Offres disponibles» figure counts every period and is printed, never
+    compared. The walk stops at the first page with a card published before the window; only
+    cards whose own «Limite» is not past are emitted; a zero says the newest card's dates. The CV
+    lists are refused by the adapter's own gate. Mutated (`-B`, detached copy): the window stop
+    removed → the walk case reddens (page 3 read); the closed filter removed → the walk case
+    reddens; the CV gate removed → the CV case reddens; the zero sentence removed → the zero case
+    reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_professionnallink", os.path.join(SCRIPTS, "professionnallink.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(slug, title, posted, limite):
+        return ('<article class="pl-offer-card"><div class="pl-offer-main"><a class="pl-offer-title" href="/emp/%s/">%s</a>'
+                '<p class="pl-offer-company"> <a href="/em/x-1/"><i class="fa fa-building-o"></i> GATECH SARL</a> </p>'
+                '<div class="pl-offer-tags"><a href="/emplois/emploi-burkina-faso/"><i class="fa fa-map-marker"></i> Burkina Faso</a>'
+                '<a href="/emplois/ville/ouagadougou/"><i class="fa fa-map-pin"></i> Ouagadougou</a></div></div>'
+                '<div class="pl-offer-side"><span class="pl-offer-deadline">Limite : %s</span>'
+                '<span class="pl-offer-date">Publiée le %s</span></div></article>') % (slug, title, limite, posted)
+
+    def _run(self, pages, country="BF", window=30):
+        mod = self._mod()
+        seen = []
+        def get(url):
+            seen.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(country=country, window_days=window, limit=None))
+            except SystemExit:
+                pass
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), seen
+
+    def test_the_walk_stops_at_the_window_and_emits_only_open(self):
+        d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).strftime("%d-%m-%Y")
+        B = "https://professionnallink.com/emplois/emploi-burkina-faso/"
+        head = '<div class="pl-offers-summary"><span>Offres disponibles</span><strong>10178</strong></div>'
+        p1 = head + self._card("a-1", "Comptable", d(1), d(-10)) + self._card("b-2", "Chauffeur", d(2), d(1)) + '<a data-page-next href="/emplois/emploi-burkina-faso/?page=2">Suivant</a>'
+        p2 = head + self._card("c-3", "Agronome", d(5), d(-3)) + self._card("d-4", "Ancien", d(45), d(-1)) + '<a data-page-next href="/emplois/emploi-burkina-faso/?page=3">Suivant</a>'
+        rows, err, seen = self._run({B: p1, B + "?page=2": p2, B + "?page=3": head + self._card("e-5", "Hors", d(60), d(-1))})
+        self.assertNotIn(B + "?page=3", seen)
+        self.assertEqual([(r["id"], r["employer"], r["city"], r["country"]) for r in rows],
+                         [("a-1", "GATECH SARL", "Ouagadougou", "BF"), ("c-3", "GATECH SARL", "Ouagadougou", "BF")])
+        self.assertIn("the page states 10178 offer(s) of every period (an archive count, printed, not compared)", err)
+        self.assertIn("3 card(s) published in the last 30 day(s), over 2 page(s): **2 open emitted**, 1 closed", err)
+
+    def test_a_zero_names_the_newest_card(self):
+        d = lambda n: (datetime.date.today() - datetime.timedelta(days=n)).strftime("%d-%m-%Y")
+        B = "https://professionnallink.com/emplois/emploi-niger/"
+        rows, err, _ = self._run({B: self._card("wfp-1", "Management Services Associate", d(13), d(7))}, country="NE")
+        self.assertEqual(rows, [])
+        self.assertIn("0 open today — the newest card, «Management Services Associate»", err)
+
+    def test_the_cv_lists_are_refused_by_the_gate(self):
+        mod = self._mod()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            mod.gate("https://professionnallink.com/la-liste-des-demandes-d-emploi/")
+        self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
+        self.assertIn("a CV list — never read", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
