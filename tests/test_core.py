@@ -66958,6 +66958,10 @@ class EverySentRowLandsInExactlyOneListOfThePlan(unittest.TestCase):
         self.assertEqual({k: v for k, v in where.items() if len(v) != 1}, {})
         for name in self.LISTS:
             self.assertEqual(plan["counts"][name], len(plan[name]), name)
+        # `unchanged` is not a catch-all: a refusal always has something to
+        # say. A refusal parked there is the #1394 row, dropped under a name.
+        self.assertEqual([i["id"] for i in plan["unchanged"]
+                          if i["status"] in ("rejected", "refusé", "refuse")], [])
 
     def test_a_refusal_on_the_day_of_its_declaration_is_to_update(self):
         plan = self._plan(today="2026-11-25")
