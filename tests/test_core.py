@@ -10545,6 +10545,75 @@ class ADateMayCarryATimeButMustBeADate(unittest.TestCase):
 
 
 
+class GamjobsWalksItsListMarksTendersAndCountsTheUntitled(unittest.TestCase):
+    """**`gamjobs.py`, 2026-12-07 (#1552).** The JobMonster list `/jobs/`, `/jobs/page/N/`, 20 a
+    page, states «Showing 1–20 of 29 jobs»; the walk stops when no `/jobs/page/N+1/` link is
+    on the page. Two listed posts have no title: counted against the «of N», never emitted.
+    «RFQ:» / «RFP;» cards are `kind: tender`; a card past its own closing date is `expired`.
+    Mutated (`-B`, detached copy): the next-page stop removed → the fake raises on page 3; the
+    untitled filter removed → an empty record is emitted and the untitled case reddens; the
+    tender rule dropped → the tender case reddens; the `expired` comparison inverted → the
+    record case reddens; «short» made «equal» → the gap case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_gamjobs", os.path.join(SCRIPTS, "gamjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(pid, title, closes="24/12/2026", emp="Africmed International Hospital"):
+        t = (f'<h3 class="loop-item-title"> <a href="https://gamjobs.com/jobs/{pid}-slug/" title="x">{title}</a> </h3>' if title
+             else f'<h3 class="loop-item-title"> <a href="https://gamjobs.com/jobs/{pid}/" title="x"></a> </h3>')
+        return (f'<article class="loadmore-item noo_job style-1 post-{pid} type-noo_job status-publish hentry" data-url="x">'
+                f'{t}<p class="content-meta"><span class="job-company" > <a href="https://gamjobs.com/employers/e/"><span >{emp}</span></a> </span>'
+                '<span class="job-type"><a href="https://gamjobs.com/job-type/full-time/"><i></i><span>Full Time</span></a></span>'
+                '<span class="job-location"> <a href="https://gamjobs.com/job-location/banjul/"><em>Banjul</em></a> </span>'
+                f'<span class="job-date"> <time class="entry-date" datetime="2026-12-03T12:16:56+00:00"> <span class="job-date__closing"> {closes} </span> </time> </span></p></article>')
+
+    def _page(self, cards, total, nxt=None):
+        return (f'<div>Showing 1&ndash;20 of {total} jobs</div>' + "".join(cards)
+                + (f'<a href="https://gamjobs.com/jobs/page/{nxt}/">Next</a>' if nxt else ""))
+
+    def _list(self, pages, sitemap=""):
+        mod = self._mod()
+
+        def get(url):
+            if "sitemap" in url:
+                return 200, sitemap
+            n = 1 if url.endswith("/jobs/") else int(url.rstrip("/").rsplit("/", 1)[1])
+            if n > len(pages):
+                raise AssertionError(f"walked past the last page: {url}")
+            return 200, pages[n - 1]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_two_pages_an_untitled_post_and_the_count(self):
+        p1 = self._page([self._card(42865, "Receptionists"), self._card(40287, None)], 3, nxt=2)
+        p2 = self._page([self._card(42864, "Finance and Accounting Assistant")], 3)
+        rows, err = self._list([p1, p2])
+        self.assertEqual([r["id"] for r in rows], ["42865", "42864"])
+        self.assertIn("1 post(s) the board lists without a title — counted, not emitted: https://gamjobs.com/jobs/40287/.", err)
+        self.assertIn("3 distinct post(s) read, the board states 3 — equal.", err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["employer"], r["types"], r["places"], r["closes"], r["expired"], r["kind"]),
+                         ("gamjobs:42865", "Africmed International Hospital", ["Full Time"], ["Banjul"], "2026-12-24", False, "job"))
+
+    def test_a_tender_and_an_expired_card_are_named(self):
+        rows, err = self._list([self._page([self._card(42868, "RFQ: Procurement Of Mobile Money Services"),
+                                            self._card(40928, "Chief Mechanic", closes="03/07/2026")], 2)])
+        self.assertEqual([(r["kind"], r["expired"]) for r in rows], [("tender", False), ("job", True)])
+        self.assertIn("(1 tender(s), 1 past their own closing date, flagged `expired`)", err)
+
+    def test_a_stated_count_above_the_read_is_named_short(self):
+        _, err = self._list([self._page([self._card(1, "A")], 4)])
+        self.assertIn("1 distinct post(s) read, the board states 4 — 3 short.", err)
+        self.assertNotIn("equal", err)
+
+
 class ADnsFailureIsTheResolversAnswerNotTheHosts(unittest.TestCase):
     """Reported by another session on 2026-09-05, from using the tool.
 
