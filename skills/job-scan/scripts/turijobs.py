@@ -98,6 +98,11 @@ TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 
 
+# #1398 T5 lot 6: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:23Z (`search --limit 20`): title, url, ledger_id filled on every one of the 20 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
