@@ -79,10 +79,17 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 ENTRY = re.compile(r"<url>(.*?)</url>", re.S)
 LOC = re.compile(r"<loc>\s*(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?\s*</loc>", re.S)
 LASTMOD = re.compile(r"<lastmod>\s*(\d{4}-\d{2}-\d{2})", re.S)
-AD_URL = re.compile(r"^https://ejobsfiji\.com/jobs/view\?id=(\d+)$")
+# #1542, measured 2026-12-07: the sitemap now writes its adverts on `www.ejobsfiji.com`; anchored
+# on the bare host, this matched neither of the two and `list` read zero. Both forms are read.
+AD_URL = re.compile(r"^https://(?:www\.)?ejobsfiji\.com/jobs/view\?id=(\d+)$")
 LDJSON = re.compile(
     r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
     re.S | re.I)
+
+
+# #1398 T5: what a `list` run must produce to count as working — measured LIVE on 2026-12-07
+# 07:54Z, after #1542: url, ledger_id filled on both of the 2 adverts the sitemap carries.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
 
 
 def die(msg, code=EXIT_BROKEN):
