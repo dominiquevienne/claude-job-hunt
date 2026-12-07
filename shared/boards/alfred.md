@@ -1,12 +1,29 @@
-# Board measurement — Alfreð (`alfred.is`, Iceland): the national generalist, a Next.js list served whole behind Cloudflare without a challenge — **«Öll störf (450)» stated**; rules open, `/api/*` refused, a sitemap declared; no adapter yet
+# Board adapter — Alfreð (`alfred.is`, Iceland): the national generalist, a Next.js site read through its job sitemap and each job page's own data — **483 open vacancies against the 472 the board states, and 45 standing general applications kept apart**; `/api/*` refused and never used; adapter `alfred.py`
 
 <!-- verified: 2026-12-07 -->
 
 <!-- hosts: alfred.is -->
-<!-- script: none -->
+<!-- script: alfred.py -->
 <!-- countries: IS -->
-<!-- content: measured · **`/` 200 ×2 (666 209 B, md5 f08b43c16b4e identical), `server: cloudflare`, no challenge, Next.js (`__NEXT_DATA__`), «Laus störf | Alfreð»; the filter panel states «Öll störf (450)». Rules 157 B: `*` open, `/api/*` refused, `Sitemap: https://alfred.is/sitemap.xml`** · 2026-12-07 -->
-<!-- witness: the root states «Öll störf (450)» · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1456): the front's `__NEXT_DATA__` carries 27 jobs and `jobs.totalCount` 472 («Öll störf (472)»); `?page=2` serves page one again, and the client pages through `/api/*`, refused to `*`. The job sitemap `sitemap-jobs.xml` names 528 `/starf/<slug>` addresses; each page's `initialJobData.job` carries `expired`, `deadline`, `brand`, addresses, `jobTypes`. `alfred.py list` (16:50 UTC): 528 read, none expired or past deadline, 483 vacancies and 45 standing general applications («Almenn umsókn», slug `almenn-umsokn-<n>`, some from 2020) — 483 against 472: 11 more than the list states. `typeId` does NOT separate them (2 covers 316 entries). Descriptions scrubbed** · 2026-12-07 -->
+<!-- witness: the board's `totalCount` against the open vacancies emitted — 483 against 472 on 2026-12-07 16:50 UTC, the 11 named as more than the list states · 2026-12-07 -->
+**Shipped 2026-12-07 for #1456.** Measured 15:36–16:50 UTC by the declared
+client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):
+
+```
+GET https://alfred.is/                 200 — __NEXT_DATA__ jobs: 27 cards, totalCount 472, totalPages 18
+GET https://alfred.is/?page=2          200 — page one again
+GET https://alfred.is/sitemap-jobs.xml 200 — 528 /starf/<slug> addresses (lastmods back to 2020)
+GET https://alfred.is/starf/<slug>     200 — initialJobData.job: expired, deadline, typeId, brand, addresses
+alfred.py list   528 read — 483 vacancies, 45 general applications (kind); 483 against 472: 11 more
+```
+
+One request a second (no `Crawl-delay` written): about nine minutes a run.
+*What it never gives:* `/api/*`, contacts (scrubbed from the text), and a
+vacancy the sitemap does not name yet.
+
+## Before the adapter — the country search that found it
+
 **Found by the Iceland search of #1373 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 06:27–06:29 UTC by the declared client, the guard on the exact path first,
