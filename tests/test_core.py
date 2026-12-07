@@ -67476,7 +67476,10 @@ class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
     page 3; the 404 stop made a die → the 404 case reddens; the WITHHELD branch dropped
     → «Not Disclosed» is emitted as an employer and the case reddens; the year
     roll-back dropped → «28 Dec» on 2026-12-07 resolves in the future and the date case
-    reddens; EXIT_GONE on 404 made EXIT_BROKEN → the expired case reddens."""
+    reddens; EXIT_GONE on 404 made EXIT_BROKEN → the expired case reddens. The description's
+    e-mail addresses and telephone numbers leave it (#1238/#1321 markers, `withheld_fields`,
+    `contacts_withheld` when one left): the scrub bypassed → the contacts case reddens; the
+    date guard dropped → «31/12/2026» is taken for a number and the same case reddens."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_jobs_lu", os.path.join(SCRIPTS, "jobs_lu.py"))
@@ -67569,6 +67572,14 @@ class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
                           None, "2026-12-07", "Permanent", "Part Time"))
         self.assertEqual(d["sectors"], ["Healthcare / Childcare / Nursing", "Operative / Manual / Labouring"])
         self.assertEqual(d["description"], "Teil der Stëftung\nIhre Aufgaben")
+        self.assertEqual(d["withheld_fields"], [])
+        self.assertNotIn("contacts_withheld", d)
+
+    def test_contacts_leave_the_description_and_the_record_says_so(self):
+        body = self.AD.replace("Ihre Aufgaben", "Bewerbung an jobs@shd.lu, T&#233;l. : 51 64 62, bis 31/12/2026")
+        d = self._ad(self._mod(), 200, body, id="292705")
+        self.assertEqual(d["description"], "Teil der Stëftung\nBewerbung an [e-mail withheld], Tél. : [telephone withheld], bis 31/12/2026")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["email", "telephone"], True))
 
     def test_an_expired_id_exits_gone(self):
         mod = self._mod()

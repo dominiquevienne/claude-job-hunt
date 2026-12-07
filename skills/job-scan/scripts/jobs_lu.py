@@ -31,7 +31,8 @@ as `employer: null, employer_disclosed: false`), the place as written
 THE ADVERTISEMENT (`ad`) carries no JSON-LD (0 `JobPosting` on 2026-12-07):
 it is read from its `dl` — company, «Location», «Payment», «Last updated»
 (an absolute date), «Contract Type», «Hours» — the `job-html-description`
-block, and the «Related Sectors» links. **An expired id answers 404 with
+block (its e-mail addresses and telephone numbers replaced by markers,
+named in `withheld_fields`), and the «Related Sectors» links. **An expired id answers 404 with
 the title «Job Expired»** (`Id=100`, 2026-12-07) and exits 3.
 
 THE RULES: `/robots.txt` 404 — no rules file, certain — and no sitemap
@@ -57,6 +58,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import withheld_a_contact
 from _zero import empty_first_page
 
 HOST = "en.jobs.lu"
@@ -70,6 +72,10 @@ ITEM_RE = re.compile(r'<article class="job-list-item[^"]*"\s+id="job-id-(\d+)">(
 TOTAL_RE = re.compile(r"Displaying\s*<strong>\s*(\d+)\s*</strong>\s*of\s*<strong>\s*(\d+)\s*</strong>", re.I)
 NEXT_RE = re.compile(r'id="NextPageUrl"[^>]*value="([^"]+)"')
 WITHHELD = "not disclosed"
+# the directory's dominant contact patterns (acbar and 120 others); a date is never a number to call
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
+DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b")
 MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -241,6 +247,20 @@ def cmd_list(a):
                     "; the list is ordered by date and moves while it is walked."))
 
 
+def scrub(s):
+    """Contacts out of an employer's text, and the names of what left (#1238/#1321)."""
+    if not s:
+        return s, []
+    took = []
+    if MAIL_RE.search(s):
+        took.append("email")
+        s = MAIL_RE.sub("[e-mail withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s)
+    if out != s:
+        took.append("telephone")
+    return out, took
+
+
 def dl_pairs(block):
     pairs = {}
     for k, v in re.findall(r"<dt>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", block, re.S):
@@ -278,6 +298,7 @@ def cmd_ad(a):
         updated_iso = dt.datetime.strptime(updated, "%d %B %Y").date().isoformat() if updated else None
     except ValueError:
         updated_iso = None
+    description, took = scrub(text(desc.group(1))[:20000] if desc else None)
     rec = {
         "source": "jobs_lu", "country": "LU", "ledger_id": f"jobs_lu:{ident}", "id": ident, "url": url,
         "title": text(t.group(1)) if t else None,
@@ -289,8 +310,13 @@ def cmd_ad(a):
         "contract": pairs.get("contract type"),
         "hours": pairs.get("hours"),
         "sectors": [text(x) for x in re.findall(r"<a [^>]*>(.*?)</a>", sectors.group(1), re.S)] if sectors else [],
-        "description": text(desc.group(1))[:20000] if desc else None,
+        # the employer's text as published, its e-mail addresses and telephone numbers out:
+        # the card promises no recruiter contact, and a description is where they sit
+        "description": description,
+        "withheld_fields": took,
     }
+    if withheld_a_contact(took):
+        rec["contacts_withheld"] = True
     print(json.dumps(rec, ensure_ascii=False))
     missing = [k for k in ("title", "employer", "description") if not rec[k]]
     if missing:
