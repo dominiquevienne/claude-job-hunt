@@ -67578,5 +67578,103 @@ class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
         self.assertEqual(cm.exception.code, 3)
 
 
+class JobfinderLuAsksOnceForTheCumulativePageThatHoldsEveryOffer(unittest.TestCase):
+    """**`jobfinder_lu.py`, 2026-12-07 (#1428).** Jobfinder.lu serves its react-query state in
+    `__NEXT_DATA__`; `?page=N` is a «load more» — the first N × 20 offers from offset 0
+    (`?page=17` served all 337 on 2026-12-07). The adapter reads page one for `meta.hits`,
+    then asks ONCE for `?page=ceil(hits/20)`; the distinct ids are printed beside `hits`.
+    The title comes from the one language slot filled (`title_slot` — a slot, not a
+    language). `ad` names the filter ids through the `filters` query of `/en/jobs`, never
+    emits the company's `contact`, and replaces e-mail addresses and telephone numbers in
+    the description by markers (#1238/#1321). Mutated (`-B`, detached copy): `ceil` made
+    `floor` → the fake is asked for `?page=2` instead of 3 and raises; the dedup removed →
+    the equal case reddens; «short» made «equal» → the gap case reddens; `en`-first
+    dropped from `one_language` → the slot case reddens; the scrub bypassed → the contacts
+    case reddens; the company `contact` emitted → the contacts case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobfinder_lu", os.path.join(SCRIPTS, "jobfinder_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(queries):
+        d = {"props": {"pageProps": {"dehydratedState": {"mutations": [], "queries": [
+            {"queryKey": k, "state": {"data": v}} for k, v in queries]}}}, "page": "/jobs"}
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(d) + "</script></html>"
+
+    @staticmethod
+    def _offer(i, title, company="Acme SA"):
+        return {"offer": {"id": f"{i:024x}", "title": title, "visible_online": "2026-12-03T00:00:00.000000+00:00",
+                          "online_until": "2027-02-02T00:00:00.000000+00:00", "is_premium": False, "status": "online"},
+                "company": {"id": "c1", "name": company, "slug": "acme-sa"}}
+
+    FILTERS = [{"id": "g1", "title": {"fr": "Type de Contrat", "en": "Contract"},
+                "filters": [{"id": "f1", "title": {"fr": "CDI", "en": "Permanent"}, "filters": []}]}]
+
+    def _list(self, offers, hits):
+        mod = self._mod()
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = 1 if url.endswith("/en/jobs") else int(url.rsplit("page=", 1)[1])
+            if n not in (1, -(-hits // 20)):
+                raise AssertionError(f"asked for a page the walk should not: {url}")
+            meta = {"hits": hits, "offset": 0, "limit": 20, "facet": {"status": {"online": hits}}}
+            return 200, self._page([(["search", {"page": n}], {"offers": offers[:20 * n], "meta": meta}), (["filters"], self.FILTERS)])
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), asked
+
+    def test_one_request_for_the_last_cumulative_page_and_the_count_is_equal(self):
+        offers = [self._offer(i, {"en": f"Job {i}"}) for i in range(1, 42)] + [self._offer(41, {"en": "Job 41"})]
+        rows, err, asked = self._list(offers, 41)
+        self.assertEqual(asked, ["https://www.jobfinder.lu/en/jobs", "https://www.jobfinder.lu/en/jobs?page=3"])
+        self.assertEqual(len(rows), 41)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["url"]),
+                         (f"jobfinder_lu:{1:024x}", f"https://www.jobfinder.lu/en/jobs/{1:024x}"))
+        self.assertIn("41 emitted, the board states 41 — equal.", err)
+
+    def test_fewer_offers_than_hits_is_named_short(self):
+        offers = [self._offer(i, {"en": f"Job {i}"}) for i in range(1, 31)]
+        rows, err, _ = self._list(offers, 33)
+        self.assertIn("30 emitted, the board states 33 — 3 short.", err)
+        self.assertNotIn("equal", err)
+
+    def test_the_title_is_the_filled_slot_en_first(self):
+        mod = self._mod()
+        self.assertEqual(mod.one_language({"fr": "Comptable", "en": "Accountant"}), ("Accountant", "en"))
+        self.assertEqual(mod.one_language({"lb": "Schräiner", "en": "  "}), ("Schräiner", "lb"))
+
+    def test_the_advertisement_withholds_the_company_contact_and_the_texts_contacts(self):
+        mod = self._mod()
+        offer = {"offer": {"id": "6b1187bff8326cc78f23f4b2", "status": "online", "visible_online": "2026-12-03T00:00:00.000000+00:00",
+                           "apply_before": "2027-02-02T00:00:00.000000+00:00",
+                           "job": {"title": {"en": "Un(e) collaborateur(trice)"}, "reference": "",
+                                   "description": {"en": "<p>CDI</p><p>T&eacute;l. : 51 64 62</p><p>E-mail : <a href=\"mailto:notaire@x.lu\">notaire@x.lu</a></p><p>Avant le 31/12/2026</p>"},
+                                   "hours_per_week": 40, "fixed_term_months": None, "filters": ["f1"]}},
+                 "company": {"id": "c", "name": "Etude X", "slug": "etude-x",
+                             "contact": {"address": {"address": "B.P. 112", "city": "DUDELANGE", "postal_code": "3402"},
+                                         "phone": "51 64 62", "mail": "notaire@x.lu", "fax": "51 19 51"}}}
+        pages = {"https://www.jobfinder.lu/en/jobs/6b1187bff8326cc78f23f4b2": self._page([(["offers", "6b1187bff8326cc78f23f4b2"], offer)]),
+                 "https://www.jobfinder.lu/en/jobs": self._page([(["filters"], self.FILTERS)])}
+        mod.get = lambda u: (200, pages[u])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(id=None, url="https://www.jobfinder.lu/jobs/6b1187bff8326cc78f23f4b2", no_names=False))
+        d = json.loads(out.getvalue())
+        self.assertEqual(d["description"], "CDI\nTél. : [telephone withheld]\nE-mail : [e-mail withheld]\nAvant le 31/12/2026")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["email", "telephone"], True))
+        self.assertEqual((d["criteria"], d["employer_city"], d["hours_per_week"]), ({"Contract": ["Permanent"]}, "DUDELANGE", 40))
+        flat = json.dumps(d)
+        self.assertNotIn("notaire@x.lu", flat)
+        self.assertNotIn("51 64 62", flat)
+        self.assertNotIn("B.P. 112", flat)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
