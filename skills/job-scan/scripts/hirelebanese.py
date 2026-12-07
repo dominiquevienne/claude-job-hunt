@@ -55,8 +55,12 @@ against a stated 3 232** — and the page's own per-page window is what said so.
 the adverts turned out to name a field worth carrying*: `featured` is emitted only when set, and the
 run prints how many there were (33 of 3 232 on 2026-09-23).
 
-**WITHHELD:** e-mail addresses and telephone numbers in anything emitted, at a threshold of nine
-digits (a date is spared, and the run says how many shorter runs it left). `contacts_withheld` only
+**WITHHELD:** e-mail addresses and telephone numbers in anything emitted, from SEVEN digits — the
+Lebanese plan is eight digits in national form (`03 123456`, `01 123456`) and seven for a mobile
+written without its 0. A whole date is spared (`_withheld.is_date`), and so is an AMOUNT: a run
+with thousands separators, or a currency written against it; the run says how many it spared so.
+It was nine until #1620: measured on the whole board on 2026-12-07, **54 runs of 7–8 digits went
+out in clear, 52 of them telephone numbers** (after «WhatsApp», «contact», «اتصال»…) and 2 dates. `contacts_withheld` only
 when a marker says a contact was withheld (#1321). **The advert page is never fetched** — the panel carries the excerpt the board itself
 shows, `detail_read: false` — and `/jseeker/login.aspx` is refused before the gate: no account is
 ever created.
@@ -87,7 +91,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import taken, withheld_a_contact
+from _withheld import taken, withheld_a_contact, is_date
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.hirelebanese.com"
@@ -115,8 +119,15 @@ FACET_RE = re.compile(r'<a href="\.\./searchresults\.aspx\?([^"]+)"[^>]*>(?:<img
 POSTED_RE = re.compile(r"Posted at\s+([A-Za-z]{3})\w*\s+(\d{1,2}),\s*(\d{4})")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
-DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
-DIGITS_FOR_A_PHONE = 9
+# #1620: the Lebanese plan is 8 digits in national form, 7 for an old mobile without its 0.
+# At 9, the whole board of 2026-12-07 let 52 telephone numbers out in clear (54 runs of 7-8
+# digits, the other 2 dates); at 7 with the two discriminants below, the 52 are withheld,
+# the 2 dates kept, and no amount on that board is touched (it carried no separated amount).
+DIGITS_FOR_A_PHONE = 7
+# An AMOUNT is not a number someone dials: thousands separators, or a currency against it.
+THOUSANDS_RE = re.compile(r"^\d{1,3}(?:([.,\u066c])\d{3})(?:\1\d{3})*$")
+CURRENCY_BEFORE_RE = re.compile(r"(?i)(?:\$|usd|lbp|l\.l\.?|ل\.ل|ليرة|دولار)\s*$")
+CURRENCY_AFTER_RE = re.compile(r"(?i)^\s*(?:\$|usd|lbp|l\.l\.?|ل\.ل|ليرة|دولار|million|مليون)")
 MONTHS = {m.lower(): i for i, m in enumerate(
     ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
 _PACES = {}
@@ -182,22 +193,28 @@ def scrub(s):
 
     def one(m):
         run = m.group(0)
-        if DATE_TEXT_RE.fullmatch(run.strip()):
+        if is_date(run) or sum(1 for c in run if c.isdigit()) < DIGITS_FOR_A_PHONE:
             return run
-        if sum(1 for c in run if c.isdigit()) < DIGITS_FOR_A_PHONE:
+        if is_amount(m):
             return run
         return "[telephone withheld]"
 
     return RUN_RE.sub(one, s).strip() or None
 
 
+def is_amount(m):
+    """A digit run that is money: thousands separators, or a currency written against it."""
+    run, text = m.group(0).strip(), m.string
+    return bool(THOUSANDS_RE.match(run)
+                or CURRENCY_BEFORE_RE.search(text[max(0, m.start() - 6):m.start()])
+                or CURRENCY_AFTER_RE.search(text[m.end():m.end() + 9]))
+
+
 def shortish(s):
-    n = 0
-    for run in RUN_RE.findall(s or ""):
-        d = sum(1 for c in run if c.isdigit())
-        if 7 <= d < DIGITS_FOR_A_PHONE and not DATE_TEXT_RE.fullmatch(run.strip()):
-            n += 1
-    return n
+    """How many runs long enough to dial were left as written because they read as an amount."""
+    return sum(1 for m in RUN_RE.finditer(s or "")
+               if sum(1 for c in m.group(0) if c.isdigit()) >= DIGITS_FOR_A_PHONE
+               and not is_date(m.group(0)) and is_amount(m))
 
 
 def when(s):
@@ -454,8 +471,8 @@ def cmd_jobs(a):
         note(f"{th(unnamed)} row(s) end in a place the site's own facets do not name — the whole "
              f"string is kept as the employer and the place is null, never guessed.")
     if short_runs:
-        note(f"{th(short_runs)} digit run(s) of 7–8 digits left as written — the threshold is "
-             f"{DIGITS_FOR_A_PHONE}.")
+        note(f"{th(short_runs)} digit run(s) of {DIGITS_FOR_A_PHONE}+ digits left as written "
+             f"because they read as an amount (thousands separators, or a currency against them).")
     note("the advertisement pages were NOT read: the panel carries the board's own excerpt, and "
          "`detail_read: false` says so on every record. Contacts scrubbed; no account is ever created.")
     if stamp:

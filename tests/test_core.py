@@ -69428,5 +69428,36 @@ class TheGatedOpenerStopsARedirectBeforeItsTarget(unittest.TestCase):
         with self.assertRaises(TypeError):
             m.gated_opener(None, urllib.request.HTTPRedirectHandler)
 
+class HireLebaneseWithholdsALebaneseNumberInItsNationalForm(unittest.TestCase):
+    """#1620. The floor was nine digits; the Lebanese plan is eight in national form
+    (`03 123456`) and seven for a mobile written without its 0. On the whole board of
+    2026-12-07, 54 runs of 7-8 digits went out in clear: 52 telephone numbers, 2 dates. The
+    floor is seven now, a whole date is spared, and so is an amount (thousands separators, or
+    a currency against it). The numbers below are invented, in the measured shapes."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1620_hl", os.path.join(SCRIPTS, "hirelebanese.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_national_numbers_are_withheld_dates_and_amounts_are_not(self):
+        m = self._m()
+        for text in ("WhatsApp : 70123456", "send your CV to 03 000 111.", "للتواصل 81-000111",
+                     "contact 3 000111 today", "يرجى الاتصال على الرقم 76 000 111"):
+            out = m.scrub(text)
+            self.assertIn("[telephone withheld]", out, text)
+            self.assertFalse(re.search(r"\d{3}", out.replace("[telephone withheld]", "")), out)
+        for text in ("Date: 07-12-2026", "Salary 1,500,000 LBP", "salary 2500000 LBP monthly",
+                     "Pay: $1200000 per year", "الراتب 1.500.000 ل.ل"):
+            self.assertEqual(m.scrub(text), text, text)
+
+    def test_an_amount_kept_is_counted(self):
+        m = self._m()
+        # A comma is not in RUN_RE's class, so `1,500,000` is never a candidate at all; the
+        # counter is proved on the dotted form, which IS one run of seven digits.
+        self.assertEqual(m.shortish("Salary 1.500.000 LBP, call 03 000 111"), 1)
+        self.assertEqual(m.shortish("Date: 07-12-2026"), 0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

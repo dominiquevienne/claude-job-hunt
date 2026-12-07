@@ -110,7 +110,7 @@ def text_of(fragment):
 class Session:
     def __init__(self, delay=1.5):
         self.jar = http.cookiejar.CookieJar()
-        self.op = _gated.gated_opener(None, 
+        self.op = _gated.gated_opener(None,
             urllib.request.HTTPCookieProcessor(self.jar))
         self.op.addheaders = [
             ("User-Agent", UA),

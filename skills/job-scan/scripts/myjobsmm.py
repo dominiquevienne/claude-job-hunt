@@ -112,6 +112,10 @@ TYPE_WORDS = ("Full-time", "Part-time", "Contract", "Internship", "Freelance", "
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
+# #1620, measured 2026-12-07 on page 1 only (24 texts; the host's rules now refuse
+# `/jobs?*`, #1624): ZERO runs of 7-8 digits. Myanmar's plan: mobiles 09 + 7-9 digits,
+# Yangon fixed 01 + 6-7 digits (8 in national form) -- an 8-digit fixed number WOULD pass
+# this floor; none was seen on a sample this small. Re-measure when #1624 opens a route.
 DIGITS_FOR_A_PHONE = 9
 _PACES = {}
 

@@ -127,6 +127,11 @@ DATE_CELL_RE = re.compile(r"^(\d{1,2})\s+([A-Za-z]{3})[a-z]*,?\s*(\d{2}|\d{4})$"
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
+# #1620, measured 2026-12-07 on the whole board with --details (230 texts of the jobs,
+# 36 of the tenders): 14 runs of 7-8 digits went out as written, ALL deadlines
+# (`dd/dd/dddd`, `dd - dd - dddd`), none a telephone. Yemen's plan: mobiles 7X XXX XXXX
+# (9), fixed 0X XXX XXX (8 in national form) -- an 8-digit fixed number WOULD pass this
+# floor; none was seen on the whole board. The floor stays at 9.
 DIGITS_FOR_A_PHONE = 9
 SECTIONS = (("description", "Job Description"), ("how_to_apply", "How to Apply"),
             ("important_notes", "Important Notes"))
