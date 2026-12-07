@@ -11735,6 +11735,59 @@ class HagvangurIsReadOnItsListAgainstItsFrontPage(unittest.TestCase):
         self.assertIn("the front page's slider carries 2: 1 only on /jobs/, 1 only on the front — the two lists differ.", err)
 
 
+class Work24IsReadByKeywordAgainstItsSearchCount(unittest.TestCase):
+    """**`work24.py`, 2026-12-07 (#1466).** The detailed search answers a GET, `srcKeyword`,
+    `resultCnt=50`, `pageIndex`, and states «검색건수 N 건»; each row names the board it came from,
+    so the id is the source code with the number. A rolling or until-filled row carries `2099-…` in
+    its script and prints no «마감일». Mutated (`-B`, detached copy): the stop at the stated pages
+    removed → the walk case reddens (the fake refuses page three); the dedup removed → reddens; the
+    source dropped from the id → two providers' rows with one number collapse, reddens; the deadline
+    read from the printed «마감일» only → the 2099 row loses `until_filled`, reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_work24", os.path.join(SCRIPTS, "work24.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(i, number, source, provider, date, close_type, printed):
+        return ('<tr id="list%d"><td><label><span><input type="checkbox" value="x"/><a href="#none" class="cp_name">위쉬정보기술㈜</a>'
+                '<span class="label_box ml08"></span></span></label>'
+                '<a\n href="/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=%s&infoTypeCd=%s&infoTypeGroup=tb_workinfogubun" class="t3_sb">'
+                '데이터이관 <strong class=\'clr_blue\'>python</strong></a><img src="/x.png" alt="정보제공처 %s"></td>'
+                '<td><ul><li class="dollar"><span class="item b1_sb">회사내규에 따름</span></li><li class="member"><span class="item sm">경력7년</span>'
+                '<span class="item sm">학력무관</span></li><li class="time"><span class="item sm 2">주5일</span></li><li class="site"><p>서울 구로구</p></li></ul></td>'
+                "<td><script>var date  = '%s'; var closeTpNm = '%s';</script>%s<p class=\"s1_r\">등록일 : 2026-12-07</p></td></tr>"
+                ) % (i, number, source, provider, date, close_type, ('<p class="s1_r">마감일 : %s</p>' % date) if printed else "")
+
+    def test_a_keyword_is_walked_to_the_count_its_search_states(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        u = lambda n: mod.search_url("python", n)
+        r1 = self._row(1, "52060225", "CJK", "잡코리아", "2027-01-07", "마감일까지", True)
+        r2 = self._row(2, "52060225", "CWT", "원티드", "2099-12-31", "상시", False)
+        r3 = self._row(3, "K161132612070021", "VALIDATION", "고용24", "2027-02-06", "마감일까지", True)
+        pages = {u(1): "<p>검색건수 3 건</p>" + r1 + r2, u(2): r2 + r3}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page past the stated count: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(keyword="python", max_pages=20, limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["CJK:52060225", "CWT:52060225", "VALIDATION:K161132612070021"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["employer"], rows[0]["provider"], rows[0]["requirements"], rows[0]["place"], rows[0]["deadline"]),
+                         ("https://www.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?wantedAuthNo=52060225&infoTypeCd=CJK&infoTypeGroup=tb_workinfogubun",
+                          "데이터이관 python", "위쉬정보기술㈜", "잡코리아", ["경력7년", "학력무관"], "서울 구로구", "2027-01-07"))
+        self.assertEqual((rows[1]["deadline"], rows[1]["until_filled"], rows[1]["close_type"]), (None, True, "상시"))
+        self.assertIn("a keyword's view of Work24, not the board: «python» — 2 page(s) read, **3 distinct vacanc(ies) emitted**", err.getvalue())
+        self.assertIn("3 read, the search states 3 — equal.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
