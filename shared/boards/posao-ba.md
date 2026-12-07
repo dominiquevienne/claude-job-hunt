@@ -7,7 +7,6 @@
 <!-- countries: BA -->
 <!-- content: indeterminate · **`https://www.posao.ba/` redirects to `https://serda.ba/`, 200 ×2 (46 632 / 46 631 B, md5 5c6c9702bae0 / 773fa31e85ad), Apache, «SERDA.BA - Sarajevska regionalna razvojna agencija» — an agency site (history, projects, regional development), no job list. `www.posao.ba/robots.txt` answers 10 365 B declaring `Sitemap:http://serda.ba/index.php?sitemap_index.xml` — the rules of the site it redirects to, not of a board** · 2026-12-07 -->
 <!-- witness: none — no board served · 2026-12-07 -->
-<!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait) · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
 searched) — the hosts the country page already named first, then a search —
 measured 2026-12-07 07:12–07:14 UTC by the declared client, the guard on the
@@ -20,3 +19,10 @@ GET https://www.posao.ba/   200 ×2 via https://serda.ba/ — a development agen
 
 **Not «closed» by us**: the name no longer leads to a board. Whether the
 board moved to another address is the next measure.
+
+## `route: none` withdrawn, the same day
+
+The owner's rule of 18.09.2026 (extended 06.10) classes as non-feasible only a PUBLIC EMPLOYMENT
+SERVICE, national or regional, that does not resolve or whose transport fails. This host is not one,
+and declaring any other host closed needs the owner's express validation. The dated measure above
+stands; the host stays in the feasible denominator as «a measure to redo» until the owner decides.

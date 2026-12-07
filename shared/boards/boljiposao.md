@@ -7,7 +7,6 @@
 <!-- countries: BA -->
 <!-- content: indeterminate · **`https://www.boljiposao.com/` 200 ×2, 0 bytes (md5 d41d8cd98f00 — the empty string), `server: cloudflare`. `/robots.txt` 200, 1 248 B, the managed Content-Signals preamble and no directive — `_robots.allowed` → open, `certain: False`** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
-<!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait) · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
 searched) — the hosts the country page already named first, then a search —
 measured 2026-12-07 07:12–07:14 UTC by the declared client, the guard on the
@@ -19,3 +18,10 @@ GET https://www.boljiposao.com/   200 ×2, 0 bytes
 ```
 
 **A 200 with nothing in it is neither a page nor a refusal.** A control read is due.
+
+## `route: none` withdrawn, the same day
+
+The owner's rule of 18.09.2026 (extended 06.10) classes as non-feasible only a PUBLIC EMPLOYMENT
+SERVICE, national or regional, that does not resolve or whose transport fails. This host is not one,
+and declaring any other host closed needs the owner's express validation. The dated measure above
+stands; the host stays in the feasible denominator as «a measure to redo» until the owner decides.
