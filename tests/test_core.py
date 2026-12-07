@@ -11683,6 +11683,58 @@ class PickJobsWalksItsXhrListToTheTotalItReturns(unittest.TestCase):
         self.assertIn("the Croatian job sitemap holds 2 address(es) — printed, not compared", err.getvalue())
 
 
+class HagvangurIsReadOnItsListAgainstItsFrontPage(unittest.TestCase):
+    """**`hagvangur.py`, 2026-12-07 (#1460).** `/jobs/` server-renders every vacancy as a
+    `job-item-short` card (class in single quotes) and the front page's slider carries them again;
+    the witness is one set against the other. «Almenn umsókn» is the open application. Mutated
+    (`-B`, detached copy): the card split on double quotes only → both cases redden (no card, the
+    run exits and the bench asserts it did not); the dedup removed → reddens; the open application classified as a vacancy → reddens;
+    the two sets never compared (always «equal») → the differing case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hagvangur", os.path.join(SCRIPTS, "hagvangur.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(slug, title):
+        return ("<div class='job-item-short'><div class=\"job-item-short-top\"><div class=\"job-item-short-title\">"
+                '<a href="https://www.hagvangur.is/jobs/%s/"><h2>%s</h2></a></div><div class="job-item-short-text"><p>Icepharma leitar.</p></div></div>'
+                '<div class="job-item-short-bottom"><a href="https://www.hagvangur.is/jobs/%s/">Nánar</a></div></div>') % (slug, title, slug)
+
+    @staticmethod
+    def _slide(slug):
+        return '<div class="job-card"><a href="https://www.hagvangur.is/jobs/%s/" class="job-title-link"><h3>x</h3></a></div>' % slug
+
+    def _run(self, front_slugs):
+        mod = self._mod()
+        pages = {mod.LIST: self._card("rekstrarstjori-icepharma", "Rekstrarstjóri &#8211; Icepharma")
+                 + self._card("rekstrarstjori-icepharma", "Rekstrarstjóri &#8211; Icepharma") + self._card("almenn-umsokn", "Almenn umsókn"),
+                 mod.FRONT: "".join(self._slide(s) for s in front_slugs)}
+        mod.get = lambda url: (200, pages[url])
+        out, err, code = io.StringIO(), io.StringIO(), None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        self.assertIsNone(code, err.getvalue())
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_the_list_is_read_and_witnessed_by_the_front_page(self):
+        rows, err = self._run(["rekstrarstjori-icepharma", "almenn-umsokn"])
+        self.assertEqual([(r["id"], r["kind"]) for r in rows], [("rekstrarstjori-icepharma", "vacancy"), ("almenn-umsokn", "general_application")])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["summary"]),
+                         ("https://www.hagvangur.is/jobs/rekstrarstjori-icepharma/", "Rekstrarstjóri – Icepharma", "Icepharma leitar."))
+        self.assertIn("**2 card(s) emitted** — 1 vacanc(ies) and 1 open application", err)
+        self.assertIn("the front page's slider carries the same 2 address(es) — equal.", err)
+
+    def test_a_front_page_that_differs_is_said(self):
+        rows, err = self._run(["rekstrarstjori-icepharma", "launafulltrui"])
+        self.assertIn("the front page's slider carries 2: 1 only on /jobs/, 1 only on the front — the two lists differ.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
