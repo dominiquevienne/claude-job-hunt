@@ -39,6 +39,7 @@ from _sitemap import locs as sitemap_locs
 
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+from _withheld import is_date, taken, withheld_a_contact
 BASE = "https://live.solique.ch"
 LINK = re.compile(r"/job/details/(\d+)")
 TOTAL = re.compile(r"(\d+)\s*Stellen", re.I)
@@ -136,6 +137,32 @@ def to_text(markup):
     return re.sub(r"\s+", " ", htmlmod.unescape(markup)).strip()
 
 
+# #1638, measured LIVE on 2026-12-07 18:24Z (`list --tenant iss`, 118 records): the
+# description of an ISS advert ends on its recruiter's contact block, flattened by `to_text`
+# — 95 of 118 carried a telephone (`+dd dd ddd dd dd`, `ddd ddd dd dd`) and 17 an address.
+# The block is GLUED to its neighbours (`…dd ddE-Mail`), so the number is bounded on DIGITS,
+# not on word characters: `(?!\w)` backed off one group and kept `ddd ddd dd` whole-looking.
+# A run counts as a telephone from 9 digits: below that, the corpus held only dates,
+# workloads (`dd - ddd`) and hours (`dd.dd - dd.dd`), and none was a number.
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = re.compile(r"(?<![\d/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\d)")
+DIGITS_FOR_A_PHONE = 9
+
+
+def _phone(m):
+    g = m.group(0)
+    if sum(c.isdigit() for c in g) < DIGITS_FOR_A_PHONE or is_date(g):
+        return g
+    return "[telephone withheld]"
+
+
+def scrub(s):
+    """The text with its e-mail addresses and telephone numbers withheld (#1638)."""
+    if not s:
+        return s
+    return PHONE_RE.sub(_phone, MAIL_RE.sub("[e-mail withheld]", s))
+
+
 def card(tenant, jid, **kw):
     out = {
         "id": str(jid),
@@ -146,6 +173,13 @@ def card(tenant, jid, **kw):
         "provider": "solique",
     }
     out.update({k: v for k, v in kw.items() if v not in (None, "")})
+    if out.get("description"):
+        out["description"] = scrub(out["description"])
+    held = taken(out)
+    if held:
+        out["withheld_fields"] = held
+        if withheld_a_contact(held):
+            out["contacts_withheld"] = True
     return out
 
 

@@ -69863,5 +69863,41 @@ class WazefniSaysAnEmptyAnswerIsTheHostFailingNotTheShapeMoving(unittest.TestCas
         self.assertIn("Presumed a host failure", err.getvalue())
         self.assertNotIn("not JSON", err.getvalue())
 
+
+class SoliqueWithholdsTheRecruitersNumberAndAddressGluedToTheText(unittest.TestCase):
+    """#1638, measured LIVE 2026-12-07 18:24Z on `list --tenant iss` (118 records): 95
+    descriptions carried a telephone and 17 an e-mail, from a contact block `to_text`
+    flattens and GLUES to its neighbours. Withheld and declared; dates, workloads and
+    hours left alone. Both directions. The fixtures are invented, shaped like the corpus."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1638_solique", os.path.join(SCRIPTS, "solique.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_a_glued_number_and_an_address_are_withheld_and_declared(self):
+        m = self._mod()
+        text = ("Pensum 80 - 100% Eintritt 01.02.2027 Arbeitszeit 07.30 - 17.00 "
+                "KontaktTelefon: 000 111 22 33E-Mail: jemand@example.org Mobile: +41 00 111 22 33")
+        r = m.card("iss", "1", title="T", description=text)
+        d = r["description"]
+        self.assertNotIn("000 111 22", d)
+        self.assertNotIn("111 22 33", d)
+        self.assertNotIn("jemand@example.org", d)
+        self.assertEqual(d.count("[telephone withheld]"), 2, d)
+        for kept in ("80 - 100%", "01.02.2027", "07.30 - 17.00"):
+            self.assertIn(kept, d)
+        self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+        self.assertIs(r.get("contacts_withheld"), True)
+
+    def test_a_text_with_no_contact_declares_nothing(self):
+        m = self._mod()
+        text = "Pensum 60 - 80% ab 01.03.2027, Lohnband 12, Arbeitszeit 08.00 - 12.00"
+        r = m.card("iss", "2", title="T", description=text)
+        self.assertEqual(r["description"], text)
+        self.assertNotIn("withheld_fields", r)
+        self.assertNotIn("contacts_withheld", r)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
