@@ -1,0 +1,21 @@
+# Board measurement — Bolji Posao (`www.boljiposao.com`, Bosnia and Herzegovina): **the root answers 200 with an empty body (0 bytes) on two reads**, behind Cloudflare; its rules file is Cloudflare's 1 248-byte preamble with no directive; nothing to read; indeterminate, a measure to redo; no adapter yet
+
+<!-- verified: 2026-12-07 -->
+
+<!-- hosts: www.boljiposao.com, boljiposao.com -->
+<!-- script: none -->
+<!-- countries: BA -->
+<!-- content: indeterminate · **`https://www.boljiposao.com/` 200 ×2, 0 bytes (md5 d41d8cd98f00 — the empty string), `server: cloudflare`. `/robots.txt` 200, 1 248 B, the managed Content-Signals preamble and no directive — `_robots.allowed` → open, `certain: False`** · 2026-12-07 -->
+<!-- witness: none read · 2026-12-07 -->
+<!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait) · 2026-12-07 -->
+**Found by the Bosnia and Herzegovina search of #1365 (a country never
+searched) — the hosts the country page already named first, then a search —
+measured 2026-12-07 07:12–07:14 UTC by the declared client, the guard on the
+exact path first, `bin/fetch-body.py`, two reads.** The method is written on
+#1365; no composed host names. *A measurement, not an adapter.*
+
+```
+GET https://www.boljiposao.com/   200 ×2, 0 bytes
+```
+
+**A 200 with nothing in it is neither a page nor a refusal.** A control read is due.
