@@ -66645,6 +66645,23 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             self.assertIn("RUN_CONTRACT['sweep'] must be a non-empty tuple of command names",
                           self.k.problems({"fields": ("title",), "sweep": bad}))
 
+    def test_a_sweep_declared_in_a_literal_loop_is_a_subcommand(self):
+        """#1398 T5 lot 4 — jobberman and yemenhr name their subcommands in a loop."""
+        loop = ('for name, fn, help_ in (("recent", cmd_recent, "x"), ("sitemap", cmd_sitemap, "y")):\n'
+                '    s = sub.add_parser(name, help=help_)\nr = {"title": 1}\n')
+        k = {"fields": ("title",), "sweep": ("recent",)}
+        self.assertEqual(self.k.subcommands(loop), {"recent", "sitemap"})
+        self.assertEqual(self.k.problems(k, loop), [])
+        bare = 'for name in ("recent", "ad"):\n    sub.add_parser(name)\nr = {"title": 1}\n'
+        self.assertEqual(self.k.subcommands(bare), {"recent", "ad"})
+        # a loop that feeds something else, or iterates a name computed at run time, names nothing
+        other = 'for name in ("recent",):\n    print(name)\nr = {"title": 1}\n'
+        computed = 'for name in NAMES:\n    sub.add_parser(name)\nr = {"title": 1}\n'
+        for src in (other, computed):
+            self.assertEqual(self.k.subcommands(src), set())
+            self.assertEqual(self.k.problems(k, src),
+                             ["RUN_CONTRACT sweeps ['recent'], which the script has no subcommand for"])
+
     def test_every_declared_sweep_in_the_repository_is_a_subcommand_of_its_script(self):
         n = 0
         for name in sorted(os.listdir(SCRIPTS)):
@@ -66656,7 +66673,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 186, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06)
+        self.assertGreaterEqual(n, 189, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4 (2026-12-07)
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

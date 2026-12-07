@@ -66,6 +66,12 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 _PACES = {}
 
 
+# #1398 T5 lot 4: what a `recent` run must produce to count as working — the three keys were
+# filled on every one of the 178 records this command emitted in the suite on 2026-12-07. Its
+# subcommands are declared in a loop, which `_contract.subcommands` reads since lot 4.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("recent",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

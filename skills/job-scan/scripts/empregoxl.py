@@ -79,6 +79,12 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+# #1398 T5 lot 4: what a `recent` run must produce to count as working — the three keys were
+# filled on every one of the 2 records this command emitted in the suite on 2026-12-07. `sitemap`
+# is the archive (url and ledger_id only), not the sweep.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("recent",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
