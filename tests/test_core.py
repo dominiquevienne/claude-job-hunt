@@ -66631,7 +66631,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 260, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544
+        self.assertGreaterEqual(n, 261, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67636,6 +67636,46 @@ class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
             mod.cmd_ad(argparse.Namespace(id="100", url=None))
         self.assertEqual(cm.exception.code, 3)
 
+
+class KosovajobReadsTheSuffixedCardsAndSaysTheGatedOnes(unittest.TestCase):
+    """#1543. On 2026-12-07 the card classes gained suffixes (`jobListTitle kj-jc__title`),
+    the city became a `span` around an icon, and some cards link to `/jobs?id=N` (open) or
+    `/login?id=N` (gated). The homepage parsed to zero. Both markups are read; a gated card
+    is counted and not emitted."""
+
+    NEW = ('<div class="jobListCnts jobListPrm kj-jc kj-jc--home" jobID="72537" id="job_id_72537">'
+           '<a class="kj-jc__hit" href="https://kosovajob.com/hotel-garden/recepsionist" aria-label="R"></a>'
+           '<div class="jobListCntsInner kj-jc__body"><div class="jobListTitle kj-jc__title" date="2027-01-06 23:55:00">Recepsionist</div>'
+           '<span class="jobListCity kj-jc__m"><svg viewBox="0 0 1 1"><path d="M0"/></svg><span>Prishtinë</span></span>'
+           '<span class="jobListExpires kj-jc__m"><span>30 ditë</span></span>'
+           '<a class="addToFavsBtn" href="https://kosovajob.com/login" jobID="72537">x</a></div></div>')
+    OPEN_ID = ('<div class="jobListCnts jobListPrm kj-jc kj-jc--home" jobID="72036" id="job_id_72036">'
+               '<a class="kj-jc__hit" href="https://kosovajob.com/jobs?id=72036" aria-label="V"></a>'
+               '<div class="jobListCntsInner kj-jc__body"><div class="jobListTitle kj-jc__title" date="2026-12-19 23:55:00">Vende të lira pune</div>'
+               '<span class="jobListCity kj-jc__m"><svg/><span>Pejë</span></span></div></div>')
+    GATED = ('<div class="jobListCnts jobListStd kj-jc kj-jc--compact" jobID="70001">'
+             '<a class="kj-jc__hit" href="https://kosovajob.com/login?id=70001" aria-label="L"></a>'
+             '<div class="jobListCntsInner kj-jc__body"><div class="jobListTitle kj-jc__title" date="2026-12-20 23:55:00">Gated</div></div></div>')
+    OLD = ('<div class="jobListCnts" ids="5 0 100"><a href="https://kosovajob.com/sonnecto/call-agent-deutsch">'
+           '<div class="jobListCntsInner"><div class="jobListTitle" date="2026-09-21 23:55:00">Call Agent (Deutsch)</div>'
+           '<div class="jobListCity">Prishtinë</div><div class="jobListExpires">15 ditë</div></div></a></div>')
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1543_kj", os.path.join(SCRIPTS, "kosovajob.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_new_open_id_gated_and_old(self):
+        rows, bad, gated = self._m().rows_on(self.NEW + self.OPEN_ID + self.GATED + self.OLD)
+        got = [(r["ledger_id"], r["title"], r["city"], r["expires"], r["id"]) for r in rows]
+        self.assertEqual(got, [
+            ("kosovajob:hotel-garden/recepsionist", "Recepsionist", "Prishtinë", "2027-01-06", "72537"),
+            ("kosovajob:id/72036", "Vende të lira pune", "Pejë", "2026-12-19", "72036"),
+            ("kosovajob:sonnecto/call-agent-deutsch", "Call Agent (Deutsch)", "Prishtinë", "2026-09-21", None),
+        ])
+        self.assertEqual(rows[1]["url"], "https://kosovajob.com/jobs?id=72036")
+        self.assertEqual((bad, gated), ([], ["70001"]))
 
 
 if __name__ == "__main__":

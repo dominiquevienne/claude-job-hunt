@@ -1,6 +1,6 @@
 # Board adapter — KosovaJob (Kosovo)
 
-<!-- verified: 2026-09-07 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: kosovajob.com -->
 <!-- host-forms: kosovajob.com -->
@@ -97,3 +97,25 @@ exercised       --city Prizren -> 24 · --city Zzzz -> 0
 The advertisement page adds the category (`Mbështetje e Konsumatorëve, Call
 Center`), the schedule (`Full Time`) and **the employer's own domain**, which
 the listing does not carry.
+
+## The markup changed on 2026-12-07 (#1543)
+
+The homepage parsed to **zero** advertisements: the class attributes gained
+suffixes (`jobListTitle kj-jc__title`) and the city moved from a `div` to a
+`span` wrapping an icon and an inner `span`. Both markups are now read, the
+class matched as a word of the attribute rather than as the whole of it.
+
+**The card now carries `jobID`**, and `list` reports it in `id`. The ledger key
+stays the path, so a vacancy recorded before keeps its key.
+
+**Not every card has a path.** Of 400 cards at 10:43Z, 47 link to
+`/jobs?id=N`: an open advertisement page (`h1` and the same `listingArea3*`
+fields). They are emitted under `kosovajob:id/<n>`, and `ad --id N` reads them.
+At 07:21Z the same share, 47 of 394, linked to `/login?id=N` instead, which this
+client cannot open. **Such a card is counted (`login_gated`) and said on
+stderr, never emitted** as if it were open.
+
+```
+2026-12-07 10:43Z  homepage 795 480 bytes · 400 cards · 353 path · 47 /jobs?id= · 0 /login?id=
+live list          400 emitted · title, url, ledger_id, expires, city 400/400 · 400 distinct keys
+```
