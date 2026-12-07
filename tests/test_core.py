@@ -10870,6 +10870,55 @@ class PscVanuatuEmitsTheOpenNoticesAndSaysAZero(unittest.TestCase):
         self.assertIn("0 open today — the newest notice, «Advertisement - Office of the Public Service Commission», closed 2026-03-18", err)
 
 
+class MojposaoCroatiaIsItsOwnPortalAndAnAnonymousEmployerIsSaid(unittest.TestCase):
+    """**`mojposao.py --portal hr`, 2026-12-07 (#1446).** The Croatian portal `www.mojposao.hr`
+    is exercised with its own `x-app: mojposao.hr` (1 136 by the API, 1 136 by its search page);
+    records carry `country: HR` and the `.hr` address. Six Croatian jobs write
+    `"organization": "incognito"` — an employer kept anonymous: emitted with `employer: None` and
+    `employer_hidden`, counted. Mutated (`-B`, detached copy): the `hr` portal removed → the
+    portal case reddens (KeyError); the string branch removed → the incognito case raises; the
+    count line removed → the incognito case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_mojposao_hr", os.path.join(SCRIPTS, "mojposao.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, jobs):
+        mod = self._mod()
+        seen = []
+
+        def get(url, portal, accept="application/json"):
+            seen.append((url, portal.get("app")))
+            if url.endswith("/pretraga-poslova"):
+                a = [{"pinia": 1}, {"jobs-search-store-normal": 2}, {"page": 3, "totalItems": 4, "totalPages": 5}, 1, len(jobs), 1]
+                return 200, '<script type="application/json" id="__NUXT_DATA__">' + json.dumps(a) + "</script>"
+            return 200, json.dumps({"items": [{"id": "g", "organization": jobs[0]["organization"], "jobs": jobs}], "total": len(jobs), "totalPages": 1})
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, portal="hr"))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), seen
+
+    @staticmethod
+    def _job(i, org):
+        return {"id": f"b9bc9c35-ee57-11f1-8b88-{i:012x}", "title": f"Prodavač {i}", "slug": f"prodavac-{i}", "location": "Zagreb",
+                "publishedAt": "2026-12-04T07:55:06.000Z", "endsAt": "2026-12-19T22:59:59.000Z", "organization": org}
+
+    def test_the_croatian_portal_is_asked_for_by_its_own_header(self):
+        rows, err, seen = self._run([self._job(1, {"name": "KAUFLAND HRVATSKA"})])
+        self.assertEqual(seen[0], ("https://www.mojposao.hr/api/proxy/jobs/search", "mojposao.hr"))
+        self.assertEqual((rows[0]["country"], rows[0]["employer"]), ("HR", "KAUFLAND HRVATSKA"))
+        self.assertTrue(rows[0]["url"].startswith("https://www.mojposao.hr/posao/"))
+        self.assertIn("the search page of www.mojposao.hr states 1 too", err)
+
+    def test_an_incognito_employer_is_emitted_hidden_and_counted(self):
+        rows, err, _ = self._run([self._job(1, "incognito"), self._job(2, {"name": "KAUFLAND HRVATSKA"})])
+        self.assertEqual([(r["employer"], r.get("employer_hidden")) for r in rows], [(None, True), ("KAUFLAND HRVATSKA", None)])
+        self.assertIn("1 job(s) whose employer the board keeps anonymous («incognito»)", err)
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 

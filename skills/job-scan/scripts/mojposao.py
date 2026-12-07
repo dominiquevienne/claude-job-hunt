@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""MojPosao (Alma Career) — the Bosnian portal `www.mojposao.ba`, read through the search route its own front calls.
+"""MojPosao (Alma Career) — the Bosnian portal `www.mojposao.ba` and the Croatian `www.mojposao.hr`, read through the search route their own front calls.
 
-  mojposao.py list [--limit N] [--portal ba]
-  mojposao.py ad --id <uuid> [--portal ba]
+  mojposao.py list [--limit N] [--portal ba|hr]
+  mojposao.py ad --id <uuid> [--portal ba|hr]
 
 THE FRONT'S PROXY IS SHARED, AND A HEADER CHOOSES THE PORTAL
 
@@ -36,10 +36,16 @@ scrub (#1238/#1321).
 THE RULES (563 B): `*` `Allow: /`, a handful of `?source=` tracking variants
 and `?utm_source` refused, `Crawl-delay: 1` — honoured by `_pace`.
 
-Only the Bosnian portal is measured; Croatia (`mojposao.hr`, #1446) is the
-same front and is NOT exercised here.
+**TWO PORTALS EXERCISED, ONE CARD EACH** (#1102): Bosnia (`--portal ba`,
+card `mojposao-ba.md`) and **Croatia (`--portal hr`, card `mojposao.md`,
+#1446)**: `www.mojposao.hr` with `x-app: mojposao.hr` answers `total: 1136`
+over 12 pages on 2026-12-07 15:25 UTC, and its own search page's store states
+1 136 the same minute — Kaufland Hrvatska, Zagreb first among the places.
+The Croatian rules are the Bosnian ones (`Crawl-delay: 1`, a few `?source=`
+variants refused).
 
-Measured for #1511 (opened under #1365), 2026-12-07 11:58–12:08 UTC.
+Measured for #1511 (opened under #1365), 2026-12-07 11:58–12:08 UTC; the
+Croatian instance for #1446 (opened under #1372), 15:22–15:30 UTC.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -64,6 +70,7 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 # measured portals only — `x-app` is the domain the front sends; `country` is what the board serves
 PORTALS = {
     "ba": {"host": "www.mojposao.ba", "app": "mojposao.ba", "country": "BA", "lang": "bs"},
+    "hr": {"host": "www.mojposao.hr", "app": "mojposao.hr", "country": "HR", "lang": "hr"},   # #1446, 2026-12-07
 }
 NUXT_RE = re.compile(r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
@@ -179,6 +186,11 @@ def public_url(portal, ident, slug):
 
 def record(job, group, portal):
     org = job.get("organization") or group.get("organization") or {}
+    # the Croatian portal writes `"organization": "incognito"` for an employer it keeps anonymous
+    # (6 of 1 136 on 2026-12-07): no name to give, said by `employer_hidden`
+    hidden = isinstance(org, str)
+    if hidden:
+        org = {}
     ident = job.get("id")
     return {
         "source": "mojposao", "country": portal["country"], "ledger_id": f"mojposao:{ident}", "id": ident,
@@ -193,6 +205,7 @@ def record(job, group, portal):
         "salary": job.get("salary"),
         "format": (job.get("format") or {}).get("name"),
         "external_url": job.get("externalDetailsUrl") or None,
+        **({"employer_hidden": True} if hidden else {}),
     }
 
 
@@ -229,6 +242,9 @@ def cmd_list(a):
     page_total = nuxt_total(html) if code == 200 else None
     for r in rows[:a.limit] if a.limit else rows:
         print(json.dumps(r, ensure_ascii=False))
+    hidden = sum(1 for r in rows if r.get("employer_hidden"))
+    if hidden:
+        note(f"{hidden} job(s) whose employer the board keeps anonymous («incognito») — emitted, `employer_hidden`.")
     note(f"{raw} job(s) over {page} API page(s); **{len(rows)} distinct id(s)**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
     n = len(rows)
