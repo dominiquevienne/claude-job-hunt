@@ -118,6 +118,12 @@ KEEP = ("announcementId", "title", "customerId", "customerName", "addresses",
         "salaryFrom", "salaryTo", "showSalary", "totalApplicationsOnWebsite")
 
 
+# #1398 T5 lot 8: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:07:33–18:07:34Z (`search --pages 1 --limit 20`): url, ledger_id filled on every one of the 100 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

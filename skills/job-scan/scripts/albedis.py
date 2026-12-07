@@ -93,6 +93,12 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+# #1398 T5 lot 8: what a `sitemap` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:02:31–18:02:32Z (`sitemap `): url, ledger_id filled on every one of the 86 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

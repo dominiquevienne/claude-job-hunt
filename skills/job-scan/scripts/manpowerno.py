@@ -67,6 +67,12 @@ BODY_RE = re.compile(r'<div class="details-rich-text">(.*?)</div>\s*</div>\s*</a
 MONTHS_NB = {m: i for i, m in enumerate(("januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"), 1)}
 
 
+# #1398 T5 lot 8: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:03:32–18:04:40Z (`list --limit 20`): url, ledger_id filled on every one of the 20 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

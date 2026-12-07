@@ -84,6 +84,12 @@ _PACE = Pace("rocken.jobs", own=1.0)
 _ANNOUNCED = False
 
 
+# #1398 T5 lot 8: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:07:37–18:07:38Z (`list --pages 1 --limit 20`): url, id filled on every one of the 10 records of its `ads` envelope.
+# `title` is not one of them: the list carries no title unless `--fetch` reads each ad.
+RUN_CONTRACT = {"fields": ("url", "id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
