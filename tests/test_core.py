@@ -11195,6 +11195,68 @@ class RaadsoJobsTakesTheListAsTheAuthorityAndSaysAZero(unittest.TestCase):
         self.assertIn("0 open today — the firm's state, not a failure.", err)
 
 
+class ZaplataWalksEachCategoryAgainstItsOwnOfferCount(unittest.TestCase):
+    """**`zaplata.py`, 2026-12-07 (#1483).** `/search/` is refused to everyone; the category lists
+    the rules declare are walked `?page=N` while linked, each against its own
+    `AggregateOffer.offerCount`; adverts are deduplicated by id across lists; a list that links one
+    page past its end (404) ends there and is named; the advert sitemap is the second witness.
+    Mutated (`-B`, detached copy): the dedup removed → the walk case reddens; the 404 end removed →
+    the 404 case raises; the parted-list line removed → the walk case reddens; the sitemap witness
+    removed → the walk case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zaplata", os.path.join(SCRIPTS, "zaplata.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(cat, i):
+        return ('<item data-page="1"><div class="title" id="t%d"><a href="https://www.zaplata.bg/%s/sofia/%d/rabota-%d/">Работа %d</a></div>'
+                '<div class="salary">от <strong>1150</strong> до <strong>1250 €</strong> бруто</div><div class="city"> <strong>гр.София</strong> / днес </div>'
+                '<div class="company"> <a href="https://www.zaplata.bg/firma-ood/">Фирма ООД</a> </div></item>') % (i, cat, i, i, i)
+
+    def _run(self, pages):
+        mod = self._mod()
+        mod.END404 = []
+        mod.get = lambda url: (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        self.code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                self.code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def _site(self, it_offer=3):
+        B = "https://www.zaplata.bg"
+        offer = lambda n: '<script type="application/ld+json">{"@type": "AggregateOffer", "offerCount": "%d"}</script>' % n
+        return {
+            B + "/sitemaps/sitemap-categories.xml": "<urlset><url><loc>%s/proizvodstvo/</loc></url><url><loc>%s/it/</loc></url></urlset>" % (B, B),
+            B + "/proizvodstvo/": offer(3) + self._card("proizvodstvo", 1) + self._card("proizvodstvo", 2) + '<a href="?page=2">2</a>',
+            B + "/proizvodstvo/?page=2": self._card("proizvodstvo", 3),
+            B + "/it/": offer(it_offer) + self._card("it", 4) + self._card("proizvodstvo", 1) + '<a href="?page=2">2</a>',
+            B + "/sitemaps/sitemap-ads-1.xml": "".join("<loc>%s/x/sofia/%d/r/</loc>" % (B, i) for i in (1, 2, 3, 9)),
+        }
+
+    def test_lists_counts_dedup_and_the_sitemap(self):
+        rows, err = self._run(self._site())
+        self.assertEqual(sorted(r["id"] for r in rows), ["1", "2", "3", "4"])
+        r = next(r for r in rows if r["id"] == "1")
+        self.assertEqual((r["employer"], r["place"], r["age"], r["salary"], r["category"]),
+                         ("Фирма ООД", "гр.София", "днес", "от 1150 до 1250 € бруто", "proizvodstvo"))
+        self.assertIn("2 list(s) over 4 page(s); **4 distinct advert(s) emitted**", err)
+        self.assertIn("1 list(s) whose own offerCount parts from what they yielded: it 2/3.", err)
+        self.assertIn("the advert sitemap lists 4; 3 of them read, 1 read and not in it, 1 in it and not read.", err)
+
+    def test_a_page_past_the_end_is_the_end_and_is_named(self):
+        _, err = self._run(self._site(it_offer=2))
+        self.assertIsNone(self.code, "a 404 past the last linked page must end the list, not the run")
+        self.assertIn("1 list(s) linked one page past their end, which answered 404 — taken as the end: https://www.zaplata.bg/it/?page=2.", err)
+        self.assertIn("every list yielded exactly its own offerCount.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
