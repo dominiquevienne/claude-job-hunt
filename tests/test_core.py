@@ -9859,8 +9859,10 @@ class MojposaoAsksForItsPortalAndChecksItAgainstThePagesOwnCount(unittest.TestCa
     `x-app: mojposao.ba` it answered 413, the count the server-rendered search page carries in
     its `__NUXT_DATA__` store (a devalue slot wrapped in `["Ref", i]`). The adapter sends the
     header and compares the API's `total` with the page's; when they part it exits 6. Results
-    are groups; each job is a record. Mutated (`-B`, detached copy): the `x-app` header
-    dropped → the fake serves the other portal and the equal case reddens; the page check's
+    are groups; each job is a record. Mutated (`-B`, detached copy): the portal not passed to
+    `get()` (so no `x-app` can be sent) → the fake serves the other portal and the first case
+    reddens — the header line inside `get()` is outside this bench, and the live page check
+    (exit 6) is what guards it; the page check's
     exit removed → the parting case reddens; the `Ref` deref removed → the page count reads
     None and the equal case loses its «too» line; the dedup removed → the equal case
     reddens; the dict branch of `place` removed → the ad-shape case raises."""
