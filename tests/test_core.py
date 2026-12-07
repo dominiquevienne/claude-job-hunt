@@ -69551,7 +69551,10 @@ class MyJobsReadsWhatIsOpenWhenItsPagerIsClosedAndTheWholeBoardFromItsSitemap(un
         mod = self._mod()
         p1 = self._page([self._card("/jobs/acme-sales-manager-2", "Sales Manager", "Acme", "acme"),
                          self._card("/jobs/beta-sales-manager-2", "Sales Manager", "Beta", "beta")])
-        recs, err, asked = self._run(mod, {1: (200, p1)}, refuse_pager=True)
+        # A page 2 EXISTS behind the refusal: a walk that ignored the rules would read it.
+        p2 = self._page([self._card("/jobs/gamma-clerk", "Clerk", "Gamma", "gamma")])
+        recs, err, asked = self._run(mod, {1: (200, p1), 2: (200, p2), 3: (200, self._page([]))},
+                                     refuse_pager=True)
         self.assertEqual([r["ledger_id"] for r in recs], ["myjobsmm:acme-sales-manager-2", "myjobsmm:beta-sales-manager-2"])
         self.assertFalse([u for u in asked if "page=" in u], "a refused page was requested")
         self.assertIn("pagination is CLOSED by the host's rules", err)

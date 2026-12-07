@@ -435,8 +435,9 @@ def cmd_jobs(a):
 
 
 SITEMAP = f"https://{HOST}/sitemap.xml"
-# An advertisement path of the sitemap: `/jobs/<slug>`, never a listing subtree.
-SITEMAP_AD_RE = re.compile(r"<loc>https://myjobs\.com\.mm(/jobs/(?!category/|in/|type/)[a-z0-9\-]+)</loc>")
+# An advertisement path of the sitemap: `/jobs/<slug>` -- ONE segment, so a listing subtree
+# (`/jobs/category/…`, `/jobs/in/…`, `/jobs/type/…`) cannot match: its `/` is not in the class.
+SITEMAP_AD_RE = re.compile(r"<loc>https://myjobs\.com\.mm(/jobs/[a-z0-9\-]+)</loc>")
 LD_RE = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S)
 
 
