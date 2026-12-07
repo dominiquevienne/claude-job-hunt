@@ -95,6 +95,11 @@ DATES_KA = re.compile(r"გამოქვეყნდა:\s*" + _DAY_MONTH +
 LANGS = {"ge": "ka-GE,ka;q=0.9", "en": "en-US,en;q=0.9"}
 
 
+# #1398 T5 lot 5: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:12–06:16Z: url, ledger_id filled on every one of the 309 records it emitted. The list carries no title (`description_needs_georgian`), by design.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

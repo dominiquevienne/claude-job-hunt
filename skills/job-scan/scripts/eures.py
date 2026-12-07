@@ -144,6 +144,11 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+# #1398 T5 lot 5: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:12–06:16Z: title, ledger_id filled on every one of the 1055 records it emitted. The run was stopped by our own 240 s ceiling; the records carry no `url` key.
+RUN_CONTRACT = {"fields": ("title", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

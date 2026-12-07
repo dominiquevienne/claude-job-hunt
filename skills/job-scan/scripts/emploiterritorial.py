@@ -72,6 +72,11 @@ DATE_RE = re.compile(r"(\d{2}/\d{2}/\d{4})")
 LABELS = {"employeur": "employer", "grade(s)": "grade", "grade": "grade"}
 
 
+# #1398 T5 lot 5: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 06:12–06:16Z: title, url, ledger_id filled on every one of the 99 records it emitted.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
