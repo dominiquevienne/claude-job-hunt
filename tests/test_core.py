@@ -67462,6 +67462,133 @@ class SeychellesypReadsItsCardsInTheNewMarkupAndTheOld(unittest.TestCase):
             self.assertEqual((c["ledger_id"], c["title"], c["posted_relative"], c["posted_by"]), want)
 
 
+class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
+    """**`jobs_lu.py`, 2026-12-07 (#1425).** Jobs.lu (Saongroup, ASP.NET) lists every live
+    advertisement on `Jobs.aspx?Page=N`, 40 a page, and states «Displaying 40 of 1129 Jobs»;
+    the full walk of 2026-12-07 10:39 UTC emitted 1 129 distinct ids — «equal». The walk
+    stops on a page with no `NextPageUrl` or a 404 past page one; ids are deduplicated
+    because the date-ordered list moves while it is walked. «Not Disclosed» in place of an
+    employer is the advertiser's choice (2 of 1 129), emitted as `employer: null,
+    employer_disclosed: false`. The list cuts titles at ~45 characters with «...»
+    (`title_truncated`); `ad` reads the page's `dl` and its description, and an expired
+    id is a 404 «Job Expired» → exit 3. Mutated (`-B`, detached copy): the dedup removed →
+    the equal case reddens (3 ≠ 2); the `NextPageUrl` stop removed → the fake raises on
+    page 3; the 404 stop made a die → the 404 case reddens; the WITHHELD branch dropped
+    → «Not Disclosed» is emitted as an employer and the case reddens; the year
+    roll-back dropped → «28 Dec» on 2026-12-07 resolves in the future and the date case
+    reddens; EXIT_GONE on 404 made EXIT_BROKEN → the expired case reddens. The description's
+    e-mail addresses and telephone numbers leave it (#1238/#1321 markers, `withheld_fields`,
+    `contacts_withheld` when one left): the scrub bypassed → the contacts case reddens; the
+    date guard dropped → «31/12/2026» is taken for a number and the same case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobs_lu", os.path.join(SCRIPTS, "jobs_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(i, title, employer, date="Today", place="Luxembourg"):
+        if employer is None:
+            co = '<span class="name">\n                        Not Disclosed\n                </span>'
+        else:
+            co = (f'<span class="name">\n<h3>\n<a href="/{employer.replace(" ", "-")}/" class="recruiter-name">'
+                  f'{employer}</a>\n</h3>\n</span>')
+        return (f'<article class="job-list-item  " id="job-id-{i}">\n<span class="date">\n            {date}\n        </span>\n'
+                f'<span class="job">\n<h2>\n<a href="https://en.jobs.lu/ApplyForJob.aspx?Id={i}" class="job-title">{title}</a>\n</h2>\n</span>\n'
+                f'<span class="company">\n{co}\n</span>\n<span class="location">{place}</span>\n'
+                f'<span class="shortlist_listing"><i class="fa fa-thumb-tack shortlist-btn" data-id="{i}"></i></span>\n</article>\n')
+
+    def _page(self, items, stated, nxt):
+        n = len(items)
+        return (f'<div id="displaying-no">Displaying <strong>{n}</strong>  of <strong>{stated}</strong> Jobs</div>'
+                + "".join(items)
+                + (f'<input id="NextPageUrl" name="NextPageUrl" type="hidden" value="/Jobs.aspx?Page={nxt}" />' if nxt else ""))
+
+    def _list(self, mod, pages, **opts):
+        def get(url):
+            n = 1 if url.endswith("/Jobs.aspx") else int(url.rsplit("Page=", 1)[1])
+            if n - 1 < len(pages):
+                p = pages[n - 1]
+                return (404, "") if p is None else (200, p)
+            raise AssertionError(f"walked past the last page: {url}")
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=opts.get("max_pages")))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_two_pages_with_a_repeated_id_are_equal_to_the_stated_total(self):
+        mod = self._mod()
+        p1 = self._page([self._item(292705, "Aide Senior (m/w/d) Propper Doheem - Umgegend D...", "St&#235;ftung H&#235;llef Doheem"),
+                         self._item(292704, "Accountant", "Acme SA")], 2, 2)
+        p2 = self._page([self._item(292704, "Accountant", "Acme SA")], 2, None)
+        rows, err = self._list(mod, [p1, p2])
+        self.assertEqual([r["id"] for r in rows], ["292705", "292704"])
+        self.assertEqual((rows[0]["employer"], rows[0]["title_truncated"], rows[1]["title_truncated"]),
+                         ("Stëftung Hëllef Doheem", True, False))
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["url"]), ("jobs_lu:292705", "https://en.jobs.lu/ApplyForJob.aspx?Id=292705"))
+        self.assertIn("2 emitted, the board states 2 — equal.", err)
+
+    def test_a_404_past_page_one_ends_the_walk_and_the_gap_is_named(self):
+        p1 = self._page([self._item(1, "A", "X SA")], 5, 2)
+        rows, err = self._list(self._mod(), [p1, None])
+        self.assertEqual(len(rows), 1)
+        self.assertIn("page 2: HTTP 404 — past the last page.", err)
+        self.assertIn("1 emitted, the board states 5 — 4 short", err)
+        self.assertNotIn("equal", err)
+
+    def test_not_disclosed_is_the_advertisers_choice_not_an_employer(self):
+        rows, _ = self._list(self._mod(), [self._page([self._item(290273, "Vorstandssekret&#228;rin", None)], 1, None)])
+        self.assertEqual((rows[0]["employer"], rows[0]["employer_disclosed"], rows[0]["title"]), (None, False, "Vorstandssekretärin"))
+
+    def test_date_labels_resolve_and_a_later_month_is_last_year(self):
+        mod, today = self._mod(), datetime.date(2026, 12, 7)
+        got = [mod.resolve_date(x, today) for x in ("Today", "1 Day Ago", "3 Days Ago", "02 Dec", "28 Dec", "soon")]
+        self.assertEqual(got, ["2026-12-07", "2026-12-06", "2026-12-04", "2026-12-02", "2025-12-28", None])
+
+    AD = ('<div class="job-details-header"><input id="JobId" name="JobId" type="hidden" value="292705" />'
+          '<h1 class="job-title">Aide Senior (m/w/d) Propper Doheem - Umgegend Diekirch / Steinsel</h1>'
+          '<div class="c1"><dl><dd class="company-name"> St&#235;ftung H&#235;llef Doheem </dd><dt>Location:</dt><dd>Steinsel, Luxemburg</dd>'
+          '<dt>Payment:</dt><dd>Not communicated</dd><dt>Last updated:</dt><dd>07 December 2026</dd></dl></div>'
+          '<div class="c2"><dl><dt>Contract Type:</dt><dd>Permanent</dd><dt>Hours:</dt><dd>Part Time</dd></dl></div></div>'
+          '<article class="large-block accordion"><div class="job-description"><div class="acc-panel">'
+          '<div class="inner-padding job-html-description">Teil der <strong>St&#235;ftung</strong><br>Ihre Aufgaben</div></div>'
+          '<div class="acc-panel"><div class="inner-padding "><dl><dt>Related Sectors:</dt><dd>'
+          '<a href="http://en.jobs.lu/healthcare_childcare_nursing_jobs.aspx">Healthcare / Childcare / Nursing</a>, '
+          '<a href="http://en.jobs.lu/operative_manual_labouring_jobs.aspx">Operative / Manual / Labouring</a></dd></dl></div></div></div></article>')
+
+    def _ad(self, mod, code, body, **k):
+        mod.get = lambda u: (code, body)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_ad(argparse.Namespace(id=k.get("id"), url=k.get("url")))
+        return json.loads(out.getvalue())
+
+    def test_the_advertisement_is_read_from_its_dl_and_description(self):
+        d = self._ad(self._mod(), 200, self.AD, url="https://fr.jobs.lu/ApplyForJob.aspx?Id=292705")
+        self.assertEqual((d["id"], d["url"], d["employer"], d["place"], d["salary"], d["updated"], d["contract"], d["hours"]),
+                         ("292705", "https://en.jobs.lu/ApplyForJob.aspx?Id=292705", "Stëftung Hëllef Doheem", "Steinsel, Luxemburg",
+                          None, "2026-12-07", "Permanent", "Part Time"))
+        self.assertEqual(d["sectors"], ["Healthcare / Childcare / Nursing", "Operative / Manual / Labouring"])
+        self.assertEqual(d["description"], "Teil der Stëftung\nIhre Aufgaben")
+        self.assertEqual(d["withheld_fields"], [])
+        self.assertNotIn("contacts_withheld", d)
+
+    def test_contacts_leave_the_description_and_the_record_says_so(self):
+        body = self.AD.replace("Ihre Aufgaben", "Bewerbung an jobs@shd.lu, T&#233;l. : 51 64 62, bis 31/12/2026")
+        d = self._ad(self._mod(), 200, body, id="292705")
+        self.assertEqual(d["description"], "Teil der Stëftung\nBewerbung an [e-mail withheld], Tél. : [telephone withheld], bis 31/12/2026")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["email", "telephone"], True))
+
+    def test_an_expired_id_exits_gone(self):
+        mod = self._mod()
+        mod.get = lambda u: (404, "")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            mod.cmd_ad(argparse.Namespace(id="100", url=None))
+        self.assertEqual(cm.exception.code, 3)
+
+
 class IctjobLuEnumeratesBySitemapAndDescribesByCompanyPages(unittest.TestCase):
     """**`ictjob_lu.py`, 2026-12-07 (#1427).** The job sitemap `/en/jobs-sitemap.xml` is the
     enumeration (146 ids on 2026-12-07, equal to the `numResult=146` of the search page); the
