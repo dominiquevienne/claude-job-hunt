@@ -11024,6 +11024,51 @@ class SaraminIsReadByQueryNeverWhole(unittest.TestCase):
         self.assertIn("Saramin is read by query, never whole", err)
 
 
+class JobsUaWalksTheBoardsOwnPeriodFilter(unittest.TestCase):
+    """**`jobs_ua.py`, 2026-12-07 (#1494).** `/vacancy` states «20542 вакансій» over 1 028 pages of
+    2.3 MB; the board's own `?period=N` filter is walked to the last page it links
+    (`/vacancy/page-25?period=7`), cards deduplicated, the whole count printed and never compared.
+    Mutated (`-B`, detached copy): the last-page stop removed → the walk case reddens (the fake
+    refuses a page past the last); the dedup removed → the walk case reddens; the period dropped
+    from the page address → the walk case reddens; the «not compared» line removed → the walk case
+    reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobs_ua", os.path.join(SCRIPTS, "jobs_ua.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i):
+        return ('<li class="b-vacancy__item js-item_list" id="%d"><div class="b-vacancy__top"><h3><a class="b-vacancy__top__title js-item_title" href="https://jobs.ua/job-ohoronnik-%d" title="x">Охоронник %d</a>'
+                ' &nbsp;<span class="b-vacancy__top__pay">1 300&nbsp;<i>грн.</i></span></h3></div><div class="b-vacancy__tech"><span class="b-vacancy__tech__item"> <span class="link__hidden" title="ПП «Секюріті» ">ПП</span></span>'
+                '<span class="b-vacancy__tech__item"><a class="link__hidden" href="https://jobs.ua/city/kiev_jobs">Київ</a></span></div>'
+                '<span class="b-vacancy__tech__item"> <span class="caption">Освіта:</span>&nbsp;<span class="black-text">середня</span> </span></li>') % (i, i, i)
+
+    def test_the_period_is_walked_to_its_last_linked_page(self):
+        mod = self._mod()
+        B = "https://jobs.ua"
+        pager = '<a href="https://jobs.ua/vacancy/page-2?period=7">2</a>'
+        pages = {B + "/vacancy?period=7": "<p>20542 вакансій</p><ul>" + self._card(1) + self._card(2) + "</ul>" + pager,
+                 B + "/vacancy/page-2?period=7": "<ul>" + self._card(2) + self._card(3) + "</ul>" + pager}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page the window does not link: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(period=7, limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "3"])
+        self.assertEqual((rows[0]["url"], rows[0]["pay"], rows[0]["employer"], rows[0]["place"], rows[0]["education"]),
+                         ("https://jobs.ua/job-ohoronnik-1", "1 300 грн.", "ПП «Секюріті»", "Київ", "середня"))
+        self.assertIn("the board's own 7-day window: 4 card(s) over 2 of the 2 page(s) it links; **3 distinct vacancy id(s) emitted**", err.getvalue())
+        self.assertIn("the board states 20542 vacancies in all (printed, not compared: a window is not the board).", err.getvalue())
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 
