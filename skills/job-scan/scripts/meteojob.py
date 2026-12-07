@@ -43,6 +43,7 @@ from _robots import allowed as robots_allowed, full_path
 SEARCH = "https://www.meteojob.com/jobs"
 AD_URL = "https://www.meteojob.com/jobs/{}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # One search page serves exactly this many, and there is no allowed way to ask
 # for more. See the module docstring.
 PAGE_ADS = 20
@@ -122,7 +123,7 @@ def fetch(url):
         "Accept-Language": "fr-FR,fr;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         if e.code in (404, 410):

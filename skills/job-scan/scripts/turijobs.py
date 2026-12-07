@@ -85,6 +85,7 @@ import zlib
 BASE = "https://www.turijobs.com"
 SITEMAP = BASE + "/es/sitemap/active-offers.xml"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # The house pattern since issue #55: reads the plain and the CDATA-wrapped
 # form both. turijobs does not use CDATA today (2 863 <url>, 2 863 <loc>).
 LOC_RE = re.compile(r"<loc>\s*(?:<!\[CDATA\[)?\s*([^\s\]<]+)")
@@ -159,7 +160,7 @@ def get(url, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 raw = r.read()
                 enc = (r.headers.get("Content-Encoding") or "").lower()
                 hdrs = r.headers

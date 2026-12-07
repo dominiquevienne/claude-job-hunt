@@ -69119,11 +69119,12 @@ _ROOT_1607 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SCRIPTS_1607 = os.path.join(_ROOT_1607, "skills", "job-scan", "scripts")
 # Any `urlopen(` / `build_opener(` -- an alias included (`_u.urlopen(`) -- except `_gated.urlopen(`.
 _BARE_1607 = re.compile(r"(?<!_gated\.)(?<!\w)(?:urlopen|build_opener)\s*\(")
-# The three scripts allowed a bare opener, each for a reason that is not «not yet».
+# The four scripts allowed a bare opener, each for a reason that is not «not yet».
 _GATED_EXCEPTIONS_1607 = {
     "_gated.py": "it IS the gated opener",
     "_robots.py": "RFC 9309 follows a redirect of robots.txt itself",
     "applifly.py": "`_NoRedirect` does not follow a redirect at all",
+    "landingjobs.py": "`_NoRedirect` does not follow a redirect at all -- a closed ad redirects to a refused path",
 }
 
 
@@ -69164,7 +69165,7 @@ class EveryOutgoingClientGoesThroughTheGatedOpener(unittest.TestCase):
         b = self._backlog()
         self.assertEqual(len(b), len(set(b)))
         self.assertLessEqual(len(b), self.FROZEN)
-        self.assertEqual(len(_GATED_EXCEPTIONS_1607), 3)
+        self.assertEqual(len(_GATED_EXCEPTIONS_1607), 4)
         self.assertTrue(set(_GATED_EXCEPTIONS_1607) <= set(_bare_openers_1607()),
                         "an exception no longer opens a bare opener: drop it")
 

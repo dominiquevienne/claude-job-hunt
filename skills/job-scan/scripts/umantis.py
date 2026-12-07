@@ -41,6 +41,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # A vacancy link in the listing, with the segment the tenant actually serves.
 VACANCY = re.compile(r'/Vacancies/(\d+)/Description/(\d+)')
 # The vendor's own marketing site, served with HTTP 200 on an unallocated tenant.
@@ -87,7 +88,7 @@ def fetch(url):
     gate(url)
     """Return (status, body). A 403 is an answer here, not a failure."""
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

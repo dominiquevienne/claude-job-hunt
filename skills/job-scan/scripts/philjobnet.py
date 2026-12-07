@@ -62,6 +62,7 @@ from _robots import verdict as robots_verdict
 BASE = "https://philjobnet.gov.ph"
 LIST = BASE + "/job-vacancies/"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 GRID = "ctl00$BodyContentPlaceHolder$GridView1"
 CARD = re.compile(r'<div class="jobcard".*?(?=<div class="jobcard"|\Z)', re.S)
@@ -109,7 +110,7 @@ def text_of(fragment):
 class Session:
     def __init__(self, delay=1.5):
         self.jar = http.cookiejar.CookieJar()
-        self.op = urllib.request.build_opener(
+        self.op = _gated.gated_opener(None, 
             urllib.request.HTTPCookieProcessor(self.jar))
         self.op.addheaders = [
             ("User-Agent", UA),

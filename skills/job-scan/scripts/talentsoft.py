@@ -42,6 +42,7 @@ BASE = "https://{}.talent-soft.com"
 LIST = "/offre-de-emploi/liste-offres.aspx?page={}&LCID={}"
 from _ua import UA
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 TENANT_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,60}$")
 HOST_RE = re.compile(r"https?://([a-z0-9-]+)\.talent-soft\.com", re.I)
 
@@ -143,7 +144,7 @@ def fetch(url):
         "Accept-Encoding": "gzip",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             body = r.read()
             if r.headers.get("Content-Encoding", "").lower() == "gzip":
                 body = gzip.decompress(body)

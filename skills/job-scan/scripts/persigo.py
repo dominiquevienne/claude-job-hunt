@@ -38,6 +38,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 HOST = "www.persigo.ch"
 LIST = f"https://{HOST}/stelle-finden/"
 # The ad URL the site links to since 2026-12. The old form,
@@ -103,7 +104,7 @@ def get(url):
     _robots_gate(url, "persigo")
     _PACE.wait()   # the host writes Crawl-delay: 1; nothing of ours on top
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=90)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

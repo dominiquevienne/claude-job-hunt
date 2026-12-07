@@ -71,6 +71,7 @@ from _zero import zero_note
 BASE = "https://lmis.gov.jm"
 API = "/api/job/listing"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 EXIT_BROKEN, EXIT_GONE, EXIT_REFUSED, EXIT_UNKNOWN = 2, 3, 7, 8
 
@@ -123,7 +124,7 @@ def fetch(offset=0, limit=100):
         "Accept-Language": "en-JM,en;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return json.loads(decode_body(r.read(), r.headers)[0])
     except urllib.error.HTTPError as e:
         die(f"{BASE}{API}: HTTP {e.code}", EXIT_GONE)

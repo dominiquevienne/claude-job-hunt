@@ -35,6 +35,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 REF = re.compile(r'/ref/(jn-\d{6}-\d+)', re.I)
 PAGE_HINT = 30      # observed on .ch and .de; .fr served 20 and .co.uk 17
 
@@ -85,7 +86,7 @@ def fetch(url):
     _robots_gate(url, 'michaelpage')
     """Return (status, body). 404 is an answer here: end of results, or a dead ad."""
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

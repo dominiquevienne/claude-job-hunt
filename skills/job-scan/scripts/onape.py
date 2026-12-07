@@ -56,6 +56,7 @@ import urllib.request
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://onape.td"
 SITEMAP = BASE + "/wp-sitemap-posts-job_listing-1.xml"
@@ -101,7 +102,7 @@ def get(url):
         "Accept-Language": "fr-TD,fr;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""

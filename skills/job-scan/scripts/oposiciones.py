@@ -94,6 +94,7 @@ API = BASE + "/empleate/open/publicoffersearch/selectBuscador"
 # out to the partner.
 AD_URL = BASE + "/empleo/#/trabajoPublico?search={}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 ROWS = 100
 
 # Ours to supply. This endpoint injects nothing — see the module docstring.
@@ -218,7 +219,7 @@ def fetch(url, retries=2):
             # verification fully intact. **`empleate.py` was given this and
             # this file was not**, though both read `empleate.gob.es`.
             # Issue #104.
-            with urllib.request.urlopen(
+            with _gated.urlopen(
                     req, timeout=60,
                     context=_tls.context_for(
                         urllib.parse.urlsplit(req.full_url).netloc)) as r:

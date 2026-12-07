@@ -58,6 +58,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import count as sitemap_count, count_says, locs as sitemap_locs
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOSTS = {"www.profesia.sk": ("SK", "praca", "profesia"), "www.profesia.cz": ("CZ", "prace", "profesia-cz")}
 AD_RE = re.compile(r"^https://(www\.profesia\.(?:sk|cz))/(praca|prace)/([a-z0-9-]+)/O(\d+)/?$")
@@ -107,7 +108,7 @@ def get(url):
     req = urllib.request.Request(wire_url(url), headers={
         "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5", "Accept-Language": "sk,cs;q=0.8,en;q=0.5"})
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        with _gated.urlopen(req, timeout=120) as r:
             raw = r.read()
             enc = (r.headers.get("Content-Encoding") or "").strip().lower()
             if enc in ("gzip", "x-gzip") or raw[:2] == b"\x1f\x8b":

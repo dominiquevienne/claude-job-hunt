@@ -37,6 +37,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 BASE = "https://www.randstad.ch"
 # <slug>_<city>_<uuid>. The links are RELATIVE; the id is a UUID, not a number.
 CARD = re.compile(r'<a href="/jobs/([^"/]+_([0-9a-f]{8}-[0-9a-f-]{27,}))/"')
@@ -98,7 +99,7 @@ def _robots_gate(url, tag, exit_code=7):
 def get(url):
     _robots_gate(url, 'randstad')
     try:
-        r = urllib.request.urlopen(
+        r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=90)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:

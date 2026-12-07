@@ -72,6 +72,7 @@ from _robots import allowed as robots_allowed, full_path
 BASE = "https://vieclam24h.vn"
 from _ua import UA
 from _withheld import present, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
 # **The allow-list.** Every field the card may carry, and nothing else is
@@ -130,7 +131,7 @@ def get(path):
         "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         if e.code == 403:

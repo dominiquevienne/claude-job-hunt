@@ -57,6 +57,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD = "ukgpro"
 HOSTS = ("recruiting.ultipro.com", "recruiting2.ultipro.com")
@@ -78,7 +79,7 @@ PHONE_RE = re.compile(r"(?<![\w/$])\+?\d[\d\s().\-]{7,}\d(?!\w)")
 
 _PACES = {h: Pace(h, own=2.0) for h in HOSTS}   # no Crawl-delay written; 2 s is ours
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 
 
 # #1398 T5 lot 3: what a `jobs` run must produce to count as working — the three keys were

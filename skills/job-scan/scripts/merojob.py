@@ -88,6 +88,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://merojob.com"
 # **Named, never globbed**, and its host differs from the index's on purpose.
@@ -148,7 +149,7 @@ def get(url, binary=False):
         "Accept-Language": "en-GB,en;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             if binary:
                 return r.getcode(), raw
