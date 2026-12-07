@@ -7,7 +7,6 @@
 <!-- countries: BG -->
 <!-- content: indeterminate · **`https://iisda.government.bg/`: `URLError [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired` on two reads (06:44 UTC); no rules read (`certain: False`)** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
-<!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait), #1480 · 2026-12-07 -->
 **Found by the Bulgaria search of #1364 (a country never searched) — the
 hosts the country page already named first, then a search — measured
 2026-12-07 06:44–06:46 UTC by the declared client, the guard on the exact path
@@ -19,3 +18,10 @@ GET https://iisda.government.bg/   SSL: certificate has expired ×2
 ```
 
 An expired certificate is not bypassed. A control read is due.
+
+## `route: none` withdrawn, the same day
+
+The owner's rule of 18.09.2026 (extended 06.10) classes as non-feasible only a PUBLIC EMPLOYMENT
+SERVICE, national or regional, that does not resolve or whose transport fails. This host is not one,
+and declaring any other host closed needs the owner's express validation. The dated measure above
+stands; the host stays in the feasible denominator as «a measure to redo» until the owner decides.
