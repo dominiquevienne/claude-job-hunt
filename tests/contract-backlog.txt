@@ -104,7 +104,6 @@ ofertapune.py
 onape.py
 oposiciones.py
 oraclecloud.py
-persigo.py
 personio.py
 philjobnet.py
 pinpoint.py

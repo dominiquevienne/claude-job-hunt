@@ -4,17 +4,19 @@
 An AGENCY board, like michaelpage.md and fachkraft.md: `hiringOrganization` is
 Persigo AG on every ad and **the client employer is never named**.
 
-The whole board — 890 ads — arrives in one request, and each listing card
-carries the title, town, sector and contract type. **It carries no date**, and
-that matters more here than on most boards: see "Age is the only staleness
-signal" below.
+**Rebuilt on 2026-12-07 (#1391).** The site moved from TYPO3 to Nuxt; the old
+`listitem` cards are gone and the listing now serves **ten ads per page** —
+`/stelle-finden/?page=N`, 850 ads stated on the day, so 85 requests paced at
+the host's `Crawl-delay: 1`. Every page carries its ads, the stated `Total` and
+— new — each ad's publication date, in the `__NUXT_DATA__` payload. The ad page
+carries no `ld+json` block any more; its `JobPosting` lives in the same payload
+as `GoogleJob`, with a `validThrough` the old site never had.
 
-Server-rendered HTML with a `JobPosting` block on every ad. **No key, no cookie,
-no browser.**
+**No key, no cookie, no browser.**
 
 Usage:
-  persigo.py list  [--search monteur] [--place Horw] [--type Festanstellung]
-                   [--with-detail]
+  persigo.py list  [--search monteur] [--place Luzern] [--type Fest]
+                   [--with-detail] [--max-pages N]
   persigo.py ad    --token 00G6LE
   persigo.py check --token 00G6LE
 """
@@ -32,15 +34,25 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
-BASE = "https://www.persigo.ch/stelle-finden"
-ITEM = re.compile(r'<div class="row listitem listitem-([A-Za-z0-9]+)">(.*?)'
-                  r'(?=<div class="row listitem |</section|\Z)', re.S)
-SHOW = re.compile(r'<a class="show"[^>]*>(.*?)</a>', re.S)
-TYPE = re.compile(r'<p class="selectedType">(.*?)</p>', re.S)
-STATED = re.compile(r"(\d[\d' ]{0,6})\s*(?:Stellen|Jobs)", re.I)
+HOST = "www.persigo.ch"
+LIST = f"https://{HOST}/stelle-finden/"
+# The ad URL the site links to since 2026-12. The old form,
+# /stelle-finden/stelle/<token>/, still serves the same page (measured
+# 2026-12-07), so ledger rows written before keep resolving.
+AD = f"https://{HOST}/stelle/{{token}}"
+# A ceiling on pages, never a target: the loop stops on the stated Total or on
+# an empty page. 850 ads at 10 a page is 85; this leaves room for growth
+# without letting a page that never stops repeating run away.
+MAX_PAGES = 400
+
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "published"),
+                "sweep": ("list",)}
+
+_PACE = Pace(HOST)
 
 
 def die(msg, code=2):
@@ -89,6 +101,7 @@ def _robots_gate(url, tag, exit_code=7):
 
 def get(url):
     _robots_gate(url, "persigo")
+    _PACE.wait()   # the host writes Crawl-delay: 1; nothing of ours on top
     try:
         r = urllib.request.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=90)
@@ -105,54 +118,139 @@ def to_text(markup):
     return re.sub(r"\s+", " ", htmlmod.unescape(markup)).strip()
 
 
+# ------------------------------------------------------------ the payload --
+#
+# Nuxt serialises its state with `devalue`: one flat JSON array whose
+# containers hold INDICES into that array, never values. Reading it as plain
+# JSON gives integers where the strings should be.
+
+_WRAPPERS = ("Reactive", "ShallowReactive", "Ref", "ShallowRef",
+             "EmptyRef", "EmptyShallowRef")
+_NUXT = re.compile(r'<script[^>]*\bid="__NUXT_DATA__"[^>]*>(.*?)</script>', re.S)
+
+
+def nuxt_state(body):
+    """The hydrated Nuxt payload, or None when the page carries none."""
+    m = _NUXT.search(body or "")
+    if not m:
+        return None
+    try:
+        flat = json.loads(m.group(1))
+    except ValueError:
+        return None
+    if not isinstance(flat, list) or not flat:
+        return None
+    memo = {}
+
+    def at(i):
+        # Negative indices are devalue's constants (undefined, NaN, ...).
+        if not isinstance(i, int) or isinstance(i, bool) or not 0 <= i < len(flat):
+            return None
+        if i in memo:
+            return memo[i]
+        v = flat[i]
+        if isinstance(v, list):
+            if v and isinstance(v[0], str) and v[0] in _WRAPPERS:
+                out = at(v[1]) if len(v) > 1 else None
+            elif v and isinstance(v[0], str) and v[0] == "Date":
+                out = v[1] if len(v) > 1 else None
+            elif v and isinstance(v[0], str) and v[0] in ("Set", "Map", "RegExp",
+                                                          "BigInt", "null"):
+                out = None
+            else:
+                memo[i] = out = []
+                out.extend(at(x) for x in v)
+        elif isinstance(v, dict):
+            memo[i] = out = {}
+            out.update({k: at(x) for k, x in v.items()})
+        else:
+            out = v
+        memo[i] = out
+        return out
+
+    return at(0)
+
+
+def listing(body):
+    """(ads, stated total) from one listing page, or (None, None) when the
+    page carries no job listing at all — a page-shape change."""
+    data = (nuxt_state(body) or {}).get("data") or {}
+    for key, v in data.items():
+        if key.startswith("jobs-") and isinstance(v, dict) \
+                and isinstance(v.get("Jobs"), list):
+            total = v.get("Total")
+            return v["Jobs"], total if isinstance(total, int) else None
+    return None, None
+
+
 def job_posting(body):
-    # One reader for every board's ld+json: tolerant of the quote style
-    # on the script tag, and strict=False on the parse. Issue #76.
+    """The ad's JobPosting: the Nuxt payload's `GoogleJob`, or an ld+json
+    block should the site bring one back."""
+    found = []
+
+    def walk(v, depth=0):
+        if depth > 8 or found:
+            return
+        if isinstance(v, dict):
+            g = v.get("GoogleJob")
+            if isinstance(g, dict) and g.get("title"):
+                found.append(g)
+                return
+            for x in v.values():
+                walk(x, depth + 1)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x, depth + 1)
+
+    walk(nuxt_state(body))
+    if found:
+        return found[0]
+    # One reader for every board's ld+json. Issue #76.
     return next(iter(postings(body)), None)
 
 
-def cards(body):
-    """Each listitem gives: token, title, town, sector, contract type."""
+def cards(jobs):
+    """Each listed ad gives: token, title, region, sector, contract, date."""
     out = []
-    for token, chunk in ITEM.findall(body):
-        m = SHOW.search(chunk)
-        title = town = None
-        if m:
-            # <strong>TITLE</strong><br>TOWN
-            inner = m.group(1)
-            st = re.search(r"<strong>(.*?)</strong>", inner, re.S)
-            title = to_text(st.group(1)) if st else None
-            town = to_text(re.sub(r"(?s)<strong>.*?</strong>", "", inner)) or None
-        t = TYPE.search(chunk)
-        # The sector sits in the second column, before selectedType.
-        rest = TYPE.sub("", chunk)
-        cols = [to_text(c) for c in re.findall(r"<p>(.*?)</p>", rest, re.S)]
-        sector = next((c for c in cols[1:] if c), None)
-        out.append({"token": token, "title": title, "location": town,
-                    "sector": sector,
-                    "contract": to_text(t.group(1)) if t else None})
+    for j in jobs or ():
+        if not isinstance(j, dict) or not j.get("RefCode"):
+            continue
+        out.append({"token": str(j["RefCode"]),
+                    "title": (j.get("JobTitle") or "").strip() or None,
+                    "location": j.get("Region") or None,
+                    "sector": j.get("Sector") or None,
+                    "contract": j.get("ContractTypes") or None,
+                    "published": j.get("Published") or None})
     return out
+
+
+def _address(posting):
+    return (one((posting or {}).get("jobLocation")) or {}).get("address") or {}
 
 
 def row(c, posting=None):
     out = {
         "id": c["token"],
         "ledger_id": f"persigo:{c['token']}",
-        "url": f"{BASE}/stelle/{c['token']}/",
+        "url": AD.format(token=c["token"]),
         "title": c.get("title"),
         # The agency, never the client. The employer is not named on this board.
         "company": None,
         "employer_named": False,
         "agency": "Persigo AG",
         "provider": "persigo",
+        # Since 2026-12 the listing names a REGION (Nidwalden, Zentralschweiz),
+        # not a town; the town is on the ad, read by --with-detail.
         "location": c.get("location"),
         "sector": c.get("sector"),
         "contract": c.get("contract"),
+        "published": c.get("published"),
     }
     if posting is not None:
-        out["published"] = posting.get("datePosted")
-        out["region"] = (one(posting.get("jobLocation"))
-                         .get("address") or {}).get("addressRegion")
+        addr = _address(posting)
+        out["town"] = addr.get("addressLocality")
+        out["region"] = addr.get("addressRegion")
+        out["valid_through"] = posting.get("validThrough")
         out["description"] = to_text(posting.get("description"))
     return out
 
@@ -160,16 +258,46 @@ def row(c, posting=None):
 # ---------------------------------------------------------------- commands --
 
 def cmd_list(a):
-    status, body = get(f"{BASE}/")
-    if status != 200:
-        die(f"persigo answered HTTP {status} on the job list", code=4)
-    rows = cards(body)
+    rows, total, page = [], None, 0
+    seen = set()
+    while page < a.max_pages:
+        page += 1
+        url = LIST if page == 1 else f"{LIST}?page={page}"
+        status, body = get(url)
+        if status != 200:
+            if page == 1:
+                die(f"persigo answered HTTP {status} on the job list", code=4)
+            # A later page failing leaves a SHORT read, said below — never a
+            # silent one.
+            print(f"[persigo] page {page} answered HTTP {status}; stopping",
+                  file=sys.stderr)
+            break
+        jobs, stated = listing(body)
+        if jobs is None:
+            if page == 1:
+                die("persigo served the job list with no `jobs-` entry in its "
+                    "__NUXT_DATA__ payload. That is a page-shape change, not an "
+                    "empty board — report it with the board-request skill.",
+                    code=5)
+            print(f"[persigo] page {page} carried no job listing; stopping",
+                  file=sys.stderr)
+            break
+        total = stated if stated is not None else total
+        fresh = [c for c in cards(jobs) if c["token"] not in seen]
+        # A page that repeats only ads already read is the end, whatever it
+        # says: a site that serves its last page for any page number past the
+        # end would otherwise loop to the ceiling.
+        if not fresh:
+            break
+        for c in fresh:
+            seen.add(c["token"])
+        rows.extend(fresh)
+        if total is not None and len(rows) >= total:
+            break
     if not rows:
-        die("persigo served the list with no `listitem` blocks. The whole board "
-            "ships in one page, so zero is a page-shape change, not an empty "
-            "board — report it with the board-request skill.", code=5)
-    m = STATED.search(to_text(body))
-    stated = int(re.sub(r"\D", "", m.group(1))) if m else None
+        die("persigo stated a job list but no ad in it carried a RefCode — "
+            "a page-shape change; report it with the board-request skill.",
+            code=5)
     kept = 0
     for c in rows:
         hay = " ".join(str(c.get(k) or "") for k in
@@ -182,19 +310,15 @@ def cmd_list(a):
             continue
         posting = None
         if a.with_detail:
-            st, b = get(f"{BASE}/stelle/{c['token']}/")
+            st, b = get(AD.format(token=c["token"]))
             posting = job_posting(b) if st == 200 else None
         print(json.dumps(row(c, posting), ensure_ascii=False))
         kept += 1
-    note = f"[persigo] {kept} emitted, {len(rows)} read"
-    if stated:
-        note += f", board states {stated}"
-        note += " (complete)" if len(rows) >= stated else f" — {stated - len(rows)} short"
-    if not a.with_detail:
-        note += (". No posting date: the listing carries none, and this board "
-                 "keeps ads a long time — 3 of 14 sampled were over eight "
-                 "months old. Use --with-detail before trusting the freshness "
-                 "of anything here")
+    note = f"[persigo] {kept} emitted, {len(rows)} read over {page} page(s)"
+    if total is not None:
+        note += f", board states {total}"
+        note += (" (complete)" if len(rows) >= total
+                 else f" — {total - len(rows)} short")
     print(note, file=sys.stderr)
     if (a.search or a.place or a.type) and not kept:
         print(f"[persigo] the board is not empty — all {len(rows)} ads were "
@@ -202,7 +326,7 @@ def cmd_list(a):
 
 
 def cmd_ad(a):
-    status, body = get(f"{BASE}/stelle/{a.token}/")
+    status, body = get(AD.format(token=a.token))
     if status == 404:
         die(f"no ad {a.token} on persigo (HTTP 404) — it was filled or pulled. "
             f"Record it as discarded.", code=3)
@@ -210,36 +334,38 @@ def cmd_ad(a):
         die(f"persigo answered HTTP {status} for {a.token}", code=4)
     j = job_posting(body)
     if not j:
-        die(f"ad {a.token} answered 200 but carries no JobPosting block. That is "
-            f"a page-shape change, not a dead ad — report it with the "
-            f"board-request skill rather than treating it as closed.", code=5)
-    addr = one(j.get("jobLocation")).get("address") or {}
+        die(f"ad {a.token} answered 200 but carries no JobPosting (neither "
+            f"GoogleJob in __NUXT_DATA__ nor ld+json). That is a page-shape "
+            f"change, not a dead ad — report it with the board-request skill "
+            f"rather than treating it as closed.", code=5)
+    addr = _address(j)
     print(json.dumps({
         "id": a.token,
         "ledger_id": f"persigo:{a.token}",
-        "url": f"{BASE}/stelle/{a.token}/",
+        "url": AD.format(token=a.token),
         "title": j.get("title"),
         "company": None, "employer_named": False, "agency": "Persigo AG",
         "provider": "persigo",
-        # The JSON-LD carries only a region; the LISTING carries the town.
+        "town": addr.get("addressLocality"),
         "region": addr.get("addressRegion"),
         "published": j.get("datePosted"),
+        "valid_through": j.get("validThrough"),
         "employment_type": j.get("employmentType"),
         "description": to_text(j.get("description")),
     }, ensure_ascii=False, indent=1))
 
 
 def cmd_check(a):
-    """Answer step 1b. There is no validThrough on this board — age is all."""
-    status, body = get(f"{BASE}/stelle/{a.token}/")
+    """Answer step 1b."""
+    status, body = get(AD.format(token=a.token))
     j = job_posting(body) if status == 200 else None
     if status == 404:
         verdict, why = "closed", "HTTP 404 — the board stopped serving it"
     elif j:
-        verdict, why = "open", "HTTP 200 with a JobPosting block"
+        verdict, why = "open", "HTTP 200 with a JobPosting"
     elif status == 200:
         verdict, why = ("unverified",
-                        "HTTP 200 but no JobPosting block — a page-shape change, "
+                        "HTTP 200 but no JobPosting — a page-shape change, "
                         "not evidence the ad closed")
     else:
         verdict, why = "unverified", f"HTTP {status}"
@@ -247,9 +373,9 @@ def cmd_check(a):
         "token": a.token, "verdict": verdict, "why": why,
         "title": (j or {}).get("title"),
         "published": (j or {}).get("datePosted"),
-        # No validThrough anywhere on this board: a listed ad may still be old.
-        "valid_through": None,
-        "url": f"{BASE}/stelle/{a.token}/"}, ensure_ascii=False))
+        # Present since the 2026-12 rebuild; apply shared/ats-open-check.md.
+        "valid_through": (j or {}).get("validThrough"),
+        "url": AD.format(token=a.token)}, ensure_ascii=False))
     sys.exit(0 if verdict == "open" else 1)
 
 
@@ -258,14 +384,15 @@ def main():
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    li = sub.add_parser("list", help="the whole board, in one request")
+    li = sub.add_parser("list", help="the whole board, ten ads a page")
     li.add_argument("--search", help="matched on title and sector, locally")
-    li.add_argument("--place", help="substring of the town on the card")
-    li.add_argument("--type", help="e.g. Festanstellung, Temporär")
+    li.add_argument("--place", help="substring of the region on the card")
+    li.add_argument("--type", help="e.g. Fest, Temporär, Try&Hire")
     li.add_argument("--with-detail", action="store_true",
-                    help="fetch each kept ad for its posting date and full text "
-                         "— one request per ad, and the only way to know an "
-                         "ad's age on this board")
+                    help="fetch each kept ad for its town, validThrough and "
+                         "full text — one request per ad")
+    li.add_argument("--max-pages", type=int, default=MAX_PAGES,
+                    help="stop after this many listing pages (default %(default)s)")
     li.set_defaults(fn=cmd_list)
 
     ad = sub.add_parser("ad", help="read one ad in full")
