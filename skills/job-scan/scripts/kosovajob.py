@@ -109,8 +109,6 @@ LINK = re.compile(r'href="https://kosovajob\.com/([a-z0-9-]+)/([a-z0-9-]+)"')
 TITLE = re.compile(r'<div class="jobListTitle(?: [^"]*)?" date="([^"]*)"[^>]*>'
                    r'(.*?)</div>', re.S)
 CITY = re.compile(r'<(div|span) class="jobListCity(?: [^"]*)?">(.*?)</\1>', re.S)
-CITY_SPAN = re.compile(r'<span class="jobListCity(?: [^"]*)?">(?:<svg\b.*?</svg>)?'
-                       r'\s*<span>(.*?)</span>', re.S)
 JOBID = re.compile(r'jobID="(\d+)"')
 # The card's own link since #1543. Two forms carry no `<employer>/<slug>`:
 # `/jobs?id=N` is an OPEN advertisement page (h1, `listingArea3*`, measured
@@ -218,8 +216,8 @@ def rows_on(page):
         if not title:
             unreadable.append((key, clean(block)[:140]))
             continue
-        city = CITY_SPAN.search(block) or CITY.search(block)
-        city = city.group(city.lastindex) if city else None
+        city = CITY.search(block)
+        city = city.group(2) if city else None
         ident = JOBID.search(block[:400])
         rows.append({
             "source": "kosovajob",
