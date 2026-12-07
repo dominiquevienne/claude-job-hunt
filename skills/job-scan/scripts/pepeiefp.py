@@ -66,7 +66,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import taken, withheld_a_contact
+from _withheld import taken, withheld_a_contact, is_date
 
 HOST = "pepe.iefp.cv"
 KINDS = ("emprego", "estagio")
@@ -75,7 +75,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «(+238) 261 64 46»: the paren comes BEFORE the plus here
-DATE_RE = re.compile(r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b")
 REF_RE = re.compile(r"^\d{1,4}/\d{4}$")        # «176/2024» is the platform's filing number, and it has the shape of a phone number
 TABLE_RE = re.compile(r"<table[^>]*>(.*?)</table>", re.S)
 HEAD_RE = re.compile(r"<thead>(.*?)</thead>", re.S)
@@ -144,7 +143,7 @@ def scrub(s):
     s = MAIL_RE.sub("[e-mail withheld]", s)
     if REF_RE.match(s.strip()):                  # a reference, not a number to call — measured on `176/2024`, 2026-09-21
         return s.strip()
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

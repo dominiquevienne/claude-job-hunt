@@ -62,7 +62,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import withheld_a_contact
+from _withheld import withheld_a_contact, is_date
 
 HOST = "mauritiusjobs.govmu.org"
 SEARCH = f"https://{HOST}/index.php/jobsearch"
@@ -71,7 +71,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
-DATE_RE = re.compile(r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b")
 TOTAL_RE = re.compile(r"Total Jobs Available\s*:\s*([\d\s,]+?)\s*jobs", re.I)
 ROW_RE = re.compile(r"<tr onclick=\"jobdetails\('(\d+)'\)\"[^>]*>(.*?)</tr>", re.S)
 TD_RE = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
@@ -153,7 +152,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

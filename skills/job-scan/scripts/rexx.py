@@ -64,7 +64,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, taken, withheld_a_contact
+from _withheld import present, taken, withheld_a_contact, is_date
 
 DOMAIN = "rexx-recruitment.com"
 NOT_TENANTS = ("www", "app", "static", "api", "login", "admin")
@@ -74,7 +74,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «069 212-12345», «+49 (0)221 …»: 8+ digits with the separators German numbers use
-DATE_RE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")                       # «bis 25.10.2026» is a date, not a telephone — it stays
 AD_PATH_RE = re.compile(r"^/([^/]*?)-([a-z]{2})-j(\d+)\.html$")
 ROW_RE = re.compile(r"<tr class=\"alternative_[01]\">(.*?)</tr>", re.S)
 TH_RE = re.compile(r"<th class=\"(real_table_col\d+)\">(.*?)</th>", re.S)
@@ -186,7 +185,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

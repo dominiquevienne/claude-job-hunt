@@ -68696,5 +68696,53 @@ class AppliflyReadsTheOpenListingWhereSourceIsRefusedInWriting(unittest.TestCase
         self.assertNotIn("source", r["url"])
         self.assertIn("/*?*source=*", r["ad_page"])
 
+
+class AScrubSparesADateNotANumberThatHoldsOne(unittest.TestCase):
+    """#1609. The date guard copied from acbar kept any telephone candidate that CONTAINED a
+    date shape: `+996 551 90-93-93` and `0(701)-86-06-04` crossed it on Lalafo's real corpus.
+    `_withheld.is_date` spares a candidate only if it IS a valid date (or a range of two);
+    the 27 scrubs go through it, and the containment test may not come back."""
+
+    NUMBERS = ("+996 551 90-93-93", "0(701)-86-06-04", "+41 21 12/34/56")
+    DATES = ("2026-12-07", "07/12/2026", "7.12.26", "01.10.2026 - 31.10.2026")
+
+    def _withheld(self):
+        spec = importlib.util.spec_from_file_location("_t1609_wh", os.path.join(SCRIPTS, "_withheld.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def test_is_date_says_what_a_whole_candidate_is(self):
+        w = self._withheld()
+        self.assertEqual([n for n in self.NUMBERS if w.is_date(n)], [])
+        self.assertEqual([d for d in self.DATES if not w.is_date(d)], [])
+        for bad in ("32/01/2026", "2026-13-01", "12/12/3026", "+41 21 - 07/12/2026"):
+            self.assertFalse(w.is_date(bad), bad)
+
+    def test_a_migrated_scrub_withholds_the_numbers_and_keeps_the_dates(self):
+        spec = importlib.util.spec_from_file_location("_t1609_acbar", os.path.join(SCRIPTS, "acbar.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for n in self.NUMBERS:
+            out, took = m.scrub(f"Call {n} today")
+            self.assertNotIn(n, out)
+            self.assertIn("telephone", took)
+        out, took = m.scrub("Deadline 07/12/2026, interviews 01.10.2026 - 31.10.2026.")
+        self.assertIn("07/12/2026", out)
+        self.assertIn("01.10.2026 - 31.10.2026", out)
+        self.assertNotIn("telephone", took)
+
+    def test_no_scrub_tests_a_date_by_containment(self):
+        bad = re.compile(r"\.search\(\s*m\.group\(0\)\s*\)\s*else\s*f?[\"']\[[^\]]*withheld")
+        hits = []
+        for f in sorted(os.listdir(SCRIPTS)):
+            if f.endswith(".py"):
+                with open(os.path.join(SCRIPTS, f), encoding="utf-8") as fh:
+                    if bad.search(fh.read()):
+                        hits.append(f)
+        self.assertEqual(hits, [], "a scrub spares a candidate that merely CONTAINS a date: use _withheld.is_date")
+        self.assertTrue(bad.search('PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s)'))
+        self.assertFalse(bad.search('PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)'))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

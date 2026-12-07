@@ -64,7 +64,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import lines, present, taken, withheld_a_contact
+from _withheld import lines, present, taken, withheld_a_contact, is_date
 
 DOMAIN = "softgarden.io"
 NOT_TENANTS = ("www", "app", "static", "api", "jobdb", "support")
@@ -153,7 +153,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):
