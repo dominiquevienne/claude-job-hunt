@@ -10775,6 +10775,59 @@ class GobBelizeReadsTheNeoPeopleTableAndCountsOpeningsApart(unittest.TestCase):
         self.assertIn("3 row(s) read, **2 distinct posting id(s) emitted**, 4 opening(s)", err)
 
 
+class FinanceGovLsEmitsTheServedRowsAndNamesTheUnreadPages(unittest.TestCase):
+    """**`finance_gov_ls.py`, 2026-12-07 (#1565).** The Lesotho Ministry of Finance serves a
+    Blazor/Syncfusion grid: row id, title, short description, THE UPLOADER'S E-MAIL, published,
+    valid until, a «Download» button. The pager states «(37 items)»; only the first page is HTML.
+    Every served row is emitted, `expired` when past its own date; the e-mail column never leaves;
+    the unread rows are named. Mutated (`-B`, detached copy): the uploader cell kept as the
+    description → the e-mail case reddens; the expired flag forced False → the record case
+    reddens; the items pattern broken → the witness case reddens; the form marker removed → the
+    record case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_finance_gov_ls", os.path.join(SCRIPTS, "finance_gov_ls.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(n, title, short, published, valid):
+        td = '<td class="e-rowcell" role="gridcell">%s</td>'
+        return ('<tr class="e-row" role="row" data-uid="grid-row%d">' % n
+                + "".join(td % c for c in (str(n), title, short, "litemoso.motanyane@gov.ls", published, valid,
+                                         '<div><button class="btn">Download</button></div>')) + "</tr>")
+
+    def _run(self, rows, pager="1 of 4 pages (37 items)"):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<table>" + "".join(rows) + '</table><div class="e-pagecountmsg">%s</div>' % pager)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), out.getvalue()
+
+    def test_rows_are_emitted_expired_and_the_uploader_never_leaves(self):
+        rows, err, out = self._run([
+            self._row(40, "Senior Economist", "Apply by e-mail to hr@finance.gov.ls, tel +266 2231 0826", "01-12-2026", "31-12-2099"),
+            self._row(39, "Procurement Manager", "Procurement Manager", "06-11-2026", "04-12-2026"),
+            self._row(36, "LPPA APPLICATION FOR EMPLOYMENT-FORM", "LPPA APPLICATION FOR EMPLOYMENT-FORM", "08-10-2026", "31-10-2026")])
+        self.assertNotIn("motanyane", out)
+        self.assertNotIn("hr@finance.gov.ls", out)
+        self.assertNotIn("2231 0826", out)
+        self.assertEqual([(r["id"], r["kind"], r["expired"], r["posted"], r["closes"]) for r in rows],
+                         [("40", "vacancy", False, "2026-12-01", "2099-12-31"), ("39", "vacancy", True, "2026-11-06", "2026-12-04"),
+                          ("36", "form", True, "2026-10-08", "2026-10-31")])
+        self.assertEqual((rows[0]["withheld_fields"], rows[0]["contacts_withheld"]), (["email", "telephone"], True))
+        self.assertIsNone(rows[1]["description"])
+        self.assertIn("3 row(s) served on the grid's first page, **all emitted** — 1 open, 2 past their own", err)
+
+    def test_the_pager_count_names_the_unread_rows(self):
+        _, err, _ = self._run([self._row(39, "Procurement Manager", "x", "06-11-2026", "04-12-2026")])
+        self.assertIn("the pager states 37 item(s) over 4 page(s), 1 served — **36 NOT READ**", err)
+        _, err, _ = self._run([self._row(39, "Procurement Manager", "x", "06-11-2026", "04-12-2026")], pager="1 of 1 pages (1 items)")
+        self.assertIn("the pager states 1 item(s), 1 served — equal.", err)
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 
