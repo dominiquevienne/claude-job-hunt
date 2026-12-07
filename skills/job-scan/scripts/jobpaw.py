@@ -113,6 +113,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobpaw.com"          # the bare name: `www.jobpaw.com` fails TLS on a hostname mismatch
 LIST = f"https://{HOST}/professionals/find-job"
@@ -199,7 +200,7 @@ def request(url):
     req = urllib.request.Request(wire_url(url), headers={
         "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             # `decode_body_readable`, not `decode_body`: this board declares UTF-8 and serves
             # five bytes that are not, and the strict loop then falls to cp1252 — total, not
             # right. The arbitration lives in `_decode`, so nothing is decoded by hand here.

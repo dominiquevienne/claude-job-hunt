@@ -52,6 +52,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobseekers.bahamas.gov.bs"
 BASE = f"https://{HOST}"
@@ -93,7 +94,7 @@ def gate(url):
 
 _PACE = Pace(HOST, own=3.0)   # /robots.txt is 404 — no Crawl-delay to honour; 3 s is ours
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 
 
 def request(url, data=None):

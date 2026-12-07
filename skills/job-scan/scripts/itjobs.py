@@ -49,6 +49,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _secrets import get as secret_get, missing_note
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 API = "https://api.itjobs.pt"
 SITE = "https://www.itjobs.pt"
@@ -110,7 +111,7 @@ def call(method, params):
         "User-Agent": UA, "Accept": "application/json",
         "Content-Type": "application/x-www-form-urlencoded"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             return r.getcode(), decode_body(raw, r.headers)[0]
     except urllib.error.HTTPError as e:

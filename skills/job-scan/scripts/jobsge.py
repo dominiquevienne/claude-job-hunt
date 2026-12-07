@@ -56,6 +56,7 @@ from _zero import empty_first_page, zero_note
 BASE = "https://www.jobs.ge"
 from _pace import Pace
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # **Published in robots.txt, so it is the default and not a suggestion** — and
 # until 2026-09-05 this number was copied here by hand. It was right, and a
@@ -159,7 +160,7 @@ def get(path, lang="ge", timeout=45):
         "Accept-Language": LANGS.get(lang, LANGS["ge"]),
     })
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with _gated.urlopen(req, timeout=timeout) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0], url
     except urllib.error.HTTPError as e:
         return e.code, "", url

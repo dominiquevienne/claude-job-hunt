@@ -63,6 +63,7 @@ import urllib.request
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobsireland.ie"
 BASE = f"https://{HOST}"
@@ -121,7 +122,7 @@ def get_json(url):
     _PACE.wait()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             raw = r.read()
             code = r.getcode()
     except urllib.error.HTTPError as e:

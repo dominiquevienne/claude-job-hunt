@@ -96,6 +96,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.emploiscongo.com"
 SITEMAP = BASE + "/sitemap.xml.gz"
@@ -165,7 +166,7 @@ def get(url, binary=False):
         "Accept-Language": "fr-CD,fr;q=0.9,en;q=0.8",
     })
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             raw = r.read()
             if binary:
                 return r.getcode(), raw, r.headers

@@ -43,6 +43,7 @@ from _ua import UA
 
 from _secrets import get as secret_get
 from _secrets import missing_note
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 API = "https://api.apprentissage.beta.gouv.fr/api/job/v1/search"
 ENV_KEY = "LBA_API_KEY"
@@ -99,7 +100,7 @@ def call(params):
         "User-Agent": UA,
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:200]

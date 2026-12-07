@@ -55,6 +55,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact, is_date
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 API = "https://api.jobber.md"
 LIST = API + "/jobs/filters?page={page}&limit={limit}&details=false"
@@ -103,7 +104,7 @@ def get_json(url, lang):
     req = urllib.request.Request(wire_url(url), headers={
         "User-Agent": UA, "Accept": "application/json", "x-lan": lang})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             raw = r.read()
             code = r.getcode()
     except urllib.error.HTTPError as e:

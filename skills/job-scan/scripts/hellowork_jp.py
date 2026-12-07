@@ -49,6 +49,7 @@ from _withheld import filled, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.hellowork.mhlw.go.jp"
 BASE = f"https://{HOST}"
@@ -88,7 +89,7 @@ def gate(url):
 
 _PACE = Pace(HOST, own=3.0)   # no rules file, no Crawl-delay; 3 s is ours
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 
 
 def request(url, data=None):

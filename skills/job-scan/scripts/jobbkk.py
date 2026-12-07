@@ -70,6 +70,7 @@ BASE = "https://www.jobbkk.com"
 LIST = "/jobs/lists/{page}/หางาน,{keyword},{province},{category}.html"
 AD = "/jobs/detail/{company}/{job}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 ALL_PROVINCES = "ทุกจังหวัด"
 ALL_CATEGORIES = "ทั้งหมด"
@@ -146,7 +147,7 @@ def get(path):
         # measurement comparable.
         "Accept-Encoding": "identity"})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             ctype = r.headers.get("Content-Type", "")
             body = decode_body(r.read(), r.headers)[0]
             if "text/html" not in ctype:

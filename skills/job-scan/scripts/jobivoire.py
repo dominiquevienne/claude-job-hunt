@@ -60,6 +60,7 @@ from _ldjson import absent_reason, label, one, postings
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 from _zero import empty_first_page, zero_note
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.jobivoire.ci"
 # **The listing is `/jobs`, plural.** `/job` answered 404 «&nbsp;Page
@@ -123,7 +124,7 @@ def get(url):
         "Accept-Language": "fr-CI,fr;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""

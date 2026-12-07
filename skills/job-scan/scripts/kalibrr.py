@@ -81,6 +81,7 @@ KJS = "https://www.kalibrr.com/kjs/job_board/search"
 API = "https://www.kalibrr.com/api/job_board/search"
 AD = "https://www.kalibrr.com/c/{code}/jobs/{id}"
 from _ua import UA, browser_fallback
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # The two markets the board actually serves. Anything else is answered with
 # the fallback set rather than a zero.
@@ -143,7 +144,7 @@ def get(url):
     req = urllib.request.Request(url, headers={
         "User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return json.loads(decode_body(r.read(), r.headers)[0])
     except urllib.error.HTTPError as exc:
         if exc.code in (403, 429):

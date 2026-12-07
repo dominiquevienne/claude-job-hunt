@@ -64,6 +64,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs, maybe_gunzip
 from _ua import UA
 from _zero import empty_first_page
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 # **Two hosts, one stack, one hand-written refusal each** (#233, lot 8: the
 # Philippine franchise publishes the same six-agent group closing /jobs/ and
@@ -131,7 +132,7 @@ def get(url, binary=False):
         "User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5",
         "Accept-Language": "en"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             raw = maybe_gunzip(r.read())
             return r.getcode(), (raw if binary else decode_body(raw, r.headers)[0])
     except urllib.error.HTTPError as e:

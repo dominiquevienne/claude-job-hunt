@@ -54,6 +54,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # The nine, read from jobology.fr's own "nos sites emploi spécialisés" page and
 # each one verified live. `ads` is what the home page announced on 2026-08-31 —
 # a scale marker, not a target: no listing page states a total (trap 5).
@@ -148,7 +149,7 @@ def get(site, path, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with _gated.urlopen(req, timeout=45) as r:
                 return decode_body(r.read(), r.headers)[0]
         except urllib.error.HTTPError as e:
             die(f"{site} returned HTTP {e.code} for {path}")
