@@ -9923,6 +9923,84 @@ class ARefusedNameIsNotAlwaysANameWeSend(unittest.TestCase):
                                  f"{tok}: the refusing group grew an Allow")
 
 
+class MojposaoAsksForItsPortalAndChecksItAgainstThePagesOwnCount(unittest.TestCase):
+    """**`mojposao.py`, 2026-12-07 (#1511).** The Alma Career front calls
+    `/api/proxy/jobs/search?page=N` with an `x-app` header naming the portal. Without it the
+    proxy on `www.mojposao.ba` answered for CROATIA (1 081 jobs, Zagreb first); with
+    `x-app: mojposao.ba` it answered 413, the count the server-rendered search page carries in
+    its `__NUXT_DATA__` store (a devalue slot wrapped in `["Ref", i]`). The adapter sends the
+    header and compares the API's `total` with the page's; when they part it exits 6. Results
+    are groups; each job is a record. Mutated (`-B`, detached copy): the portal not passed to
+    `get()` (so no `x-app` can be sent) → the fake serves the other portal and the first case
+    reddens — the header line inside `get()` is outside this bench, and the live page check
+    (exit 6) is what guards it; the page check's
+    exit removed → the parting case reddens; the `Ref` deref removed → the page count reads
+    None and the equal case loses its «too» line; the dedup removed → the equal case
+    reddens; the dict branch of `place` removed → the ad-shape case raises."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_mojposao", os.path.join(SCRIPTS, "mojposao.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _job(i, loc="Sarajevo"):
+        return {"id": f"4cb46b4a-efdc-11f1-9e57-{i:012x}", "title": f"Job {i}", "slug": f"job-{i}", "location": loc,
+                "publishedAt": "2026-12-04T13:23:05.000Z", "endsAt": "2026-12-19T22:59:59.000Z", "salary": None,
+                "format": {"name": "BASIC"}, "organization": {"name": "FSQUARED d.o.o."}}
+
+    @staticmethod
+    def _nuxt(total):
+        a = [{"pinia": 1}, {"jobs-search-store-normal": 2}, {"page": 3, "totalItems": 4, "totalPages": 6}, 1, ["Ref", 5], total, 1]
+        return '<script type="application/json" id="__NUXT_DATA__" data-ssr="true">' + json.dumps(a) + "</script>"
+
+    def _run(self, ba_pages, page_total, other=None):
+        mod = self._mod()
+        mod.PORTALS = {"ba": {"host": "www.mojposao.ba", "app": "mojposao.ba", "country": "BA", "lang": "bs"}}
+        other = other or [[{"id": "g", "jobs": [self._job(900, "Zagreb")]}]]
+
+        def get(url, portal, accept="application/json"):
+            if url.endswith("/pretraga-poslova"):
+                return 200, self._nuxt(page_total)
+            pages = ba_pages if portal.get("app") == "mojposao.ba" else other
+            n = int(url.rsplit("page=", 1)[1]) if "page=" in url else 1
+            if n > len(pages):
+                raise AssertionError(f"walked past totalPages: {url}")
+            total = sum(len(g["jobs"]) for p in pages for g in p)
+            return 200, json.dumps({"items": pages[n - 1], "total": total, "totalPages": len(pages)})
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, portal="ba"))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), code
+
+    def test_the_portal_header_the_groups_and_the_two_counts(self):
+        p1 = [{"id": "service_1", "jobs": [self._job(1), self._job(2)]}, {"id": "service_2", "jobs": [self._job(3)]}]
+        p2 = [{"id": "service_3", "jobs": [self._job(3), self._job(4)]}]
+        rows, err, code = self._run([p1, p2], 5)
+        self.assertEqual(code, 0)
+        self.assertEqual([r["title"] for r in rows], ["Job 1", "Job 2", "Job 3", "Job 4"])
+        self.assertEqual((rows[0]["url"], rows[0]["country"], rows[0]["employer"]),
+                         ("https://www.mojposao.ba/posao/4cb46b4a-efdc-11f1-9e57-000000000001/job-1", "BA", "FSQUARED d.o.o."))
+        self.assertIn("4 emitted, the board states 5 — 1 short", err)
+        self.assertIn("states 5 too — the API answered for this portal.", err)
+
+    def test_a_page_count_that_parts_from_the_api_exits_partial(self):
+        rows, err, code = self._run([[{"id": "s", "jobs": [self._job(1)]}]], 413)
+        self.assertEqual(code, 6)
+        self.assertIn("they part", err)
+
+    def test_the_job_record_carries_its_place_as_an_object(self):
+        mod = self._mod()
+        j = dict(self._job(7), location={"items": [{"address": None}], "summary": "Sarajevo"})
+        self.assertEqual(mod.record(j, {}, mod.PORTALS["ba"])["place"], "Sarajevo")
+
+
 class AFetchedBodyCarriesItsProvenanceOrIsNotWritten(unittest.TestCase):
     """Eight files were made permanently unattributable on 2026-09-05.
 
