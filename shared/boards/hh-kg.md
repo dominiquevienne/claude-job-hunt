@@ -1,4 +1,4 @@
-# Board measurement — HeadHunter Kyrgyzstan (`hh.kg`, Kyrgyzstan): the HeadHunter network's Kyrgyz front — **the connection times out on two reads**; the network's adapter `hh.py` does not declare `KG`; indeterminate, a measure to redo
+# Board measurement — HeadHunter Kyrgyzstan (`hh.kg`, Kyrgyzstan): named «HeadHunter Kirghizistan» by the country page, which had bounded the HeadHunter family at four domains without this one — **the connection times out on two reads**, so its membership is not established; `hh.py` does not declare `KG`; indeterminate, a measure to redo
 
 <!-- verified: 2026-12-07 -->
 
