@@ -64501,8 +64501,15 @@ class ThePlanStopsReproposingWhatJobRoomAlreadyHas(unittest.TestCase):
         r = subprocess.run(base, capture_output=True, encoding="cp1252", env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("gate NOT consulted", r.stdout)
+        # The command reads TODAY from the clock (it takes no --today): with the fixture's
+        # November deadline of 06.12.2026, this test went red on 2026-12-07 on every branch.
+        # November is moved past any run of this suite, so « one transmitted period »
+        # (October) stays true whatever the day; the `_plan` tests pin `today` themselves.
+        nov = "Transmission automatique le 06.12.2026"
+        self.assertEqual(self.PERIODS.count(nov), 1)
         ok = subprocess.run(base + ["--jobroom-text",
-                                    self._write("per.txt", self.PERIODS)],
+                                    self._write("per.txt", self.PERIODS.replace(
+                                        nov, "Transmission automatique le 06.12.2999"))],
                             capture_output=True, encoding="cp1252", env=env)
         self.assertEqual(ok.returncode, 0, ok.stderr)
         self.assertIn("TRANSMITTED period (1)", ok.stdout)
