@@ -147,6 +147,11 @@ _PACE = Pace("dziseldra.com", own=3.0)
 #  two thirds of it again as headroom, and not a guess.
 TIMEOUT = 180
 
+#  #1398 T5: what a `list` run must produce to count as working -- measured LIVE on
+#  2026-12-07 10:56-13:04Z (#1546): 800 records over 50 pages (the default cap), title,
+#  url, id, posted filled on all 800, 800 distinct ids. This adapter keys on `id`.
+RUN_CONTRACT = {"fields": ("title", "url", "id", "posted"), "sweep": ("list",)}
+
 #  While a request waits, a line at least this often (#1546): a slow host and a hang
 #  print the same thing -- nothing -- unless the adapter says it is waiting.
 WAIT_NOTE_EVERY = 20
