@@ -11502,6 +11502,49 @@ class JobKoreaIsReadByQueryNeverWhole(unittest.TestCase):
         self.assertIn("3 read of the 2 114 the search states — 2 111 beyond --max-pages 2, not read.", err)
 
 
+class JobTigerWalksItsListAgainstItsActiveCount(unittest.TestCase):
+    """**`jobtiger.py`, 2026-12-07 (#1482).** `/obiavi-za-rabota/` states «1319 активни обяви» and
+    serves 12 `jt-card` a page, `?ln=2&_page=N` to the last page the pager links; the posting id is
+    the number in `/<slug>-<id>-<n>`. Mutated (`-B`, detached copy): the last-page stop removed →
+    the walk case reddens (the fake refuses a page past the last); the dedup removed → the walk case
+    reddens; the id group moved to the trailing number → the walk case reddens; the date conversion
+    removed → the walk case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobtiger", os.path.join(SCRIPTS, "jobtiger.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i):
+        return ('<a href="/obiavi-za-rabota/maintenance-technician-%d-2" class="jt-card" data-jt-card><div class="jt-card__content">'
+                '<h3 class="jt-card__title">Maintenance Technician %d</h3><div class="jt-card__company"> Sensata Technologies </div>'
+                '<div class="jt-card__location"> Софийска област </div><div class="jt-card__date"><div class="date">07.12.2026</div></div></div></a>') % (i, i)
+
+    def test_the_list_is_walked_to_its_last_page_against_its_count(self):
+        mod = self._mod()
+        L = "https://www.jobtiger.bg/obiavi-za-rabota/"
+        pager = "<div class=\"PagerBlock\"><a href='?ln=2&_page=2'>2</a></div>"
+        pages = {L: "<p>Днес 3 активни обяви от 1 компании</p>" + self._card(333156) + self._card(333157) + pager,
+                 L + "?ln=2&_page=2": self._card(333157) + self._card(333158) + pager}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page the pager does not link: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["333156", "333157", "333158"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["place"], rows[0]["posted"]),
+                         ("https://www.jobtiger.bg/obiavi-za-rabota/maintenance-technician-333156-2", "Sensata Technologies", "Софийска област", "2026-12-07"))
+        self.assertIn("4 card(s) over 2 of the 2 page(s) the pager links; **3 distinct posting(s) emitted**", err.getvalue())
+        self.assertIn("3 read, the list states 3 — equal.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
