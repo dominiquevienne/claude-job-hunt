@@ -66694,7 +66694,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 259, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542
+        self.assertGreaterEqual(n, 260, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67437,6 +67437,29 @@ class EjobsfijiReadsItsAdvertsOnEitherHostForm(unittest.TestCase):
         ads, other = m.entries()
         self.assertEqual([a["ledger_id"] for a in ads], ["ejobsfiji:1201", "ejobsfiji:1120"])
         self.assertEqual(other, 1)
+
+
+class SeychellesypReadsItsCardsInTheNewMarkupAndTheOld(unittest.TestCase):
+    """#1544. On 2026-12-07 the card heading moved from <h4> to <h3> and the relative date
+    left the first `cont` block for a `fa-calendar` stat: page 1 yielded no card. Both
+    markups are read."""
+
+    NEW = ('<div class="company"><div class="company_header"><h3><a href="/job/123/Pool_Technician">Pool Technician</a></h3>'
+           '<div class="address"><span class="v v4 jobs_employer_badge"><b>JOB BY</b></span> <strong><a href="/company/9/JOBOsc">JOBOsc</a></strong></div></div>'
+           '<div class="cont desc">Truncated text</div><div class="cont listing_stats"><div class="s"><i class="listing_icon fa-calendar" aria-hidden="true"></i><span>2 days ago</span></div></div></div>'
+           '<div class="pages_container">')
+    OLD = ('<div class="company"><h4><a href="/job/77/Law_Clerk">Law Clerk</a></h4>'
+           '<div class="address">JOB BY <a href="/company/9/JOBOsc">JOBOsc</a></div><div class="cont">5 days ago</div></div>'
+           '<div class="pages_container">')
+
+    def test_new_and_old_cards(self):
+        spec = importlib.util.spec_from_file_location("_t1544_sy", os.path.join(SCRIPTS, "seychellesyp.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for body, want in ((self.NEW, ("seychellesyp:123", "Pool Technician", "2 days ago", "JOBOsc")),
+                           (self.OLD, ("seychellesyp:77", "Law Clerk", "5 days ago", "JOBOsc"))):
+            (c,) = m.cards(body)
+            self.assertEqual((c["ledger_id"], c["title"], c["posted_relative"], c["posted_by"]), want)
 
 
 if __name__ == "__main__":

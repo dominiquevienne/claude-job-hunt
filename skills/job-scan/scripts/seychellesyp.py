@@ -99,7 +99,11 @@ PAGE_RE = re.compile(r"^/jobs/all(?:/(\d+))?$")
 CARD_RE = re.compile(
     r'<div class="company">(.*?)(?=<div class="company">|<div class="ad336">'
     r'|<div class="pages_container">|</main>|</body>)', re.S)
-CARD_LINK_RE = re.compile(r'<h4><a href="/job/(\d+)/([^"]*)"[^>]*>(.*?)</a></h4>', re.S)
+# #1544, measured 2026-12-07: the card's heading moved from <h4> to <h3> (inside a new
+# `company_header`), and the relative date left the first `cont` block for a
+# `fa-calendar` stat. Read as <h4> alone, page 1 yielded no card. Both forms are read.
+CARD_LINK_RE = re.compile(r'<(h[34])><a href="/job/(\d+)/([^"]*)"[^>]*>(.*?)</a></\1>', re.S)
+CALENDAR_RE = re.compile(r'fa-calendar"[^>]*></i>\s*<span>(.*?)</span>', re.S)
 POSTER_RE = re.compile(r'<div class="address">.*?<a href="/company/(\d+)/([^"]*)"[^>]*>(.*?)</a>', re.S)
 CONT_RE = re.compile(r'<div class="cont">(.*?)</div>', re.S)
 NEXT_RE = re.compile(r'<a href="(/jobs/all/\d+)" class="pages_arrow" rel="next"')
@@ -121,6 +125,11 @@ TEL_RE = re.compile(r"(?<![\d+])(?:\+\s?248[\s.\-]?[24]\d{2}[\s.\-]?\d{4}"
                     r"|[24]\d{2}[\s.\-]\d{4})(?![\d])")
 
 _PACE = Pace(HOST, own=3.0)   # `Crawl-delay: 10` binds the NAMED crawlers, not us; 3 s is ours
+
+
+# #1398 T5: what a `list` run must produce to count as working — measured LIVE on 2026-12-07
+# 08:07Z, after #1544: title, url, ledger_id filled on all 35 records; the board states 35.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -227,11 +236,12 @@ def cards(body):
         link = CARD_LINK_RE.search(chunk)
         if not link:
             continue
-        jid, slug, title = link.group(1), link.group(2), text(link.group(3))
+        jid, slug, title = link.group(2), link.group(3), text(link.group(4))
         if not title:
             continue
         poster = POSTER_RE.search(chunk)
         conts = [text(c) for c in CONT_RE.findall(chunk)]
+        cal = CALENDAR_RE.search(chunk)
         out.append({
             "source": "seychellesyp", "country": COUNTRY,
             "ledger_id": f"seychellesyp:{jid}", "id": jid,
@@ -240,7 +250,7 @@ def cards(body):
             #  The directory's own feeder, named «JOB BY» on the card. It is NOT the
             #  employer -- the ad page's `Work At` is -- so it is emitted under its own name.
             "posted_by": text(poster.group(3)) if poster else None,
-            "posted_relative": conts[0] if conts else None,
+            "posted_relative": text(cal.group(1)) if cal else (conts[0] if conts else None),
             "language": "en",
         })
     return out

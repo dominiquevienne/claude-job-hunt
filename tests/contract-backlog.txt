@@ -50,7 +50,6 @@ pinpoint.py
 prekoveze.py
 recruitee.py
 rocken.py
-seychellesyp.py
 solique.py
 ssge.py
 successfactors.py
