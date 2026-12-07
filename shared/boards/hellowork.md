@@ -1,11 +1,16 @@
 # Board adapter — hellowork.com
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.hellowork.com -->
 <!-- script: hellowork.py -->
 <!-- countries: FR -->
 **Re-verified 2026-09-02**: `metier_developpeur` returned **20 cards**, and the script still says out loud that 20 is the cap and not the result count — pagination is a query string this site's `robots.txt` disallows.
+
+**Re-exercised 2026-12-07 06:32Z (#1462):** `search --metier developpeur` returned 20 cards. The
+card's `<h3>` now holds two `<span>` elements (title, then employer) where it held two `<p>`
+elements. Read as `<p>` alone, all 20 cards came out with no title and no employer, under exit 0.
+Both forms are read now, and title and employer are filled on 20 of 20.
 
 France's largest private generalist board. Ex-RegionsJob, merged with Cadreo in
 2022, and the umbrella over the old regional sites (ParisJob, OuestJob,

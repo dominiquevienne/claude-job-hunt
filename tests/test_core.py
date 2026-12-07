@@ -67103,5 +67103,34 @@ class HiringCafeNamesAChallengeAChallengeNotAThrottle(unittest.TestCase):
         self.assertNotIn("challenge page", err)
 
 
+class HelloworkReadsTheTitleWhetherTheH3HoldsParagraphsOrSpans(unittest.TestCase):
+    """#1462. Measured 2026-12-07: the card's `<h3>` now holds two `<span>`s,
+    not two `<p>`s, so 20 cards of 20 came back with no title and no employer,
+    under exit 0. Both forms are read, in order, and one element is a title
+    with no employer, never the reverse."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1462_hw", os.path.join(SCRIPTS, "hellowork.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    CARD = ('<li data-cy="serpCard"><a href="/fr-fr/emplois/86231936.html" data-cy="offerTitle">'
+            '<h3 class="inline">%s</h3></a>'
+            '<div data-cy="localisationCard">Lyon - 69</div><div data-cy="contractCard">CDI</div></li>')
+
+    def test_spans_paragraphs_and_a_single_element(self):
+        m = self._m()
+        for inner, want in (
+                ('<span class="x">Développeur Python H/F</span><span class="inline typo-s">Acme SA</span>',
+                 ("Développeur Python H/F", "Acme SA")),
+                ('<p class="x">Développeur Python H/F</p><p>Acme SA</p>',
+                 ("Développeur Python H/F", "Acme SA")),
+                ('<span>Développeur Python H/F</span>', ("Développeur Python H/F", None))):
+            c = m.card_from_listing(self.CARD % inner)
+            self.assertEqual((c["title"], c["company"]), want, inner)
+            self.assertEqual(c["ledger_id"], "hellowork:86231936")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

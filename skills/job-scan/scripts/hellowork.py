@@ -53,9 +53,12 @@ PAGE_ADS = 20
 
 CARD_RE = re.compile(r'data-cy="serpCard"')
 ID_RE = re.compile(r'href="/fr-fr/emplois/(\d+)\.html"')
-# The title link's <h3> holds two <p>: the job title, then the employer.
+# The title link's <h3> holds two elements: the job title, then the employer.
+# They were <p> until 2026-12; measured 2026-12-07 they are <span> (#1462) —
+# read as <p> alone, all 20 cards of a facet page came back with no title and
+# no employer, under exit 0. Both forms are read; the order guard stays.
 HEAD_RE = re.compile(r'data-cy="offerTitle".*?<h3[^>]*>(.*?)</h3>', re.S)
-P_RE = re.compile(r'<p[^>]*>(.*?)</p>', re.S)
+P_RE = re.compile(r'<(p|span)\b[^>]*>(.*?)</\1>', re.S)
 PLACE_RE = re.compile(r'data-cy="localisationCard"[^>]*>\s*([^<]+)')
 CONTRACT_RE = re.compile(r'data-cy="contractCard"[^>]*>\s*([^<]+)')
 AGE_RE = re.compile(r'(il y a [^<]{2,30})<')
@@ -187,7 +190,7 @@ def card_from_listing(block):
     title = company = None
     head = HEAD_RE.search(block)
     if head:
-        ps = [clean(p) for p in P_RE.findall(head.group(1))]
+        ps = [clean(m.group(2)) for m in P_RE.finditer(head.group(1))]
         ps = [p for p in ps if p]
         # First <p> is the job title, second the employer. Guard the order
         # rather than assume it: a card with one <p> is a title with no
