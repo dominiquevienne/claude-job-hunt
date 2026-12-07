@@ -110,6 +110,12 @@ MONTHS = {"yanvar": 1, "fevral": 2, "mart": 3, "aprel": 4, "may": 5,
           "noyabr": 11, "dekabr": 12}
 
 
+# #1398 T5 lot 8: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:03:24–18:03:25Z (`list --limit 20`): url, slug filled on every one of the 20 records of its `ads` envelope.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "slug"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

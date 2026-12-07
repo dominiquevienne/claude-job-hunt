@@ -8,7 +8,6 @@
 # leaves this file in the same commit: the guard reddens on a name that is listed and
 # declared, and on a list longer than its frozen length.
 adzuna.py
-albedis.py
 apec.py
 ats.py
 batiactu.py
@@ -17,24 +16,16 @@ computrabajo.py
 cubisima.py
 digitalrecruiters.py
 empleate.py
-emploitic.py
 encuentra24.py
 flatchr.py
 francetravail.py
-guyanajobs.py
-hellojob.py
 hiringcafe.py
-hrge.py
 icims.py
-inpa.py
-jobam.py
 jobology.py
 jobroom.py
-jobsgovpk.py
 jobstore.py
 jobtoday.py
 labonnealternance.py
-manpowerno.py
 michaelpage.py
 mihnati.py
 onape.py
@@ -43,15 +34,10 @@ oraclecloud.py
 personio.py
 philjobnet.py
 pinpoint.py
-prekoveze.py
 recruitee.py
-rocken.py
 solique.py
-ssge.py
 successfactors.py
-taleez.py
 talentsoft.py
-timorwork.py
 umantis.py
 vieclam24h.py
 workday.py

@@ -96,6 +96,11 @@ FACTS = ("Deadline", "Location", "Scale", "Vacancies", "Salary",
          "Experience")
 
 
+# #1398 T5 lot 8: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:07:42–18:08:12Z (`search --limit 20`): title, url, ledger_id filled on every one of the 20 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

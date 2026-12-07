@@ -133,6 +133,11 @@ TAG_RE = re.compile(r'(?is)<span class="inline-block bg-gray-200 rounded-full[^"
                     r'<a href="/jobs/tag/([^"/]+)/"[^>]*>(.*?)</a>\s*</span>')
 
 
+# #1398 T5 lot 8: what a `listing` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:07:25–18:07:27Z (`listing --limit 20`): title, url, ledger_id filled on every one of the 20 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("listing",)}
+
+
 def _tags(markup):
     """The vacancy's own tags, deduplicated by slug, in order of appearance."""
     out, vus = [], set()

@@ -161,6 +161,12 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+# #1398 T5 lot 8: what a `sitemap` run must produce to count as working — measured LIVE on
+# 2026-12-07 18:03:25–18:03:31Z (`sitemap --limit 20`): url, ledger_id filled on every one of the 20 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
+
+
 class ShapeMoved(Exception):
     """The page answered 200 and carried neither shape this adapter knows.
 
