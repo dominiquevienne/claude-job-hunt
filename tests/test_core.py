@@ -10341,7 +10341,8 @@ class ZhaopinReadsPositionPathsAndRefusesTheRedirectIntoAQuery(unittest.TestCase
         h = mod.GatedRedirect()
         req = urllib.request.Request("https://www.zhaopin.com/sou/jl530/")
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
-            h.redirect_request(req, None, 302, "Found", {}, "/jobs/?jl=530")
+            # urllib joins the Location before calling redirect_request: the target arrives absolute
+            h.redirect_request(req, io.BytesIO(b""), 302, "Found", {}, "https://www.zhaopin.com/jobs/?jl=530")
         self.assertEqual(cm.exception.code, 7)
 
 
