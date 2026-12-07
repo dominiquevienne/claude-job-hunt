@@ -1,0 +1,19 @@
+# Board measurement — Mustakbil, Eswatini (`sz.mustakbil.com`, Eswatini): a multi-country board's Eswatini page, named by a search — **served with a 404 status and «0 jobs in Eswatini»**; rules open; nothing to adapt today
+
+<!-- verified: 2026-12-07 -->
+
+<!-- hosts: sz.mustakbil.com -->
+<!-- script: none -->
+<!-- countries: SZ -->
+<!-- content: measured · **`https://sz.mustakbil.com/jobs/eswatini` 404 ×2 (183 463 B, the body varies), Cloudflare, «Search Online and Find Latest Jobs», «0 jobs in Eswatini». Rules open for this path. A search had shown entries dated 2024** · 2026-12-07 -->
+<!-- witness: the page's own «0 jobs in Eswatini» · 2026-12-07 -->
+**Found by the Eswatini search of #1385 (a country never searched) — the hosts
+the country page already named first, then a search — measured 2026-12-07
+08:59–09:05 UTC by the declared client, the guard on the exact path first,
+`bin/fetch-body.py`, two reads.** The method is written on #1385; no composed
+host names. *A measurement, not an adapter.*
+
+```
+_robots.allowed('sz.mustakbil.com', '/jobs/eswatini')   open, certain
+GET https://sz.mustakbil.com/jobs/eswatini             404 ×2 — «0 jobs in Eswatini»
+```
