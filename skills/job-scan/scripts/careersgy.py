@@ -54,6 +54,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 API_HOST = "api.careers.gy"
 FRONT = "https://careers.gy"
@@ -103,7 +104,7 @@ def get(url):
     _PACE.setdefault(API_HOST, Pace(API_HOST, own=1.0)).wait()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, decode_body(e.read(), e.headers)[0]

@@ -73,6 +73,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.caribbeanjobsonline.com"
 BASE = f"https://{HOST}"
@@ -108,7 +109,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 _PACE = Pace(HOST, own=4.0)
 _JAR = http.cookiejar.CookieJar()
-_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(_JAR))
+_OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))
 
 
 # #1321 : this adapter's scrub MARKS what it takes out of the prose — «[e-mail withheld]»,

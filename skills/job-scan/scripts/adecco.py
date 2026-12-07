@@ -68,6 +68,7 @@ BOARD = dict(BOARDS["fr"], code="fr")   # rewired by --host before any request
 SITEMAP = BASE + "/" + BOARD["file"]
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # French 06 12 34 56 78 / +33 …, Norwegian 991 29 992 / +47 …, Finnish 040 123 4567 / +358 …
 # **Italian mobiles are matched only with a PREFIX or after a cue word, and
@@ -182,7 +183,7 @@ def get(url, retries=2, gone_is_ok=False):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 waf = r.headers.get("x-amzn-waf-action")
                 if waf:
                     die(f"a WAF challenged {url}: HTTP {r.status}, "

@@ -43,6 +43,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 from _zero import zero_note
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.bne.gob.cl"
 BASE = f"https://{HOST}"
@@ -93,7 +94,7 @@ def call(url, body=None):
                                  headers={"User-Agent": UA, "Accept": "application/json",
                                           "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=90) as r:
+        with _gated.urlopen(req, timeout=90) as r:
             raw = r.read()
             code = r.getcode()
     except urllib.error.HTTPError as e:

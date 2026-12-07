@@ -45,6 +45,7 @@ from _robots import allowed as robots_allowed, full_path
 BASE = "https://www.crit-job.com"
 SITEMAP = BASE + "/offres/sitemap.xml"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 # Reads the plain `<loc>https://…</loc>` and the CDATA-wrapped form both.
 # hays.fr serves the second, where the first non-space character after the tag
@@ -119,7 +120,7 @@ def get(url, gone_is_ok=False, retries=2):
     })
     for attempt in range(retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with _gated.urlopen(req, timeout=60) as r:
                 return decode_body(r.read(), r.headers)[0]
         except urllib.error.HTTPError as e:
             if gone_is_ok and e.code in (404, 410):

@@ -47,6 +47,7 @@ API = ("https://api.digitalrecruiters.com/public/v1/careers-site/job-ads")
 SITE = "https://api.digitalrecruiters.com/careers/v1/careers-sites/{}"
 AD_URL = "https://{}/{}/annonce/{}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 DOMAIN_RE = re.compile(r"^[a-z0-9.-]+\.[a-z]{2,}$", re.I)
 HOST_RE = re.compile(r"https?://([a-z0-9.-]+)", re.I)
 
@@ -125,7 +126,7 @@ def call(url, post=False):
     if post:
         headers["Content-Type"] = "application/json"
     try:
-        with urllib.request.urlopen(
+        with _gated.urlopen(
                 urllib.request.Request(url, data=data, headers=headers),
                 timeout=TIMEOUT) as r:
             raw = _read(r)

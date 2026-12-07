@@ -87,6 +87,7 @@ API = BASE + "/empleate/open/offersearch/selectBuscador"
 MASTER = BASE + "/empleate/open/master/"
 AD_URL = BASE + "/empleo/#/oferta/{}"
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 # Trap 3. The server's own ceiling; asking for more is answered with 100 and
 # an echoed `"rows":"100"`, never an error.
 ROWS = 100
@@ -182,7 +183,7 @@ def fetch(url, retries=2):
             # This host sends its leaf and no intermediate; `_tls` supplies
             # the one its own AIA names, for these two hosts only, with
             # verification fully intact. Issue #104.
-            with urllib.request.urlopen(
+            with _gated.urlopen(
                     req, timeout=60,
                     context=_tls.context_for(
                         urllib.parse.urlsplit(req.full_url).netloc)) as r:

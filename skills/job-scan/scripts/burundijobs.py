@@ -108,6 +108,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.burundijobs.bi"
 SITEMAP = BASE + "/iwj_job-sitemap.xml"
@@ -188,7 +189,7 @@ def get(url):
         "Accept-Language": "fr-BI,fr;q=0.9",
     })
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         return e.code, ""
