@@ -1,6 +1,6 @@
 # Board — DziSeldra (`dziseldra.com`, Bhutan): a community classifieds platform whose vacancies ARE served to the declared client, `dziseldra.py` SHIPPED on 2026-11-10 — the route `/jobs` calls returns the records (`/api/getjobs/`, a BARE LIST of 16 a page, `?page=N` honoured, page 2 disjoint from page 1), the advertisement address is `/seldra/<id>` ESTABLISHED by retrieving it, and ONE flat schema is shared across cars, property and vacancies — so four column names LIE and `likers` serves a real person's name, mail, mobile, address and api_token
 
-<!-- verified: 2026-11-10 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: dziseldra.com -->
 <!-- script: dziseldra.py -->
@@ -120,4 +120,24 @@ engine names, no composed host names. *A measurement, not an adapter.*
 ```
 _robots.allowed('dziseldra.com', '/jobs')   open, certain
 GET https://dziseldra.com/jobs               200 ×2 (each read took minutes) — a community app's front, no card in the markup
+```
+
+## 2026-12-07 — l'hôte lent ne se lit plus comme un blocage (#1546)
+
+Lancé lors des runs vivants de #1398 T5, `list` n'imprimait **rien** pendant dix
+minutes. Ce n'était ni un blocage ni une absence de délai. Le fichier de règles a
+mis seul **61 s** à répondre, et une pile prise à 75 s était encore dans
+`socket.create_connection` : **l'hôte est lent à ACCEPTER la connexion**.
+
+- **Le délai de 180 s est raisonné** : c'est la réponse la plus lente mesurée
+  (108 s), plus deux tiers de marge. Ce n'est pas une devinette.
+- **Tant qu'une requête attend**, une ligne toutes les 20 s nomme l'hôte, le temps
+  écoulé et le délai. Une réponse rapide n'imprime rien.
+- **Une fin de transport** porte son instant UTC et se dit présumée passagère
+  jusqu'à ce qu'elle se répète. Elle va au relevé du matin.
+
+```
+2026-12-07 10:56–13:04Z  list (défaut, plafond 50 pages) · 800 émises, 800 id distincts
+                         title, url, id, posted 800/800 · 707 avec un contact retiré
+                         jusqu'à 140 s d'attente sur une page ; la pulsation a tenu
 ```

@@ -16,7 +16,6 @@ bebee.py
 computrabajo.py
 cubisima.py
 digitalrecruiters.py
-dziseldra.py
 empleate.py
 emploitic.py
 encuentra24.py
