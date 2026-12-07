@@ -69649,5 +69649,24 @@ class MyJobsReadsWhatIsOpenWhenItsPagerIsClosedAndTheWholeBoardFromItsSitemap(un
         self.assertTrue(r["detail_read"])
         self.assertIn("categories sum to 2 — they agree with the sitemap", err.getvalue())
 
+
+class WazefniSaysAnEmptyAnswerIsTheHostFailingNotTheShapeMoving(unittest.TestCase):
+    """#1625. On 2026-12-07 `api.php?action=get_jobs` answered 200 with ZERO bytes four times,
+    while the page still called it unchanged: a host failure, not a moved shape. The run says
+    so, dated, and ends on 6 -- never as a JSON error that reads like a broken adapter."""
+
+    def test_an_empty_200_is_said_dated_and_ends_on_six(self):
+        spec = importlib.util.spec_from_file_location("_t1625_wz", os.path.join(SCRIPTS, "wazefnisy.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        m.request = lambda url, accept=None: (200, "")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            m.board()
+        self.assertEqual(cm.exception.code, 6)
+        self.assertIn("EMPTY body at 20", err.getvalue())
+        self.assertIn("Presumed a host failure", err.getvalue())
+        self.assertNotIn("not JSON", err.getvalue())
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

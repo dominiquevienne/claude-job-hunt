@@ -1,6 +1,6 @@
 # Board measurement — Wazefni Syria (`www.wazefnisy.com/jobs/`, Syria): «وظفني سوريا — منصة الوظائف وفرص العمل في سوريا» — **888 adverts emitted against the 888 its own API sent, in one request**, 23 categories, 14 governorates, filed between 2025-07-15 and 2026-09-22; `wazefnisy.py` — Syria's first adapter, and the contacts (622 numbers, 476 inboxes) are dropped and named
 
-<!-- verified: 2026-09-22 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.wazefnisy.com -->
 <!-- script: wazefnisy.py -->
@@ -103,3 +103,18 @@ Aleppo 76, Rif Dimashq 57, Homs 55, Lattakia 51, Deir ez-Zor 50; remote 424,
 full-time 338, part-time 82, shifts 44; sales and marketing 266, other 108,
 translation 103, tech 96, engineering 70. Salary stated on 605 (SYP 487,
 USD 399 across the corpus), monthly 488, weekly 206, daily 112, hourly 82.
+
+## 2026-12-07 — `get_jobs` answers 200 with nothing (#1625)
+
+`GET /jobs/api.php?action=get_jobs` answered **HTTP 200 with 0 bytes** four times:
+14:57, 15:00 and 15:06Z, then 15:54Z with a browser's own `Accept: */*` and
+`Referer: /jobs/`.
+
+- **The route has not moved.** `/jobs/` is byte for byte the page measured before (md5
+  `76df6e248848`), and its `script.js` still calls `${API_URL}?action=get_jobs` with no option.
+- **The same `api.php` answers its other actions.** The empty answer is the host failing on this
+  action, for everyone; it is not a shape that moved.
+
+The adapter now says so: an empty 200 ends on exit 6 with its UTC instant. It is presumed
+transient until it repeats, and goes to the morning report. It says nothing about the board's
+size. **#1620 (the 9-digit floor) is to measure here once a corpus is served again.**
