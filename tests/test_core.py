@@ -66691,7 +66691,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 219, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live (2026-12-07)
+        self.assertGreaterEqual(n, 220, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07)
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -67189,6 +67189,54 @@ class JobivoireReadsAnAdvertWithoutAJobPostingFromThePageItself(unittest.TestCas
         rows = [json.loads(l) for l in out.getvalue().splitlines()]
         self.assertEqual([(r["id"], r["structured_data"]) for r in rows], [("AAA111", False), ("BBB222", True)])
         self.assertIn("1 of them carried no JobPosting", err.getvalue())
+
+
+class SubitoEndsItsWalkWhereTheRulesCloseThePagination(unittest.TestCase):
+    """#1452. `Disallow: */?o=*` to `*` closes subito's only pagination route
+    while page one stays open (measured 2026-12-07). The walk read page one and
+    then died with exit 7, a refusal for the whole run. It now asks the rules
+    BEFORE requesting page two, never requests it, and ends on what it read with
+    the closure named. When the rules allow page two, the walk still takes it."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1452_subito", os.path.join(SCRIPTS, "subito.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _walk(self, mod, page_two_allowed):
+        import argparse
+        import contextlib
+        asked = []
+        ads = {1: ["A1", "A2"], 2: ["B1"]}
+
+        def get(url):
+            asked.append(url)
+            n = int(url.rsplit("?o=", 1)[1]) if "?o=" in url else 1
+            return 200, n
+        mod.get = get
+        mod.stated = lambda body: (100, 50)
+        mod.adverts = lambda body: ([{"id": x} for x in ads.get(body, [])], 0)
+        mod.record = lambda ad: {"ledger_id": "subito:" + ad["id"], "title": "t", "url": "u"}
+        mod.robots_allowed = lambda host, path: (
+            {"allowed": True} if page_two_allowed or "?o=" not in path else
+            {"allowed": False, "reason": "`www.subito.it` refuses this path to `User-agent: *` — `Disallow: */?o=*`."})
+        err, out = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(max=None, page_size=None, no_notes=True))
+        return [json.loads(l)["ledger_id"] for l in out.getvalue().splitlines()], asked, err.getvalue()
+
+    def test_a_closed_page_two_is_never_requested_and_the_run_ends_on_page_one(self):
+        rows, asked, err = self._walk(self._m(), page_two_allowed=False)
+        self.assertEqual(rows, ["subito:A1", "subito:A2"])
+        self.assertEqual(len(asked), 1, "page two must not be requested")
+        self.assertIn("the pagination is CLOSED by the host's rules", err)
+        self.assertIn("Disallow: */?o=*", err)
+
+    def test_an_open_page_two_is_still_walked(self):
+        rows, asked, err = self._walk(self._m(), page_two_allowed=True)
+        self.assertEqual(rows, ["subito:A1", "subito:A2", "subito:B1"])
+        self.assertNotIn("CLOSED", err)
 
 
 if __name__ == "__main__":

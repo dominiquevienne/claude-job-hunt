@@ -1,6 +1,6 @@
 # Board measurement — Subito (`subito.it`, Italy): the classifieds board's employment section — 42 adverts a page and a total of 42 172 the payload states ITSELF
 
-<!-- verified: 2026-10-07 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.subito.it, subito.it -->
 <!-- script: subito.py -->
@@ -11,6 +11,26 @@
 <!-- content: measured · **read 2026-10-06: `/annunci-italia/vendita/offerte-lavoro/` answers 200 with 347 378 B (md5 `708509b70d60`)** and is the richest Italian listing of this tranche: a Next.js `__NEXT_DATA__`, **42 `<article>` elements**, and — the part that matters — **a total of 42 172 STATED IN THE PAYLOAD ITSELF, which is a witness that is not our extraction.** *A board that states its own count is the case this repository keeps asking for and rarely gets.* Rules `state: read`, `certain: True` on both host forms, no refusal naming us, **no `Crawl-delay`**, so the 2 s of our own pace apply. What is NOT established: whether 42 172 counts employment adverts or the whole classifieds section, the pagination, and the advert shape — **so 42 172 is recorded as the host's statement and never as a count of jobs** · 2026-10-06 -->
 <!-- witness: 42 306 stated by the host for the employment section, and **ATTRIBUTED** — the reserve this card carried («whether it counts the employment section or the whole site is the first thing to establish, and until then it bounds nothing») is LIFTED. *The discriminant is a SECOND section: `offerte-lavoro` answers `total` 42 306 with `totalPages` 1 411, `informatica` answers 298 478 with 9 950 — so `total` TRACKS THE QUERY and counts the section interrogated, not the site.* **And the host's own two fields check each other: 42 306 / 1 411 = 29.98 and 298 478 / 9 950 = 30.00, the same 30 per page on both** — a consistency that belongs to the host and not to our extraction. **The figure MOVES: this card recorded 42 172 this morning and the same key reads 42 306 at 17:26 UTC, +134 in a few hours** — so it is a reading with an hour and never a board size · 2026-10-06 -->
 <!-- witness: the payload's own stated total, 42 172 — **not our extraction, and not yet attributed**: whether it counts the employment section or the whole site is the first thing to establish, and until then it bounds nothing · 2026-10-06 -->
+
+## The pagination is closed to everyone — measured 2026-12-07 (#1452)
+
+`robots.txt` writes **`Disallow: */?o=*`** to `User-agent: *`. The listing's
+only pagination route is `?o=<n>`, so page two and every page after it are
+refused to everyone, while the section's first page stays open.
+`_robots.allowed` answers `True` on `/annunci-italia/vendita/offerte-lavoro/`
+and `False` on the same path with `?o=2`.
+
+**What `subito.py list` covers:**
+- the section's newest page only: 42 adverts on 2026-12-07 06:34Z, against
+  35 140 stated over 1 172 pages;
+- the walk asks the rules before requesting page two and never sends it;
+- it ends with exit 0 and says « the pagination is CLOSED by the host's
+  rules », quoting the rule. This is the same reading as `meteojob.md` and
+  `hellowork.md`: the cap, not the result count.
+
+**What it does not do:** nothing renames the parameter to pass the rule, because
+the rule's intention is the rule. Before 2026-12-07 the walk requested page two
+and died with exit 7, a refusal for a run that had read its page.
 
 ## Measured 2026-10-06 under the declared identity, one guard per host form
 
