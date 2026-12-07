@@ -10282,6 +10282,69 @@ class TheToolDoesNotPrintThatItIsABrowser(unittest.TestCase):
 
 
 
+class ZhaopinReadsPositionPathsAndRefusesTheRedirectIntoAQuery(unittest.TestCase):
+    """**`zhaopin.py`, 2026-12-07 (#1517).** The rules refuse every query string, `*/api/*` and
+    `/*.json*`; `/sou/jl530/` REDIRECTS to `/jobs/?jl=530`, refused. `/position/<slug>/` stays a
+    path and serves 20 national offers in `__INITIAL_STATE__.positionList`. No count is stated
+    (`positionCount` 0, `hasMore` False even for 会计), so the witness is internal and named:
+    cards served against records emitted, per position, and «the board's size is not known».
+    The redirect handler takes the guard again on the target. `displayPhoneNumber` is never
+    emitted. Mutated (`-B`, detached copy): the redirect re-gate removed → the redirect case
+    reddens; the dedup removed → the two-positions case reddens; the «size is not known»
+    sentence dropped → the same case reddens; a phone copied into the record → the phone case
+    reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zhaopin", os.path.join(SCRIPTS, "zhaopin.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(kw, cards):
+        st = {"queryParams": {"jl": "489", "kw": kw, "order": 11}, "positionList": cards, "hasMore": False, "positionCount": 0}
+        return "<html><script>window.__INITIAL_STATE__=" + json.dumps(st, ensure_ascii=False) + "</script></html>"
+
+    @staticmethod
+    def _card(n, name="Java开发", phone=""):
+        return {"number": f"CC1J{n}", "name": name, "companyName": "永芯科技", "workCity": "北京", "cityDistrict": "通州",
+                "salary60": "3-4.5万", "workingExp": "5-10年", "education": "本科", "publishTime": "2026-10-22 11:20:39",
+                "displayPhoneNumber": phone, "staffCard": {"staffName": "王"}}
+
+    def _search(self, pages):
+        mod = self._mod()
+        mod.get = lambda url: (200, pages[url.rstrip("/").rsplit("/", 1)[1]])
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_search(argparse.Namespace(position=list(pages), limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), out.getvalue()
+
+    def test_two_positions_sharing_an_offer_and_the_named_internal_witness(self):
+        rows, err, _ = self._search({"java": self._page("Java", [self._card(1), self._card(2)]),
+                                     "kuaiji": self._page("会计", [self._card(2), self._card(3, "会计")])})
+        self.assertEqual([r["id"] for r in rows], ["CC1J1", "CC1J2", "CC1J3"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["city"], rows[0]["position"]),
+                         ("https://www.zhaopin.com/jobdetail/CC1J1.htm", "永芯科技", "北京", "java"))
+        self.assertIn("kuaiji («会计», jl 489): 2 card(s) served, 1 new record(s).", err)
+        self.assertIn("**3 distinct offer(s)** from 4 card(s)", err)
+        self.assertIn("the board's size is not known from here", err)
+
+    def test_the_recruiters_phone_and_card_never_reach_the_output(self):
+        _, _, out = self._search({"java": self._page("Java", [self._card(1, phone="13800138000")])})
+        self.assertNotIn("13800138000", out)
+        self.assertNotIn("staff", out)
+
+    def test_a_redirect_is_gated_again_on_its_target(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: ({"allowed": False, "reason": "Disallow: /*?*"} if "?" in path
+                                                 else {"allowed": True, "reason": "open"})
+        h = mod.GatedRedirect()
+        req = urllib.request.Request("https://www.zhaopin.com/sou/jl530/")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+            h.redirect_request(req, None, 302, "Found", {}, "/jobs/?jl=530")
+        self.assertEqual(cm.exception.code, 7)
+
+
 class TheModuleNamesTheDirectivesItDoesNotActOn(unittest.TestCase):
     """`_DIRECTIVE` lists seven names as *what a rules file is made of*, and
     `_groups()` keeps four of them. **That gap was silent**: a host declaring
