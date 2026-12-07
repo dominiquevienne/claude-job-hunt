@@ -6739,7 +6739,6 @@ class TravelIsADegreeNotAFact(unittest.TestCase):
         self.assertTrue(value.startswith('"'), "the example is not a phrase")
 
 
-
 class TravelQuantityInWordsIsStillAQuantity(unittest.TestCase):
     """**A number written in letters is invisible to a pattern that looks for
     digits.** Issue #207: `_travel.py` required `\\d+` and the adjacency
@@ -9976,7 +9975,6 @@ class AFetchedBodyCarriesItsProvenanceOrIsNotWritten(unittest.TestCase):
         self.assertNotEqual(v["recorded"]["md5"], v["found"]["md5"])
 
 
-
 class ACrawlDelayIsADirectiveNotARemark(unittest.TestCase):
     """`ejob.az` names `ClaudeBot` to give it `Crawl-delay: 5` and forbids it
     nothing — **named, allowed, conditioned**. The parser dropped every line
@@ -10029,7 +10027,6 @@ class ACrawlDelayIsADirectiveNotARemark(unittest.TestCase):
                       "built, so an early return omits it entirely")
 
 
-
 class TheToolDoesNotPrintThatItIsABrowser(unittest.TestCase):
     """`UA` begins `Mozilla/5.0 (compatible; Claude-User; …)` — correct on the
     wire, and `UA.split("/")[0]` reports **"Mozilla"**.
@@ -10069,7 +10066,6 @@ class TheToolDoesNotPrintThatItIsABrowser(unittest.TestCase):
             self.assertEqual(m.shown_token(), "Claude-User")
         finally:
             m.UA = real
-
 
 
 class TheModuleNamesTheDirectivesItDoesNotActOn(unittest.TestCase):
@@ -10136,7 +10132,6 @@ class TheModuleNamesTheDirectivesItDoesNotActOn(unittest.TestCase):
                       "directive from a host that wrote none")
 
 
-
 class ADateMayCarryATimeButMustBeADate(unittest.TestCase):
     """The `content:` and `hosts-source:` guards wanted a bare `YYYY-MM-DD`.
 
@@ -10167,7 +10162,6 @@ class ADateMayCarryATimeButMustBeADate(unittest.TestCase):
             with self.subTest(value=v):
                 self.assertIsNone(re.fullmatch(DATE_OR_INSTANT, v),
                                   f"{v!r} is accepted as a date")
-
 
 
 class ADnsFailureIsTheResolversAnswerNotTheHosts(unittest.TestCase):
@@ -10205,7 +10199,6 @@ class ADnsFailureIsTheResolversAnswerNotTheHosts(unittest.TestCase):
                     "connection reset by peer", "", None):
             with self.subTest(why=why):
                 self.assertEqual(_robots._resolver_note(why), "")
-
 
 
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
@@ -10254,7 +10247,6 @@ class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
         self.assertIn("crawl_delay_s=delay", src,
                       "the tool computes a delay, waits for it, and does not "
                       "record it — which is the defect this class exists for")
-
 
 
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
@@ -10328,7 +10320,6 @@ class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
             _robots.ignored_for("User-agent: *\nSitemap: https://h/s.xml\n"))
 
 
-
 class TheSitemapReaderHasACaller(unittest.TestCase):
     """**Enumerated before wiring, the same severity applied to
     `_provenance`.** 106 `.py` files examined: **five** compose a sitemap path,
@@ -10396,7 +10387,6 @@ class TheSitemapReaderHasACaller(unittest.TestCase):
         self.assertNotIn('"/sitemap.xml"', block,
                          "the tool composes a fallback path when the host "
                          "declares none — which is the defect it exists for")
-
 
 
 class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
@@ -10575,7 +10565,6 @@ class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
             "called reads exactly like wired")
 
 
-
 class AVerdictNamesTheHostItWasComputedOn(unittest.TestCase):
     """`iqjscout.com` came back `allowed=True` — on rules read from
     `yadanoo.com`, after a 301 — and then answered 403.
@@ -10660,7 +10649,6 @@ class AVerdictNamesTheHostItWasComputedOn(unittest.TestCase):
                 self.assertNotIn("were read from", a["reason"] or "")
 
 
-
 class TheRecordSaysWhereTheBodyCameFrom(unittest.TestCase):
     """A provenance record that keeps only the *requested* URL cannot answer
     **which host is this body's** — the question it exists for.
@@ -10689,7 +10677,6 @@ class TheRecordSaysWhereTheBodyCameFrom(unittest.TestCase):
                       "the landing URL is recorded unconditionally, so it "
                       "cannot distinguish a host that moved from one that "
                       "did not")
-
 
 
 class ACitedMarkdownFileExists(unittest.TestCase):
@@ -10846,7 +10833,6 @@ class ACitedMarkdownFileExists(unittest.TestCase):
                     f"{citing} no longer cites {cited}")
 
 
-
 class TheRecordDescribesTheDocumentNotTheTransfer(unittest.TestCase):
     """`apec.fr` answers gzip without being asked: **14 171 bytes on the wire
     for a 65 551-byte page.** A record taken there describes the transfer.
@@ -10915,7 +10901,6 @@ class TheRecordDescribesTheDocumentNotTheTransfer(unittest.TestCase):
                       "the wire size is recorded even when nothing was "
                       "decoded, which makes it indistinguishable from the "
                       "document size")
-
 
 
 class ADirectiveAboveAnyGroupIsNotAnAbsence(unittest.TestCase):
@@ -11457,7 +11442,6 @@ class AnOverlapIsDeclaredOnBothSidesAndTheCopiesAgree(unittest.TestCase):
                                                 f"date — it does not age")
 
 
-
 class ASourceErrorRateIsAnIntervalAndNamesItsUnclassified(unittest.TestCase):
     """**#162. A discarded host leaves no trace, so a source's error rate is
     indemonstrable — and the tempting repair is to publish one anyway.**
@@ -11711,7 +11695,6 @@ class TheFetcherUsesTheSameTlsChainAsTheGuard(unittest.TestCase):
         self.assertNotIn("CERT_NONE", src)
 
 
-
 class TheHeadingAgreesWithTheContentLine(unittest.TestCase):
     """A disagreement between two files is found by comparing them. **A
     disagreement of one file with itself is found by nothing.**
@@ -11815,7 +11798,6 @@ class TheHeadingAgreesWithTheContentLine(unittest.TestCase):
         self.assertEqual(self._figures("The witness, and it converged"), set())
         self.assertEqual(self._figures("808, with no duplicates"), {808})
         self.assertEqual(self._figures("1 185 in a rolling window"), {1185})
-
 
 
 class TheBoardRenamedItsAdvertisementLinks(unittest.TestCase):
@@ -12018,7 +12000,6 @@ class ATarpitIsNotATransportFailure(unittest.TestCase):
                 self.assertIn(du, silence)
         self.assertIn("does not reach this host", injoignable)
         self.assertNotIn("stopped answering", silence)
-
 
 
 class TheAdvertisementAddressIsBuiltInOnePlace(unittest.TestCase):
@@ -12804,7 +12785,6 @@ class ACardDatesItself(unittest.TestCase):
                                    + ", ".join(gone))
 
 
-
 class TheTwoHalvesOfTheGuardAgreeOnEveryField(unittest.TestCase):
     """`_robots.allowed("www.hays.fr", "/")` returned `crawl_delay = None`
     two minutes after `verdict()` returned `10.0` for the same host, on a clean
@@ -12888,7 +12868,6 @@ class TheTwoHalvesOfTheGuardAgreeOnEveryField(unittest.TestCase):
             with self.subTest(field=k):
                 self.assertIn(k, a)
                 self.assertNotIn(k, v)
-
 
 
 class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
@@ -13000,7 +12979,6 @@ class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
         self.assertNotEqual(
             ua.split("/")[0], "Chrome",
             "the wire carries a browser's product token")
-
 
 
 class AnExitCodeMeansTheSameThingInEveryAdapter(unittest.TestCase):
@@ -13173,7 +13151,6 @@ class EveryPacedAdapterActuallyWaits(unittest.TestCase):
                                  f"{mod} paced the wrong host: {set(waits)}")
 
 
-
 class AFieldNobodyCarriedIsNotNone(unittest.TestCase):
     """**A `.get()` on a key never carried is indiscernible from a key carried
     whose value is legitimately `None`.**
@@ -13288,7 +13265,6 @@ class AFieldNobodyCarriedIsNotNone(unittest.TestCase):
         self.assertIsNone(a.get("no_such_field"))
 
 
-
 class TheRetryAsksAgainOnlyWhereAskingAgainCanHelp(unittest.TestCase):
     """`bin/fetch-body.py` made **three attempts** on the rules file of a host
     answering **400**. Retrying a rules file is defensible; retrying a
@@ -13380,7 +13356,6 @@ class TheRetryAsksAgainOnlyWhereAskingAgainCanHelp(unittest.TestCase):
         `no-rules-400`, `certain` false: asked once, opened on a policy."""
         n, v = self._attempts(400)
         self.assertEqual((n, v["state"], v["sweep"], v["certain"], v["rule_kind"]), (1, "no-rules", True, False, "no-rules-400"))
-
 
 
 class PaceArithmeticIsTestedAndNotOnlyItsWiring(unittest.TestCase):
@@ -13687,7 +13662,6 @@ class TheRateThatBindsUsIsTheOneThatNamesUs(unittest.TestCase):
             _robots.delay_for("User-agent: *\nCrawl-delay: 30\n"), 30.0)
 
 
-
 class ABenchFileSaysWhenItIsFinished(unittest.TestCase):
     """A count taken from the bench's own output file gave **23 rows for 24
     mutations**. The number was not wrong — it was one second stale, because
@@ -13781,7 +13755,6 @@ class ABenchFileSaysWhenItIsFinished(unittest.TestCase):
                       "nothing restores the tracked files a mutation edited")
 
 
-
 class TheOfflineCheckBlocksBeforeItChecks(unittest.TestCase):
     """`bin/tests-offline.py` verifies its own block in both directions — and
     **no self-check catches its own absence.** Removing the `_block()` call
@@ -13823,7 +13796,6 @@ class TheOfflineCheckBlocksBeforeItChecks(unittest.TestCase):
         a network call — which is how two tests were first mis-reported as
         reaching the network."""
         self.assertIn('"127.0.0.1"', self._src())
-
 
 
 class ARefusalLeavesARecord(unittest.TestCase):
@@ -13945,7 +13917,6 @@ class ARefusalLeavesARecord(unittest.TestCase):
         self.assertIn("body_kept", str(cm.exception))
 
 
-
 class NoGroupAtAllIsNotTheStarGroup(unittest.TestCase):
     """`group_for` answered `"*"` both when a catch-all record applied and when
     **nothing applied at all.** One value, two facts — and no caller could tell
@@ -13991,7 +13962,6 @@ class NoGroupAtAllIsNotTheStarGroup(unittest.TestCase):
             "User-agent: *\nDisallow:\n", agents=("claude-user",))
         self.assertEqual(token, "*")
         self.assertEqual((dis, allow), ([""], []))
-
 
 
 class ThreeRefusalsThreeCodes(unittest.TestCase):
@@ -14069,7 +14039,6 @@ class ThreeRefusalsThreeCodes(unittest.TestCase):
             self._code({"allowed": True, "reason": "permitted"}, 200), 0)
 
 
-
 class ARefusalRecordsWhoAnswered(unittest.TestCase):
     """A refusal record carried status, bytes, md5, identity, time and rate —
     **and no header at all**. So the strongest thing it could say was *the same
@@ -14137,17 +14106,6 @@ class ARefusalRecordsWhoAnswered(unittest.TestCase):
         self.assertIn("vendor=heads", src[i:i + 500],
                       "a refusal is recorded without saying who answered, so "
                       "the record can only ever say *the same short string*")
-
-
-
-
-
-
-
-
-
-
-
 
 
 class TheWorkspaceCascadeKeepsTheOrderThatWasDecided(unittest.TestCase):
@@ -18650,6 +18608,105 @@ class OneSitemapSevenTimesTheBoardAndTheListingStatesTheCount(unittest.TestCase)
         d = self._ad(self._mod(), self._ld(title="Accountant", description="<p>Books and ledgers.</p>",
                                            jobLocation={"@type": "Place", "address": {"addressLocality": "Athens", "addressCountry": "Greece"}}))
         self.assertEqual((d["country"], d["language"], d["city"], d["region"]), ("Greece", "en", "Athens", None))
+
+
+class JobfinderLuAsksOnceForTheCumulativePageThatHoldsEveryOffer(unittest.TestCase):
+    """**`jobfinder_lu.py`, 2026-12-07 (#1428).** Jobfinder.lu serves its react-query state in
+    `__NEXT_DATA__`; `?page=N` is a «load more» — the first N × 20 offers from offset 0
+    (`?page=17` served all 337 on 2026-12-07). The adapter reads page one for `meta.hits`,
+    then asks ONCE for `?page=ceil(hits/20)`; the distinct ids are printed beside `hits`.
+    The title comes from the one language slot filled (`title_slot` — a slot, not a
+    language). `ad` names the filter ids through the `filters` query of `/en/jobs`, never
+    emits the company's `contact`, and replaces e-mail addresses and telephone numbers in
+    the description by markers (#1238/#1321). Mutated (`-B`, detached copy): `ceil` made
+    `floor` → the fake is asked for `?page=2` instead of 3 and raises; the dedup removed →
+    the equal case reddens; «short» made «equal» → the gap case reddens; `en`-first
+    dropped from `one_language` → the slot case reddens; the scrub bypassed → the contacts
+    case reddens; the company `contact` emitted → the contacts case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobfinder_lu", os.path.join(SCRIPTS, "jobfinder_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(queries):
+        d = {"props": {"pageProps": {"dehydratedState": {"mutations": [], "queries": [
+            {"queryKey": k, "state": {"data": v}} for k, v in queries]}}}, "page": "/jobs"}
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(d) + "</script></html>"
+
+    @staticmethod
+    def _offer(i, title, company="Acme SA"):
+        return {"offer": {"id": f"{i:024x}", "title": title, "visible_online": "2026-12-03T00:00:00.000000+00:00",
+                          "online_until": "2027-02-02T00:00:00.000000+00:00", "is_premium": False, "status": "online"},
+                "company": {"id": "c1", "name": company, "slug": "acme-sa"}}
+
+    FILTERS = [{"id": "g1", "title": {"fr": "Type de Contrat", "en": "Contract"},
+                "filters": [{"id": "f1", "title": {"fr": "CDI", "en": "Permanent"}, "filters": []}]}]
+
+    def _list(self, offers, hits):
+        mod = self._mod()
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = 1 if url.endswith("/en/jobs") else int(url.rsplit("page=", 1)[1])
+            if n not in (1, -(-hits // 20)):
+                raise AssertionError(f"asked for a page the walk should not: {url}")
+            meta = {"hits": hits, "offset": 0, "limit": 20, "facet": {"status": {"online": hits}}}
+            return 200, self._page([(["search", {"page": n}], {"offers": offers[:20 * n], "meta": meta}), (["filters"], self.FILTERS)])
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), asked
+
+    def test_one_request_for_the_last_cumulative_page_and_the_count_is_equal(self):
+        offers = [self._offer(i, {"en": f"Job {i}"}) for i in range(1, 42)] + [self._offer(41, {"en": "Job 41"})]
+        rows, err, asked = self._list(offers, 41)
+        self.assertEqual(asked, ["https://www.jobfinder.lu/en/jobs", "https://www.jobfinder.lu/en/jobs?page=3"])
+        self.assertEqual(len(rows), 41)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["url"]),
+                         (f"jobfinder_lu:{1:024x}", f"https://www.jobfinder.lu/en/jobs/{1:024x}"))
+        self.assertIn("41 emitted, the board states 41 — equal.", err)
+
+    def test_fewer_offers_than_hits_is_named_short(self):
+        offers = [self._offer(i, {"en": f"Job {i}"}) for i in range(1, 31)]
+        rows, err, _ = self._list(offers, 33)
+        self.assertIn("30 emitted, the board states 33 — 3 short.", err)
+        self.assertNotIn("equal", err)
+
+    def test_the_title_is_the_filled_slot_en_first(self):
+        mod = self._mod()
+        # `de` sorts before `en`: an alphabetical walk would answer «Buchhalter», so the case can fail
+        self.assertEqual(mod.one_language({"de": "Buchhalter", "en": "Accountant"}), ("Accountant", "en"))
+        self.assertEqual(mod.one_language({"lb": "Schräiner", "en": "  "}), ("Schräiner", "lb"))
+
+    def test_the_advertisement_withholds_the_company_contact_and_the_texts_contacts(self):
+        mod = self._mod()
+        offer = {"offer": {"id": "6b1187bff8326cc78f23f4b2", "status": "online", "visible_online": "2026-12-03T00:00:00.000000+00:00",
+                           "apply_before": "2027-02-02T00:00:00.000000+00:00",
+                           "job": {"title": {"en": "Un(e) collaborateur(trice)"}, "reference": "",
+                                   "description": {"en": "<p>CDI</p><p>T&eacute;l. : 51 64 62</p><p>E-mail : <a href=\"mailto:notaire@x.lu\">notaire@x.lu</a></p><p>Avant le 31/12/2026</p>"},
+                                   "hours_per_week": 40, "fixed_term_months": None, "filters": ["f1"]}},
+                 "company": {"id": "c", "name": "Etude X", "slug": "etude-x",
+                             "contact": {"address": {"address": "B.P. 112", "city": "DUDELANGE", "postal_code": "3402"},
+                                         "phone": "51 64 62", "mail": "notaire@x.lu", "fax": "51 19 51"}}}
+        pages = {"https://www.jobfinder.lu/en/jobs/6b1187bff8326cc78f23f4b2": self._page([(["offers", "6b1187bff8326cc78f23f4b2"], offer)]),
+                 "https://www.jobfinder.lu/en/jobs": self._page([(["filters"], self.FILTERS)])}
+        mod.get = lambda u: (200, pages[u])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(id=None, url="https://www.jobfinder.lu/jobs/6b1187bff8326cc78f23f4b2", no_names=False))
+        d = json.loads(out.getvalue())
+        self.assertEqual(d["description"], "CDI\nTél. : [telephone withheld]\nE-mail : [e-mail withheld]\nAvant le 31/12/2026")
+        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["email", "telephone"], True))
+        self.assertEqual((d["criteria"], d["employer_city"], d["hours_per_week"]), ({"Contract": ["Permanent"]}, "DUDELANGE", 40))
+        flat = json.dumps(d)
+        self.assertNotIn("notaire@x.lu", flat)
+        self.assertNotIn("51 64 62", flat)
+        self.assertNotIn("B.P. 112", flat)
 
 
 class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCase):
@@ -29644,7 +29701,6 @@ class AnATSWhoseTenantPageCarriesItsOwnCareersTokenAndWhoseAPIListsThePositionsW
         self.assertEqual(cm.exception.code, 2)
 
 
-
 class ASizeWhoseThousandsGroupIsAStatusCodeIsNotARefusal(unittest.TestCase):
     """2026-09-18 — `bin/country-boards.py` read «56 429 B» on a served page
     (`gov-vc`, HTTP 200 ×2) as an HTTP 429 and made the card an indeterminate,
@@ -29689,7 +29745,6 @@ class ASizeWhoseThousandsGroupIsAStatusCodeIsNotARefusal(unittest.TestCase):
         self.assertIsNone(mod.refusal_of(by["served"]))
         r = mod.refusal_of(by["refused"])
         self.assertEqual((r["status"], r["date"]), ("429", "2026-09-18"))
-
 
 
 class ARefusalIsAStatusTheCardDECLARESAndNotOneItsProseMENTIONS(unittest.TestCase):
@@ -30361,7 +30416,6 @@ class AByteOrderMarkBeforeTheFirstUserAgentDoesNotOrphanItsRules(unittest.TestCa
             _robots._ALIAS.clear()
 
 
-
 class AnATSWhoseTenantPageIssuesAnAnonymousTokenAndWhoseSearchAPIPagesTheRequisitionsWithTheirStatedCount(unittest.TestCase):
     """**`cornerstone.py`, 2026-09-19 (#456).** Cornerstone OnDemand: the
     tenant's career site `<slug>.csod.com/ux/ats/careersite/<site>/home` is
@@ -30507,7 +30561,6 @@ class AnATSWhoseTenantPageIssuesAnAnonymousTokenAndWhoseSearchAPIPagesTheRequisi
         self.assertEqual(mod.tenant_of("https://laerdal.csod.com/ux/ats/careersite/4/home?c=laerdal"), ("laerdal", "4"))
 
 
-
 class AHospitalityATSWhosePortalAsksTheGatewayForItsBrandThenItsJobsAndStatesTheCountTwice(unittest.TestCase):
     """**`harri.py`, 2026-09-19 (#457).** Harri: `harri.com/<slug>` is a shell;
     the app asks `gateway.harri.com` for the brand behind the slug
@@ -30637,7 +30690,6 @@ class AHospitalityATSWhosePortalAsksTheGatewayForItsBrandThenItsJobsAndStatesThe
                 mod.tenant_of(bad)
             self.assertEqual(cm.exception.code, 2, bad)
         self.assertEqual(mod.tenant_of("https://harri.com/HHospitality"), "HHospitality")
-
 
 
 class AnATSWhosePortalPostsItsSearchWithNextAuthsCSRFTokenAndDehydratesTheRequisitionInItsPage(unittest.TestCase):
@@ -30779,7 +30831,6 @@ class AnATSWhosePortalPostsItsSearchWithNextAuthsCSRFTokenAndDehydratesTheRequis
         self.assertEqual(mod.tenant_of("https://jobs.dayforcehcm.com/fr-CA/car/CANDIDATEPORTAL", "X", "en-US"), ("fr-CA", "car", "CANDIDATEPORTAL"))
 
 
-
 class ASmallBusinessATSWhoseHostedCareersPageRendersEveryPositionAsACardAndWhosePositionPageCarriesAJobPosting(unittest.TestCase):
     """**`betterteam.py`, 2026-09-20 (#459).** Betterteam: `<slug>.betterteam.com`
     is server-rendered — one card per position («Current Positions»: a title
@@ -30889,7 +30940,6 @@ class ASmallBusinessATSWhoseHostedCareersPageRendersEveryPositionAsACardAndWhose
                 mod.tenant_of(bad)
             self.assertEqual(cm.exception.code, 2, bad)
         self.assertEqual(mod.tenant_of("https://careers.betterteam.com/"), "careers")
-
 
 
 class AnATSWhoseCareersPageCarriesEveryJobInItsOwnPageDataAndWritesCountriesInThreeLetters(unittest.TestCase):
@@ -31007,7 +31057,6 @@ class AnATSWhoseCareersPageCarriesEveryJobInItsOwnPageDataAndWritesCountriesInTh
         spec.loader.exec_module(iso)
         self.assertEqual([iso.alpha2(x) for x in ("PHL", "usa", "MEX", "IRL", "CHN", "US", "XYZ", None)], ["PH", "US", "MX", "IE", "CN", "US", "XYZ", None])
         self.assertGreater(len(iso.ALPHA3_TO_2), 240)
-
 
 
 class AnATSWhoseCareerCenterListsRequisitionsByAOneBasedSkipCappedAtTwentyAndStatesTheTotal(unittest.TestCase):
@@ -40144,7 +40193,6 @@ class TwoTablesOfOneSystemAndACountThatSeesWhatATotalCannot(unittest.TestCase):
                 self.assertEqual(cm.exception.code, 7)
 
 
-
 class AListThatResetsItselfAndThreeMeaningsOfABarrenRound(unittest.TestCase):
     """**`mellikar.py`, 2026-09-23 (#631).** A WebForms board walked by postback whose list **resets
     itself to its first slice** — twice in eight rounds, measured. Every other adapter here stops when
@@ -42462,7 +42510,6 @@ class OneVendorTwoFrontsAndAStructuredFieldWrongOnBoth(unittest.TestCase):
         self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
 
 
-
 class ACardThatConcludesOpenAndCertainSaysNothingOfTheRate(unittest.TestCase):
     """**The card side of `Crawl-delay`, and the sibling of
     `AnAdapterThatFetchesTwiceConsultsTheHostsRate`.** That one asks whether the
@@ -43177,7 +43224,6 @@ class TwoFacetListsOfEqualSizeAndAClampDownstreamOfTheWitness(unittest.TestCase)
         self.assertIn("not an empty board", err)
 
 
-
 class APagerThatAdvancesAndABoardThatStoppedPublishing(unittest.TestCase):
     '''**`kktcportal.py`, 2026-10-01 (#724).** Northern Cyprus's regional portal.
     Four things, and the first is notable for being the absence of a defect:
@@ -43388,7 +43434,6 @@ class APagerThatAdvancesAndABoardThatStoppedPublishing(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             mod.request("https://example.org/is-ilanlari")
         self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
-
 
 
 class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
@@ -43632,7 +43677,6 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             mod.request("https://example.org/tr/jobs")
         self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
-
 
 
 class AFeedThatCONTAINSThePagerAndAWithholdingThatMustNotEatAStandard(unittest.TestCase):
@@ -48462,7 +48506,6 @@ class ACellIsAFunctionOfTheCardsContentAlone(unittest.TestCase):
         for nom, card, _ in self._longues(mod, racine)[:40]:
             with self.subTest(carte=nom):
                 self.assertEqual(mod.covers_text(card), mod.covers_text(card))
-
 
 
 class IsgarDropsNamedContactsAndScrubsProseAndTakesAChunkAtItsDeclaredLength(unittest.TestCase):
@@ -53648,8 +53691,6 @@ class TheAdPageIsReadByLabelBoundaryAndTheRedactionIsRedoneOnWhatIsExtracted(
         self.assertEqual(out["valid_through"], "2026-10-30",
                          "and it must not take the neighbouring fields with "
                          "it: `Expiry Date` is still bounded by `Company:`")
-
-
 
 
 class TheDom767AdIsReadInsideItsContainerAndAContactLabelIsWithheldAlways(
@@ -62763,8 +62804,6 @@ class TheStateColumnNamesWhatItReadAndWhereItCameFrom(unittest.TestCase):
         self.assertFalse(any("etat" in a for a in d["applications"]))
 
 
-
-
 class ThePrefillProposesAndSavesNothing(unittest.TestCase):
     """#1307 tranche 3 — `jobroom_sync.py prefill`.
 
@@ -64327,7 +64366,6 @@ class TheUnionNeverBlanksACellTheSheetOwns(unittest.TestCase):
         mod.say_kept(counts)
 
 
-
 class CareersMalawiReadsItsWholeListFromOnePageAndItsCountFromTheRest(unittest.TestCase):
     """#677 — `careersmw.py`. The list is ONE server-rendered page
     (`/?job_all=1`); the employer and the place exist only on its cards; the
@@ -65271,7 +65309,6 @@ class APremisesStreetIsNamedWhenTheJobPostingFilledItAndOnlyThen(unittest.TestCa
     def test_seemehired(self): self._both_ways("seemehired")
 
 
-
 class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestCase):
     """**#1321, the four adapters that drop a whole HTML block.** varbi's people rows,
     reachmee's `section.contact` and prace.cz's «Kontaktní údaje» are never emitted, and
@@ -65432,7 +65469,6 @@ class TheTenScrubOnlyAdaptersDeclareWhatTheirScrubTookAndOnlyThat(unittest.TestC
                     self.assertNotIn(href, raw)
                 else:
                     self.assertEqual(r["apply_url"], href)
-
 
 
 class AContactBlockOrStreetNoScrubMarksIsNamedOnTheFiveAdapters(unittest.TestCase):
@@ -67577,104 +67613,6 @@ class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
             mod.cmd_ad(argparse.Namespace(id="100", url=None))
         self.assertEqual(cm.exception.code, 3)
 
-
-class JobfinderLuAsksOnceForTheCumulativePageThatHoldsEveryOffer(unittest.TestCase):
-    """**`jobfinder_lu.py`, 2026-12-07 (#1428).** Jobfinder.lu serves its react-query state in
-    `__NEXT_DATA__`; `?page=N` is a «load more» — the first N × 20 offers from offset 0
-    (`?page=17` served all 337 on 2026-12-07). The adapter reads page one for `meta.hits`,
-    then asks ONCE for `?page=ceil(hits/20)`; the distinct ids are printed beside `hits`.
-    The title comes from the one language slot filled (`title_slot` — a slot, not a
-    language). `ad` names the filter ids through the `filters` query of `/en/jobs`, never
-    emits the company's `contact`, and replaces e-mail addresses and telephone numbers in
-    the description by markers (#1238/#1321). Mutated (`-B`, detached copy): `ceil` made
-    `floor` → the fake is asked for `?page=2` instead of 3 and raises; the dedup removed →
-    the equal case reddens; «short» made «equal» → the gap case reddens; `en`-first
-    dropped from `one_language` → the slot case reddens; the scrub bypassed → the contacts
-    case reddens; the company `contact` emitted → the contacts case reddens."""
-
-    def _mod(self):
-        spec = importlib.util.spec_from_file_location("_jobfinder_lu", os.path.join(SCRIPTS, "jobfinder_lu.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-
-    @staticmethod
-    def _page(queries):
-        d = {"props": {"pageProps": {"dehydratedState": {"mutations": [], "queries": [
-            {"queryKey": k, "state": {"data": v}} for k, v in queries]}}}, "page": "/jobs"}
-        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(d) + "</script></html>"
-
-    @staticmethod
-    def _offer(i, title, company="Acme SA"):
-        return {"offer": {"id": f"{i:024x}", "title": title, "visible_online": "2026-12-03T00:00:00.000000+00:00",
-                          "online_until": "2027-02-02T00:00:00.000000+00:00", "is_premium": False, "status": "online"},
-                "company": {"id": "c1", "name": company, "slug": "acme-sa"}}
-
-    FILTERS = [{"id": "g1", "title": {"fr": "Type de Contrat", "en": "Contract"},
-                "filters": [{"id": "f1", "title": {"fr": "CDI", "en": "Permanent"}, "filters": []}]}]
-
-    def _list(self, offers, hits):
-        mod = self._mod()
-        asked = []
-
-        def get(url):
-            asked.append(url)
-            n = 1 if url.endswith("/en/jobs") else int(url.rsplit("page=", 1)[1])
-            if n not in (1, -(-hits // 20)):
-                raise AssertionError(f"asked for a page the walk should not: {url}")
-            meta = {"hits": hits, "offset": 0, "limit": 20, "facet": {"status": {"online": hits}}}
-            return 200, self._page([(["search", {"page": n}], {"offers": offers[:20 * n], "meta": meta}), (["filters"], self.FILTERS)])
-        mod.get = get
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
-        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), asked
-
-    def test_one_request_for_the_last_cumulative_page_and_the_count_is_equal(self):
-        offers = [self._offer(i, {"en": f"Job {i}"}) for i in range(1, 42)] + [self._offer(41, {"en": "Job 41"})]
-        rows, err, asked = self._list(offers, 41)
-        self.assertEqual(asked, ["https://www.jobfinder.lu/en/jobs", "https://www.jobfinder.lu/en/jobs?page=3"])
-        self.assertEqual(len(rows), 41)
-        self.assertEqual((rows[0]["ledger_id"], rows[0]["url"]),
-                         (f"jobfinder_lu:{1:024x}", f"https://www.jobfinder.lu/en/jobs/{1:024x}"))
-        self.assertIn("41 emitted, the board states 41 — equal.", err)
-
-    def test_fewer_offers_than_hits_is_named_short(self):
-        offers = [self._offer(i, {"en": f"Job {i}"}) for i in range(1, 31)]
-        rows, err, _ = self._list(offers, 33)
-        self.assertIn("30 emitted, the board states 33 — 3 short.", err)
-        self.assertNotIn("equal", err)
-
-    def test_the_title_is_the_filled_slot_en_first(self):
-        mod = self._mod()
-        # `de` sorts before `en`: an alphabetical walk would answer «Buchhalter», so the case can fail
-        self.assertEqual(mod.one_language({"de": "Buchhalter", "en": "Accountant"}), ("Accountant", "en"))
-        self.assertEqual(mod.one_language({"lb": "Schräiner", "en": "  "}), ("Schräiner", "lb"))
-
-    def test_the_advertisement_withholds_the_company_contact_and_the_texts_contacts(self):
-        mod = self._mod()
-        offer = {"offer": {"id": "6b1187bff8326cc78f23f4b2", "status": "online", "visible_online": "2026-12-03T00:00:00.000000+00:00",
-                           "apply_before": "2027-02-02T00:00:00.000000+00:00",
-                           "job": {"title": {"en": "Un(e) collaborateur(trice)"}, "reference": "",
-                                   "description": {"en": "<p>CDI</p><p>T&eacute;l. : 51 64 62</p><p>E-mail : <a href=\"mailto:notaire@x.lu\">notaire@x.lu</a></p><p>Avant le 31/12/2026</p>"},
-                                   "hours_per_week": 40, "fixed_term_months": None, "filters": ["f1"]}},
-                 "company": {"id": "c", "name": "Etude X", "slug": "etude-x",
-                             "contact": {"address": {"address": "B.P. 112", "city": "DUDELANGE", "postal_code": "3402"},
-                                         "phone": "51 64 62", "mail": "notaire@x.lu", "fax": "51 19 51"}}}
-        pages = {"https://www.jobfinder.lu/en/jobs/6b1187bff8326cc78f23f4b2": self._page([(["offers", "6b1187bff8326cc78f23f4b2"], offer)]),
-                 "https://www.jobfinder.lu/en/jobs": self._page([(["filters"], self.FILTERS)])}
-        mod.get = lambda u: (200, pages[u])
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            mod.cmd_ad(argparse.Namespace(id=None, url="https://www.jobfinder.lu/jobs/6b1187bff8326cc78f23f4b2", no_names=False))
-        d = json.loads(out.getvalue())
-        self.assertEqual(d["description"], "CDI\nTél. : [telephone withheld]\nE-mail : [e-mail withheld]\nAvant le 31/12/2026")
-        self.assertEqual((d["withheld_fields"], d["contacts_withheld"]), (["email", "telephone"], True))
-        self.assertEqual((d["criteria"], d["employer_city"], d["hours_per_week"]), ({"Contract": ["Permanent"]}, "DUDELANGE", 40))
-        flat = json.dumps(d)
-        self.assertNotIn("notaire@x.lu", flat)
-        self.assertNotIn("51 64 62", flat)
-        self.assertNotIn("B.P. 112", flat)
 
 
 if __name__ == "__main__":
