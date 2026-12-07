@@ -13,7 +13,6 @@ apec.py
 ats.py
 batiactu.py
 bebee.py
-business_tm.py
 computrabajo.py
 cubisima.py
 digitalrecruiters.py

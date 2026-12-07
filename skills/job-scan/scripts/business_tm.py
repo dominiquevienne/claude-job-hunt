@@ -125,6 +125,7 @@ import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import html as htmlmod
 import json
+import time
 import re
 import urllib.error
 import urllib.parse
@@ -224,8 +225,22 @@ def gate(url):
 
 
 # This host publishes NO Crawl-delay. That is not an absence of a limit, so the floor
-# is ours: ten seconds, the cadence exercised during the measurement without incident.
-_PACE = Pace(HOST, own=10.0)
+# is ours: ten seconds, and it is MEASURED rather than chosen -- the whole walk of
+# 2026-10-29 (141 pages, then the sitemap) ran at it without incident, and no shorter
+# cadence has ever been exercised here. A silent host elsewhere in this repository raised
+# an interstitial after nine requests in two and a half minutes. What #1545 found was not
+# the floor but the SILENCE: 23 minutes with nothing printed reads exactly like a hang,
+# so the cost is said up front and progress at least every PROGRESS_EVERY seconds.
+OWN_DELAY = 10.0
+_PACE = Pace(HOST, own=OWN_DELAY)
+
+# A progress line at least this often, so that a long walk never looks like a hang.
+PROGRESS_EVERY = 45.0
+
+# #1398 T5: what a `list` run must produce to count as working -- measured LIVE on
+# 2026-12-07 10:50-11:14Z, a whole walk of 141 pages (#1545): title, url, ledger_id,
+# posted filled on all 1 410 records, 1 410 distinct; 28 progress lines on the way.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "posted"), "sweep": ("list",)}
 
 
 def get(url):
@@ -417,9 +432,21 @@ def sitemap_ids():
     return ids, None
 
 
+def plan(pages, details):
+    """What the walk will cost, said BEFORE it is made: requests and minutes."""
+    reqs = pages + (details or 0)
+    mins = reqs * OWN_DELAY / 60
+    return (f"the pager names {pages} page(s); this run will make about {reqs} request(s)"
+            + (f" ({details} of them one per notice, for --details)" if details else "")
+            + f", {OWN_DELAY:g} s apart: about {mins:.0f} minute(s). A progress line "
+            f"follows at least every {PROGRESS_EVERY:.0f} s.")
+
+
 def cmd_list(a):
     rows, dropped, pages, n = [], 0, 0, 1
     seen, last = set(), None
+    clock = time.monotonic()
+    said = clock
     end = "walked to the last page the pager names"
     while True:
         url = SECTION if n == 1 else PAGE.format(page=n)
@@ -434,6 +461,11 @@ def cmd_list(a):
         pages += 1
         if n == 1:
             last = max((int(x) for x in PAGER_RE.findall(body)), default=1)
+            todo = min(last, a.max_pages) if a.max_pages else last
+            per_page = 10
+            details = (min(a.limit, todo * per_page) if a.limit else todo * per_page) \
+                if a.details else 0
+            note(plan(todo, details))
         got, bad = listing(body, url)
         dropped += len(bad)
         if not got:
@@ -444,6 +476,11 @@ def cmd_list(a):
                 continue
             seen.add(r["id"])
             rows.append(r)
+        now = time.monotonic()
+        if now - said >= PROGRESS_EVERY:
+            note(f"progress: page {pages} of {last} read, {th(len(rows))} vacancy(ies) so "
+                 f"far, {now - clock:.0f} s elapsed")
+            said = now
         if a.max_pages and pages >= a.max_pages:
             end = f"capped by --max-pages at {pages} of {last}"
             break
@@ -453,8 +490,13 @@ def cmd_list(a):
 
     out = rows[:a.limit] if a.limit else rows
     if a.details:
-        for r in out:
+        for i, r in enumerate(out, 1):
             r.update({k: v for k, v in notice(r["url"]).items() if v is not None})
+            now = time.monotonic()
+            if now - said >= PROGRESS_EVERY:
+                note(f"progress: notice {i} of {len(out)} read for --details, "
+                     f"{now - clock:.0f} s elapsed")
+                said = now
     for r in out:
         print(json.dumps(r, ensure_ascii=False))
 
@@ -494,7 +536,7 @@ def cmd_list(a):
              "next element -- 141 to 236 characters over the 38 items measured, 37 of them "
              "ending in the host's ellipsis. The employer and the region come from the "
              "LISTING (37 of 38 carry both); only the FULL text needs `--details`, one "
-             "request per notice at 10 s apart. **No contact is emitted on "
+             f"request per notice at {OWN_DELAY:g} s apart. **No contact is emitted on "
              "either path**: the teaser is scrubbed and the scrub FIRES on 4 of the 1 408 "
              "(three a phone, one an address), while a notice page carries the "
              "advertiser's phone and mail in a labelled `place-info` pair, again in its free "
@@ -534,7 +576,8 @@ def main():
                     "and never the flat `/work/<id>` space of the sitemap, which carries no "
                     "category. Every record is asserted to declare itself a vacancy twice.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("list", help="every vacancy the section pager names, 10 s apart")
+    s = sub.add_parser("list", help="every vacancy the section pager names, "
+                                    f"{OWN_DELAY:g} s apart; the cost is said up front")
     s.add_argument("--limit", type=int)
     s.add_argument("--max-pages", type=int, help="stop after N pages")
     s.add_argument("--details", action="store_true",

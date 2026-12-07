@@ -67506,7 +67506,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 262, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550
+        self.assertGreaterEqual(n, 263, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550, +1 business_tm #1545
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -68839,6 +68839,37 @@ class AScrubSparesADateNotANumberThatHoldsOne(unittest.TestCase):
         self.assertEqual(hits, [], "a scrub spares a candidate that merely CONTAINS a date: use _withheld.is_date")
         self.assertTrue(bad.search('PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s)'))
         self.assertFalse(bad.search('PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)'))
+
+
+class BusinessTmSaysItsCostUpFrontAndProgressesWhileItWalks(unittest.TestCase):
+    """#1545. The default `list` walks 141 pages 10 s apart and printed NOTHING for 23
+    minutes: to a caller that is a hang. The cost is said after page one, before the walk,
+    and a progress line follows at least every PROGRESS_EVERY seconds."""
+
+    def test_plan_then_progress_then_rows(self):
+        import types
+        spec = importlib.util.spec_from_file_location(
+            "_business_tm_1545", str(pathlib.Path(SCRIPTS) / "business_tm.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        listing = TheBusinessTmFloorIsPositiveAndTheSectionParameterIsAWhitelist.LISTING
+        pager = "".join(f'<a href="?path=rabota%2Fvakansii&page={n}">{n}</a>' for n in range(1, 6))
+        bodies = iter([listing + pager] + [listing.replace("5622", str(5600 + k)).replace("4125", str(4100 + k))
+                                           for k in range(1, 5)])
+        m.get = lambda url: (200, next(bodies))
+        tick = iter(range(0, 1000, 30))
+        m.time = types.SimpleNamespace(monotonic=lambda: next(tick))
+        notes, out = [], io.StringIO()
+        m.note = notes.append
+        a = types.SimpleNamespace(max_pages=None, limit=None, details=False, witness=False)
+        with contextlib.redirect_stdout(out):
+            m.cmd_list(a)
+        self.assertIn("the pager names 5 page(s); this run will make about 5 request(s)", notes[0])
+        self.assertIn("about 1 minute(s)", notes[0])
+        progress = [n for n in notes if n.startswith("progress: page ")]
+        self.assertTrue(progress, notes)
+        self.assertEqual(len(out.getvalue().splitlines()), 10)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

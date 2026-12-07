@@ -1,6 +1,6 @@
 # Board measurement — Business Turkmenistan — vacancies (`business.com.tm/ru/work/rabota/vakansii`, Turkmenistan): `business_tm.py` walks the «Вакансии» section pager — `path=rabota%2Fvakansii&page=N`, **not the `&p=N` this card and its issue both wrote** — and emits 1408 vacancies over 141 pages, reconciled against the host's own declared sitemap minus the 2 ids it carries that answer 404; the pager is taken rather than that sitemap because its `path=` bounds it to vacancies by construction where `/work/<id>` is flat and carries no category
 
-<!-- verified: 2026-10-29 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: business.com.tm -->
 <!-- script: business_tm.py -->
@@ -21,4 +21,22 @@ public employment service found online. *A measurement, not an adapter.*
 ```
 _robots.allowed('business.com.tm', '/ru/work/rabota/vakansii')   open, certain
 GET https://business.com.tm/ru/work/rabota/vakansii               200 ×2, identical — ten /ru/work/<id> notices, a pager
+```
+
+## 2026-12-07 — la marche entière ne se tait plus (#1545)
+
+Lancée par défaut, `list` parcourt les 141 pages du pageur à 10 s d'intervalle,
+soit environ 24 minutes, et **n'imprimait rien avant la fin** : pour un appelant,
+c'est un blocage. Après la page une, elle annonce maintenant pages, requêtes et
+minutes, notices de `--details` comprises, puis écrit une ligne de progression au
+moins toutes les 45 s.
+
+**Les 10 s restent, et elles sont MESURÉES** : c'est la cadence de la marche
+entière du 29.10, faite sans incident. Aucune cadence plus courte n'a jamais été
+exercée ici, alors qu'un hôte silencieux a levé un antirobot ailleurs dans ce
+dépôt après neuf requêtes.
+
+```
+2026-12-07 10:50–11:14Z  list (défaut) · 141 pages · 1 410 émises, 1 410 clés distinctes
+                         title, url, ledger_id, posted 1 410/1 410 · 28 lignes de progression
 ```
