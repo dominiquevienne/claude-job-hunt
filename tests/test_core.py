@@ -69878,7 +69878,7 @@ class SoliqueWithholdsTheRecruitersNumberAndAddressGluedToTheText(unittest.TestC
 
     def test_a_glued_number_and_an_address_are_withheld_and_declared(self):
         m = self._mod()
-        text = ("Pensum 80 - 100% Eintritt 01.02.2027 Arbeitszeit 07.30 - 17.00 "
+        text = ("Pensum 80 - 100% Eintritt 01.02.2027 Einsatz 01.02.2027 - 28.02.2027 Arbeitszeit 07.30 - 17.00 "
                 "KontaktTelefon: 000 111 22 33E-Mail: jemand@example.org Mobile: +41 00 111 22 33")
         r = m.card("iss", "1", title="T", description=text)
         d = r["description"]
@@ -69886,7 +69886,7 @@ class SoliqueWithholdsTheRecruitersNumberAndAddressGluedToTheText(unittest.TestC
         self.assertNotIn("111 22 33", d)
         self.assertNotIn("jemand@example.org", d)
         self.assertEqual(d.count("[telephone withheld]"), 2, d)
-        for kept in ("80 - 100%", "01.02.2027", "07.30 - 17.00"):
+        for kept in ("80 - 100%", "01.02.2027 - 28.02.2027", "07.30 - 17.00"):   # the range has 16 digits: is_date keeps it
             self.assertIn(kept, d)
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
         self.assertIs(r.get("contacts_withheld"), True)
