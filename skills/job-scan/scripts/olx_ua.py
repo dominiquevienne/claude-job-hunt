@@ -39,6 +39,7 @@ import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -53,6 +54,11 @@ API = "https://www.olx.ua/api/v1/offers/"
 JOBS = 6
 PER_CALL = 50
 CAP = 1000
+RETRY_WAITS = (5, 15)  # a 5xx is retried twice; one 500 at offset 900 cost a 23-minute run (2026-12-07 23:29 UTC), the same call answered 200 twice after
+
+
+class ServerError(Exception):
+    pass
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -100,6 +106,8 @@ def api(params):
         with _gated.urlopen(req, timeout=60) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
+        if e.code >= 500:
+            raise ServerError(f"HTTP {e.code}")
         die(f"{url}: HTTP {e.code}", EXIT_PARTIAL)
     except (urllib.error.URLError, OSError, ValueError) as e:
         die(f"{url}: {type(e).__name__}: {e}")
@@ -156,16 +164,26 @@ def record(o):
 class Walk:
     def __init__(self):
         self.rows, self.seen, self.calls = [], set(), 0
-        self.capped, self.above_children = [], 0
+        self.capped, self.above_children, self.failed = [], 0, []
 
     def call(self, params):
-        self.calls += 1
-        return api(params)
+        for wait in RETRY_WAITS + (None,):
+            self.calls += 1
+            try:
+                return api(params)
+            except ServerError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
 
-    def page(self, base, count):
+    def page(self, base, count, label=""):
         offset = 0
         while offset < min(count, CAP):
-            d = self.call(dict(base, offset=offset, limit=PER_CALL))
+            try:
+                d = self.call(dict(base, offset=offset, limit=PER_CALL))
+            except ServerError as e:
+                self.failed.append((label, offset, str(e)))
+                return
             data = d.get("data") or []
             new = 0
             for o in data:
@@ -183,16 +201,20 @@ class Walk:
         if region:
             base["region_id"] = region
         if count <= CAP:
-            self.page(base, count)
+            self.page(base, count, label)
             return
         kids = children(facets, cat, slug)
         if not kids:
             self.capped.append((label, count))
-            self.page(base, count)
+            self.page(base, count, label)
             return
         self.above_children += max(0, count - sum(k["count"] for k in kids))
         for k in kids:
-            sub = self.call(dict(base, category_id=k["id"], offset=0, limit=1, facets=["category_without_exclusions"]))
+            try:
+                sub = self.call(dict(base, category_id=k["id"], offset=0, limit=1, facets=["category_without_exclusions"]))
+            except ServerError as e:
+                self.failed.append((f"{label} › {k.get('label')}", 0, str(e)))
+                continue
             sub_facets = (sub.get("metadata") or {}).get("facets", {}).get("category_without_exclusions") or []
             n = (sub.get("metadata") or {}).get("visible_total_count", k["count"])
             self.node(region, slug, k["id"], n, sub_facets, f"{label} › {k.get('label')}")
@@ -200,7 +222,10 @@ class Walk:
 
 def cmd_list(a):
     w = Walk()
-    root = w.call({"category_id": JOBS, "offset": 0, "limit": 1, "facets": ["region"]})
+    try:
+        root = w.call({"category_id": JOBS, "offset": 0, "limit": 1, "facets": ["region"]})
+    except ServerError as e:
+        die(f"{API}?category_id={JOBS}: {e} three times — nothing read.")
     meta = root.get("metadata") or {}
     stated = meta.get("visible_total_count")
     regions = (meta.get("facets") or {}).get("region") or []
@@ -215,7 +240,11 @@ def cmd_list(a):
         slug = r["url"].rstrip("/").rsplit("/", 1)[-1]
         facets = []
         if r["count"] > CAP:
-            d = w.call({"category_id": JOBS, "region_id": r["id"], "offset": 0, "limit": 1, "facets": ["category_without_exclusions"]})
+            try:
+                d = w.call({"category_id": JOBS, "region_id": r["id"], "offset": 0, "limit": 1, "facets": ["category_without_exclusions"]})
+            except ServerError as e:
+                w.failed.append((r.get("label"), 0, str(e)))
+                continue
             facets = (d.get("metadata") or {}).get("facets", {}).get("category_without_exclusions") or []
         w.node(r["id"], slug, JOBS, r["count"], facets, r.get("label"))
     if not w.rows:
@@ -231,8 +260,12 @@ def cmd_list(a):
         parts.append("capped leaves " + ", ".join(f"«{l}» {n}" for l, n in w.capped) + f" (read to {CAP} each)")
     if w.above_children:
         parts.append(f"{w.above_children} filed above every child category")
+    if w.failed:
+        parts.append("unread after three tries " + ", ".join(f"«{l}» from offset {o} ({e})" for l, o, e in w.failed))
     note(f"{len(w.rows)} read against {summed} — " + ("equal." if gap == 0 else
          (f"{gap} short" if gap > 0 else f"{-gap} more") + (": " + "; ".join(parts) if parts else "; the list moves while it is walked") + "."))
+    if w.failed:
+        sys.exit(EXIT_PARTIAL)
 
 
 def main():

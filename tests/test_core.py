@@ -11991,7 +11991,10 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
     named. Here the cap is 3 and a call brings 2. Mutated (`-B`, detached copy): the split removed
     (a big region paged whole) → reddens on the ids; the URL-depth check removed (a grandchild taken
     for a child) → the fake refuses its query, reddens; the dedup removed → reddens; `user.name`
-    emitted as employer → the no-poster assertion reddens; the capped-leaf note removed → reddens."""
+    emitted as employer → the no-poster assertion reddens; the capped-leaf note removed → reddens.
+    One 500 is retried (a slice that fails once still reads whole); one that persists leaves its
+    slice named as unread and the run exits partial, after emitting what it read — the retry
+    removed → the first case reddens; the per-slice catch removed → the second case reddens."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_olx_ua", os.path.join(SCRIPTS, "olx_ua.py"))
@@ -12012,7 +12015,8 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
 
     def test_regions_then_child_categories_then_a_capped_leaf(self):
         mod = self._mod()
-        mod.CAP, mod.PER_CALL = 3, 2
+        mod.CAP, mod.PER_CALL, mod.RETRY_WAITS = 3, 2, (0, 0)
+        flaky = {"once": 1, "always": 0}
         slices = {(1, 6): [self._offer(101, "БЦСТРОЙ"), self._offer(102)],
                   (2, 10): [self._offer(201)],
                   (2, 11): [self._offer(301), self._offer(302), self._offer(302), self._offer(303), self._offer(304)]}
@@ -12033,14 +12037,24 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
                 if (reg, cat) in ((2, 10), (2, 11)):
                     n = {10: 1, 11: 4}[cat]
                     return {"data": [], "metadata": {"visible_total_count": n, "facets": {"category_without_exclusions": [f for f in b_facets if f["id"] == cat]}}}
+            if (reg, cat) == (2, 10) and flaky["once"]:
+                flaky["once"] -= 1
+                raise mod.ServerError("HTTP 500")
+            if (reg, cat) == (2, 11) and params["offset"] == 2 and flaky["always"]:
+                raise mod.ServerError("HTTP 500")
             if (reg, cat) not in slices:
                 raise AssertionError(f"a query outside the partition: {params}")
             off, lim = params["offset"], params["limit"]
             return {"data": slices[(reg, cat)][off:min(off + lim, mod.CAP)], "metadata": meta}
         mod.api = api
         out, err = io.StringIO(), io.StringIO()
+        code = None
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(region=None, limit=None))
+            try:
+                mod.cmd_list(argparse.Namespace(region=None, limit=None))
+            except SystemExit as e:
+                code = e.code
+        self.assertIsNone(code, "one 500 on a slice must be retried, not end the run: " + err.getvalue())
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         self.assertEqual([r["id"] for r in rows], ["101", "102", "201", "301", "302"])
         self.assertEqual((rows[0]["employer"], rows[1]["employer"], rows[0]["region"], rows[0]["city"], rows[0]["created"], rows[0]["salary"], rows[0]["job_type"]),
@@ -12049,6 +12063,14 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
         self.assertFalse(re.search(r"Анна|0671234567|Дзвоніть", out.getvalue()), "the poster or a contact left the record")
         self.assertIn("**5 distinct offer(s) emitted**", err.getvalue())
         self.assertIn("5 read against 7 — 2 short: capped leaves «B › Y» 4 (read to 3 each).", err.getvalue())
+
+        flaky["always"] = 1
+        out, err = io.StringIO(), io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(region=None, limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+        self.assertEqual([json.loads(l)["id"] for l in out.getvalue().splitlines() if l.startswith("{")], ["101", "102", "201", "301", "302"])
+        self.assertIn("unread after three tries «B › Y» from offset 2 (HTTP 500)", err.getvalue())
 
 
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
