@@ -10422,7 +10422,11 @@ class LalafoKgReadsVacanciesNeverCvsAndNeverThePhone(unittest.TestCase):
 
     def test_ads_count_beyond_the_tolerance_exits_partial(self):
         mod = self._mod()
-        mod.get = lambda url: (200, self._page([self._card(1)], 1, 1, count=6607))
+        def get(url):   # page 2 refused: a walk that ignored pageCount would loop on page 1 forever
+            if "page=" in url:
+                raise AssertionError(f"walked past pageCount: {url}")
+            return 200, self._page([self._card(1)], 1, 1, count=6607)
+        mod.get = get
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err, \
                 self.assertRaises(SystemExit) as cm:
             mod.cmd_list(argparse.Namespace(limit=None, max_pages=None, since_days=None))
