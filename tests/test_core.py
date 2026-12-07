@@ -71246,5 +71246,127 @@ class FeinaActivaReadsTheListItsSearchPageCallsAgainstTheTotalItStates(unittest.
         self.assertEqual((rows, code), ([], 2))
         self.assertIn("page 1 (HTTP 400)", err)
 
+
+class SneReadsEachCommunitysPdfAcrossItsPageBreaks(unittest.TestCase):
+    """#1650, measured LIVE 2026-12-07: FOP writes each line as `1 0 0 1 x y Tm [...] TJ`, ASCII85
+    then Flate; an offer is a left-column block from its bold title to «Oficina:»; it may straddle
+    a page break; «( PROVINCE )» may wrap; the free text is scrubbed. The pages below are
+    INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1650_sne", os.path.join(SCRIPTS, "sne.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _line(x, y, font, text):
+        esc = text.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
+        words = esc.split(" ")
+        arr = " -278.0 ".join("(%s)" % w for w in words)
+        return ("/%s 10.0 Tf\n1 0 0 1 %.3f %.3f Tm [%s ] TJ\n" % (font, x, y, arr)).encode("cp1252")
+
+    def _page(self, lines, n, of):
+        body = b"BT\n" + b"".join(self._line(*l) for l in lines)
+        body += self._line(53.0, 11.0, "F1", "Ofertas en difusión a fecha 07/12/2026 Página %d de %d" % (n, of))
+        return body + b"ET\n"
+
+    def _doc(self, pages):
+        import base64
+        import zlib
+        out, num = [b"%PDF-1.3\n"], 5
+        for content in pages:
+            enc = base64.a85encode(zlib.compress(content)) + b"~>"
+            out.append(b"%d 0 obj\n<< /Length %d /Filter [ /ASCII85Decode /FlateDecode ] >>\nstream\n%s\nendstream\nendobj\n"
+                       % (num, len(enc), enc))
+            out.append(b"%d 0 obj\n<< /Type /Page /Contents %d 0 R >>\nendobj\n" % (num + 1, num))
+            num += 2
+        return b"".join(out)
+
+    def _pages(self):
+        p1 = self._page([
+            (43.2, 613.0, "F3", "Sector Profesional: HOSTELERÍA"),
+            (46.2, 578.0, "F3", "CAMARERO/A"), (46.2, 567.0, "F3", "Jaca"), (93.0, 567.0, "F1", "( HUESCA )"),
+            (46.2, 557.0, "F3", "Oferta:"), (85.0, 557.0, "F1", "022026000001"), (46.2, 546.0, "F1", "03/11/2026"),
+            (46.2, 536.0, "F1", "Oficina: JACA"),
+            (246.2, 579.0, "F1", "<b>Funciones</b>: servir mesas. Enviar CV a rrhh@example.org o llamar al 600 123 456."),
+            (246.2, 569.0, "F1", "Contrato 01/01/2027-31/03/2027."),
+            (46.2, 300.0, "F3", "GUARDAS DE RIEGO"), (46.2, 289.0, "F3", "Fuente el Olmo de Fuentidueña"),
+            (198.0, 289.0, "F1", "("), (46.2, 278.0, "F1", "SEGOVIA )"),
+            (246.2, 301.0, "F1", "Riego por turnos,"),
+        ], 1, 2)
+        p2 = self._page([
+            (246.2, 725.0, "F1", "con carnet de conducir."),
+            (46.2, 709.0, "F3", "Oferta:"), (85.0, 709.0, "F1", "082026000002"), (46.2, 698.0, "F1", "05/12/2026"),
+            (46.2, 688.0, "F1", "Oficina: CUÉLLAR"),
+            (46.2, 600.0, "F3", "PEONES"), (46.2, 589.0, "F3", "Murcia"), (93.0, 589.0, "F1", "( MURCIA )"),
+            (46.2, 579.0, "F3", "Oferta:"), (85.0, 579.0, "F1", "142026000003"), (46.2, 568.0, "F1", "06/12/2026"),
+            (46.2, 558.0, "F1", "Oficina: MURCIA"),
+            (246.2, 600.0, "F1", "Peones sin experiencia."),
+        ], 2, 2)
+        return [p1, p2]
+
+    def test_offers_straddle_a_page_break_and_a_wrapped_province_is_read(self):
+        mod = self._mod()
+        pages = mod.pdf_pages(self._doc(self._pages()))
+        self.assertEqual(len(pages), 2)
+        blocks, as_of, stated, footers = mod.offers_of(pages)
+        self.assertEqual((as_of, stated, footers), ("07/12/2026", 2, 2))
+        self.assertEqual([b["id"] for b in blocks], ["022026000001", "082026000002", "142026000003"])
+        b = blocks[1]
+        self.assertEqual(([t for _, t in b["title"]], b["place"], b["province"], b["dated"], b["office"]),
+                         (["GUARDAS DE RIEGO"], "Fuente el Olmo de Fuentidueña", "SEGOVIA", "2026-12-05", "CUÉLLAR"))
+        self.assertEqual(b["text"], ["Riego por turnos,", "con carnet de conducir."])
+        self.assertEqual(blocks[0]["sector"], "HOSTELERÍA")
+        self.assertEqual((blocks[2]["place"], blocks[2]["province"], blocks[2]["text"]), ("Murcia", "MURCIA", ["Peones sin experiencia."]))
+
+    def test_the_free_text_is_scrubbed_and_declared_and_its_tags_dropped(self):
+        mod = self._mod()
+        blocks, as_of, _s, _f = mod.offers_of(mod.pdf_pages(self._doc(self._pages())))
+        r = mod.record(blocks[0], "02", "ARAGÓN", as_of)
+        for leaked in ("rrhh@example.org", "600 123 456", "<b>"):
+            self.assertNotIn(leaked, json.dumps(r, ensure_ascii=False))
+        self.assertIn("01/01/2027-31/03/2027", r["details"])
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        self.assertEqual((r["url"], r["listed_on"], r["location"]),
+                         ("https://www.sistemanacionalempleo.es/OfertaDifusionWEB/detalleOferta.do?modo=inicio&id=022026000001", "2026-12-07", "Jaca"))
+        self.assertNotIn("contacts_withheld", mod.record(blocks[2], "14", "MURCIA", as_of))
+
+    def test_ad_reads_the_title_before_its_location_and_both_dates(self):
+        mod = self._mod()
+        page = ("<html><body><p>Descripci\u00f3n de la oferta: ayuda</p><p>Datos de la oferta n\u00famero: 022026000001</p>"
+                "<p>Fecha de inicio: 03/11/2026</p><p>Fecha de fin: 11/12/2026</p><p>Provincia: ZARAGOZA</p>"
+                "<h3>Descripci\u00f3n</h3><p>ADMINISTRATIVO/A CONTABLE</p><h3>Datos</h3><p>Localidad de Ubicaci\u00f3n</p></body></html>")
+        mod.fetch = lambda url, binary=False: (200, page)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            mod.cmd_ad(argparse.Namespace(id="022026000001"))
+        r = json.loads(out.getvalue())
+        self.assertEqual((r["title"], r["starts"], r["ends"], r["region_code"]),
+                         ("ADMINISTRATIVO/A CONTABLE", "2026-11-03", "2026-12-11", "02"))
+
+    def test_a_pdf_short_of_its_stated_pages_is_a_failed_reading(self):
+        mod = self._mod()
+        pages = self._pages()
+        listing = ('<a href="consultarOfertasFrm.do?idFlujo=null&modo=verPDF&filtroCA=02&CA=">ARAGÓN</a>'
+                   '<a href="consultarOfertasFrm.do?idFlujo=null&modo=verPDF&filtroCA=14&CA=">REGIÓN DE MURCIA</a>')
+        docs = {"02": self._doc(pages[:1]), "14": self._doc(pages)}
+        def fake(url, binary=False):
+            if not binary:
+                return 200, listing
+            return 200, docs[re.search(r"filtroCA=(\d\d)", url).group(1)]
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(region=None, limit=None))
+            except SystemExit as e:
+                code = e.code
+        self.assertEqual(code, 6)
+        self.assertIn("02 (1 page(s) read, the PDF states 2)", err.getvalue())
+        ids = [json.loads(l)["id"] for l in out.getvalue().splitlines()]
+        self.assertEqual(ids, ["022026000001", "082026000002", "142026000003"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
