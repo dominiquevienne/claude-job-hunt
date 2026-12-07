@@ -66902,5 +66902,92 @@ class PersigoReadsItsNuxtPayloadPageByPage(unittest.TestCase):
         self.assertIsNone(mod.job_posting("<html>no payload</html>"))
 
 
+class EverySentRowLandsInExactlyOneListOfThePlan(unittest.TestCase):
+    """#1394. Measured 2026-12-02 on a real ledger: 21 refusals to report in
+    November, 20 proposed. The 21st was refused the very day it was declared,
+    and `r["date"] > r["jr_declared"]`, strict and with no `else`, dropped it
+    from every list. A refusal dated BEFORE its declaration (a late catch-up
+    entry) fell the same way. On an official declaration a row in no list is
+    the defect, so the property asserted is the general one: every sent row
+    is in exactly one list.
+    """
+
+    LEDGER = (
+        "# Pipeline\n\n## Ads\n\n"
+        "| ID | Role | Company | Location / Mode | Posted | Match | Pay "
+        "| Status | Note |\n"
+        "| :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- | :-- |\n"
+        "| b:gt | Dev | After SA | L | 2026-11-01 | 80 | - "
+        "| rejected 2026-11-05 | JR:2026-11-03 |\n"
+        "| b:eq | Dev | Same SA | L | 2026-11-01 | 80 | - "
+        "| rejected 2026-11-20 | JR:2026-11-20 |\n"
+        "| b:lt | Dev | Before SA | L | 2026-11-01 | 80 | - "
+        "| rejected 2026-11-04 | JR:2026-11-10 |\n"
+        "| b:eqold | Dev | Oct SA | L | 2026-10-01 | 80 | - "
+        "| rejected 2026-10-20 | JR:2026-10-20 |\n"
+        "| b:ltdone | Dev | Done SA | L | 2026-11-01 | 80 | - "
+        "| rejected 2026-11-04 | JR:2026-11-10 JR:result 2026-11-10 |\n"
+        "| b:new | Dev | New SA | L | 2026-11-01 | 80 | - "
+        "| applied 2026-11-12 | |\n"
+        "| b:quiet | Dev | Quiet SA | L | 2026-11-01 | 80 | - "
+        "| applied 2026-11-02 | JR:2026-11-03 |\n"
+        "| b:waived | Dev | Waived SA | L | 2026-11-01 | 80 | - "
+        "| applied 2026-11-02 | JR:waived 2026-11-03 |\n")
+
+    # The helpers of #1332, borrowed and not inherited: inheriting would run
+    # its tests again on this ledger.
+    _H = ThePlanStopsReproposingWhatJobRoomAlreadyHas.__dict__
+    PERIODS, SCRIPT = _H["PERIODS"], _H["SCRIPT"]
+    _root, _mod, _write = _H["_root"], _H["_mod"], _H["_write"]
+    _plan, _ids = _H["_plan"], _H["_ids"]
+
+    LISTS = ("to_enter", "to_update", "waived", "result_recorded", "frozen",
+             "declared_after_refusal", "unchanged")
+
+    def test_every_sent_row_is_in_exactly_one_list(self):
+        plan = self._plan(today="2026-11-25")
+        mod = self._mod()
+        rows, _ = mod.load_rows(self._write("job-pipeline.md", self.LEDGER))
+        sent = sorted(r["id"] for r in rows if mod.sent(r))
+        self.assertEqual(len(sent), 8, "the fixture's rows must all read as sent")
+        where = {}
+        for name in self.LISTS:
+            for i in plan[name]:
+                where.setdefault(i["id"], []).append(name)
+        self.assertEqual(sorted(where), sent, "a sent row is in no list")
+        self.assertEqual({k: v for k, v in where.items() if len(v) != 1}, {})
+        for name in self.LISTS:
+            self.assertEqual(plan["counts"][name], len(plan[name]), name)
+        # `unchanged` is not a catch-all: a refusal always has something to
+        # say. A refusal parked there is the #1394 row, dropped under a name.
+        self.assertEqual([i["id"] for i in plan["unchanged"]
+                          if i["status"] in ("rejected", "refusé", "refuse")], [])
+
+    def test_a_refusal_on_the_day_of_its_declaration_is_to_update(self):
+        plan = self._plan(today="2026-11-25")
+        self.assertIn("b:eq", self._ids(plan, "to_update"))
+        # Positive contingent on the same output: the later refusal too.
+        self.assertIn("b:gt", self._ids(plan, "to_update"))
+        # ... and in a transmitted period it is frozen, not dropped.
+        self.assertIn("b:eqold", self._ids(plan, "frozen"))
+
+    def test_a_refusal_before_its_declaration_is_said_not_guessed(self):
+        plan = self._plan(today="2026-11-25")
+        self.assertEqual(self._ids(plan, "declared_after_refusal"), ["b:lt"])
+        # Once `JR:result` covers the refusal, it is recorded, not re-said.
+        self.assertIn("b:ltdone", self._ids(plan, "result_recorded"))
+
+    def test_the_printed_plan_names_the_late_declaration(self):
+        import contextlib
+        mod = self._mod()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            mod.print_plan(self._plan(today="2026-11-25"))
+        text = out.getvalue()
+        self.assertIn("refused BEFORE it was declared (1)", text)
+        self.assertIn("Before SA", text)
+        self.assertIn("declared, nothing to change (1)", text)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

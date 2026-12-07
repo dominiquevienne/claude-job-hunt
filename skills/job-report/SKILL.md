@@ -268,8 +268,12 @@ declaration is theirs to check and submit.
 **`jr_missing` is half the picture, and the visible half.** A row already
 declared whose employer has since answered no still reads *En suspens* in
 job-room: it misses nothing, so it is counted nowhere, and only a comparison
-between the status date and the `JR:` date finds it. When the user is heading
-for a declaration session, hand them both lists:
+between the status date and the `JR:` date finds it. A refusal dated the very
+day of its declaration is one of these too. A refusal dated BEFORE its
+declaration is listed apart (`declared_after_refusal`): job-room may or may
+not hold the answer, and the plan says so instead of guessing. Every sent row
+lands in exactly one list of the plan (#1394). When the user is heading for a
+declaration session, hand them both lists:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/skills/job-report/scripts/jobroom_sync.py" plan
