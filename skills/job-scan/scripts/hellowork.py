@@ -68,6 +68,11 @@ FACET_CITY_RE = re.compile(
 FACET_JOB_RE = re.compile(r'href="/fr-fr/emploi/metier_([a-z0-9-]+)\.html"')
 
 
+# #1398 T5: what a `search` run must produce to count as working — measured LIVE on 2026-12-07
+# 06:32Z (`search --metier developpeur`), after #1462: title, url, ledger_id filled on 20 of 20.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
