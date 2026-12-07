@@ -7,7 +7,6 @@
 # here, so it cannot pass without a contract. When a tranche declares one, its name
 # leaves this file in the same commit: the guard reddens on a name that is listed and
 # declared, and on a list longer than its frozen length.
-adzuna.py
 apec.py
 batiactu.py
 bebee.py
@@ -15,19 +14,13 @@ computrabajo.py
 cubisima.py
 empleate.py
 encuentra24.py
-francetravail.py
 hiringcafe.py
 jobology.py
-jobroom.py
 jobstore.py
-jobtoday.py
 labonnealternance.py
-michaelpage.py
 mihnati.py
-onape.py
 oposiciones.py
 philjobnet.py
 successfactors.py
 vieclam24h.py
-wttj.py
 zrs.py

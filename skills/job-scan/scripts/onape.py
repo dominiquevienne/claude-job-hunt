@@ -70,6 +70,11 @@ LDJSON = re.compile(
     re.S | re.I)
 
 
+# #1398 T5 lot 10: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 21:28:46–21:29:05Z (`list --limit 10`): title, url, slug filled on every one of the 10 records of its `ads` envelope.
+RUN_CONTRACT = {"fields": ("title", "url", "slug"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

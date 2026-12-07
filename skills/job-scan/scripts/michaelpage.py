@@ -40,6 +40,12 @@ REF = re.compile(r'/ref/(jn-\d{6}-\d+)', re.I)
 PAGE_HINT = 30      # observed on .ch and .de; .fr served 20 and .co.uk 17
 
 
+# #1398 T5 lot 10: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 21:25:59–21:27:30Z (`list --domain www.michaelpage.ch --pages 1`): url, ledger_id filled on every one of the 30 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
