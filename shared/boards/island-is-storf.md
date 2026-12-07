@@ -1,4 +1,4 @@
-# Board measurement — Ísland.is, Laus störf (`island.is`, Iceland): the State portal where the Directorate of Labour (Vinnumálastofnun) and Starfatorg now publish vacancies — **all three addresses answer 403 «Request blocked» from CloudFront to the declared client, the rules file included**; nothing read; a transport refusal, a browser candidate; no adapter yet
+# Board measurement — Ísland.is (`island.is`, Iceland): «Laus störf», the State portal where the Directorate of Labour (Vinnumálastofnun) and Starfatorg now publish vacancies — **all three addresses answer 403 «Request blocked» from CloudFront to the declared client, the rules file included**; nothing read; a transport refusal, a browser candidate; no adapter yet
 
 <!-- verified: 2026-12-07 -->
 
