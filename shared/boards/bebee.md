@@ -33,6 +33,12 @@ application code.** *104 links in 575 457 bytes, no `__NEXT_DATA__`, **zero
 body**, and this card does not estimate it. *Reading `/ch/jobs` would be a
 second measurement, and it has not been made.*
 
+*Superseded 2026-12-07 (#1398 T5): **`robots.txt` now writes `User-agent:
+claude-user` / `Disallow: /`.** `_robots.allowed('bebee.com', '/sitemaps')`
+answers `False`, « that group names this project ». A written refusal naming
+us binds every route, and `list` ends with exit 7. The paragraph below is
+the state of 2026-09.*
+
 **Its `robots.txt` names `ClaudeBot` at `Disallow: /` and never names
 `Claude-User`**, which the `*` group leaves open — so the transport serves us.
 **It was filed for two days in a population of nineteen said to "refuse at

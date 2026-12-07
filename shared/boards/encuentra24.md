@@ -150,6 +150,15 @@ No credentials, no login, no browser.
 **5. A bare request answering `403`** — the host sniffs `Accept` and
 `Accept-Language`; `robots.txt` refuses nothing here.
 
+*Re-measured 2026-12-07 ~07:45Z (#1398 T5): the listing
+`/panama-es/empleos-ofertas-de-trabajos` answered **403 with Cloudflare's
+« Attention Required! » block page**, read twice: 6 051 bytes both times,
+md5 `f7e4e8f5a0b5` then `be33a647f78a`, 6 × `cloudflare`, a captcha form.
+**That is an anti-robot wall, not the header sniffing above.** Nothing
+here tries to pass it. `search` ends with its 403 (exit 7), and the
+board is closed to this client until a dated re-check finds the listing
+answering 200.*
+
 **6. Spain's category, populated with nothing.** Declared is not populated.
 
 ## Applying
