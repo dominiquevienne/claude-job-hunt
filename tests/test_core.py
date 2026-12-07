@@ -18760,11 +18760,12 @@ class BolhaWalksToItsStatedLastPageBecauseTheCategoryWraps(unittest.TestCase):
     `ownerName` is the ADVERTISER (1 663 of 1 675 were the employment service reposting), not
     the employer, which `ad` reads in the text («Naziv delodajalca»); the owner's contact block
     is never read and the description passes the contact scrub. Mutated (`-B`, detached copy):
-    the last-page stop removed → the fake serves page one again and the nothing-new stop must
-    end the walk, so the stop is mutated too: both removed → the fake raises; the nothing-new
-    stop alone removed with no stated count → page 1 is emitted twice-guarded and the wrap case
-    reddens; «short» made «equal» → the gap case reddens; `employer` taken from `ownerName` →
-    the ad case reddens; the owner block read → the ad case reddens."""
+    the last-page stop removed → first GREEN, the nothing-new stop ending the walk one request
+    later; the requested pages are now asserted ([1, 2], never a third that is page one again)
+    and it reddens; the nothing-new stop removed → the no-count case reddens; «short» made
+    «equal» → the gap case reddens; `employer` read from the owner block → the ad case
+    reddens; the scrub bypassed, or its date guard dropped («13.12.2026» taken for a number)
+    → the ad case reddens."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_bolha", os.path.join(SCRIPTS, "bolha.py"))
@@ -18789,9 +18790,11 @@ class BolhaWalksToItsStatedLastPageBecauseTheCategoryWraps(unittest.TestCase):
 
     def _list(self, pages, max_pages=None):
         mod = self._mod()
+        self.asked = []
 
         def get(url):
             n = 1 if url.endswith("/zaposlitve") else int(url.rsplit("page=", 1)[1])
+            self.asked.append(n)
             if n > len(pages) + 1:
                 raise AssertionError(f"walked on: {url}")
             return 200, pages[(n - 1) % len(pages)]      # past the last page, page one again
@@ -18811,6 +18814,7 @@ class BolhaWalksToItsStatedLastPageBecauseTheCategoryWraps(unittest.TestCase):
                          ("bolha:27", "https://www.bolha.com/trgovina-redne-zaposlitve/x-m-z-oglas-27", "PRODAJALEC - M/Ž",
                           "ULTUS d.o.o.", "trgovina-redne-zaposlitve", "Center - Maribor", "2026-12-05T23:43:07.000Z"))
         self.assertIn("27 emitted, the board states 27 — equal.", err)
+        self.assertEqual(self.asked, [1, 2])     # never page 3, which would be page one again
 
     def test_a_wrapped_page_ends_the_walk_when_no_count_is_stated(self):
         p1 = self._page([self._card(i, f"T{i}") for i in range(1, 4)], None)
