@@ -59,7 +59,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, taken, withheld_a_contact
+from _withheld import present, taken, withheld_a_contact, is_date
 
 HOST = "ohws.prospective.ch"
 PAGE_SIZE = 100
@@ -68,7 +68,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+41 58 277 11 11», «058 277 11 11»: 8+ digits with separators
-DATE_RE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")                       # «per 01.01.2027» is a date, not a telephone — it stays
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 TENANT_RE = re.compile(r"^\d{3,8}$")
 JOB_RE = re.compile(r'<div class="job(?:\s[^"]*)?">(.*?)(?=<div class="job(?:\s[^"]*)?">|<div class="paging|<div id="jobs-pagination|</div>\s*</div>\s*<div class="paging|<button|</section>|</body>)', re.S)
@@ -151,7 +150,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

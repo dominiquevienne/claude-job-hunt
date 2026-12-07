@@ -52,6 +52,40 @@ the network, so the raise can only fire while a developer is adding one — and
 """
 
 # reaches a person
+import re as _re
+
+# #1609 (2026-12-07): the date guard of the scrubs, copied from `acbar.py`, kept any
+# telephone candidate that CONTAINED a date shape -- `+996 551 90-93-93` and
+# `0(701)-86-06-04` crossed it on Lalafo's real corpus. A candidate is spared only if it
+# IS, whole, a valid date: day 1-31, month 1-12, a four-digit year 1900-2100.
+_DATE_WHOLE = _re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})")
+
+
+def is_date(s):
+    """True only if `s`, stripped, is ENTIRELY one valid date -- or a RANGE of two, split
+    by a spaced hyphen or a dash (`01.10.2026 - 31.10.2026` is one telephone candidate to
+    the scrubs' expression) -- and never if it merely holds one."""
+    s = (s or "").strip()
+    parts = _RANGE.split(s)
+    if len(parts) == 2:
+        return all(_one_date(p) for p in parts)
+    return _one_date(s)
+
+
+_RANGE = _re.compile(r"\s+[-\u2013\u2014]\s+|\s*[\u2013\u2014]\s*")
+
+
+def _one_date(s):
+    m = _DATE_WHOLE.fullmatch(s.strip())
+    if not m:
+        return False
+    if m.group(1):
+        y, mo, d = m.group(1), int(m.group(2)), int(m.group(3))
+    else:
+        d, mo, y = int(m.group(4)), int(m.group(5)), m.group(6)
+    return 1 <= d <= 31 and 1 <= mo <= 12 and (len(y) == 2 or 1900 <= int(y) <= 2100)
+
+
 CONTACT = frozenset({
     "email",
     "telephone",

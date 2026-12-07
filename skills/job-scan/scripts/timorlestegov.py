@@ -57,7 +57,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import taken, withheld_a_contact
+from _withheld import taken, withheld_a_contact, is_date
 
 HOST = "timor-leste.gov.tl"
 CAT = "44"
@@ -66,7 +66,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+670 333 1234»: 8+ digits with separators
-DATE_RE = re.compile(r"\b\d{1,2}\s+of\s+\w+\s+of\s+\d{4}\b|\b\d{1,2}/\d{1,2}/\d{2,4}\b")
 DOC_RE = re.compile(r'<div class="docs_img">.*?<div class="docs_details">(.*?)(?=<div class="docs_img">|</ul>)', re.S)
 TITLE_RE = re.compile(r'<a class="title"[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
 DATE_SPAN_RE = re.compile(r'<span class="date">(.*?)</span>', re.S)
@@ -135,7 +134,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

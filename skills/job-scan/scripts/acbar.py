@@ -55,7 +55,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import withheld_a_contact
+from _withheld import withheld_a_contact, is_date
 
 HOST = "www.acbar.org"
 LIST = f"https://{HOST}/en/jobs"
@@ -64,7 +64,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
-DATE_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b")
 STRIP_RE = re.compile(r"(?s)<style.*?</style>|<script.*?</script>")
 STATED_RE = re.compile(r'jobs-toolbar__count"[^>]*>\s*([\d,]+)\s*jobs found', re.I)
 CARD_RE = re.compile(r'<div class="job-card">(.*?)(?=<div class="job-card">|<ul class="pagination"|\Z)', re.S)
@@ -145,7 +144,7 @@ def scrub(s):
     if MAIL_RE.search(s):
         took.append("email")
         s = MAIL_RE.sub("[e-mail withheld]", s)
-    out = PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
     if out != s:
         took.append("telephone")
     return (out.strip() or None), took

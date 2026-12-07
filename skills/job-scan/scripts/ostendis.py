@@ -61,7 +61,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, taken, withheld_a_contact
+from _withheld import present, taken, withheld_a_contact, is_date
 
 DATA_HOST = "odm.ostendis.com"
 AD_HOSTS = ("jobs.ostendis.com", "link.ostendis.com")
@@ -70,7 +70,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+41 62 767 88 00», «062 767 88 00»: 8+ digits with separators
-DATE_RE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")                       # «per 01.01.2027» is a date, not a telephone — it stays
 TOKEN_RE = re.compile(r"^[a-z0-9]{32}$")
 LOADER_TOKEN_RE = re.compile(r'<script[^>]*src="https://odm\.ostendis\.com/ojp/assets/loader"[^>]*\bdata-token="([a-z0-9]{32})"|<script[^>]*\bdata-token="([a-z0-9]{32})"[^>]*src="https://odm\.ostendis\.com/ojp/assets/loader"', re.S)
 EMBED_RE = re.compile(r'OSTENDISJOBS\.embed\(\s*"([a-z0-9]{32})"\s*,[^"]*"([A-Za-z]{2})"', re.S)
@@ -134,7 +133,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

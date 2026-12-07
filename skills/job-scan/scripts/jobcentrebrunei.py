@@ -61,7 +61,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import taken, withheld_a_contact
+from _withheld import taken, withheld_a_contact, is_date
 
 HOST = "www.jobcentrebrunei.gov.bn"
 PAGE_SIZE = 75            # the site's own maximum, from its «entries per page» control
@@ -70,7 +70,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+673-8239933», the portal's own hotline on every page
-DATE_RE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b")                        # «07/10/2026» is a closing date, not a telephone
 PORTLET_RE = re.compile(r"(com_liferay_portal_search_web_search_results_portlet_SearchResultsPortlet_INSTANCE_[A-Za-z0-9]+)")
 STATED_RE = re.compile(r"Showing\s+[\d,]+\s+to\s+[\d,]+\s+of\s+([\d,]+)\s+entries", re.I)
 CARD_RE = re.compile(r'<li class="list-group-item list-group-item-flex[^"]*"(.*?)</li>\s*(?=<li class="list-group-item|</ul>|</div>)', re.S)
@@ -140,7 +139,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def when(s):

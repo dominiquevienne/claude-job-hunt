@@ -65,7 +65,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import withheld_a_contact
+from _withheld import withheld_a_contact, is_date
 
 HOST = "www.govt.lc"
 LIST = f"https://{HOST}/jobs"
@@ -74,7 +74,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
-DATE_RE = re.compile(r"\b\d{1,2}[-/]\d{1,2}[-/]\d{2,4}\b")
 # the two forms a notice uses to tell an applicant where to write; an address is never carried
 BOX_RE = re.compile(r"\bP\.?\s?O\.?\s?Box\s+[\w-]+", re.I)
 STREET_RE = re.compile(r"\b\d{1,4}[A-Za-z]?,?\s+[A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*)?\s+"
@@ -149,7 +148,7 @@ def scrub(s):
     if BOX_RE.search(s) or STREET_RE.search(s):
         took.append("postal_address")
         s = STREET_RE.sub("[address withheld]", BOX_RE.sub("[address withheld]", s))
-    out = PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
     if out != s:
         took.append("telephone")
     return (out.strip() or None), took

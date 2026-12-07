@@ -64,7 +64,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, taken, withheld_a_contact
+from _withheld import present, taken, withheld_a_contact, is_date
 
 DOMAIN = "dvinci-easy.com"
 NOT_TENANTS = ("www", "app", "static", "api", "login", "admin")
@@ -73,7 +73,6 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «02772-603 515», «+49 (0)40 …»: 8+ digits with the separators German numbers use
-DATE_RE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")                       # «ab 01.10.2026» is a date, not a telephone — it stays
 LIST_RE = re.compile(r"var\s+DvinciData\s*=\s*\{\s*\"?jobPublications\"?\s*:\s*")
 ONE_RE = re.compile(r"var\s+DvinciData\s*=\s*\{\s*\"?jobPublication\"?\s*:\s*")
 AD_RE = re.compile(r"^/([a-z]{2})/jobs/(\d+)(?:/[^/]*)?/?$")
@@ -155,7 +154,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
-    return PHONE_RE.sub(lambda m: m.group(0) if DATE_RE.search(m.group(0)) else "[telephone withheld]", s).strip() or None
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s).strip() or None
 
 
 def decode_after(markup, pattern):
