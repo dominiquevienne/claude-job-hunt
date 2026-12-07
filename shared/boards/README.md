@@ -328,7 +328,7 @@ board being covered and a card naming it.
 | 나라일터 Narailteo (Korea) | `gojobs.md` | **Measured 2026-12-07 (#1376), no script yet: government posts, `/mainIndex.do` served; rules addressed to Googlebot only.** | — |
 | Cleaneye Job+ (Korea) | `cleaneye-job.md` | **Measured 2026-12-07 (#1376): the connection times out on two reads — indeterminate. `route: none` (ticket adapter+blocked)** | — |
 | JobKorea (Korea) | `jobkorea.md` | **Measured 2026-12-07 (#1376), no script yet: served, `Claude-User` named and open, a sitemap declared.** | — |
-| Saramin (Korea) | `saramin.md` | **Measured 2026-12-07 (#1376), no script yet: served at `/zf_user/`, rules open, two sitemaps declared.** | — |
+| Saramin (Korea) | `saramin.md` | **SHIPPED 2026-12-07 as `saramin.py` (#1472) — READABLE BY QUERY, NOT WHOLE: `list --keyword` walks the board's own search, the search's «총 N건» as witness, the part beyond `--max-pages` named («python»: 2 635).** No route gives the whole board; every run says it is a keyword's view. No key, no browser | `saramin.py` |
 | Wanted (Korea) | `wanted.md` | **Measured 2026-12-07 (#1376), no script yet: a Next.js front served; its rules file, once refused, answers 200 and opens `/`.** | — |
 | Incruit (Korea) | `incruit.md` | **Measured 2026-12-07 (#1376), no script yet: served in EUC-KR; `ClaudeBot` refused by name, `Claude-User` open; a job sitemap on `lab.incruit.com`.** | — |
 | Агенция по заетостта (Bulgaria) | `az-government-bg.md` | **Measured 2026-12-07 (#1364): the Employment Agency — our client refuses its weak TLS key exchange (`DH_KEY_TOO_SMALL`), curl reaches it at 200; nothing read by our tool.** | — |

@@ -10969,6 +10969,61 @@ class DouJobsReadsTheListAndItsMoreRoute(unittest.TestCase):
         self.assertIn("5 read, the list states 5 — equal.", err.getvalue())
 
 
+class SaraminIsReadByQueryNeverWhole(unittest.TestCase):
+    """**`saramin.py`, 2026-12-07 (#1472).** No route gives the whole board with its count; the
+    keyword search states «총 N건» and serves 40 cards a page. A run answers one keyword, walks to
+    `--max-pages`, names what lies beyond, and always says it is a keyword's view, not the board;
+    no keyword → refused. Mutated (`-B`, detached copy): the cap line removed → the cap case
+    reddens; the dedup removed → the cap case reddens; the «not the board» sentence removed → the
+    cap case reddens; the keyword guard removed → the refusal case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_saramin", os.path.join(SCRIPTS, "saramin.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(i):
+        return ('<div class="item_recruit" value="%d" data-data_layer="x"><div class="area_job"><h2 class="job_tit"><a title="데이터 엔지니어 %d" href="/zf_user/jobs/relay/view?view_type=search&amp;rec_idx=%d&amp;searchword=x">x</a></h2>'
+                '<div class="job_date"><span class="date">~ 01/06(수)</span></div><div class="job_condition"><span><a>서울</a> <a>마포구</a></span><span>경력 3년↑</span><span>정규직</span></div>'
+                '<div class="job_sector"><a>데이터</a>, <a>AI</a> <span class="job_day">등록일 26/12/07</span></div></div>'
+                '<div class="area_corp"><strong class="corp_name"><a>(주)파모즈</a></strong></div></div>') % (i, i, i)
+
+    def _run(self, keyword, total, per_page_ids, max_pages=2):
+        mod = self._mod()
+
+        def get(url):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            n = int(q["recruitPage"][0])
+            ids = per_page_ids[n - 1] if n <= len(per_page_ids) else []
+            return 200, "<p>총 %s건</p>" % f"{total:,}" + "".join(self._card(i) for i in ids)
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(keyword=keyword, max_pages=max_pages, limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), code
+
+    def test_a_keyword_is_read_to_the_cap_and_the_rest_is_named(self):
+        rows, err, code = self._run("데이터", 2635, [[1, 2, 3], [3, 4]], max_pages=2)
+        self.assertIsNone(code)
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "3", "4"])
+        r = rows[0]
+        self.assertEqual((r["url"], r["employer"], r["posted"], r["deadline"], r["place"]),
+                         ("https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=1", "(주)파모즈", "2026-12-07", "~ 01/06(수)", "서울 마포구"))
+        self.assertIn("a keyword's view of Saramin, not the board", err)
+        self.assertIn("4 read of the 2 635 the search states — 2 631 beyond --max-pages 2, not read.", err)
+
+    def test_no_keyword_is_refused(self):
+        _, err, code = self._run("  ", 0, [])
+        self.assertEqual(code, 2)
+        self.assertIn("Saramin is read by query, never whole", err)
+
+
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
     """Asked for by the session using the tool, and it is the right ask.
 
