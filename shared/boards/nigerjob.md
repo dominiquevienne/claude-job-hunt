@@ -1,0 +1,18 @@
+# Board measurement — Nigerjob (`nigerjob.net`, Niger): the board the country page put first — **Cloudflare answers a challenge page («Just a moment...», 403) on two reads**; a challenge is not a closure and is never defeated; indeterminate, the browser is the next measure; no adapter yet
+
+<!-- verified: 2026-12-07 -->
+
+<!-- hosts: nigerjob.net -->
+<!-- script: none -->
+<!-- countries: NE -->
+<!-- content: indeterminate · **`https://nigerjob.net/` 403 ×2 (5 379 B, the body varies), Cloudflare, «Just a moment...», `challenge-platform` in the body. Rules open for this path. The country page had recorded a transport refusal on 2026-09-04 under a rules file shared to the bit with three other countries** · 2026-12-07 -->
+<!-- witness: none read · 2026-12-07 -->
+**Found by the Niger search of #1382 (a country never searched) — the hosts
+the country page already named first, then a search — measured 2026-12-07
+08:42–08:43 UTC by the declared client, the guard on the exact path first,
+`bin/fetch-body.py`, two reads.** The method is written on #1382; no composed
+host names. *A measurement, not an adapter.*
+
+```
+GET https://nigerjob.net/   403 ×2 — Cloudflare challenge
+```
