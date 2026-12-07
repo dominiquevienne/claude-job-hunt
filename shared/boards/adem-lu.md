@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-12-07 -->
 
-<!-- hosts: adem.public.lu -->
+<!-- hosts: adem.public.lu, jobboard.adem.lu -->
 <!-- script: none -->
 <!-- countries: LU -->
 <!-- content: measured · **`/en/jobboard.html` 200 ×2 (73 516 B, md5 908a7a0bc5ca / b2e5e237487e — moving at the same size), «ADEM JobBoard - Online job offers»; no card in the markup: the list is a client component (`cmp-jobboard`) whose configuration declares `endpoint`, `searchEndpoint` and `offerEndpoint` all on `/ctie/jobboard…?id=<base64 of the JCR content path>`, `itemsPerPage: 20`, filters `duration`, `time`, `domain`, `canton`, `languages`, detail page `/en/jobboard/offre.html`. The guard on the exact data URL answers REFUSED — `Disallow: /*?*` in `*`, the group that applies to everyone (`bin/fetch-body.py` exit 7, 05:40 UTC); the 529-byte rules file re-opens only `/*?b=*`. No count is stated on the page** · 2026-12-07 -->
@@ -24,3 +24,12 @@ the browser included, unless the user sets `override_robots`. Not «closed»: th
 agency serves the page; what is refused is the query-string data route. The
 same release reports a second version of the JobBoard for early December 2026 —
 the route is to be re-measured on it before anything else.
+
+## 2026-12-07 05:59 UTC — `jobboard.adem.lu`, the host the country page named
+
+```
+GET https://jobboard.adem.lu/   200 ×2 — redirected to https://adem.public.lu/fr.html (112 833 / 112 874 B)
+```
+
+The JobBoard's former address now lands on the agency's home page: it is this
+card's host, not a second board.
