@@ -11858,7 +11858,7 @@ class TheFetcherUsesTheSameTlsChainAsTheGuard(unittest.TestCase):
         """Run the tool against `host` and return the kwargs `urlopen` saw."""
         m = self._tool()
         seen = {}
-        real_open = m.urllib.request.urlopen
+        real_open = m._urlopen
         real_allowed = m.allowed
         real_verdict = m.verdict
 
@@ -11866,7 +11866,7 @@ class TheFetcherUsesTheSameTlsChainAsTheGuard(unittest.TestCase):
             seen.update(k)
             raise m.urllib.error.URLError("stopped after the handshake would be")
 
-        m.urllib.request.urlopen = spy
+        m._urlopen = spy
         m.allowed = lambda h, p, **k: {"allowed": True, "reason": "stubbed"}
         m.verdict = lambda h, **k: {"crawl_delay": None}
         argv = sys.argv
@@ -11878,7 +11878,7 @@ class TheFetcherUsesTheSameTlsChainAsTheGuard(unittest.TestCase):
             pass
         finally:
             sys.argv = argv
-            m.urllib.request.urlopen = real_open
+            m._urlopen = real_open
             m.allowed = real_allowed
             m.verdict = real_verdict
         return seen
@@ -13138,7 +13138,7 @@ class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
         """Run the tool with a stubbed guard; return the requests attempted."""
         m = self._tool()
         seen = []
-        real_open = m.urllib.request.urlopen
+        real_open = m._urlopen
         real_allowed = m.allowed
         real_verdict = m.verdict
 
@@ -13146,7 +13146,7 @@ class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
             seen.append(req)
             raise m.urllib.error.URLError("counted, not sent")
 
-        m.urllib.request.urlopen = spy
+        m._urlopen = spy
         m.allowed = lambda h, p, **kw: {"allowed": allowed,
                                         "reason": "stubbed for this case"}
         m.verdict = lambda h, **kw: {"crawl_delay": None, "sitemaps": []}
@@ -13159,7 +13159,7 @@ class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
             code = None
         finally:
             sys.argv = argv
-            m.urllib.request.urlopen = real_open
+            m._urlopen = real_open
             m.allowed = real_allowed
             m.verdict = real_verdict
         return seen, code
@@ -13793,9 +13793,9 @@ class TheFetcherRefusesWhatItCannotRecord(unittest.TestCase):
         # `GuardReportsBytesNotCharacters`, donc son stub global ne l'a jamais
         # atteinte. L'ALPHABET etait la seule protection — un defaut derriere un
         # chemin qui reussit attend qu'on change de chemin.
-        vrai = m.urllib.request.urlopen
+        vrai = m._urlopen
         self.addCleanup(setattr, m.urllib.request, "urlopen", vrai)
-        m.urllib.request.urlopen = lambda *a, **k: R(b"body")
+        m._urlopen = lambda *a, **k: R(b"body")
         m.allowed = lambda h, p, **kw: {"allowed": True, "reason": "stub"}
         m.verdict = lambda h, **kw: {"crawl_delay": None, "sitemaps": []}
         old, out = sys.argv, sys.stdout
@@ -13805,7 +13805,7 @@ class TheFetcherRefusesWhatItCannotRecord(unittest.TestCase):
             return m.main()
         finally:
             sys.argv, sys.stdout = old, out
-            m.urllib.request.urlopen = vrai
+            m._urlopen = vrai
 
     def test_a_non_200_is_not_saved_unless_asked_for(self):
         d = tempfile.mkdtemp()
@@ -14092,8 +14092,8 @@ class ARefusalLeavesARecord(unittest.TestCase):
         # stand up their own HTTP server, and they failed with figures from a
         # host they never contacted. *A stub that is not restored is not a
         # stub, it is a change to the interpreter.*
-        real_open = m.urllib.request.urlopen
-        m.urllib.request.urlopen = lambda *a, **k: R(b"Your request was blocked.")
+        real_open = m._urlopen
+        m._urlopen = lambda *a, **k: R(b"Your request was blocked.")
         m.allowed = lambda h, p, **kw: {"allowed": True, "reason": "stub"}
         m.verdict = lambda h, **kw: {"crawl_delay": None, "sitemaps": []}
         out = os.path.join(self.dir, "x.txt")
@@ -14103,7 +14103,7 @@ class ARefusalLeavesARecord(unittest.TestCase):
         try:
             return m.main(), out
         finally:
-            m.urllib.request.urlopen = real_open
+            m._urlopen = real_open
             sys.argv, sys.stdout = argv, stdout
 
     def test_a_refusal_writes_its_record(self):
@@ -14246,8 +14246,8 @@ class ThreeRefusalsThreeCodes(unittest.TestCase):
             def __exit__(self, *a):
                 return False
 
-        real_open = m.urllib.request.urlopen
-        m.urllib.request.urlopen = lambda *a, **k: R(b"Your request was blocked.")
+        real_open = m._urlopen
+        m._urlopen = lambda *a, **k: R(b"Your request was blocked.")
         m.allowed = lambda h, p, **kw: guard
         m.verdict = lambda h, **kw: {"crawl_delay": None, "sitemaps": []}
         d = tempfile.mkdtemp()
@@ -14258,7 +14258,7 @@ class ThreeRefusalsThreeCodes(unittest.TestCase):
         try:
             return m.main()
         finally:
-            m.urllib.request.urlopen = real_open
+            m._urlopen = real_open
             sys.argv, sys.stdout = argv, stdout
 
     def test_the_three_are_distinct(self):
@@ -47334,7 +47334,7 @@ class TheFetcherLearnedToPostAndTheGuardDidNotChangeInKind(unittest.TestCase):
                 "a request left the machine: a body was given with "
                 "--method GET and the refusal did not fire")
 
-        m.urllib.request.urlopen = jamais
+        m._urlopen = jamais
         code, err = self._run(["https://h.example/s", "-o", "/tmp/x999",
                                "--form", "q=plombier"], tool=m)
         self.assertEqual(code, 2)
@@ -47416,7 +47416,7 @@ class TheFetcherLearnedToPostAndTheGuardDidNotChangeInKind(unittest.TestCase):
         def jamais(*a, **k):                                    # noqa: ANN001
             raise AssertionError("a request left the machine on a refused path")
 
-        m.urllib.request.urlopen = jamais
+        m._urlopen = jamais
         d = tempfile.mkdtemp()
         out = os.path.join(d, "body.html")
         code, err = self._run([
@@ -57256,9 +57256,9 @@ class AnEmptyBodyIsTheEscapeThisToolNamesAndBothGatesKeyedOnTruthiness(unittest.
         # la ou elle en attend 204 — et son echec accusait son propre compteur.
         # *Un banc ne partage aucun objet avec ce qu'il eprouve, et celui-ci
         # partageait un objet avec un banc qu'il n'eprouve pas.*
-        vrai = m.urllib.request.urlopen
+        vrai = m._urlopen
         self.addCleanup(setattr, m.urllib.request, "urlopen", vrai)
-        m.urllib.request.urlopen = faux_urlopen
+        m._urlopen = faux_urlopen
         m.allowed = lambda h, p, **kw: {"allowed": True, "reason": "stub"}
         m.verdict = lambda h, **kw: {"crawl_delay": None, "sitemaps": []}
         old, out = sys.argv, sys.stdout
@@ -57268,7 +57268,7 @@ class AnEmptyBodyIsTheEscapeThisToolNamesAndBothGatesKeyedOnTruthiness(unittest.
             return m.main(), (vu[0] if vu else None)
         finally:
             sys.argv, sys.stdout = old, out
-            m.urllib.request.urlopen = vrai
+            m._urlopen = vrai
 
     def _sortie(self):
         d = tempfile.mkdtemp()
@@ -68241,6 +68241,108 @@ class IctjobLuEnumeratesBySitemapAndDescribesByCompanyPages(unittest.TestCase):
         self.assertEqual(self._mod().resolve_date("28/12", datetime.date(2026, 12, 7)), "2025-12-28")
         self.assertEqual(self._mod().resolve_date("05/12", datetime.date(2026, 12, 7)), "2026-12-05")
 
+
+class FetchBodyTakesTheGuardAgainOnEveryRedirectTarget(unittest.TestCase):
+    """#1605. `bin/fetch-body.py` took the guard on the URL it was asked for and let the
+    default opener follow 30x: on 2026-12-07 it read `zhaopin.com/jobs/?jl=530`, refused
+    by `Disallow: /*?*`. A local server, no network: a 302 towards a refused path must
+    receive ZERO requests on that path, a 302 towards another host must ask THAT host's
+    rules, and the refusal record must name both URLs."""
+
+    def _tool(self):
+        import importlib.util
+        repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location("_t1605_fb", os.path.join(repo, "bin", "fetch-body.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _serve(self, target):
+        import http.server
+        import threading
+        hits = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                hits.append(self.path)
+                if self.path == "/start":
+                    self.send_response(302)
+                    self.send_header("Location", target(self.server.server_address[1]))
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"x" * 64)
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return srv.server_address[1], hits
+
+    def _run(self, m, start, asked, refuse, out):
+        def allowed(host, path):
+            asked.append((host, path))
+            bad = refuse(host, path)
+            return {"allowed": not bad, "reason": "test rule" if bad else "ok", "rule": "/private" if bad else None,
+                    "kind": "disallow" if bad else None, "host": host, "requested_host": host, "path": path,
+                    "group": "*", "certain": True, "state": "read"}
+        m.allowed = allowed
+        m.verdict = lambda host: {}
+        m.rules_fingerprint = lambda host: {"host": host}
+        argv = sys.argv
+        sys.argv = ["fetch-body.py", start, "-o", out]
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                code = m.main()
+        finally:
+            sys.argv = argv
+        return code, err.getvalue()
+
+    def test_a_redirect_to_a_refused_path_sends_nothing_there(self):
+        m = self._tool()
+        port, hits = self._serve(lambda p: f"http://127.0.0.1:{p}/private?q=1")
+        asked = []
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "body.html")
+            code, err = self._run(m, f"http://127.0.0.1:{port}/start", asked,
+                                  lambda h, p: p.startswith("/private"), out)
+            side = [f for f in os.listdir(d)]
+            rec = {}
+            if side:
+                with open(os.path.join(d, side[0]), encoding="utf-8") as f:
+                    rec = json.load(f)
+        self.assertEqual(code, m.EXIT_REFUSED, err)
+        self.assertEqual(hits, ["/start"], "a request reached the refused target")
+        self.assertIn(("127.0.0.1:%d" % port, "/private?q=1"), asked)
+        self.assertEqual(rec.get("requested_url"), f"http://127.0.0.1:{port}/start")
+        self.assertEqual(rec.get("redirect_target"), f"http://127.0.0.1:{port}/private?q=1")
+        self.assertEqual(rec.get("redirect_status"), 302)
+        self.assertFalse(os.path.exists(out))
+
+    def test_a_redirect_to_another_host_asks_that_host(self):
+        m = self._tool()
+        port, hits = self._serve(lambda p: f"http://localhost:{p}/elsewhere")
+        asked = []
+        with tempfile.TemporaryDirectory() as d:
+            code, err = self._run(m, f"http://127.0.0.1:{port}/start", asked,
+                                  lambda h, p: h.startswith("localhost"), os.path.join(d, "b.html"))
+        self.assertEqual(code, m.EXIT_REFUSED, err)
+        self.assertIn(("localhost:%d" % port, "/elsewhere"), asked)
+        self.assertEqual(hits, ["/start"])
+
+    def test_a_permitted_redirect_is_still_followed(self):
+        m = self._tool()
+        port, hits = self._serve(lambda p: f"http://127.0.0.1:{p}/open")
+        with tempfile.TemporaryDirectory() as d:
+            code, err = self._run(m, f"http://127.0.0.1:{port}/start", [], lambda h, p: False,
+                                  os.path.join(d, "b.html"))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(hits, ["/start", "/open"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
