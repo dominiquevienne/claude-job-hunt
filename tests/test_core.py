@@ -4740,7 +4740,10 @@ class DocumentedInvocationsAreReal(unittest.TestCase):
                     else:
                         checked += 1
                         if sub not in subs:
-                            bad.append(f"{card}: {m.group(1)} has no "
+                            # `driver`, not `m.group(1)`: `m` is not bound in this
+                            # scope, and the guard crashed with a NameError instead of
+                            # naming the command (found 2026-12-07, #1463).
+                            bad.append(f"{card}: {driver} has no "
                                        f"subcommand `{sub}` "
                                        f"(has {sorted(subs)}) — {raw}")
                 for o in used:
@@ -10417,7 +10420,7 @@ class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
     UNPACED = (
         "adecco.py", "adzuna.py", "anefa.py",
         "apec.py", "arbeitsagentur.py",
-        "batiactu.py", "bnecl.py", "bumeran.py",
+        "batiactu.py", "bumeran.py",
         "computrabajo.py", "crit.py", "digitalrecruiters.py",
         "emploitic.py", "employtt.py", "encuentra24.py",
         "ergodotisi.py", "fachkraft.py", "fhf.py",
@@ -67237,6 +67240,80 @@ class SubitoEndsItsWalkWhereTheRulesCloseThePagination(unittest.TestCase):
         rows, asked, err = self._walk(self._m(), page_two_allowed=True)
         self.assertEqual(rows, ["subito:A1", "subito:A2", "subito:B1"])
         self.assertNotIn("CLOSED", err)
+
+
+class BneChileReadsTheApiItsOwnJobPagesCall(unittest.TestCase):
+    """#1463. On 2026-12-07 `sitemap.xml` answered 404 and the job pages had become a
+    client-rendered Next.js app with no JobPosting. The route is the app's own API:
+    `POST /api/ofertas/busqueda` (a Spring page with `totalElements`) and
+    `GET /api/ofertas/publica/<id>`. The ledger key stays `bne.cl:<codigoOferta>`, and the
+    employer and salary of the detail are emitted only when the advert shows them."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1463_bne", os.path.join(SCRIPTS, "bnecl.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(code, ident, shown):
+        return {"id": ident, "codigoOferta": code, "nombrePuesto": " Operario ",
+                "empresario": {"idEmpresario": 1, "nombreComercial": "Acme Ltda", "logotipo": None},
+                "region": {"id": 13, "nombre": "Metropolitana"}, "comuna": {"id": 1, "nombre": "Maipú"},
+                "jornadaLaboral": {"id": 1, "nombre": "Completa"}, "fechaPublicacion": "2026-12-05",
+                "rangoSalarial": {"id": 3, "nombre": "$600.000 - $800.000"}, "mostrarSueldo": shown,
+                "descripcion": "texto"}
+
+    def _search(self, m, pages):
+        import argparse
+        calls = []
+        def call(url, body=None):
+            calls.append((url, body))
+            n = int(re.search(r"page=(\d+)", url).group(1))
+            return 200, pages[n] if n < len(pages) else {"content": [], "totalElements": 3, "last": True}
+        m.call = call
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_search(argparse.Namespace(keyword=None, pages=10, size=100, limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], calls, err.getvalue()
+
+    def test_the_search_pages_the_api_and_keeps_the_old_ledger_key(self):
+        m = self._m()
+        pages = [{"content": [self._item("2026-111111", 1606185, True), self._item("2026-222222", 1606186, False)],
+                  "totalElements": 3, "last": False},
+                 {"content": [self._item("2026-333333", 1606187, False)], "totalElements": 3, "last": True}]
+        rows, calls, err = self._search(m, pages)
+        self.assertEqual([r["ledger_id"] for r in rows], ["bne.cl:2026-111111", "bne.cl:2026-222222", "bne.cl:2026-333333"])
+        self.assertEqual(rows[0]["url"], "https://www.bne.gob.cl/ofertas/1606185")
+        self.assertEqual((rows[0]["title"], rows[0]["location_text"]), ("Operario", "Maipú · Metropolitana"))
+        self.assertEqual([r["salary_text"] for r in rows], ["$600.000 - $800.000", None, None])
+        self.assertEqual(len(calls), 2, "the walk stops on the page marked last")
+        self.assertTrue(all(body == {} for _, body in calls), "every search is a POST with an empty filter")
+        self.assertIn("the API states 3 — all read.", err)
+
+    def test_a_page_that_repeats_the_last_one_ends_the_walk(self):
+        m = self._m()
+        same = {"content": [self._item("2026-111111", 1, False)], "totalElements": 99, "last": False}
+        rows, calls, err = self._search(m, [same, same, same])
+        self.assertEqual((len(rows), len(calls)), (1, 2))
+
+    def test_the_detail_hides_what_the_advert_hides(self):
+        import argparse
+        m = self._m()
+        base = {"idOferta": 7, "codigoOferta": "2026-777777", "puesto": "Chofer", "nombreEmpresa": "Acme Ltda",
+                "comunaNombre": "Maipú", "regionNombre": "Metropolitana", "fecPublicacionInicio": "2026-12-01",
+                "fecPublicacionFin": "2026-12-31", "salarioMinimo": 600000, "salarioMaximo": 800000,
+                "descripcion": "<p>texto</p>"}
+        for shown in (True, False):
+            d = dict(base, mostrarEmpresa=shown, mostrarSueldo=shown)
+            m.call = lambda url, body=None, d=d: (200, d)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                m.cmd_ad(argparse.Namespace(id="7", url=None, with_text=False))
+            r = json.loads(out.getvalue())
+            self.assertEqual(r["ledger_id"], "bne.cl:2026-777777")
+            self.assertEqual((r["company"], r["salary_min"], r["salary_currency"]),
+                             ("Acme Ltda", 600000, "CLP") if shown else (None, None, None))
 
 
 if __name__ == "__main__":

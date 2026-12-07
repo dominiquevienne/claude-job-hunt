@@ -1,43 +1,32 @@
 #!/usr/bin/env python3
-"""Read Chile's Bolsa Nacional de Empleo — a sitemap of nothing but ads, and a
-board that is not UTF-8.
+"""Read Chile's Bolsa Nacional de Empleo through the JSON API its own job pages call.
 
-`bne.gob.cl`, the national employment service. **No key, no cookie, no
-browser** — the *search* renders client-side, and **the advertisement pages do
-not**: each carries a `JobPosting` in JSON-LD.
+`bne.gob.cl`, the national employment service. **No key, no cookie, no browser.**
 
-  GET /sitemap.xml            → 7 928 `<loc>`, **every one an advertisement**
-  GET /oferta/<id>            → 200, a JobPosting in JSON-LD
+**REBUILT 2026-12-07 (#1463).** The site the first version read is gone: `sitemap.xml`
+answers 404, `robots.txt` went from 67 bytes (`Allow: /`) to Drupal's stock 2 141, the
+root is Drupal 11, and the job pages are a separate Next.js app — `/ofertas/<id>` (plural
+now) and `/buscar-empleo`, ~30 kB each, rendered client-side, **no JobPosting** and no
+advert data in the HTML. The data comes from the app's own API, on the same host, read
+from its bundle and measured that day under the declared identity:
 
-**THE SITEMAP IS ALL ADS, WHICH IS RARE HERE.** 7 928 of 7 928 are
-`/oferta/<id>` — no employer pages, no search landings. hr.ge's file is 39 247
-`<loc>` of which **1 062** are ads; this one needs no filtering, and the
-difference is worth stating because the habit of filtering is what protects
-against the other kind.
+  POST /api/ofertas/busqueda?page=<n>&size=<m>   body `{}`  → Spring `Page` JSON:
+       `content[]`, `totalElements` (6 779 that morning), `totalPages`; size=100 answers 100
+  GET  /api/ofertas/publica/<idOferta>           → the advert, JSON, no authentication
+  GET  /api/ofertas/publica/codigo/<codigo>      → `{codigoOferta, idOferta}` — a resolver
 
-**AND THE BOARD IS NOT UTF-8.** The response says `charset=ISO-8859-1`, the
-markup says `windows-1252`, and this repository's house pattern —
-`decode("utf-8", "replace")` — **loses 37 to 93 characters per advertisement**,
-measured on eight of eight. On a Spanish board that is most of the text that
-carries meaning, and **`errors="replace"` cannot fail**: it produces plausible
-text with holes. `_decode.py` follows the declared charset and reports which
-one it used.
+`robots.txt` refuses none of these paths (it disallows `/core/`, `/profiles/`, `/admin/`,
+`/search/`, user paths). **The pages load reCAPTCHA v3, and neither call needs a token:
+this adapter never sends one and never solves one.** A call that starts demanding one is
+a refusal, said as such.
 
-TWO DOMAINS, ONE SITE, AND THE FILE POINTS AT THE OTHER ONE. `bne.cl` and
-`bne.gob.cl` serve **the same 67 bytes**, md5 `7d46f6463cb7…`, `Allow: /` —
-and **both declare their sitemap on `www.bne.gob.cl`**. `bne.cl` redirects to
-`www.bne.cl`, so a verdict asked under the typed name is read from the
-answering host: exactly what #99 keys the cache on, and the reason nothing here
-records a host by hand.
+THE LEDGER KEY DID NOT MOVE. `codigoOferta` is `YYYY-NNNNNN`, the form the first version
+read off `/oferta/<id>`, so `bne.cl:<codigo>` rows written before keep their identity. The
+URL is the new one, `/ofertas/<idOferta>`.
 
-**THE SEARCH IS NOT A ROUTE.** `/ofertas` answers 200 with 122 kB and **zero
-`/oferta/` links** — the results arrive client-side, and its own pagination URL
-(`numPaginaRecuperar`, `numResultadosPorPagina`) returns the same empty shell.
-So enumeration goes through the sitemap, which is one request for the whole
-board, and **`search` here is a scan with a stated cost** rather than a query
-the site answers.
-
-Verified against the live site on **2026-09-03**.
+THE EMPLOYER AND THE PAY ARE SHOWN ONLY WHEN THE ADVERT SAYS SO. The detail carries
+`mostrarEmpresa` and `mostrarSueldo`; when either is false, the field is not emitted. The
+search list carries the employer's trade name as the site's own search shows it.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -46,24 +35,34 @@ import html as html_mod
 import json
 import re
 import sys
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
-from _decode import decode_body
-from _ldjson import label, one, postings
+from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
-from _sitemap import count_says, locs as sitemap_locs
+from _ua import UA
 from _zero import zero_note
 
-BASE = "https://www.bne.gob.cl"
-SITEMAP = BASE + "/sitemap.xml"
-from _ua import UA
+HOST = "www.bne.gob.cl"
+BASE = f"https://{HOST}"
+SEARCH = BASE + "/api/ofertas/busqueda"
+DETAIL = BASE + "/api/ofertas/publica/{}"
+BY_CODE = BASE + "/api/ofertas/publica/codigo/{}"
+PAGE_URL = BASE + "/ofertas/{}"
+MAX_SIZE = 100          # measured: size=100 answers 100 items
 
 EXIT_BROKEN, EXIT_GONE, EXIT_REFUSED, EXIT_UNKNOWN = 2, 3, 7, 8
 
-AD_RE = re.compile(r"/oferta/(\d{4}-\d+)")
+CODE_RE = re.compile(r"^\d{4}-\d+$")
+OFERTAS_RE = re.compile(r"/ofertas/(\d+)")
+OLD_RE = re.compile(r"/oferta/(\d{4}-\d+)")
+
+# #1398 T5: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 after the rebuild (#1463): title, url, ledger_id filled on every record.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+_PACE = Pace(HOST, own=1.0)   # the host writes no Crawl-delay — one second is ours
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -75,149 +74,178 @@ def note(msg):
     print(f"[bne.cl] {msg}", file=sys.stderr)
 
 
-def get(url, timeout=45):
-    """Fetch, and **decode with what the response declares.**"""
+def _gate(url):
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
-    # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could
-    # not be read*. Flattening them tells a sweep an editor closed a host when
-    # nobody knows.
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
     if not a["allowed"]:
         die(f"{url}: {a['reason']}", EXIT_REFUSED)
-    req = urllib.request.Request(url, headers={
-        "User-Agent": UA,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9",
-        "Accept-Language": "es-CL,es;q=0.9",
-    })
+
+
+def call(url, body=None):
+    """`(status, parsed JSON or None)`. POST when a body is given."""
+    _gate(url)
+    _PACE.wait()
+    data = None if body is None else json.dumps(body).encode()
+    req = urllib.request.Request(url, data=data, method="GET" if body is None else "POST",
+                                 headers={"User-Agent": UA, "Accept": "application/json",
+                                          "Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with urllib.request.urlopen(req, timeout=90) as r:
             raw = r.read()
-            text, enc = decode_body(raw, r.headers)
-            return r.getcode(), text, enc, raw
+            code = r.getcode()
     except urllib.error.HTTPError as e:
-        return e.code, "", None, b""
+        return e.code, None
     except (urllib.error.URLError, OSError) as e:
         die(f"{url}: {e}")
+    try:
+        return code, json.loads(raw.decode("utf-8"))
+    except ValueError:
+        die(f"{url}: HTTP {code}, {len(raw)} bytes that are not JSON. The API answered "
+            f"something else — a challenge page, a maintenance page, or a moved route. "
+            f"Not an empty board.")
 
 
-def card(text, ident, url):
-    posts = postings(text)
-    if not posts:
-        return None
-    p = posts[0]
-    loc = one(p.get("jobLocation"))
-    addr = one(loc.get("address"))
-    desc = p.get("description") or ""
+def name(v):
+    return v.get("nombre") if isinstance(v, dict) else None
+
+
+def card(item):
+    """One record from a search item."""
+    code = item.get("codigoOferta")
+    ident = item.get("id")
+    emp = item.get("empresario") if isinstance(item.get("empresario"), dict) else {}
+    desc = item.get("descripcion") or ""
     return {
-        "id": ident,
-        "ledger_id": f"bne.cl:{ident}",
-        "url": url,
-        "title": label(p.get("title")),
-        "company": label(p.get("hiringOrganization")),
-        "location_text": " · ".join(
-            x for x in (addr.get("addressLocality"), addr.get("addressRegion"),
-                        addr.get("addressCountry")) if isinstance(x, str)
-        ) or None,
-        "posted": label(p.get("datePosted")),
-        # The employer's own statement, and the one thing that outranks any
-        # inference about whether an ad is open.
-        "valid_through": label(p.get("validThrough")),
-        "description_chars": len(re.sub(r"<[^>]+>", "", desc)),
+        "id": code,
+        "ledger_id": f"bne.cl:{code}" if code else None,
+        "id_oferta": ident,
+        "url": PAGE_URL.format(ident) if ident is not None else None,
+        "title": (item.get("nombrePuesto") or "").strip() or None,
+        "company": (emp.get("nombreComercial") or "").strip() or None,
+        "location_text": " · ".join(x for x in (name(item.get("comuna")),
+                                                name(item.get("region"))) if x) or None,
+        "schedule": name(item.get("jornadaLaboral")),
+        "posted": item.get("fechaPublicacion"),
+        # `rangoSalarial` is `{id, nombre}` — a named band, the site's own words, never parsed.
+        "salary_text": name(item.get("rangoSalarial")) if item.get("mostrarSueldo") else None,
+        "description_chars": len(desc),
     }
 
 
-def cmd_sitemap(a):
-    code, text, enc, raw = get(SITEMAP, timeout=90)
-    if code != 200:
-        die(f"{SITEMAP}: HTTP {code}")
-    urls = sitemap_locs(raw)
-    if not urls:
-        die(f"{SITEMAP}: {count_says(raw)}")
-    ads = [u for u in urls if AD_RE.search(u)]
-    for u in (ads[:a.limit] if a.limit else ads):
-        m = AD_RE.search(u)
-        print(json.dumps({"id": m.group(1),
-                          "ledger_id": f"bne.cl:{m.group(1)}",
-                          "url": u}, ensure_ascii=False))
-    other = len(urls) - len(ads)
-    note(f"{len(ads)} advertisement URL(s) of {len(urls)} `<loc>`"
-         + (f" — {other} were something else." if other else
-            " — **every entry is an advertisement**, which is unusual: this "
-            "file needs no filtering, where hr.ge's carries 36 593 employer "
-            "pages against 1 062 ads."))
+def page(n, size):
+    status, d = call(f"{SEARCH}?page={n}&size={size}", body={})
+    if status != 200:
+        die(f"{SEARCH}?page={n}: HTTP {status}", EXIT_BROKEN if status < 500 else EXIT_GONE)
+    if not isinstance(d, dict) or not isinstance(d.get("content"), list):
+        die(f"{SEARCH}?page={n}: JSON without a `content` list — the API changed shape.")
+    return d
 
 
-def cmd_ad(a):
-    ident = a.id or (AD_RE.search(a.url or "") or [None, None])[1]
-    if not ident:
-        die("give --id, or a --url of the form /oferta/<id>.")
-    url = a.url if a.url and AD_RE.search(a.url) else f"{BASE}/oferta/{ident}"
-    code, text, enc, _ = get(url)
-    if code != 200:
-        die(f"{url}: HTTP {code}", EXIT_GONE)
-    c = card(text, ident, url)
-    if not c:
-        die(f"{url}: answered 200 with no `JobPosting`. On this board the ad "
-            f"page is server-rendered and carries one, so this is a page that "
-            f"is not an advertisement — not proof the ad is gone.", EXIT_GONE)
-    if a.with_text:
-        p = postings(text)[0]
-        c["description"] = html_mod.unescape(
-            re.sub(r"<[^>]+>", " ", p.get("description") or "")).strip()
-    c["encoding"] = enc
-    print(json.dumps(c, ensure_ascii=False))
-    if enc and "replace" in enc:
-        note("**nothing decoded strictly** — the text above may have holes in "
-             "it. That is reported rather than hidden: `errors=replace` "
-             "cannot fail, so a silent success here would be the failure.")
+def cmd_count(a):
+    d = page(0, 1)
+    print(json.dumps({"total_elements": d.get("totalElements")}, ensure_ascii=False))
 
 
 def cmd_search(a):
-    """A scan, and it says so — the site answers no query without a browser."""
-    code, text, enc, raw = get(SITEMAP, timeout=90)
-    if code != 200:
-        die(f"{SITEMAP}: HTTP {code}")
-    ids = [m.group(1) for m in (AD_RE.search(u) for u in sitemap_locs(raw))
-           if m]
+    size = max(1, min(a.size, MAX_SIZE))
     want = (a.keyword or "").strip().lower()
-    note(f"**this is a scan, not a query.** The board's own search renders "
-         f"client-side, so matching means reading advertisements one by one: "
-         f"{len(ids)} exist and this run will read at most {a.read}. Give "
-         f"`--read` deliberately.")
-    kept, read = 0, 0
-    for ident in ids:
-        if read >= a.read:
+    total, kept, read, n = None, 0, 0, 0
+    seen = set()
+    while n < a.pages:
+        d = page(n, size)
+        if total is None:
+            total = d.get("totalElements")
+        items = d["content"]
+        if not items:
             break
-        url = f"{BASE}/oferta/{ident}"
-        code, text, enc, _ = get(url)
-        read += 1
-        if code != 200:
-            continue
-        c = card(text, ident, url)
-        if not c:
-            continue
-        if want:
-            hay = " ".join(str(c.get(k) or "") for k in
-                           ("title", "company", "location_text")).lower()
-            if want not in hay:
-                time.sleep(a.delay)
+        fresh = 0
+        for it in items:
+            c = card(it)
+            if not c["ledger_id"] or c["ledger_id"] in seen:
                 continue
-        print(json.dumps(c, ensure_ascii=False))
-        kept += 1
-        if a.limit and kept >= a.limit:
+            seen.add(c["ledger_id"])
+            fresh += 1
+            read += 1
+            if want:
+                hay = " ".join(str(c.get(k) or "") for k in
+                               ("title", "company", "location_text")).lower()
+                if want not in hay:
+                    continue
+            print(json.dumps(c, ensure_ascii=False))
+            kept += 1
+            if a.limit and kept >= a.limit:
+                break
+        n += 1
+        # A page that adds nothing new has not advanced, whatever it says.
+        if not fresh or d.get("last") or (a.limit and kept >= a.limit):
             break
-        time.sleep(a.delay)
     if kept == 0:
         note(zero_note("bne.cl", what=a.keyword, extra=(
-            f"{read} advertisement(s) were read of {len(ids)} on the board. "
-            f"**A zero here is a statement about {read} ads, not about "
-            f"Chile** — raise `--read` before concluding.")))
+            f"{read} advertisement(s) were read of the {total} the API states.")))
         return
-    note(f"{kept} match(es) after reading {read} of {len(ids)} — "
-         f"**say both numbers**: the second is what the first is out of.")
+    note(f"{kept} emitted after reading {read} over {n} page(s) of {size}; the API states "
+         f"{total} — " + ("all read." if total is not None and read >= total else
+                          "raise --pages to read further."))
+
+
+def resolve(a):
+    if a.url:
+        m = OFERTAS_RE.search(a.url)
+        if m:
+            return int(m.group(1))
+        m = OLD_RE.search(a.url)
+        if m:
+            a.id = m.group(1)
+    if a.id and CODE_RE.match(a.id):
+        status, d = call(BY_CODE.format(a.id))
+        if status in (404, 410) or not isinstance(d, dict) or d.get("idOferta") is None:
+            die(f"advert {a.id}: the API resolves no live offer for this code "
+                f"(HTTP {status}) — it was filled or pulled. Record it as discarded.",
+                EXIT_GONE)
+        return d["idOferta"]
+    if a.id and a.id.isdigit():
+        return int(a.id)
+    die("give --id (the `YYYY-NNNNNN` code or the numeric idOferta) or a --url "
+        "of the form /ofertas/<id>.")
+
+
+def cmd_ad(a):
+    ident = resolve(a)
+    status, d = call(DETAIL.format(ident))
+    if status in (404, 410):
+        die(f"advert {ident}: HTTP {status} — it was filled or pulled.", EXIT_GONE)
+    if status != 200 or not isinstance(d, dict) or not d.get("codigoOferta"):
+        die(f"advert {ident}: HTTP {status}, no advert in the answer.")
+    code = d["codigoOferta"]
+    desc = html_mod.unescape(re.sub(r"<[^>]+>", " ", d.get("descripcion") or "")).strip()
+    rec = {
+        "id": code,
+        "ledger_id": f"bne.cl:{code}",
+        "id_oferta": d.get("idOferta"),
+        "url": PAGE_URL.format(d.get("idOferta")),
+        "title": (d.get("puesto") or "").strip() or None,
+        # Shown only when the advert says so.
+        "company": (d.get("nombreEmpresa") or None) if d.get("mostrarEmpresa") else None,
+        "employer_shown": bool(d.get("mostrarEmpresa")),
+        "location_text": " · ".join(x for x in (d.get("comunaNombre"), d.get("regionNombre"))
+                                    if x) or None,
+        "contract": d.get("tipoContratoNombre"),
+        "schedule": d.get("tipoJornadaNombre"),
+        "posted": d.get("fecPublicacionInicio"),
+        "valid_through": d.get("fecPublicacionFin"),
+        "state": d.get("estadoOferta"),
+        "salary_min": d.get("salarioMinimo") if d.get("mostrarSueldo") else None,
+        "salary_max": d.get("salarioMaximo") if d.get("mostrarSueldo") else None,
+        "salary_currency": "CLP" if d.get("mostrarSueldo") and (
+            d.get("salarioMinimo") or d.get("salarioMaximo")) else None,
+        "description_chars": len(desc),
+    }
+    if a.with_text:
+        rec["description"] = desc
+    print(json.dumps(rec, ensure_ascii=False))
 
 
 def main():
@@ -226,23 +254,21 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    m = sub.add_parser("sitemap", help="every advertisement URL — one request")
-    m.add_argument("--limit", type=int)
-    m.set_defaults(func=cmd_sitemap)
+    s = sub.add_parser("search", help="the board, through its own API, in the order the API serves")
+    s.add_argument("--keyword", help="matched locally on title, employer and place")
+    s.add_argument("--pages", type=int, default=3)
+    s.add_argument("--size", type=int, default=MAX_SIZE)
+    s.add_argument("--limit", type=int)
+    s.set_defaults(func=cmd_search)
 
-    d = sub.add_parser("ad", help="one advertisement, from its JobPosting")
-    d.add_argument("--id")
+    c = sub.add_parser("count", help="the total the API states — one request")
+    c.set_defaults(func=cmd_count)
+
+    d = sub.add_parser("ad", help="one advertisement, from the API's public detail")
+    d.add_argument("--id", help="the `YYYY-NNNNNN` code, or the numeric idOferta")
     d.add_argument("--url")
     d.add_argument("--with-text", action="store_true", dest="with_text")
     d.set_defaults(func=cmd_ad)
-
-    s = sub.add_parser("search", help="a scan with a stated cost")
-    s.add_argument("--keyword")
-    s.add_argument("--read", type=int, default=40,
-                   help="how many ads to read; the board has ~7 900")
-    s.add_argument("--limit", type=int)
-    s.add_argument("--delay", type=float, default=0.5)
-    s.set_defaults(func=cmd_search)
 
     a = p.parse_args()
     a.func(a)

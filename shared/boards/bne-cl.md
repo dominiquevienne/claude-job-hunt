@@ -1,15 +1,54 @@
 # Board adapter — BNE (Chile, Bolsa Nacional de Empleo)
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-07 -->
 <!-- hosts: www.bne.gob.cl, bne.cl -->
 <!-- script: bnecl.py -->
 <!-- countries: CL -->
 
-Chile's national employment service. **No key, no cookie, no browser** — the
-*search* renders client-side and **the advertisement pages do not**: each
-carries a `JobPosting` in JSON-LD.
+Chile's national employment service. **No key, no cookie, no browser.**
 
-**7 928 advertisements**, from one request.
+## Since 2026-12: a new site, read through its own API (#1463)
+
+**Measured 2026-12-07, declared client, guard on each exact path.** The site
+the first version read is gone:
+- `sitemap.xml` answers **404**;
+- `robots.txt` grew from 67 bytes (`Allow: /`) to Drupal's stock 2 141, which
+  disallows `/core/`, `/profiles/`, `/admin/`, `/search/` and user paths;
+- the root is **Drupal 11**;
+- the job pages are a separate **Next.js** app: `/ofertas/<idOferta>` (plural
+  now) and `/buscar-empleo`. They are rendered client-side, with **no
+  JobPosting** and no advert data in the HTML.
+
+**The route is the API the app itself calls**, read from its bundle (axios,
+same origin):
+
+```
+POST /api/ofertas/busqueda?page=<n>&size=<m>   body {}   → Spring Page JSON:
+     content[] (nombrePuesto, empresario.nombreComercial, comuna, region,
+     jornadaLaboral, fechaPublicacion, rangoSalarial, mostrarSueldo),
+     totalElements 6 779, totalPages; size=100 answers 100
+GET  /api/ofertas/publica/<idOferta>   → the advert, JSON, no authentication
+GET  /api/ofertas/publica/codigo/<codigo>  → {codigoOferta, idOferta}
+```
+
+- **Nothing in the rules refuses these paths.** The pages load reCAPTCHA v3,
+  and **neither call needs a token**. The adapter never sends one and never
+  solves one.
+- **The ledger key did not move.** `codigoOferta` is `YYYY-NNNNNN`, the old
+  `/oferta/<id>` form, so `bne.cl:<codigo>` rows keep their identity. `ad
+  --id <codigo>` resolves the code through the API.
+- **Shown only when the advert says so:** the detail's `mostrarEmpresa` and
+  `mostrarSueldo` gate the employer and the salary. The search list's
+  `rangoSalarial` is a named band (`{id, nombre}`). It is emitted as the
+  site's own text when `mostrarSueldo` is true, and is never parsed.
+- **Live run, 06:58Z:** `search --pages 2` emitted 200 records of 200 read;
+  the API states 6 779. `title`, `url`, `ledger_id`, `company`,
+  `location_text` and `posted` were filled on 200 of 200.
+
+Everything below is the board **as it was until 2026-12** and is kept as
+history. Its routes no longer answer.
+
+**7 928 advertisements**, from one request (history).
 
 ## The sitemap is nothing but ads, and that is unusual here
 
@@ -139,10 +178,11 @@ One request for the whole board. Reading advertisements is one request each at
 
 ```bash
 S=skills/job-scan/scripts/bnecl.py
-python3 $S sitemap --limit 5              # 7 928, all advertisements
-python3 $S ad --id 2026-082609            # accents intact, encoding reported
-python3 $S search --keyword vendedor --read 8 --limit 2
+python3 $S count                          # the API's totalElements, one request
+python3 $S search --pages 1 --size 20     # 20 records, the API's total beside them
+python3 $S ad --id 2026-082609            # an old code, resolved through the API
 ```
 
-**Re-exercised 2026-09-08**: `sitemap` reports **7 682 advertisement URLs of
-7 682 `<loc>`** — every entry is an advertisement.
+**Re-exercised 2026-12-07 06:58Z (#1463):** `search --pages 2` emitted 200 of 200
+read, and the API stated 6 779. *Before the rebuild, on 2026-09-08, `sitemap`
+reported 7 682 advertisement URLs of 7 682 `<loc>`; that command no longer exists.*
