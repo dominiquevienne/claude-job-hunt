@@ -118,6 +118,11 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): title, url, ledger_id filled on every one of the 52 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 class ShapeMoved(Exception):
     """200, and not the shape this adapter knows.
 

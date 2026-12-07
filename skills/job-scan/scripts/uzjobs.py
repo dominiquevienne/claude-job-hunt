@@ -144,6 +144,11 @@ OTHER_LABELS = ("Информация о вакансии", "Обязаннос�
                 "Знание языков", "Контактное лицо", "Телефон")
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): title, url, ledger_id filled on every one of the 15 records of its `ads` envelope.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

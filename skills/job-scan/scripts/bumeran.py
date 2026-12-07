@@ -145,6 +145,11 @@ FACET_URL = re.compile(
     r"/empleos(?:-(?:area-)?(?P<rest>[a-z0-9.|-]+))?\.html$", re.I)
 
 
+# #1398 T5 lot 7: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`search --site multitrabajos.com --keyword contador --limit 3`): url, ledger_id filled on every one of the 3 records.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

@@ -112,6 +112,11 @@ INSPECT = ("meta._application", "meta._company_name",
 ADDRESS = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): title, url, ledger_id filled on every one of the 153 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
 def application_reaches_a_person(rec):
     """Was the withheld `_application` an ADDRESS rather than a form's URL?"""
     v = str(((rec.get("meta") or {}).get("_application")) or "").strip()

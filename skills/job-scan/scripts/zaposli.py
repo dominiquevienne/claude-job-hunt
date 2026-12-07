@@ -117,6 +117,11 @@ _PACE = Pace("zaposli.me", own=1.0)
 _ANNOUNCED = False
 
 
+# #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
+# 2026-12-07 07:21–07:25Z (`list`): url filled on every one of the 203 records of its `ads` envelope.
+RUN_CONTRACT = {"fields": ("url",), "sweep": ("list",)}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
