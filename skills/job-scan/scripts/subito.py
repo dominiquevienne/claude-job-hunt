@@ -429,8 +429,20 @@ def cmd_list(a):
     per = 30
     vus, page, total, rates, pages = 0, 1, None, 0, None
     limite = a.max if a.max else None
+    closed = None
     while True:
         url = BASE + SECTION + (f"?o={page}" if page > 1 else "")
+        if page > 1:
+            # #1452, measured 2026-12-07: `Disallow: */?o=*` to `User-agent: *`
+            # closes the only pagination route, while page one stays open. The
+            # walk asks the rules BEFORE the request and ends here, on what it
+            # has read — a refusal of page two is not a refusal of the run.
+            parts = urllib.parse.urlsplit(url)
+            v = robots_allowed(parts.netloc, full_path(parts))
+            if v["allowed"] is not True:
+                closed = v.get("reason") or "the rules could not be read"
+                page -= 1
+                break
         code, body = get(url)
         if code != 200:
             note(f"page {page}: HTTP {code} — the walk was CUT BY THE TRANSPORT here, "
@@ -458,7 +470,13 @@ def cmd_list(a):
     note(f"{th(vus)} advertisement(s) emitted over {page} page(s); the host states "
          f"{th(total)} for this section over {th(pages)} pages — "
          + ("capped by --max" if limite and vus >= limite else
+            "the pagination is CLOSED by the host's rules" if closed else
             "the walk ended on its own") + ".")
+    if closed:
+        note(f"**That is the cap, not the result count**: the next page is `?o=<n>`, and "
+             f"{closed} The run returns the newest page of the section (42 adverts on "
+             f"2026-12-07) and never asks for the rest (#1452). Nothing renames the parameter to "
+             f"pass the rule: its intention is the rule.")
     if rates:
         note(f"{rates} object(s) would not parse or carried no id: counted as GAPS, "
              f"not as absent.")
