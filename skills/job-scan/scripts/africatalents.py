@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""AfricaTalents network nodes (`www.emploi.<cc>`) — read over plain HTTP where a node serves us.
+
+  africatalents.py jobs [--host cf] [--limit N]
+
+ONE NETWORK, ONE NODE EXERCISED
+
+`www.emploi.cf` is the Central African Republic's node of the network whose
+siblings (`emploi-tg.md`, `emploi-cm.md`, `emploisenegal.md`, `emploi-ci.md`)
+were read in a browser in September, the transport refusing a plain client.
+**This node served the declared client on 2026-12-07**, so `BOARDS` holds it
+alone; a sibling joins the table when it is EXERCISED over HTTP, never by
+analogy.
+
+THE RULES NAME OUR NEIGHBOURS, NOT US
+
+`ClaudeBot` and `Claude-Web` get `Disallow: /`; `*` gets `Allow: /` with
+`Content-Signal: search=yes,ai-train=no,use=reference`. `Claude-User` falls
+under `*` (owner's decision of 2026-09-07); fetching an offer for the user who
+asked is the `use=reference` the operator grants, and nothing is trained.
+
+THE LIST STATES ITS TOTAL
+
+`/recherche-jobs-centrafrique` writes «<span>62</span> Offres d'emploi trouvées»
+and pages by `?page=N` from 0, 25 cards a page (2026-12-07). `jobs` reads pages
+until the stated total is reached and reports what it read against it.
+
+EACH CARD
+
+`/offre-emploi-centrafrique/<slug>-<id>` (the id is the ledger key), the title,
+the recruiter by name (`/recruteur/<n>`), «Niveau d´études requis», «Niveau
+d'expérience», «Contrat proposé», «Région de», «Compétences clés», and
+`<time datetime>`. The card's description excerpt is free text and goes through
+the e-mail and telephone scrub; any marker is declared. No `Crawl-delay` is
+written; 2 s are ours.
+"""
+
+import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import argparse
+import html as html_mod
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from _decode import decode_body
+from _pace import Pace
+from _robots import allowed as robots_allowed, full_path, wire_url
+from _ua import UA
+from _withheld import is_date, taken, withheld_a_contact
+import _gated  # #1607: redirects follow only where the rules allow the target
+
+BOARDS = {
+    "cf": {"host": "www.emploi.cf", "list": "/recherche-jobs-centrafrique",
+           "ad": "/offre-emploi-centrafrique/", "country": "CF", "key": "emploi-cf"},
+}
+BOARD = dict(BOARDS["cf"], code="cf")
+
+PAGE_SIZE = 25
+STATED = re.compile(r"<span>\s*(\d+)\s*</span>\s*Offres d.emploi trouv")
+CARD_SPLIT = '<div class="card card-job"'
+TITLE = re.compile(r'(?s)<h3>\s*<a href="([^"]+-(\d+))"[^>]*>(.*?)</a>')
+COMPANY = re.compile(r'(?s)class="card-job-company company-name">(.*?)</a>')
+DESC = re.compile(r'(?s)<div class="card-job-description">(.*?)<a href="#">')
+FACT = re.compile(r"(?s)<li>\s*([^<:]+?)\s*:\s*<strong>(.*?)</strong>\s*</li>")
+TIME = re.compile(r'<time datetime="(\d{4}-\d{2}-\d{2})"')
+FACTS = {"Niveau d´études requis": "education", "Niveau d'études requis": "education",
+         "Niveau d'expérience": "experience", "Contrat proposé": "contract",
+         "Région de": "regions", "Compétences clés": "skills"}
+
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = re.compile(r"(?<![\d/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\d)")
+DIGITS_FOR_A_PHONE = 8               # Central African numbers: eight digits, +236 before
+
+EXIT_BROKEN, EXIT_PARTIAL = 2, 6
+EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+
+# #1536: what a `jobs` run must produce to count as working — measured LIVE on 2026-12-07
+# (see the card): title, url, ledger_id filled on every offer the sweep emitted.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
+
+
+def die(msg, code=EXIT_BROKEN):
+    print(f"ERROR: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def note(msg):
+    print(f"[{BOARD['key']}] {msg}", file=sys.stderr)
+
+
+def use_board(host):
+    global BOARD
+    h = (host or "cf").strip().lower()
+    for k, b in BOARDS.items():
+        if h in (k, b["host"], b["host"].replace("www.", "")):
+            BOARD = dict(b, code=k)
+            return BOARD
+    die(f"--host {host!r}: not a node this adapter has exercised — " + ", ".join(f"{k} ({b['host']})" for k, b in BOARDS.items()))
+
+
+def gate(url):
+    parts = urllib.parse.urlsplit(url)
+    a = robots_allowed(parts.netloc, full_path(parts))
+    if a["allowed"] is None:
+        die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
+    if not a["allowed"]:
+        die(f"{url}: {a['reason']}", EXIT_REFUSED)
+    return a
+
+
+_PACERS = {}
+
+
+def fetch(url):
+    gate(url)
+    host = urllib.parse.urlsplit(url).netloc
+    _PACERS.setdefault(host, Pace(host, own=2.0)).wait()
+    req = urllib.request.Request(wire_url(url), headers={
+        "User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "fr-FR,fr;q=0.9"})
+    try:
+        with _gated.urlopen(req, timeout=60) as r:
+            return r.getcode(), decode_body(r.read(), r.headers)[0]
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except (urllib.error.URLError, OSError) as e:
+        die(f"{url}: {type(e).__name__}: {e}")
+
+
+def text(s):
+    return re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def _phone(m):
+    g = m.group(0)
+    if sum(c.isdigit() for c in g) < DIGITS_FOR_A_PHONE or is_date(g):
+        return g
+    return "[telephone withheld]"
+
+
+def scrub(s):
+    return PHONE_RE.sub(_phone, MAIL_RE.sub("[e-mail withheld]", s or ""))
+
+
+def list_url(n):
+    base = f"https://{BOARD['host']}{BOARD['list']}"
+    return base if n == 0 else f"{base}?page={n}"
+
+
+def cards_of(page):
+    out = []
+    for card in page.split(CARD_SPLIT)[1:]:
+        t = TITLE.search(card)
+        if not t:
+            out.append(None)
+            continue
+        facts = {FACTS.get(text(k), None): text(v) for k, v in FACT.findall(card)}
+        facts.pop(None, None)
+        when = TIME.search(card)
+        comp = COMPANY.search(card)
+        desc = DESC.search(card)
+        rec = {
+            "source": BOARD["key"], "country": BOARD["country"],
+            "ledger_id": f"{BOARD['key']}:{t.group(2)}", "id": t.group(2),
+            "url": urllib.parse.urljoin(f"https://{BOARD['host']}/", t.group(1)),
+            "title": text(t.group(3)) or None,
+            "employer": text(comp.group(1)) or None if comp else None,
+            "posted": when.group(1) if when else None,
+            "education": facts.get("education"), "experience": facts.get("experience"),
+            "contract": facts.get("contract"), "regions": facts.get("regions"), "skills": facts.get("skills"),
+            "excerpt": scrub(text(desc.group(1))) or None if desc else None,
+        }
+        held = taken(rec)
+        if held:
+            rec["withheld_fields"] = held
+            if withheld_a_contact(held):
+                rec["contacts_withheld"] = True
+        out.append(rec)
+    return out
+
+
+def cmd_jobs(a):
+    use_board(a.host)
+    seen, emitted, bad, n, stated, failed = set(), 0, 0, 0, None, None
+    while True:
+        url = list_url(n)
+        code, page = fetch(url)
+        if code != 200:
+            failed = f"page {n}: HTTP {code}"
+            break
+        if stated is None:
+            s = STATED.search(page)
+            if not s:
+                die(f"{url}: no «N Offres d'emploi trouvées» — the page changed; a misreading, not an empty board.",
+                    EXIT_PARTIAL)
+            stated = int(s.group(1))
+        got = cards_of(page)
+        if not got:
+            failed = f"page {n}: no card"
+            break
+        for rec in got:
+            if rec is None:
+                bad += 1
+                continue
+            if rec["id"] in seen:
+                continue
+            seen.add(rec["id"])
+            if a.limit and emitted >= a.limit:
+                continue
+            print(json.dumps(rec, ensure_ascii=False))
+            emitted += 1
+        n += 1
+        if n * PAGE_SIZE >= stated or (a.limit and emitted >= a.limit):
+            break
+    short = (stated or 0) - len(seen) if not a.limit else 0
+    note(f"{n} page(s) read; the board states {stated}; {len(seen)} distinct, {emitted} emitted, {bad} unreadable"
+         + (f"; FAILED at {failed}" if failed else "")
+         + (f". **{short} fewer than the board states.**" if short > 0 else "."))
+    if not emitted:
+        sys.exit(EXIT_BROKEN)
+    if failed or bad or short > 0:
+        sys.exit(EXIT_PARTIAL)
+
+
+def main():
+    p = argparse.ArgumentParser(description="Offers from the AfricaTalents network's nodes that serve a plain client.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    j = sub.add_parser("jobs", help="every offer the node's list states, page by page")
+    j.add_argument("--host", help="cf (default) — a node this adapter has exercised, or its hostname")
+    j.add_argument("--limit", type=int)
+    j.set_defaults(fn=cmd_jobs)
+    a = p.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

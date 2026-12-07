@@ -71980,5 +71980,68 @@ class JobNcWalksToTheLastPageItsPagerDeclares(unittest.TestCase):
         self.assertIn("15/12/2026", rows[0]["teaser"])
         self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
 
+
+class AfricaTalentsReadsTheOneNodeThatServedUsAgainstItsStatedCount(unittest.TestCase):
+    """#1536, measured LIVE 2026-12-07: `www.emploi.cf/recherche-jobs-centrafrique` states
+    «62 Offres d'emploi trouvées», 25 cards a page by `?page=N`. Cards INVENTED on the live
+    shape. Siblings are NOT in the table until exercised: both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1536_at", os.path.join(SCRIPTS, "africatalents.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(aid, excerpt="Nous recherchons des cadres."):
+        return (f'<div class="card card-job" data-href="x"> <div class="card-job-detail"> <h3><a href="/offre-emploi-centrafrique/daf-hf-{aid}" title="DAF">'
+                f'Directeur Administratif et Financier (H/F)</a></h3> <a href="/recruteur/33698" class="card-job-company company-name">Africawork</a>'
+                f'<div class="card-job-description"> <p> {excerpt} </p> <a href="#">+plus</a> </div> <ul>'
+                '<li>Niveau d´études requis : <strong>Bac+5 et plus</strong></li> <li> Contrat proposé : <strong>CDI</strong> </li>'
+                '<li>Région de : <strong>Bangui</strong></li></ul> <time datetime="2026-12-02">02.12.2026</time> </div> </div>')
+
+    def _page(self, stated, cards):
+        return f'<h2 class="page-search-title"><span>{stated}</span> Offres d\'emploi trouvées</h2>' + "".join(cards)
+
+    def _run(self, pages, host=None):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        asked, it = [], iter(pages)
+        def fake(url):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(host=host, limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_pages_to_the_stated_count(self):
+        rows, err, rc, asked = self._run([(200, self._page(3, [self._card(1), self._card(2)])), (200, self._page(3, [self._card(3)]))])
+        self.assertEqual(asked, ["https://www.emploi.cf/recherche-jobs-centrafrique",
+                                 "https://www.emploi.cf/recherche-jobs-centrafrique?page=1"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0))
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["employer"], r["posted"], r["education"], r["contract"], r["regions"], r["country"]),
+                         ("emploi-cf:1", "Africawork", "2026-12-02", "Bac+5 et plus", "CDI", "Bangui", "CF"))
+
+    def test_fewer_than_stated_is_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page(5, [self._card(1), self._card(2)])), (403, "")])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("3 fewer than the board states", err)
+
+    def test_the_excerpt_is_scrubbed_and_a_sibling_not_exercised_is_refused(self):
+        rows, err, rc, asked = self._run([(200, self._page(1, [self._card(1, excerpt="CV à rh@example.cf ou +236 72 12 34 56, avant le 15/12/2026")]))])
+        blob = json.dumps(rows[0], ensure_ascii=False)
+        self.assertNotIn("rh@example.cf", blob)
+        self.assertNotIn("72 12 34 56", blob)
+        self.assertIn("15/12/2026", rows[0]["excerpt"])
+        rows, err, rc, asked = self._run([], host="www.emploi.tg")
+        self.assertEqual((rows, rc, asked), ([], 2, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
