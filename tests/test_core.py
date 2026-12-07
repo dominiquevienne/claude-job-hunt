@@ -71918,5 +71918,67 @@ class PosloviBaReadsTheOnePostItsPageMakesAgainstTheCountItStates(unittest.TestC
         rows, err, rc = self._run("<div>maintenance</div>")
         self.assertEqual((rows, rc), ([], 6))
 
+
+class JobNcWalksToTheLastPageItsPagerDeclares(unittest.TestCase):
+    """#1567, measured LIVE 2026-12-07: `/offres` is a Drupal view of ten rows a page, paged by
+    `?page=N`, whose pager names its end («dernier » → `?page=9`); no total is stated, and the
+    view writes `<tr  class=` with TWO spaces. Rows INVENTED on the live shape."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1567_jobnc", os.path.join(SCRIPTS, "jobnc.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(slug, teaser="Savoirs"):
+        return (f'<tr  class="odd"> <td class="views-field views-field-title views-align-left"> <strong><a href="/offres/{slug}">CHEF DE RANG</a></strong><br><p>{teaser}</p> </td>'
+                '<td class="views-field views-field-field-nom-entreprise"> <strong>Posté par :</strong> ORIUS HOTELS &amp; RESORTS<br><strong>Lieu : </strong>NOUMEA<br>'
+                '<strong>Date : </strong><span class="date-display-single" content="2026-12-07T15:14:18+11:00">07/12/2026 - 15:14</span><br>'
+                '<strong><strong>Type de contrat : </strong>CDD</strong> </td> </tr>')
+
+    def _page(self, rows, last=1):
+        return ("<table><tbody>" + "".join(rows) + "</tbody></table>"
+                f'<ul class="pager"><li class="pager-last last"><a title="Aller à la dernière page" href="/offres?page={last}">dernier »</a></li></ul>')
+
+    def _run(self, pages):
+        mod = self._mod()
+        asked, it = [], iter(pages)
+        def fake(url):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_pages_to_the_declared_last_one(self):
+        rows, err, rc, asked = self._run([(200, self._page([self._row("chef-de-rang"), self._row("barman")], last=1)),
+                                          (200, self._page([self._row("cuisinier")], last=1))])
+        self.assertEqual(asked, ["https://job.nc/offres", "https://job.nc/offres?page=1"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["chef-de-rang", "barman", "cuisinier"], 0))
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["title"], r["employer"], r["location"], r["posted"], r["contract"]),
+                         ("jobnc:chef-de-rang", "CHEF DE RANG", "ORIUS HOTELS & RESORTS", "NOUMEA", "2026-12-07", "CDD"))
+
+    def test_a_page_in_range_without_rows_is_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page([self._row("a")], last=2)), (200, self._page([], last=2)),
+                                          (200, self._page([self._row("b")], last=2))])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("answered no row", err)
+
+    def test_the_teaser_is_scrubbed_and_declared(self):
+        rows, err, rc, asked = self._run([(200, self._page([self._row("a", teaser="CV à rh@example.nc ou au 26 12 34, avant le 15/12/2026")], last=0))])
+        blob = json.dumps(rows[0], ensure_ascii=False)
+        self.assertNotIn("rh@example.nc", blob)
+        self.assertNotIn("26 12 34", blob)
+        self.assertIn("15/12/2026", rows[0]["teaser"])
+        self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
