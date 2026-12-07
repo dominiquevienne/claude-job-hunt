@@ -150,6 +150,18 @@ def build_plan(rows: list[dict], state: dict,
                   it. A transmitted period cannot be edited by anyone, so the
                   row is SAID and not proposed.
 
+    `declared_after_refusal` — refused BEFORE the day it was declared (a late
+                  catch-up entry). Job-room may already hold the answer, if
+                  the entry was made with «Réponse négative», or may not; the
+                  plan cannot tell, so it SAYS the row rather than guess. Issue
+                  #1394: with a strict `>` and no `else`, such a row, and a
+                  refusal dated the very day of the declaration, fell into no
+                  list at all.
+    `unchanged`   — declared, and nothing since that job-room would show
+                  differently. Listed so that **every sent row lands in exactly
+                  one list**: that is the property #1394 asserts, and a row in
+                  none is the defect.
+
     `periods` is `None` when no listing was supplied. That is NOT «no period is
     transmitted»: `plan["periodes"]["consulte"]` says the gate was not
     consulted, and every `to_update` row carries `periode_transmise: None`.
@@ -158,6 +170,7 @@ def build_plan(rows: list[dict], state: dict,
     gate = periods_gate(periods, today)
     to_enter, to_update, waived = [], [], []
     result_recorded, frozen = [], []
+    declared_after_refusal, unchanged = [], []
     for r in rows:
         if not sent(r):
             continue
@@ -189,13 +202,25 @@ def build_plan(rows: list[dict], state: dict,
             waived.append(item)
         elif r["jr_missing"] or not r["jr_declared"]:
             to_enter.append(item)
-        elif r["kind"] in ("rejected", "refusé", "refuse") and r["date"] > r["jr_declared"]:
+        elif r["kind"] in ("rejected", "refusé", "refuse"):
             item["expected_result"] = "Réponse négative"
             res = r.get("jr_result")
             if res and res >= r["date"]:
                 item["result_recorded_on"] = res
                 result_recorded.append(item)
                 continue
+            if r["date"] < r["jr_declared"]:
+                # Refused, THEN declared. Whether the entry was made with the
+                # answer is not in the ledger; say the row, do not guess.
+                if res:
+                    item["result_recorded_on"] = res
+                verdict, periode = period_of(gate, r["jr_declared"])
+                item["periode_transmise"] = verdict
+                item["periode"] = periode["label"] if periode else None
+                declared_after_refusal.append(item)
+                continue
+            # A refusal ON the day of the declaration is an answer to report
+            # like any later one: the declaration was entered «En suspens».
             if res:
                 # Entered BEFORE the refusal it would have to describe: that
                 # entry cannot be this answer, so the row stays to do — and
@@ -205,6 +230,8 @@ def build_plan(rows: list[dict], state: dict,
             item["periode_transmise"] = verdict
             item["periode"] = periode["label"] if periode else None
             (frozen if verdict else to_update).append(item)
+        else:
+            unchanged.append(item)
     return {
         "last_sync": state.get("last_sync"),
         "to_enter": to_enter,
@@ -212,11 +239,15 @@ def build_plan(rows: list[dict], state: dict,
         "waived": waived,
         "result_recorded": result_recorded,
         "frozen": frozen,
+        "declared_after_refusal": declared_after_refusal,
+        "unchanged": unchanged,
         "periodes": gate,
         "counts": {"to_enter": len(to_enter), "to_update": len(to_update),
                    "waived": len(waived),
                    "result_recorded": len(result_recorded),
-                   "frozen": len(frozen)},
+                   "frozen": len(frozen),
+                   "declared_after_refusal": len(declared_after_refusal),
+                   "unchanged": len(unchanged)},
         # Rows of `## Ads` the reading refused, by direction. A PRE is an
         # official declaration: «Both errors are invisible in a row count, so
         # neither is left to judgement here» — and a row dropped in silence
@@ -494,6 +525,20 @@ def print_plan(plan: dict) -> None:
         for i in plan["result_recorded"]:
             print(f"  · {i['status']} {i['status_date']}, entered "
                   f"{i['result_recorded_on']}  {i['company'][:36]}")
+    if plan.get("declared_after_refusal"):
+        print()
+        print(f"refused BEFORE it was declared "
+              f"({len(plan['declared_after_refusal'])}) — check in job-room that "
+              f"the entry carries «Réponse négative»; then note "
+              f"`JR:result <date>` on the row:")
+        for i in plan["declared_after_refusal"]:
+            per = (f"  [{i['periode']}, transmitted]"
+                   if i.get("periode_transmise") else "")
+            print(f"  - refused {i['status_date']}, declared {i['declared']}  "
+                  f"{i['company'][:36]}{per}")
+    if plan.get("unchanged"):
+        print()
+        print(f"declared, nothing to change ({len(plan['unchanged'])})")
     if plan.get("waived"):
         print()
         print(f"deliberately not declared ({len(plan['waived'])}) — still counted "
