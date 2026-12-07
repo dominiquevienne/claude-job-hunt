@@ -6739,7 +6739,6 @@ class TravelIsADegreeNotAFact(unittest.TestCase):
         self.assertTrue(value.startswith('"'), "the example is not a phrase")
 
 
-
 class TravelQuantityInWordsIsStillAQuantity(unittest.TestCase):
     """**A number written in letters is invisible to a pattern that looks for
     digits.** Issue #207: `_travel.py` required `\\d+` and the adjacency
@@ -9976,7 +9975,6 @@ class AFetchedBodyCarriesItsProvenanceOrIsNotWritten(unittest.TestCase):
         self.assertNotEqual(v["recorded"]["md5"], v["found"]["md5"])
 
 
-
 class ACrawlDelayIsADirectiveNotARemark(unittest.TestCase):
     """`ejob.az` names `ClaudeBot` to give it `Crawl-delay: 5` and forbids it
     nothing — **named, allowed, conditioned**. The parser dropped every line
@@ -10029,7 +10027,6 @@ class ACrawlDelayIsADirectiveNotARemark(unittest.TestCase):
                       "built, so an early return omits it entirely")
 
 
-
 class TheToolDoesNotPrintThatItIsABrowser(unittest.TestCase):
     """`UA` begins `Mozilla/5.0 (compatible; Claude-User; …)` — correct on the
     wire, and `UA.split("/")[0]` reports **"Mozilla"**.
@@ -10069,7 +10066,6 @@ class TheToolDoesNotPrintThatItIsABrowser(unittest.TestCase):
             self.assertEqual(m.shown_token(), "Claude-User")
         finally:
             m.UA = real
-
 
 
 class TheModuleNamesTheDirectivesItDoesNotActOn(unittest.TestCase):
@@ -10136,7 +10132,6 @@ class TheModuleNamesTheDirectivesItDoesNotActOn(unittest.TestCase):
                       "directive from a host that wrote none")
 
 
-
 class ADateMayCarryATimeButMustBeADate(unittest.TestCase):
     """The `content:` and `hosts-source:` guards wanted a bare `YYYY-MM-DD`.
 
@@ -10167,7 +10162,6 @@ class ADateMayCarryATimeButMustBeADate(unittest.TestCase):
             with self.subTest(value=v):
                 self.assertIsNone(re.fullmatch(DATE_OR_INSTANT, v),
                                   f"{v!r} is accepted as a date")
-
 
 
 class ADnsFailureIsTheResolversAnswerNotTheHosts(unittest.TestCase):
@@ -10205,7 +10199,6 @@ class ADnsFailureIsTheResolversAnswerNotTheHosts(unittest.TestCase):
                     "connection reset by peer", "", None):
             with self.subTest(why=why):
                 self.assertEqual(_robots._resolver_note(why), "")
-
 
 
 class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
@@ -10254,7 +10247,6 @@ class TheRateAMeasurementWasTakenAtIsPartOfItsProvenance(unittest.TestCase):
         self.assertIn("crawl_delay_s=delay", src,
                       "the tool computes a delay, waits for it, and does not "
                       "record it — which is the defect this class exists for")
-
 
 
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
@@ -10328,7 +10320,6 @@ class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
             _robots.ignored_for("User-agent: *\nSitemap: https://h/s.xml\n"))
 
 
-
 class TheSitemapReaderHasACaller(unittest.TestCase):
     """**Enumerated before wiring, the same severity applied to
     `_provenance`.** 106 `.py` files examined: **five** compose a sitemap path,
@@ -10396,7 +10387,6 @@ class TheSitemapReaderHasACaller(unittest.TestCase):
         self.assertNotIn('"/sitemap.xml"', block,
                          "the tool composes a fallback path when the host "
                          "declares none — which is the defect it exists for")
-
 
 
 class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
@@ -10575,7 +10565,6 @@ class AnAdapterThatFetchesTwiceConsultsTheHostsRate(unittest.TestCase):
             "called reads exactly like wired")
 
 
-
 class AVerdictNamesTheHostItWasComputedOn(unittest.TestCase):
     """`iqjscout.com` came back `allowed=True` — on rules read from
     `yadanoo.com`, after a 301 — and then answered 403.
@@ -10660,7 +10649,6 @@ class AVerdictNamesTheHostItWasComputedOn(unittest.TestCase):
                 self.assertNotIn("were read from", a["reason"] or "")
 
 
-
 class TheRecordSaysWhereTheBodyCameFrom(unittest.TestCase):
     """A provenance record that keeps only the *requested* URL cannot answer
     **which host is this body's** — the question it exists for.
@@ -10689,7 +10677,6 @@ class TheRecordSaysWhereTheBodyCameFrom(unittest.TestCase):
                       "the landing URL is recorded unconditionally, so it "
                       "cannot distinguish a host that moved from one that "
                       "did not")
-
 
 
 class ACitedMarkdownFileExists(unittest.TestCase):
@@ -10846,7 +10833,6 @@ class ACitedMarkdownFileExists(unittest.TestCase):
                     f"{citing} no longer cites {cited}")
 
 
-
 class TheRecordDescribesTheDocumentNotTheTransfer(unittest.TestCase):
     """`apec.fr` answers gzip without being asked: **14 171 bytes on the wire
     for a 65 551-byte page.** A record taken there describes the transfer.
@@ -10915,7 +10901,6 @@ class TheRecordDescribesTheDocumentNotTheTransfer(unittest.TestCase):
                       "the wire size is recorded even when nothing was "
                       "decoded, which makes it indistinguishable from the "
                       "document size")
-
 
 
 class ADirectiveAboveAnyGroupIsNotAnAbsence(unittest.TestCase):
@@ -11457,7 +11442,6 @@ class AnOverlapIsDeclaredOnBothSidesAndTheCopiesAgree(unittest.TestCase):
                                                 f"date — it does not age")
 
 
-
 class ASourceErrorRateIsAnIntervalAndNamesItsUnclassified(unittest.TestCase):
     """**#162. A discarded host leaves no trace, so a source's error rate is
     indemonstrable — and the tempting repair is to publish one anyway.**
@@ -11711,7 +11695,6 @@ class TheFetcherUsesTheSameTlsChainAsTheGuard(unittest.TestCase):
         self.assertNotIn("CERT_NONE", src)
 
 
-
 class TheHeadingAgreesWithTheContentLine(unittest.TestCase):
     """A disagreement between two files is found by comparing them. **A
     disagreement of one file with itself is found by nothing.**
@@ -11815,7 +11798,6 @@ class TheHeadingAgreesWithTheContentLine(unittest.TestCase):
         self.assertEqual(self._figures("The witness, and it converged"), set())
         self.assertEqual(self._figures("808, with no duplicates"), {808})
         self.assertEqual(self._figures("1 185 in a rolling window"), {1185})
-
 
 
 class TheBoardRenamedItsAdvertisementLinks(unittest.TestCase):
@@ -12018,7 +12000,6 @@ class ATarpitIsNotATransportFailure(unittest.TestCase):
                 self.assertIn(du, silence)
         self.assertIn("does not reach this host", injoignable)
         self.assertNotIn("stopped answering", silence)
-
 
 
 class TheAdvertisementAddressIsBuiltInOnePlace(unittest.TestCase):
@@ -12804,7 +12785,6 @@ class ACardDatesItself(unittest.TestCase):
                                    + ", ".join(gone))
 
 
-
 class TheTwoHalvesOfTheGuardAgreeOnEveryField(unittest.TestCase):
     """`_robots.allowed("www.hays.fr", "/")` returned `crawl_delay = None`
     two minutes after `verdict()` returned `10.0` for the same host, on a clean
@@ -12888,7 +12868,6 @@ class TheTwoHalvesOfTheGuardAgreeOnEveryField(unittest.TestCase):
             with self.subTest(field=k):
                 self.assertIn(k, a)
                 self.assertNotIn(k, v)
-
 
 
 class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
@@ -13000,7 +12979,6 @@ class NoRequestLeavesUnderARefusalAndNoneWearsABrowsersName(unittest.TestCase):
         self.assertNotEqual(
             ua.split("/")[0], "Chrome",
             "the wire carries a browser's product token")
-
 
 
 class AnExitCodeMeansTheSameThingInEveryAdapter(unittest.TestCase):
@@ -13173,7 +13151,6 @@ class EveryPacedAdapterActuallyWaits(unittest.TestCase):
                                  f"{mod} paced the wrong host: {set(waits)}")
 
 
-
 class AFieldNobodyCarriedIsNotNone(unittest.TestCase):
     """**A `.get()` on a key never carried is indiscernible from a key carried
     whose value is legitimately `None`.**
@@ -13288,7 +13265,6 @@ class AFieldNobodyCarriedIsNotNone(unittest.TestCase):
         self.assertIsNone(a.get("no_such_field"))
 
 
-
 class TheRetryAsksAgainOnlyWhereAskingAgainCanHelp(unittest.TestCase):
     """`bin/fetch-body.py` made **three attempts** on the rules file of a host
     answering **400**. Retrying a rules file is defensible; retrying a
@@ -13380,7 +13356,6 @@ class TheRetryAsksAgainOnlyWhereAskingAgainCanHelp(unittest.TestCase):
         `no-rules-400`, `certain` false: asked once, opened on a policy."""
         n, v = self._attempts(400)
         self.assertEqual((n, v["state"], v["sweep"], v["certain"], v["rule_kind"]), (1, "no-rules", True, False, "no-rules-400"))
-
 
 
 class PaceArithmeticIsTestedAndNotOnlyItsWiring(unittest.TestCase):
@@ -13687,7 +13662,6 @@ class TheRateThatBindsUsIsTheOneThatNamesUs(unittest.TestCase):
             _robots.delay_for("User-agent: *\nCrawl-delay: 30\n"), 30.0)
 
 
-
 class ABenchFileSaysWhenItIsFinished(unittest.TestCase):
     """A count taken from the bench's own output file gave **23 rows for 24
     mutations**. The number was not wrong — it was one second stale, because
@@ -13781,7 +13755,6 @@ class ABenchFileSaysWhenItIsFinished(unittest.TestCase):
                       "nothing restores the tracked files a mutation edited")
 
 
-
 class TheOfflineCheckBlocksBeforeItChecks(unittest.TestCase):
     """`bin/tests-offline.py` verifies its own block in both directions — and
     **no self-check catches its own absence.** Removing the `_block()` call
@@ -13823,7 +13796,6 @@ class TheOfflineCheckBlocksBeforeItChecks(unittest.TestCase):
         a network call — which is how two tests were first mis-reported as
         reaching the network."""
         self.assertIn('"127.0.0.1"', self._src())
-
 
 
 class ARefusalLeavesARecord(unittest.TestCase):
@@ -13945,7 +13917,6 @@ class ARefusalLeavesARecord(unittest.TestCase):
         self.assertIn("body_kept", str(cm.exception))
 
 
-
 class NoGroupAtAllIsNotTheStarGroup(unittest.TestCase):
     """`group_for` answered `"*"` both when a catch-all record applied and when
     **nothing applied at all.** One value, two facts — and no caller could tell
@@ -13991,7 +13962,6 @@ class NoGroupAtAllIsNotTheStarGroup(unittest.TestCase):
             "User-agent: *\nDisallow:\n", agents=("claude-user",))
         self.assertEqual(token, "*")
         self.assertEqual((dis, allow), ([""], []))
-
 
 
 class ThreeRefusalsThreeCodes(unittest.TestCase):
@@ -14069,7 +14039,6 @@ class ThreeRefusalsThreeCodes(unittest.TestCase):
             self._code({"allowed": True, "reason": "permitted"}, 200), 0)
 
 
-
 class ARefusalRecordsWhoAnswered(unittest.TestCase):
     """A refusal record carried status, bytes, md5, identity, time and rate —
     **and no header at all**. So the strongest thing it could say was *the same
@@ -14137,17 +14106,6 @@ class ARefusalRecordsWhoAnswered(unittest.TestCase):
         self.assertIn("vendor=heads", src[i:i + 500],
                       "a refusal is recorded without saying who answered, so "
                       "the record can only ever say *the same short string*")
-
-
-
-
-
-
-
-
-
-
-
 
 
 class TheWorkspaceCascadeKeepsTheOrderThatWasDecided(unittest.TestCase):
@@ -29644,7 +29602,6 @@ class AnATSWhoseTenantPageCarriesItsOwnCareersTokenAndWhoseAPIListsThePositionsW
         self.assertEqual(cm.exception.code, 2)
 
 
-
 class ASizeWhoseThousandsGroupIsAStatusCodeIsNotARefusal(unittest.TestCase):
     """2026-09-18 — `bin/country-boards.py` read «56 429 B» on a served page
     (`gov-vc`, HTTP 200 ×2) as an HTTP 429 and made the card an indeterminate,
@@ -29689,7 +29646,6 @@ class ASizeWhoseThousandsGroupIsAStatusCodeIsNotARefusal(unittest.TestCase):
         self.assertIsNone(mod.refusal_of(by["served"]))
         r = mod.refusal_of(by["refused"])
         self.assertEqual((r["status"], r["date"]), ("429", "2026-09-18"))
-
 
 
 class ARefusalIsAStatusTheCardDECLARESAndNotOneItsProseMENTIONS(unittest.TestCase):
@@ -30361,7 +30317,6 @@ class AByteOrderMarkBeforeTheFirstUserAgentDoesNotOrphanItsRules(unittest.TestCa
             _robots._ALIAS.clear()
 
 
-
 class AnATSWhoseTenantPageIssuesAnAnonymousTokenAndWhoseSearchAPIPagesTheRequisitionsWithTheirStatedCount(unittest.TestCase):
     """**`cornerstone.py`, 2026-09-19 (#456).** Cornerstone OnDemand: the
     tenant's career site `<slug>.csod.com/ux/ats/careersite/<site>/home` is
@@ -30507,7 +30462,6 @@ class AnATSWhoseTenantPageIssuesAnAnonymousTokenAndWhoseSearchAPIPagesTheRequisi
         self.assertEqual(mod.tenant_of("https://laerdal.csod.com/ux/ats/careersite/4/home?c=laerdal"), ("laerdal", "4"))
 
 
-
 class AHospitalityATSWhosePortalAsksTheGatewayForItsBrandThenItsJobsAndStatesTheCountTwice(unittest.TestCase):
     """**`harri.py`, 2026-09-19 (#457).** Harri: `harri.com/<slug>` is a shell;
     the app asks `gateway.harri.com` for the brand behind the slug
@@ -30637,7 +30591,6 @@ class AHospitalityATSWhosePortalAsksTheGatewayForItsBrandThenItsJobsAndStatesThe
                 mod.tenant_of(bad)
             self.assertEqual(cm.exception.code, 2, bad)
         self.assertEqual(mod.tenant_of("https://harri.com/HHospitality"), "HHospitality")
-
 
 
 class AnATSWhosePortalPostsItsSearchWithNextAuthsCSRFTokenAndDehydratesTheRequisitionInItsPage(unittest.TestCase):
@@ -30779,7 +30732,6 @@ class AnATSWhosePortalPostsItsSearchWithNextAuthsCSRFTokenAndDehydratesTheRequis
         self.assertEqual(mod.tenant_of("https://jobs.dayforcehcm.com/fr-CA/car/CANDIDATEPORTAL", "X", "en-US"), ("fr-CA", "car", "CANDIDATEPORTAL"))
 
 
-
 class ASmallBusinessATSWhoseHostedCareersPageRendersEveryPositionAsACardAndWhosePositionPageCarriesAJobPosting(unittest.TestCase):
     """**`betterteam.py`, 2026-09-20 (#459).** Betterteam: `<slug>.betterteam.com`
     is server-rendered — one card per position («Current Positions»: a title
@@ -30889,7 +30841,6 @@ class ASmallBusinessATSWhoseHostedCareersPageRendersEveryPositionAsACardAndWhose
                 mod.tenant_of(bad)
             self.assertEqual(cm.exception.code, 2, bad)
         self.assertEqual(mod.tenant_of("https://careers.betterteam.com/"), "careers")
-
 
 
 class AnATSWhoseCareersPageCarriesEveryJobInItsOwnPageDataAndWritesCountriesInThreeLetters(unittest.TestCase):
@@ -31007,7 +30958,6 @@ class AnATSWhoseCareersPageCarriesEveryJobInItsOwnPageDataAndWritesCountriesInTh
         spec.loader.exec_module(iso)
         self.assertEqual([iso.alpha2(x) for x in ("PHL", "usa", "MEX", "IRL", "CHN", "US", "XYZ", None)], ["PH", "US", "MX", "IE", "CN", "US", "XYZ", None])
         self.assertGreater(len(iso.ALPHA3_TO_2), 240)
-
 
 
 class AnATSWhoseCareerCenterListsRequisitionsByAOneBasedSkipCappedAtTwentyAndStatesTheTotal(unittest.TestCase):
@@ -40144,7 +40094,6 @@ class TwoTablesOfOneSystemAndACountThatSeesWhatATotalCannot(unittest.TestCase):
                 self.assertEqual(cm.exception.code, 7)
 
 
-
 class AListThatResetsItselfAndThreeMeaningsOfABarrenRound(unittest.TestCase):
     """**`mellikar.py`, 2026-09-23 (#631).** A WebForms board walked by postback whose list **resets
     itself to its first slice** — twice in eight rounds, measured. Every other adapter here stops when
@@ -42462,7 +42411,6 @@ class OneVendorTwoFrontsAndAStructuredFieldWrongOnBoth(unittest.TestCase):
         self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
 
 
-
 class ACardThatConcludesOpenAndCertainSaysNothingOfTheRate(unittest.TestCase):
     """**The card side of `Crawl-delay`, and the sibling of
     `AnAdapterThatFetchesTwiceConsultsTheHostsRate`.** That one asks whether the
@@ -43177,7 +43125,6 @@ class TwoFacetListsOfEqualSizeAndAClampDownstreamOfTheWitness(unittest.TestCase)
         self.assertIn("not an empty board", err)
 
 
-
 class APagerThatAdvancesAndABoardThatStoppedPublishing(unittest.TestCase):
     '''**`kktcportal.py`, 2026-10-01 (#724).** Northern Cyprus's regional portal.
     Four things, and the first is notable for being the absence of a defect:
@@ -43388,7 +43335,6 @@ class APagerThatAdvancesAndABoardThatStoppedPublishing(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             mod.request("https://example.org/is-ilanlari")
         self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
-
 
 
 class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
@@ -43632,7 +43578,6 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm:
             mod.request("https://example.org/tr/jobs")
         self.assertEqual(cm.exception.code, mod.EXIT_REFUSED)
-
 
 
 class AFeedThatCONTAINSThePagerAndAWithholdingThatMustNotEatAStandard(unittest.TestCase):
@@ -48462,7 +48407,6 @@ class ACellIsAFunctionOfTheCardsContentAlone(unittest.TestCase):
         for nom, card, _ in self._longues(mod, racine)[:40]:
             with self.subTest(carte=nom):
                 self.assertEqual(mod.covers_text(card), mod.covers_text(card))
-
 
 
 class IsgarDropsNamedContactsAndScrubsProseAndTakesAChunkAtItsDeclaredLength(unittest.TestCase):
@@ -53648,8 +53592,6 @@ class TheAdPageIsReadByLabelBoundaryAndTheRedactionIsRedoneOnWhatIsExtracted(
         self.assertEqual(out["valid_through"], "2026-10-30",
                          "and it must not take the neighbouring fields with "
                          "it: `Expiry Date` is still bounded by `Company:`")
-
-
 
 
 class TheDom767AdIsReadInsideItsContainerAndAContactLabelIsWithheldAlways(
@@ -62763,8 +62705,6 @@ class TheStateColumnNamesWhatItReadAndWhereItCameFrom(unittest.TestCase):
         self.assertFalse(any("etat" in a for a in d["applications"]))
 
 
-
-
 class ThePrefillProposesAndSavesNothing(unittest.TestCase):
     """#1307 tranche 3 — `jobroom_sync.py prefill`.
 
@@ -64327,7 +64267,6 @@ class TheUnionNeverBlanksACellTheSheetOwns(unittest.TestCase):
         mod.say_kept(counts)
 
 
-
 class CareersMalawiReadsItsWholeListFromOnePageAndItsCountFromTheRest(unittest.TestCase):
     """#677 — `careersmw.py`. The list is ONE server-rendered page
     (`/?job_all=1`); the employer and the place exist only on its cards; the
@@ -65271,7 +65210,6 @@ class APremisesStreetIsNamedWhenTheJobPostingFilledItAndOnlyThen(unittest.TestCa
     def test_seemehired(self): self._both_ways("seemehired")
 
 
-
 class AContactBlockThatIsDroppedIsDeclaredByWhatItHeldAndOnlyThat(unittest.TestCase):
     """**#1321, the four adapters that drop a whole HTML block.** varbi's people rows,
     reachmee's `section.contact` and prace.cz's «Kontaktní údaje» are never emitted, and
@@ -65432,7 +65370,6 @@ class TheTenScrubOnlyAdaptersDeclareWhatTheirScrubTookAndOnlyThat(unittest.TestC
                     self.assertNotIn(href, raw)
                 else:
                     self.assertEqual(r["apply_url"], href)
-
 
 
 class AContactBlockOrStreetNoScrubMarksIsNamedOnTheFiveAdapters(unittest.TestCase):
@@ -67419,6 +67356,117 @@ class TheLauncherCountsTheRecordsOfAnIndentedEnvelope(unittest.TestCase):
         self.assertEqual((classe, count, verified), ("structure_changed", 0, False))
 
 
+class GovjobsLuWalksItsOwnSearchOnTheOneQueryItsRulesReopen(unittest.TestCase):
+    """**`govjobs_lu.py`, 2026-12-07 (#1438).** The site search with no query lists every open
+    post, 20 a page on `?b=0, 20, …`, and states «259 résultat(s) trouvé(s)» — equal to the
+    root's «Nous avons 259 offres d'emploi». The `public.lu` rules refuse `/*?*` and re-open
+    exactly `/*?b=*`: the pager is the one allowed query. The key is the number ending the
+    URL, else the last path segment — the first run emitted 252 against 259 because seven
+    URLs end without a number, and the witness said «7 short». The employer is the commune,
+    else the administration, else the ministry when the administration is «Département
+    ministériel». `ad` reads the «Informations générales» card and the main text up to
+    `<aside>`; the side box «Plus d'informations sur la fonction ?» (a named person, an
+    e-mail, a telephone) is never read. Mutated (`-B`, detached copy): the segment fallback
+    removed (number only) → the unnumbered item is dropped and the equal case reddens; the
+    `pagination-next` stop removed → the fake raises on `?b=40`; «short» made «equal» → the
+    gap case reddens; the «Département ministériel» rule dropped → the employer case
+    reddens; the `<aside>` cut removed → the person's name reaches the description and the
+    ad case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_govjobs_lu", os.path.join(SCRIPTS, "govjobs_lu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _art(path, title, ministry=None, org=None, commune=None, deadline="22/12/2026"):
+        custom = ""
+        if commune:
+            custom += f"<li><span>Commune/Syndicat de communes</span><b>{commune}</b></li>"
+        if ministry:
+            custom += f"<li><span>Ministère</span><b>{ministry}</b></li>"
+        if org:
+            custom += f"<li><span>Administration/Organisme</span><b>{org}</b></li>"
+        custom += (f'<li class="deadline"><span>Date limite de candidature</span> <b>{deadline}</b></li>'
+                   '<li class="category"> <span> Groupe d\'indemnité </span> <b>B1</b> </li>'
+                   "<li><span>Nombre de postes vacants</span> <b>2</b></li><li><span>Type de contrat</span><b>CDI</b></li>")
+        return ('<li> <article class="article search-result search-result--job"> <header class="article-head"> '
+                f'<h2 class="article-title" itemprop="name"><a href="//govjobs.public.lu{path}" itemprop="url">{title}</a></h2> </header> '
+                '<footer class="article-metas"> <ul class="list--inline list--dotted"> <li>Niveau d\'études: Bachelor</li> '
+                '<li><span>Statut: </span><b>Salarié</b></li> <li>Région: Centre</li> </ul> </footer> '
+                f'<ul class="nude article-custom">{custom}</ul> </article> </li>')
+
+    def _page(self, arts, stated, more):
+        return (f'<div class="search-meta"><span class="search-meta-count">{stated} résultat(s) trouvé(s)</span></div>'
+                '<ol class="search-results">' + "".join(arts) + "</ol>"
+                + ('<a class="pagination-next" href="/content/govjobs/fr/rechercher-parmi-offres-emploi.html?b=20">' if more else ""))
+
+    def _list(self, pages):
+        mod = self._mod()
+
+        def get(url):
+            b = 0 if "?b=" not in url else int(url.rsplit("?b=", 1)[1])
+            if b // 20 >= len(pages):
+                raise AssertionError(f"walked past the last page: {url}")
+            return 200, pages[b // 20]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return {r["id"]: r for r in (json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{"))}, err.getvalue()
+
+    A1 = "/fr/postuler/postes-ouverts/postes-vacants/employes/2026/B1/Novembre/20261123-gestionnaireadministratifagrme-540775.html"
+    A2 = "/fr/secteur-communal/postes-ouverts/postes-vacants/employes/2026/B1/Novembre/20261127-employepourleservicetechnique.html"
+    A3 = "/fr/postuler/postes-ouverts/postes-vacants/fonctionnaires/2026/A2/Decembre/20261201-expertenmodlisationdelarchitec-542823.html"
+
+    def test_two_pages_an_unnumbered_url_and_the_count_is_equal(self):
+        p1 = self._page([self._art(self.A1, "Gestionnaire (réf. E26000946)", ministry="Ministère de l&#39;Éducation nationale", org="Département ministériel"),
+                         self._art(self.A2, "Employé technique", commune="Administration communale de Walferdange")], 3, True)
+        p2 = self._page([self._art(self.A3, "Expert", ministry="Ministère des Affaires intérieures", org="Police grand-ducale"),
+                         self._art(self.A1, "Gestionnaire (réf. E26000946)", ministry="X", org="Département ministériel")], 3, False)
+        rows, err = self._list([p1, p2])
+        self.assertEqual(sorted(rows), ["20261127-employepourleservicetechnique", "540775", "542823"])
+        self.assertIn("3 emitted, the board states 3 — equal.", err)
+        r = rows["540775"]
+        self.assertEqual((r["ledger_id"], r["url"], r["deadline"], r["vacancies"], r["pay_group"], r["study_level"], r["status"]),
+                         ("govjobs_lu:540775", "https://govjobs.public.lu" + self.A1, "2026-12-22", 2, "B1", "Bachelor", "Salarié"))
+        self.assertEqual((rows["20261127-employepourleservicetechnique"]["sector"], rows["542823"]["sector"]), ("municipal", "state"))
+
+    def test_the_employer_is_the_commune_else_the_administration_else_the_ministry(self):
+        rows, _ = self._list([self._page([
+            self._art(self.A1, "G", ministry="Ministère de l&#39;Éducation nationale", org="Département ministériel"),
+            self._art(self.A2, "E", commune="Administration communale de Walferdange"),
+            self._art(self.A3, "X", ministry="Ministère des Affaires intérieures", org="Police grand-ducale")], 3, False)])
+        self.assertEqual([rows[k]["employer"] for k in ("540775", "20261127-employepourleservicetechnique", "542823")],
+                         ["Ministère de l'Éducation nationale", "Administration communale de Walferdange", "Police grand-ducale"])
+
+    def test_a_stated_count_above_the_emitted_is_named_short(self):
+        _, err = self._list([self._page([self._art(self.A1, "G", ministry="M", org="Département ministériel")], 8, False)])
+        self.assertIn("1 emitted, the board states 8 — 7 short.", err)
+        self.assertNotIn("equal", err)
+
+    def test_the_advertisement_never_reads_the_side_box(self):
+        mod = self._mod()
+        body = ('<header class="page-title"> <h1>Gestionnaire (réf. E26000946) </h1> </header>'
+                '<div class="page-text"><h2 id="informations-g-n-rales">Informations générales</h2> <div class="card-result"> <ul class="nude article-custom">'
+                "<li><span>Statut</span> <b>Employé de l&#39;État</b></li><li><span>Ministère</span><b>Ministère de l&#39;Éducation nationale</b></li>"
+                "<li><span>Administration/Organisme</span><b>Département ministériel</b></li><li><span>Lieu</span><b>Luxembourg</b></li>"
+                '<li class="deadline"><span>Date limite de candidature</span><b>07/12/2026</b></li></ul></div>'
+                '<h2 id="qui-recrute-">Qui recrute ?</h2><div><p>Cellule Autorisations</p></div><h2 id="missions">Missions</h2><ul><li>Assurer le support</li></ul>'
+                '</div><aside class="page-secondary"><section class="box box-style1"><h2 class="box-title">Plus d’informations sur la fonction ?</h2>'
+                '<div class="box-content"><p>Ïyoshi ADAM</p><p>E-mail: <a href="mailto:iyoshi.adam@men.lu">iyoshi.adam@men.lu</a></p><p>Tél.: 247-35247</p></div></section></aside></main>')
+        mod.get = lambda u: (200, body)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="//govjobs.public.lu" + self.A1))
+        d = json.loads(out.getvalue())
+        self.assertEqual((d["id"], d["place"], d["employer"], d["deadline"]), ("540775", "Luxembourg", "Ministère de l'Éducation nationale", "2026-12-07"))
+        self.assertEqual(d["description"], "Qui recrute ?\nCellule Autorisations\nMissions\nAssurer le support")
+        self.assertNotIn("ADAM", json.dumps(d))
+        self.assertEqual(d["withheld_fields"], [])
+
+
 class EjobsfijiReadsItsAdvertsOnEitherHostForm(unittest.TestCase):
     """#1542. On 2026-12-07 the sitemap wrote its two adverts on `www.ejobsfiji.com`, and
     `AD_URL`, anchored on the bare host, matched neither: `list` read zero and died. Both
@@ -67588,116 +67636,6 @@ class JobsLuWalksItsPagesAndCountsAgainstItsOwnStatedTotal(unittest.TestCase):
             mod.cmd_ad(argparse.Namespace(id="100", url=None))
         self.assertEqual(cm.exception.code, 3)
 
-
-class GovjobsLuWalksItsOwnSearchOnTheOneQueryItsRulesReopen(unittest.TestCase):
-    """**`govjobs_lu.py`, 2026-12-07 (#1438).** The site search with no query lists every open
-    post, 20 a page on `?b=0, 20, …`, and states «259 résultat(s) trouvé(s)» — equal to the
-    root's «Nous avons 259 offres d'emploi». The `public.lu` rules refuse `/*?*` and re-open
-    exactly `/*?b=*`: the pager is the one allowed query. The key is the number ending the
-    URL, else the last path segment — the first run emitted 252 against 259 because seven
-    URLs end without a number, and the witness said «7 short». The employer is the commune,
-    else the administration, else the ministry when the administration is «Département
-    ministériel». `ad` reads the «Informations générales» card and the main text up to
-    `<aside>`; the side box «Plus d'informations sur la fonction ?» (a named person, an
-    e-mail, a telephone) is never read. Mutated (`-B`, detached copy): the segment fallback
-    removed (number only) → the unnumbered item is dropped and the equal case reddens; the
-    `pagination-next` stop removed → the fake raises on `?b=40`; «short» made «equal» → the
-    gap case reddens; the «Département ministériel» rule dropped → the employer case
-    reddens; the `<aside>` cut removed → the person's name reaches the description and the
-    ad case reddens."""
-
-    def _mod(self):
-        spec = importlib.util.spec_from_file_location("_govjobs_lu", os.path.join(SCRIPTS, "govjobs_lu.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-
-    @staticmethod
-    def _art(path, title, ministry=None, org=None, commune=None, deadline="22/12/2026"):
-        custom = ""
-        if commune:
-            custom += f"<li><span>Commune/Syndicat de communes</span><b>{commune}</b></li>"
-        if ministry:
-            custom += f"<li><span>Ministère</span><b>{ministry}</b></li>"
-        if org:
-            custom += f"<li><span>Administration/Organisme</span><b>{org}</b></li>"
-        custom += (f'<li class="deadline"><span>Date limite de candidature</span> <b>{deadline}</b></li>'
-                   '<li class="category"> <span> Groupe d\'indemnité </span> <b>B1</b> </li>'
-                   "<li><span>Nombre de postes vacants</span> <b>2</b></li><li><span>Type de contrat</span><b>CDI</b></li>")
-        return ('<li> <article class="article search-result search-result--job"> <header class="article-head"> '
-                f'<h2 class="article-title" itemprop="name"><a href="//govjobs.public.lu{path}" itemprop="url">{title}</a></h2> </header> '
-                '<footer class="article-metas"> <ul class="list--inline list--dotted"> <li>Niveau d\'études: Bachelor</li> '
-                '<li><span>Statut: </span><b>Salarié</b></li> <li>Région: Centre</li> </ul> </footer> '
-                f'<ul class="nude article-custom">{custom}</ul> </article> </li>')
-
-    def _page(self, arts, stated, more):
-        return (f'<div class="search-meta"><span class="search-meta-count">{stated} résultat(s) trouvé(s)</span></div>'
-                '<ol class="search-results">' + "".join(arts) + "</ol>"
-                + ('<a class="pagination-next" href="/content/govjobs/fr/rechercher-parmi-offres-emploi.html?b=20">' if more else ""))
-
-    def _list(self, pages):
-        mod = self._mod()
-
-        def get(url):
-            b = 0 if "?b=" not in url else int(url.rsplit("?b=", 1)[1])
-            if b // 20 >= len(pages):
-                raise AssertionError(f"walked past the last page: {url}")
-            return 200, pages[b // 20]
-        mod.get = get
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
-        return {r["id"]: r for r in (json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{"))}, err.getvalue()
-
-    A1 = "/fr/postuler/postes-ouverts/postes-vacants/employes/2026/B1/Novembre/20261123-gestionnaireadministratifagrme-540775.html"
-    A2 = "/fr/secteur-communal/postes-ouverts/postes-vacants/employes/2026/B1/Novembre/20261127-employepourleservicetechnique.html"
-    A3 = "/fr/postuler/postes-ouverts/postes-vacants/fonctionnaires/2026/A2/Decembre/20261201-expertenmodlisationdelarchitec-542823.html"
-
-    def test_two_pages_an_unnumbered_url_and_the_count_is_equal(self):
-        p1 = self._page([self._art(self.A1, "Gestionnaire (réf. E26000946)", ministry="Ministère de l&#39;Éducation nationale", org="Département ministériel"),
-                         self._art(self.A2, "Employé technique", commune="Administration communale de Walferdange")], 3, True)
-        p2 = self._page([self._art(self.A3, "Expert", ministry="Ministère des Affaires intérieures", org="Police grand-ducale"),
-                         self._art(self.A1, "Gestionnaire (réf. E26000946)", ministry="X", org="Département ministériel")], 3, False)
-        rows, err = self._list([p1, p2])
-        self.assertEqual(sorted(rows), ["20261127-employepourleservicetechnique", "540775", "542823"])
-        self.assertIn("3 emitted, the board states 3 — equal.", err)
-        r = rows["540775"]
-        self.assertEqual((r["ledger_id"], r["url"], r["deadline"], r["vacancies"], r["pay_group"], r["study_level"], r["status"]),
-                         ("govjobs_lu:540775", "https://govjobs.public.lu" + self.A1, "2026-12-22", 2, "B1", "Bachelor", "Salarié"))
-        self.assertEqual((rows["20261127-employepourleservicetechnique"]["sector"], rows["542823"]["sector"]), ("municipal", "state"))
-
-    def test_the_employer_is_the_commune_else_the_administration_else_the_ministry(self):
-        rows, _ = self._list([self._page([
-            self._art(self.A1, "G", ministry="Ministère de l&#39;Éducation nationale", org="Département ministériel"),
-            self._art(self.A2, "E", commune="Administration communale de Walferdange"),
-            self._art(self.A3, "X", ministry="Ministère des Affaires intérieures", org="Police grand-ducale")], 3, False)])
-        self.assertEqual([rows[k]["employer"] for k in ("540775", "20261127-employepourleservicetechnique", "542823")],
-                         ["Ministère de l'Éducation nationale", "Administration communale de Walferdange", "Police grand-ducale"])
-
-    def test_a_stated_count_above_the_emitted_is_named_short(self):
-        _, err = self._list([self._page([self._art(self.A1, "G", ministry="M", org="Département ministériel")], 8, False)])
-        self.assertIn("1 emitted, the board states 8 — 7 short.", err)
-        self.assertNotIn("equal", err)
-
-    def test_the_advertisement_never_reads_the_side_box(self):
-        mod = self._mod()
-        body = ('<header class="page-title"> <h1>Gestionnaire (réf. E26000946) </h1> </header>'
-                '<div class="page-text"><h2 id="informations-g-n-rales">Informations générales</h2> <div class="card-result"> <ul class="nude article-custom">'
-                "<li><span>Statut</span> <b>Employé de l&#39;État</b></li><li><span>Ministère</span><b>Ministère de l&#39;Éducation nationale</b></li>"
-                "<li><span>Administration/Organisme</span><b>Département ministériel</b></li><li><span>Lieu</span><b>Luxembourg</b></li>"
-                '<li class="deadline"><span>Date limite de candidature</span><b>07/12/2026</b></li></ul></div>'
-                '<h2 id="qui-recrute-">Qui recrute ?</h2><div><p>Cellule Autorisations</p></div><h2 id="missions">Missions</h2><ul><li>Assurer le support</li></ul>'
-                '</div><aside class="page-secondary"><section class="box box-style1"><h2 class="box-title">Plus d’informations sur la fonction ?</h2>'
-                '<div class="box-content"><p>Ïyoshi ADAM</p><p>E-mail: <a href="mailto:iyoshi.adam@men.lu">iyoshi.adam@men.lu</a></p><p>Tél.: 247-35247</p></div></section></aside></main>')
-        mod.get = lambda u: (200, body)
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            mod.cmd_ad(argparse.Namespace(url="//govjobs.public.lu" + self.A1))
-        d = json.loads(out.getvalue())
-        self.assertEqual((d["id"], d["place"], d["employer"], d["deadline"]), ("540775", "Luxembourg", "Ministère de l'Éducation nationale", "2026-12-07"))
-        self.assertEqual(d["description"], "Qui recrute ?\nCellule Autorisations\nMissions\nAssurer le support")
-        self.assertNotIn("ADAM", json.dumps(d))
-        self.assertEqual(d["withheld_fields"], [])
 
 
 if __name__ == "__main__":
