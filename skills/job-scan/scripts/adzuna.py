@@ -97,6 +97,11 @@ INDEX_CURRENCY = {
 MAX_PER_PAGE = 50
 
 
+# #1398 T5 lot 10: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 21:27:47–21:27:51Z (`search --country ch --what Entwickler`): title, url, ledger_id filled on every one of the 50 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

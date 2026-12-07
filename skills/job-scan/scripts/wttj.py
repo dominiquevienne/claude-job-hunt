@@ -68,6 +68,12 @@ SITEMAP_BLOCK_RE = re.compile(r"(?s)<sitemap>(.*?)</sitemap>")
 AD_RE = re.compile(r"^/(fr|en)/companies/([^/]+)/jobs/(.+)$")
 
 
+# #1398 T5 lot 10: what a `discover` run must produce to count as working — measured LIVE on
+# 2026-12-07 21:27:32–21:27:44Z (`discover --company carrefour`): url, ledger_id filled on every one of the 621 records.
+# `title` is not one of them: this sweep lists addresses, and the title is read by `ad`.
+RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("discover",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

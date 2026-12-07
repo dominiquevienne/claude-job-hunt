@@ -80,6 +80,11 @@ DUPLICATE_HOSTS = {
 ORIGINES = ("1", "2")
 
 
+# #1398 T5 lot 10: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 21:27:51–21:27:52Z (`search --departement 75 --publiee-depuis 7`): title, url, ledger_id filled on every one of the 100 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)

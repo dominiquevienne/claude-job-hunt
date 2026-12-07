@@ -42,6 +42,11 @@ MIN_RADIUS_KM = 10  # the API answers 400 below this
 MAX_PAGE_SIZE = 100
 
 
+# #1398 T5 lot 10: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-07 21:27:45–21:27:45Z (`search --canton VD --keywords informatik`): title, url, ledger_id filled on every one of the 15 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
