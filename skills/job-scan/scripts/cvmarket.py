@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""CV Market (`www.cvmarket.lt`, Lithuania) — «Visi darbo skelbimai», the list its server renders,
+25 ads a page: a declared sample of N pages, the site's own order.
+
+  cvmarket.py list [--pages N] [--limit N]
+
+THE RULES: `*` opens `/darbo-skelbimai` and its `?start=N`.
+
+THE PAGE: each ad is an `<article data-component-jobId>`: title in its `h2`, employer in
+`span.job-company`, place in `span.location`, pay in `div.salary-block`, a relative date («prieš 2
+val.»). The tag's `data-event` analytics JSON is NOT read: its `item_id` and `item_name` belonged
+to ANOTHER ad in 19 of 25 cards on 2026-12-08. The pager writes `?start=25` … `?start=<last>`. NO COUNT IS STATED: the
+last `start` is a bound read from the pager, printed as such, never a denominator.
+
+THE RECORD: id, link (the page's own href — never opened), title, employer, place, pay as written, and a date when the label is in minutes, hours or days (else the raw label).
+Title and employer are scrubbed of e-mail addresses and telephone numbers.
+
+Measured for #1850, 2026-12-08.
+"""
+
+import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import argparse
+import datetime
+import html
+import json
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import _gated  # #1607: redirects follow only where the rules allow the target
+from _decode import decode_body
+from _pace import Pace
+from _robots import allowed as robots_allowed, full_path, wire_url
+from _ua import UA
+import _withheld  # #1812: the shared ASCII bounds on a telephone number
+from _withheld import is_date, withheld_a_contact
+
+HOST = "www.cvmarket.lt"
+BASE = "https://www.cvmarket.lt"
+LIST = BASE + "/darbo-skelbimai"
+PER_PAGE = 25
+DEFAULT_PAGES = 5
+RETRY_WAIT = 10
+sleep = time.sleep
+now = lambda: datetime.datetime.now(datetime.timezone.utc)  # noqa: E731
+ARTICLE = re.compile(r"(<article\b[^>]*\bdata-component-jobId=\"(\d+)\"[^>]*>.*?</article>)", re.S)  # the tag carries data-event
+HREF = re.compile(r'<a\s[^>]*?href="(/[^"?#]+-(\d+))"')
+AGO = re.compile(r">\s*(prieš\s+(\d+)\s*(min|val|d)\.?)\s*<")
+LABEL = re.compile(r">\s*(prieš\s+[^<]{1,20}?)\s*<")
+PAGER = re.compile(r'href="/darbo-skelbimai\?start=(\d+)"')
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# LT: eight national digits (fixed «5 XXX XXXX», mobile «6XX XXXXX») — the common body
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d")
+
+EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
+EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+# #1398: what a `list` run must produce to count as working.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer", "place"), "sweep": ("list",)}
+
+
+def die(msg, code=EXIT_BROKEN):
+    print(f"ERROR: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def note(msg):
+    print(f"[cvmarket] {msg}", file=sys.stderr)
+
+
+def gate(url):
+    parts = urllib.parse.urlsplit(url)
+    a = robots_allowed(parts.netloc, full_path(parts))
+    if a["allowed"] is None:
+        die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
+    if not a["allowed"]:
+        die(f"{url}: {a['reason']}", EXIT_REFUSED)
+    return a
+
+
+_PACE = Pace(HOST, own=2.0)
+
+
+def get(url):
+    gate(url)
+    _PACE.wait()
+    req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html"})
+    try:
+        with _gated.urlopen(req, timeout=60) as r:
+            return r.getcode(), decode_body(r.read(), r.headers)[0]
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except (urllib.error.URLError, OSError) as e:
+        die(f"{url}: {type(e).__name__}: {e}")
+
+
+def scrub(s):
+    """Contacts out of a field, and the names of what left (#1238/#1321)."""
+    if not s:
+        return s, []
+    took = []
+    if MAIL_RE.search(s):
+        took.append("e-mail")
+        s = MAIL_RE.sub("[e-mail withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
+    if out != s:
+        took.append("telephone")
+    return out, took
+
+
+def clean(s):
+    return re.sub(r"\s+", " ", (s or "").replace("\xa0", " ")).strip() or None
+
+
+def first(pattern, block):
+    m = re.search(pattern, block, re.S)
+    return clean(html.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))) if m else None
+
+
+def record(jid, block):
+    """One ad, from the card's VISIBLE markup. The `data-event` analytics JSON on the same tag is
+    NOT used: on 2026-12-08 its `item_id` and `item_name` belonged to another ad in 19 of 25 cards."""
+    block = re.sub(r'data-event="[^"]*"', "", block)
+    h = HREF.search(block)
+    if not h or h.group(2) != jid:
+        return None
+    title, t1 = scrub(first(r"<h2\b[^>]*>(.*?)</h2>", block))
+    employer, t2 = scrub(first(r'<span\b[^>]*\bjob-company\b[^>]*>(.*?)</span>', block))
+    text = html.unescape(block)
+    r = {"source": "cvmarket", "country": "LT", "ledger_id": f"cvmarket:{jid}", "id": jid, "url": BASE + h.group(1),
+         "title": title, "employer": employer, "place": first(r'<span\b[^>]*\bclass="location"[^>]*>(.*?)</span>', block),
+         "pay": first(r'<div\b[^>]*\bsalary-block\b[^>]*>(.*?)</div>', block), "posted": None}
+    a = AGO.search(text)
+    if a:
+        n, unit = int(a.group(2)), a.group(3)
+        delta = {"min": datetime.timedelta(minutes=n), "val": datetime.timedelta(hours=n), "d": datetime.timedelta(days=n)}[unit]
+        r["posted"] = (now() - delta).date().isoformat()
+    else:
+        lab = LABEL.search(text)
+        if lab:
+            r["posted_label"] = clean(lab.group(1))
+    took = sorted(set(t1 + t2))
+    if took:
+        r["withheld_fields"] = took
+        if withheld_a_contact(took):
+            r["contacts_withheld"] = True
+    return r
+
+
+def cmd_list(a):
+    want = max(1, a.pages)
+    rows, last, failed, short, read, repeats, odd, n = {}, None, [], [], 0, 0, 0, 0
+    page = 1
+    while page <= want:
+        url = LIST if page == 1 else f"{LIST}?start={PER_PAGE * (page - 1)}"
+        code, body = get(url)
+        found = ARTICLE.findall(body or "") if code == 200 else []
+        if code == 200 and not found:
+            sleep(RETRY_WAIT)
+            code, body = get(url)
+            found = ARTICLE.findall(body or "") if code == 200 else []
+        if code != 200 or not found:
+            if page == 1:
+                die(f"{url}: HTTP {code}, {len(found)} ad(s) — the page changed shape or refused.")
+            failed.append(f"page {page}: HTTP {code}, {len(found)} ad(s)")
+            break
+        n += 1
+        starts = [int(x) for x in PAGER.findall(body)]
+        last = max(starts + ([last] if last is not None else [])) if starts else last
+        for block, jid in found:
+            r = record(jid, block)
+            if not r:
+                odd += 1
+                continue
+            read += 1
+            if r["id"] in rows:
+                repeats += 1
+            rows.setdefault(r["id"], r)
+        if len(found) < PER_PAGE:
+            short.append(f"page {page}: {len(found)}")
+        if last is None or PER_PAGE * page > last:
+            break
+        page += 1
+    out = list(rows.values())
+    for r in out[:a.limit] if a.limit else out:
+        print(json.dumps(r, ensure_ascii=False))
+    note(f"{n} page(s) of «Visi darbo skelbimai» read (the site's order): **{len(out)} distinct ad(s) emitted**"
+         + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         + f" — a SAMPLE: {PER_PAGE} × {n} = {PER_PAGE * n} expected on full pages; no count is stated"
+         + (f" (the pager's last page starts at {last} — a bound, not a count)" if last is not None else "") + ".")
+    if repeats:
+        note(f"{read} row(s) read, **{repeats} repeated** from an earlier page — one row each.")
+    if odd:
+        note(f"**{odd} ad(s) whose link does not carry their own id** — not emitted.")
+    if short:
+        note("short page(s): " + "; ".join(short) + ".")
+    if failed:
+        note(f"**{len(failed)} page(s) failed** — " + "; ".join(failed) + f"; the {len(out)} read are printed.")
+        sys.exit(EXIT_PARTIAL)
+
+
+def main():
+    p = argparse.ArgumentParser(description="CV Market (Lithuania) — a declared sample of the list its server renders; no ad page, no description.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s_ = sub.add_parser("list", help="the first N pages of «Visi darbo skelbimai»")
+    s_.add_argument("--pages", type=int, default=DEFAULT_PAGES)
+    s_.add_argument("--limit", type=int)
+    s_.set_defaults(fn=cmd_list)
+    a = p.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

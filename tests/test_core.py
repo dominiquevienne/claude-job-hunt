@@ -78809,5 +78809,104 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.assertNotIn("hr@x.gr", r["title"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
 
+
+class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
+    """**`cvmarket.py`, 2026-12-08 (#1850).** CV Market renders 25 ads a page; each `<article>` also
+    carries an analytics `data-event` JSON whose `item_id`/`item_name` belonged to ANOTHER ad in 19 of
+    25 cards. The adapter reads the visible card only, as a declared sample of N pages; the pager's
+    last `start` is printed as a bound, never a count."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_cvmarket", os.path.join(SCRIPTS, "cvmarket.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.now = lambda: datetime.datetime(2026, 12, 8, 23, 0, tzinfo=datetime.timezone.utc)
+        return mod
+
+    @staticmethod
+    def _ad(i, title="Vadybininkas (-ė)", company="Acme, UAB", ago="prieš 8 val.", other=None):
+        ev = '{&quot;event&quot;:&quot;select_item&quot;,&quot;ecommerce&quot;:{&quot;select_items&quot;:[{&quot;item_id&quot;:%d,&quot;item_name&quot;:&quot;WRONG AD&quot;}]}}' % (other or i)
+        return (f'<article class="x" data-component="jobad" data-component-jobId="{i}" data-event-click data-event="{ev}" >'
+                f' <a href="/vadybininkas-vilnius-acme-uab-{i}" target="_blank" class="f"> <span><span>NAUJAS</span></span>'
+                f' <span>{ago} </span> <h2 class="t"> {title} </h2> <span class="job-company lg" data-company-code="1"> {company} </span>'
+                f' <div class="mt-1 salary-block" data-salary-from="1900">1900 - 2500 €/mėn.&nbsp;&quot;į rankas&quot;</div>'
+                f' <span> <span class="location">Vilnius</span> / Hibridinis </span> <p>Tel. 8 612 34567</p> </a></article>')
+
+    @classmethod
+    def _page(cls, ids, last=50):
+        pager = "".join(f'<a href="/darbo-skelbimai?start={s}">{s}</a>' for s in range(25, last + 1, 25))
+        return "<html>" + "".join(cls._ad(i, other=i + 1000) for i in ids) + pager + "</html>"
+
+    def _run(self, mod, pages, n=5):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_visible_card_is_read_and_the_analytics_never(self):
+        mod = self._mod()
+        L = mod.LIST
+        site = {L: (200, self._page(range(100, 125))), L + "?start=25": (200, self._page(range(200, 225))),
+                L + "?start=50": (200, self._page(range(300, 310)))}
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertEqual((code, asked), (0, [L, L + "?start=25", L + "?start=50"]))
+        self.assertEqual(len(recs), 60)
+        r = recs[0]
+        self.assertEqual((r["id"], r["title"], r["employer"], r["place"], r["pay"], r["posted"], r["url"]),
+                         ("100", "Vadybininkas (-ė)", "Acme, UAB", "Vilnius", '1900 - 2500 €/mėn. "į rankas"', "2026-12-08",
+                          "https://www.cvmarket.lt/vadybininkas-vilnius-acme-uab-100"))
+        self.assertNotIn("WRONG AD", raw)
+        self.assertNotIn("612", raw)
+        self.assertIn("**60 distinct ad(s) emitted** — a SAMPLE: 25 × 3 = 75 expected on full pages; no count is stated "
+                      "(the pager's last page starts at 50 — a bound, not a count).", err)
+        self.assertIn("short page(s): page 3: 10.", err)
+
+    def test_the_sample_stops_at_its_n_far_below_the_pager(self):
+        mod = self._mod()
+        L = mod.LIST
+        site = {L: (200, self._page(range(100, 125), last=3400)), L + "?start=25": (200, self._page(range(200, 225), last=3400))}
+        recs, raw, err, code, asked = self._run(mod, site, n=2)
+        self.assertEqual((code, asked, len(recs)), (0, [L, L + "?start=25"], 50))
+
+    def test_repeats_and_a_link_without_its_id_are_named(self):
+        mod = self._mod()
+        L = mod.LIST
+        p1 = self._page(range(100, 125)).replace("acme-uab-124\"", "acme-uab-999\"")
+        site = {L: (200, p1), L + "?start=25": (200, self._page([100] + list(range(201, 225))))}
+        recs, raw, err, code, asked = self._run(mod, site, n=2)
+        self.assertIn("49 row(s) read, **1 repeated** from an earlier page", err)  # the odd one is not read
+        self.assertIn("**1 ad(s) whose link does not carry their own id** — not emitted.", err)
+
+    def test_a_failed_page_is_partial_and_an_empty_first_page_is_reread_then_broken(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, self._page(range(100, 125))), L + "?start=25": (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 25))
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {L: (200, "<html></html>")})
+        self.assertEqual((code, self.slept, asked), (mod.EXIT_BROKEN, [mod.RETRY_WAIT], [L, L]))
+
+    def test_relative_dates_and_a_contact_in_the_title(self):
+        mod = self._mod()
+        for ago, want in (("prieš 30 min.", "2026-12-08"), ("prieš 2 d.", "2026-12-06")):
+            self.assertEqual(mod.record("5", self._ad(5, ago=ago))["posted"], want)
+        r = mod.record("5", self._ad(5, ago="prieš 2 sav."))
+        self.assertEqual((r["posted"], r["posted_label"]), (None, "prieš 2 sav."))
+        r = mod.record("5", self._ad(5, title="Vairuotojas tel. +370 612 34567", company="HR hr@x.lt"))
+        self.assertNotIn("612", r["title"])
+        self.assertNotIn("hr@x.lt", r["employer"])
+        self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
