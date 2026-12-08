@@ -76084,6 +76084,17 @@ class JobBankCanadaWalksOneScopeAgainstItsStatedCount(unittest.TestCase):
         self.assertEqual(len(recs), 25)
         self.assertIn("no answer twice", err)
 
+    def test_a_stated_count_with_a_thousands_comma_is_read_whole(self):
+        m = self._m()
+        self.assertEqual(m.stated(self._page(["50000001"], stated="2,493")), 2493)
+
+    def test_a_walk_cut_by_a_silent_page_is_partial_even_under_a_limit(self):
+        m = self._m()
+        pages = [self._page([str(50000000 + 25 * k + i) for i in range(25)], stated="75") for k in range(3)]
+        code, recs, err, _ = self._run(m, pages, limit=40, timeouts={(2, 1), (2, 2)})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+
     def test_no_stated_count_is_a_misreading(self):
         m = self._m()
         code, recs, err, _ = self._run(m, [self._page(["50000001"], stated=None)])
