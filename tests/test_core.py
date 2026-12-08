@@ -76196,5 +76196,118 @@ class TanitjobsWalksItsListAgainstTheStatedCount(unittest.TestCase):
         self.assertEqual(recs, [])
 
 
+
+class SajjilWalksItsListToThePagersLastPage(unittest.TestCase):
+    """#1790: `sajjil.py` reads `sajjil.gov.jo/opportunities?page=N`, 5 `result-item` a page, up to
+    the last page its pager names; `--details` reads each advert's deadline and drops the past."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1790_sj", os.path.join(SCRIPTS, "sajjil.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _item(oid, summary="مرافقة باص"):
+        return ('<div class="result-item"><div class="item-header"><div class="cont"><div class="title">'
+                '<span class="ml-3"> التعليم والتدريب </span></div><div class="title"><span class="ml-3">'
+                'المسمى الوظيفي: سكرتير اداري - مرافقة باص </span></div><div class="job"><strong> نوع\n'
+                ' الفرصة: فرصة تشغيل</strong></div></div><div class="pic"><h6><a href="javascript:void(0);">'
+                '<span class="badge"><span class="visually-hidden">البرنامج الوطني</span></span>'
+                '<img src="/x.png" alt=""><br/> روضة مراة الطفل </a></h6></div></div><div class="item-cont">'
+                '<h3>نبذة عن الفرصة</h3><p style="text-align: justify;">%s</p></div><div class="cont">'
+                '<div class="title"><strong> الدولة: الأردن</strong>&nbsp;&nbsp;<strong> المدينة: العاصمة'
+                '</strong>&nbsp;</div></div><div class="item-footer"><a class="item-btn-static" target="_blank"'
+                ' href="https://sajjil.gov.jo/opportunities/%s/info">عرض تفاصيل الفرصة</a></div></div>') % (summary, oid)
+
+    def _page(self, ids, last=2):
+        pager = "".join('<a class="page-link" href="http://sajjil.gov.jo/opportunities?page=%d">%d</a>' % (k, k)
+                        for k in range(2, last + 1))
+        return "".join(self._item(i) for i in ids) + pager
+
+    @staticmethod
+    def _info(closes):
+        return ("<div>تاريخ النشر: 2026-12-01</div><div>آخر موعد للتقديم : %s</div>" % closes) if closes else "<div></div>"
+
+    def _run(self, m, pages, infos=None, details=False, limit=None, max_pages=400):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url.endswith("/info"):
+                return 200, self._info((infos or {}).get(url.split("/")[-2]))
+            n = int(url.split("page=")[1]) if "page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        a = argparse.Namespace(details=details, limit=limit, max_pages=max_pages)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(a, get, today="2026-12-08")
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_stops_at_the_pagers_last_page(self):
+        m = self._m()
+        p1, p2 = self._page(["5", "4", "3", "2", "1"], last=2), self._page(["0"], last=2)
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["99"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 6)
+        self.assertEqual(asked, [m.LIST, m.LIST + "?page=2"])
+
+    def test_an_item_is_read_by_its_labels_and_its_summary_counted(self):
+        m = self._m()
+        (oid, rec), = m.items(self._item("57908", summary="اتصل 0791234567"))
+        self.assertEqual((rec["title"], rec["opportunity_type"], rec["employer"], rec["location"], rec["sector"]),
+                         ("سكرتير اداري - مرافقة باص", "فرصة تشغيل", "روضة مراة الطفل", "العاصمة", "التعليم والتدريب"))
+        self.assertNotIn("0791234567", json.dumps(rec, ensure_ascii=False))
+        self.assertEqual(rec["url"], "https://sajjil.gov.jo/opportunities/57908/info")
+
+    def test_an_item_without_the_programme_badge_still_names_its_employer(self):
+        m = self._m()
+        item = self._item("57907").replace(
+            '<span class="badge"><span class="visually-hidden">البرنامج الوطني</span></span>', "").replace(
+            "المدينة: العاصمة", "المدينة: ")
+        (oid, rec), = m.items(item)
+        self.assertEqual((rec["employer"], rec["location"]), ("روضة مراة الطفل", None))
+        (oid, rec), = m.items(self._item("57908"))
+        self.assertEqual(rec["employer"], "روضة مراة الطفل")     # the badge's hidden label is not the employer
+
+    def test_details_drop_an_advert_past_its_deadline_and_one_without(self):
+        m = self._m()
+        p1 = self._page(["3", "2", "1"], last=1)
+        code, recs, err, _ = self._run(m, [p1], infos={"3": "2026-12-14", "2": "2026-12-07"}, details=True)
+        self.assertIsNone(code)
+        self.assertEqual([r["id"] for r in recs], ["3"])
+        self.assertEqual((recs[0]["posted"], recs[0]["closes"]), ("2026-12-01", "2026-12-14"))
+        self.assertIn("1 past their deadline and 1 without one", err)
+
+    def test_a_deadline_of_today_is_still_open(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["1"], last=1)], infos={"1": "2026-12-08"}, details=True)
+        self.assertEqual(len(recs), 1)
+
+    def test_pages_the_pager_names_but_not_read_are_partial(self):
+        m = self._m()
+        p1 = self._page(["5", "4", "3", "2", "1"], last=3)
+        code, recs, err, _ = self._run(m, [p1, p1, p1])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertIn("1 page(s) of the pager not read", err)   # page 2 was read and brought nothing new
+
+    def test_a_silent_page_is_asked_once_more(self):
+        m = self._m()
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            return (None, "TimeoutError") if len(calls) == 1 else (200, self._page(["1"], last=1))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_jobs(argparse.Namespace(details=False, limit=None, max_pages=400), get, today="2026-12-08")
+        self.assertEqual(len(out.getvalue().splitlines()), 1)
+        self.assertEqual(calls, [m.LIST, m.LIST])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
