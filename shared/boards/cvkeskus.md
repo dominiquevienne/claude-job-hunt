@@ -25,7 +25,9 @@ the pager    ?start=25 … 3150     written by the page; no count stated
 «N tundi tagasi» (hours), «N päeva tagasi» (days), and «päev tagasi» with no number («a day
 ago», 21 of 125 on the first run, read as one day). **The 1 undated ad of the measured run
 (1068375, page 5, re-read 23:27:32 UTC) shows «2 päeva jäänud» — «2 days left»: the time
-before the ad EXPIRES, not its posting date**; it is not turned into a date.
+before the ad EXPIRES, not its posting date**; it is not turned into a posting date but
+**emitted as `valid_through`** = Tallinn's date + N (re-run 2026-12-08 23:30:47–23:30:56
+UTC: 1 row, `valid_through: 2026-12-11`, 0 rows with neither date).
 
 **The same trap**: the card's analytics `data-event` named another ad in 21 of 25 cards of
 the first page; never read; every title checked against its own slug (25 of 25).

@@ -25,7 +25,9 @@ relative date in Latvian («pirms 10 stundām», «pirms 3 dienām», «vakardie
 16 of 125 on the first run). A form not recognised is emitted without a date. **The 2
 undated ads of the measured run (1662453, 1662454, page 2, re-read 2026-12-08 23:23:39 UTC)
 show «atlikušas 3 dienas» — «3 days remaining»: the time left before the ad EXPIRES, not
-when it was posted**; it is not turned into a posting date, and no expiry is emitted.
+when it was posted**; it is not turned into a posting date. **It is emitted as
+`valid_through`** = Riga's date + N (a deadline the board writes; re-run 2026-12-08
+23:30:38–23:30:47 UTC: 2 rows, `valid_through: 2026-12-12`, 0 rows with neither date).
 
 **The same trap as in Lithuania**: the card's analytics `data-event` named another ad in 20
 of 25 cards of the first page; it is never read, and every title was checked against its

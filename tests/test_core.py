@@ -78932,6 +78932,20 @@ class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
         finally:
             mod.use("lt")
 
+    def test_days_left_is_a_deadline_in_the_countrys_date_never_a_posting_date(self):
+        mod = self._mod()
+        mod.now = lambda: datetime.datetime(2026, 12, 8, 22, 30, tzinfo=datetime.timezone.utc)  # 00:30 next day in Riga/Tallinn
+        try:
+            for site, form in (("lv", "atlikušas 3 dienas"), ("ee", "3 päeva jäänud")):
+                mod.use(site)
+                r = mod.record("5", self._ad(5, ago=form))
+                self.assertEqual((r["valid_through"], r["posted"]), ("2026-12-12", None), site)
+            mod.use("lt")
+            r = mod.record("5", self._ad(5))
+            self.assertEqual((r["valid_through"], r["posted"]), (None, "2026-12-08"))
+        finally:
+            mod.use("lt")
+
     def test_the_command_line_site_reaches_the_latvian_host(self):
         mod = self._mod()
         asked = []

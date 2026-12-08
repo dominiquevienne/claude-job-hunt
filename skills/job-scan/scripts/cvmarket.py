@@ -30,6 +30,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zoneinfo
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
@@ -44,17 +45,20 @@ SITES = {
     "lt": {"host": "www.cvmarket.lt", "path": "/darbo-skelbimai", "country": "LT", "prefix": "cvmarket",
            "list_name": "Visi darbo skelbimai",
            "ago": r">\s*(prieš\s+(\d+)\s*(min|val|d)\.?)\s*<", "label": r">\s*(prieš\s+[^<]{1,20}?)\s*<",
-           "units": {"min": "minutes", "val": "hours", "d": "days"}, "words": {}},
+           "units": {"min": "minutes", "val": "hours", "d": "days"}, "words": {},
+           "tz": "Europe/Vilnius", "left": None},  # no «N days left» form observed in LT
     "lv": {"host": "www.cvmarket.lv", "path": "/darba-piedavajumi", "country": "LV", "prefix": "cvmarket-lv",
            "list_name": "Darba piedāvājumi",
            "ago": r">\s*(pirms\s+(\d+)\s*(minūt|stund|dien)\w*)\s*<", "label": r">\s*(pirms\s+[^<]{1,24}?)\s*<",
            "units": {"minūt": "minutes", "stund": "hours", "dien": "days"},
-           "words": {"vakardien": 1}},  # «yesterday», seen on 16 of 125 LV ads on 2026-12-08
+           "words": {"vakardien": 1},  # «yesterday», seen on 16 of 125 LV ads on 2026-12-08
+           "tz": "Europe/Riga", "left": r">\s*atlikušas\s+(\d+)\s+dienas\s*<"},  # «3 days left», 2 of 125
     "ee": {"host": "www.cvkeskus.ee", "path": "/toopakkumised", "country": "EE", "prefix": "cvkeskus",  # #1852
            "list_name": "Tööpakkumised",
            "ago": r">\s*((\d+)\s*(minut|tund|päev)\w*\s+tagasi)\s*<", "label": r">\s*([^<>]{1,24}?\s+tagasi)\s*<",
            "units": {"minut": "minutes", "tund": "hours", "päev": "days"},
-           "words": {"päev tagasi": 1}},  # «a day ago», no number — 21 of 125 EE ads on 2026-12-08
+           "words": {"päev tagasi": 1},  # «a day ago», no number — 21 of 125 EE ads on 2026-12-08
+           "tz": "Europe/Tallinn", "left": r">\s*(\d+)\s+päeva\s+jäänud\s*<"},  # «2 days left», 1 of 125
 }
 
 
@@ -157,7 +161,13 @@ def record(jid, block):
     text = html.unescape(block)
     r = {"source": "cvmarket", "country": SITE["country"], "ledger_id": f"{SITE['prefix']}:{jid}", "id": jid, "url": BASE + h.group(1),
          "title": title, "employer": employer, "place": first(r'<span\b[^>]*\bclass="location"[^>]*>(.*?)</span>', block),
-         "pay": first(r'<div\b[^>]*\bsalary-block\b[^>]*>(.*?)</div>', block), "posted": None}
+         "pay": first(r'<div\b[^>]*\bsalary-block\b[^>]*>(.*?)</div>', block), "posted": None, "valid_through": None}
+    # «N days left» is a deadline the board writes: valid_through = the country's date + N (only the
+    # forms observed — LV «atlikušas N dienas», EE «N päeva jäänud»; a deadline, never a posting date)
+    left = re.search(SITE["left"], text) if SITE["left"] else None
+    if left:
+        local = now().astimezone(zoneinfo.ZoneInfo(SITE["tz"])).date()
+        r["valid_through"] = (local + datetime.timedelta(days=int(left.group(1)))).isoformat()
     a = AGO.search(text)
     if a:
         n, unit = int(a.group(2)), a.group(3)
