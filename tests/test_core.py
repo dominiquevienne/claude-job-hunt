@@ -79005,7 +79005,7 @@ class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
                 + f"Showing {first}&ndash;{first + len(ids) - 1} of {total} jobs\t\t"
                 + "".join(cls._card(i) for i in ids) + "</html>")
 
-    def _run(self, mod, pages, n=None):
+    def _run(self, mod, pages, n=None, age=60):
         asked = []
 
         def get(url):
@@ -79015,7 +79015,7 @@ class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
         out, err, code = io.StringIO(), io.StringIO(), 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(limit=None, pages=n))
+                mod.cmd_list(argparse.Namespace(limit=None, pages=n, max_age=age))
             except SystemExit as e:
                 code = e.code
         return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
@@ -79032,9 +79032,24 @@ class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
         self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["place"], r["type"], r["category"], r["posted"]),
                          ("punajuaj:4", "https://www.punajuaj.com/jobs/kamarier-4/", "Kamarier/e me eksperience", "Hotel Tirana",
                           "Albania, Tiranë", "Full Time", "Kamarier", "2026-12-02"))
-        self.assertIn("**4 distinct ad(s) emitted**; the page states 4 — equal.", err)
+        self.assertIn("4 distinct ad(s) read; the page states 4 — equal. **4 emitted** (at most 60 day(s) old).", err)
         for s in ("99", "logo.jpg", "abc"):
             self.assertNotIn(s, raw)
+
+    def test_the_window_emits_the_recent_counts_the_older_and_ages_a_coarse_form_at_its_floor(self):
+        mod = self._mod()
+        P = self.P1
+        ages = {1: "6 days ago", 2: "8 weeks ago", 3: "9 weeks ago", 4: "2 months ago", 5: "3 months ago",
+                6: "1 year ago", 7: "6 years ago", 8: "", 9: "70 days ago"}
+        body = "<html>Showing 1&ndash;9 of 9 jobs" + "".join(self._card(i, ago=ages[i]) for i in ages) + "</html>"
+        recs, raw, err, code, asked = self._run(mod, {P: (200, body)})
+        # 8 weeks = 56 ≤ 60 · 9 weeks ≥ 63 > 60 · 2 months ≥ 60 ≤ 60 · 3 months ≥ 90 · a year ≥ 365 · 70 days dated
+        self.assertEqual(sorted(r["id"] for r in recs), ["1", "2", "4", "8"])
+        self.assertIn("9 distinct ad(s) read; the page states 9 — equal. **4 emitted** (at most 60 day(s) old, 1 of them undated)", err)
+        self.assertIn("**older, counted and never emitted: 1 dated, 1 «months», 1 «weeks», 2 «years» — 5 in all**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)}, age=400)
+        self.assertEqual(sorted(r["id"] for r in recs), ["1", "2", "3", "4", "5", "6", "8", "9"])
+        self.assertIn("1 «years» — 1 in all", err)
 
     def test_hours_are_today_and_coarse_forms_stay_a_label(self):
         mod = self._mod()

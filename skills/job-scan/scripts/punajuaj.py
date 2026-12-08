@@ -2,7 +2,7 @@
 """PunaJuaj (`www.punajuaj.com`, Albania) — the board's whole list, walked page by page as its
 server renders it, against the count the page states.
 
-  punajuaj.py list [--pages N] [--limit N]
+  punajuaj.py list [--max-age DAYS] [--pages N] [--limit N]
 
 THE RULES: `www.punajuaj.com/robots.txt` withholds `/wp-admin/` only (2026-12-08); `/` and
 `/page/N/` are open, no `Crawl-delay`.
@@ -19,8 +19,15 @@ THE RECORD: id, link, title and employer (scrubbed of contacts), places, type, c
 is too coarse for a date and is kept as `posted_label`. The ad page is never opened; logos and
 the bookmark/share tools never leave.
 
-THE WITNESS: the stated count against the distinct ads read — equal, short or over. With
-`--pages N`, a declared sample of the first N pages.
+THE WINDOW (#1853, the pilot's decision of 2026-12-08): the list keeps ads «6 years ago» — 572
+of 664 were months or years old on the first run. Only ads at most `--max-age` days old (60 by
+default) are EMITTED; the older are counted by their form («weeks», «months», «years») and
+printed, never emitted. A coarse form is aged at its FLOOR — «N weeks» ≥ 7N days, «N months»
+≥ 30N, «N years» ≥ 365N — so that rounding never lets one pass the window. An ad with no date
+at all is emitted, and counted as undated.
+
+THE WITNESS: the stated count against the distinct ads read — equal, short or over — on the
+whole walk, before the window. With `--pages N`, a declared sample of the first N pages.
 
 Measured for #1853, 2026-12-08.
 """
@@ -48,6 +55,8 @@ from _withheld import is_date, withheld_a_contact
 HOST = "www.punajuaj.com"
 BASE = "https://www.punajuaj.com"
 MAX_PAGES = 80
+MAX_AGE = 60
+FLOOR = {"week": 7, "month": 30, "year": 365}  # days at least, per unit of a coarse form
 RETRY_WAIT = 10
 sleep = time.sleep
 today = lambda: datetime.datetime.now(datetime.timezone.utc).date()  # noqa: E731
@@ -56,6 +65,7 @@ STATED = re.compile(r"Showing\s+(\d+)\s*(?:&ndash;|–|-)\s*(\d+)\s+of\s+(\d+)\s
 LINK = re.compile(r'<h3 class="loop-item-title">\s*<a href="(https://www\.punajuaj\.com/jobs/[^"/?#]+/)"[^>]*>(.*?)</a>', re.S)
 AGO = re.compile(r">\s*(\d+)\s+(minute|hour|day)s?\s+ago\s*<")
 LABEL = re.compile(r">\s*(\d+\s+(?:week|month|year)s?\s+ago)\s*<")
+COARSE = re.compile(r"(\d+)\s+(week|month|year)s?\s+ago")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # AL: mobile «06X XXX XXXX», fixed «04 XXX XXXX», +355 — the common body
 PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d")
@@ -159,6 +169,14 @@ def record(pid, block):
     return r
 
 
+def min_age(r):
+    """The ad's age in days at LEAST, or None when the card dates nothing."""
+    if r.get("posted"):
+        return (today() - datetime.date.fromisoformat(r["posted"])).days
+    m = COARSE.fullmatch(r.get("posted_label") or "")
+    return int(m.group(1)) * FLOOR[m.group(2)] if m else None
+
+
 def cmd_list(a):
     rows, stated, pages, failed, stale = {}, None, 0, [], 0
     last = min(a.pages, MAX_PAGES) if a.pages else MAX_PAGES
@@ -197,7 +215,18 @@ def cmd_list(a):
             break
         page += 1
     out = list(rows.values())
-    for r in out[:a.limit] if a.limit else out:
+    kept, older, undated = [], {}, 0
+    for r in out:
+        age = min_age(r)
+        if age is None:
+            undated += 1
+        elif age > a.max_age:
+            unit = COARSE.fullmatch(r.get("posted_label") or "")
+            key = f"«{unit.group(2)}s»" if unit else "dated"
+            older[key] = older.get(key, 0) + 1
+            continue
+        kept.append(r)
+    for r in kept[:a.limit] if a.limit else kept:
         print(json.dumps(r, ensure_ascii=False))
     if stated is None:
         verdict = "the page states no count"
@@ -207,9 +236,13 @@ def cmd_list(a):
         verdict = f"the page states {stated} — equal"
     else:
         verdict = f"the page states {stated} — **{'short' if len(out) < stated else 'over'} by {abs(stated - len(out))}**"
-    note(f"{pages} page(s) of the list: **{len(out)} distinct ad(s) emitted**"
-         + (f" ({a.limit} printed under --limit)" if a.limit else "") + f"; {verdict}"
-         + (f"; page {stale} brought nothing new" if stale else "") + ".")
+    note(f"{pages} page(s) of the list: {len(out)} distinct ad(s) read; {verdict}"
+         + (f"; page {stale} brought nothing new" if stale else "") + ". "
+         + f"**{len(kept)} emitted** (at most {a.max_age} day(s) old"
+         + (f", {undated} of them undated" if undated else "") + ")"
+         + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         + ("; **older, counted and never emitted: " + ", ".join(f"{n} {k}" for k, n in sorted(older.items())) + f" — {sum(older.values())} in all**"
+            if older else "") + ".")
     if failed:
         note(f"**{len(failed)} page(s) failed** — " + "; ".join(failed) + f"; the {len(out)} read are printed.")
         sys.exit(EXIT_PARTIAL)
@@ -219,6 +252,7 @@ def main():
     p = argparse.ArgumentParser(description="PunaJuaj (Albania) — every page of the board's list, against its stated count; no ad page, no description.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the whole list (or its first N pages)")
+    s_.add_argument("--max-age", type=int, default=MAX_AGE, help=f"emit only ads at most this many days old (default {MAX_AGE}); a coarse «N months ago» counts as at least 30N days")
     s_.add_argument("--pages", type=int, help="a declared sample: the first N pages only")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
