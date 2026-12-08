@@ -110,3 +110,26 @@ a real tab   https://www.bayt.com/en/libya/jobs/   200, navigate, 0 redirect —
 - `LY` is added to `countries:` because this instance was exercised; the route
   line stays the UAE's figure, the one walked first.
 
+## 2026-12-08 — Laâyoune: the Morocco listing's own place filter, tried both ways (Western Sahara)
+
+**For the pilot's list of the countries at zero (ESH: no card), one tab, the
+guard on the exact path first (open, certain).** The Morocco listing links its
+own city pages; one of them is Laâyoune. Dakhla is not among them.
+
+```
+a real tab   /en/morocco/jobs/                    200 — «Jobs in Morocco», «3K jobs found»; links jobs-in-laayoune/
+             /en/morocco/jobs/jobs-in-laayoune/   200 — «Jobs in Laayoune», «1 jobs found»; 1 card, «Laayoune, Morocco»
+             /en/morocco/jobs/jobs-in-agadir/     200 — «Jobs in Agadir», «11 jobs found»; 11 cards, all «Agadir»
+                                                  14:59:03–14:59:27 UTC, no interstitial, no widget
+```
+
+- **The filter reduces** (3K → 1) **and keeps only its place** (the one card is
+  in Laâyoune); **a neighbouring city's page carries none of it** (Agadir: 11 of
+  11 in Agadir). It is the site's own filter on an address it links; no address
+  was composed.
+- **What this establishes**: a Moroccan board lists Laâyoune, by place, with 1
+  advert on 2026-12-08. Dakhla has no city page.
+- **What it does not decide**: whether a Laâyoune listing on a board that files it
+  under «Morocco» counts for Western Sahara. `EH` is **not** added to
+  `countries:` — that is the pilot's call, asked on 2026-12-08.
+
