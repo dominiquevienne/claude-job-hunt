@@ -206,3 +206,10 @@ rather than sites.
 
 Everything is fetched from the browse paths, never from the facet parameters
 the `robots.txt` closes, at the volume one person's job search needs.
+
+## 2026-12-08 — `www.jobvitae.fr` answers a Cloudflare challenge (relevé du matin, #1398)
+
+**Measured 2026-12-08 03:16:14Z** (cd, `bin/fetch-body.py`, as Claude-User, one read): `https://www.jobvitae.fr/` → **HTTP 403, 5 486 B, `server: cloudflare` with a `cf-ray`, and the body is a «Just a moment…» challenge page** (md5 `b512c25a818e`). On 2026-12-07 the morning report had it as a plain 403. **What changed is the class**: a challenge, not a refusal without a body. Borne 2: a challenge is not defeated, and is not handed to the user to solve.
+
+Only `jobvitae.fr` was read; the eight other sites of the network were not, and nothing is concluded about them. **Nothing is declared closed** — that is the owner's. `jobology.py search --site jobvitae.fr` will fail at the transport until the host serves the client again; the other sites are unaffected by this measurement.
+
