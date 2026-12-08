@@ -72923,5 +72923,78 @@ class HanploiReadsThePlatformsResultsRouteAgainstItsTotalAndStopsOnAnIgnoredPage
         self.assertEqual((len(rows), rc), (2, 6))
         self.assertIn("HTTP 500", err)
 
+
+class JobijobaAsksItsPagerWhatTheBrowserAsksFromThePagesOwnSeededTags(unittest.TestCase):
+    """#1106, measured LIVE 2026-12-08: `/fr/query/?what=Infirmier` filters page 1, but its pager
+    `/fr/ajax_pagination` ignores `what` and answers the UNFILTERED page 2; `getFormData()` sends `whats`/
+    `whatUrls`/`where`/`where_type` built from tags the page seeds. Cards link `/fr/redirect/offer/…` or
+    `/fr/annonce/…`, never fetched. Pages INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1106_jj", os.path.join(SCRIPTS, "jobijoba.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(h, shape="redirect/offer"):
+        return (f'<div class="offer" data-id="ad_{h}"><a href="https://www.jobijoba.com/fr/{shape}/54/{h}" target="_blank" class="offer-link" rel="nofollow">'
+                f'<div class="offer-header"><h3 class="offer-header-title"> Infirmier DE (F/H) </h3><div class="offer-features">'
+                f'<span class="feature"> <span class="iconwrap"> <span class="icon-map-marker"></span> </span> <span>Bordeaux</span> </span>'
+                f'<span class="feature"> <span class="iconwrap"> <span class="icon-apartment"></span> </span> <span> Clinique X </span> </span>'
+                f'<div class="feature"> <span class="iconwrap"> <span class="icon-banknot"></span> </span> De 32 000 € à 39 500 € par an </div>'
+                f'</div></div><span class="text-primary publication_date"> 7 décembre </span><span class="description">Appelez le 05 56 00 00 00</span></a></div>')
+
+    def _page(self, ids, nxt, seed=True):
+        s = ('<script>function addWhatTagsInput() { $("#form_what_input").tagsinput("add", {\n libelle: "Infirmier",\n url: "Infirmier",\n type: "jobtitle",\n icon: "briefcase",\n }); }'
+             ' function addWhereTagsInput() { $("#form_where_input").tagsinput("add", {\n libelle: "Bordeaux",\n url: "Bordeaux",\n type: "city",\n }); }</script>') if seed else ""
+        b = f'<div class="button-primary next mx-auto" data-next-page="{nxt}" data-clean-url="" data-editor-id="54" data-category="job">' if nxt else ""
+        return f"<p>Filtrer parmi 137820 offres d'emploi</p>{s}" + "".join(self._card(i) for i in ids) + b
+
+    def _run(self, pages, **kw):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            return pages[len(asked) - 1]
+        mod.fetch = fake
+        ns = argparse.Namespace(what="Infirmier", where="Bordeaux", where_type="city", pages=3, limit=None)
+        for k, v in kw.items():
+            setattr(ns, k, v)
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_search(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_the_pager_is_asked_the_seeded_tags_not_the_query_fields(self):
+        rows, err, rc, asked = self._run([(200, self._page(["a1", "a2"], 2)), (200, self._page(["a3"], 3)), (200, self._page(["a4"], None))])
+        self.assertTrue(asked[0].startswith("https://www.jobijoba.com/fr/query/?what=Infirmier&where=Bordeaux&where_type=city"))
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(asked[1]).query, keep_blank_values=True)
+        self.assertTrue(asked[1].startswith("https://www.jobijoba.com/fr/ajax_pagination?"))
+        self.assertNotIn("what", q)
+        self.assertEqual((json.loads(q["whats"][0]), q["where"], q["where_type"], q["page"], q["editor_id"], q["category"]),
+                         ({"company": [], "sector": [], "jobtitle": ["Infirmier"], "unknown": []}, ["Bordeaux"], ["city"], ["2"], ["54"], ["job"]))
+        self.assertEqual(([r["id"] for r in rows], rc), (["a1", "a2", "a3", "a4"], 0), err)
+
+    def test_both_address_shapes_are_read_and_neither_is_fetched_and_no_teaser_is_copied(self):
+        rows, err, rc, asked = self._run([(200, self._page(["a1", "a2"], None).replace("fr/redirect/offer/54/a2", "fr/annonce/54/a2"))])
+        self.assertEqual([(r["hosted"], r["url"]) for r in rows], [(False, "https://www.jobijoba.com/fr/redirect/offer/54/a1"),
+                                                                  (True, "https://www.jobijoba.com/fr/annonce/54/a2")])
+        self.assertEqual((rows[0]["employer"], rows[0]["salary_text"], rows[0]["posted_text"]), ("Clinique X", "De 32 000 € à 39 500 € par an", "7 décembre"))
+        self.assertEqual(len(asked), 1)
+        self.assertNotIn("05 56", json.dumps(rows))
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+            mod.gate("https://www.jobijoba.com/fr/redirect/offer/54/a1")
+        self.assertEqual(e.exception.code, 7)
+
+    def test_a_page_that_does_not_seed_the_asked_tag_stops_before_the_pager(self):
+        rows, err, rc, asked = self._run([(200, self._page(["a1"], 2, seed=False))])
+        self.assertEqual((rows, rc, len(asked)), ([], 6, 1))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
