@@ -12368,6 +12368,65 @@ class HoscoIsReadOnItsRscTilesToTheLastPageItLinks(unittest.TestCase):
         self.assertIn("a pay range on 1.", err.getvalue())
 
 
+class JobandtalentIsReadFrontByFrontWithoutItsStreetAddresses(unittest.TestCase):
+    """**`jobandtalent.py`, 2026-12-08 (#1010).** Each country front's feed (`/job_opportunities`) to the
+    last page its `meta` states; adverts and posts counted apart; the employer withheld when the board's
+    own `hideCompanyInfo` is set; street, number, postcode and coordinates never emitted. Mutated (`-B`,
+    detached copy): `hideCompanyInfo` ignored → reddens; the street emitted as the locality → reddens;
+    the walk stopped at page 1 → reddens; an empty front counted as a failure (exit) → reddens; the
+    posts summed as adverts → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobandtalent", os.path.join(SCRIPTS, "jobandtalent.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _advert(i, hidden=False, posts=5):
+        return {"id": "id-%d" % i, "title": "Operario/a", "slug": "operario-%d" % i, "jobFunctionSlug": "operator",
+                "companyName": "JEALSA", "hideCompanyInfo": hidden, "vacanciesTotal": posts, "vacanciesLeft": posts,
+                "createdAt": "2026-11-12T12:53:15Z", "startDate": "2026-12-08", "validThrough": "2026-12-08", "endDate": "2026-12-17",
+                "payRate": {"baseSalary": "10.24", "baseSalaryPeriod": "hourly", "currencyCode": "EUR"},
+                "geodatum": {"locality": "Boiro", "street": "Parcela 10B", "streetNumber": "10", "postalCode": "15930",
+                             "coordinates": {"lat": 42.6, "lng": -8.9}, "formattedHiddenLocation": "Parcela 10B, 15930 Boiro",
+                             "subdivision": {"slug": "a-coruna", "verboseName": "A Coruña"}}}
+
+    def test_each_front_is_read_to_its_last_page(self):
+        mod = self._mod()
+        feed = lambda items, page, pages, total: json.dumps({"meta": {"currentPage": page, "totalPages": pages, "totalCount": total},
+                                                             "data": {"jobOpportunities": items}})
+        pages = {
+            mod.HOME: '<a href="https://jobs.jobandtalent.com/es">ES</a><a href="https://jobs.jobandtalent.com/se">SE</a>',
+            mod.FEED.format(page=1, cc="ES"): feed([self._advert(1), self._advert(2, hidden=True, posts=50)], 1, 2, 3),
+            mod.FEED.format(page=2, cc="ES"): feed([self._advert(2, hidden=True, posts=50), self._advert(3)], 2, 2, 3),
+            mod.FEED.format(page=1, cc="SE"): feed([], 1, 0, 0),
+        }
+
+        def get(url, accept="application/json"):
+            return (200, pages[url]) if url in pages else (404, "")
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(country=None, limit=None))
+            except SystemExit as e:
+                code = e.code
+        self.assertIsNone(code, "an empty front is the board's state, not an exit: " + err.getvalue())
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["id-1", "id-2", "id-3"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["locality"], rows[0]["province"], rows[0]["pay"], rows[0]["apply_by"], rows[0]["contract_end"]),
+                         ("https://jobs.jobandtalent.com/es/operator/a-coruna/operario-1", "JEALSA", "Boiro", "A Coruña", "10.24 EUR hourly", "2026-12-08", "2026-12-17"))
+        self.assertIsNone(rows[1]["employer"])
+        self.assertTrue(rows[1]["employer_hidden"])
+        for leak in ("Parcela", "15930", "42.6", "streetNumber"):
+            self.assertNotIn(leak, out.getvalue())
+        self.assertIn("**3 distinct advert(s) emitted**; 1 with the employer withheld by the board. An advert is not a post: 60 post(s) offered", err.getvalue())
+        self.assertIn("ES 3 advert(s) read / 3 stated, 60 post(s) offered", err.getvalue())
+        self.assertIn("SE 0 advert(s) read / 0 stated, 0 post(s) offered — the front is empty today", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
