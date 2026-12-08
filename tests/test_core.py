@@ -72733,5 +72733,70 @@ class LEtudiantReadsTheAdvertHostsOwnJobsSitemapsThenTheJobPosting(unittest.Test
                                          lambda url: (200, "<html></html>") if "mateam" in url else self._site(url))
         self.assertEqual((len(rows), rc), (1, 6))
 
+
+class StudyramaPostsTheFormsDefaultsAndWalksTheSessionsSearchToItsTotal(unittest.TestCase):
+    """#1121, measured LIVE 2026-12-08: the home form POSTs to `/home_offres.php`, which answers with a
+    session-bound `rech_id`; «6452 offres correspondent», twenty a page. The recruiter is escaped three
+    times. Pages INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1121_sr", os.path.join(SCRIPTS, "studyrama.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PAGE_SIZE = 2
+        return mod
+
+    @staticmethod
+    def _card(oid, title="Vendeur en boulangerie H/F", place="à Chartres (28)"):
+        return (f'<div class="resultat pair trackingContainer"> <div class="recruteur"> <div class="nom"><a name="offre_{oid}"></a>L&amp;amp;#039;ATELIER BANETTE</div></div>'
+                f'<div class="offre"><div class="handicap"><img alt="Handicap friendly" /></div>'
+                f'<a class="intitule trackingElement" href="https://www.studyrama-emploi.com/home_offre_detail.php?id_chaine=2&amp;save_map=1&amp;rech_id=6b17&amp;id_offre={oid}&amp;index=1">{title}</a>'
+                f'<span class="details"> <span class="contrat">CDD</span> <span class="localisation">{place}</span> </span></div></div>')
+
+    def _page(self, total, cards):
+        return f"<p>Résultats de la recherche {total} offres correspondent à vos critères page 1 / 3</p>" + "".join(cards)
+
+    def _run(self, first, more):
+        mod = self._mod()
+        asked, it = [], iter(more)
+        def fake(url, data=None):
+            asked.append((url, data))
+            if data is not None:
+                return first
+            c, body = next(it)
+            return c, url, body
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    LANDED = "https://www.studyrama-emploi.com/home_offres.php?a=recherche&id_chaine=2&rech_id=6b176024a0203&page=1"
+
+    def test_posts_the_defaults_then_walks_the_session_pages_to_the_total(self):
+        rows, err, rc, asked = self._run((200, self.LANDED, self._page(3, [self._card("1"), self._card("2", place="à Paris")])),
+                                         [(200, self._page(3, [self._card("3", place="à Nice (6)")]))])
+        self.assertEqual(asked[0][1], {"a": "recherche", "id_chaine": "2", "mot_cle": "", "contrat": "0", "fonction": "0", "region": "0", "sa": "0"})
+        self.assertEqual(asked[1][0], "https://www.studyrama-emploi.com/home_offres.php?a=recherche&id_chaine=2&rech_id=6b176024a0203&page=2")
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0), err)
+        r = rows[0]
+        self.assertEqual((r["url"], r["employer"], r["contract"], r["location"], r["department"], r["handicap_friendly"]),
+                         ("https://www.studyrama-emploi.com/home_offre_detail.php?id_chaine=2&id_offre=1", "L'ATELIER BANETTE", "CDD", "Chartres", "28", True))
+        self.assertEqual([(x["location"], x["department"]) for x in rows[1:]], [("Paris", None), ("Nice", "6")])
+
+    def test_short_of_the_total_without_a_failure_is_partial(self):
+        rows, err, rc, asked = self._run((200, self.LANDED, self._page(4, [self._card("1"), self._card("2")])),
+                                         [(200, self._page(4, [self._card("1"), self._card("2")]))])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertNotIn("FAILED", err)
+
+    def test_a_search_that_lands_without_a_result_id_is_broken(self):
+        rows, err, rc, asked = self._run((200, "https://www.studyrama-emploi.com/", "<html>accueil</html>"), [])
+        self.assertEqual((rows, rc), ([], 2))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
