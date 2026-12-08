@@ -790,6 +790,8 @@ board being covered and a card naming it.
 | JobThai (Thailand) | `jobthai.md` | **Adapter `jobthai.py` SHIPPED 2026-12-08 (#1807): the one list page its server renders — 20 rows against the 47 616 its state gives, a declared sample (the API refuses everything)**; no advert page, no street | — |
 | SmartJob, smartjob.doe.go.th (Thailand) | `smartjob-th.md` | **Measured 2026-12-08 (#1806): the rules time out to our client; no tab opened, to be remeasured** | — |
 | Taiwan Jobs, 台灣就業通 (Taiwan) | `taiwanjobs.md` | **Adapter `taiwanjobs.py` SHIPPED 2026-12-08 (#1810): the public employment service's search, 1 000 rows read of the 1 000 it lets any search reach — a declared sample, the cap is the service's**; no advert page, no description, contacts scrubbed from the title | — |
+| topjobs.lk (Sri Lanka) | `topjobs.md` | **Adapter `topjobs.py` SHIPPED 2026-12-08 (#1813): the hot-jobs panel and «All Vacancies» merged on the advert code — 3 267 adverts, neither page holds them all**; no advert page, no summary text | — |
+| DME+ Job Search Portal (Sri Lanka) | `dme-lk.md` | **Adapter `dme_lk.py` SHIPPED 2026-12-08 (#1814): the Department of Manpower and Employment's portal, every vacancy in one table (42 on the day)**; no vacancy page | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
