@@ -22,7 +22,9 @@ Disallow: /graphql
 Disallow: /api/jobsearch/   the search API
 ```
 
-**Not established**: whether a real tab is served the list directly (bound 0) or shown the
-challenge (bound 2); and whether a keyword search's `&page=N`, which `allowed()` passes by the
-`?keywords` rule, is within the intent of a file that closes every other query string. Both
-go to the pilot before any tab.
+**Decided by the pilot, 2026-12-08 (honouring the intent of a holed rule):** `Allow: *?keywords`
+opens **page 1 of a keyword search, not its pagination** — `allowed()` passes
+`/jobs?keywords=X&page=2` by that rule, but a file that closes every other query string does
+not mean to open a walk. **Not established**: whether a real tab is served the list directly
+(bound 0) or shown the challenge (bound 2); no route exists until a tab is measured, and that
+is not urgent.
