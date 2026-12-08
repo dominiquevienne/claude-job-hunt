@@ -48,6 +48,7 @@ import argparse
 import datetime as dt
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -68,7 +69,7 @@ VACANCY_LABEL = "Вакансия"
 NEXT_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
 # **A DATE IS KEPT ONLY WHEN THE WHOLE CANDIDATE IS ONE, AND A VALID ONE** — 07.12.2026: the guard
 # copied from acbar kept any candidate that CONTAINED a date shape, and «+996 551 90-93-93» and
 # «0(701)-86-06-04» crossed the scrub on the full walk (2 of 6 594 records).

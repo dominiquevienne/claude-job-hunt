@@ -63,6 +63,7 @@ import html
 import http.cookiejar
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -100,7 +101,7 @@ KEY_RE = re.compile(r'<div class="col-md-3 col-xs-12"><b>(.*?)</b></div>\s*<div 
 SUMMARY_RE = re.compile(r'<div class="[^"]*vacDetails-job-summary">(.*?)</div>', re.S)
 DETAILS_RE = re.compile(r'<div class="[^"]*vacDetails-job-details">(.*?)</div>\s*</div>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 KEYS = {"organisation": "employer", "reference": "reference", "contract type": "contract", "industries": "industry", "location": "location",
         "salary & benefits": "salary_text", "date posted": "posted", "expiry date": "valid_through"}
 

@@ -36,6 +36,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -60,7 +61,7 @@ AD_RE = re.compile(r"^https?://(?:www\.)?jobsgarden\.hu/([a-z0-9-]+)/?$")
 REF_RE = re.compile(r"\(([A-Z]{1,4}-\d{3,7})\)\s*$")
 ATTR_RE = re.compile(r'<div class="jg-job-attributes">\s*(.*?)\s*</div>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\w+\[kukac\]\w+(?:\.\w+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8

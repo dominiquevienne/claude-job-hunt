@@ -39,6 +39,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -69,7 +70,7 @@ LAST_RE = re.compile(r'\?page=(\d+)')
 BANNER_RE = re.compile(r'Más de\s*([\d,.]+)\s*vacantes activas')
 LD_RE = re.compile(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 TECH = {"UBICACIÓN EXACTA": "location", "CONTRATO": "contract", "MODALIDAD": "modality", "VACANTES": "positions", "EXPERIENCIA": "experience", "REQUISITOS ADICIONALES": "requirements"}
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

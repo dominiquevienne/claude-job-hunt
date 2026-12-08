@@ -58,6 +58,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -90,7 +91,7 @@ TITLE_RE = re.compile(r'<a href="/jobs/\d+/[a-z0-9\-]+" class="wz-job-name[^"]*"
 GENDER_RE = re.compile(r'>\s*(?:Male/Female|Male|Female)\s*<')
 GENDER_WORDS = ("Male", "Female", "Male/Female", "Any")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
+RUN_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{5,}\d")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
 # #1620, measured 2026-12-07 on the whole board (487 texts the scrub received): ZERO runs of
 # 7-8 digits -- nothing short of the floor went out. Afghanistan's plan writes 10 digits

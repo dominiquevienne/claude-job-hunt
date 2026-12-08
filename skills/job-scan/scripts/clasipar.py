@@ -56,6 +56,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -86,7 +87,7 @@ WATERMARK_RE = re.compile(r'<span style="font-size:0 !important;"[^>]*>.*?</span
 DETAIL_RE = re.compile(r'<span>([^<]+?):?</span>\s*<h6>(.*?)</h6>', re.S)
 DESC_RE = re.compile(r'<p class="desc-user">(.*?)</p>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().-]{5,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().-]{5,}\d")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8

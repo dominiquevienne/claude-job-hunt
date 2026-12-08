@@ -59,6 +59,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -87,7 +88,7 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # La regle porte donc sur la FORME (sept chiffres et plus, separateurs admis), ce
 # qui la met en collision avec les salaires en kyats — et c'est exactement pour ca
 # que `money()` existe et qu'il est desormais porteur, pas decoratif.
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")
 ITEM_RE = re.compile(r"<item>(.*?)</item>", re.S)
 TAG_RE = {k: re.compile(r"<%s>(.*?)</%s>" % (k, k), re.S) for k in ("title", "link", "category", "pubDate", "description")}
 CDATA_RE = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.S)

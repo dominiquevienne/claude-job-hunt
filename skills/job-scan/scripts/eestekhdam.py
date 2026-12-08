@@ -73,6 +73,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import time
 import urllib.error
@@ -104,7 +105,7 @@ RETRY_WAIT = 15
 REFUSED_KEYS = ("sort", "posted")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹](?!\w)")
+PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€")
 # **Five seconds, though the group that applies to us imposes none.** The file names ClaudeBot and gives it
 # `Crawl-delay: 5`; `Claude-User` falls into `*`, which has no delay. Taking the faster path would be reading
 # the host's silence as a permission it plainly did not intend.

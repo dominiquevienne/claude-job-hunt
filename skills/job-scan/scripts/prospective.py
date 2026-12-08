@@ -49,6 +49,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -68,7 +69,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+41 58 277 11 11», «058 277 11 11»: 8+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «+41 58 277 11 11», «058 277 11 11»: 8+ digits with separators
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 TENANT_RE = re.compile(r"^\d{3,8}$")
 JOB_RE = re.compile(r'<div class="job(?:\s[^"]*)?">(.*?)(?=<div class="job(?:\s[^"]*)?">|<div class="paging|<div id="jobs-pagination|</div>\s*</div>\s*<div class="paging|<button|</section>|</body>)', re.S)

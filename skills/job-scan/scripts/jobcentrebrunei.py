@@ -52,6 +52,7 @@ import html as htmlmod
 import json
 import math
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -70,7 +71,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+673-8239933», the portal's own hotline on every page
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «+673-8239933», the portal's own hotline on every page
 PORTLET_RE = re.compile(r"(com_liferay_portal_search_web_search_results_portlet_SearchResultsPortlet_INSTANCE_[A-Za-z0-9]+)")
 STATED_RE = re.compile(r"Showing\s+[\d,]+\s+to\s+[\d,]+\s+of\s+([\d,]+)\s+entries", re.I)
 CARD_RE = re.compile(r'<li class="list-group-item list-group-item-flex[^"]*"(.*?)</li>\s*(?=<li class="list-group-item|</ul>|</div>)', re.S)

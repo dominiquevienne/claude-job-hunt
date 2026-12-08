@@ -52,6 +52,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -76,7 +77,7 @@ STATED_RE = re.compile(r'class="list-controls__text">\s*(.*?)\s*</div>', re.S)
 OF_RE = re.compile(r"\bof\s+([\d,.]+)")
 H1_RE = re.compile(r'class="banner__text__title[^"]*"[^>]*>(.*?)</h\d>', re.S)   # the page's <h1> is the portal's name; the job's title is the banner's
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8

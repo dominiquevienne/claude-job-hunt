@@ -46,6 +46,7 @@ import html as htmlmod
 import http.cookiejar
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -75,7 +76,7 @@ PAGE_SIZE_RE = re.compile(r"\bpageSize:\s*(\d+)")
 FEATURED_RE = re.compile(r"initialFeaturedOpportunities:\s*(\[)")
 DETAIL_RE = re.compile(r"US\.Opportunity\.CandidateOpportunityDetail\(\s*(\{)")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$")
 
 _PACES = {h: Pace(h, own=2.0) for h in HOSTS}   # no Crawl-delay written; 2 s is ours
 _JAR = http.cookiejar.CookieJar()

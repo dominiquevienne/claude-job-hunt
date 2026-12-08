@@ -81,6 +81,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -110,7 +111,7 @@ PAGER_RE = re.compile(r'href="/jobs\?page=(\d+)"')
 AGE_RE = re.compile(r"^(?:about\s+)?(\d+|an?)\s+(hour|day|week|month|minute)s?\s+ago$", re.I)
 TYPE_WORDS = ("Full-time", "Part-time", "Contract", "Internship", "Freelance", "Temporary", "Remote")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
+RUN_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{5,}\d")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
 # #1620, measured 2026-12-07 on the WHOLE board through `sitemap` (#1624): 1 092 texts
 # emitted (title, employer, description of 364 adverts), ZERO runs of 7-8 digits in clear.

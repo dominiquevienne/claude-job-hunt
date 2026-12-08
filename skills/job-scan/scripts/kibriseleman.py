@@ -61,6 +61,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -85,9 +86,9 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # 5xx (mobile) ou 392 (fixe RTCN). Une regle plus large mord les references de
 # normes (`ISO 9001-2015`), et `[telephone withheld]` sur une certification est
 # une affirmation sur l'employeur que le board n'a jamais faite.
-TEL_RE = re.compile(
-    r"(?<![\w])(?:\+?90[\s\-.]?)?\(?0?\)?[\s\-.]?(?:5\d{2}|392)\)?"
-    r"[\s\-.]?\d{3}[\s\-.]?\d{2}[\s\-.]?\d{2}(?![\w])")
+TEL_RE = _withheld.phone(
+    r"(?:\+?90[\s\-.]?)?\(?0?\)?[\s\-.]?(?:5\d{2}|392)\)?"
+    r"[\s\-.]?\d{3}[\s\-.]?\d{2}[\s\-.]?\d{2}")
 AD_RE = re.compile(r"/is-ilani/(\d+)-([a-z0-9\-]*)\.html")
 COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 LOC_RE = re.compile(r"<url>(.*?)</url>", re.S)

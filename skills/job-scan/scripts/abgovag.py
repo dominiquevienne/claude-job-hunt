@@ -51,6 +51,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import time
 import urllib.error
@@ -70,7 +71,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
 STRIP_RE = re.compile(r"(?s)<style.*?</style>|<script.*?</script>")
 HEAD_RE = re.compile(r"<h2[^>]*>\s*Current\s+Vacancies\s*</h2>", re.I)
 ITEM_RE = re.compile(r'<ul class="events_list">(.*?)</ul>', re.S | re.I)

@@ -57,6 +57,7 @@ import hashlib
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import time
 import urllib.error
@@ -76,7 +77,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
 CARD_RE = re.compile(r'<div class="col-md-12 smallcardstyle">(.*?)(?=<div class="col-md-12 smallcardstyle">|<div class="taglib-search-iterator|</section>)', re.S)
 HREF_RE = re.compile(r'<a\s[^>]*href="([^"]+)"', re.S)
 TITLE_RE = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)

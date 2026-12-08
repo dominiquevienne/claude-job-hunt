@@ -44,6 +44,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -72,7 +73,7 @@ SAL_RE = re.compile(r'<span class="recordRowShadowBold">(.*?)</span>\s*(.*?)<br>
 LIST_RE = re.compile(r'(\d[\d,]*)\s+al\s+(\d[\d,]*)\s+de\s+(\d[\d,]*)\s+empleos')
 SECTION_RE = re.compile(r'([\d,]+)&nbsp;Oportunidades de Empleos')
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$])\+?\(?\d[\d\s().-]{5,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().-]{5,}\d", not_after="$")
 DATE_RE = re.compile(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M))?\s*$")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

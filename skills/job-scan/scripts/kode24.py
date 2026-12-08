@@ -39,6 +39,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -66,7 +67,7 @@ STATED_RE = re.compile(r"Alle stillinger<div[^>]*>(\d+)</div>")
 LD_RE = re.compile(r"<script[^>]*ld\+json[^>]*>(.*?)</script>", re.S)
 FIELD_RE = re.compile(r'<div class="font-semibold">\s*(.*?):\s*</div>\s*<div>(.*?)</div>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{5,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{5,}\d")
 FIELDS = {"firma": "employer", "stillingstittel": "title", "arbeidssted": "location", "frist": "valid_through"}
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

@@ -37,6 +37,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -60,7 +61,7 @@ LANG_RE = re.compile(r"^[a-z]{2}$")
 COMPONENT_RE = re.compile(r'<div id="jobs" x-data="window\.jobComponent\(\s*(.*?)\s*\)"', re.S)
 JOB_PATH_RE = re.compile(r"^/([a-z]{2})/([A-Za-z0-9][A-Za-z0-9_\-]*)/?$")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
 _PACES = {}
 TENANT = {"host": None}
 

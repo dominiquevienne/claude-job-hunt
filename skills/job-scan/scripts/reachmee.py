@@ -36,6 +36,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -66,7 +67,7 @@ BODY_OPEN_RE = re.compile(r'<div class="jobad-body"[^>]*>')
 DIV_RE = re.compile(r"<div\b|</div>", re.I)
 CONTACT_RE = re.compile(r'<section class="contact">.*?</section>', re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
 COLS = {"1": "title", "6": "closes", "9": "place", "8": "region", "17": "employment_type", "3": "reference"}
 _PACES = {}
 TENANT = {"host": None}

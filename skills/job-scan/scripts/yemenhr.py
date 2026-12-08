@@ -100,6 +100,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -125,7 +126,7 @@ FOOT_RE = re.compile(r'(?s)<a[^>]*href="[^"]*/(jobs|tenders)\?location_id=(\d+)"
 FOOT_TEXT_RE = re.compile(r"^(?:Jobs|Tenders) in (.+?)\s*\((\d[\d,]*)\)$")
 DATE_CELL_RE = re.compile(r"^(\d{1,2})\s+([A-Za-z]{3})[a-z]*,?\s*(\d{2}|\d{4})$")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
+RUN_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{5,}\d")
 DATE_TEXT_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
 # #1620, measured 2026-12-07 on the whole board with --details (230 texts of the jobs,
 # 36 of the tenders): 14 runs of 7-8 digits went out as written, ALL deadlines

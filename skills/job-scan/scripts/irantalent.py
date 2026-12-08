@@ -44,6 +44,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -69,7 +70,7 @@ LOC_RE = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 AD_PATH_RE = re.compile(r"^/job/([^/]+)/(\d+)/?$")
 FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹", "0123456789")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹](?!\w)")
+PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€")
 _PACE = Pace(HOST, own=2.0)
 
 

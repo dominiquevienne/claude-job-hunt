@@ -42,6 +42,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -67,7 +68,7 @@ TEXT_RE = re.compile(r'<p class="card-text">(.*?)</p>', re.S)
 BADGE_RE = re.compile(r"badge-circle-[a-z]+'>\s*(.*?)\s*</span>", re.S)
 SM_RE = re.compile(r"<loc>\s*(https://toptalent\.co/[a-z0-9-]+-(\d{5,8}))\s*</loc>")   # «…-2023» is an article, not an ad
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().-]{7,}\d")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8

@@ -63,6 +63,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -87,7 +88,7 @@ WID_RE = re.compile(r"^[a-z0-9]{10}$")
 APPLY_RE = re.compile(r"/apply/job/([a-z0-9]{10})[a-z0-9]{0,2}(?:/|$)")
 COUNTRIES = {"france": "FR", "belgique": "BE", "belgium": "BE", "suisse": "CH", "switzerland": "CH", "luxembourg": "LU", "espagne": "ES", "spain": "ES", "allemagne": "DE", "germany": "DE", "italie": "IT", "italy": "IT", "royaume-uni": "GB", "united kingdom": "GB", "portugal": "PT", "maroc": "MA", "tunisie": "TN", "sénégal": "SN", "senegal": "SN", "côte d'ivoire": "CI", "canada": "CA", "monaco": "MC", "pays-bas": "NL", "netherlands": "NL"}
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 _PACES = {}
 TENANT = {"host": None}
 

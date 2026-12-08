@@ -50,6 +50,7 @@ import datetime
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -77,7 +78,7 @@ PATHS = (re.compile(r"^/wp-json/wp/v2/categories$"),
 TAG_RE = re.compile(r"(?s)<script.*?</script>|<style.*?</style>|<[^>]+>")
 IMG_RE = re.compile(r'<img\b[^>]*?\bdata-orig-file="([^"]+)"|<img\b[^>]*?\bsrc="([^"]+)"')
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]{2,}")
-TEL_RE = re.compile(r"(?<![\w\d])(?:\+?592[\s-]?)?\(?\d{3}\)?[\s-]\d{4}(?!\d)")
+TEL_RE = re.compile(r"(?<![" + _withheld.PHONE_LEFT_CLASS + r"])(?:\+?592[\s-]?)?\(?\d{3}\)?[\s-]\d{4}(?!\d)")
 
 _PACE = {}
 

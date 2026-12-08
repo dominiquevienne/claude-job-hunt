@@ -65,6 +65,7 @@ import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -89,9 +90,9 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # Meme pays que `ekonomikibris` et `kibriseleman` : ancre sur ce que le pays
 # NUMEROTE. Une regle a neuf chiffres detruirait les 11 salaires reels, qui font
 # cinq et six chiffres.
-TEL_RE = re.compile(
-    r"(?<![\w])(?:\+?90[\s\-.]?)?\(?0?\)?[\s\-.]?(?:5\d{2}|392)\)?"
-    r"[\s\-.]?\d{3}[\s\-.]?\d{2}[\s\-.]?\d{2}(?![\w])")
+TEL_RE = _withheld.phone(
+    r"(?:\+?90[\s\-.]?)?\(?0?\)?[\s\-.]?(?:5\d{2}|392)\)?"
+    r"[\s\-.]?\d{3}[\s\-.]?\d{2}[\s\-.]?\d{2}")
 # **La sentinelle d'echeance** : une date lointaine qui veut dire « aucune ».
 SENTINELLE = "2099"
 _PACES = {}
