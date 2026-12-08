@@ -71631,5 +71631,75 @@ class ComunidadMadridReadsItsTableAgainstTheHeaderNotByPosition(unittest.TestCas
         rows, err, rc = self._run("<html>mantenimiento</html>")
         self.assertEqual((rows, rc), ([], 6))
 
+
+class AdeccoSpainIsADeclaredCountryFileAndItsPhonesAreWithheldOnThatFrontAlone(unittest.TestCase):
+    """**`adecco.py --host es`, 2026-12-07 (#1025).** `jobsindex.xml` declares
+    `sitemap-jobs-spain-es.xml` (3 858 adverts, all under `/es-es/ofertas-trabajo/`) beside
+    `sitemap-jobs-unitedstates-es.xml`: `es` is the COUNTRY. No Spanish telephone form was
+    caught by `PHONE_RE` (measured), so a branch runs on THIS front alone, and a dotted number
+    is a DECLARED miss so that `900.000.000` survives. Contact values here are INVENTED."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_adecco_es", os.path.join(SCRIPTS, "adecco.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    URL = "https://www.adecco.com/es-es/ofertas-trabajo/cajero-a-madrid-madrid/e9e67b54af8f4bc320c0e158bcc88ca1"
+
+    def _ad(self, desc):
+        ld = json.dumps({"@context": "https://schema.org", "@type": "JobPosting", "title": "Cajero/a",
+                         "description": desc, "jobId": "E9E67B54", "country": "ES",
+                         "hiringOrganization": {"@type": "Organization", "name": "adecco"},
+                         "jobLocation": {"@type": "Place", "address": {"addressLocality": "Madrid", "addressRegion": "Madrid",
+                                                                       "addressCountry": "ES"}},
+                         "baseSalary": {"@type": "MonetaryAmount", "currency": "EUR",
+                                        "value": {"minValue": "11 ", "maxValue": "0 ", "unitText": "Hora "}}}, ensure_ascii=False)
+        return '<html><script type="application/ld+json">' + ld + "</script></html>"
+
+    def _run(self, mod, served, host="es"):
+        asked, it = [], iter(served)
+        def get(url, retries=2, gone_is_ok=False):
+            asked.append(url)
+            return next(it)
+        mod.get = get
+        # `mod.time` IS the shared `time` module: patched without a restore, the no-op sleep
+        # leaks into every later test (it broke `DziseldraSaysItIsWaitingOnASlowHost`).
+        self.addCleanup(setattr, mod.time, "sleep", mod.time.sleep)
+        mod.time.sleep = lambda s: None
+        mod.use_board(host)
+        ns = argparse.Namespace(cmd="search", host=host, region=None, ville=None, all=True, since=None,
+                                pages=3, limit=1, delay=0)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_search(ns)
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), asked
+
+    def test_the_spanish_front_is_its_country_file(self):
+        mod = self._mod()
+        for name in ("es", "ES", "www.adecco.es", "adecco.es"):
+            self.assertEqual(mod.use_board(name)["key"], "adecco-es", name)
+        sm = ('<urlset><url><lastmod>2026-12-07T17:47:30Z</lastmod><loc>' + self.URL + '</loc></url></urlset>')
+        rows, err, asked = self._run(mod, [sm, self._ad("Atención al cliente.")])
+        self.assertEqual(asked[0], "https://www.adecco.com/sitemap-jobs-spain-es.xml")
+        self.assertIn("[adecco-es] 1 ads in the Spain sitemap", err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["source"], rows[0]["country"]),
+                         ("adecco-es:e9e67b54af8f4bc320c0e158bcc88ca1", "adecco-es", "ES"))
+
+    def test_spanish_phones_are_withheld_and_amounts_dates_and_dotted_numbers_survive(self):
+        mod = self._mod()
+        mod.use_board("es")
+        for phone in ("612 345 678", "+34 612 345 678", "91 123 45 67", "612345678", "0034 612-345-678"):
+            self.assertEqual(mod.scrub("Llama al " + phone + " hoy"), "Llama al [telephone withheld] hoy", phone)
+        for keep in ("Salario 23.772 EUR brutos", "900.000.000 EUR", "del 01/12/2026 al 31/12/2026",
+                     "Ref. 2026-123456789", "CP 28001", "91.123.45.67",
+                     "Expediente 123 456 789"):  # nine digits that cannot open a Spanish number
+            self.assertEqual(mod.scrub(keep), keep, keep)
+
+    def test_the_spanish_branch_does_not_run_on_another_front(self):
+        mod = self._mod()
+        mod.use_board("fr")
+        self.assertEqual(mod.scrub("Llama al 612 345 678"), "Llama al 612 345 678")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

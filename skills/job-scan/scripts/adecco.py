@@ -63,6 +63,12 @@ BOARDS = {
     # COUNTRY Italy, never the Italian-language Swiss front, and no card
     # claims the latter.
     "it": {"file": "sitemap-jobs-italy-it.xml", "lang": "it-IT,it;q=0.9", "key": "adecco-it", "country": "IT", "name": "Italy"},
+    # Spain, 2026-12-07 (#1025). **DECLARED** in `jobsindex.xml` beside
+    # `sitemap-jobs-unitedstates-es.xml` — `es` here is the COUNTRY Spain, never
+    # the Spanish-language US front. `www.adecco.es/robots.txt` serves the home
+    # page (305 111 o, the same md5 as `/`, 2026-10-05): the rules that bind are
+    # `www.adecco.com`'s, where the sitemap and the ads live.
+    "es": {"file": "sitemap-jobs-spain-es.xml", "lang": "es-ES,es;q=0.9", "key": "adecco-es", "country": "ES", "name": "Spain"},
 }
 BOARD = dict(BOARDS["fr"], code="fr")   # rewired by --host before any request
 SITEMAP = BASE + "/" + BOARD["file"]
@@ -103,12 +109,25 @@ def use_board(host):
     die(f"--host {host!r}: not a front this adapter reads — " + ", ".join(f"{k} ({b['name']}, {b['file']})" for k, b in BOARDS.items()))
 
 
+# **Spain, and only Spain** (#1025, 2026-12-07): nine digits opening on 6–9 (mobile 6/7,
+# landline 8/9), `+34`/`0034` optional, separated by spaces or dashes — `612 345 678`,
+# `91 123 45 67`, `+34612345678`. None of them was caught by `PHONE_RE` (measured). It runs
+# on the ES front alone, so the FR/NO/FI/IT forms and their measured money samples are not
+# touched. **DECLARED LIMIT: a DOTTED number (`91.123.45.67`) is NOT withheld** — the dot is
+# the Spanish thousands separator, and `900.000.000` must survive; the cost is to MISS, never
+# to destroy. 0 contacts on the 8 Spanish ads sampled that evening.
+ES_PHONE_RE = re.compile(r"(?<![\d+/.,-])(?:(?:\+|00)34[\s-]?)?[6789](?:[\s-]?\d){8}(?![\d.,])")
+
+
 def scrub(t):
     """The description names the consultant with e-mail and telephone («anette…@adecco.no, 991 29 992»): withheld."""
     if not t:
         return t
     t = MAIL_RE.sub("[e-mail withheld]", t)
-    return PHONE_RE.sub("[telephone withheld]", t)
+    t = PHONE_RE.sub("[telephone withheld]", t)
+    if BOARD.get("code") == "es":
+        t = ES_PHONE_RE.sub("[telephone withheld]", t)
+    return t
 URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 # Reads the plain `<loc>https://…</loc>` and the CDATA-wrapped form both.
 # hays.fr serves the second, where the first non-space character after the tag
@@ -420,13 +439,13 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
 
     d = sub.add_parser("discover", help="ad URLs from the country's sitemap")
-    d.add_argument("--host", help="fr (default) · no · fi · it — the country's front, or its hostname")
+    d.add_argument("--host", help="fr (default) · no · fi · it · es — the country's front, or its hostname")
     d.add_argument("--since", help="keep lastmod >= this ISO date")
     d.add_argument("--limit", type=int)
     d.set_defaults(func=cmd_discover)
 
     s = sub.add_parser("search", help="read ads, optionally by department")
-    s.add_argument("--host", help="fr (default) · no · fi · it — the country's front, or its hostname")
+    s.add_argument("--host", help="fr (default) · no · fi · it · es — the country's front, or its hostname")
     s.add_argument("--region", help="department spelled out, e.g. Morbihan — "
                    "checked on the ad, so it costs one fetch per candidate")
     s.add_argument("--ville", help="substring of the URL slug, e.g. lorient. "
