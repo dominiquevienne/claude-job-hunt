@@ -5,8 +5,9 @@
 <!-- hosts: per-country -->
 <!-- script: none -->
 <!-- countries: DZ EG PS SY YE -->
-<!-- content: indeterminate · palestine.tanqeeb.com now serves its rules (200), but its sitemap and its root still answer HTTP 202 with a 0-byte body; the other hosts as on 2026-09-05 · 2026-12-08 -->
-<!-- witness: none — nothing was fetched beyond robots.txt, and nothing could be -->
+<!-- content: indeterminate · all five hosts (palestine, algerie, egypt, syria, yemen) answer their root with HTTP 202, 0 bytes, `server: awselb/2.0` and `x-amzn-waf-action: challenge` — an AWS WAF challenge, never worked around (bound 2); the rules (200) open `/` to `*` · 2026-12-08 -->
+<!-- content-2026-12-08-morning: indeterminate · palestine.tanqeeb.com now serves its rules (200), but its sitemap and its root still answer HTTP 202 with a 0-byte body; the other hosts as on 2026-09-05 · 2026-12-08 -->
+<!-- witness: bin/fetch-body.py, declared client, one root read per host, 2026-12-08 15:14:41Z–15:18:45Z (Crawl-delay 60 s honoured); provenance kept the header since #1716 -->
 
 **No adapter exists and none can be written until this changes.** The state is
 **indeterminate**, not closed: nothing here says the operator refuses us.
