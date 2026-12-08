@@ -72653,5 +72653,85 @@ class TalentComFranceReadsOnlyTheViewFamilyAndAsksTheRulesWithTheQuery(unittest.
                           "Kangourou Kids", "Ons-en-Bray", "2026-10-01", "PART_TIME", "39-9011.01"))
         self.assertNotIn("06 12", json.dumps(rows))
 
+
+class LEtudiantReadsTheAdvertHostsOwnJobsSitemapsThenTheJobPosting(unittest.TestCase):
+    """#1120, measured LIVE 2026-12-08: `jobs-stages.letudiant.fr/sitemap.xml` names `jobs-1.xml` and
+    `jobs-2.xml` — 84 093 distinct `/entreprises/<company>/offres/<slug>` with a per-advert lastmod;
+    the advert carries a JobPosting. INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1120_le", os.path.join(SCRIPTS, "letudiant.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    INDEX = ('<sitemapindex><sitemap><loc>https://jobs-stages.letudiant.fr/sitemaps/global.xml</loc></sitemap>'
+             '<sitemap><loc>https://jobs-stages.letudiant.fr/sitemaps/companies-1.xml</loc></sitemap>'
+             '<sitemap><loc>https://jobs-stages.letudiant.fr/sitemaps/jobs-1.xml</loc></sitemap>'
+             '<sitemap><loc>https://jobs-stages.letudiant.fr/sitemaps/jobs-2.xml</loc></sitemap></sitemapindex>')
+    JOBS1 = ('<urlset><url><loc>https://jobs-stages.letudiant.fr/entreprises/gph/offres/technicien-reze-france-2</loc><lastmod>2026-12-07T16:54:44Z</lastmod></url>'
+             '<url><loc>https://jobs-stages.letudiant.fr/entreprises/gph</loc><lastmod>2026-12-07</lastmod></url></urlset>')
+    JOBS2 = ('<urlset><url><loc>https://jobs-stages.letudiant.fr/entreprises/mateam/offres/enqueteur-rennes-france</loc><lastmod>2026-11-02</lastmod></url>'
+             '<url><loc>https://jobs-stages.letudiant.fr/entreprises/gph/offres/technicien-reze-france-2</loc><lastmod>2026-12-07T16:54:44Z</lastmod></url></urlset>')
+
+    @staticmethod
+    def _ad():
+        jp = {"@context": "https://schema.org/", "@type": "JobPosting", "title": "Technicien auscultation H/F",
+              "datePosted": "2026-12-07T16:54:44.721Z", "validThrough": "2027-01-06T16:54:44.721Z", "employmentType": "FULL_TIME",
+              "hiringOrganization": {"@type": "Organization", "name": "GPH"},
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Rezé", "addressRegion": "Pays de la Loire"}},
+              "educationRequirements": {"@type": "EducationalOccupationalCredential", "credentialCategory": "associate degree"},
+              "experienceRequirements": {"@type": "OccupationalExperienceRequirements", "monthsOfExperience": 12},
+              "description": "<p>Contact : rh@example.fr</p>"}
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _site(self, url):
+        if url.endswith("/sitemap.xml"):
+            return 200, self.INDEX
+        if url.endswith("jobs-1.xml"):
+            return 200, self.JOBS1
+        if url.endswith("jobs-2.xml"):
+            return 200, self.JOBS2
+        if "/sitemaps/" in url:
+            raise AssertionError(f"a non-jobs sitemap was read: {url}")
+        return 200, self._ad()
+
+    def _run(self, ns, answers):
+        mod = self._mod()
+        asked = []
+        mod.fetch = lambda url: asked.append(url) or answers(url)
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                ns.fn(mod)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_discover_reads_only_the_jobs_files_and_keeps_each_advert_once(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, fn=lambda m: m.cmd_discover), self._site)
+        self.assertEqual(([r["id"] for r in rows], rc), (["gph/technicien-reze-france-2", "mateam/enqueteur-rennes-france"], 0))
+        self.assertEqual(len(asked), 3)
+
+    def test_a_failed_jobs_file_makes_discover_partial(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, fn=lambda m: m.cmd_discover),
+                                         lambda url: (500, "") if url.endswith("jobs-2.xml") else self._site(url))
+        self.assertEqual((len(rows), rc), (1, 6))
+
+    def test_search_reads_the_jobposting_and_never_copies_the_description(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since="2026-12-01", limit=None, fn=lambda m: m.cmd_search), self._site)
+        self.assertEqual((len(rows), rc), (1, 0), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["location"], r["posted"], r["closes"], r["education"], r["experience_months"]),
+                         ("letudiant:gph/technicien-reze-france-2", "https://jobs-stages.letudiant.fr/entreprises/gph/offres/technicien-reze-france-2",
+                          "Technicien auscultation H/F", "GPH", "Rezé", "2026-12-07", "2027-01-06", "associate degree", 12))
+        self.assertNotIn("rh@example.fr", json.dumps(rows))
+
+    def test_an_advert_without_its_jobposting_makes_the_run_partial(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, limit=None, fn=lambda m: m.cmd_search),
+                                         lambda url: (200, "<html></html>") if "mateam" in url else self._site(url))
+        self.assertEqual((len(rows), rc), (1, 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
