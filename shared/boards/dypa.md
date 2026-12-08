@@ -30,7 +30,9 @@ never        /sendcv?job_code=…       the CV submission form
 in the run), two seconds apart. A stated zero ends the run as the board's state. The date is
 **derived**: «N ημέρες πριν» minus the run's own UTC date — a day's error at midnight is
 possible; any other form is kept raw as `posted_label`. Some offers stay listed a long time:
-the oldest on 2026-12-08 was dated 2025-06-04 by that reading.
+the oldest on 2026-12-08 was dated 2025-06-04 by that reading. **An offer's presence in Hot
+Jobs means «open, according to the service» — never a closing date**: the page states none,
+and the adapter emits none.
 
 The title usually names the employer («ΘΕΣΕΙΣ ΕΡΓΑΣΙΑΣ ΣΤΗΝ ΕΤΑΙΡΕΙΑ <employer> - <role>»); it
 is emitted as served, with no separate employer field. The prefecture can list several
