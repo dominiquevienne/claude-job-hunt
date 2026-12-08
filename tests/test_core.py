@@ -77387,7 +77387,8 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
             for parts, extra, seven in call.findall(open(path, encoding="utf-8").read()):
                 body = "".join(ast.literal_eval(x) for x in re.findall(r'r"(?:[^"\\]|\\.)*"', parts))
                 out.append((name, cards.get(name, set()),
-                            self.w.phone(body, ast.literal_eval(extra) if extra else "", bool(seven))))
+                            self.w.phone(body, ast.literal_eval(extra) if extra else "",
+                                         **({"seven": True} if seven else {}))))
         self.assertGreaterEqual(len(out), 108, "the `_withheld.phone` calls have vanished — real, or quiet")
         return out
 
