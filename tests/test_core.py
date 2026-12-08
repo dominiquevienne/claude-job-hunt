@@ -72597,7 +72597,8 @@ class TalentComFranceReadsOnlyTheViewFamilyAndAsksTheRulesWithTheQuery(unittest.
     INDEX = ('<sitemapindex><sitemap><loc>https://fr.talent.com/sitemaps/view-fr-1/sitemap.xml</loc></sitemap>'
              '<sitemap><loc>https://fr.talent.com/sitemaps/view-fr-2/sitemap.xml</loc></sitemap></sitemapindex>')
     KID1 = ('<urlset><url><loc>https://fr.talent.com/view?id=577669405315705132</loc><lastmod>2026-12-07</lastmod></url>'
-            '<url><loc>https://fr.talent.com/emploi?k=x</loc><lastmod>2026-12-07</lastmod></url></urlset>')
+            '<url><loc>https://fr.talent.com/emploi?k=x</loc><lastmod>2026-12-07</lastmod></url>'
+            '<url><loc>https://fr.talent.com/jobs?id=111111111111111111</loc><lastmod>2026-12-07</lastmod></url></urlset>')
     KID2 = ('<urlset><url><loc>https://fr.talent.com/view?id=577669422781442348</loc><lastmod>2026-11-01</lastmod></url>'
             '<url><loc>https://fr.talent.com/view?id=577669405315705132</loc><lastmod>2026-12-07</lastmod></url></urlset>')
 
