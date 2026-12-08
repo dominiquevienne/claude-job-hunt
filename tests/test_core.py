@@ -77021,5 +77021,101 @@ class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+class GovDominicaEmitsTheRowsWhoseOwnExpiresHasNotPassed(unittest.TestCase):
+    """#753: `govdominica.py` reads the one table at `dominica.gov.dm/vacancies` — Title,
+    Published, Expires — and emits only the rows whose own `Expires` is today or later; one
+    request a run, a pager reported and not followed."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t753_govdm", os.path.join(SCRIPTS, "govdominica.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    HEAD = ('<table class="category"><thead><tr><th id="categorylist_header_title">Title</th>'
+            '<th id="categorylist_header_date">Published</th>'
+            '<th id="categorylist_header_date_expires">Expires</th></tr></thead><tbody>')
+
+    @staticmethod
+    def _row(slug, title="Agriculture Specialist - DOMPREP", posted="03 Dec 2026", expires="15 Jan 2027"):
+        return ('<tr class="cat-list-row0" > <td headers="categorylist_header_title" class="list-title"> '
+                '<a href="/vacancies/%s"> %s </a> <!-- check for the Joomla version --> </td> '
+                '<td headers="categorylist_header_date" class="list-date "> %s</td>'
+                '<td headers="categorylist_header_date_expires" class="list-date ">%s </td> </tr>') % (
+                    slug, title, posted, expires)
+
+    def _run(self, m, page, code=200, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return code, page
+        out, err = io.StringIO(), io.StringIO()
+        rc = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get, today="2026-12-08")
+            except SystemExit as e:
+                rc = e.code
+        return rc, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_a_row_is_read_whole(self):
+        m = self._m()
+        rc, recs, _, asked = self._run(m, self.HEAD + self._row("agriculture-specialist", "Agriculture Specialist &amp; Co") + "</tbody>")
+        self.assertIsNone(rc)
+        self.assertEqual(asked, ["https://dominica.gov.dm/vacancies"])
+        self.assertEqual(recs, [{
+            "source": "govdominica", "country": "DM", "ledger_id": "govdominica:agriculture-specialist",
+            "id": "agriculture-specialist", "url": "https://dominica.gov.dm/vacancies/agriculture-specialist",
+            "title": "Agriculture Specialist & Co", "employer": "Government of Dominica",
+            "posted": "2026-12-03", "closes": "2027-01-15"}])
+
+    def test_a_row_past_its_own_expires_is_never_emitted_and_today_still_is(self):
+        m = self._m()
+        page = self.HEAD + self._row("past", expires="07 Dec 2026") + self._row("today", expires="08 Dec 2026") + "</tbody>"
+        rc, recs, err, _ = self._run(m, page)
+        self.assertIsNone(rc)
+        self.assertEqual([r["id"] for r in recs], ["today"])
+        self.assertIn("1 past their own `Expires`", err)
+
+    def test_a_row_without_a_readable_expires_is_counted_not_emitted(self):
+        m = self._m()
+        page = self.HEAD + self._row("nodate", expires="") + self._row("odd", expires="31 Feb 2027") + self._row("ok") + "</tbody>"
+        rc, recs, err, _ = self._run(m, page)
+        self.assertIsNone(rc)
+        self.assertEqual([r["id"] for r in recs], ["ok"])
+        self.assertIn("2 without a readable one", err)
+
+    def test_the_portals_own_zero_is_a_run_that_held(self):
+        m = self._m()
+        rc, recs, err, _ = self._run(m, "<p>There are no vacancies to display at the moment because their "
+                                        "respective deadlines have all expired.</p>")
+        self.assertIsNone(rc)
+        self.assertEqual(recs, [])
+        self.assertIn("0 open today (the portal's zero)", err)
+
+    def test_a_page_with_neither_the_table_nor_the_portals_zero_is_a_misreading(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, "<html><body>Maintenance</body></html>")
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+    def test_an_unreadable_row_or_a_pager_makes_the_run_partial_and_the_pager_is_not_followed(self):
+        m = self._m()
+        bad = '<tr class="cat-list-row1" ><td class="list-title"></td></tr>'
+        rc, recs, err, asked = self._run(m, self.HEAD + self._row("ok") + bad + "</tbody>")
+        self.assertEqual((rc, [r["id"] for r in recs]), (m.EXIT_PARTIAL, ["ok"]))
+        self.assertIn("1 unreadable", err)
+        pager = '<a href="/vacancies?start=20" title="Next">Next</a>'
+        rc, recs, err, asked = self._run(m, self.HEAD + self._row("ok") + "</tbody>" + pager)
+        self.assertEqual((rc, [r["id"] for r in recs]), (m.EXIT_PARTIAL, ["ok"]))
+        self.assertEqual(len(asked), 1)
+        self.assertIn("/vacancies?start=20", err)
+
+    def test_a_list_that_does_not_answer_is_broken_not_empty(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, "", code=503)
+        self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
