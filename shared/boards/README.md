@@ -781,6 +781,7 @@ board being covered and a card naming it.
 | Töötukassa (Estonia) | `tootukassa.md` | **Adapter `tootukassa.py` SHIPPED 2026-12-08 (#1791): the public employment service's job-offer sitemap — 1 394 offers, title from the address; the list's API is refused in writing**; no employer, no place | — |
 | CVVP, cvvp.nva.gov.lv (Latvia) | `cvvp-lv.md` | **Adapter `cvvp.py` SHIPPED 2026-12-08 (#1792): the State Employment Agency's vacancy view, walked to its end — 3 242 vacancies**; no street, no farm, no vacancy page | — |
 | National Career Service, ncs.gov.in (India) | `ncs-in.md` | **Measured 2026-12-08 (#1794): the public employment service's search API accepts only payloads the page encrypts — not attempted, a question to the pilot** | — |
+| National Career Service, ncs.gov.in (India) | `ncs-in.md` | **Measured 2026-12-08 (#1794): the public employment service's search API accepts only payloads the page encrypts — a page's encryption is not reproduced (the pilot), no route** | — |
 | Naukri.com (India) | `naukri.md` | **Measured 2026-12-08 (#1795): rules and root time out to our client; no tab opened, to be remeasured** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
