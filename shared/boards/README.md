@@ -2473,7 +2473,6 @@ none of them yielded a board. Recorded so nobody repeats the work.
 | Monster Italia (`monster.it`, Italy) (Italy) | `monster-it.md` | **Measured 2026-10-06 (#949 tranche 2), no script yet.** |
 | HelpLavoro (`helplavoro.it`, Italy) (Italy) | `helplavoro.md` | **Measured 2026-10-06 (#949 tranche 2), no script yet.** |
 | InfoJobs Italia (`infojobs.it`, Italy) (Italy) | `infojobs-it.md` | **Measured 2026-10-06 (#949 tranche 2), no script yet.** |
-| Welcome to the Jungle (`welcometothejungle.com`, Italy) (Italy) | `welcometothejungle.md` | **Measured 2026-10-06 (#949 tranche 2), no script yet.** |
 | Gi Group (`gigroup.it`, Italy) (Italy) | `gigroup.md` | **Shipped 2026-12-08 (#1079)** — see the row under *Which boards are available*. |
 | Openjobmetis (`openjobmetis.it`, Italy) (Italy) | `openjobmetis.md` | **Measured 2026-10-06 (#949 tranche 3), no script yet — an antirobot interstitial served as HTTP 200 in 836 B; indeterminate, and borne 2 forbids defeating it by any route.** |
 | Umana (`umana.it`, Italy) (Italy) | `umana.md` | **Shipped 2026-12-08 (#1081)** — see the row under *Which boards are available*. |

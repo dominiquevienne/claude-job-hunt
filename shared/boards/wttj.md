@@ -193,3 +193,14 @@ before reading anything. The search page — `Disallow: /*?` and
 `*/jobs?query=*` — is never requested.
 
 **Re-exercised 2026-09-08**: `sitemaps` lists **9 gzipped job-listing files**.
+
+## Italy — the `/it/` front, folded here from the Italian card of #949 (#1065, 2026-12-08)
+
+**One board, one card.** A separate Italian card (removed in this change) described the same host under the Italy pass of #949; the pilot folded it into this card on 2026-12-08. **`countries:` stays `FR`**: no Italian instance is exercised, and the reason is measured, not assumed.
+
+**2026-10-06** (the folded card, under the declared identity): `/it/jobs` answered 200 with 31 964 B (md5 `415a94657f5b`) and carried no `JobPosting`, no `ld+json`, no `__NEXT_DATA__` and no `<article>`. The Italy page carried this board as «indirect», a state copied from an earlier version and backed by nothing in the repository.
+
+**2026-12-08, 01:12:00–01:12:12Z (`wttj.py discover`, the sitemaps `robots.txt` declares): 85 221 advert addresses, `/fr/` 56 803 and `/en/` 28 418 — there is NO `/it/` locale.** `--locale it` is refused by the adapter's own argument check, and rightly, because the sitemaps hold nothing else. **Italy appears only inside the slugs**: a town match on 19 Italian names of our own (milan, milano, rome, roma, naples, torino, padova, bologna, italy, italia…) finds 212 adverts (milan 101, italy 38, roma 21 …). **That is a lower bound by an instrument of ours, not the country's count**, and a slug without a town escapes it.
+
+**What would let this card claim Italy**: an Italian instance exercised, meaning a country selector on `wttj.py` whose reading is checked against the advert's own place, in the browser, since every advert page answers the WAF challenge. Until then IT stays out of `countries:` and a country page that shows WTTJ for Italy shows this gap, not a coverage.
+
