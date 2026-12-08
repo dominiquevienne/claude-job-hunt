@@ -1,13 +1,13 @@
-# Board measurement — Simoon CV, Niger (`simoon-cv.com`, Niger): a West African board's Niger page — **«711 offres en ligne actuellement», of which the page itself carries 200**; the rest is fetched from `/api/`, which the rules refuse to everyone; no adapter (a fifth of the list, chosen by an order not established)
+# Board adapter — Simoon CV, Niger (`simoon-cv.com`, Niger): a West African board's Niger page — **«711 offres en ligne actuellement», of which the page itself carries 200**; `simooncv.py` reads those 200 as a DECLARED SAMPLE, and never asks `/api/`, which the rules refuse to everyone
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: simoon-cv.com -->
-<!-- script: none -->
+<!-- script: simooncv.py -->
 <!-- countries: NE -->
-<!-- content: measured · **2026-12-07 12:37–12:42 UTC (#1571): `/emplois/pays/niger` 200 (625 835 B, Next.js RSC) carries `offresInitiales` — 200 offers with id, title, description, company, location, contract, domain, publication date — and `totalOffres: 711`. `?page=2` serves the same 200; `/emplois/pays/niger/2` is a 404; the page links no city or sector facet. The other 511 are fetched by the client from `/api/`, and the rules (one group for every robot, `Claude-User` included) write `Disallow: /api/` — refused, certain (bound 1). The 200 are not the newest: 95 carry no publication date and the 105 dated ones are not in date order, so a daily run on them would not see every new offer. The offers sitemap (`sitemap-offres/offres-1…6.xml`) lists every country's offers without one, and `pays.xml` lists 24 country pages** · 2026-12-07 -->
+<!-- content: measured · **2026-12-08 08:25:13–08:25:29Z: `simooncv.py jobs` read the 200 offers `/emplois/pays/niger` serves of the 711 it states (`totalOffres`) — 200 distinct, 0 unreadable, 95 without a date, all 200 addressed by the site's own offer sitemaps. A DECLARED SAMPLE: the other 511 are fetched by the browser from `/api/`, which the rules refuse to every robot (bound 1) and which is never asked; which 200 is not established.** Earlier, 2026-12-07 12:37–12:42 UTC (#1571): the same 200 of 711, `?page=2` the same, `/2` a 404 · 2026-12-08 -->
 <!-- witness: the page's own `totalOffres: 711`, against the 200 it serves — 511 behind `Disallow: /api/` · 2026-12-07 -->
-**Measured for #1571, 2026-12-07 12:37–12:42 UTC — the adapter is not built.**
+**Measured for #1571, 2026-12-07 12:37–12:42 UTC. The adapter was built on 2026-12-08 as a declared sample — see the last section.**
 
 ```
 GET https://simoon-cv.com/robots.txt                 200, 2 340 B — one group for all robots: Disallow /account/ /cv/ /api/ …
@@ -37,3 +37,25 @@ host names. *A measurement, not an adapter.*
 _robots.allowed('simoon-cv.com', '/emplois/pays/niger')   open, certain
 GET https://simoon-cv.com/emplois/pays/niger              200 ×2 — «711 offres»
 ```
+
+## The adapter, 2026-12-08 — a declared sample (#1571)
+
+The pilot's rule of 2026-12-08: a sample of public pages, DECLARED as such, is
+built rather than left at zero (JobMaster #1658, kimeta, Jooble already are).
+So `simooncv.py jobs [--pays niger]` reads the page's server payload,
+`offresInitiales`, against its `totalOffres`, and says on every run, in every
+record's `listing_scope`, and above its `RUN_CONTRACT`, that it is 200 of 711
+and that **which 200 is not established**: on 2026-12-08, 95 of the 200 carried
+no date (`$undefined`) and the 105 dated ones were not in date order (25 rises
+between consecutive dated offers).
+
+**`/api/` is never asked**, and the guard refuses it even if the rules one day
+open it. **No address is composed from a title**: the page links 20 of its 200
+offers, and the site's own offer sitemaps (`/sitemap-offres.xml`, six members,
+29 944 addresses for every country, read 08:24:25–08:24:36Z) name all 200 as
+`/emplois/offre/<slug>-<uuid>`. An offer they would not name is emitted with the
+country page as its `url` and counted, and the run exits 6.
+
+Carried: title, employer, place, contract, domain, date. The description is a
+reference into another part of the payload, and it is neither copied nor carried.
+

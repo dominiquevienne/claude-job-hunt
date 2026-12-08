@@ -73754,5 +73754,100 @@ class LiepinWalksAListByPathAndNeverCarriesTheRecruiter(unittest.TestCase):
         self.assertEqual(asked, [("www.liepin.com", "/city-bj/career/10101/pn2/")])
 
 
+class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCase):
+    """#1571, measured LIVE 2026-12-08: `/emplois/pays/niger` carries 200 offers in its
+    server payload (`offresInitiales`) of the 711 it states (`totalOffres`); the rest is
+    behind `Disallow: /api/` and never asked. A DECLARED SAMPLE: the scope is in every
+    record and in the run's own line. Addresses come from the site's offer sitemaps, never
+    from a title. The pages below are INVENTED on the live shape. Both directions."""
+
+    A = "c4780d6a-ab98-4b5d-8cbc-c58ba69e5a1d"
+    B = "ffe73461-12d5-42e2-ac66-64a5660270de"
+    PAGE = "https://simoon-cv.com/emplois/pays/niger"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1571_simooncv", os.path.join(SCRIPTS, "simooncv.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _page(self, total=711):
+        offers = [{"id": self.A, "title": "Expert DHIS2, Niger", "description": "$2a", "company": "Corus",
+                   "location": "Niamey", "contractType": "CDD", "domain": "SANTE", "publicationDate": "2026-12-07"},
+                  {"id": self.B, "title": "Chauffeur", "description": "$2b", "company": "X",
+                   "location": "Maradi", "contractType": "CDI", "domain": "TRANSPORT", "publicationDate": "$undefined"}]
+        rsc = '1f:["$","div",null,{"offresInitiales":%s,"totalOffres":%d}]\n' % (json.dumps(offers), total)
+        return '<html><script>self.__next_f.push([1,%s])</script></html>' % json.dumps(rsc)
+
+    def _sitemaps(self, ids):
+        locs = "".join("<url><loc>https://simoon-cv.com/emplois/offre/some-slug-%s</loc></url>" % i for i in ids)
+        return {"https://simoon-cv.com/sitemap-offres.xml":
+                (200, "<sitemapindex><sitemap><loc>https://simoon-cv.com/sitemap-offres/offres-1.xml</loc></sitemap></sitemapindex>"),
+                "https://simoon-cv.com/sitemap-offres/offres-1.xml": (200, "<urlset>%s</urlset>" % locs)}
+
+    def _run(self, pages):
+        mod = self._mod()
+        calls = []
+        mod.fetch = lambda url: (calls.append(url), pages.get(url, (404, "")))[1]
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["simooncv.py", "jobs"]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    def test_the_sample_is_declared_in_every_record_and_in_the_run(self):
+        pages = {self.PAGE: (200, self._page())}
+        pages.update(self._sitemaps([self.A, self.B]))
+        code, recs, err, calls = self._run(pages)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["ledger_id"] for r in recs], ["simooncv:" + self.A, "simooncv:" + self.B])
+        for r in recs:
+            self.assertIn("DECLARED SAMPLE", r["listing_scope"])
+            self.assertIn("of the 711 it states", r["listing_scope"])
+            self.assertIn("not established", r["listing_scope"])
+        self.assertIn("2 offer(s) served of 711", err)
+        self.assertIn("1 without a date", err)
+        self.assertIsNone(recs[1]["posted"], "the payload's `$undefined` is not a date")
+        self.assertEqual(recs[0]["country"], "NE")
+        self.assertNotIn("description", recs[0])
+        self.assertFalse([u for u in calls if "/api/" in u])
+
+    def test_the_address_is_the_sitemaps_and_never_composed_from_the_title(self):
+        pages = {self.PAGE: (200, self._page())}
+        pages.update(self._sitemaps([self.A]))
+        code, recs, err, _ = self._run(pages)
+        self.assertEqual(recs[0]["url"], "https://simoon-cv.com/emplois/offre/some-slug-" + self.A)
+        self.assertEqual(recs[1]["url"], self.PAGE,
+                         "an offer the sitemaps do not name gets the country page, not a guessed address")
+        self.assertEqual(code, 6)
+        self.assertIn("1 not named by the site's sitemaps", err)
+        for r in recs:
+            with self.subTest(id=r["id"]):
+                self.assertIn("DECLARED SAMPLE", r["listing_scope"] or "",
+                              "an offer without an address is still a sample's offer")
+
+    def test_a_page_without_the_payload_is_a_misreading_not_an_empty_board(self):
+        code, recs, err, _ = self._run({self.PAGE: (200, "<html>nothing</html>")})
+        self.assertEqual(code, 6)
+        self.assertEqual(recs, [])
+        self.assertIn("offresInitiales", err)
+
+    def test_the_api_is_refused_even_where_the_rules_open_it(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "open"}
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.gate("https://simoon-cv.com/api/offres?pays=niger&page=2")
+        self.assertEqual(cm.exception.code, 7)
+        self.assertIsNotNone(mod.gate(self.PAGE))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
