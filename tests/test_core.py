@@ -78442,6 +78442,15 @@ class PngWorkForceMergesTheLatestAndItsCategoriesOnTheId(unittest.TestCase):
         recs, raw, err, code, asked = self._run(mod, {mod.HOME: (200, "<html>no link</html>")})
         self.assertEqual((code, len(asked)), (mod.EXIT_BROKEN, 1))
 
+    def test_a_pager_link_outside_the_category_is_not_followed(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.BASE + "/jobs/category/18/health"] = (200, self._page([self._cat_card(29, cat="Health", cat_id=18)],
+                                                                       '<li><a href="/jobs/search-results?collection=pngwf_live&amp;meta_C=18">2</a></li>'))
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertEqual(code, 0)
+        self.assertFalse([u for u in asked if "search-results" in u])
+
     def test_the_redirect_is_never_requested(self):
         mod = self._mod()
         with self.assertRaises(ValueError):
