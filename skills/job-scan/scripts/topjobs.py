@@ -47,6 +47,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _withheld  # #1812: the shared ASCII bounds on a telephone number
 from _withheld import is_date, withheld_a_contact
 
 HOST = "www.topjobs.lk"
@@ -64,7 +65,7 @@ ROW_EMPLOYER = re.compile(r"<h1>(.*?)</h1>", re.S)
 TD = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![A-Za-z0-9/.\-])\(?\+?\(?\d[\d\s()\-]{6,}\d(?![A-Za-z0-9/])")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", not_after="/.-")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8

@@ -75900,13 +75900,6 @@ class SuperJobReadsTheOneSearchPageItsRulesLeaveOpenAndNeverEmitsThePhone(unitte
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_superjob", os.path.join(SCRIPTS, "superjob.py"))
-class JobThaiReadsTheOnePageItsServerRendersAndNeverEmitsTheWorkLocation(unittest.TestCase):
-    """**`jobthai.py`, 2026-12-08 (#1807).** The first `searchJobs` of the page's Apollo state: 20 rows and a
-    total, a declared sample (the next pages come from an API whose rules refuse everything). The place is
-    the district and the province; `workLocation`, a free text, never leaves."""
-
-    def _mod(self):
-        spec = importlib.util.spec_from_file_location("_jobthai", os.path.join(SCRIPTS, "jobthai.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -75993,46 +75986,6 @@ class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unitte
     def test_an_index_without_pages_is_a_changed_shape(self):
         mod = self._mod()
         mod.get = lambda url: (200, "<sitemapindex></sitemapindex>")
-    @staticmethod
-    def _page(rows, total=47616):
-        state = {"props": {"apolloState": {"ROOT_QUERY": {
-            "translator": {"x": 1},
-            "popularCompanies": {"data": {"total": 3, "data": [{"id": 99, "companyName": "X"}]}},  # another query, first
-            'searchJobs({"filter":{"l":"th","page":1},"orderBy":"UPDATED_AT_DESC"})': {"data": {"total": total, "data": rows}}}}}}
-        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(state, ensure_ascii=False) + "</script></html>"
-
-    @staticmethod
-    def _row(i, **kw):
-        r = {"id": i, "jobTitle": "พนักงานขาย", "companyName": "บริษัท เอ จำกัด", "province": {"id": "59", "name": "สมุทรปราการ"},
-             "district": {"id": "5903", "name": "บางพลี"}, "workLocation": "ซอย 7 ถนนสุขุมวิท ร้านเอ", "salary": "13,000 บาท",
-             "urgent": {"id": 1, "name": "รับสมัครด่วน"}, "jobType": {"id": 4, "name": "งานขาย"},
-             "region": {"id": "6", "name": "กรุงเทพและปริมณฑล"}, "updatedAt": "2026-12-08T17:05:43.000Z"}
-        r.update(kw)
-        return r
-
-    def _run(self, mod, body):
-        mod.get = lambda url: (200, body)
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
-        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
-
-    def test_the_rows_against_the_total_and_never_the_work_location(self):
-        mod = self._mod()
-        recs, raw, err = self._run(mod, self._page([self._row(1), self._row(1), self._row(2, urgent={"id": 0, "name": ""}, district=None)]))
-        self.assertEqual([r["id"] for r in recs], ["1", "2"])
-        self.assertEqual(recs[0]["place"], "บางพลี, สมุทรปราการ")
-        self.assertEqual(recs[1]["place"], "สมุทรปราการ")
-        self.assertEqual((recs[0]["urgent"], recs[1]["urgent"]), (True, False))
-        self.assertEqual(recs[0]["updated"], "2026-12-08")
-        self.assertEqual(recs[0]["url"], "https://www.jobthai.com/th/job/1")
-        self.assertNotIn("ถนน", raw)
-        self.assertIn("**2 job row(s) emitted**", err)
-        self.assertIn("`total` 47616", err)
-
-    def test_a_page_without_the_search_state_is_a_changed_shape(self):
-        mod = self._mod()
-        mod.get = lambda url: (200, "<html>no state</html>")
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
@@ -76046,12 +75999,6 @@ class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_cvvp", os.path.join(SCRIPTS, "cvvp.py"))
-class TaiwanJobsWalksTheServiceToItsCapAndNeverEmitsTheDescription(unittest.TestCase):
-    """**`taiwanjobs.py`, 2026-12-08 (#1810).** The search service's windows of 200 up to `totalRowsAll`
-    (a cap of 1 000), the page's own link, city and district only; `JOB_DETAIL` and `APPLY_CD` never leave."""
-
-    def _mod(self):
-        spec = importlib.util.spec_from_file_location("_taiwanjobs", os.path.join(SCRIPTS, "taiwanjobs.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -76696,6 +76643,86 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
                 m.cmd_jobs(argparse.Namespace(days=45, limit=None), lambda u: (200, "<html>"), today="2026-12-08")
         self.assertEqual(c.exception.code, m.EXIT_PARTIAL)
 
+
+class JobThaiReadsTheOnePageItsServerRendersAndNeverEmitsTheWorkLocation(unittest.TestCase):
+    """**`jobthai.py`, 2026-12-08 (#1807).** The first `searchJobs` of the page's Apollo state: 20 rows and a
+    total, a declared sample (the next pages come from an API whose rules refuse everything). The place is
+    the district and the province; `workLocation`, a free text, never leaves."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobthai", os.path.join(SCRIPTS, "jobthai.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(rows, total=47616):
+        state = {"props": {"apolloState": {"ROOT_QUERY": {
+            "translator": {"x": 1},
+            "popularCompanies": {"data": {"total": 3, "data": [{"id": 99, "companyName": "X"}]}},  # another query, first
+            'searchJobs({"filter":{"l":"th","page":1},"orderBy":"UPDATED_AT_DESC"})': {"data": {"total": total, "data": rows}}}}}}
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(state, ensure_ascii=False) + "</script></html>"
+
+    @staticmethod
+    def _row(i, **kw):
+        r = {"id": i, "jobTitle": "พนักงานขาย", "companyName": "บริษัท เอ จำกัด", "province": {"id": "59", "name": "สมุทรปราการ"},
+             "district": {"id": "5903", "name": "บางพลี"}, "workLocation": "ซอย 7 ถนนสุขุมวิท ร้านเอ", "salary": "13,000 บาท",
+             "urgent": {"id": 1, "name": "รับสมัครด่วน"}, "jobType": {"id": 4, "name": "งานขาย"},
+             "region": {"id": "6", "name": "กรุงเทพและปริมณฑล"}, "updatedAt": "2026-12-08T17:05:43.000Z"}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, body):
+        mod.get = lambda url: (200, body)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_the_rows_against_the_total_and_never_the_work_location(self):
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self._page([self._row(1), self._row(1), self._row(2, urgent={"id": 0, "name": ""}, district=None)]))
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(recs[0]["place"], "บางพลี, สมุทรปราการ")
+        self.assertEqual(recs[1]["place"], "สมุทรปราการ")
+        self.assertEqual((recs[0]["urgent"], recs[1]["urgent"]), (True, False))
+        self.assertEqual(recs[0]["updated"], "2026-12-08")
+        self.assertEqual(recs[0]["url"], "https://www.jobthai.com/th/job/1")
+        self.assertNotIn("ถนน", raw)
+        self.assertIn("**2 job row(s) emitted**", err)
+        self.assertIn("`total` 47616", err)
+
+    def test_a_contact_in_the_title_is_withheld_and_declared(self):
+        # 2026-12-08, the pilot (#1812): the employer writes the title; a number glued to Thai letters
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self._page([self._row(1, jobTitle="พนักงานขาย โทร0812345678"),
+                                                    self._row(2, companyName="บริษัท hr@a.co.th"), self._row(3)]))
+        self.assertNotIn("0812345678", raw)
+        self.assertNotIn("hr@a.co.th", raw)
+        self.assertEqual(recs[0]["title"], "พนักงานขาย โทร[telephone withheld]")
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+        self.assertNotIn("withheld_fields", recs[2])
+
+    def test_a_page_without_the_search_state_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html>no state</html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+
+class TaiwanJobsWalksTheServiceToItsCapAndNeverEmitsTheDescription(unittest.TestCase):
+    """**`taiwanjobs.py`, 2026-12-08 (#1810).** The search service's windows of 200 up to `totalRowsAll`
+    (a cap of 1 000), the page's own link, city and district only; `JOB_DETAIL` and `APPLY_CD` never leave."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_taiwanjobs", os.path.join(SCRIPTS, "taiwanjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
     @staticmethod
     def _row(i, **kw):
         r = {"HIRE_ID": i, "JOB_LINK": f"aHR{i}", "OCCU_DESC": "社區警衛", "CJOB_NAME": "保全人員", "STRACTIONMSG": "",
@@ -76777,6 +76804,7 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
 
+
 class TopJobsMergesItsTwoListingPagesAndNeverEmitsTheSummary(unittest.TestCase):
     """**`topjobs.py`, 2026-12-08 (#1813).** The home page's hot-jobs panel and «All Vacancies» merged on the
     advert code; the list's fields win, each page's own link; the summary column never leaves."""
@@ -76846,6 +76874,7 @@ class TopJobsMergesItsTwoListingPagesAndNeverEmitsTheSummary(unittest.TestCase):
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
 
+
 class DmeLkReadsThePortalsOneTableAsItsPageAsks(unittest.TestCase):
     """**`dme_lk.py`, 2026-12-08 (#1814).** One POST with the three empty fields the page sends on load; each
     row's own link; contacts scrubbed from title and employer; a deadline that is not a date is dropped."""
@@ -76892,6 +76921,7 @@ class DmeLkReadsThePortalsOneTableAsItsPageAsks(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 
 
 class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):

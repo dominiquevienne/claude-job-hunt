@@ -46,6 +46,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _withheld  # #1812: the shared ASCII bounds on a telephone number
 from _withheld import is_date, withheld_a_contact
 
 HOST = "job.taiwanjobs.gov.tw"
@@ -56,13 +57,13 @@ LINK = BASE + "jobQuery_result_statistic.ashx?jl="
 QSTAMP = (re.compile(r'id="[^"]*hidQStamp"[^>]*value="([^"]*)"'), re.compile(r'value="([^"]*)"[^>]*id="[^"]*hidQStamp"'))
 WINDOW = 200
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-# The shared expression is not this one, and both changes were measured on the 998 titles of
-# 2026-12-08: (1) Python's `\w` holds every CJK character, so `(?<![\w/])` lets «張督導0912-…»
-# through — the boundaries are ASCII here; (2) `/` is a date separator in Taiwan («2026/12/08»,
-# the ROC calendar's «115/12/08») and never a telephone's — with it, 116 of the 117 matches were
-# dates, and withholding them would declare a contact nobody filed (#1236). Without it: 1 match,
-# the number.
-PHONE_RE = re.compile(r"(?<![A-Za-z0-9/.\-])\(?\+?\(?\d[\d\s()\-]{6,}\d(?![A-Za-z0-9/])")
+# The bounds are the shared ASCII ones (#1812, found here: Python's `\w` holds every CJK
+# character, so a `(?<![\w/])` bound let «張督導0912-…» through). The BODY is this adapter's, and
+# was measured on the 998 titles of 2026-12-08: `/` is a date separator in Taiwan («2026/12/08»,
+# the ROC calendar's «115/12/08», and «2026/12/08 13» which no whole-date test spares) and never a
+# telephone's — with it in the body, 116 of the 117 matches were dates, and withholding them would
+# declare a contact nobody filed (#1236). Without it: 1 match, the number.
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", not_after="/.-")
 MAX_WINDOWS = 12
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

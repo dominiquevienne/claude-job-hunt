@@ -16,7 +16,10 @@ title; it is not read here. Nothing is composed.
 THE RECORD: id, address (`/th/job/<id>` — never opened), title, employer, `place` —
 **the province and the district only** (`workLocation`, a free text that can name a
 shop or a street, never leaves), job type, region, pay as printed, urgent flag,
-`updated` (the row's `updatedAt`). Requests go through `_gated` (#1607).
+`updated` (the row's `updatedAt`). Title and employer are the employer's own text: they are
+scrubbed of e-mail addresses and telephone numbers (the shared ASCII bounds, #1812 — Thai
+letters are word characters to Python), and `withheld_fields` / `contacts_withheld` say so on the
+record concerned. Requests go through `_gated` (#1607).
 
 THE WITNESS: the `total` beside the rows, printed and compared with nothing — 20 of
 47 616 is a sample, not a coverage ratio.
@@ -37,11 +40,15 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _withheld  # #1812: the shared ASCII bounds on a telephone number
+from _withheld import is_date, withheld_a_contact
 
 HOST = "www.jobthai.com"
 BASE = "https://www.jobthai.com"
 LIST = BASE + "/th/jobs"
 NEXT = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", not_after="/.-")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -101,13 +108,30 @@ def search(body):
     return None, None
 
 
+def scrub(s):
+    """Contacts out of an employer's text, and the names of what left (#1238/#1321)."""
+    if not s:
+        return s, []
+    took = []
+    if MAIL_RE.search(s):
+        took.append("e-mail")
+        s = MAIL_RE.sub("[e-mail withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
+    if out != s:
+        took.append("telephone")
+    return out, took
+
+
 def record(row):
+    title, t1 = scrub(row.get("jobTitle"))
+    employer, t2 = scrub(row.get("companyName"))
+    took = sorted(set(t1 + t2))
     place = ", ".join(p for p in (name(row.get("district")), name(row.get("province"))) if p) or None
-    return {
+    r = {
         "source": "jobthai", "country": "TH", "ledger_id": f"jobthai:{row['id']}", "id": str(row["id"]),
         "url": f"{BASE}/th/job/{row['id']}",
-        "title": row.get("jobTitle"),
-        "employer": row.get("companyName"),
+        "title": title,
+        "employer": employer,
         "place": place,
         "region": name(row.get("region")),
         "job_type": name(row.get("jobType")),
@@ -115,6 +139,11 @@ def record(row):
         "urgent": bool(row.get("urgent") and (row["urgent"] or {}).get("id")),
         "updated": (row.get("updatedAt") or "")[:10] or None,
     }
+    if took:
+        r["withheld_fields"] = took
+        if withheld_a_contact(took):
+            r["contacts_withheld"] = True
+    return r
 
 
 def cmd_list(a):
