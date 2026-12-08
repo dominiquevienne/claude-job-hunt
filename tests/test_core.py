@@ -73892,5 +73892,108 @@ class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCas
         self.assertIsNotNone(mod.gate(self.PAGE))
 
 
+class FzzzReadsItsOwnListAndNeverCarriesTheEmployersContact(unittest.TestCase):
+    """#1508, measured LIVE 2026-12-08: `/joboffer` states canton counts (67 in all); the table
+    is the page's own `searchJobOffers(page)` call, ten rows a page, «1 od 7»; the title is on
+    each advert, which also writes the employer's telephone, e-mail and address — never carried.
+    The pages below are INVENTED on the live shape. Both directions."""
+
+    BOARD = "https://www.fzzz.ba/joboffer"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1508_fzzz", os.path.join(SCRIPTS, "fzzz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _board(self, counts=(2, 1)):
+        return "".join('<a href="/joboffer/search?countyId=%d;JSESSIONID=x">Kanton %d (%d)</a>' % (9568 + i, i, c)
+                       for i, c in enumerate(counts))
+
+    def _list(self, ids, page, pages):
+        rows = "".join(
+            '<tr><td class="center"><div><span>Tuzlanski kanton</span></div></td><td>FIRMA %s</td>'
+            '<td class="menu-action"><a href="/joboffer/embedded/%s"><i></i></a></td>'
+            '<td class="center">26.10.2026 - 10.12.2026</td><td class="center"></td>'
+            '<td class="center">Ostalo - na određeno</td></tr>' % (i, i) for i in ids)
+        return ('<table><thead><tr><th>Kanton</th></tr></thead><tbody>%s</tbody></table>'
+                '<ul class="pagination"><li><a href="javascript:searchJobOffers(%d)">%d od %d</a></li></ul>'
+                % (rows, page, page, pages))
+
+    def _advert(self, title):
+        return ('<table><tr><td>Radno mjesto:</td><td>%s</td></tr>'
+                '<tr valign="top"><td>Vrsta zaposlenja:</td><td>Ostalo - na određeno</td></tr>'
+                '<tr><td>Traženo djelatnika:</td><td>2</td></tr>'
+                '<tr valign="top"><td>Općina zaposlenja:</td><div><td style="display: block">Kalesija</td></div></tr>'
+                '<tr valign="top"><td>Rok prijave:</td><td><span>13.12.2026</span><br/></td></tr>'
+                '<tr><td>Poslodavac:</td><td>SENFIN doo</td></tr>'
+                '<tr><td>Adresa:</td><td>Petrovice bb</td></tr>'
+                '<tr><td>Broj telefona:</td><td>035 123 456</td></tr>'
+                '<tr><td>Email:</td><td>posao@firma.ba</td></tr></table>' % title)
+
+    def _run(self, pages, argv=()):
+        mod = self._mod()
+        calls = []
+        mod.fetch = lambda url: (calls.append(url), pages.get(url, (404, "")))[1]
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["fzzz.py", "jobs", *argv]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    def _site(self, counts=(2, 1), titles=None):
+        L = "https://www.fzzz.ba/joboffer/search/joboffers?page=%d"
+        A = "https://www.fzzz.ba/joboffer/embedded/%s"
+        titles = titles or {"11": "ADMINISTRATIVNI RADNIK", "12": "KUHAR", "13": "VOZAČ"}
+        pages = {self.BOARD: (200, self._board(counts)),
+                 L % 1: (200, self._list(["11", "12"], 1, 2)),
+                 L % 2: (200, self._list(["12", "13"], 2, 2))}
+        for i, t in titles.items():
+            pages[A % i] = (200, self._advert(t))
+        return pages
+
+    def test_the_pager_is_walked_to_its_extent_and_read_against_the_facets(self):
+        code, recs, err, calls = self._run(self._site())
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["ledger_id"] for r in recs], ["fzzz:11", "fzzz:12", "fzzz:13"])
+        self.assertIn("2 page(s) read of the 2 the pager states; the facets state 3", err)
+        self.assertNotIn("https://www.fzzz.ba/joboffer/search/joboffers?page=3", calls)
+        r = recs[0]
+        self.assertEqual((r["title"], r["location"], r["positions"], r["closes"], r["posted"]),
+                         ("ADMINISTRATIVNI RADNIK", "Kalesija", 2, "2026-12-13", "2026-10-26"))
+
+    def test_the_employers_telephone_email_and_address_are_never_carried(self):
+        _, recs, _, _ = self._run(self._site())
+        blob = json.dumps(recs, ensure_ascii=False)
+        for leak in ("035 123 456", "posao@firma.ba", "Petrovice"):
+            with self.subTest(leak=leak):
+                self.assertNotIn(leak, blob)
+
+    def test_fewer_than_the_facets_state_is_partial_and_said(self):
+        code, recs, err, _ = self._run(self._site(counts=(4, 1)))
+        self.assertEqual(code, 6)
+        self.assertEqual(len(recs), 3)
+        self.assertIn("2 fewer than the facets state", err)
+
+    def test_an_advert_without_a_title_is_unreadable_not_emitted(self):
+        code, recs, err, _ = self._run(self._site(titles={"11": "", "12": "KUHAR", "13": "VOZAČ"}))
+        self.assertEqual(code, 6)
+        self.assertEqual([r["id"] for r in recs], ["12", "13"])
+        self.assertIn("1 unreadable", err)
+
+    def test_a_title_without_a_letter_is_carried_as_written_and_counted(self):
+        code, recs, err, _ = self._run(self._site(titles={"11": "4209269290006", "12": "KUHAR", "13": "VOZAČ"}))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(recs[0]["title"], "4209269290006")
+        self.assertIn("1 title(s) without a letter", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
