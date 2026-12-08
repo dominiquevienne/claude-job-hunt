@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-12-07 -->
 
-<!-- hosts: oficinavirtualempleo.comunidad.madrid, comunidad.madrid -->
+<!-- hosts: oficinavirtualempleo.comunidad.madrid -->
 <!-- script: comunidadmadrid.py -->
 <!-- host-forms: oficinavirtualempleo.comunidad.madrid -->
 <!-- host-forms-basis: read — `oficinavirtualempleo.comunidad.madrid/robots.txt` answers 404, state `absent`, `certain: True`: no rules and no `Crawl-delay` on this host, so the 2 s are ours; the portal `www.comunidad.madrid` (95 `Disallow`, `Crawl-delay: 10`) never names it; `comunidadmadrid.py:HOST`, a single literal · 2026-12-07 -->
@@ -23,4 +23,4 @@
 
 **Contacts.** Nothing beyond the table is read; no free text, no contact.
 
-*Hosts `comunidad.madrid` joined this card on 2026-12-08 from the grouped card `servicios-regionales-es-2.md`, re-split by #1733 so that no host is declared by two cards (#1102). They were measured there on 2026-10-05.*
+*Correction, 2026-12-08 (#1733): the apex `comunidad.madrid` was moved here by the re-split and is taken back out. It redirects to `www.comunidad.madrid` (measured 2026-10-05), and the country page's generator compares hosts without their `www.`, so it read the apex as the host `bolsas-sanitarias-es.md` declares: a new #1091 «DOUBLON DE HOTE». The portal belongs to `bolsas-sanitarias-es.md`, which declares its `www.` form.*

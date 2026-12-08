@@ -20,7 +20,8 @@ Two of its three members have since received an adapter and a card of their own:
 row is carded entirely or not at all, and no host is declared by two cards (#1102). So:
 `saempleo.es` is declared by `sae.md` alone, and the Andalusian portal forms
 `www.juntadeandalucia.es` and `juntadeandalucia.es` moved there; `oficinavirtualempleo.comunidad.madrid`
-is declared by `comunidadmadrid.md` alone, and the apex `comunidad.madrid` moved there;
+is declared by `comunidadmadrid.md` alone; the apex `comunidad.madrid`, which redirects to
+`www.comunidad.madrid`, is left to `bolsas-sanitarias-es.md` with its `www.` form;
 `www.comunidad.madrid` stays declared by `bolsas-sanitarias-es.md` only; ECyL's second host
 `empleocastillayleon.jcyl.es` moved to `ecyl.md`. LABORA keeps this card, `script: none`, with
 `labora.gva.es` and its portal `www.gva.es`. Its `content:` is now `indeterminate`, which is what
