@@ -75900,6 +75900,13 @@ class SuperJobReadsTheOneSearchPageItsRulesLeaveOpenAndNeverEmitsThePhone(unitte
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_superjob", os.path.join(SCRIPTS, "superjob.py"))
+class JobThaiReadsTheOnePageItsServerRendersAndNeverEmitsTheWorkLocation(unittest.TestCase):
+    """**`jobthai.py`, 2026-12-08 (#1807).** The first `searchJobs` of the page's Apollo state: 20 rows and a
+    total, a declared sample (the next pages come from an API whose rules refuse everything). The place is
+    the district and the province; `workLocation`, a free text, never leaves."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobthai", os.path.join(SCRIPTS, "jobthai.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -75986,6 +75993,45 @@ class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unitte
     def test_an_index_without_pages_is_a_changed_shape(self):
         mod = self._mod()
         mod.get = lambda url: (200, "<sitemapindex></sitemapindex>")
+    @staticmethod
+    def _page(rows, total=47616):
+        state = {"props": {"apolloState": {"ROOT_QUERY": {
+            "translator": {"x": 1},
+            'searchJobs({"filter":{"l":"th","page":1},"orderBy":"UPDATED_AT_DESC"})': {"data": {"total": total, "data": rows}}}}}}
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(state, ensure_ascii=False) + "</script></html>"
+
+    @staticmethod
+    def _row(i, **kw):
+        r = {"id": i, "jobTitle": "พนักงานขาย", "companyName": "บริษัท เอ จำกัด", "province": {"id": "59", "name": "สมุทรปราการ"},
+             "district": {"id": "5903", "name": "บางพลี"}, "workLocation": "ซอย 7 ถนนสุขุมวิท ร้านเอ", "salary": "13,000 บาท",
+             "urgent": {"id": 1, "name": "รับสมัครด่วน"}, "jobType": {"id": 4, "name": "งานขาย"},
+             "region": {"id": "6", "name": "กรุงเทพและปริมณฑล"}, "updatedAt": "2026-12-08T17:05:43.000Z"}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, body):
+        mod.get = lambda url: (200, body)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_the_rows_against_the_total_and_never_the_work_location(self):
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self._page([self._row(1), self._row(1), self._row(2, urgent={"id": 0, "name": ""}, district=None)]))
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(recs[0]["place"], "บางพลี, สมุทรปราการ")
+        self.assertEqual(recs[1]["place"], "สมุทรปราการ")
+        self.assertEqual((recs[0]["urgent"], recs[1]["urgent"]), (True, False))
+        self.assertEqual(recs[0]["updated"], "2026-12-08")
+        self.assertEqual(recs[0]["url"], "https://www.jobthai.com/th/job/1")
+        self.assertNotIn("ถนน", raw)
+        self.assertIn("**2 job row(s) emitted**", err)
+        self.assertIn("`total` 47616", err)
+
+    def test_a_page_without_the_search_state_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html>no state</html>")
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
