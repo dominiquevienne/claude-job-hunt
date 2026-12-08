@@ -33,6 +33,18 @@ a real browser         /        200, the passive ShieldSquare script loads, noth
   The `claude-user` group refuses `/search`, `/*ctl=contact`,
   `/*ctl=seller_contact`, `/slicni-oglasi/` and the login paths. None is ever
   requested.
+- **The paged address, checked on its own** (the pilot's request, 12:27 UTC):
+  `allowed('www.njuskalo.hr', '/posao?page=2')` → open but **`certain: False`**,
+  because at 12:27:15Z the rules request was itself redirected to the validator
+  (at 12:24:17Z it had read them directly: `/posao` open, certain). So the
+  35 Allow/Disallow lines of the single group naming `claude-user` were
+  evaluated against the exact addresses, from the `robots.txt` the tab was
+  served (6 994 B, 12:28Z), with `*` and `$` wildcards. **`/posao`,
+  `/posao?page=2` and `/posao?page=5` are matched by no line.** The same
+  matcher catches its two controls: `/search?x=1` by `Disallow: /search`, and
+  `/posao?ctl=contact` by `Disallow: /*ctl=contact`. Paging is therefore part of
+  the route. If a later reading refuses `?page=`, the route falls back to page 1,
+  declared as a sample.
 - **Bound 2**: the validator stands in front of the CLIENT. The tab was served
   at once. Nothing was solved, clicked or bypassed. **A tab that ever shows the
   validator, a challenge or a checkbox is recorded as such, and the sweep stops
