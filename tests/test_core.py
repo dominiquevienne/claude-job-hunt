@@ -72798,5 +72798,69 @@ class StudyramaPostsTheFormsDefaultsAndWalksTheSessionsSearchToItsTotal(unittest
         rows, err, rc, asked = self._run((200, "https://www.studyrama-emploi.com/", "<html>accueil</html>"), [])
         self.assertEqual((rows, rc), ([], 2))
 
+
+class StaffsanteReadsItsJobsSitemapInEveryAddressShapeThenTheJobPosting(unittest.TestCase):
+    """#1129, measured LIVE 2026-12-08: `jobs_sitemap.xml` 11 230 addresses in FOUR shapes — with the
+    trade and a number, without the trade (113), without a number (42), with underscores (15); the
+    advert's `jobLocation` is a LIST whose first Place names only the region. INVENTED on the live
+    shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1129_ss", os.path.join(SCRIPTS, "staffsante.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    B = "https://www.staffsante.fr"
+    SITEMAP = ('<urlset>'
+               f'<url><loc>{B}/offres-emploi-de-aide-soignant/4634112-residence-clairefontaine-aide-soignant-h-f-creuse</loc><lastmod>2026-12-07</lastmod></url>'
+               f'<url><loc>{B}/offres-emploi/4635656-groupe-ramsay-sante-adjoint-h-f-bayonne</loc><lastmod>2026-11-07</lastmod></url>'
+               f'<url><loc>{B}/offres-emploi-de-infirmier/synergie-care-infirmier-coordinateur-f-h-pas-de-calais</loc><lastmod>2026-11-07</lastmod></url>'
+               f'<url><loc>{B}/offres-emploi-de-infirmier/4291259-antenor-idec-f-h-en-start-up_paris_32-a-42k-brut-annuel-paris</loc><lastmod>2026-11-07</lastmod></url>'
+               f'<url><loc>{B}/offres-emploi-sante-par-region</loc><lastmod>2026-11-07</lastmod></url>'
+               '</urlset>')
+
+    @staticmethod
+    def _ad():
+        jp = {"@context": "http://schema.org", "@type": "JobPosting", "title": "Aide-Soignant, h/f", "datePosted": "2026-12-07", "validThrough": "2027-02-05",
+              "employmentType": "PART_TIME", "hiringOrganization": {"@type": "Organization", "name": "Résidence Clairefontaine"},
+              "jobLocation": [{"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "Limousin", "addressLocality": "", "postalCode": ""}},
+                              {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": "Limousin", "addressLocality": "Le Monteil-au-Vicomte", "postalCode": "23460"}}],
+              "baseSalary": {"@type": "MonetaryAmount", "currency": "EUR", "value": {"@type": "QuantitativeValue", "minValue": 24000, "maxValue": 28000, "unitText": "YEAR"}},
+              "skills": "<div>Appelez le 05 55 12 34 56</div>", "description": "<p>Contact rh@example.fr</p>"}
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _run(self, ns, answers):
+        mod = self._mod()
+        mod.fetch = answers
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                ns.fn(mod)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
+
+    def test_discover_keeps_the_four_address_shapes_and_nothing_else(self):
+        rows, err, rc = self._run(argparse.Namespace(since=None, fn=lambda m: m.cmd_discover), lambda url: (200, self.SITEMAP))
+        self.assertEqual([r["id"] for r in rows], ["4634112", "4635656", "synergie-care-infirmier-coordinateur-f-h-pas-de-calais", "4291259"])
+        self.assertIn("lists 4 advert address(es) of 5 <loc>", err)
+
+    def test_search_reads_the_town_from_the_place_that_names_one_and_copies_no_text(self):
+        rows, err, rc = self._run(argparse.Namespace(since="2026-12-01", limit=None, fn=lambda m: m.cmd_search),
+                                  lambda url: (200, self.SITEMAP) if url.endswith("jobs_sitemap.xml") else (200, self._ad()))
+        self.assertEqual((len(rows), rc), (1, 0), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["employer"], r["location"], r["postcode"], r["region"], r["salary_min"], r["salary_period"]),
+                         ("staffsante:4634112", "Résidence Clairefontaine", "Le Monteil-au-Vicomte", "23460", "Limousin", 24000, "YEAR"))
+        self.assertNotIn("rh@example.fr", json.dumps(rows))
+        self.assertNotIn("05 55", json.dumps(rows))
+
+    def test_an_advert_without_its_jobposting_makes_the_run_partial(self):
+        rows, err, rc = self._run(argparse.Namespace(since="2026-11-01", limit=None, fn=lambda m: m.cmd_search),
+                                  lambda url: (200, self.SITEMAP) if url.endswith("jobs_sitemap.xml") else (200, self._ad()) if "4634112" in url else (200, "<html></html>"))
+        self.assertEqual((len(rows), rc), (1, 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
