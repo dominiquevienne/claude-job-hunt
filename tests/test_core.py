@@ -12714,6 +12714,126 @@ class GovSiKeepsARowOnlyOnTheStatusItPrints(unittest.TestCase):
         self.assertIn("dropped, the filter notwithstanding: 1 «Zaključeno»", err.getvalue())
 
 
+class ZrszSendsThePagesKeyOnlyToTheGatewayAndNeverPrintsIt(unittest.TestCase):
+    """**`zrsz.py`, 2026-12-08 (#1431, owner's decision Q23: «construit pour la 23»).** The key is read
+    from the bundle the page serves, on every run, added only to gateway calls, and scrubbed from
+    every message; the walk stops on a short page; the count route is compared with the list's
+    Slovenia facet. The fake sits under `fetch` (at `urlopen`), so the key logic itself runs."""
+
+    KEY = "0123456789abcdef0123456789abcdef"
+    GW = "apigateway-prod-www-prod.apps.ess.gov.si"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zrsz", os.path.join(SCRIPTS, "zrsz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, lists):
+        bundle_url = "https://isk-pdm-www-prod-estoritve.apps.ess.gov.si/zrzs-iskalnik-po-prostih-delovnih-mestih.js?v12"
+        page = '<app-root></app-root><script src="%s"></script>' % bundle_url
+        js = ('x=1,ue_dataFor3ScaleApi_url="https://%s",ue_dataFor3ScaleApi_userKey={keyName:"user_key",keyValue:"%s"},y=2'
+              % (self.GW, self.KEY))
+        facet = [{"koda": "SI", "steviloZadetkov": 2}, {"koda": "AT", "steviloZadetkov": 1}]
+        sent, asked = [], []
+        test = self
+
+        class Resp:
+            headers = None
+
+            def __init__(self, text):
+                self.text = text
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return self.text.encode()
+
+        def urlopen(req, timeout=None):
+            url = req.full_url
+            host = urllib.parse.urlsplit(url).netloc
+            sent.append((host, test.KEY in url))
+            if url == mod.PAGE:
+                return Resp(page)
+            if url == bundle_url:
+                return Resp(js)
+            test.assertEqual(host, test.GW)
+            if url.split("?")[0].endswith(mod.COUNT):
+                return Resp("2")
+            b = json.loads(req.data)
+            test.assertEqual((b["stZadetkov"], b["urejevalniPojem"], b["drzave"]), (2, 0, []))
+            asked.append(b["stran"])
+            if b["stran"] not in lists:
+                raise AssertionError("asked past a short page")
+            return Resp(json.dumps({"steviloDelovnihMest": 3, "filterDrzave": facet,
+                                    "seznamDelovnihMest": lists[b["stran"]]}))
+
+        class NoPace:
+            def __init__(self, *a, **k):
+                pass
+
+            def wait(self):
+                pass
+
+        mod._gated = types.SimpleNamespace(urlopen=urlopen)
+        mod.gate = lambda url: {"allowed": True}
+        mod.Pace = NoPace
+        mod.wire_url = lambda u: u
+        mod.decode_body = lambda raw, headers: (raw.decode(), None)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=10))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue() + err.getvalue(), sent, asked
+
+    @staticmethod
+    def _item(i):
+        return {"idDelovnoMesto": i, "nazivDelovnegaMesta": " Sobar - M/Ž ", "delodajalec": "TERME D.D.",
+                "krajDM": "ŠMARJE", "datumObjave": "2026-12-08T00:00:00+01:00",
+                "datumPrijaveDo": "2027-01-07T00:00:00+01:00", "zrszNapotovanje": "DA"}
+
+    def test_key_route_walk_and_witness(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        it = self._item
+        # page 2 is full with a repeat, page 3 comes back empty: the walk stops there.
+        recs, text, sent, asked = self._run(mod, {1: [it("1"), it("2")], 2: [it("2"), it("EURES-9")], 3: []})
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "EURES-9"])
+        self.assertEqual([r["eures"] for r in recs], [False, False, True])
+        self.assertEqual(recs[0]["url"], mod.PAGE + "#/pdm/1")
+        self.assertEqual((recs[0]["title"], recs[0]["published"], recs[0]["apply_by"]),
+                         ("Sobar - M/Ž", "2026-12-08", "2027-01-07"))
+        self.assertEqual(asked, [1, 2, 3])
+        self.assertIn("1 repeat(s)", text)
+        self.assertIn("the same as the list's Slovenia facet", text)
+        self.assertNotIn(self.KEY, text)
+        # The key went to the gateway only, never to the page or the bundle host.
+        self.assertEqual(sorted(set(sent)), [(self.GW, True),
+                                             ("isk-pdm-www-prod-estoritve.apps.ess.gov.si", False),
+                                             ("www.ess.gov.si", False)])
+
+    def test_a_short_page_ends_the_walk(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        recs, _, _, asked = self._run(mod, {1: [self._item("1"), self._item("2")], 2: [self._item("3")]})
+        self.assertEqual((len(recs), asked), (3, [1, 2]))
+
+    def test_a_message_carrying_the_key_comes_out_scrubbed(self):
+        mod = self._mod()
+        mod._SECRET[:] = [self.KEY]
+        e = io.StringIO()
+        with contextlib.redirect_stderr(e):
+            mod.note("boom ?user_key=" + self.KEY)
+        self.assertNotIn(self.KEY, e.getvalue())
+        self.assertIn("<user_key>", e.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
