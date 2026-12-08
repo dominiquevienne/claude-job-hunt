@@ -12982,6 +12982,97 @@ class WenakReadsItsJobsSectionToTheLastPageAndNeverEmitsTheDescription(unittest.
         self.assertIn("**0 distinct advert(s) emitted**", err)
 
 
+class GszReadsTheVacancySearchAsADeclaredSampleAndNeverEmitsTheStreet(unittest.TestCase):
+    """**`gsz.py`, 2026-12-08 (#1776).** Belarus's public employment portal: the search is read 50 a
+    page; **by default a declared sample** of `--max-pages`, the whole walk only under `--all`, up to
+    the last page the pager names; the stated figure is printed beside the run and compared with
+    nothing; **the workplace address is cut to region, district and locality — no street, no house
+    number** («д.» followed by a digit is a house, without one a village)."""
+
+    @staticmethod
+    def _row(uid, title, emp, addr, profession=True):
+        prof = ('<li><span class="icon" title="Профессия/Должность для поиска"><i class="fas fa-briefcase"></i></span>'
+                '<span>уборщик</span></li>') if profession else ""
+        return (f'<div class="job-block v2 col-12"><h4 class="job-title"><a href="/registration/vacancy/{uid}/" '
+                f'title="{title}" class="debounced-link"> {title} </a></h4><ul class="job-info"><li>'
+                f'<span class="salary"> 1460 – 1460 руб. </span></li>{prof}<li class="org w-100">'
+                f'<a href="/directory/business-entity/55929/detail/public/">{emp}</a></li>'
+                f'<li><span>Ставка: 1</span></li><li><span>Количество рабочих мест: 3</span></li>'
+                f'<li><span class="icon fa fa-graduation-cap"></span><span>Общее базовое</span></li>'
+                f'<li><span class="address">{addr}</span></li></ul>'
+                f'<a href="/registration/vacancy/{uid}/#contact-info-anchor">contacts</a></div>')
+
+    @staticmethod
+    def _uid(n):
+        return f"{n:08d}-0000-4000-8000-000000000000"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_gsz", os.path.join(SCRIPTS, "gsz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _pages(self, mod):
+        pager = "".join(f'<a href="/registration/vacancy-search/?paginate_by=50&amp;page={n}">{n}</a>' for n in (1, 2, 3))
+        head = '<select id="paginate_by_select"></select>Количество заявленных вакансий: 124833'
+        u = lambda n: mod.LIST.format(n=50, page=n)
+        return {
+            u(1): head + self._row(self._uid(1), "Уборщик", "ООО &quot;Санта&quot;",
+                                   "обл. Минская, р-н Солигорский, г. Солигорск, ул. Судиловского,8А") + pager,
+            u(2): head + self._row(self._uid(2), "Директор", "ООО Элит", "г. Минск, р-н Октябрьский, д. 1",
+                                   profession=False) + self._row(self._uid(1), "Уборщик", "ООО Санта", "г. Минск") + pager,
+            u(3): head + self._row(self._uid(3), "Доярка", "СПК Рассвет", "обл. Гродненская, д. Ивановка, ул. Лесная, д. 4") + pager,
+        }
+
+    def _run(self, mod, pages, **kw):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url not in pages:
+                raise AssertionError("asked past the pager: " + url)
+            return 200, pages[url]
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        ns = dict(limit=None, max_pages=2, all=False)
+        ns.update(kw)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(**ns))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_default_is_a_declared_sample(self):
+        mod = self._mod()
+        asked, recs, out, err = self._run(mod, self._pages(mod))
+        self.assertEqual(len(asked), 2)
+        self.assertEqual([r["id"] for r in recs], [self._uid(1), self._uid(2)])
+        self.assertIn("**A SAMPLE**: the first 2 page(s); `--all` walks to page 3", err)
+        self.assertIn("1 repeat(s)", err)
+        self.assertIn("124833", err)
+        self.assertIn("compared with nothing", err)
+
+    def test_all_walks_to_the_last_named_page_and_cuts_every_address(self):
+        mod = self._mod()
+        asked, recs, out, err = self._run(mod, self._pages(mod), all=True)
+        self.assertEqual(len(asked), 3)
+        self.assertNotIn("A SAMPLE", err)
+        self.assertEqual([r["place"] for r in recs],
+                         ["обл. Минская, р-н Солигорский, г. Солигорск", "г. Минск, р-н Октябрьский",
+                          "обл. Гродненская, д. Ивановка"])
+        self.assertEqual((recs[0]["employer"], recs[0]["positions"], recs[0]["rate"], recs[0]["profession"]),
+                         ('ООО "Санта"', 3, "1", "уборщик"))
+        self.assertIsNone(recs[1]["profession"])
+        self.assertEqual(recs[0]["url"], "https://gsz.gov.by/registration/vacancy/" + self._uid(1) + "/")
+        for leak in ("Судиловского", "ул.", "д. 1", "д. 4", "contact"):
+            self.assertNotIn(leak, out)
+
+    def test_a_page_with_no_search_is_a_changed_shape(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, {mod.LIST.format(n=50, page=1): "<title>403</title>"})
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 

@@ -761,6 +761,7 @@ board being covered and a card naming it.
 | Jobs.ps, جوبس (Palestine) | `jobs-ps.md` | **Measured 2026-12-08: Cloudflare «Just a moment...» to our client, a tab served directly (bound 0); `/jobs` is a hub of 8 adverts with no pager — the enumeration route not yet established; no route declared until a count is.** | — |
 | Palestinian Employment Fund (Palestine) | `pef-ps.md` | **Measured 2026-12-08: served; its whole job list is one entry stating 0 vacancies.** A zero is the board's state | — |
 | JobMatch.ps, Ministry of Labour (Palestine) | `jobmatch-ps.md` | **Measured 2026-12-08: a shell whose bundle calls `api.jobmatch.ps` with a key sent on every visitor's request — the route needs that key; the owner's decision is pending, no call made.** | — |
+| ГСЗ, gsz.gov.by (Belarus) | `gsz-by.md` | **Adapter `gsz.py` SHIPPED 2026-12-08 (#1776): the public employment portal's search, 50 a page — a declared sample of 4 pages (200 rows) by default, the whole walk (1 629 pages) only on `--all`**; not the HeadHunter network; the workplace address cut to region, district and locality; no advert page | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
