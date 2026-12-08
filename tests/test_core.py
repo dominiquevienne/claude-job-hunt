@@ -76845,5 +76845,53 @@ class TopJobsMergesItsTwoListingPagesAndNeverEmitsTheSummary(unittest.TestCase):
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+
+class DmeLkReadsThePortalsOneTableAsItsPageAsks(unittest.TestCase):
+    """**`dme_lk.py`, 2026-12-08 (#1814).** One POST with the three empty fields the page sends on load; each
+    row's own link; contacts scrubbed from title and employer; a deadline that is not a date is dropped."""
+
+    @staticmethod
+    def _row(i, title, employer, place, cat, deadline):
+        return (f'<tr class="hover:bg-slate-50 transition-colors duration-150"><td class="p-4"><div>{title}</div></td>'
+                f'<td class="p-4">{employer}</td><td class="p-4"><div><svg><path d="M1 2"/></svg>{place}</div></td>'
+                f'<td class="p-4">{cat}</td><td class="p-4"><span><svg></svg>{deadline}</span></td>'
+                f'<td class="p-4"><a href="view_jobs.php?id={i}" class="x">More Details</a></td></tr>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_dme_lk", os.path.join(SCRIPTS, "dme_lk.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_the_table_row_by_row(self):
+        mod = self._mod()
+        sent = []
+        body = "<table>" + self._row(2790, "Field Officer", "Berendina", "Kurunegala", "Accounting", "2027-01-31") \
+            + self._row(2790, "Field Officer", "Berendina", "Kurunegala", "Accounting", "2027-01-31") \
+            + self._row(164, "Driver - call 0771234567", "A &amp; B Ltd", "Colombo", "Logistics", "Open") + "</table>"
+        mod.post = lambda url, form: (sent.append((url, dict(form))) or (200, body))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(sent, [(mod.DATA, {"vacancy_title": "", "location": "", "industry": ""})])
+        self.assertEqual([r["id"] for r in recs], ["2790", "164"])
+        self.assertEqual(recs[0]["url"], "https://domeskilltests.lk/DME_Career_Go_v8/view_jobs.php?id=2790")
+        self.assertEqual((recs[0]["place"], recs[0]["category"], recs[0]["closes"]), ("Kurunegala", "Accounting", "2027-01-31"))
+        self.assertIsNone(recs[1]["closes"])
+        self.assertEqual(recs[1]["employer"], "A & B Ltd")
+        self.assertEqual(recs[1]["title"], "Driver - call [telephone withheld]")
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["telephone"], True))
+        self.assertNotIn("withheld_fields", recs[0])
+        self.assertNotIn("0771234567", out.getvalue())
+        self.assertIn("**2 vacancy(ies) emitted**", err.getvalue())
+
+    def test_an_answer_without_a_table_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.post = lambda url, form: (200, "<p>maintenance</p>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
