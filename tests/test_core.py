@@ -75628,7 +75628,7 @@ class RabotaRuReadsTheDefaultRegionAsADeclaredSampleAndNeverEmitsTheStreet(unitt
     @staticmethod
     def _card(i, title, emp, loc, pay=True):
         sal = ('<span itemprop="baseSalary" itemscope="itemscope" itemtype="http://schema.org/MonetaryAmount">'
-               '<meta itemprop="currency" content="RUB"><meta itemprop="maxValue" content="189000"></span>') if pay else ""
+               '<meta itemprop="currency" content="RUB"><meta itemprop="maxValue" content="189000"></span>') if pay else '<meta itemprop="currency" content="RUB">'
         return (f'<article itemscope="itemscope" itemtype="http://schema.org/JobPosting" class="vacancy-preview-card">'
                 f'<h3 itemprop="title" class="x"><a href="/vacancy/{i}/?search_id=abc" target="_blank"> {title} </a></h3>'
                 f'{sal}<meta itemprop="datePosted" content="2026-12-08T07:05:23.000Z">'
