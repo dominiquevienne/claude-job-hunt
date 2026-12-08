@@ -73543,13 +73543,9 @@ class AfricaTalentsTakesTheEnglishTemplateAndAnAddressWithoutItsNumber(unittest.
         self.assertEqual((r["country"], r["education"], r["contract"], r["regions"], r["skills"], r["employer"]),
                          ("ET", "Bachelor", "Permanent contract", "Addis Ababa", "Sales", "Acme PLC"))
 
-    def test_the_burkina_node_is_in_the_table_and_the_six_refusing_siblings_are_not(self):
-        page = ('<h2 class="page-search-title"><span>1</span> Offres d\'emploi trouvées</h2>'
-                + self._card("/offre-emploi-burkina-faso/comptable-bamako"))
-        rows, err, rc, asked = self._run("bf", [(200, page)])
-        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"], rc), ("emploiburkina:comptable-bamako", "BF", 0))
-        self.assertEqual(asked, ["https://www.emploiburkina.com/recherche-jobs-burkina-faso"])
-        for sibling in ("www.emploi.ga", "www.emploi.ma", "www.ghanajob.com", "www.liberiawork.com", "www.namijob.com", "www.southsudanjob.com"):
+    def test_the_seven_nodes_not_served_steadily_are_refused_before_any_request(self):
+        for sibling in ("bf", "www.emploiburkina.com", "www.emploi.ga", "www.emploi.ma", "www.ghanajob.com",
+                        "www.liberiawork.com", "www.namijob.com", "www.southsudanjob.com"):
             rows, err, rc, asked = self._run(sibling, [])
             self.assertEqual((rows, rc, asked), ([], 2, []), sibling)
 

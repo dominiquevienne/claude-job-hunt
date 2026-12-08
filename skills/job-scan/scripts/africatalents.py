@@ -36,10 +36,12 @@ the e-mail and telephone scrub; any marker is declared. The host's 10 s apply.
 
 THE NODES, EXERCISED OVER HTTP ON 2026-12-08 (#1659–#1666)
 
-`www.emploiburkina.com` (BF, «98 Offres d'emploi trouvées») and
 `www.ethiopiawork.com` (ET, the English template: `/job-vacancies-search-ethiopia`,
-«122 Job ads found», «Education level», «Proposed contract»…) serve the declared
-client and the same rules file as `www.emploi.cf`; they are in `BOARDS`. Six
+«122 Job ads found», «Education level», «Proposed contract»…) serves the declared
+client and the same rules file as `www.emploi.cf`; it is in `BOARDS`.
+`www.emploiburkina.com` (BF) served its four pages once (00:20Z, «98 Offres
+d'emploi trouvées»), then answered 403 on its second page at 00:22Z and on its
+first at 00:35Z: not served steadily, so NOT in the table. Six
 siblings — `emploi.ga`, `emploi.ma`, `ghanajob.com`, `liberiawork.com`,
 `namijob.com`, `southsudanjob.com` — serve a 2 676-byte rules file and answer
 the home page with an HTTP 403 of about 5.4 KB: they stay out, and they are
@@ -66,9 +68,6 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 BOARDS = {
     "cf": {"host": "www.emploi.cf", "list": "/recherche-jobs-centrafrique",
            "ad": "/offre-emploi-centrafrique/", "country": "CF", "key": "emploi-cf", "lang": "fr-FR,fr;q=0.9"},
-    # #1661, exercised over HTTP 2026-12-08 00:19Z: «98 Offres d'emploi trouvées»
-    "bf": {"host": "www.emploiburkina.com", "list": "/recherche-jobs-burkina-faso",
-           "ad": "/offre-emploi-burkina-faso/", "country": "BF", "key": "emploiburkina", "lang": "fr-FR,fr;q=0.9"},
     # #1662, exercised over HTTP 2026-12-08 00:20Z: «122 Job ads found» — the English template
     "et": {"host": "www.ethiopiawork.com", "list": "/job-vacancies-search-ethiopia",
            "ad": "/job-vacancies-ethiopia/", "country": "ET", "key": "ethiopiawork", "lang": "en"},
@@ -254,7 +253,7 @@ def main():
     p = argparse.ArgumentParser(description="Offers from the AfricaTalents network's nodes that serve a plain client.")
     sub = p.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("jobs", help="every offer the node's list states, page by page")
-    j.add_argument("--host", help="cf (default), bf, et — a node this adapter has exercised, or its hostname")
+    j.add_argument("--host", help="cf (default), et — a node this adapter has exercised, or its hostname")
     j.add_argument("--limit", type=int)
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args()
