@@ -74567,6 +74567,27 @@ class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCas
         self.assertNotIn("description", recs[0])
         self.assertFalse([u for u in calls if "/api/" in u])
 
+    def test_the_country_code_is_the_measured_slugs_and_null_for_any_other(self):
+        # Congo-Brazzaville exercised live on 2026-12-08: 200 served of 894 stated.
+        for pays, iso in (("congo-brazzaville", "CG"), ("niger", "NE"), ("mauritanie", None)):
+            with self.subTest(pays=pays):
+                url = "https://simoon-cv.com/emplois/pays/" + pays
+                pages = {url: (200, self._page())}
+                pages.update(self._sitemaps([self.A, self.B]))
+                mod = self._mod()
+                mod.fetch = lambda u, pages=pages: pages.get(u, (404, ""))
+                out, old = io.StringIO(), sys.argv
+                sys.argv = ["simooncv.py", "jobs", "--pays", pays]
+                try:
+                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                        mod.main()
+                except SystemExit:
+                    pass
+                finally:
+                    sys.argv = old
+                recs = [json.loads(l) for l in out.getvalue().splitlines()]
+                self.assertEqual({r["country"] for r in recs}, {iso}, "a code is never guessed")
+
     def test_the_address_is_the_sitemaps_and_never_composed_from_the_title(self):
         pages = {self.PAGE: (200, self._page())}
         pages.update(self._sitemaps([self.A]))

@@ -68,7 +68,7 @@ from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.goafricaonline.com"
-COUNTRIES = {"ne": "NE", "ga": "GA"}     # the instances measured; others are not guessed
+COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ"}   # the instances measured; others are not guessed
 PAGE_SIZE = 30                           # what the site's own pager steps by
 STOP_AFTER_EXPIRED = 10                  # expired adverts in a row before the walk stops
 STATED = re.compile(r"(\d[\d\s ]*)\s+résultats")
