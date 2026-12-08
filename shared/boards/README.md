@@ -810,6 +810,7 @@ board being covered and a card naming it.
 | Užimtumo tarnyba (Lithuania) | `uzt-lt.md` | **Measured 2026-12-08 (#1849): the public employment service — Cloudflare challenge (403 ×2) to our client; the vacancies' address not established** | — |
 | CV Market (Lithuania) | `cvmarket-lt.md` | **Adapter `cvmarket.py` SHIPPED 2026-12-08 (#1850): a declared sample of the national list, read from the visible cards — 125 ads on 5 pages, no count stated**; the card's analytics JSON names another ad and is never read | — |
 | CV Market Latvia | `cvmarket-lv.md` | **Adapter `cvmarket.py --site lv` SHIPPED 2026-12-08 (#1851): the same platform as cvmarket.lt — 125 ads on 5 pages, no count stated** | — |
+| CV Keskus (Estonia) | `cvkeskus.md` | **Adapter `cvmarket.py --site ee` SHIPPED 2026-12-08 (#1852): the third CV Market site — 125 ads on 5 pages, no count stated** | — |
 | ΔΥΠΑ Hot Jobs (Greece) | `dypa.md` | **Adapter `dypa.py` SHIPPED 2026-12-08 (#1848): the public employment service, every page its server renders — 83 offers, 83 stated, equal**; never the CV form | — |
 | Mustakbil, Pakistan | `mustakbil-pk.md` | **Adapter `mustakbilpk.py` SHIPPED 2026-12-08 (#1847): the Pakistani items of the RSS feed the site publishes — 322 of 500, the list page stating 1 139**; no summary, no ad page | — |
 | CareerOne (Australia) | `careerone.md` | **Adapter `careerone.py` SHIPPED 2026-12-08 (#1846): a declared sample of the national list from its Next.js data — 79 distinct jobs on 5 pages, the site stating 95 602**; never the application e-mail, never an ad page | — |

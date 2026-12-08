@@ -78916,6 +78916,22 @@ class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
         r = mod.record("5", self._ad(5))
         self.assertEqual((r["country"], r["ledger_id"]), ("LT", "cvmarket:5"))
 
+    def test_the_estonian_site_cv_keskus(self):
+        mod = self._mod()
+        try:
+            mod.use("ee")
+            ad = self._ad(7).replace("vadybininkas-vilnius-acme-uab", "muugispetsialist-tallinn-ou").replace("prieš 8 val.", "5 tundi tagasi")
+            r = mod.record("7", ad)
+            self.assertEqual((r["country"], r["ledger_id"], r["url"], r["posted"]),
+                             ("EE", "cvkeskus:7", "https://www.cvkeskus.ee/muugispetsialist-tallinn-ou-7", "2026-12-08"))
+            self.assertEqual(mod.record("7", ad.replace("5 tundi tagasi", "2 päeva tagasi"))["posted"], "2026-12-06")
+            self.assertEqual(mod.record("7", ad.replace("5 tundi tagasi", "päev tagasi"))["posted"], "2026-12-07")
+            r = mod.record("7", ad.replace("5 tundi tagasi", "2 nädalat tagasi"))
+            self.assertEqual((r["posted"], r["posted_label"]), (None, "2 nädalat tagasi"))
+            self.assertEqual(mod.LIST, "https://www.cvkeskus.ee/toopakkumised")
+        finally:
+            mod.use("lt")
+
     def test_the_command_line_site_reaches_the_latvian_host(self):
         mod = self._mod()
         asked = []

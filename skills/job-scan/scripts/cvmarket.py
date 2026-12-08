@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""CV Market (`www.cvmarket.lt`, Lithuania; `www.cvmarket.lv`, Latvia, `--site lv`, #1851) — the list its server renders,
+"""CV Market (`www.cvmarket.lt`, Lithuania; `www.cvmarket.lv`, Latvia, `--site lv`, #1851; CV Keskus, `www.cvkeskus.ee`,
+Estonia, `--site ee`, #1852) — the list its server renders,
 25 ads a page: a declared sample of N pages, the site's own order.
 
   cvmarket.py list [--pages N] [--limit N]
@@ -49,6 +50,11 @@ SITES = {
            "ago": r">\s*(pirms\s+(\d+)\s*(minūt|stund|dien)\w*)\s*<", "label": r">\s*(pirms\s+[^<]{1,24}?)\s*<",
            "units": {"minūt": "minutes", "stund": "hours", "dien": "days"},
            "words": {"vakardien": 1}},  # «yesterday», seen on 16 of 125 LV ads on 2026-12-08
+    "ee": {"host": "www.cvkeskus.ee", "path": "/toopakkumised", "country": "EE", "prefix": "cvkeskus",  # #1852
+           "list_name": "Tööpakkumised",
+           "ago": r">\s*((\d+)\s*(minut|tund|päev)\w*\s+tagasi)\s*<", "label": r">\s*([^<>]{1,24}?\s+tagasi)\s*<",
+           "units": {"minut": "minutes", "tund": "hours", "päev": "days"},
+           "words": {"päev tagasi": 1}},  # «a day ago», no number — 21 of 125 EE ads on 2026-12-08
 }
 
 
@@ -228,7 +234,7 @@ def main():
     p = argparse.ArgumentParser(description="CV Market (Lithuania) — a declared sample of the list its server renders; no ad page, no description.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the first N pages of «Visi darbo skelbimai»")
-    s_.add_argument("--site", choices=sorted(SITES), default="lt", help="cvmarket.lt (default) or cvmarket.lv (#1851)")
+    s_.add_argument("--site", choices=sorted(SITES), default="lt", help="cvmarket.lt (default), cvmarket.lv (#1851) or cvkeskus.ee (#1852)")
     s_.add_argument("--pages", type=int, default=DEFAULT_PAGES)
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
