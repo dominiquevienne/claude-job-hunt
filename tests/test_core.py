@@ -78688,6 +78688,11 @@ class MustakbilPkReadsThePakistaniItemsOfItsOwnFeedAsASample(unittest.TestCase):
         self.assertNotIn("hr@x.com.pk", raw)
         by = {r["id"]: r for r in recs}
         self.assertEqual((by["3"]["withheld_fields"], by["4"]["withheld_fields"]), (["telephone"], ["e-mail"]))
+        for form in ("Call 0300-1234567", "WhatsApp +92 300 1234567", "03001234567", "+923001234567",
+                     "(042) 35761234", "UAN 111-222-333"):  # the ways a Pakistani number is written in an ad
+            out, took = mod.scrub(form)
+            self.assertEqual(took, ["telephone"], form)
+            self.assertFalse(any(c.isdigit() for c in out), form)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
