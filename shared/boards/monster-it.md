@@ -1,12 +1,14 @@
-# Board measurement — Monster Italia (`monster.it`, Italy): 403 at the root, and `monster.it` → `monster.com/it` is TWO hosts and not an arrow
+# Board measurement — Monster Italia (`monster.it`, Italy): there is no Italian job list any more — `monster.it` redirects to `www.monster.com/it/`, a CV-builder page whose only job link leads to the US site
 
-<!-- verified: 2026-10-06 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.monster.it, monster.it, www.monster.com -->
 <!-- script: none -->
 <!-- countries: IT -->
-<!-- content: measured · **read 2026-10-06: `www.monster.it/` answers HTTP 403 with 774 B** under the declared identity. **AND THE REDIRECTION IS TWO HOSTS, NOT AN ARROW: `monster.it` publishes NO readable rules (`state: no-rules`, `certain: False`, so an absence of rules and therefore open under the 2026-09-13 decision) while `www.monster.com` serves one (`state: read`, `certain: True`).** *Two different states, each guarded separately, because `robots.txt` binds a HOST and not a brand — the same shape as `inpa.gov.it` / `www.inpa.gov.it` in tranche 1.* Neither writes a **`Crawl-delay`**, so the 2 s of our own pace apply. What remains: whether `monster.com/it` serves the Italian adverts to a plain client, and borne 0 on the 403 before any browser route is considered · 2026-10-06 -->
-<!-- witness: none — a 774-byte refusal states nothing · 2026-10-06 -->
+<!-- content: measured · **a connected tab, 2026-12-08 13:45:25Z: `https://www.monster.it/robots.txt` was REDIRECTED to `https://www.monster.com/it/`**, served directly (no interstitial), titled «Monster e ilCVperfetto CV online»: 1 159 characters announcing a CV builder in partnership with ilCVperfetto, with no advert, no search and no count. Its one job link, «Trova il tuo prossimo lavoro», points to `https://www.monster.com/` (the US site). The declared client got CloudFront 403s on every address the same morning (02:37Z, #1063). **No Italian list exists to route to** · 2026-12-08 -->
+<!-- witness: none — the page lists no advert and states no figure · 2026-12-08 -->
+<!-- content-2026-10-06: measured · **read 2026-10-06: `www.monster.it/` answers HTTP 403 with 774 B** under the declared identity. **AND THE REDIRECTION IS TWO HOSTS, NOT AN ARROW: `monster.it` publishes NO readable rules (`state: no-rules`, `certain: False`, so an absence of rules and therefore open under the 2026-09-13 decision) while `www.monster.com` serves one (`state: read`, `certain: True`).** *Two different states, each guarded separately, because `robots.txt` binds a HOST and not a brand — the same shape as `inpa.gov.it` / `www.inpa.gov.it` in tranche 1.* Neither writes a **`Crawl-delay`**, so the 2 s of our own pace apply. What remains: whether `monster.com/it` serves the Italian adverts to a plain client, and borne 0 on the 403 before any browser route is considered · 2026-10-06 -->
+<!-- witness-2026-10-06: none — a 774-byte refusal states nothing · 2026-10-06 -->
 
 ## Measured 2026-10-06 under the declared identity, one guard per host form
 
@@ -22,3 +24,7 @@ the verdict is what each card records.*
 
 **No adapter is declared here, and that is the finding rather than an
 omission.**
+
+## Tab measurement, 2026-12-08
+
+Pilot's batch of 08.12 (cd), `ab`'s rule: a connected tab, `navigate` only, with no reload, interstitial, widget or ticked box. A page served = limit 0, and the browser route counts. «Just a moment» / Turnstile / captcha = limit 2, tab abandoned. The guard was taken on the exact URL before the tab, and where the client could not read the rules, they were READ IN THE TAB first. Monster no longer runs an Italian board: `monster.it` redirects to `monster.com/it/`, a CV-builder landing page, whose job link goes to the US site. No route is written, because there is no Italian list to route to. Whether this card leaves the feasible set (`route: none`) or the domain (`content: out-of-domain`) is the **owner's call**, through the pilot.
