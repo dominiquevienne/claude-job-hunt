@@ -1,4 +1,4 @@
-# Board adapter — Vagas.com (`www.vagas.com.br`, Brazil): a national board; one search's adverts, each emitted only when its own `validThrough` has not passed
+# Board adapter — Vagas.com (`www.vagas.com.br`, Brazil, #1836): a national board; one search's adverts, each emitted only when its own `validThrough` has not passed
 
 <!-- verified: 2026-12-08 -->
 
