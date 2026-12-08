@@ -73828,6 +73828,10 @@ class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCas
                          "an offer the sitemaps do not name gets the country page, not a guessed address")
         self.assertEqual(code, 6)
         self.assertIn("1 not named by the site's sitemaps", err)
+        for r in recs:
+            with self.subTest(id=r["id"]):
+                self.assertIn("DECLARED SAMPLE", r["listing_scope"] or "",
+                              "an offer without an address is still a sample's offer")
 
     def test_a_page_without_the_payload_is_a_misreading_not_an_empty_board(self):
         code, recs, err, _ = self._run({self.PAGE: (200, "<html>nothing</html>")})
