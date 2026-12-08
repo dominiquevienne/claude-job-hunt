@@ -75928,5 +75928,63 @@ class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unitte
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+
+class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.TestCase):
+    """**`cvvp.py`, 2026-12-08 (#1792).** Latvia's State Employment Agency portal: the view its own grid
+    asks, 100 a page (500 is refused), until a short page. `vieta` carries the street, and in the
+    country the property's name: the place starts at the parish, else at the town before the
+    municipality, else it is the last part — the forms below are those of the run of 2026-12-08."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_cvvp", os.path.join(SCRIPTS, "cvvp.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_the_place_never_carries_the_street_or_the_farm(self):
+        mod = self._mod()
+        for vieta, place in (("Raiņa iela 3, Sigulda, Siguldas nov.", "Sigulda, Siguldas nov."),
+                             ("Rūja, Jeri, Jeru pag., Valmieras nov.", "Jeru pag., Valmieras nov."),
+                             ("Kļavulapas, Mārupe, Mārupes nov.", "Mārupe, Mārupes nov."),
+                             ("Brīvības gatve 401, Rīga", "Rīga"),
+                             ("Rīga", "Rīga"),
+                             ("Ludza, Ludzas nov., darbs noliktavā Rīgā", "Ludza, Ludzas nov."),
+                             ("", None)):
+            self.assertEqual(mod.place_of(vieta), place, vieta)
+
+    def test_walks_to_a_short_page_and_keeps_each_vacancy_once(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        row = lambda i: {"id": i, "kla_profesija_nosaukums": "PAVĀRS", "vakances_nr": "261208-1",
+                         "uzn_uznemums_nosaukums": "SIA X", "vieta": "Raiņa iela 3, Sigulda, Siguldas nov.",
+                         "alga_no_lidz": "1200 - 1500", "publicesanas_laiks": "2026-12-08 17:01:26.278754",
+                         "aktuala_lidz": "2026-12-30"}
+        pages = {0: [row(1), row(2)], 2: [row(2), row(3)], 4: [row(4)]}
+        asked = []
+
+        def get(url):
+            off = int(re.search(r"offset=(\d+)", url).group(1))
+            asked.append(off)
+            return 200, pages.get(off, [])
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=300))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(asked, [0, 2, 4])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual(recs[0]["posted"], "2026-12-08")
+        self.assertEqual(recs[0]["place"], "Sigulda, Siguldas nov.")
+        self.assertNotIn("Raiņa", out.getvalue())
+        self.assertIn("1 repeat(s)", err.getvalue())
+
+    def test_an_answer_that_is_not_a_list_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (400, None)
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=300))
+        self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -771,6 +771,7 @@ board being covered and a card naming it.
 | eJobs (Romania) | `ejobs-ro.md` | **Measured 2026-12-08 (#1786): 403 to our client, served to a tab — 400 adverts read on the 10 pages the rules allow, against «15874 Joburi»**; route browser | — |
 | Jobnet (Denmark) | `jobnet-dk.md` | **Measured 2026-12-08 (#1789): the public employment service's API answers 401 to our client and 200 with `X-CSRF: 1` — 21 376 adverts; whether to send the header is a question to the pilot** | — |
 | Töötukassa (Estonia) | `tootukassa.md` | **Adapter `tootukassa.py` SHIPPED 2026-12-08 (#1791): the public employment service's job-offer sitemap — 1 394 offers, title from the address; the list's API is refused in writing**; no employer, no place | — |
+| CVVP, cvvp.nva.gov.lv (Latvia) | `cvvp-lv.md` | **Adapter `cvvp.py` SHIPPED 2026-12-08 (#1792): the State Employment Agency's vacancy view, walked to its end — 3 242 vacancies**; no street, no farm, no vacancy page | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
