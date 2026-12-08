@@ -72463,5 +72463,49 @@ class UmanaReadsItsJobsSitemapThenEachAdvertPageWithoutJsonLd(unittest.TestCase)
         self.assertEqual((len(rows), rc), (1, 6))
         self.assertIn("1 without a readable title", err)
 
+
+class RandstadItalyIsTheSamePlatformWithItsIndexElsewhereAndItalianNumbers(unittest.TestCase):
+    """#1082, measured LIVE 2026-12-08: `www.randstad.it/sitemap.xml` (the one `robots.txt` declares;
+    `/sitemaps/sitemap.xml` answered 404) names `sitemaps/jobs/it/sitemap-jobdetails.xml` and `-2`
+    — 9 998 adverts with the platform's JobPosting. Italian mobiles passed the shared telephone
+    pattern; a date lost its tail to the first Italian one. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1082_rs", os.path.join(SCRIPTS, "randstadfr.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    INDEX = ('<sitemapindex><sitemap><loc>https://www.randstad.it/sitemap-main.xml</loc></sitemap>'
+             '<sitemap><loc>https://www.randstad.it/sitemaps/jobs/it/sitemap-joblistings-2.xml</loc></sitemap>'
+             '<sitemap><loc>https://www.randstad.it/sitemaps/jobs/it/sitemap-jobdetails-2.xml</loc></sitemap>'
+             '<sitemap><loc>https://www.randstad.it/sitemaps/jobs/it/sitemap-jobdetails.xml</loc></sitemap></sitemapindex>')
+
+    def test_the_it_front_reads_the_index_robots_declares_and_its_two_jobdetails_files(self):
+        mod = self._mod()
+        mod.use_board("it")
+        self.assertEqual((mod.INDEX, mod.BOARD["key"], mod.BOARD["country"]),
+                         ("https://www.randstad.it/sitemap.xml", "randstad-it", "IT"))
+        asked = []
+        mod.get = lambda url, **k: asked.append(url) or self.INDEX
+        self.assertEqual(mod.job_sitemaps(), ["https://www.randstad.it/sitemaps/jobs/it/sitemap-jobdetails-2.xml",
+                                              "https://www.randstad.it/sitemaps/jobs/it/sitemap-jobdetails.xml"])
+        self.assertEqual(asked, ["https://www.randstad.it/sitemap.xml"])
+        mod.use_board("fr")
+        self.assertEqual(mod.INDEX, "https://www.randstad.fr/sitemaps/sitemap.xml")
+
+    def test_italian_numbers_are_withheld_and_dates_are_not(self):
+        mod = self._mod()
+        mod.use_board("it")
+        for s in ("chiamare 333 1234567", "3401234567", "+39 340 123 4567", "tel. 02 12345678", "0461 123456"):
+            self.assertNotRegex(mod.scrub(s), r"\d{3}", s)
+        for s in ("fino al 31.03.2027", "dal 31/03/2027", "31-03-2027", "RAL € 22.000/23.000, CCNL 2024-2026"):
+            self.assertEqual(mod.scrub(s), s)
+
+    def test_the_other_fronts_text_is_unchanged(self):
+        mod = self._mod()
+        mod.use_board("fr")
+        self.assertEqual(mod.scrub("réf. 3401234567"), "réf. 3401234567")
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
