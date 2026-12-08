@@ -1,12 +1,14 @@
-# Board measurement — GoAfrica, emploi Niger (`www.goafricaonline.com` `/ne/emploi`, Niger): the directory's Niger job section, served — **«776 résultats» over 26 pages, 30 `/ne/emploi/job-…` links on the first**; rules open; the Gabon instance has its own card; no adapter yet
+# Board adapter — GoAfrica, emploi Niger (`www.goafricaonline.com` `/ne/emploi`, Niger): the directory's Niger job section — **«776 résultats» counts every advert ever posted, and the newest was posted on 12 May 2026 and has closed**; adapter `goafrica.py --country ne`, which emits only open adverts and says «0 open today» otherwise
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.goafricaonline.com, goafricaonline.com -->
-<!-- script: none -->
+<!-- script: goafrica.py -->
 <!-- countries: NE -->
-<!-- content: measured · **`https://www.goafricaonline.com/ne/emploi` 200 ×2 (443 379 B, the body varies), Cloudflare, «Offres d'emploi, recrutement à Niamey et au Niger»; «776 résultats», a pager to 26; 30 distinct `/ne/emploi/job-<id>-<slug>` links; employers listed with their counts («ANPE Emploi 54 offres d'emploi»). Rules open for this path. The Gabon instance is card goafricaonline.md** · 2026-12-07 -->
-<!-- witness: the page's own «776 résultats» · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1572): `goafrica.py jobs --country ne` at 12:43:28Z — «0 open today»: the list (newest first) states 776 résultats over every date; 10 advert pages read, 10 expired (`validThrough` before today), the walk stopping after 10 in a row; the first advert of the list was posted 2026-05-12. Measured the same day 12:38–12:46Z: page 1 ids 19036–20149 posted 23 Apr.–12 May 2026, page 2 April 2026, page 26 Feb.–Mar. 2025; `job-20149` posted 2026-05-12, `validThrough` 2026-05-18** · 2026-12-08 -->
+<!-- content-2026-12-07: measured · **`https://www.goafricaonline.com/ne/emploi` 200 ×2 (443 379 B, the body varies), Cloudflare, «Offres d'emploi, recrutement à Niamey et au Niger»; «776 résultats», a pager to 26; 30 distinct `/ne/emploi/job-<id>-<slug>` links; employers listed with their counts («ANPE Emploi 54 offres d'emploi»). Rules open for this path. The Gabon instance is card goafricaonline.md** · 2026-12-07 -->
+<!-- witness: the list's own «776 résultats» (every date) against the adverts read: 10 read, 10 expired, 0 open · 2026-12-08 -->
+<!-- witness-2026-12-07: the page's own «776 résultats» · 2026-12-07 -->
 **Found by the Niger search of #1382 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 08:42–08:43 UTC by the declared client, the guard on the exact path first,
@@ -20,3 +22,14 @@ GET https://www.goafricaonline.com/ne/emploi              200 ×2 — «776 rés
 
 The count spans every date: a search result found offers closed in 2025, so
 the live share is the next measure.
+
+## Décision du propriétaire, 08.12 (Q14) — l'adaptateur est construit
+
+**Décision du propriétaire, 08.12 (Q14) : « 14 oui » (verbatim relayé par le pilote) — l'exclusion GoAfrica est levée pour les sections emploi ; règle du pilote du 08.12 : seules les annonces encore ouvertes sont émises, et zéro ouverte est un état, pas une panne.**
+
+`goafrica.py jobs --country ne` reads the list newest first and each advert's own `JobPosting`.
+It emits an advert only while its `validThrough` is today or later; an advert with no deadline is
+counted and not emitted. **It does not stop at the first expired advert**, because the list is
+ordered by posting date and not by deadline (`job-20149`, newer, closed on 18 May; `job-20146`,
+older, on 23 May): it stops after 10 expired adverts in a row, a declared bound. On 2026-12-08 the
+section had nothing open, and the run says so and exits 0, as `kariyerkktc.py` does.
