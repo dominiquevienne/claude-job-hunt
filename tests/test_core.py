@@ -76546,5 +76546,100 @@ class AcpeEmitsTheOpenOffersNewestFirst(unittest.TestCase):
 
 
 
+
+class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
+    """#1811: `ssngoforum.py` reads the Forum's `jobs` category through its own JSON, reads each
+    recent topic's first post, and emits a topic only when its text states a deadline of today
+    or later. The text is counted, never copied. INVENTED payloads on the live shape."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1811_ssngo", os.path.join(SCRIPTS, "ssngoforum.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _run(self, m, pages, posts, days=45):
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            if "/c/jobs/5.json" in url:
+                n = int(url.split("page=")[1]) if "page=" in url else 0
+                return 200, json.dumps({"topic_list": {"topics": pages[n] if n < len(pages) else []}})
+            tid = int(url.rsplit("/", 1)[1].split(".")[0])
+            return (200, json.dumps({"post_stream": {"posts": [{"cooked": posts[tid]}]}})) if tid in posts else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(days=days, limit=None), get, today="2026-12-08")
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    @staticmethod
+    def _t(tid, created="2026-12-07T10:00:00.000Z", pinned=False):
+        return {"id": tid, "slug": "vacancy-%d" % tid, "title": "Vacancy &amp; Driver", "created_at": created,
+                "pinned": pinned}
+
+    def test_the_deadline_is_read_in_the_forms_the_forum_writes(self):
+        m = self._m()
+        for s, want in (("Deadline: 29th December 2026 at 5:00 PM", "2026-12-29"),
+                        ("Closing date will be Thursday December 19 th , 2026", "2026-12-19"),
+                        ("submit on or before 05/01/2027", "2027-01-05"),
+                        ("Applications close 3 Jan. 2027", "2027-01-03"),
+                        ("the deadline is 31/02/2026, extended to 2026-12-30", "2026-12-30"),
+                        ("Posted 1 December 2026. Deadline: see the attached TOR", None),
+                        ("no phrase here 29 December 2026", None)):
+            with self.subTest(s=s):
+                self.assertEqual(m.deadline(s), want)
+
+    def test_only_a_stated_open_deadline_is_emitted_and_the_text_is_never_copied(self):
+        m = self._m()
+        posts = {1: "<p>Deadline: 20th December 2026. Send to hr@ngo.org</p>",
+                 2: "<p>Deadline: 08/12/2026</p>",
+                 3: "<p>Closing date 1 December 2026</p>",
+                 4: '<p>See the TOR <a href="/uploads/tor.pdf">tor.pdf</a></p>'}
+        code, recs, err, _ = self._run(m, [[self._t(0, pinned=True), self._t(1), self._t(2), self._t(3), self._t(4)]], posts)
+        self.assertIsNone(code, err)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(recs[0]["url"], "https://comms.southsudanngoforum.org/t/vacancy-1/1")
+        self.assertEqual((recs[0]["title"], recs[0]["closes"], recs[0]["posted"]),
+                         ("Vacancy & Driver", "2026-12-20", "2026-12-07"))
+        self.assertNotIn("hr@ngo.org", json.dumps(recs))
+        self.assertIn("1 past the deadline", err)
+        self.assertIn("1 stating none in their text", err)
+
+    def test_the_pinned_terms_topic_is_never_read(self):
+        m = self._m()
+        code, recs, err, calls = self._run(m, [[self._t(0, pinned=True), self._t(1)]], {1: "Deadline: 2026-12-31"})
+        self.assertFalse([c for c in calls if c.endswith("/t/0.json")])
+
+    def test_the_walk_stops_at_the_first_page_outside_the_window(self):
+        m = self._m()
+        pages = [[self._t(1)], [self._t(2, created="2026-11-20T00:00:00Z")],
+                 [self._t(3, created="2026-09-01T00:00:00Z")], [self._t(4)]]
+        posts = {i: "Deadline: 2026-12-31" for i in range(1, 5)}
+        code, recs, err, calls = self._run(m, pages, posts, days=45)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertFalse([c for c in calls if "page=3" in c], "no page is read past the first stale one")
+        self.assertIn("since 2026-10-24 (--days 45)", err)
+
+    def test_an_unreadable_topic_is_partial(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [[self._t(1), self._t(9)]], {1: "Deadline: 2026-12-31"})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("1 unreadable", err)
+
+    def test_a_list_that_is_not_the_forums_shape_is_a_misreading(self):
+        m = self._m()
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as c:
+                m.cmd_jobs(argparse.Namespace(days=45, limit=None), lambda u: (200, "<html>"), today="2026-12-08")
+        self.assertEqual(c.exception.code, m.EXIT_PARTIAL)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
