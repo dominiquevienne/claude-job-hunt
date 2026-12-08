@@ -1,11 +1,11 @@
-# Board measurement — Emploi.cf (`www.emploi.cf`, Central African Republic): the country's node of the AfricaTalents network (sibling of `emploi-tg.md`, `emploi-cm.md`) — **served to the declared client today, «62 Offres d'emploi trouvées» on `/recherche-jobs-centrafrique`**, 25 a page; the rules refuse `ClaudeBot` and `Claude-Web` by name and leave `*` open; no adapter yet
+# Board adapter — Emploi.cf (`www.emploi.cf`, Central African Republic): the country's node of the AfricaTalents network — shipped as `africatalents.py --host cf`, **«62 Offres d'emploi trouvées» on `/recherche-jobs-centrafrique`**, 25 a page, read against the count it states; the rules refuse `ClaudeBot` and `Claude-Web` by name and leave `*` open
 
 <!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.emploi.cf, emploi.cf -->
-<!-- script: none -->
+<!-- script: africatalents.py -->
 <!-- countries: CF -->
-<!-- content: measured · **`/` 200 ×2 (72 159 B, md5 98b69467d8c5 / dcbe39540363), `server: cloudflare`, «Offres d´Emploi et Recrutement en Centrafrique | Emploi.cf», the AfricaTalents network banner. `/recherche-jobs-centrafrique` 200 ×2 (137 033 B, md5 c33823641d7b / 1174e6182ae2), «62 Offres d'emploi trouvées», 25 distinct `/offre-emploi-centrafrique…` links on page 1. Rules 5 179 B: `ClaudeBot` and `Claude-Web` named with `Disallow: /`, `Claude-User` not named, `*` open — `identity()` speaks as `claude-user` (a named refusal of ClaudeBot does not bind Claude-User). The country page had found the Cloudflare managed block on 2026-09-04** · 2026-12-07 -->
+<!-- content: measured · **`africatalents.py jobs` read 62 of the 62 the list states, three pages, 2026-12-07 23:49:39Z.** Earlier the same day: **`/` 200 ×2 (72 159 B, md5 98b69467d8c5 / dcbe39540363), `server: cloudflare`, «Offres d´Emploi et Recrutement en Centrafrique | Emploi.cf», the AfricaTalents network banner. `/recherche-jobs-centrafrique` 200 ×2 (137 033 B, md5 c33823641d7b / 1174e6182ae2), «62 Offres d'emploi trouvées», 25 distinct `/offre-emploi-centrafrique…` links on page 1. Rules 5 179 B: `ClaudeBot` and `Claude-Web` named with `Disallow: /`, `Claude-User` not named, `*` open — `identity()` speaks as `claude-user` (a named refusal of ClaudeBot does not bind Claude-User). The country page had found the Cloudflare managed block on 2026-09-04** · 2026-12-07 -->
 <!-- witness: the list states «62 Offres d'emploi trouvées» · 2026-12-07 -->
 **Found by the Central African Republic search of #1367 (a country never
 searched) — the hosts the country page already named first, then a search —
@@ -20,3 +20,12 @@ GET https://www.emploi.cf/recherche-jobs-centrafrique   200 ×2 — «62 Offres 
 
 Its siblings were read by a browser in September (`emploi-tg.md`: 130 against
 131 stated); this node answers plain HTTP today.
+
+## Shipped 2026-12-07 — `africatalents.py --host cf` (#1536)
+
+**A network adapter with one node in its table.** The siblings (`emploi-tg.md`, `emploi-cm.md`, `emploisenegal.md`, `emploi-ci.md`) were read in a browser in September because the transport refused a plain client; this node served the declared client today, so `BOARDS` holds it alone. **A sibling joins the table when it is exercised over HTTP, never by analogy**, and an unexercised host is refused before any request.
+
+**The rules.** `ClaudeBot` and `Claude-Web` get `Disallow: /`; `*` gets `Allow: /` with `Content-Signal: search=yes,ai-train=no,use=reference`. `Claude-User` falls under `*` (owner, 2026-09-07); fetching an offer for the user who asked is the `use=reference` the operator grants, and nothing is trained. No `Crawl-delay`; 2 s are ours.
+
+**Run against the live host, 2026-12-07 23:49:39Z: three pages, 62 distinct of the 62 stated**, each with the recruiter by name, the date, education, experience, contract, regions and key skills. The card's description excerpt is free text and goes through the e-mail and telephone scrub (8+ digits, dates kept); none withheld that evening.
+
