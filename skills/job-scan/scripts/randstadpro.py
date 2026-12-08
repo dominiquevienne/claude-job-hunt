@@ -52,8 +52,9 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.randstadprofessional.fr"
 INDEX = f"https://{HOST}/offres/"
+# A region list carries `id=N`; `/emploi/deposer-mon-cv/` (the CV form) does not, so the pattern
+# alone keeps it out — no exclusion list is needed.
 REGION = re.compile(r'href="(https://www\.randstadprofessional\.fr/emploi/([a-z0-9-]+)/id=(\d+)/)"')
-NOT_REGIONS = {"deposer-mon-cv"}
 ARTICLE = re.compile(r'(?s)<article class="item[^"]*">(.*?)</article>')
 HEADLINE = re.compile(r'(?s)<h2[^>]*>\s*<a href="(https://www\.randstadprofessional\.fr/offre/([^/"]+)/[^"]*)"[^>]*>(.*?)</a>')
 DATE = re.compile(r'(?s)<span class="date">(.*?)</span>')
@@ -125,7 +126,7 @@ def regions(page):
     """[(slug, list URL)] in the page's order, each once."""
     out, seen = [], set()
     for url, slug, _ in REGION.findall(page):
-        if slug not in NOT_REGIONS and slug not in seen:
+        if slug not in seen:
             seen.add(slug)
             out.append((slug, url))
     return out
