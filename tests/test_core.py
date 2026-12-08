@@ -73065,5 +73065,9 @@ class JoobleReadsOnlyItsAdvertFilesAndKeepsTheNegativeIds(unittest.TestCase):
         self.assertNotIn("02 47", json.dumps(rows))
         self.assertEqual(sum("/jdp/" in u for u in asked), 2)
 
+    def test_the_limit_bounds_the_adverts_read_not_only_those_emitted(self):
+        rows, err, rc, asked = self._run("cmd_search", argparse.Namespace(files=1, limit=1))
+        self.assertEqual((len(rows), sum("/jdp/" in u for u in asked)), (1, 1))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
