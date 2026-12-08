@@ -1,11 +1,11 @@
-# Board adapter — EthiopiaWork (Ethiopia): reopened by the 2026-09-07 doctrine, and the transport refuses the client with a static 403 — and served to a browser
+# Board adapter — EthiopiaWork (`www.ethiopiawork.com`, Ethiopia): an AfricaWork node, the English template — shipped as `africatalents.py --host et` over plain HTTP, **122 of the 122 «Job ads found» on 2026-12-08**; the browser route of September is kept as a fallback
 
 <!-- verified: 2026-09-13 -->
 
 <!-- hosts: www.ethiopiawork.com, ethiopiawork.com -->
-<!-- script: none -->
+<!-- script: africatalents.py -->
 <!-- countries: ET -->
-<!-- content: measured · **87 distinct advertisement addresses** over `/job-vacancies-search-ethiopia?page=0…` (25 + 25 + 25 + 12; the next page empty), read from a connected browser tab, **against «87 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
+<!-- content: measured · **over plain HTTP, `africatalents.py jobs --host et` read 122 of the 122 «Job ads found» on `/job-vacancies-search-ethiopia`, five pages, 2026-12-08 00:22:18–00:22:58Z, at the host's `Crawl-delay: 10`.** In September: **87 distinct advertisement addresses** over `/job-vacancies-search-ethiopia?page=0…` (25 + 25 + 25 + 12; the next page empty), read from a connected browser tab, **against «87 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «87 Job ads found», read on every page of the walk and printed beside the distinct count («87 emitted, site states 87 — equal») · 2026-09-13 -->
 <!-- route: browser · 87 · 2026-09-13 -->
 
@@ -80,3 +80,12 @@ JobPosting read tolerantly → close.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Same 1 836-byte managed block and same 25-byte refusal** as the AfricaWork hosts of lots 1–2 — **one read of this host, dated, not a verdict copied from a sibling**: under this very file, lot 2 found five static refusals and two challenges.
+
+## Shipped 2026-12-08 — `africatalents.py --host et` (#1662)
+
+**The node serves the declared client now.** In September it was read in a browser; on 2026-12-08 the rules (the same 5 179-byte file as `www.emploi.cf`: `ClaudeBot` and `Claude-Web` refused by name, `*` open with `Content-Signal: … use=reference` and `Crawl-delay: 10`) and the list answered plain HTTP.
+
+**The English template.** `/job-vacancies-search-ethiopia` states «**122** Job ads found», 25 cards a page by `?page=N`; the facts are «Education level», «Experience level», «Proposed contract», «Region of», «Key Skills». **Two of the 122 addresses carry no `-<id>`** (`/job-vacancies-ethiopia/electrical-engineer-…-addis-ababa`): the first reading called them unreadable (120 of 122); the slug is now their key, and the run read 122 of 122.
+
+Not in the fabricated `*jobsearch.com` network (a different host family, a different template).
+

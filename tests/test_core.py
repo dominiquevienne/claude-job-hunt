@@ -73495,5 +73495,59 @@ class DubizzleWalksItsOwnNextLinkAndSaysWhenTheHostStopsAtAThousand(unittest.Tes
         self.assertEqual((len(rows), rc), (1, 6))
         self.assertIn("pager is being ignored", err)
 
+
+class AfricaTalentsTakesTheEnglishTemplateAndAnAddressWithoutItsNumber(unittest.TestCase):
+    """#1662 / #1661, exercised LIVE 2026-12-08: `www.ethiopiawork.com` is the English template
+    («122 Job ads found», «Education level», «Proposed contract») — 122 of 122 at 00:22Z; on
+    both new nodes some addresses carry no `-<id>` («…-tax-compliance-officer-bamako»), and the
+    slug is then the key. Cards INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1662_at", os.path.join(SCRIPTS, "africatalents.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(path):
+        return (f'<div class="card card-job" data-href="x"> <div class="card-job-detail"> <h3><a href="{path}" title="T">Sales Representative - Addis Ababa </a></h3>'
+                '<a href="/recruiter/100745" class="card-job-company company-name">Acme PLC</a><div class="card-job-description"><p> We hire. </p> <a href="#">+more</a></div><ul>'
+                '<li>Education level : <strong>Bachelor</strong></li><li> Proposed contract : <strong>Permanent contract</strong> </li>'
+                '<li>Region of : <strong>Addis Ababa</strong></li><li>Key Skills : <strong>Sales</strong></li></ul><time datetime="2026-12-07">07.12.2026</time></div></div>')
+
+    def _run(self, host, pages):
+        mod = self._mod()
+        asked, it = [], iter(pages)
+        def fake(url):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(host=host, limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_the_english_template_and_a_slug_key(self):
+        page = ('<h2 class="page-search-title"><span>2</span> Job ads found</h2>'
+                + self._card("/job-vacancies-ethiopia/sales-representative-addis-ababa-84935")
+                + self._card("/job-vacancies-ethiopia/electrical-engineer-addis-ababa"))
+        rows, err, rc, asked = self._run("et", [(200, page)])
+        self.assertEqual((len(rows), rc), (2, 0), err)
+        self.assertEqual(asked, ["https://www.ethiopiawork.com/job-vacancies-search-ethiopia"])
+        self.assertEqual([r["ledger_id"] for r in rows], ["ethiopiawork:84935", "ethiopiawork:electrical-engineer-addis-ababa"])
+        r = rows[0]
+        self.assertEqual((r["country"], r["education"], r["contract"], r["regions"], r["skills"], r["employer"]),
+                         ("ET", "Bachelor", "Permanent contract", "Addis Ababa", "Sales", "Acme PLC"))
+
+    def test_the_seven_nodes_not_served_steadily_are_refused_before_any_request(self):
+        for sibling in ("bf", "www.emploiburkina.com", "www.emploi.ga", "www.emploi.ma", "www.ghanajob.com",
+                        "www.liberiawork.com", "www.namijob.com", "www.southsudanjob.com"):
+            rows, err, rc, asked = self._run(sibling, [])
+            self.assertEqual((rows, rc, asked), ([], 2, []), sibling)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
