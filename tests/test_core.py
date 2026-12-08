@@ -76425,6 +76425,17 @@ class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
         self.assertNotIn("2345", out)
         self.assertNotIn("02-", out, "the area code goes with the number")
 
+    def test_not_after_is_a_price_guard_and_nothing_else(self):
+        """#1812 follow-up: `not_after="/.-"` re-opened the leak for a number after `-`, `.` or
+        `/`. Only a currency sign is accepted; anything else is refused when the module loads."""
+        for bad in ("/", ".", "-", ":", "\u00a0", " ", "a", "聯", "$/"):
+            with self.subTest(not_after=bad):
+                with self.assertRaises(ValueError):
+                    self.w.phone(self.BODY, not_after=bad)
+        for good in ("$", "$€", "$£€", "¥₩₹"):
+            with self.subTest(not_after=good):
+                self.assertNotIn("0912345678", self.w.phone(self.BODY, not_after=good).sub("<P>", "王先生-0912345678"))
+
     def test_no_adapter_carries_its_own_unicode_bound_on_a_number(self):
         import glob
         own = []
@@ -76443,7 +76454,10 @@ class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
                 bodies += 1
                 rx = self.w.phone(ast.literal_eval(body), ast.literal_eval(extra) if extra else "")
                 digits = "۰۹۱۲۳۴۵۶۷۸" if "۰" in body else "0912345678"
-                for s in ("聯絡人" + digits, "هاتف" + digits, "тел" + digits, digits + "聯絡"):
+                for s in ("聯絡人" + digits, "هاتف" + digits, "тел" + digits, digits + "聯絡",
+                          # punctuation glued on the left: the four adapters of #1820 had it in `not_after`
+                          "王先生-" + digits, "Tel." + digits, "Tel/" + digits, "Tel:" + digits,
+                          "Tel\u00a0" + digits):
                     with self.subTest(adapter=os.path.basename(path), text=s):
                         self.assertNotIn(digits, rx.sub("<P>", s))
         self.assertGreaterEqual(bodies, 103, "the adapters using `_withheld.phone` have vanished — real, or quiet")

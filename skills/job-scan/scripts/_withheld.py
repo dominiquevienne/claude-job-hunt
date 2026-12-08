@@ -420,8 +420,21 @@ def withheld_a_contact(names, reached_a_person=False):
 PHONE_LEFT_CLASS = r"A-Za-z_\d"
 
 
+# `not_after` is a PRICE guard and nothing else (#1812 follow-up, 2026-12-08). Every other
+# character in the left bound re-opens the leak: `not_after="/.-"` let «王先生-0912345678»,
+# «Tel.0912345678» and «Tel/0912345678» through, measured on the four adapters of #1820
+# before they merged. A currency sign is the only thing that legitimately sits glued to a
+# long run of digits that is not a number someone dials.
+CURRENCY = frozenset("$€£¥₩₹₽₺₦₵₱฿₫₪₸₴₲₡₭₮﷼")
+
+
 def phone(body, not_after=""):
-    """The adapter's own `body` between the shared ASCII bounds. `not_after`: extra
-    characters that may not precede the number (an adapter's price guard)."""
-    extra = "".join("\\" + c if c in "\\]^-" else c for c in not_after)
+    """The adapter's own `body` between the shared ASCII bounds. `not_after`: currency signs
+    that may not precede the number (an adapter's price guard) — anything else is refused."""
+    other = sorted(set(not_after) - CURRENCY)
+    if other:
+        raise ValueError(f"not_after={not_after!r}: {other} are not currency signs. A character "
+                         f"in the left bound lets a number written after it go out unscrubbed "
+                         f"(#1812); only a price guard belongs here.")
+    extra = "".join(not_after)
     return _re.compile(r"(?<![" + PHONE_LEFT_CLASS + extra + r"])" + body + r"(?![A-Za-z_\d])")
