@@ -12078,6 +12078,74 @@ class OlxUaIsPartitionedUnderItsCapAgainstTheTotalItStates(unittest.TestCase):
         self.assertIn("unread after three tries «B › Y» from offset 2 (HTTP 500)", err.getvalue())
 
 
+class JobMasterIsASampleOfPageOneThatStopsAtTheLogin(unittest.TestCase):
+    """**`jobmaster.py`, 2026-12-08 (#1528).** Every page past the first answers a 302 towards the
+    login, and the anonymous quota can turn page 1 into the same 302: the adapter reads page 1 of
+    each region the front links, says N read against M announced, and stops at the first redirect
+    to the login, exit partial, naming what it did not reach. Mutated (`-B`, detached copy): the
+    region dedup removed → the fake refuses a second visit, reddens; the posting dedup removed →
+    the promoted card twice, reddens; «חסוי» kept as employer → reddens; the stop at the login
+    removed (the wall re-raised) → the exit assertion reddens; the description kept → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobmaster", os.path.join(SCRIPTS, "jobmaster.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _regular(n, employer):
+        return ('<article id="misra%d" class="CardStyle JobItem font14 " tabindex="0">'
+                '<a class="CardHeader View_Job_Details" href=\'/jobs/checknum.asp?key=%d\'> ממונה בטיחות </a>'
+                '<div class="paddingTop10px"><span class="Gray"> פורסם לפני 2 שעות </span> ע"י '
+                '<a class="font14 CompanyNameLink" href="/jobs/checkhevra/?cs=X"><span>%s</span></a></div>'
+                '<ul><li class="jobLocation"><a href="/jobs/l-x/">חיפה</a> , <a href="/jobs/l-y/">עפולה</a></li>'
+                '<li tabindex="0" class="jobType"><a href="/jobs/q-z">משרה מלאה</a></li>'
+                '<div class="jobShortDescription Gray">התקשרו 050-1234567</div></ul></article>') % (n, n, employer)
+
+    @staticmethod
+    def _promoted(n):
+        return ('<article \n id="Mekudam%d"\n data-jobNum="%d" class="CardStyle JobItem font14 Mekudam Point">'
+                '<a href="/jobs/checknum.asp?key=%d"><div class="CardHeader" style="x"> QA Specialist </div></a>'
+                '<div><span class="font14 ByTitle">חסוי</span></div><ul><li data-test="t" class="jobLocation" title="t">'
+                '<a href="/jobs/l-k/">פארק תעשיות כנות</a></li><li tabindex="0" class="jobType"><a href="/jobs/q-z">משרה מלאה</a></li></ul></article>') % (n, n, n)
+
+    def test_page_one_of_each_region_then_the_login_stops_the_run(self):
+        mod = self._mod()
+        north, haifa, eilat = (mod.BASE + "/jobs/l-%s/" % x for x in ("%D7%A6%D7%A4%D7%95%D7%9F", "haifa", "eilat"))
+        front = "".join('<a href="%s">x</a>' % u for u in (north, haifa, north, eilat))
+        pages = {mod.FRONT: front,
+                 north: '<div class="getTotalQuestions" style="display: none; ">2,198</div>' + self._promoted(9939412) + self._regular(9911525, "FindU גיוס והשמה"),
+                 haifa: '<div class="getTotalQuestions">933</div>' + self._promoted(9939412) + self._regular(9935703, "תיגבור")}
+        asked = []
+
+        def get(url):
+            if url in asked:
+                raise AssertionError(f"a region asked twice: {url}")
+            asked.append(url)
+            if url == eilat:
+                raise mod.LoginWall("https://account.jobmaster.co.il/?r=x")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        ended = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except BaseException as e:  # noqa: B036 -- the wall must END the run, never escape it
+                ended = e
+        self.assertIsInstance(ended, SystemExit, f"the login wall must end the run partial, not escape: {ended!r}")
+        self.assertEqual(ended.code, mod.EXIT_PARTIAL)
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([(r["id"], r["promoted"]) for r in rows], [("9939412", True), ("9911525", False), ("9935703", False)])
+        self.assertEqual((rows[0]["employer"], rows[0]["places"], rows[1]["employer"], rows[1]["places"], rows[1]["job_type"], rows[1]["posted_as_written"]),
+                         (None, ["פארק תעשיות כנות"], "FindU גיוס והשמה", ["חיפה", "עפולה"], "משרה מלאה", "פורסם לפני 2 שעות"))
+        self.assertNotIn("050-1234567", out.getvalue())
+        self.assertIn("page 1 of 2 of the 3 region(s) the front links; **3 distinct posting(s) emitted**", err.getvalue())
+        self.assertIn("צפון: 2 read of 2198 announced, 2 new", err.getvalue())
+        self.assertIn("1 region(s) not reached, not retried.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
