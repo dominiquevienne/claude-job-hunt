@@ -428,13 +428,104 @@ PHONE_LEFT_CLASS = r"A-Za-z_\d"
 CURRENCY = frozenset("$€£¥₩₹₽₺₦₵₱฿₫₪₸₴₲₡₭₮﷼")
 
 
-def phone(body, not_after=""):
+# #1829 (2026-12-08): a SHORT number after a phone cue. The adapters' bodies require 7 to 9
+# digits; a number of 4 to 7 digits leaked whenever its country's plan has one (the
+# Maldives: «Driver (call 7771234)», measured by ab). Lowering every body to 4 digits would eat
+# years, salaries and room numbers, so a short number is withheld ONLY when a phone cue
+# stands right before it — «Tel: 2345», «電話：2345678», «هاتف 123456». The cue is not
+# consumed (look-behind), only the number is. Applied by `phone()` itself, so every call
+# site carries it without being edited. A bare 7-digit number with no cue is the business of
+# the adapters whose country writes one: their body goes to `{5,}` (see the corpus test).
+#
+# Each language lists the countries whose ITU national numbering plan was READ to establish
+# that it has numbers shorter than the bodies' minimum (document id T0202…, posted date, on
+# www.itu.int/oth/T0202): the lengths are in #1829. A cue word is what a person writes before
+# a number in that language; it is not a length, and it is not guessed from the plan.
+PHONE_CUES = (
+    ("English", ("tel", "tel no", "telephone", "phone", "ph", "mobile", "mob", "cell", "call",
+                 "whatsapp", "hotline", "contact"),
+     "GB T02020000DD0004 2025-02-28, IE T02020000680001 2018-09-10, KE T02020000700008 2020-11-30, "
+     "GY T020200005D0020 2026-11-12, BN T020200001F0002 2014-07-28, MU T02020000880015 2025-11-28, "
+     "FK T02020000460002 2020-07-28, BT T02020000190005 2025-10-09, LK T02020000C30001 2009-09-28, "
+     "NANP: AG T02020000080001 2007-02-12, BB T02020000130003 2022-03-25, BM T02020000180004 "
+     "2024-03-14, BS T02020000100003 2017-10-13, JM T020200006C0002 2019-07-17, KY T02020000270015 "
+     "2026-02-26, LC T02020000B10002 2014-04-24, TT T02020000D40015 2023-02-14, VC "
+     "T02020000B30003 2022-08-12, PR T02020000AA0001 2006-07-20"),
+    ("Spanish", ("tel", "teléfono", "telefono", "tlf", "cel", "celular", "móvil", "movil",
+                 "llamar", "llame", "whatsapp", "wsp"),
+     "AR T02020000090001 2011-12-16, BO T020200001A0001 2006-07-20, CO T020200002C0002 2020-01-27, "
+     "DO T020200003C0001 2010-06-04, EC T020200003D0001 2012-09-20, MX T020200008A0004 2024-08-30, "
+     "PE T02020000A60001 2010-09-07, PY T02020000A50002 2021-10-07, UY T02020000E00001 2014-02-20, "
+     "VE T02020000E30002 2025-06-30, PA (ITU links the regulator), PR T02020000AA0001 2006-07-20"),
+    ("Portuguese", ("telefone", "telemóvel", "telemovel", "tel", "contacto", "ligar"),
+     "CV T02020000260002 2022-01-11, TL T02020000D00002 2013-04-23"),
+    ("French", ("tél", "tel", "téléphone", "telephone", "portable", "gsm", "appelez", "contact"),
+     "LU T020200007D0002 2021-05-31, CD T02020000370001 2013-02-26"),
+    ("Dutch / Papiamento", ("tel", "telefoon", "bel", "mob"),
+     "AW T020200000B0001 2011-04-18, SR T02020000C50006 2026-07-14"),
+    ("Arabic", ("هاتف", "الهاتف", "تلفون", "جوال", "الجوال", "موبايل", "اتصال", "للتواصل", "واتساب",
+                "رقم الهاتف"),
+     "SY T02020000C90005 2026-07-30, YE T02020000E70004 2026-10-29"),
+    ("Persian / Dari / Pashto", ("تلفن", "تلفون", "تیلفون", "شماره تماس", "تماس", "موبایل", "همراه",
+                                 "واتساپ"),
+     "IR T02020000660035 2026-10-01, AF T02020000010003 2017-03-30"),
+    ("Burmese", ("ဖုန်း", "ဆက်သွယ်ရန်"), "MM T02020000920024 2025-05-14"),
+    ("Lao", ("ໂທ", "ເບີໂທ"), "LA T02020000750001 2011-02-15"),
+    ("Kyrgyz / Russian", ("тел", "телефон", "моб", "байланыш"), "KG T02020000740008 2025-08-20"),
+    ("Mongolian", ("утас", "холбоо барих"), "MN T020200008E0008 2026-03-12"),
+    ("Hungarian", ("tel", "telefon", "mobil"), "HU T02020000610006 2026-04-30"),
+    ("Slovak / Slovene / Croatian / Bosnian", ("tel", "telefon", "mob", "mobitel", "kontakt"),
+     "SK T02020000BD0003 2023-07-11, SI T02020000BE0002 2018-09-10, HR T02020000320003 2016-05-13, "
+     "BA T020200001B0001 2017-05-15"),
+    ("Icelandic", ("sími", "simi"), "IS (ITU links the regulator)"),
+    ("Sinhala / Tamil", ("දුරකථන", "தொலைபேசி"), "LK T02020000C30001 2009-09-28"),
+    ("Swahili", ("simu", "piga"), "KE T02020000700008 2020-11-30"),
+    ("Somali", ("tel", "telefoon", "wac"), "SO T02020000C00005 2025-01-31"),
+)
+PHONE_CUE_SEPARATORS = ("", " ", ":", ": ", " :", " : ", ".", ". ", ".:", ".: ", "：", "： ", "-",
+                        " - ", "/", " / ", "#", " #", "# ", " #:", "(", " (", " no ", " no. ",
+                        " nº ", " n° ")
+
+
+def _cued():
+    """Look-behinds grouped by width (Python wants each one fixed-width; same-width
+    alternatives are allowed), case-insensitive; then 4 to 7 digits, counted, that end there."""
+    by = {}
+    for _, words, _ in PHONE_CUES:
+        for w in words:
+            for sep in PHONE_CUE_SEPARATORS:
+                by.setdefault(len(w + sep), set()).add(_re.escape(w + sep))
+    behind = "|".join("(?<=" + "|".join(sorted(v)) + ")" for _, v in sorted(by.items()))
+    # a bare year (1900–2099) after «call» or «contact» is a year, not a number
+    return (r"(?=[+(\d])(?i:" + behind + r")(?!(?:19|20)\d\d(?![\s().\-]?\d))"
+            r"\+?\(?\d(?:[\s().\-]?\d){3,6}"
+            r"(?![A-Za-z_\d])(?![\s().\-]?\d)")
+
+
+PHONE_CUED = _cued()
+
+
+# #1829: a 7-digit number counted in DIGITS — at most one separator between two digits. The
+# bodies count characters (`\d[\d\s().\-]{6,}\d`), so lowering their minimum lets a salary
+# range through as well: «$500-600 Monthly» became «$[telephone withheld]» (jobcentrebrunei,
+# caught by its own test). Seven digits, counted, keep «500-600» and take «234-5678».
+# Neither end may continue the number through a separator: «20.000-25.000 lei» is not
+# «20.000-25» (measured on the Latin corpus, 3 titles).
+PHONE_SEVEN = r"(?<!\d)(?<!\d[\s.\-])\d(?:[\s.\-]?\d){6}(?![\s().\-]?\d)"
+
+
+def phone(body, not_after="", seven=False):
     """The adapter's own `body` between the shared ASCII bounds. `not_after`: currency signs
-    that may not precede the number (an adapter's price guard) — anything else is refused."""
+    that may not precede the number (an adapter's price guard) — anything else is refused.
+    `seven=True`: the adapter's country writes 7-digit numbers (its ITU plan, #1829) — a bare
+    7-digit number is withheld too."""
     other = sorted(set(not_after) - CURRENCY)
     if other:
         raise ValueError(f"not_after={not_after!r}: {other} are not currency signs. A character "
                          f"in the left bound lets a number written after it go out unscrubbed "
                          f"(#1812); only a price guard belongs here.")
     extra = "".join(not_after)
-    return _re.compile(r"(?<![" + PHONE_LEFT_CLASS + extra + r"])" + body + r"(?![A-Za-z_\d])")
+    if seven:
+        body = r"(?:" + body + r"|" + PHONE_SEVEN + r")"
+    return _re.compile(r"(?:(?<![" + PHONE_LEFT_CLASS + extra + r"])" + body + r"(?![A-Za-z_\d]))"
+                       r"|(?:" + PHONE_CUED + r")")

@@ -77,7 +77,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
 CARD_RE = re.compile(r'<div class="col-md-12 smallcardstyle">(.*?)(?=<div class="col-md-12 smallcardstyle">|<div class="taglib-search-iterator|</section>)', re.S)
 HREF_RE = re.compile(r'<a\s[^>]*href="([^"]+)"', re.S)
 TITLE_RE = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S)

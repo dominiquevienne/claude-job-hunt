@@ -64,7 +64,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
 STRIP_RE = re.compile(r"(?s)<style.*?</style>|<script.*?</script>")
 STATED_RE = re.compile(r"number'>([\d,]+)</span>\s*Jobs Found", re.I)
 ITEM_RE = re.compile(r'<div class="serp-item">(.*?)(?=<div class="serp-item">|<div class="search__pagination|\Z)', re.S)

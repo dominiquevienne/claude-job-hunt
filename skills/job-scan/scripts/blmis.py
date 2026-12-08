@@ -72,7 +72,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «+975 17 12 34 56», «17123456»: 8+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)   # «+975 17 12 34 56», «17123456»: 8+ digits with separators
 INITIAL_RE = re.compile(r'wire:initial-data="([^"]+)"')
 AUDIT = ("created_by", "updated_by", "edited_by", "deleted_by", "action_remarks",
          "is_deleted", "is_completed", "deleted_at", "edited_at")     # the ministry's bookkeeping, not the vacancy

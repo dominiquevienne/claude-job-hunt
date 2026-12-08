@@ -100,7 +100,7 @@ COUNT_RE = re.compile(r"\(\s*([\d۰-۹٠-٩,،]+)\s*موقعیت\s*باز\s*\)")
 ITEM_RE = re.compile(r'Repeater1\$ctl(\d+)\$(HideAgahiID|HideDaste|hideKarfarmaID|HideShahr)"[^>]*value="([^"]*)"')
 LABEL_RE = re.compile(r'id="ContentPlaceHolder1_Repeater1_(\w+?)_(\d+)"[^>]*>(.*?)</(?:span|div|p|li|a)>', re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€")
+PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€", seven=True)
 LOGIN_SALARY = "برای مشاهده حقوق"
 _PACE = Pace(HOST, own=2.0)
 

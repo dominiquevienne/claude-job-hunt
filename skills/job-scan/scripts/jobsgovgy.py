@@ -87,7 +87,7 @@ CAT_COUNT_RE = re.compile(r"\((\d+)\)")
 DL_RE = re.compile(r"(Experience|Job category|Salary|Apply before|Job Type|Posted Date)\s*:?\s*</[^>]+>\s*(?:<[^>]+>\s*)*([^<]+)", re.S)
 LOC_RE = re.compile(r">\s*([^<>]{2,80}?,\s*Guyana)\s*<", re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€", seven=True)
 _PACE = Pace(HOST, own=2.0)
 
 

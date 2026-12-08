@@ -105,7 +105,7 @@ RETRY_WAIT = 15
 REFUSED_KEYS = ("sort", "posted")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 FA_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
-PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€")
+PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€", seven=True)
 # **Five seconds, though the group that applies to us imposes none.** The file names ClaudeBot and gives it
 # `Crawl-delay: 5`; `Claude-User` falls into `*`, which has no delay. Taking the faster path would be reading
 # the host's silence as a permission it plainly did not intend.

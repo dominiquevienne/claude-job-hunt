@@ -92,7 +92,7 @@ AD_PATH_RE = re.compile(r"^/jobs/([A-Za-z0-9]+)/(.*)$")
 PAGER_RE = re.compile(r"[?&]page=(\d+)")
 GENDER_RE = re.compile(r"جنسیت")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€")
+PHONE_RE = _withheld.phone(r"\+?[\d۰-۹][\d۰-۹\s().\-]{7,}[\d۰-۹]", not_after="$€", seven=True)
 _PACE = Pace(HOST, own=2.0)
 
 
