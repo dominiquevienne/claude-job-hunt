@@ -369,16 +369,17 @@ full list is in `shared/pipeline-format.md`):
 - Ads whose stack is explicitly foreign to the candidate.
 - Anything breaching the commute filter below.
 - Anything already in the exclusion set from step 0.
-- **Anything whose `duplicate_of` is in that set.** Three adapters publish it
+- **Anything whose `duplicate_of` is in that set.** Four adapters publish it
   and this step used to read none of them — see below.
 - **Anything the company index from step 0 matches to an existing row for a
   comparable role** — see below.
 
 ### Cross-board duplicates: read `duplicate_of` first
 
-**Some boards tell you outright.** `job-room`, `France Travail` and
-`La Bonne Alternance` syndicate ads from boards this plugin already sweeps,
-and each publishes the other board's own id in the ledger's namespace:
+**Some boards tell you outright.** `job-room`, `France Travail`,
+`La Bonne Alternance` and `Angajat.md` syndicate ads from boards this plugin
+already sweeps, and each publishes the other board's own id in the ledger's
+namespace (Angajat.md: `rabotamd:<n>` on its Rabota.md relays, #1498):
 
 ```
   ledger_id     : job-room:<uuid-A>

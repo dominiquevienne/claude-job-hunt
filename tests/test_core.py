@@ -5721,7 +5721,7 @@ class TheDeclaredDuplicateIsALedgerId(unittest.TestCase):
                                 "change or this went quiet")
         # the skill names boards in prose, so match on the board's own words
         WORDS = {"jobroom": "job-room", "francetravail": "france travail",
-                 "labonnealternance": "la bonne alternance"}
+                 "labonnealternance": "la bonne alternance", "angajat_md": "angajat.md"}
         missing = [e for e in emitters
                    if WORDS.get(e, e.replace("_", " ")) not in skill]
         self.assertEqual(missing, [],
@@ -12506,7 +12506,7 @@ class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
     copy): the offset advanced by one page number instead of a page of records → reddens (the fake
     refuses an offset the count does not cover); the walk stopped at offset == `rowCount` → reddens (the
     repeat pushed the fourth offer to offset 4); the dedup removed → reddens; `companyEmail` emitted
-    → reddens; `byAgreement` no longer winning over `salaryType` → reddens; a relayed offer given
+    → reddens; `duplicate_of` dropped from a Rabota.md relay → reddens; `byAgreement` no longer winning over `salaryType` → reddens; a relayed offer given
     the portal's own address → reddens."""
 
     def _mod(self):
@@ -12558,14 +12558,15 @@ class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
                          ("https://angajat.md/jobPosition/id-1", "Contabil 1", "SRL 1", "CHIŞINĂU", "2026-12-07",
                           9000, 12000, "fixed", 2))
         self.assertEqual(rows[1]["pay_kind"], "negotiable")
-        self.assertEqual((rows[2]["url"], rows[2]["relayed_from"], rows[2]["pay_kind"]),
-                         ("https://rabota.md/ro/locuri-de-munca/contabil/1", "Rabota.md", "by_agreement"))
+        self.assertEqual((rows[2]["url"], rows[2]["relayed_from"], rows[2]["pay_kind"], rows[2]["duplicate_of"]),
+                         ("https://rabota.md/ro/locuri-de-munca/contabil/1", "Rabota.md", "by_agreement", "rabotamd:1"))
+        self.assertEqual([r["duplicate_of"] for r in rows if r["id"] != "id-3"], [None, None, None])
         for r in rows:
             self.assertFalse({"companyEmail", "companyPhone", "email", "companyWebsite", "description",
                               "companyDescription"} & set(r), r)
             self.assertNotIn("@", json.dumps(r))
         self.assertIn("3 request(s) of 2: **4 distinct offer(s) emitted**; 1 repeat(s) met", err.getvalue())
-        self.assertIn("1 relayed from another system. An offer is not a post: 8 post(s) over them.", err.getvalue())
+        self.assertIn("1 relayed from another system, 1 naming a Rabota.md advert (`duplicate_of`). An offer is not a post: 8 post(s) over them.", err.getvalue())
         self.assertIn("4 read, the search states 4 — equal.", err.getvalue())
 
 

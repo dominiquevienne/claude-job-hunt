@@ -5,7 +5,7 @@
 <!-- hosts: angajat.md, www.angajat.md, api.angajat.md -->
 <!-- script: angajat_md.py -->
 <!-- countries: MD -->
-<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1498): `POST https://api.angajat.md/Search/GetJobOffers` — the route the public `jobOffers` chunk calls, its host named by the app's own `constants.json` — with the page's own status filter, `pageFrom` a record offset, 100 per request. `angajat_md.py list` (09:37–09:41 UTC): 94 requests, 9 347 distinct offers, the search's `rowCount` 9 347 — equal; 19 834 posts over them; 7 125 relayed from another system (Rabota.md 6 713, Cariere.gov.md 412), their own `jobOfferLink` emitted as given. Pay bounds on 5 451, kind as the front classifies it (fixed 5 438, negotiable 3 908, by agreement 1). Contacts (`companyEmail`, `companyPhone`, `email`, `companyWebsite`) and both description texts are never emitted. `api.angajat.md/robots.txt` 404 — no rules, certain** · 2026-12-08 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1498): `POST https://api.angajat.md/Search/GetJobOffers` — the route the public `jobOffers` chunk calls, its host named by the app's own `constants.json` — with the page's own status filter, `pageFrom` a record offset, 100 per request. `angajat_md.py list` (09:37–09:41 UTC): 94 requests, 9 347 distinct offers, the search's `rowCount` 9 347 — equal; 19 834 posts over them; 7 125 relayed from another system (Rabota.md 6 713, Cariere.gov.md 412), their own `jobOfferLink` emitted as given, and the 6 713 Rabota.md relays carry `duplicate_of: rabotamd:<n>` — the id `rabotamd.py` (#1500) keys them on. Pay bounds on 5 451, kind as the front classifies it (fixed 5 438, negotiable 3 908, by agreement 1). Contacts (`companyEmail`, `companyPhone`, `email`, `companyWebsite`) and both description texts are never emitted. `api.angajat.md/robots.txt` 404 — no rules, certain** · 2026-12-08 -->
 <!-- content: measured · **`https://angajat.md/` 200 ×2 (7 059 B, md5 996d95213aee identical), nginx, title «app», «We're sorry but app doesn't work properly without JavaScript enabled»; `/robots.txt` answers the same 7 059-byte shell — `_robots.allowed` → open, `certain: False` (state `unrecognised`)** · 2026-12-07 -->
 <!-- witness: the search's own `rowCount` against the distinct offer ids read — 9 347 = 9 347 · 2026-12-08 -->
 <!-- witness: none read · 2026-12-07 -->
@@ -25,8 +25,15 @@ angajat_md.py list         94 × 100 → 9 347 distinct = rowCount 9 347
 
 **Not read on purpose**: the offer page (`/jobPosition/<id>`, an application
 route) and every relayed `jobOfferLink` — the list carries what the record needs.
-**Rabota.md** (`rabota-md.md`, its own card, no adapter) supplies 6 713 of the
-9 347: a run of both boards would meet the same offers twice.
+**The overlap with Rabota.md is declared, not left to the reader.** Rabota.md
+(`rabota-md.md`) has its own adapter, `rabotamd.py` (#1500, PR #1692), and
+supplies 6 713 of these 9 347 offers: **a user who switches both on meets those
+6 713 twice.** Each Rabota.md relay links `rabota.md/ro/locuri-de-munca/<slug>/<n>`,
+and `rabotamd.py` keys its ledger on that `<n>` — so the record carries
+`duplicate_of: rabotamd:<n>` (6 713 of 6 713 matched on 2026-12-08), the field
+job-scan reads before scoring (`skills/job-scan/SKILL.md`, «Cross-board
+duplicates: read `duplicate_of` first»). The 412 Cariere.gov.md relays carry
+none: that board has no adapter.
 
 *History — the measurement of 2026-12-07, before the route was read:*
 

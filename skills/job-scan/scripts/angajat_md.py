@@ -37,6 +37,12 @@ itself carries — unless the offer came from another system (`externalSystemId`
 set: 66 of the first 100 on 2026-12-08, `Cariere.gov.md`), where the card opens
 `jobOfferLink` as given; it is emitted as given and never fetched here.
 
+THE CROSS-BOARD DUPLICATE: a Rabota.md relay's link is `rabota.md/ro/locuri-de-munca/
+<slug>/<n>`, and `rabotamd.py` (#1500) keys its ledger on that `<n>` — so the record
+carries `duplicate_of: rabotamd:<n>`, the field job-scan reads before scoring (SKILL.md,
+«Cross-board duplicates»). 6 713 of 6 713 Rabota.md relays matched on 2026-12-08.
+Cariere.gov.md has no adapter: its relays carry none.
+
 THE PAY, AS THE FRONT CLASSIFIES IT (`setSeleryTypeFromServer`): `salaryType` true
 → fixed, false → negotiable; `byAgreement` true → by agreement, which wins.
 `minSalary`/`maxSalary` are emitted as the API gives them, in MDL, with that kind
@@ -57,6 +63,7 @@ Measured for #1498, 2026-12-08 09:34–09:40 UTC.
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -72,6 +79,8 @@ HOST = "api.angajat.md"
 SEARCH = "https://api.angajat.md/Search/GetJobOffers"
 OFFER = "https://angajat.md/jobPosition/{id}"
 PAGE_SIZE = 100
+# A Rabota.md relay names Rabota.md's own advert: `rabotamd.py` (#1500) keys its ledger on the same number.
+RABOTA_MD = re.compile(r"^https://rabota\.md/ro/locuri-de-munca/[^/?#]+/(\d+)$")
 MAX_PAGES = 200
 STATUS_FILTER = [{"elasticFilterType": 0, "key": "status", "values": [1]}]
 
@@ -139,6 +148,15 @@ def pay_kind(o):
     return "fixed" if o.get("salaryType") is True else "negotiable"
 
 
+def duplicate_of(o):
+    """The other board's ledger id when the relay names an advert this plugin already sweeps (SKILL.md,
+    «Cross-board duplicates»): Rabota.md only — Cariere.gov.md has no adapter."""
+    if s(o.get("externalSystemName")) != "Rabota.md":
+        return None
+    m = RABOTA_MD.match(s(o.get("jobOfferLink")) or "")
+    return f"rabotamd:{m.group(1)}" if m else None
+
+
 def record(o):
     oid = str(o["id"])
     relayed = s(o.get("externalSystemId")) or o.get("externalSystemId")
@@ -159,6 +177,7 @@ def record(o):
         "pay_kind": pay_kind(o),
         "min_experience_years": num(o.get("minWorkExperience")),
         "relayed_from": s(o.get("externalSystemName")) if relayed else None,
+        "duplicate_of": duplicate_of(o) if relayed else None,
     }
 
 
@@ -192,10 +211,11 @@ def cmd_list(a):
     for r in rows[:a.limit] if a.limit else rows:
         print(json.dumps(r, ensure_ascii=False))
     relayed = sum(1 for r in rows if r["relayed_from"])
+    dups = sum(1 for r in rows if r["duplicate_of"])
     note(f"the search, {pages} request(s) of {PAGE_SIZE}: **{len(rows)} distinct offer(s) emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + (f"; {repeats} repeat(s) met — the list moved under the walk" if repeats else "")
-         + f"; {relayed} relayed from another system. An offer is not a post: "
+         + f"; {relayed} relayed from another system, {dups} naming a Rabota.md advert (`duplicate_of`). An offer is not a post: "
          + f"{sum(r['posts'] or 0 for r in rows)} post(s) over them.")
     if stated is None:
         note("the search stated no rowCount — nothing to compare.")
