@@ -32,8 +32,8 @@ dates and the stated count beside them. **The list's own pagination is never com
 its address is not written anywhere the page loads.
 
 The feed writes its titles with the place appended («… Jobs in Lahore, Pakistan»); they
-are emitted as served. Its `pubdate` escapes the «+» twice (`&amp;#x2B;0000`); the date is
-read after unescaping.
+are emitted as served. Its `pubdate` escapes the «+» twice (`&amp;#x2B;0000`): the parser
+drops the offset and reads the date as written, which is all that is emitted.
 
 ## What never leaves
 

@@ -110,9 +110,10 @@ def scrub(s):
 
 
 def when(s):
-    """ISO date of an item's `pubdate` — the feed escapes its «+» twice («&#x2B;0000»)."""
+    """ISO date of an item's `pubdate`. The feed escapes its «+» twice («&#x2B;0000»): the parser then
+    drops the offset, and the DATE it reads is the one written — only the date is emitted."""
     try:
-        return email.utils.parsedate_to_datetime(html.unescape((s or "").strip())).date().isoformat()
+        return email.utils.parsedate_to_datetime((s or "").strip()).date().isoformat()
     except (TypeError, ValueError, IndexError):
         return None
 
@@ -127,9 +128,7 @@ def items(body):
         root = ET.fromstring(body.encode("utf-8") if isinstance(body, str) else body)
     except ET.ParseError:
         return None
-    if root.tag != "rss":
-        return None
-    return root.findall("./channel/item")
+    return root.findall("./channel/item")  # an HTML page parses with no item: empty, so broken
 
 
 def record(item):
