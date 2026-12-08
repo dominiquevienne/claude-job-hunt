@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-12-07 -->
 
-<!-- hosts: saempleo.es -->
+<!-- hosts: saempleo.es, www.juntadeandalucia.es, juntadeandalucia.es -->
 <!-- script: sae.py -->
 <!-- host-forms: saempleo.es -->
 <!-- host-forms-basis: read — `saempleo.es/robots.txt` answers 404, state `absent`, `certain: True`: no file, no rules, no `Crawl-delay`, so the 2 s are ours; the portal `www.juntadeandalucia.es` (272 `Disallow`) never names this host; `sae.py:HOST`, a single literal · 2026-12-07 -->
@@ -20,3 +20,5 @@
 **The address.** The application has a public detail route, `/lista-ofertas-publicas/detalle-oferta`, but the parameter naming the offer was not found in `main.5f4194eaf967cac6.js` and is not guessed; `url` is the public list, whose own text filter matches `idOferta`.
 
 **Contacts.** The payload declares no e-mail, telephone or employer; the free text `textoLibreDifusion` goes through the scrub, and 3 of 555 carried an address or a number on 2026-12-07, withheld and declared.
+
+*Hosts `www.juntadeandalucia.es`, `juntadeandalucia.es` joined this card on 2026-12-08 from the grouped card `servicios-regionales-es-2.md`, re-split by #1733 so that no host is declared by two cards (#1102). They were measured there on 2026-10-05.*

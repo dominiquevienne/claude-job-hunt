@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-12-07 -->
 
-<!-- hosts: empleo.jcyl.es -->
+<!-- hosts: empleo.jcyl.es, empleocastillayleon.jcyl.es -->
 <!-- script: ecyl.py -->
 <!-- host-forms: empleo.jcyl.es -->
 <!-- host-forms-basis: read — `empleo.jcyl.es/robots.txt` 200, 1 899 B, 39 `Disallow` for `*` and a group for its own `YIPPY_JCYL`, no `Crawl-delay` (the 2 s are ours) and no `Sitemap:`; `allowed()` answers `True`, `certain: True` on the search and detail paths; `ecyl.py:HOST`, a single literal · 2026-12-07 -->
@@ -20,3 +20,5 @@
 **No other route.** No `Sitemap:` in the rules, no RSS, no export link on the search pages (read 2026-12-07). The detail pages, `Plantilla100Detalle/…/OfertasEmpleo/<id>/Empleo`, are allowed and are each record's `url`.
 
 **Why an adapter at all.** The owner's rule of 03.09: every identified board deserves its adapter, even when another covers it; the measurement only says how. The rest of the 868 is reachable through `override_robots`, which is the user's to set and the owner's to grant.
+
+*Hosts `empleocastillayleon.jcyl.es` joined this card on 2026-12-08 from the grouped card `servicios-regionales-es-2.md`, re-split by #1733 so that no host is declared by two cards (#1102). They were measured there on 2026-10-05.*
