@@ -73628,5 +73628,131 @@ class AnAwsWafChallengeIsNamedInTheRecordAndItsAbsenceToo(unittest.TestCase):
             ("X-Amz-Cf-Id", "q1w2e3r4t5y6u7i8o9p0==")]))
         self.assertEqual(sorted(got), ["server", "x-amzn-waf-action"])
 
+
+class LiepinWalksAListByPathAndNeverCarriesTheRecruiter(unittest.TestCase):
+    """#1519, measured LIVE 2026-12-08: the rules refuse every query string
+    (`Disallow: /*?*`) and `/zhaopin/` is filled by an API behind a security script,
+    so `liepin.py` walks the SEO pages the site renders by PATH, following its own
+    «下一页». `/job/<id>` is an employer's advert, `/a/<id>` a headhunter's; the
+    salary is carried AS WRITTEN with no currency invented; the recruiter shown on
+    each card is never carried. The pages below are INVENTED on the live shape.
+    Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1519_liepin", os.path.join(SCRIPTS, "liepin.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(kind, aid, title, salary, company, recruiter="陈女士"):
+        return (
+            '<div class="job-list-item" ><div data-info="" class="job-card-pc-container">'
+            '<a data-nick="job-detail-job-info" target="_blank" href="https://www.liepin.com/%s/%s.shtml" '
+            'data-promid="d_sfrom=x&amp;d_curPage=0" data-jobId="%s">'
+            '<div class="job-title-box"><div title="%s" class="ellipsis-1">%s</div>'
+            '<div class="job-dq-box"><span class="dq-bracket">【</span><span class="ellipsis-1">北京-朝外</span>'
+            '<span class="dq-bracket">】</span></div></div><span class="job-salary">%s</span>'
+            '<div class="job-labels-box"><span class="labels-tag">3-5年</span><span class="labels-tag" >本科</span></div></a>'
+            '<a href="https://www.liepin.com/company/1/"><span class="company-name ellipsis-1">%s</span>'
+            '<div class="company-tags-box ellipsis-1"><span>互联网</span><span>1-49人</span></div></a>'
+            '<div class="recruiter-info-box"><span class="recruiter-name">%s</span> 人事行政经理</div></div></div>'
+            % (kind, aid, aid, title, title, salary, company, recruiter))
+
+    @staticmethod
+    def _page(cards, nxt=None):
+        pager = ('<li title="下一页" tabindex="0" class="ant-pagination-next" aria-disabled="false" >'
+                 '<a href="%s" data-currentpage="1">next</a></li>' % nxt) if nxt else ""
+        return "<html><body><ul><li>" + "".join(cards) + "</li></ul>" + pager + "</body></html>"
+
+    def _run(self, pages, *argv):
+        mod = self._mod()
+        calls = []
+
+        def fake_fetch(url):
+            calls.append(url)
+            return pages.get(url, (404, ""))
+        mod.fetch = fake_fetch
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["liepin.py", "jobs", "--path", "/city-bj/career/10101/"] + list(argv)
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    BASE = "https://www.liepin.com/city-bj/career/10101/"
+
+    def _two_pages(self):
+        p1 = self._page([self._card("job", "1986694359", "投资者关系", "20-40k", "厚为资本管理有限公司"),
+                         self._card("a", "81111071", "投资者关系IR", "面议", "某北京人工智能公司", recruiter="王先生")],
+                        nxt=self.BASE + "pn1/")
+        p2 = self._page([self._card("job", "1985537699", "投资者关系经理", "40-70k·14薪", "小米")])
+        return {self.BASE: (200, p1), self.BASE + "pn1/": (200, p2)}
+
+    def test_the_walk_follows_its_own_pager_and_keeps_two_id_spaces(self):
+        code, recs, err, calls = self._run(self._two_pages())
+        self.assertEqual(code, 0, err)
+        self.assertEqual(calls, [self.BASE, self.BASE + "pn1/"])
+        self.assertEqual([r["ledger_id"] for r in recs],
+                         ["liepin:job:1986694359", "liepin:a:81111071", "liepin:job:1985537699"])
+        self.assertEqual([r["kind"] for r in recs], ["employer", "headhunter", "employer"])
+        self.assertEqual(recs[1]["url"], "https://www.liepin.com/a/81111071.shtml")
+        self.assertEqual(recs[0]["location"], "北京-朝外")
+        self.assertEqual(recs[0]["employer"], "厚为资本管理有限公司")
+        self.assertEqual(recs[0]["labels"], ["3-5年", "本科"])
+        self.assertIn("states no total", err)
+
+    def test_the_salary_is_carried_as_written_and_no_currency_is_invented(self):
+        _, recs, _, _ = self._run(self._two_pages())
+        self.assertEqual([r["salary_text"] for r in recs], ["20-40k", "面议", "40-70k·14薪"])
+        for r in recs:
+            for k in ("salary_min", "salary_max", "salary_currency"):
+                self.assertNotIn(k, r)
+
+    def test_the_recruiter_never_reaches_a_record(self):
+        _, recs, _, _ = self._run(self._two_pages())
+        blob = json.dumps(recs, ensure_ascii=False)
+        for name in ("陈女士", "王先生", "人事行政经理"):
+            with self.subTest(name=name):
+                self.assertNotIn(name, blob)
+
+    def test_a_pager_that_loops_stops_the_walk_and_says_partial(self):
+        p1 = self._page([self._card("job", "1", "A", "10-20k", "X")], nxt=self.BASE + "pn1/")
+        p2 = self._page([self._card("job", "1", "A", "10-20k", "X")], nxt=self.BASE + "pn1/")
+        code, recs, err, calls = self._run({self.BASE: (200, p1), self.BASE + "pn1/": (200, p2)})
+        self.assertEqual(code, 6)
+        self.assertEqual(len(recs), 1)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("nothing new", err)
+
+    def test_the_page_cap_is_said_when_the_list_goes_on(self):
+        code, recs, err, calls = self._run(self._two_pages(), "--max-pages", "1")
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [self.BASE])
+        self.assertEqual(len(recs), 2)
+        self.assertIn("the list goes on", err)
+
+    def test_a_query_string_is_refused_even_where_the_rules_open_it(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "open"}
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.gate("https://www.liepin.com/zhaopin/?key=python")
+        self.assertEqual(cm.exception.code, 7)
+
+    def test_a_path_is_put_to_the_rules(self):
+        mod = self._mod()
+        asked = []
+        mod.robots_allowed = lambda host, path: asked.append((host, path)) or {"allowed": True, "reason": ""}
+        mod.gate(self.BASE + "pn2/")
+        self.assertEqual(asked, [("www.liepin.com", "/city-bj/career/10101/pn2/")])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
