@@ -76480,9 +76480,10 @@ class AcpeEmitsTheOpenOffersNewestFirst(unittest.TestCase):
         m = self._m()
         k = m.STOP_AFTER_EXPIRED
         cards = [(str(200 + i), "01-01-2026") for i in range(k - 1)] + [("150", "31-12-2026")] + \
-                [(str(100 + i), "01-01-2026") for i in range(3)]
+                [(str(100 + i), "01-01-2026") for i in range(k - 1)] + [("50", "31-12-2026")]
         code, recs, err, _ = self._run(m, [self._page(cards)])
-        self.assertEqual([r["id"] for r in recs], ["150"])
+        self.assertEqual([r["id"] for r in recs], ["150", "50"],
+                         "an open card resets the run: k-1 expired on each side of it never stop the walk")
 
     def test_a_card_without_a_readable_deadline_is_not_emitted(self):
         m = self._m()
