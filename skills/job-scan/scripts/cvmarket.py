@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CV Market (`www.cvmarket.lt`, Lithuania) — «Visi darbo skelbimai», the list its server renders,
+"""CV Market (`www.cvmarket.lt`, Lithuania; `www.cvmarket.lv`, Latvia, `--site lv`, #1851) — the list its server renders,
 25 ads a page: a declared sample of N pages, the site's own order.
 
   cvmarket.py list [--pages N] [--limit N]
@@ -38,9 +38,32 @@ from _ua import UA
 import _withheld  # #1812: the shared ASCII bounds on a telephone number
 from _withheld import is_date, withheld_a_contact
 
-HOST = "www.cvmarket.lt"
-BASE = "https://www.cvmarket.lt"
-LIST = BASE + "/darbo-skelbimai"
+# #1851: one platform, two sites — the Latvian one has its own id sequence, so the ledger names the site
+SITES = {
+    "lt": {"host": "www.cvmarket.lt", "path": "/darbo-skelbimai", "country": "LT", "prefix": "cvmarket",
+           "list_name": "Visi darbo skelbimai",
+           "ago": r">\s*(prieš\s+(\d+)\s*(min|val|d)\.?)\s*<", "label": r">\s*(prieš\s+[^<]{1,20}?)\s*<",
+           "units": {"min": "minutes", "val": "hours", "d": "days"}, "words": {}},
+    "lv": {"host": "www.cvmarket.lv", "path": "/darba-piedavajumi", "country": "LV", "prefix": "cvmarket-lv",
+           "list_name": "Darba piedāvājumi",
+           "ago": r">\s*(pirms\s+(\d+)\s*(minūt|stund|dien)\w*)\s*<", "label": r">\s*(pirms\s+[^<]{1,24}?)\s*<",
+           "units": {"minūt": "minutes", "stund": "hours", "dien": "days"},
+           "words": {"vakardien": 1}},  # «yesterday», seen on 16 of 125 LV ads on 2026-12-08
+}
+
+
+def use(site):
+    """Bind the module to one site (`lt` by default, as imported)."""
+    global SITE, HOST, BASE, LIST, AGO, LABEL, PAGER, _PACE
+    SITE = SITES[site]
+    HOST = SITE["host"]
+    BASE = "https://" + HOST
+    LIST = BASE + SITE["path"]
+    AGO, LABEL = re.compile(SITE["ago"]), re.compile(SITE["label"])
+    PAGER = re.compile(r'href="' + re.escape(SITE["path"]) + r'\?start=(\d+)"')
+    _PACE = Pace(HOST, own=2.0)
+
+
 PER_PAGE = 25
 DEFAULT_PAGES = 5
 RETRY_WAIT = 10
@@ -48,9 +71,6 @@ sleep = time.sleep
 now = lambda: datetime.datetime.now(datetime.timezone.utc)  # noqa: E731
 ARTICLE = re.compile(r"(<article\b[^>]*\bdata-component-jobId=\"(\d+)\"[^>]*>.*?</article>)", re.S)  # the tag carries data-event
 HREF = re.compile(r'<a\s[^>]*?href="(/[^"?#]+-(\d+))"')
-AGO = re.compile(r">\s*(prieš\s+(\d+)\s*(min|val|d)\.?)\s*<")
-LABEL = re.compile(r">\s*(prieš\s+[^<]{1,20}?)\s*<")
-PAGER = re.compile(r'href="/darbo-skelbimai\?start=(\d+)"')
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # LT: eight national digits (fixed «5 XXX XXXX», mobile «6XX XXXXX») — the common body
 PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d")
@@ -81,7 +101,7 @@ def gate(url):
     return a
 
 
-_PACE = Pace(HOST, own=2.0)
+use("lt")
 
 
 def get(url):
@@ -129,14 +149,17 @@ def record(jid, block):
     title, t1 = scrub(first(r"<h2\b[^>]*>(.*?)</h2>", block))
     employer, t2 = scrub(first(r'<span\b[^>]*\bjob-company\b[^>]*>(.*?)</span>', block))
     text = html.unescape(block)
-    r = {"source": "cvmarket", "country": "LT", "ledger_id": f"cvmarket:{jid}", "id": jid, "url": BASE + h.group(1),
+    r = {"source": "cvmarket", "country": SITE["country"], "ledger_id": f"{SITE['prefix']}:{jid}", "id": jid, "url": BASE + h.group(1),
          "title": title, "employer": employer, "place": first(r'<span\b[^>]*\bclass="location"[^>]*>(.*?)</span>', block),
          "pay": first(r'<div\b[^>]*\bsalary-block\b[^>]*>(.*?)</div>', block), "posted": None}
     a = AGO.search(text)
     if a:
         n, unit = int(a.group(2)), a.group(3)
-        delta = {"min": datetime.timedelta(minutes=n), "val": datetime.timedelta(hours=n), "d": datetime.timedelta(days=n)}[unit]
+        delta = datetime.timedelta(**{SITE["units"][unit]: n})
         r["posted"] = (now() - delta).date().isoformat()
+    elif any(re.search(rf">\s*{w}\s*<", text) for w in SITE["words"]):
+        w = next(w for w in SITE["words"] if re.search(rf">\s*{w}\s*<", text))
+        r["posted"] = (now() - datetime.timedelta(days=SITE["words"][w])).date().isoformat()
     else:
         lab = LABEL.search(text)
         if lab:
@@ -186,7 +209,7 @@ def cmd_list(a):
     out = list(rows.values())
     for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
-    note(f"{n} page(s) of «Visi darbo skelbimai» read (the site's order): **{len(out)} distinct ad(s) emitted**"
+    note(f"{n} page(s) of «{SITE['list_name']}» ({HOST}) read (the site's order): **{len(out)} distinct ad(s) emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + f" — a SAMPLE: {PER_PAGE} × {n} = {PER_PAGE * n} expected on full pages; no count is stated"
          + (f" (the pager's last page starts at {last} — a bound, not a count)" if last is not None else "") + ".")
@@ -205,10 +228,12 @@ def main():
     p = argparse.ArgumentParser(description="CV Market (Lithuania) — a declared sample of the list its server renders; no ad page, no description.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the first N pages of «Visi darbo skelbimai»")
+    s_.add_argument("--site", choices=sorted(SITES), default="lt", help="cvmarket.lt (default) or cvmarket.lv (#1851)")
     s_.add_argument("--pages", type=int, default=DEFAULT_PAGES)
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args()
+    use(a.site)
     a.fn(a)
 
 

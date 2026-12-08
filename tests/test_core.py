@@ -78897,6 +78897,25 @@ class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
         recs, raw, err, code, asked = self._run(mod, {L: (200, "<html></html>")})
         self.assertEqual((code, self.slept, asked), (mod.EXIT_BROKEN, [mod.RETRY_WAIT], [L, L]))
 
+    def test_the_latvian_site_has_its_own_host_ledger_and_dates(self):
+        mod = self._mod()
+        try:
+            mod.use("lv")
+            ad = (self._ad(5).replace("vadybininkas-vilnius-acme-uab", "pardevejs-riga-sia")
+                  .replace("prieš 8 val.", "pirms 10 stundām"))
+            r = mod.record("5", ad)
+            self.assertEqual((r["country"], r["ledger_id"], r["url"], r["posted"]),
+                             ("LV", "cvmarket-lv:5", "https://www.cvmarket.lv/pardevejs-riga-sia-5", "2026-12-08"))
+            self.assertEqual(mod.record("5", ad.replace("pirms 10 stundām", "vakardien"))["posted"], "2026-12-07")
+            self.assertEqual(mod.record("5", ad.replace("pirms 10 stundām", "pirms 3 dienām"))["posted"], "2026-12-05")
+            self.assertEqual(mod.LIST, "https://www.cvmarket.lv/darba-piedavajumi")
+            self.assertTrue(mod.PAGER.search('href="/darba-piedavajumi?start=25"'))
+            self.assertFalse(mod.PAGER.search('href="/darbo-skelbimai?start=25"'))
+        finally:
+            mod.use("lt")
+        r = mod.record("5", self._ad(5))
+        self.assertEqual((r["country"], r["ledger_id"]), ("LT", "cvmarket:5"))
+
     def test_relative_dates_and_a_contact_in_the_title(self):
         mod = self._mod()
         for ago, want in (("prieš 30 min.", "2026-12-08"), ("prieš 2 d.", "2026-12-06")):
