@@ -74682,5 +74682,61 @@ class AFailedRereadKeepsTheRulesAlreadyRead(unittest.TestCase):
         self.assertFalse(os.path.exists(_robots._last_path(self.HOST)))
 
 
+class HhMdIsWalkedOnItsCatalogueAgainstTheCountsItStates(unittest.TestCase):
+    """**`hhmd.py`, 2026-12-08 (#1499; owner's decision Q8: the 14.09 exclusion of the HeadHunter
+    network does not reach `hh.md` without proof of membership).** The catalogue `/работа` is walked
+    `?p=N` up to the last page its pager names; each card is read only up to the next card; the
+    witness is the page's own `#foundReg` + `#foundVip`; a date label is turned into a date only when
+    it IS a date («Вчера» stays a label)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hhmd", os.path.join(SCRIPTS, "hhmd.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(vid, title, emp=None, city="Кишинёв", pay=None, label="Вчера"):
+        who = ('<a href="/компания/X" class="resultName">%s</a> · <span> %s </span>' % (emp, city)) if emp else ""
+        return ('<div class="result_block"> <div class="r_content"> <p class="r_title"> '
+                '<a class="click_me" target="_blank" href="/работа/job-%s#view">%s</a> '
+                '<span class="r_right resultDate dateYesterday">%s</span> </p> <div> %s %s </div> '
+                '<div><span><a class="resultCatLink" target="_blank" href="/работа/it#result">IT</a></span></div> </div> </div>'
+                % (vid, title, label, who, ('<span class="resultSalary">%s</span>' % pay) if pay else ""))
+
+    def test_walk_cards_and_witness(self):
+        mod = self._mod()
+        head = "<script>$('#foundReg span').text('3').parent().show();$('#foundVip span').text('1');</script>"
+        pager = '<div class="r_pages"><ul><li><a href="/работа?p=1#p">1</a></li><li><a href="/работа?p=2#p">2</a></li></ul></div>'
+        pages = {
+            mod.LIST: head + self._card("1", "Merchandiser", "Orbico", pay="10500 MDL")
+                      + self._card("2", "Monter", None, label="03.12.2026") + pager,
+            mod.LIST + "?p=2": self._card("2", "Monter") + self._card("3", "Agronom", "Purcari", city="Штефан-Водэ") + pager,
+        }
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url not in pages:
+                raise AssertionError("asked past the last page the pager names: " + url)
+            return 200, pages[url]
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=10))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual(asked, [mod.LIST, mod.LIST + "?p=2"])
+        # The card without an employer does not borrow the next card's.
+        self.assertEqual([r["employer"] for r in recs], ["Orbico", None, "Purcari"])
+        self.assertEqual([r["pay"] for r in recs], ["10500 MDL", None, None])
+        self.assertEqual([(r["date_label"], r["posted"]) for r in recs[:2]], [("Вчера", None), ("03.12.2026", "2026-12-03")])
+        self.assertEqual(recs[2]["place"], "Штефан-Водэ")
+        self.assertIn("1 repeat(s)", err.getvalue())
+        self.assertIn("states 3 vacancies in its catalogue; 3 read — equal.", err.getvalue())
+        self.assertIn("1 VIP vacancy(ies) besides", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
