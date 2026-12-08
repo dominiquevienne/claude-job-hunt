@@ -162,17 +162,23 @@ class waiting:
     """Say, every WAIT_NOTE_EVERY seconds, that a request is still waiting.
 
     A thread and an Event, nothing more: the request itself is untouched, and a
-    fast answer prints nothing at all."""
+    fast answer prints nothing at all.
 
-    def __init__(self, url, every=None):
+    #1738: `clock` is injectable, and `_beat` is the whole decision -- `done.wait(every)`
+    returning False means «one interval passed and the request is still pending». The bench
+    drives that answer instead of the wall clock: at a 50 ms interval a slow Windows runner
+    made the FAST case emit a note (08.12, twice), so the test measured the runner."""
+
+    def __init__(self, url, every=None, clock=None):
         self.url, self.every = url, every or WAIT_NOTE_EVERY
+        self.clock = clock or time.monotonic
         self.done = threading.Event()
 
     def _beat(self):
-        t0 = time.monotonic()
+        t0 = self.clock()
         while not self.done.wait(self.every):
             note(f"waiting for {urllib.parse.urlsplit(self.url).netloc}, "
-                 f"{time.monotonic() - t0:.0f} s ({self.url}); this host has answered "
+                 f"{self.clock() - t0:.0f} s ({self.url}); this host has answered "
                  f"in 60-108 s, the timeout is {TIMEOUT} s")
 
     def __enter__(self):
