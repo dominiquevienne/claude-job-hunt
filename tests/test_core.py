@@ -73489,7 +73489,8 @@ class DubizzleWalksItsOwnNextLinkAndSaysWhenTheHostStopsAtAThousand(unittest.Tes
     def test_a_category_is_read_at_its_own_address_and_an_ignored_pager_stops(self):
         c = "https://uae.dubizzle.com/jobs/accounting-finance/"
         page = self._page([self._hit(1)], 0, 2, 2, nxt=c + "?page=2")
-        rows, err, rc, asked = self._run({c: (200, page), c + "?page=2": (200, page)}, category="accounting-finance")
+        again = self._page([self._hit(1)], 0, 2, 2, nxt=c + "?page=3")   # the first page again; page 3 does not exist
+        rows, err, rc, asked = self._run({c: (200, page), c + "?page=2": (200, again)}, category="accounting-finance")
         self.assertEqual(asked, [c, c + "?page=2"])
         self.assertEqual((len(rows), rc), (1, 6))
         self.assertIn("pager is being ignored", err)
