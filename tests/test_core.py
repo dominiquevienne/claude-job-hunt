@@ -73139,5 +73139,70 @@ class AdeccoGermanyReadsItsOwnJobHostsSitemapPagesNotTheSearchFile(unittest.Test
         self.assertNotIn("09131", json.dumps(rows))
         self.assertNotIn("example.de", json.dumps(rows))
 
+
+class SwatchGroupReadsItsSitemapCountsTheGoneAndClaimsNoCountry(unittest.TestCase):
+    """#1108, measured LIVE 2026-12-08: `www.swatchgroup.com/sitemap.xml` lists 1 137 `/en/job/<id>` with
+    a lastmod each, and keeps gone adverts (404); the JobPosting has no country field and a twice-escaped
+    title; «Apply» goes to Lumesse TalentLink. INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1108_sw", os.path.join(SCRIPTS, "swatchgroup.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    B = "https://www.swatchgroup.com"
+    SITEMAP = ("<urlset>"
+               f"<url><loc>{B}/en/job/35361</loc><lastmod>2026-12-08T00:20Z</lastmod></url>"
+               f"<url><loc>{B}/en/job/30675</loc><lastmod>2026-12-03T10:00Z</lastmod></url>"
+               f"<url><loc>{B}/en/job/30001</loc><lastmod>2026-06-16T17:35Z</lastmod></url>"
+               f"<url><loc>{B}/en/services/archive/2026/swatch-results</loc><lastmod>2026-12-08T00:20Z</lastmod></url>"
+               "</urlset>")
+
+    @staticmethod
+    def _ad():
+        jp = {"@type": "JobPosting", "title": "Digital Sales &amp;amp; Training Coordinator", "datePosted": "2026-12-08T00:20:08+01:00",
+              "hiringOrganization": {"name": "The Swatch Group (U.S.) Inc."},
+              "jobLocation": {"@type": "Place", "address": {"addressRegion": "33126 Miami FL", "streetAddress": "800 Waterford Way"}},
+              "description": "<p>Write to hr@example.com</p>"}
+        return (f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+                '<a href="https://apply5.lumessetalentlink.com/apply-app/pages/application-form?jobId=PJKFK026203F3VBQB8NLO79IV&amp;langCode=en_GB">Apply</a>')
+
+    def _run(self, fn, ns, answers):
+        mod = self._mod()
+        asked = []
+        mod.fetch = lambda url: (asked.append(url), answers(url))[1]
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                getattr(mod, fn)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_discover_keeps_only_the_job_addresses(self):
+        rows, err, rc, asked = self._run("cmd_discover", argparse.Namespace(since=None), lambda url: (200, self.SITEMAP))
+        self.assertEqual([r["id"] for r in rows], ["35361", "30675", "30001"])
+        self.assertEqual({r["country"] for r in rows}, {None})
+
+    def test_search_counts_a_404_as_gone_and_claims_no_country(self):
+        def answers(url):
+            if url.endswith("/sitemap.xml"):
+                return 200, self.SITEMAP
+            if url.endswith("/30675"):
+                return 404, ""
+            return 200, self._ad()
+        rows, err, rc, asked = self._run("cmd_search", argparse.Namespace(since="2026-12-01", limit=None), answers)
+        self.assertEqual((len(rows), rc), (1, 0), err)
+        self.assertIn("1 gone", err)
+        self.assertNotIn(f"{self.B}/en/job/30001", asked)
+        r = rows[0]
+        self.assertEqual((r["title"], r["employer"], r["place"], r["country"], r["posted"]),
+                         ("Digital Sales & Training Coordinator", "The Swatch Group (U.S.) Inc.", "33126 Miami FL", None, "2026-12-08"))
+        self.assertEqual(r["apply_url"], "https://apply5.lumessetalentlink.com/apply-app/pages/application-form?jobId=PJKFK026203F3VBQB8NLO79IV")
+        self.assertFalse(any("lumessetalentlink" in u for u in asked))
+        self.assertNotIn("example.com", json.dumps(rows))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
