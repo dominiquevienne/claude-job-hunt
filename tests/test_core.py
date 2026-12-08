@@ -73995,5 +73995,81 @@ class FzzzReadsItsOwnListAndNeverCarriesTheEmployersContact(unittest.TestCase):
         self.assertIn("1 title(s) without a letter", err)
 
 
+class ZzzrsMakesItsSearchPagesOwnCallAgainstTheTotalItStates(unittest.TestCase):
+    """#1509, measured LIVE 2026-12-08: `/oglasi/search` calls `/api/v1/job/search`
+    {PageNumber, PageSize=20}, which states `totalCount` (87) and `totalPages` (5); the
+    address is the application's route `/oglasi/job/<id>`. INVENTED answers on the live
+    shape. Both directions."""
+
+    A = "01a24133-6c7d-757b-8999-47c7e89c5ef2"
+    B = "01a24133-6c7d-757b-8999-47c7e89c5ef3"
+    C = "01a24133-6c7d-757b-8999-47c7e89c5ef4"
+    API = "https://zzzrs.net/api/v1/job/search?PageNumber=%d&PageSize=20"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1509_zzzrs", os.path.join(SCRIPTS, "zzzrs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _item(self, i, title="ARHITEKTA"):
+        return {"id": i, "title": title, "companyName": "FIRMA d.o.o.", "placesOfWorkNames": "Бања Лука",
+                "contractTypeName": "Одређено време", "numberOfVacancies": 2,
+                "jobOpenFrom": "2026-12-04", "jobOpenUntil": "2026-12-11", "logoUrl": "x.png"}
+
+    def _answers(self, total=3, pages=2, second=None):
+        second = [self._item(self.B), self._item(self.C)] if second is None else second
+        return {self.API % 1: (200, json.dumps({"items": [self._item(self.A), self._item(self.B)],
+                                                 "totalCount": total, "pageNumber": 1, "pageSize": 20, "totalPages": pages})),
+                self.API % 2: (200, json.dumps({"items": second,
+                                                 "totalCount": total, "pageNumber": 2, "pageSize": 20, "totalPages": pages}))}
+
+    def _run(self, pages):
+        mod = self._mod()
+        calls = []
+        mod.fetch = lambda url: (calls.append(url), pages.get(url, (404, "")))[1]
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["zzzrs.py", "jobs"]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    def test_every_page_the_host_states_is_read_and_no_further(self):
+        code, recs, err, calls = self._run(self._answers())
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in recs], [self.A, self.B, self.C])
+        self.assertEqual(calls, [self.API % 1, self.API % 2])
+        self.assertIn("it states 3 advert(s); 3 distinct", err)
+        r = recs[0]
+        self.assertEqual(r["url"], "https://zzzrs.net/oglasi/job/" + self.A)
+        self.assertEqual((r["positions"], r["posted"], r["closes"]), (2, "2026-12-04", "2026-12-11"))
+        self.assertNotIn("logoUrl", r)
+
+    def test_fewer_than_the_host_states_is_partial_and_said(self):
+        code, recs, err, _ = self._run(self._answers(total=5))
+        self.assertEqual(code, 6)
+        self.assertIn("2 fewer than the host states", err)
+
+    def test_an_item_without_a_title_is_unreadable(self):
+        code, recs, err, _ = self._run(self._answers(second=[self._item(self.C, title="  ")]))
+        self.assertEqual(code, 6)
+        self.assertEqual([r["id"] for r in recs], [self.A, self.B])
+        self.assertIn("1 unreadable", err)
+
+    def test_a_failed_page_is_partial_and_named(self):
+        pages = self._answers()
+        pages[self.API % 2] = (503, "")
+        code, recs, err, _ = self._run(pages)
+        self.assertEqual(code, 6)
+        self.assertIn("FAILED at page 2: HTTP 503", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
