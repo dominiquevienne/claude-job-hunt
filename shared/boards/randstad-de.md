@@ -3,9 +3,9 @@
 <!-- verified: 2026-10-07 -->
 
 <!-- hosts: www.randstad.de, randstad.de -->
-<!-- script: none -->
+<!-- script: randstadfr.py -->
 <!-- countries: DE -->
-<!-- content: measured · read 2026-10-06 — `/sitemaps/sitemap.xml` answers 200 with 2 513 B and names 15 files of which THREE match `sitemap-jobdetails*`, the exact predicate `randstadfr.py` applies to an index; no language twin is present, so the FRENCH predicate is the right one and not the Czech or Hungarian variant. The first advert file answers 200 with 768 297 B and 5 000 `<loc>` ALL DISTINCT, all under `/jobs`, and the first, median and last opened are real German vacancies. `randstadfr.py` REFUSES this country before any request, so `script: none` is this country's true state and the fix is one table entry · 2026-10-07 -->
+<!-- content: measured · **2026-12-08: `randstadfr.py discover --host de` listed 12 796 adverts from the three job-detail files (02:14:05Z); `search --host de --limit 20` read 20 of 20 JobPosting (to 02:14:30Z), and 80 more showed no telephone and no e-mail in their descriptions (02:14:44–02:16:03Z).** Earlier: read 2026-10-06 — `/sitemaps/sitemap.xml` answers 200 with 2 513 B and names 15 files of which THREE match `sitemap-jobdetails*`, the exact predicate `randstadfr.py` applies to an index; no language twin is present, so the FRENCH predicate is the right one and not the Czech or Hungarian variant. The first advert file answers 200 with 768 297 B and 5 000 `<loc>` ALL DISTINCT, all under `/jobs`, and the first, median and last opened are real German vacancies. `randstadfr.py` REFUSES this country before any request, so `script: none` is this country's true state and the fix is one table entry · 2026-10-07 -->
 <!-- witness: the board states no total of its own here; 5 000 is OUR count in ONE of its three advert files, and the other two are UNREAD, so no board size is claimed · 2026-10-07 -->
 
 ## Measured 2026-10-06 — 5 000 distinct adverts in the first of three files
@@ -64,3 +64,12 @@ refutation.
   which is why first, median and last were opened rather than the first three.*
 - **Whether a `-internal` file exists** (the sibling cards flag Randstad's own
   vacancies) — not looked for.
+
+## Shipped 2026-12-08 — `randstadfr.py --host de` (#1088)
+
+**One row in the platform's table.** `/sitemaps/sitemap.xml` (2 513 B, the address `robots.txt` declares) names three `sitemaps/jobs/sitemap-jobdetails*.xml`: **12 796 adverts** (the one file read on 2026-10-06 held 5 000; the other two are now read). Each advert, `/jobs/<poste>_<ort>_<ref>/`, carries the platform's JobPosting: reference, title, the employer as «Randstad Deutschland» (the agency, flagged), town, Land, postcode, contract, an hourly salary range in EUR, sector, published and valid-through dates. **Run 2026-12-08: 20 of 20** (02:14:05–02:14:30Z).
+
+**The rules.** A group naming `ClaudeBot`, `Claude-Web` and others refuses `/karriere/` and `/hr-portal/`; it does not name `Claude-User`, and a refusal addressed to ClaudeBot does not bind Claude-User (decision of 07.09). `*` refuses no advert path; `_robots.allowed` answers `True` on the job files and the adverts.
+
+**The description is carried, scrubbed, as on the other fronts — and German numbers are a named gap.** The shared pattern catches e-mails and French, Czech and Hungarian numbers, not a German `0211 1234567`. **0 telephone and 0 `@` in 100 descriptions read** (20 + 80, 02:14–02:16Z), so no German pattern was written: it would have no real positive to be tested against. A German number in a future advert would pass; that is the reservation.
+

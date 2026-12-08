@@ -71,6 +71,12 @@ BOARDS = {
     # read, and the gap is the site's, stated on the card.
     "it": {"host": "www.randstad.it", "country": "IT", "lang": "it-IT,it;q=0.9", "key": "randstad-it",
            "index": "/sitemap.xml", "own": lambda u: "jobdetails" in u and "/jobs/it/" in u},
+    # #1088 (2026-12-08): the German front, at the platform's usual `/sitemaps/sitemap.xml` (2 513 B),
+    # which names three `sitemaps/jobs/sitemap-jobdetails*.xml`. Its rules refuse `/karriere/` and
+    # `/hr-portal/` to a group naming ClaudeBot and Claude-Web — not Claude-User (decision of 07.09) —
+    # and no advert path to `*`.
+    "de": {"host": "www.randstad.de", "country": "DE", "lang": "de-DE,de;q=0.9", "key": "randstad-de",
+           "own": lambda u: "jobdetails" in u},
 }
 BOARD = dict(BOARDS["fr"])   # rewired by --host before any request
 BASE = "https://www.randstad.fr"
@@ -90,7 +96,7 @@ RUN_CONTRACT = {"fields": ("title", "url", "ledger_id")}
 
 
 def use_board(host):
-    """`--host fr|cz|hu|it` or a hostname → the module's BASE/INDEX rewired; an unknown host is refused before any request."""
+    """`--host fr|cz|hu|it|de` or a hostname → the module's BASE/INDEX rewired; an unknown host is refused before any request."""
     global BOARD, BASE, INDEX
     h = (host or "fr").strip().lower()
     for k, b in BOARDS.items():
@@ -447,7 +453,7 @@ def main():
     for name, fn, helptext in (("discover", cmd_discover, "ad URLs only"),
                                ("search", cmd_search, "read the ads")):
         c = sub.add_parser(name, help=helptext)
-        c.add_argument("--host", help="fr (default) · cz · hu · it — or the hostname")
+        c.add_argument("--host", help="fr (default) · cz · hu · it · de — or the hostname")
         c.add_argument("--ville", help="town as in the URL, e.g. royan. Free")
         c.add_argument("--since", help="lastmod >= this ISO date — batched, "
                                        "see `entries`")

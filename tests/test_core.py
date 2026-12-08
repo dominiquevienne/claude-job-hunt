@@ -73549,5 +73549,37 @@ class AfricaTalentsTakesTheEnglishTemplateAndAnAddressWithoutItsNumber(unittest.
             rows, err, rc, asked = self._run(sibling, [])
             self.assertEqual((rows, rc, asked), ([], 2, []), sibling)
 
+
+class RandstadGermanyIsOneMoreFrontAtThePlatformsUsualIndex(unittest.TestCase):
+    """#1088, measured LIVE 2026-12-08: `www.randstad.de/sitemaps/sitemap.xml` names three
+    `sitemaps/jobs/sitemap-jobdetails*.xml` — 12 796 adverts — and the platform's JobPosting (20 of 20).
+    Both directions: the German front resolves, and an unknown front is still refused."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1088_rs", os.path.join(SCRIPTS, "randstadfr.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    INDEX = ('<sitemapindex><sitemap><loc>https://www.randstad.de/sitemaps/sitemap-pages.xml</loc></sitemap>'
+             '<sitemap><loc>https://www.randstad.de/sitemaps/jobs/sitemap-jobdetails-2.xml</loc></sitemap>'
+             '<sitemap><loc>https://www.randstad.de/sitemaps/jobs/sitemap-jobdetails.xml</loc></sitemap></sitemapindex>')
+
+    def test_the_de_front_reads_the_usual_index_and_its_jobdetails_files(self):
+        mod = self._mod()
+        for h in ("de", "www.randstad.de", "randstad.de", "DE"):
+            mod.use_board(h)
+            self.assertEqual((mod.INDEX, mod.BOARD["key"], mod.BOARD["country"]),
+                             ("https://www.randstad.de/sitemaps/sitemap.xml", "randstad-de", "DE"))
+        mod.get = lambda url, **k: self.INDEX
+        self.assertEqual(mod.job_sitemaps(), ["https://www.randstad.de/sitemaps/jobs/sitemap-jobdetails-2.xml",
+                                              "https://www.randstad.de/sitemaps/jobs/sitemap-jobdetails.xml"])
+
+    def test_a_front_the_table_does_not_name_is_still_refused_before_any_request(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+            mod.use_board("at")
+        self.assertEqual(e.exception.code, 2)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
