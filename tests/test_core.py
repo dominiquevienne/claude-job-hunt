@@ -76939,13 +76939,13 @@ class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):
         pages = {mod.SEARCH: self._page(5, [self._node(1), self._node(2)], True, decoy=[self._node(99)]),
                  mod.INDEX: index,
                  mod.BASE + "/search/vacancies?categoryIds=110": self._page(2, [self._node(1), self._node(3, salaryFrom=None, salaryTo=None)]),
-                 mod.BASE + "/search/vacancies?categoryIds=38": self._page(3, [self._node(4, categoryId="38")], True)}
+                 mod.BASE + "/search/vacancies?categoryIds=38": self._page(3, [self._node(4, categoryId="38", salaryFrom=None, salaryTo=800)], True)}
         recs, raw, err, asked = self._run(mod, pages)
         self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
         self.assertEqual(asked.count(mod.BASE + "/search/vacancies?categoryIds=110"), 1)
         self.assertEqual(recs[0]["url"], "https://boss.az/vacancies/1")
         self.assertEqual((recs[0]["title"], recs[0]["employer"], recs[0]["place"]), ("Ofis meneceri", "Azər Medical MMC", "Bakı"))
-        self.assertEqual((recs[0]["pay"], recs[2]["pay"]), ("300–500 AZN", None))
+        self.assertEqual((recs[0]["pay"], recs[2]["pay"], recs[3]["pay"]), ("300–500 AZN", None, "800 AZN"))
         self.assertEqual(recs[0]["bumped"], "2026-12-08")
         for leak in ("050 123", "hr@azm.az", "994501234567", "Kompüter"):
             self.assertNotIn(leak, raw)
