@@ -13074,6 +13074,130 @@ class GszReadsTheVacancySearchAsADeclaredSampleAndNeverEmitsTheStreet(unittest.T
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
 
+class JobLabReadsTheOneListPageItsRulesLeaveOpenAndNeverEmitsTheDescription(unittest.TestCase):
+    """**`joblab.py`, 2026-12-08 (#1782).** Not the HeadHunter network. `/*?*` is refused, so the pager,
+    the 60/90 views and the RSS are never asked: **one request**, a declared sample beside the stated
+    figure. The description (`p.descr2`) never leaves; the date is read as ISO."""
+
+    @staticmethod
+    def _row(i, title, city, emp, day="8 декабря 2026, 17:36"):
+        return (f'<td class="brd" style="padding-top:25px;"><p class="prof"><a href="/vacancy/{i}" target="_blank">{title}</a></p>'
+                f'<p style="padding-bottom:6px;">от <b>1 600</b> руб. <span style="float:right;">{city}</span></p>'
+                f'<p class="org"><a href="/employer/9" target="_blank">{emp}</a></p>'
+                f'<p class="descr1" onClick="x">Полный рабочий день &nbsp;&middot;&nbsp; Опыт от 1 года</p>'
+                f'<p class="descr2" onClick="x">Звоните +375 29 000-00-00, ул. Ленина 5</p>'
+                f'<div class="small"><font color="#009900">{day}</font></div></td>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_joblab", os.path.join(SCRIPTS, "joblab.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, body):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return 200, body
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_one_page_a_declared_sample_and_no_description(self):
+        mod = self._mod()
+        body = ('<p>Найдено 12741 вакансия</p><a href="/vacancy.php?&page=2">2</a>'
+                + self._row(1, "Кассир", "Гродно", "ООО &quot;Дельта&quot;")
+                + self._row(2, "Повар", "Минск", "ИП Иванов", day="30 ноября 2026, 09:05")
+                + self._row(1, "Кассир", "Гродно", "ООО Дельта"))
+        asked, recs, out, err = self._run(mod, body)
+        self.assertEqual(asked, [mod.LIST])
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual([r["posted"] for r in recs], ["2026-12-08", "2026-11-30"])
+        self.assertEqual((recs[0]["place"], recs[0]["employer"], recs[0]["pay"]), ("Гродно", 'ООО "Дельта"', "от 1 600 руб."))
+        self.assertEqual(recs[0]["terms"], "Полный рабочий день · Опыт от 1 года")
+        self.assertIn("**A SAMPLE**", err)
+        self.assertIn("«12741 вакансий»", err)
+        for leak in ("+375", "Ленина", "Звоните", "page=2"):
+            self.assertNotIn(leak, out)
+
+    def test_a_page_with_no_row_is_a_changed_shape(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, "<title>403</title>")
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+class AnofmReadsEveryOfferAgainstTheTotalItsApiReturns(unittest.TestCase):
+    """**`anofm.py`, 2026-12-08 (#1785).** Romania's public employment service: the JSON its own page
+    posts to, 250 a page, until the distinct rows reach the API's `total` or a page brings nothing new;
+    the run says whether it read the total, fewer or more. The record carries no contact and the
+    apprenticeship qualification joins the title as the page shows it."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_anofm", os.path.join(SCRIPTS, "anofm.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(i, **kw):
+        r = {"id": i, "occupation": "SUDOR", "open_positions": 2, "employer_name": "SC X SRL",
+             "address_locality_name": "Cluj > CLUJ-NAPOCA > CLUJ-NAPOCA", "job_expiry_date": "2027-01-08",
+             "minimum_salary": "4050.00", "apprentice_qualification_id": None, "apprentice_qualification_name": None}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, pages, total, **kw):
+        asked = []
+
+        def post(url, payload):
+            asked.append(payload)
+            rows = pages[payload["current"] - 1] if payload["current"] <= len(pages) else []
+            return 200, {"rows": rows, "total": total}
+
+        mod.post = post
+        out, err = io.StringIO(), io.StringIO()
+        ns = dict(limit=None, max_pages=80)
+        ns.update(kw)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(**ns))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue()
+
+    def test_reads_to_the_total_and_says_so(self):
+        mod = self._mod()
+        pages = [[self._row(1), self._row(2, apprentice_qualification_id=7, apprentice_qualification_name="BRUTAR")],
+                 [self._row(2), self._row(3, minimum_salary=None)]]
+        asked, recs, err = self._run(mod, pages, 3)
+        self.assertEqual([p["current"] for p in asked], [1, 2])
+        self.assertEqual(asked[0]["rowCount"], 250)
+        self.assertEqual(asked[0]["sort"], {"created_at": "desc"})
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual(recs[1]["title"], "SUDOR - BRUTAR")
+        self.assertEqual((recs[0]["pay_min"], recs[0]["currency"]), (4050.0, "RON"))
+        self.assertEqual((recs[2]["pay_min"], recs[2]["currency"]), (None, None))
+        self.assertEqual(recs[0]["url"], "https://mediere.anofm.ro/app/module/mediere/job/1")
+        self.assertIn("1 repeat(s)", err)
+        self.assertIn("`total` is 3 — read in full", err)
+
+    def test_fewer_than_the_total_is_said(self):
+        mod = self._mod()
+        asked, recs, err = self._run(mod, [[self._row(1)], [self._row(2)]], 5, max_pages=2)
+        self.assertEqual(len(recs), 2)
+        self.assertIn("**3 fewer read**", err)
+        self.assertIn("--max-pages 2", err)
+
+    def test_an_answer_without_rows_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.post = lambda url, payload: (200, {"error": "x"})
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=80))
+        self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
@@ -75692,6 +75816,177 @@ class RabotaRuReadsTheDefaultRegionAsADeclaredSampleAndNeverEmitsTheStreet(unitt
         with self.assertRaises(SystemExit) as cm:
             self._run(mod, {mod.LIST: "<title>403</title>"})
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+class SuperJobReadsTheOneSearchPageItsRulesLeaveOpenAndNeverEmitsThePhone(unittest.TestCase):
+    """**`superjob.py`, 2026-12-08 (#1780).** Not the HeadHunter network. The rules allow
+    `/vacancy/search/$` and refuse `/vacancy/search/*` and `/*?*`: **one page is asked, never the
+    next**, and the run says it is a sample beside the figure the title states. The place is the first
+    comma-separated part of the first non-label line — never the street; the card's phone and its
+    description never leave."""
+
+    @staticmethod
+    def _card(i, title, emp, place, checked=True):
+        lab = '<span class="_3aLuv UpZks">Проверенный работодатель</span>' if checked else ""
+        e = f'<a class="kk3vp" target="_blank" href="/clients/x-{i}.html">{emp}</a>' if emp else ""
+        return (f'<a class="kk3vp f-test-link" target="_blank" href="https://www.superjob.ru/vakansii/kassir-{i}.html">{title}</a>'
+                f'<div class="f-test-text-company-item-salary"><span>120&nbsp;000<!-- --> <!-- -->—<!-- --> 140&nbsp;000 ₽</span></div>'
+                f'<span class="SvS3f f-test-badge undefined">Полная занятость</span>{e}{lab}'
+                f'<span class="_3aLuv UpZks">Ищем кандидата из:<!-- --> г.<!-- --> Москва и др. городов</span>'
+                f'<span class="_3aLuv UpZks">{place}</span><span>Приемка товара со складов</span>'
+                f'<span>+7 495 183••••</span><span class="_3aLuv UpZks">Добавить в избранное</span>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_superjob", os.path.join(SCRIPTS, "superjob.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, body, code=200):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return code, body
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_one_page_a_declared_sample_beside_the_stated_figure(self):
+        mod = self._mod()
+        body = ("<title>Поиск работы в Москве. 11212 вакансий | SuperJob</title>"
+                + self._card(1, "Кассир", "Пятёрочка", "Москва, Доброслободская, 21")
+                + self._card(2, "Охранник", None, "Московская область, село Новосёлки, вл19с3", checked=False)
+                + self._card(1, "Кассир", "Пятёрочка", "Москва")  # a promoted card shown twice
+                + '<a href="/vacancy/search/?page=2">2</a>')
+        asked, recs, out, err = self._run(mod, body)
+        self.assertEqual(asked, [mod.SEARCH])
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertIn("**A SAMPLE**", err)
+        self.assertIn("«11212 вакансий»", err)
+        self.assertEqual([r["place"] for r in recs], ["Москва", "Московская область"])
+        self.assertEqual((recs[0]["employer"], recs[1]["employer"]), ("Пятёрочка", None))
+        self.assertEqual(recs[0]["pay"], "120 000 — 140 000 ₽")
+        self.assertEqual(recs[0]["badges"], ["Полная занятость"])
+        for leak in ("Доброслободская", "Новосёлки", "+7", "Приемка", "page=2"):
+            self.assertNotIn(leak, out)
+
+    def test_a_page_with_no_card_is_a_changed_shape(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, "<title>403</title>")
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unittest.TestCase):
+    """**`tootukassa.py`, 2026-12-08 (#1791).** Estonia's public employment service: the list and the
+    offer pages are a shell fed by `/web/graphql`, refused in writing; the job-offer sitemap is the route.
+    One record per offer (the Estonian address only, never its English and Russian alternates), the title
+    from the slug, the date from `lastmod`."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_tootukassa", os.path.join(SCRIPTS, "tootukassa.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    INDEX = ("<sitemapindex><sitemap><loc>https://www.tootukassa.ee/web/joboffers/sitemap.xml?page=1</loc></sitemap>"
+             "<sitemap><loc>https://www.tootukassa.ee/web/joboffers/sitemap.xml?page=2</loc></sitemap></sitemapindex>")
+
+    @staticmethod
+    def _url(loc, lastmod="2026-12-08T00:00:00+02:00"):
+        return f"<url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>"
+
+    def test_one_record_per_offer_from_the_estonian_address(self):
+        mod = self._mod()
+        p1 = (self._url("https://www.tootukassa.ee/en/joboffers/turvatootaja-846349")  # an alternate first, as on page 3
+              + self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349")
+              + self._url("https://www.tootukassa.ee/ru/vakansii/turvatootaja-846349")
+              + self._url("https://www.tootukassa.ee/et/toopakkumised/kokk-perenaine-845255", "2026-12-04T00:00:00+02:00"))
+        p2 = self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349") + "<url><loc>x</loc></url>"
+        bodies = {mod.INDEX: self.INDEX, mod.INDEX + "?page=1": p1, mod.INDEX + "?page=2": p2}
+        asked = []
+        mod.get = lambda url: (asked.append(url), (200, bodies[url]))[1]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()) as err:
+            mod.cmd_list(argparse.Namespace(limit=None))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(asked, [mod.INDEX, mod.INDEX + "?page=1", mod.INDEX + "?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["846349", "845255"])
+        self.assertEqual(recs[1]["title"], "kokk perenaine")
+        self.assertEqual(recs[1]["lastmod"], "2026-12-04")
+        self.assertEqual(recs[0]["url"], "https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349")
+        self.assertIn("**2 distinct offer(s) emitted**", err.getvalue())
+
+    def test_an_index_without_pages_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<sitemapindex></sitemapindex>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.TestCase):
+    """**`cvvp.py`, 2026-12-08 (#1792).** Latvia's State Employment Agency portal: the view its own grid
+    asks, 100 a page (500 is refused), until a short page. `vieta` carries the street, and in the
+    country the property's name: the place starts at the parish, else at the town before the
+    municipality, else it is the last part — the forms below are those of the run of 2026-12-08."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_cvvp", os.path.join(SCRIPTS, "cvvp.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_the_place_never_carries_the_street_or_the_farm(self):
+        mod = self._mod()
+        for vieta, place in (("Raiņa iela 3, Sigulda, Siguldas nov.", "Sigulda, Siguldas nov."),
+                             ("Rūja, Jeri, Jeru pag., Valmieras nov.", "Jeru pag., Valmieras nov."),
+                             ("Kļavulapas, Mārupe, Mārupes nov.", "Mārupe, Mārupes nov."),
+                             ("Brīvības gatve 401, Rīga", "Rīga"),
+                             ("Rīga", "Rīga"),
+                             ("Rīga, Brīvības iela 1", "Rīga"),
+                             ("Brīvmaņi, Vētras", "Vētras"),
+                             ("Ludza, Ludzas nov., darbs noliktavā Rīgā", "Ludza, Ludzas nov."),
+                             ("", None)):
+            self.assertEqual(mod.place_of(vieta), place, vieta)
+
+    def test_walks_to_a_short_page_and_keeps_each_vacancy_once(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        row = lambda i: {"id": i, "kla_profesija_nosaukums": "PAVĀRS", "vakances_nr": "261208-1",
+                         "uzn_uznemums_nosaukums": "SIA X", "vieta": "Raiņa iela 3, Sigulda, Siguldas nov.",
+                         "alga_no_lidz": "1200 - 1500", "publicesanas_laiks": "2026-12-08 17:01:26.278754",
+                         "aktuala_lidz": "2026-12-30"}
+        pages = {0: [row(1), row(2)], 2: [row(2), row(3)], 4: [row(4)]}
+        asked = []
+
+        def get(url):
+            off = int(re.search(r"offset=(\d+)", url).group(1))
+            asked.append(off)
+            return 200, pages.get(off, [])
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=300))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(asked, [0, 2, 4])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual(recs[0]["posted"], "2026-12-08")
+        self.assertEqual(recs[0]["place"], "Sigulda, Siguldas nov.")
+        self.assertNotIn("Raiņa", out.getvalue())
+        self.assertIn("1 repeat(s)", err.getvalue())
+
+    def test_an_answer_that_is_not_a_list_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (400, None)
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=300))
+        self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
