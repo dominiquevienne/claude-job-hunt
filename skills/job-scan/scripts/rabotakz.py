@@ -56,8 +56,10 @@ BASE = "https://rabota.kz"
 PAGE = BASE + "/job/list?page={n}"
 CACHE = re.compile(r"<script[^>]*>\s*window\.ssrRelayCache=(.*?);?\s*</script>", re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-# seven digits and more: a Kazakh city number is written locally with seven («272-34-56»)
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{5,}\d")
+# #1829: a Kazakh fixed number is written locally with seven digits after the area code
+# («272-34-56»; ITU plan T020200006F0003, 298 localities) — `seven=True`; the 5- and 6-digit
+# forms of a locality are scrubbed after a cue (`_withheld.PHONE_CUES`, Kyrgyz / Kazakh / Russian)
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", seven=True)
 MAX_PAGES = 600
 PER_PAGE = 20  # the page's own `perPage`
 RETRY_WAIT = 10  # seconds before the one re-read of a page that came back empty (2026-12-08: page 45)

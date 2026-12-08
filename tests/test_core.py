@@ -77359,9 +77359,9 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
     `cued`: its shortest number when that is below 7 — scrubbed only after a cue."""
 
     BARE7 = ("AF AG AR AW BB BM BN BO BS BT CD CV DO EC ER GY HR HU IR JM KE KY LC LK MM MU PA "
-             "PR PY SI SOL SY TL TT UY VC VE YE").split()
+             "PR PY SI SOL SY TL TT UY VC VE YE KZ").split()
     CUED = {"FK": 5, "KG": 5, "IR": 5, "KE": 5, "SR": 6, "LA": 6, "MM": 6, "SY": 6, "AR": 6,
-            "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6}
+            "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6, "KZ": 5}
 
     def setUp(self):
         sys.path.insert(0, SCRIPTS)
