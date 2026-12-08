@@ -74071,5 +74071,105 @@ class ZzzrsMakesItsSearchPagesOwnCallAgainstTheTotalItStates(unittest.TestCase):
         self.assertIn("FAILED at page 2: HTTP 503", err)
 
 
+class Md999RunsEachGroupPagesOwnSearchAndAsksForNoContact(unittest.TestCase):
+    """#1505, measured LIVE 2026-12-08: each of 999.md's 23 group pages carries the search it
+    runs (`searchAdsVariables.input`: its trades and the «Post vacant» filter); the list is
+    `POST /graphql` `SearchAds` → `ads`, `count`. The adapter's own query never asks for the
+    owner, the contacts, the phone numbers or the body. INVENTED answers on the live shape."""
+
+    G = "https://999.md/ro/work/list/6210"
+    SM = "https://999.md/sitemaps/sitemap-work-ro.xml"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1505_md999", os.path.join(SCRIPTS, "md999.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _group(self, vacancy=True):
+        inp = {"source": "AD_SOURCE_DESKTOP_REDESIGN", "pagination": {"limit": 2, "skip": 0},
+               "sort": "SORT_ADS_DATE_DESC", "subCategoryIds": [6214, 6211],
+               "filters": [{"filterId": 16, "features": [{"featureId": 1, "optionIds": [983 if vacancy else 984]}]}]}
+        rsc = '5:["$","div",null,{"searchAdsVariables":{"input":%s,"includeOwner":true},"subcategories":[]}]\n' % json.dumps(inp)
+        return "<html><script>self.__next_f.push([1,%s])</script></html>" % json.dumps(rsc)
+
+    def _ad(self, i, title="Șofer", salary=None):
+        return {"id": str(i), "title": title, "reseted": "8 dec. 2026, 10:48",
+                "subCategory": {"id": 6211, "title": {"translated": "Șofer"}},
+                "offerType": {"id": 1, "value": {"translated": "Post vacant", "value": 983}},
+                "city": {"id": 8, "value": {"translated": "Chișinău", "value": 13859}},
+                "salary": {"id": 2508, "value": salary} if salary else None,
+                "workSchedule": None, "company": None}
+
+    def _run(self, answers, argv=("--group", "6210")):
+        mod = self._mod()
+        sent = []
+
+        def fake(url, payload=None):
+            sent.append((url, payload))
+            if payload is None:
+                return answers.get(url, (404, ""))
+            return answers["gql"][payload["variables"]["input"]["pagination"]["skip"]]
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["md999.py", "jobs", *argv]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), sent
+
+    def _gql(self, ads, count):
+        return (200, json.dumps({"data": {"searchAds": {"ads": ads, "count": count}}}))
+
+    def test_the_groups_search_is_paged_to_its_count_and_asks_for_no_contact(self):
+        answers = {self.G: (200, self._group()),
+                   "gql": {0: self._gql([self._ad(1), self._ad(2, salary={"is_hidden": False, "unit": "UNIT_MDL",
+                                                                           "value": 16000, "value_to": 0})], 3),
+                           2: self._gql([self._ad(3, title="Șofer, sunați 069 123 456")], 3)}}
+        code, recs, err, sent = self._run(answers)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["ledger_id"] for r in recs], ["md999:1", "md999:2", "md999:3"])
+        self.assertIn("the groups state 3 vacancies; 3 distinct", err)
+        posts = [p for _, p in sent if p]
+        self.assertEqual([p["variables"]["input"]["pagination"]["skip"] for p in posts], [0, 2])
+        self.assertEqual(posts[0]["variables"]["input"]["subCategoryIds"], [6214, 6211])
+        q = posts[0]["query"]
+        for never in ("phoneNumbers", "contactPerson", "owner", "body", "feature(id: 16)", "feature(id: 268)",
+                      "feature(id: 13)"):
+            with self.subTest(never=never):
+                self.assertNotIn(never, q)
+        self.assertEqual((recs[1]["salary_min"], recs[1]["salary_currency"]), (16000, "MDL"))
+        self.assertNotIn("salary_min", recs[0])
+        self.assertNotIn("069", recs[2]["title"])
+        self.assertTrue(recs[2].get("contacts_withheld"))
+        self.assertEqual(recs[0]["url"], "https://999.md/ro/1")
+
+    def test_a_salary_without_a_currency_unit_or_hidden_is_not_a_number(self):
+        mod = self._mod()
+        self.assertEqual(mod.salary({"value": {"is_hidden": False, "unit": "UNIT_UNSPECIFIED", "value": 5}}), {})
+        self.assertEqual(mod.salary({"value": {"is_hidden": True, "unit": "UNIT_EUR", "value": 1200}}), {})
+        self.assertEqual(mod.salary({"value": {"is_hidden": False, "unit": "UNIT_EUR", "value": 1200, "value_to": 1400}}),
+                         {"salary_min": 1200, "salary_max": 1400, "salary_currency": "EUR"})
+
+    def test_a_group_whose_search_lacks_the_vacancy_filter_is_not_run(self):
+        code, recs, err, sent = self._run({self.G: (200, self._group(vacancy=False)), "gql": {}})
+        self.assertEqual(code, 2)
+        self.assertEqual(recs, [])
+        self.assertFalse([p for _, p in sent if p], "a search without «Post vacant» would read the CVs too")
+        self.assertIn("no search input with the vacancy filter", err)
+
+    def test_fewer_than_the_count_is_partial_and_said(self):
+        answers = {self.G: (200, self._group()), "gql": {0: self._gql([self._ad(1)], 5), 2: self._gql([], 5)}}
+        code, recs, err, _ = self._run(answers)
+        self.assertEqual(code, 6)
+        self.assertIn("4 fewer than the groups state", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
