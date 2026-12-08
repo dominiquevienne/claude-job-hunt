@@ -5,7 +5,8 @@
 <!-- hosts: www.bestjobs.md, bestjobs.md -->
 <!-- script: none -->
 <!-- countries: MD -->
-<!-- content: measured · **2026-12-08 09:01:03Z and 09:01:34Z: `/ro/locuri-de-munca-in-chisinau` (named by the city sitemap) and `/ro/locuri-de-munca-in-moldova` (its breadcrumb) served 24 cards each from `__NEXT_DATA__`, every one located «Remote», none in Moldova; the breadcrumb files Moldova under «Străinătate».** Earlier, 2026-12-07: the Moldovan address redirects to `/locuri-de-munca`, rules open · 2026-12-08 -->
+<!-- content: out-of-domain · **owner's decision, 2026-12-08 (Q22, «&nbsp;22 oui&nbsp;»): BestJobs leaves the Moldova page.** The Moldovan address is not a Moldovan board: it redirects to the regional board's Romanian list, and that board's own Moldova and Chișinău pages served 24 cards each on 2026-12-08 (09:01:03Z, 09:01:34Z), every one located «Remote», none in Moldova. The measurement it rests on is the previous `content:` line, kept below as dated history · 2026-12-08 -->
+<!-- content-2026-12-08-measured: measured · **2026-12-08 09:01:03Z and 09:01:34Z: `/ro/locuri-de-munca-in-chisinau` (named by the city sitemap) and `/ro/locuri-de-munca-in-moldova` (its breadcrumb) served 24 cards each from `__NEXT_DATA__`, every one located «Remote», none in Moldova; the breadcrumb files Moldova under «Străinătate».** Earlier, 2026-12-07: the Moldovan address redirects to `/locuri-de-munca`, rules open · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
 **Found by the Moldova search of #1380 (a country never searched) — the
 hosts the country page already named first, then a search — measured
@@ -41,4 +42,12 @@ Moldova abroad, and both pages answer with the remote-work cards a Romanian visi
 
 There is nothing Moldovan for an adapter to read. *This is a measurement of the first page of each,
 on one day; the owner decides whether the board stays on the Moldova page.*
+
+## Décision du propriétaire, 08.12 (Q22) : « 22 oui » — sort de la page Moldavie
+
+The owner decided on 2026-12-08 that BestJobs leaves the Moldova page. The card keeps `countries: MD`,
+because MD is what was asked and measured. It declares `content: out-of-domain` for that page, so it
+leaves the table and both denominators, and appears as a dated note under the table instead of a row
+(`bin/country-boards.py`, `out_of_domain_of`). An empty `countries:` would have made it «undeclared»
+instead, a count of cards that say nothing, which is not what the owner decided.
 
