@@ -76745,6 +76745,13 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(len(recs), 4)
 
+    def test_a_short_window_ends_the_walk(self):
+        mod = self._mod()
+        mod.WINDOW = 2
+        recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(3)], [self._row(4), self._row(5)]])
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(recs), 3)
+
     def test_a_page_without_its_stamp_is_a_changed_shape(self):
         mod = self._mod()
         mod.fetch = lambda url, data=None: (200, "<html></html>")
