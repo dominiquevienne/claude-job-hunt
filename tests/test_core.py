@@ -72507,5 +72507,80 @@ class RandstadItalyIsTheSamePlatformWithItsIndexElsewhereAndItalianNumbers(unitt
         mod.use_board("fr")
         self.assertEqual(mod.scrub("réf. 3401234567"), "réf. 3401234567")
 
+
+class GiGroupWalksItsListToTheTotalItStatesAndReadsTheRawApostrophe(unittest.TestCase):
+    """#1079, measured LIVE 2026-12-08: «Guarda le nostre 4299 offerte di lavoro», twenty a page by
+    `?npage=N`. The card's `data-job` JSON sits inside single quotes with the title's apostrophe
+    left RAW («ATTIVITA' DIDATTICHE»), and an offer number can be «A1818». Cards INVENTED on the
+    live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1079_gi", os.path.join(SCRIPTS, "gigroup.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PAGE_SIZE = 2
+        return mod
+
+    @staticmethod
+    def _card(oid, title="MAGAZZINIERE", featured=False):
+        return (f'<article class="ggp-job-item {"featured-job " if featured else ""}ggp-job-source-x " itemprop="itemListElement">'
+                f'<span class="ggpdayspassed-text">Annuncio pubblicato 3 giorni fa</span>'
+                f'<a itemprop="url" href="/offerte-lavoro-dettaglio/bologna-x/{oid}/" class="ggp-job-title-url" '
+                f'data-job=\'{{"event":"job_details_cta","codifiedRole":"Magazziniere","offerNumber":"{oid}","industry":"Logistica",'
+                f'"offerTitle":"{title}","professionalArea":"Supply chain","province":"Bologna"}}\'><h2 class="ggp-job-item-title">{title}</h2></a>'
+                f'<div class="job-tags"><div class="job-tag d-none "></div><div class="job-tag ">Supply chain</div><div class="job-tag ">Full time</div></div>'
+                f'<span class="visually-hidden">Luogo di lavoro:</span><span>Bologna, BO, Emilia-Romagna</span>'
+                f'<span class="visually-hidden">Modalità:</span><span> In presenza </span></article>')
+
+    def _page(self, stated, cards):
+        return f'<p>Guarda le nostre <strong>{stated}</strong> offerte di lavoro</p>' + "".join(cards)
+
+    def _run(self, pages):
+        mod = self._mod()
+        asked, it = [], iter(pages)
+        def fake(url):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_walks_npage_to_the_stated_count_reading_the_raw_apostrophe(self):
+        rows, err, rc, asked = self._run([
+            (200, self._page(3, [self._card("1329609", featured=True), self._card("A1818")])),
+            (200, self._page(3, [self._card("1329609", featured=True), self._card("2222222962", title="TUTOR PER ATTIVITA' DIDATTICHE")]))])
+        self.assertEqual(asked, ["https://www.gigroup.it/offerte-lavoro/", "https://www.gigroup.it/offerte-lavoro/?npage=2"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1329609", "A1818", "2222222962"], 0), err)
+        self.assertIn("1 repeated across pages", err)
+        r = rows[2]
+        self.assertEqual((r["title"], r["role"], r["province"], r["location"], r["mode"], r["tags"], r["days_since_posted"], r["featured"]),
+                         ("TUTOR PER ATTIVITA' DIDATTICHE", "Magazziniere", "Bologna", "Bologna, BO, Emilia-Romagna", "In presenza",
+                          ["Supply chain", "Full time"], 3, False))
+        self.assertTrue(rows[0]["featured"])
+
+    def test_a_training_course_in_the_list_is_read_and_flagged_not_counted_unreadable(self):
+        course = self._card("1413071", title="OTTICO/A CON ABILITAZIONE").replace(
+            "/offerte-lavoro-dettaglio/bologna-x/", "https://www.gigroup.it/corsi-dettaglio/formazione-verona-ottico/")
+        rows, err, rc, asked = self._run([(200, self._page(2, [self._card("1"), course]))])
+        self.assertEqual(([r["course"] for r in rows], rc), ([False, True], 0), err)
+        self.assertEqual(rows[1]["url"], "https://www.gigroup.it/corsi-dettaglio/formazione-verona-ottico/1413071/")
+        self.assertIn("0 card(s) unreadable", err)
+
+    def test_short_of_the_count_without_a_failure_is_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page(4, [self._card("1"), self._card("2")])),
+                                          (200, self._page(4, [self._card("1"), self._card("2")]))])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertNotIn("FAILED", err)
+
+    def test_no_stated_count_is_a_misreading(self):
+        rows, err, rc, asked = self._run([(200, "<p>manutenzione</p>")])
+        self.assertEqual((rows, rc), ([], 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
