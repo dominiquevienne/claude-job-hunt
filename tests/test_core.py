@@ -75173,5 +75173,106 @@ class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
         self.assertEqual([i for i, _ in m.cards(page, "ne")], ["9", "7", "8"])
 
 
+class NortempoReadsItsKeyFromThePageAndNeverKeepsIt(unittest.TestCase):
+    """#1025, Nortempo (owner's Q17, 2026-12-08): the search the page runs carries an
+    `Ocp-Apim-Subscription-Key` the bundle embeds. The key is read from the bundle on every
+    run, sent as the page sends it, never written and never printed. The key below is
+    INVENTED for the bench."""
+
+    FAKE = "0123456789abcdef0123456789abcdef"
+    OTHER = "ffffffffffffffffffffffffffffffff"
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1025_nt", os.path.join(SCRIPTS, "nortempo.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _bundle(self, key=True, lang=True):
+        # A minified bundle reuses names: an EARLIER `ue` binds something else, and the
+        # logged-in header set (with `Authorization`) binds another variable. Only the last
+        # `ue` before the ANONYMOUS set is the page's search key.
+        b = ('var ue="' + self.OTHER + '";var ke="' + self.OTHER + '";'
+             + ('var ue="' + self.FAKE + '";' if key else 'var ue=window.k;')
+             + 'var Ye={"Ocp-Apim-Subscription-Key":ke,"Content-Type":"application/json",Authorization:" "},'
+             'Ke={"Ocp-Apim-Subscription-Key":ue,"Content-Type":"application/json"};'
+             'fetch("".concat(wa,"/api/oferta/buscar?palabrasClave=").concat(a));')
+        if lang:
+            b += 'function Me(e){switch(e){case"es":return 88;case"en":return 21;default:return 88}}'
+        return b
+
+    def _site(self, bundle, env_base="https://empleo.nortempo.com/candidatos", answer=None, code=200):
+        sent = []
+
+        def get(url, headers=None):
+            sent.append((url, dict(headers or {})))
+            if url.endswith("/search_offers/0/"):
+                return 200, '<script src="/static/js/main.2a48be20.chunk.js"></script>'
+            if url.endswith("/env-config.js"):
+                return 200, 'window._env_={BASE_URL_CANDIDATOS:"%s"};' % env_base
+            if "/static/js/main." in url:
+                return 200, bundle
+            if "/api/oferta/buscar" in url:
+                return code, json.dumps(answer if answer is not None else [])
+            return 404, ""
+        return get, sent
+
+    def test_the_key_is_the_one_bound_to_the_anonymous_search(self):
+        m = self._m()
+        self.assertEqual(m.key_from(self._bundle()), self.FAKE)
+        self.assertIsNone(m.key_from(self._bundle(key=False)))
+        self.assertEqual(m.language_id(self._bundle()), "88")
+
+    def test_the_search_is_the_pages_own_and_carries_the_key(self):
+        m = self._m()
+        get, sent = self._site(self._bundle())
+        url, headers = m.route(get)
+        self.assertEqual(url, "https://empleo.nortempo.com/candidatos/api/oferta/buscar"
+                              "?palabrasClave=&provincia=0&idioma=88")
+        self.assertEqual(headers["Ocp-Apim-Subscription-Key"], self.FAKE)
+        self.assertNotIn("Authorization", headers)
+
+    def test_no_key_or_another_host_stops_and_guesses_nothing(self):
+        m = self._m()
+        for get in (self._site(self._bundle(key=False))[0], self._site(self._bundle(lang=False))[0],
+                    self._site(self._bundle(), env_base="https://api.example.invalid/c")[0]):
+            with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+                m.route(get)
+            self.assertEqual(e.exception.code, m.EXIT_PARTIAL)
+
+    def test_records_are_scrubbed_and_the_key_is_never_printed(self):
+        m = self._m()
+        answer = [{"idOferta": 20927, "titulo": "Mozo/a", "fechaPublicacion": "2026-12-07T18:00:29",
+                   "puesto": {"id": 453, "nombre": "Mozo/a"}, "sector": {"idSector": 35, "nombre": "Educación"},
+                   "ciudad": None, "descripcion": "Envía tu CV a rrhh@empresa.es o llama al 612 345 678."},
+                  {"idOferta": 20928, "titulo": "  "}]
+        get, sent = self._site(self._bundle(), answer=answer)
+        out, err = io.StringIO(), io.StringIO()
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_jobs(argparse.Namespace(limit=None), get)
+        self.assertEqual(e.exception.code, m.EXIT_PARTIAL)   # one record without a title
+        rec = json.loads(out.getvalue().splitlines()[0])
+        self.assertEqual(rec["url"], "https://empleo.nortempo.com/offer/20927")
+        self.assertEqual(rec["posted"], "2026-12-07")
+        self.assertNotIn("rrhh@", rec["description"])
+        self.assertNotIn("612 345 678", rec["description"])
+        self.assertTrue(rec["contacts_withheld"])
+        self.assertNotIn(self.FAKE, out.getvalue() + err.getvalue())
+        self.assertEqual(sent[-1][1]["Ocp-Apim-Subscription-Key"], self.FAKE)
+
+    def test_a_search_that_now_wants_more_than_the_key_is_a_refusal(self):
+        m = self._m()
+        get, _ = self._site(self._bundle(), code=401)
+        err = io.StringIO()
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            m.cmd_jobs(argparse.Namespace(limit=None), get)
+        self.assertEqual(e.exception.code, m.EXIT_REFUSED)
+        self.assertNotIn(self.FAKE, err.getvalue())
+
+    def test_no_key_is_written_in_the_module(self):
+        with open(os.path.join(SCRIPTS, "nortempo.py"), encoding="utf-8") as fh:
+            self.assertEqual(re.findall(r"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", fh.read()), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
