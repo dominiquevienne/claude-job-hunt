@@ -78470,5 +78470,120 @@ class PngWorkForceMergesTheLatestAndItsCategoriesOnTheId(unittest.TestCase):
         by = {r["id"]: r for r in recs}
         self.assertEqual((by["30"]["withheld_fields"], by["29"]["withheld_fields"]), (["telephone"], ["e-mail"]))
 
+
+class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.TestCase):
+    """**`careerone.py`, 2026-12-08 (#1846).** CareerOne renders «Jobs in All Australia» with its 20 jobs
+    in the Next.js flight stream and states `jobCount`. The adapter reads N pages (a declared sample),
+    emits an allow-list of fields — never `apply_email`, never `user`, never the description — and
+    names the sponsored jobs repeated from page to page."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_careerone", os.path.join(SCRIPTS, "careerone.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _job(i, title="Chef", company="Acme Pty Ltd", sponsored=False, hidden=False):
+        u = "%08d-0000-4000-8000-000000000000" % i
+        return {"id": 1000 + i, "uuid": u, "group_uuid": u, "job_title": title, "company_name": company,
+                "location_label": "Sydney NSW 2000", "location_state_code": "NSW", "category_label": "Hospitality",
+                "job_type_label": "Full time", "contract_type_label": "Permanent", "pay_min": "60000.00",
+                "pay_max": "70000.00", "pay_type": "annual_salary", "pay_hidden": hidden, "pay_is_estimated": False,
+                "activates_at": "2026-12-01 02:30:10", "expires_at": "2026-12-31 15:59:59", "is_sponsored": sponsored,
+                "apply_email": "someone@example.com", "user": {"first_name": "Jo", "last_name": "Doe", "id": 5},
+                "job_description": "<p>Call 0412 345 678</p>", "job_bullets": ["bullet"]}
+
+    @classmethod
+    def _page(cls, jobs, last=3, count=95602, links=True):
+        data = json.dumps({"jobs": jobs, "jobCount": count}, separators=(",", ":"))  # compact, as served
+        chunk = json.dumps("1:" + data)[1:-1]
+        a = "".join(f'<a href="/jobview/detail/{j["uuid"]}">x</a>' for j in jobs) if links else ""
+        pager = "".join(f'<a href="/jobs/in-australia?page={p}">{p}</a>' for p in range(2, last + 1))
+        return f'<html><span>{count}<!-- --> jobs</span>{a}{pager}<script>self.__next_f.push([1,"{chunk}"])</script></html>'
+
+    def _run(self, mod, pages, n=3):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _site(self, mod):
+        L = mod.LIST
+        full = lambda base, sp=(): [self._job(i, sponsored=i in sp) for i in range(base, base + 20)]
+        p2 = [self._job(0, sponsored=True)] + full(21)[:19]
+        return {L: (200, self._page(full(0, (0,)))), L + "?page=2": (200, self._page(p2)),
+                L + "?page=3": (200, self._page(full(41)))}
+
+    def test_the_sample_reads_n_pages_and_names_its_sponsored_repeats(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod))
+        self.assertEqual(code, 0)
+        self.assertEqual(asked, [mod.LIST, mod.LIST + "?page=2", mod.LIST + "?page=3"])
+        self.assertEqual(len(recs), 59)
+        r = recs[0]
+        self.assertEqual((r["id"], r["title"], r["employer"], r["place"], r["state"], r["pay_min"], r["pay_max"], r["posted"], r["expires"]),
+                         ("1000", "Chef", "Acme Pty Ltd", "Sydney NSW 2000", "NSW", 60000, 70000, "2026-12-01", "2026-12-31"))
+        self.assertEqual(r["url"], "https://www.careerone.com.au/jobview/detail/00000000-0000-4000-8000-000000000000")
+        self.assertIn("**59 distinct job(s) emitted** — a SAMPLE: 20 × 3 = 60 expected on full pages; the site states 95602 over 3 page(s)", err)
+        self.assertIn("60 row(s) read, **1 repeated** from an earlier page (1 of them sponsored)", err)
+
+    def test_the_apply_email_the_user_and_the_description_never_leave(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod), n=1)
+        for s in ("someone@example.com", "apply_email", "first_name", "Doe", "0412", "bullet", "description"):
+            self.assertNotIn(s, raw)
+
+    def test_hidden_pay_is_not_emitted(self):
+        mod = self._mod()
+        r, _ = mod.record(self._job(1, hidden=True))
+        self.assertEqual((r["pay_min"], r["pay_max"], r["pay_type"]), (None, None, None))
+
+    def test_the_run_stops_at_the_last_page_the_pager_writes(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LIST] = (200, self._page([self._job(i) for i in range(20)], last=1))
+        recs, raw, err, code, asked = self._run(mod, site, n=5)
+        self.assertEqual((code, asked, len(recs)), (0, [mod.LIST], 20))
+
+    def test_a_short_page_and_a_job_without_its_link_are_named(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LIST + "?page=3"] = (200, self._page([self._job(i) for i in range(41, 46)], links=False))
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertIn("short page(s): page 3: 5.", err)
+        self.assertIn("**5 job(s) in the data have no `/jobview/detail/` link on their page**", err)
+
+    def test_a_failed_later_page_is_partial_and_an_empty_first_page_is_reread_then_broken(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LIST + "?page=2"] = (503, "")
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 20))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.LIST: (200, "<html>no data</html>")})
+        self.assertEqual((code, recs, self.slept, asked), (mod.EXIT_BROKEN, [], [mod.RETRY_WAIT], [mod.LIST, mod.LIST]))
+
+    def test_an_ad_page_is_never_requested_and_a_contact_in_the_title_is_withheld(self):
+        mod = self._mod()
+        with self.assertRaises(ValueError):
+            mod.get("https://www.careerone.com.au/jobview/detail/x")
+        r, _ = mod.record(self._job(2, title="Driver call 0412 345 678", company="Hr hr@x.com.au"))
+        self.assertNotIn("0412", r["title"])
+        self.assertNotIn("hr@x.com.au", r["employer"])
+        self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
