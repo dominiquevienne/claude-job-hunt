@@ -75997,6 +75997,7 @@ class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unitte
     def _page(rows, total=47616):
         state = {"props": {"apolloState": {"ROOT_QUERY": {
             "translator": {"x": 1},
+            "popularCompanies": {"data": {"total": 3, "data": [{"id": 99, "companyName": "X"}]}},  # another query, first
             'searchJobs({"filter":{"l":"th","page":1},"orderBy":"UPDATED_AT_DESC"})': {"data": {"total": total, "data": rows}}}}}}
         return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(state, ensure_ascii=False) + "</script></html>"
 
