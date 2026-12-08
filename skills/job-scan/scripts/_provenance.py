@@ -394,9 +394,20 @@ def refusals(root):
 #
 # **An allowlist, not the whole set.** Response headers carry `set-cookie` and
 # other things that have no business in a record we keep, compare and publish.
-# These six name who answered and nothing about who asked.
+# These seven name who answered and nothing about who asked.
+#
+# **`x-amzn-waf-action` is the seventh, and it is `cf-ray`'s twin for AWS — #1716.**
+# On 2026-12-08 `palestine.tanqeeb.com` answered its root with HTTP 202, 0 bytes
+# and `server: awselb/2.0`, and the record could not say whether that was an AWS
+# WAF challenge (bound 2: never worked around) or the card's indeterminate,
+# because the header that marks the challenge was not kept: its ABSENCE from the
+# record proved nothing. It names what the vendor DID (`challenge`, `captcha`),
+# never who asked. The per-request ids (`x-amzn-requestid`, `x-amz-cf-id`) are
+# not kept: unique to every response, they name no vendor `server` and
+# `x-amz-cf-pop` do not already name, and they would make two identical refusals
+# differ.
 VENDOR_HEADERS = ("server", "cf-ray", "via", "x-served-by", "x-cache",
-                  "x-amz-cf-pop")
+                  "x-amz-cf-pop", "x-amzn-waf-action")
 
 
 
@@ -404,7 +415,7 @@ VENDOR_HEADERS = ("server", "cf-ray", "via", "x-served-by", "x-cache",
 # SEPARE de `VENDOR_HEADERS` expres.** Celui-la nomme QUI A REPONDU et rien de
 # plus ; `Age` est un ETAT. Les fondre donnerait une classe qui n est plus
 # homogene — donc un `grep` dessus repondrait a une question qui n existe plus —
-# et rendrait faux le « those six headers » que la suite ecrit. #1262.
+# et rendrait faux le « those seven headers » que la suite ecrit. #1262.
 CACHE_HEADERS = ("age", "cache-control", "expires", "vary")
 
 
@@ -553,7 +564,7 @@ def vendor_headers(headers):
 
 # **The mirror of `VENDOR_HEADERS`, and it is the harder direction.** — #999
 #
-# Those six name *who answered* and nothing about who asked. What follows names
+# Those seven name *who answered* and nothing about who asked. What follows names
 # *what was asked* and nothing about who asked it — and that is new in this
 # module, because until a POST existed every request was fully described by its
 # URL, and a URL is composed by us.

@@ -49207,7 +49207,7 @@ class ASurfaceOfClosureIsDeclaredByTheCardThatMeasuredIt(unittest.TestCase):
                               "the closed vocabulary is not documented")
 
 class APostBodyIsRecordedAsASchemaAndNeverAsValues(unittest.TestCase):
-    """**#999, and it is the mirror of `VENDOR_HEADERS`.** Those six headers
+    """**#999, and it is the mirror of `VENDOR_HEADERS`.** Those seven headers
     name *who answered* and nothing about who asked. `sent_summary` names
     *what was asked* and nothing about who asked it — and that is new, because
     until `bin/fetch-body.py` learned to POST every request was fully described
@@ -60300,7 +60300,7 @@ class AListServedFromACacheOlderThanTheSweepIsNotTodaysList(unittest.TestCase):
 
 class TheRecordSaysWhoAnsweredAndNowAlsoHowOldTheBodyWas(unittest.TestCase):
     """**#1262.** `VENDOR_HEADERS` names **who answered** — `tests` elsewhere calls them
-    «&nbsp;those six headers&nbsp;» — and nothing in the record said **how old the body
+    «&nbsp;those seven headers&nbsp;» — and nothing in the record said **how old the body
     was**. So a trace could say *served from a cache* and not *since when*: half of a fact.
 
     **IT COST A MEASUREMENT THAT DECIDED.** On 2026-11-04 `jobup.py` returned a list that was
@@ -60334,8 +60334,8 @@ class TheRecordSaysWhoAnsweredAndNowAlsoHowOldTheBodyWas(unittest.TestCase):
         v, c = set(self.p.VENDOR_HEADERS), set(self.p.CACHE_HEADERS)
         self.assertEqual(v & c, set(),
                          "une identite et un etat ne se melangent pas")
-        self.assertEqual(len(self.p.VENDOR_HEADERS), 6,
-                         "la suite ecrit ailleurs « those six headers » : ce compte "
+        self.assertEqual(len(self.p.VENDOR_HEADERS), 7,
+                         "la suite ecrit ailleurs « those seven headers » : ce compte "
                          "est cite en PROSE, donc l elargir rendrait la prose fausse")
         self.assertIn("age", c)
         self.assertNotIn("age", v)
@@ -73580,6 +73580,53 @@ class RandstadGermanyIsOneMoreFrontAtThePlatformsUsualIndex(unittest.TestCase):
         with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
             mod.use_board("at")
         self.assertEqual(e.exception.code, 2)
+
+
+class AnAwsWafChallengeIsNamedInTheRecordAndItsAbsenceToo(unittest.TestCase):
+    """**#1716.** On 2026-12-08 `palestine.tanqeeb.com` answered its root with
+    HTTP 202, 0 bytes and `server: awselb/2.0` (#1715). An AWS WAF challenge is
+    marked by `x-amzn-waf-action`, and `VENDOR_HEADERS` did not keep it, so the
+    record could not tell a challenge (bound 2) from the card's indeterminate:
+    **the header's absence from the record proved nothing.** Kept now, its
+    absence is a fact. The per-request ids are NOT kept: unique to every
+    response, they would make two identical refusals differ and name no vendor.
+
+    The headers below are a real `http.client.HTTPMessage`, spelled as AWS
+    spells them, so the case-insensitive lookup the tool relies on is exercised
+    too. Both directions."""
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import _provenance
+        self.p = _provenance
+
+    @staticmethod
+    def _msg(pairs):
+        import http.client
+        m = http.client.HTTPMessage()
+        for k, v in pairs:
+            m[k] = v
+        return m
+
+    def test_a_challenge_is_kept_with_the_server_that_issued_it(self):
+        got = self.p.vendor_headers(self._msg([
+            ("Server", "awselb/2.0"), ("X-Amzn-Waf-Action", "challenge"),
+            ("Cache-Control", "no-store, max-age=0")]))
+        self.assertEqual(got, {"server": "awselb/2.0", "x-amzn-waf-action": "challenge"})
+
+    def test_without_the_header_the_record_says_nothing_of_a_challenge(self):
+        """The 2026-12-08 answer itself: the key must not appear, empty or not."""
+        got = self.p.vendor_headers(self._msg([
+            ("Server", "awselb/2.0"), ("Cache-Control", "no-store, max-age=0")]))
+        self.assertEqual(got, {"server": "awselb/2.0"})
+        self.assertNotIn("x-amzn-waf-action", got)
+
+    def test_the_per_request_ids_never_reach_the_record(self):
+        got = self.p.vendor_headers(self._msg([
+            ("Server", "awselb/2.0"), ("X-Amzn-Waf-Action", "captcha"),
+            ("x-amzn-RequestId", "6f1b2c3d-0000-4a5b-8c9d-0123456789ab"),
+            ("X-Amz-Cf-Id", "q1w2e3r4t5y6u7i8o9p0==")]))
+        self.assertEqual(sorted(got), ["server", "x-amzn-waf-action"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
