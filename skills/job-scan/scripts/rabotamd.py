@@ -11,6 +11,14 @@ title advertises a larger figure («15 557 joburi»), which this list does not
 claim to hold; the witness is the list's own count. `jobs` reads pages until
 that count is reached and reports what it read against it.
 
+THE DEPTH THE HOST SERVES
+
+Pages 1–19 are served; `/page-20` answered a 118-byte HTTP 403 from the load
+balancer (`awselb/2.0`) at 2 s AND at 6 s between requests (2026-12-07/08): a
+depth limit, not a rate. `jobs` reads the newest 19 pages (about 760 adverts),
+never requests page 20, declares that scope on every record and ends PARTIAL
+(exit 6) against the stated count.
+
 THE RULES
 
 `*` refuses the account, applicant, résumé and `/ro/ajax/*` paths and writes
@@ -85,10 +93,14 @@ def gate(url):
     return a
 
 
-# The host writes `Crawl-delay: 2`, and at 2 s its load balancer (`server: awselb/2.0`) answered
-# a 118-byte HTTP 403 on the 20th page (2026-12-07 23:57Z). 6 s are ours, and declared as ours;
-# a refusal ends the sweep, it is never retried.
-_PACE = Pace(HOST, own=6.0)
+# The host writes `Crawl-delay: 2`; `Pace` reads it.
+_PACE = Pace(HOST, own=2.0)
+
+# **The list is served to page 19 and refused from page 20**: the load balancer (`server:
+# awselb/2.0`) answered a 118-byte HTTP 403 on `/page-20` at 2 s (2026-12-07 23:57:08Z) AND at
+# 6 s (2026-12-08 00:10:58Z), after the same 19 pages — a depth limit, not a rate. Page 20 is
+# not requested; the run reads the newest 19 pages and says so on every record.
+DEPTH = 19
 
 
 def fetch(url):
@@ -155,6 +167,7 @@ def cards_of(page):
             "employer": (text(emp.group(1)) or None) if emp else None,
             "location": (text(place.group(1)) or None) if place else None,
             "excerpt": (scrub(text(ex.group(1))) or None) if ex else None,
+            "listing_scope": f"the newest {DEPTH} pages of the list; deeper pages are refused by the host (HTTP 403)",
         }
         held = taken(rec)
         if held:
@@ -194,6 +207,9 @@ def cmd_jobs(a):
             print(json.dumps(rec, ensure_ascii=False))
             emitted += 1
         if n * PAGE_SIZE >= stated or (a.limit and emitted >= a.limit):
+            break
+        if n >= DEPTH:
+            failed = f"the depth the host serves — page {DEPTH + 1} on is refused (HTTP 403, measured twice), not requested"
             break
         n += 1
     short = (stated or 0) - len(seen) if not a.limit else 0

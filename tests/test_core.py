@@ -72104,6 +72104,24 @@ class RabotaMdReadsItsListAgainstTheCountItStatesAndKeepsItsSalaries(unittest.Te
         self.assertIn("1 repeated", err)
         self.assertIn("FAILED at page 3: HTTP 403", err)
 
+    def test_the_sweep_stops_at_the_depth_the_host_serves_and_never_asks_beyond(self):
+        mod = self._mod()
+        mod.PAGE_SIZE, mod.DEPTH = 2, 2
+        asked = []
+        pages = iter([(200, self._page(9, [self._card(1), self._card(2)])), (200, self._page(9, [self._card(3), self._card(4)]))])
+        def fake(url):
+            asked.append(url)
+            return next(pages)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as e:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
+        self.assertEqual((len(rows), len(asked), e.exception.code), (4, 2, 6))
+        self.assertIn("not requested", err.getvalue())
+        self.assertTrue(all("newest 2 pages" in r["listing_scope"] for r in rows))
+
     def test_reaching_the_count_short_without_a_failure_is_partial(self):
         rows, err, rc, asked = self._run([(200, self._page(4, [self._card(1), self._card(2)])),
                                           (200, self._page(4, [self._card(1), self._card(2)]))])

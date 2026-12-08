@@ -1,4 +1,4 @@
-# Board adapter — Rabota.md («www.rabota.md», Moldova): the country's largest board — shipped as `rabotamd.py`, its list `/ro/jobs-moldova` read against the «6486 joburi» it states (2026-12-07); **«ejobs.md» and «www.jobs.md» both redirect to it** (one board, three names); rules open with `Crawl-delay: 2`
+# Board adapter — Rabota.md («www.rabota.md», Moldova): the country's largest board — shipped as `rabotamd.py`, **the newest 19 pages** of its list `/ro/jobs-moldova` — the depth its load balancer serves — against the «6486 joburi» it states (2026-12-08); **«ejobs.md» and «www.jobs.md» both redirect to it** (one board, three names); rules open with `Crawl-delay: 2`
 
 <!-- verified: 2026-12-07 -->
 
@@ -24,7 +24,7 @@ GET https://www.jobs.md/     → www.rabota.md/ro/
 
 **The route.** `/ro/jobs-moldova` («Lucru în toată Moldova») states «**6486 joburi**» and pages by `/ro/jobs-moldova/page-N`, forty cards a page. The site's title advertises «15 557 joburi», a figure this list does not claim to hold: the witness is the list's own count. `/ro/ajax/*` is refused by the rules and is not used.
 
-**The rate is not the one written.** The rules write `Crawl-delay: 2`; at 2 s the sweep read 19 pages (678 distinct, 74 promoted cards repeated across pages) and the 20th answered **HTTP 403, 118 bytes, `server: awselb/2.0`** (2026-12-07 23:57:08Z; the same page refused again at 23:57:47Z, recorded by `fetch-body.py`, body not kept, md5 `bad2e8579dcd`). 6 s are ours; a refusal ends the sweep as PARTIAL (exit 6) and is never retried.
+**The rate is not the one written.** The rules write `Crawl-delay: 2`; at 2 s the sweep read 19 pages (678 distinct, 74 promoted cards repeated across pages) and the 20th answered **HTTP 403, 118 bytes, `server: awselb/2.0`** (2026-12-07 23:57:08Z; the same page refused again at 23:57:47Z, recorded by `fetch-body.py`, body not kept, md5 `bad2e8579dcd`). **A second sweep at 6 s (2026-12-08 00:09:04–00:10:58Z) read the same 19 pages and the same 678 distinct, and `/page-20` answered the same 403: a DEPTH limit, not a rate.** The pace is the host's 2 s again; `jobs` reads the newest 19 pages (about 760 adverts, 678 distinct that night), never requests page 20, writes `listing_scope` on every record and ends PARTIAL (exit 6) against the stated 6 486. Reading the rest through the filters (cities, categories) would rebuild a list the host stops serving; it is not done without a decision.
 
 **Each card**: the id (`data-vacancyId`, the ledger key), the address, the title, the employer by name, the place, and the excerpt. The excerpt is free text and goes through the e-mail and telephone scrub (8+ digits); **a salary («Salariu de la 15 000 - 20 000 lei», «ЗП от … нетто»), a span of years or of hours is kept**, because a first reading had withheld them. The card shows only a relative age («Actualizat: 54 minute în urmă»), which is not carried.
 
