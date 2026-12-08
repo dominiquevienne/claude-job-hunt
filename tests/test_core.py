@@ -75618,5 +75618,80 @@ class RandstadProfessionalWalksEachRegionAgainstItsOwnCount(unittest.TestCase):
         self.assertEqual(sum("corse" in u for u in asked), 2)
 
 
+
+class RabotaRuReadsTheDefaultRegionAsADeclaredSampleAndNeverEmitsTheStreet(unittest.TestCase):
+    """**`rabotaru.py`, 2026-12-08 (#1777).** Not the HeadHunter network. The vacancy list of the region
+    the site serves by default: `/vacancy/`, then the `/?page=N` its own pager names; **a declared sample
+    by default**, the walk to the last named page only under `--all`; the card's `?search_id=` never
+    reaches the address emitted; **the place is the locality only — never the street or the house**."""
+
+    @staticmethod
+    def _card(i, title, emp, loc, pay=True):
+        sal = ('<span itemprop="baseSalary" itemscope="itemscope" itemtype="http://schema.org/MonetaryAmount">'
+               '<meta itemprop="currency" content="RUB"><meta itemprop="maxValue" content="189000"></span>') if pay else ""
+        return (f'<article itemscope="itemscope" itemtype="http://schema.org/JobPosting" class="vacancy-preview-card">'
+                f'<h3 itemprop="title" class="x"><a href="/vacancy/{i}/?search_id=abc" target="_blank"> {title} </a></h3>'
+                f'{sal}<meta itemprop="datePosted" content="2026-12-08T07:05:23.000Z">'
+                f'<div itemprop="hiringOrganization" itemscope="itemscope"><a href="/company/x/" title="{emp}">x</a></div>'
+                f'<span class="vacancy-preview-location__address-text">{loc}</span></article>')
+
+    PAGER = '<a href="/?page=2">2</a><a href="/?page=3">3</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_rabotaru", os.path.join(SCRIPTS, "rabotaru.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _pages(self, mod):
+        return {mod.LIST: self._card("1", "Курьер", "Тануки", "Москва, г Москва, Открытое шоссе, д 23 к 6") + self.PAGER,
+                mod.BASE + "/?page=2": self._card("1", "Курьер", "Тануки", "м. Москва, м. Свиблово")
+                + self._card("2", "Повар", "Самокат", "Удалённая работа", pay=False) + self.PAGER,
+                mod.BASE + "/?page=3": self._card("3", "Кассир", "Магнит", "г Мариуполь, ул. Мира, д 5") + self.PAGER}
+
+    def _run(self, mod, pages, **kw):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url not in pages:
+                raise AssertionError("asked an address the pager did not name: " + url)
+            return 200, pages[url]
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        ns = dict(limit=None, max_pages=2, all=False)
+        ns.update(kw)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(**ns))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_default_is_a_declared_sample(self):
+        mod = self._mod()
+        asked, recs, out, err = self._run(mod, self._pages(mod))
+        self.assertEqual(asked, [mod.LIST, mod.BASE + "/?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertIn("**A SAMPLE**: the first 2 page(s); `--all` walks to page 3", err)
+        self.assertIn("1 repeat(s)", err)
+
+    def test_all_walks_the_named_pages_and_cuts_the_place(self):
+        mod = self._mod()
+        asked, recs, out, err = self._run(mod, self._pages(mod), all=True)
+        self.assertEqual(len(asked), 3)
+        self.assertEqual([r["place"] for r in recs], ["Москва", "Удалённая работа", "Мариуполь"])
+        self.assertEqual((recs[0]["employer"], recs[0]["posted"], recs[0]["pay_max"], recs[0]["currency"]),
+                         ("Тануки", "2026-12-08", 189000, "RUB"))
+        self.assertEqual((recs[1]["pay_max"], recs[1]["currency"]), (None, None))
+        self.assertEqual(recs[0]["url"], "https://www.rabota.ru/vacancy/1/")
+        for leak in ("search_id", "шоссе", "д 23", "Мира", "д 5"):
+            self.assertNotIn(leak, out)
+        self.assertNotIn("A SAMPLE", err)
+
+    def test_a_page_with_no_card_is_a_changed_shape(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, {mod.LIST: "<title>403</title>"})
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
