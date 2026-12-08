@@ -73204,5 +73204,72 @@ class SwatchGroupReadsItsSitemapCountsTheGoneAndClaimsNoCountry(unittest.TestCas
         self.assertFalse(any("lumessetalentlink" in u for u in asked))
         self.assertNotIn("example.com", json.dumps(rows))
 
+
+class KimetaSamplesTheLandingPagesItLinksAndNeverTouchesWhatTheRulesClose(unittest.TestCase):
+    """#1090, measured LIVE 2026-12-08: `Claude-User` is opened `/` but refused `/search` and `/display-job`;
+    15 of the 41 pages the home page links print «1 - 5 von N Treffern» and five cards. A sample by
+    design (decision of the pilot). INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1090_ki", os.path.join(SCRIPTS, "kimeta.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.robots_allowed = lambda host, path: {"allowed": not path.startswith(("/login", "/search", "/display-job")), "reason": "test"}
+        return mod
+
+    ROOT = '<a href="/stellenangebote-berlin">B</a><a href="/datenschutz">D</a><a href="/login">L</a><a href="/search?loc=Berlin">S</a><a href="/minijob">M</a>'
+
+    @staticmethod
+    def _card(i, emp="Gi Group Deutschland GmbH"):
+        return (f'<li class="group rounded-md border border-border bg-white p-2.5 md:p-5"><a class="grid" href="/display-job/x/y/{i}.html" rel="nofollow">'
+                f'<span class="text-primary">{emp}</span><h3 class="col-span-2">Maschinenbediener (gn)</h3><p><span class="flex">'
+                f'<svg class="lucide lucide-map-pin size-4"><path d="M20"></path></svg>Berlin</span><span class="flex">'
+                f'<svg class="lucide lucide-calendar size-4"><path d="M8"></path></svg><time>6.12.2026</time></span></p>'
+                f'<div><em class="truncate rounded-full border">Befristet</em><em class="truncate rounded-full border">Vollzeit</em></div></a></li>')
+
+    def _landing(self, ids, stated="66.709"):
+        return f"<p>1<!-- --> - <!-- -->{len(ids)}<!-- --> von<!-- --> <!-- -->{stated}<!-- --> Treffern</p><ul>" + "".join(self._card(i) for i in ids) + "</ul>"
+
+    def _run(self, pages):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            path = urllib.parse.urlsplit(url).path
+            return pages.get(path, (404, ""))
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_reads_only_linked_pages_keeps_landings_and_declares_its_scope(self):
+        rows, err, rc, asked = self._run({"/": (200, self.ROOT), "/stellenangebote-berlin": (200, self._landing(["1", "2"])),
+                                          "/datenschutz": (200, "<p>Datenschutz</p>"), "/minijob": (200, self._landing(["2", "3"], "1.200"))})
+        self.assertEqual([urllib.parse.urlsplit(u).path for u in asked], ["/", "/stellenangebote-berlin", "/datenschutz", "/minijob"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0), err)
+        r = rows[0]
+        self.assertEqual((r["employer"], r["location"], r["posted"], r["contract"], r["url"]),
+                         ("Gi Group Deutschland GmbH", "Berlin", "2026-12-06", "Befristet · Vollzeit", "https://www.kimeta.de/display-job/x/y/1.html"))
+        self.assertIn("refused to Claude-User in writing", r["listing_scope"])
+        self.assertIn("2 landing page(s)", err)
+        self.assertIn("4 card(s) shown of 67909", err)
+
+    def test_the_closed_paths_are_refused_before_any_request(self):
+        mod = self._mod()
+        for u in ("https://www.kimeta.de/display-job/x/y/1.html", "https://www.kimeta.de/search?loc=Berlin", "https://www.kimeta.de/search"):
+            with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+                mod.gate(u)
+            self.assertEqual(e.exception.code, 7)
+
+    def test_a_landing_that_shows_fewer_cards_than_it_states_is_partial(self):
+        page = self._landing(["1", "2"]).replace("1<!-- --> - <!-- -->2", "1<!-- --> - <!-- -->5")
+        rows, err, rc, asked = self._run({"/": (200, '<a href="/stellenangebote-berlin">B</a>'), "/stellenangebote-berlin": (200, page)})
+        self.assertEqual((len(rows), rc), (2, 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
