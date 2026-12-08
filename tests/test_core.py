@@ -72862,5 +72862,66 @@ class StaffsanteReadsItsJobsSitemapInEveryAddressShapeThenTheJobPosting(unittest
                                   lambda url: (200, self.SITEMAP) if url.endswith("jobs_sitemap.xml") else (200, self._ad()) if "4634112" in url else (200, "<html></html>"))
         self.assertEqual((len(rows), rc), (1, 6))
 
+
+class HanploiReadsThePlatformsResultsRouteAgainstItsTotalAndStopsOnAnIgnoredPager(unittest.TestCase):
+    """#1130, measured LIVE 2026-12-08: www's pager is ignored (16 ids 49 times) and its results route
+    answers 500; `hanploi.thransition.com/offers/search/results` with the form's defaults pages, «776
+    Offre(s) proposée(s)», sixteen a page. Pages INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1130_hp", os.path.join(SCRIPTS, "hanploi.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PAGE_SIZE = 2
+        return mod
+
+    @staticmethod
+    def _card(oid, place="Mandelieu-la-Napoule"):
+        return (f'<div id="offer_item_{oid}" class="offer_list_item_container"><div class="offer_list_item">'
+                f'<div class="offer_title"> <span>Conseiller de mode H/F</span> </div><div class="offer_company">Groupe ERAM</div>'
+                f'<div class="offer_localisation">{place}</div><div class="offer_date">07/12/2026</div>'
+                f'<div class="svg_icon_list red_color" data-toggle="tooltip" data-placement="top" title="Offre site recruteur"></div>'
+                f'<a class="btn btn-primary2" href="/offers/search/{oid}">Voir</a></div></div>')
+
+    def _page(self, total, ids):
+        return f"<div>{total} Offre(s) proposée(s)</div>" + "".join(self._card(i) for i in ids)
+
+    def _run(self, pages):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            return pages[len(asked) - 1]
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_walks_the_platform_route_with_the_forms_defaults_to_the_total(self):
+        rows, err, rc, asked = self._run([(200, self._page(3, ["1", "2"])), (200, self._page(3, ["3"]))])
+        self.assertTrue(asked[0].startswith("https://hanploi.thransition.com/offers/search/results?"))
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(asked[1]).query, keep_blank_values=True)
+        self.assertEqual((q["offer_search[company_id]"], q["offer_search[region]"], q["offer_search[full_text]"], q["page"]),
+                         (["all"], ["all"], [""], ["2"]))
+        self.assertNotIn("page", urllib.parse.parse_qs(urllib.parse.urlsplit(asked[0]).query))
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0), err)
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["posted"], rows[0]["kind"]),
+                         ("https://hanploi.thransition.com/offers/search/1", "Groupe ERAM", "2026-12-07", "Offre site recruteur"))
+
+    def test_a_pager_that_serves_the_same_page_again_stops_the_sweep_as_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page(6, ["1", "2"])), (200, self._page(6, ["1", "2"])), (200, self._page(6, ["5", "6"]))])
+        self.assertEqual((len(rows), len(asked), rc), (2, 2, 6))
+        self.assertIn("pager is being ignored", err)
+
+    def test_a_server_error_mid_sweep_is_partial_and_short(self):
+        rows, err, rc, asked = self._run([(200, self._page(4, ["1", "2"])), (500, "")])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("HTTP 500", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
