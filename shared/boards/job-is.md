@@ -1,12 +1,34 @@
 # Board measurement — Job.is (`www.job.is`, Iceland): **the root and the rules file both answer 429 «Vercel Security Checkpoint» ×2**; nothing read; a challenge is consigned, never defeated (borne 2); no adapter yet
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.job.is, job.is -->
 <!-- script: none -->
 <!-- countries: IS -->
 <!-- content: indeterminate · **`https://www.job.is/` 429 ×2 (25 117 B, md5 moving, `server: cloudflare` in front of Vercel), «Vercel Security Checkpoint … verifying your browser»; `/robots.txt` the same 429 (`certain: False`)** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
+
+## A real browser meets the same checkpoint (bound 2)
+
+**Read for #1457, 2026-12-08 12:28:50–12:29:40 UTC, one tab, no reload of ours.**
+
+```
+a real browser   https://www.job.is/
+                 the first read found a document still without a body
+                 the document then read was a `reload` (performance navigation type),
+                 history length 3, title «Finnum draumastarfið þitt», 200
+```
+
+The tab was not reloaded by us. A self-reload after a bodiless first document
+is how the «Vercel Security Checkpoint» measured on 2026-12-07 hands over once
+it is satisfied. **The pilot's rule for tab checks is that any interstitial
+stops the check, even one that resolves itself in seconds.** So nothing past
+that point was read: no list, no count, no advert. The tab was closed. This is
+recorded as **bound 2**: a challenge, consigned and never defeated. No browser
+route is declared.
+
+Rules: `robots.txt` answers 429 to our client. Since #283 that counts as an
+absence of rules (`certain: False`). It was not read in the tab.
 **Found by the Iceland search of #1373 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 06:27–06:29 UTC by the declared client, the guard on the exact path first,
