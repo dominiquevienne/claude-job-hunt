@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
 """Eritrea Job Search (`eritreajobsearch.com`, a node of the `*jobsearch.com` network operated from India): the only host naming Eritrea that publishes a list — «468 Jobs Available» in its own counter — read by the site's own per-page form (`?jobs_ppp=384`, its largest option) and its pager, the advert's JobPosting; and a SUSPICION FLAG on every row, because the adverts bear the marks of fabrication and nobody has established it either way (#549, the owner's decision: «pourquoi les écarter ?»).
 
-  eritreajobsearch.py jobs [--per-page 384]
-  eritreajobsearch.py ad --url https://eritreajobsearch.com/job/<slug>/
+  eritreajobsearch.py jobs [--host er|sz|ls] [--per-page 384]
+  eritreajobsearch.py ad --url https://<node>/job/<slug>/
+
+OTHER NODES OF THE SAME GENERATOR (#1581, #1564, 2026-12-08): `eswatinijobsearch.com`
+(`/job-vacancy-eswatini/`, SZ) and `lesothojobsearch.com` (`/job-vacancy-lesotho/`, LS)
+answer the same template — the counter, the `article.job-grid` cards, the `jobs_ppp`
+form, the pager — and are in `BOARDS`. Their rows carry the SAME suspicion flag, named as
+inherited from the generator: the marks were consigned on the Eritrean node, and what was
+seen on each node is written in its own card. `--host` picks the node; `ad --url` picks it
+from the address.
 
 THE SIGNS, CONSIGNED WITHOUT VERDICT (13.09 and 21.09.2026): titles at one
 template «<role> Job Vacancy in <town>, Eritrea – <sector>»; international
@@ -57,6 +65,12 @@ from _ua import UA
 from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
+# node -> (board key, host, listing path, country); only nodes EXERCISED are listed.
+BOARDS = {
+    "er": ("eritreajobsearch", "eritreajobsearch.com", "/job-vacancy-eritrea/", "ER"),
+    "sz": ("eswatinijobsearch", "eswatinijobsearch.com", "/job-vacancy-eswatini/", "SZ"),
+    "ls": ("lesothojobsearch", "lesothojobsearch.com", "/job-vacancy-lesotho/", "LS"),
+}
 BOARD, HOST, COUNTRY = "eritreajobsearch", "eritreajobsearch.com", "ER"
 BASE = f"https://{HOST}"
 LISTING = BASE + "/job-vacancy-eritrea/"
@@ -64,7 +78,33 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 PER_PAGE_OPTIONS = (12, 24, 48, 96, 192, 384)
 MAX_PAGES = 200
-SIGNALS = ["fabrication-suspected (2026-09-21): titles at one template, international employers in border towns, salaries in a foreign currency (SSP) against a JobPosting in Nfk, a generated company overview in every advert, no application route — consigned in #549, not established"]
+ER_SIGNALS = ["fabrication-suspected (2026-09-21): titles at one template, international employers in border towns, salaries in a foreign currency (SSP) against a JobPosting in Nfk, a generated company overview in every advert, no application route — consigned in #549, not established"]
+SIGNALS = list(ER_SIGNALS)
+
+
+NODE_SIGNALS = {
+    "sz": ["fabrication-suspected (2026-12-08): the generator and template of eritreajobsearch.com (#549); 544 of 623 titles at one template «<role> Job Vacancy in <town>, Eswatini – <sector>»; the advert read printed «SSP 30,000 – 45,000 per month» (South Sudanese pound) against a JobPosting currency `L` — consigned in #1581, not established"],
+    "ls": ["fabrication-suspected (2026-12-08): the generator and template of eritreajobsearch.com (#549); 439 of 510 titles at one template «<role> Job Vacancy in <town>, Lesotho – <sector>»; the advert read printed «SSP 250,000 – 350,000 per month» (South Sudanese pound) against a JobPosting currency `L` — consigned in #1564, not established"],
+}
+
+
+def node_signals(node):
+    return list(ER_SIGNALS if node == "er" else NODE_SIGNALS[node])
+
+
+def use_board(node):
+    """Point the module at one node of the table — host, listing, pager, signals."""
+    global BOARD, HOST, COUNTRY, BASE, LISTING, NEXT_RE, SIGNALS, _PACE
+    if node not in BOARDS:
+        die(f"--host {node!r}: not a node this adapter has exercised — {', '.join(BOARDS)}")
+    old = HOST
+    BOARD, HOST, path, COUNTRY = BOARDS[node]
+    BASE = f"https://{HOST}"
+    LISTING = BASE + path
+    NEXT_RE = re.compile(r'href="(' + re.escape(LISTING) + r'page/(\d+)/[^"]*)"')
+    SIGNALS = node_signals(node)
+    if HOST != old:
+        _PACE = Pace(HOST, own=2.0)
 
 COUNT_RE = re.compile(r'class="job-count-number">\s*([\d,]+)\s*<')
 CARD_RE = re.compile(r'<article class="map-item job-grid post-(?P<id>\d+)[^"]*"(?P<attrs>[^>]*)>(?P<body>.*?)</article>', re.S)
@@ -90,7 +130,7 @@ def die(msg, code=EXIT_BROKEN):
 
 
 def note(msg):
-    print(f"[eritreajobsearch] {msg}", file=sys.stderr)
+    print(f"[{BOARD}] {msg}", file=sys.stderr)
 
 
 def th(n):
@@ -178,6 +218,7 @@ def row(c):
 
 
 def cmd_jobs(a):
+    use_board(getattr(a, "host", None) or "er")
     if a.per_page not in PER_PAGE_OPTIONS:
         die(f"--per-page {a.per_page}: not one of the form's own options {PER_PAGE_OPTIONS}")
     seen, out, stated, page = set(), [], None, 1
@@ -188,7 +229,7 @@ def cmd_jobs(a):
         s, cards, _ = parse_listing(body)
         if page == 1:
             stated = s
-            if not cards and "job-vacancy-eritrea" not in (body or ""):
+            if not cards and urllib.parse.urlsplit(LISTING).path.strip("/") not in (body or ""):
                 die(f"{url}: no card and no listing shell in the answer — not the listing, or the page changed shape.", EXIT_PARTIAL)
         new = 0
         for c in cards:
@@ -220,9 +261,12 @@ def cmd_jobs(a):
 
 def cmd_ad(a):
     parts = urllib.parse.urlsplit(a.url)
+    node = next((k for k, b in BOARDS.items() if b[1] == parts.netloc.lower()), None)
+    if node:
+        use_board(node)
     m = re.fullmatch(r"/job/([^/]+)/?", parts.path or "")
     if parts.netloc.lower() != HOST or not m or parts.query:
-        die(f"{a.url!r}: not an Eritrea Job Search advert address (https://{HOST}/job/<slug>/)")
+        die(f"{a.url!r}: not an advert address of a node this adapter has exercised (https://<{'|'.join(b[1] for b in BOARDS.values())}>/job/<slug>/)")
     slug = m.group(1)
     url = f"{BASE}/job/{slug}/"
     st, body = request(url)
@@ -259,6 +303,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Eritrea Job Search — the list by the site's own per-page form and pager to its stated counter, the advert's JobPosting, a suspicion flag on every row (#549).")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("jobs", help="the listing at ?jobs_ppp=N (the form's own options) and its pager; «N emitted — the site states M: equal/short»")
+    s.add_argument("--host", default="er", help="the node: er (eritreajobsearch.com, default), sz (eswatinijobsearch.com), ls (lesothojobsearch.com)")
     s.add_argument("--per-page", type=int, default=384, help="one of the form's own options: 12 24 48 96 192 384")
     s.set_defaults(fn=cmd_jobs)
     d = sub.add_parser("ad", help="one advert by its address; JobPosting + the page's description, scrubbed")

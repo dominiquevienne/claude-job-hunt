@@ -72140,5 +72140,81 @@ class RabotaMdReadsItsListAgainstTheCountItStatesAndKeepsItsSalaries(unittest.Te
         self.assertNotIn("hr@example.md", e)
         self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
 
+
+class TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag(unittest.TestCase):
+    """#1581 / #1564, measured LIVE 2026-12-08 00:06Z: `eswatinijobsearch.com` 623 of 623 and
+    `lesothojobsearch.com` 510 of 510, by the Eritrean node's template (`eritreajobsearch.py`).
+    Each node's rows carry ITS OWN consigned marks, not the Eritrean ones. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1581_ejs", os.path.join(SCRIPTS, "eritreajobsearch.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        class _NoWait:
+            def __init__(self, *a, **k):
+                pass
+
+            def wait(self):
+                pass
+        mod.Pace = _NoWait
+        mod._PACE = _NoWait()
+        mod.gate = lambda url: {"allowed": True}
+        return mod
+
+    @staticmethod
+    def _page(host, path, ids, stated, nxt=None):
+        cards = "".join(f'<article class="map-item job-grid post-{i} job_listing"><h2 class="job-title"><a href="https://{host}/job/role-{i}/" rel="bookmark">Role {i} Job Vacancy in Manzini, Eswatini – Retail</a></h2>'
+                        f'<div class="job-location"><a>Manzini</a></div></article>' for i in ids)
+        pager = f'<a class="next page-numbers" href="https://{host}{path}page/{nxt}/?jobs_ppp=384">Next</a>' if nxt else ""
+        return f'<div class="job-count-number"> {stated} </div><a href="https://{host}{path}">x</a>{cards}{pager}'
+
+    def _run(self, mod, argv, answers):
+        sent = []
+        def request(url):
+            sent.append(url)
+            return answers(url)
+        mod.request = request
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.main(argv)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_eswatini_node_walks_its_own_listing_and_pager_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "eswatinijobsearch.com", "/job-vacancy-eswatini/"
+        def answers(url):
+            if url == f"https://{H}{P}?jobs_ppp=384":
+                return 200, self._page(H, P, [1, 2], 3, nxt=2)
+            if url == f"https://{H}{P}page/2/?jobs_ppp=384":
+                return 200, self._page(H, P, [3], 3)
+            return 404, ""
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "sz"], answers)
+        self.assertEqual((code, len(rows), len(sent)), (0, 3, 2), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["country"], r["url"]), ("eswatinijobsearch:1", "SZ", f"https://{H}/job/role-1/"))
+        self.assertIn("Eswatini", r["source_signals"][0])
+        self.assertIn("#1581", r["source_signals"][0])
+        self.assertNotIn("Nfk", r["source_signals"][0])
+        self.assertIn("the site states 3: equal", err)
+
+    def test_the_lesotho_node_short_of_its_counter_is_partial(self):
+        mod = self._mod()
+        H, P = "lesothojobsearch.com", "/job-vacancy-lesotho/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "ls"],
+                                          lambda url: (200, self._page(H, P, [7], 5)))
+        self.assertEqual((code, len(rows), rows[0]["country"]), (6, 1, "LS"))
+        self.assertIn("#1564", rows[0]["source_signals"][0])
+        self.assertEqual(sent, [f"https://{H}{P}?jobs_ppp=384"])
+
+    def test_a_node_not_in_the_table_is_refused_before_any_request(self):
+        mod = self._mod()
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "zw"], lambda url: (200, ""))
+        self.assertEqual((code, rows, sent), (2, [], []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
