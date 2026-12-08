@@ -769,6 +769,7 @@ board being covered and a card naming it.
 | Belmeta (Belarus) | `belmeta.md` | **Measured 2026-12-08: an aggregator, «95 387 вакансий»; `Disallow: /vacansii*` and a listing at `/вакансии/Беларусь` (Cyrillic), covered by the rule's intent — not read** | — |
 | ANOFM, mediere.anofm.ro (Romania) | `anofm-ro.md` | **Adapter `anofm.py` SHIPPED 2026-12-08 (#1785): the public employment service's vacancy API, 250 a page — 8 785 offers read = the API's total, 40 881 positions = the page's figure**; no advert page, no contact | — |
 | eJobs (Romania) | `ejobs-ro.md` | **Measured 2026-12-08 (#1786): 403 to our client, served to a tab — 400 adverts read on the 10 pages the rules allow, against «15874 Joburi»**; route browser | — |
+| Jobnet (Denmark) | `jobnet-dk.md` | **Measured 2026-12-08 (#1789): the public employment service's API answers 401 to our client and 200 with `X-CSRF: 1` — 21 376 adverts; whether to send the header is a question to the pilot** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
