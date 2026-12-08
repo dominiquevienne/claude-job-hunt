@@ -783,7 +783,7 @@ board being covered and a card naming it.
 | National Career Service, ncs.gov.in (India) | `ncs-in.md` | **Measured 2026-12-08 (#1794): the public employment service's search API accepts only payloads the page encrypts — not attempted, a question to the pilot** | — |
 | National Career Service, ncs.gov.in (India) | `ncs-in.md` | **Measured 2026-12-08 (#1794): the public employment service's search API accepts only payloads the page encrypts — a page's encryption is not reproduced (the pilot), no route** | — |
 | Naukri.com (India) | `naukri.md` | **Measured 2026-12-08 (#1795): rules and root time out to our client; no tab opened, to be remeasured** | — |
-| Karirhub, karirhub.kemnaker.go.id (Indonesia) | `karirhub.md` | **Measured 2026-12-08 (#1798): the public employment service blocks our client and a browser tab (Cloudflare)** — closing it is the owner's to validate | — |
+| Karirhub, karirhub.kemnaker.go.id (Indonesia) | `karirhub.md` | **Measured 2026-12-08 (#1798): the public employment service blocks our client and a browser tab (Cloudflare) — blocked, every route, on 2026-12-08** | — |
 | JobStreet Indonesia | `jobstreet-id.md` | **Measured 2026-12-08 (#1799): a Cloudflare challenge on its rules and in a tab — stopped at the interstitial, nothing read** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
