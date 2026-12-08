@@ -11935,6 +11935,55 @@ class DczIsReadOnTheLatestDumpItPublishesWithoutItsContacts(unittest.TestCase):
         self.assertIn("3 <job> in the dump, 2 distinct ids — 1 repeated.", err.getvalue())
 
 
+class DjinniWalksItsUkrainianFilterToTheLastPageItLinks(unittest.TestCase):
+    """**`djinni.py`, 2026-12-07 (#1490).** `/jobs/?country=UKR` carries its 15 postings as one
+    JSON-LD array of `JobPosting` and a pager to its last page; no count is stated. Mutated (`-B`,
+    detached copy): the stop at the last linked page removed → the walk case reddens (the fake
+    refuses page three); the dedup removed → reddens; the pager read on `&amp;` only → the walk
+    stops at page one, reddens; the `description` emitted → the no-description assertion reddens;
+    `jobLocation` read as one Place only → the list-of-places posting yields no locality, reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_djinni", os.path.join(SCRIPTS, "djinni.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _ld(*ids):
+        return '<script type="application/ld+json">%s</script>' % json.dumps([{
+            "@context": "https://schema.org/", "@type": "JobPosting", "identifier": i, "title": "Data Engineer",
+            "url": "https://djinni.co/jobs/%d-data-engineer/" % i, "description": "Write to hr@example.org",
+            "hiringOrganization": {"@type": "Organization", "name": "NDA Recruitment"}, "category": "Data Science",
+            "industry": "miltech", "employmentType": "FULL_TIME", "datePosted": "2026-12-07T15:15:00.1",
+            "validThrough": "2027-01-06T15:15:00.1", "experienceRequirements": {"monthsOfExperience": 48.0},
+            "jobLocation": {"@type": "Place", "address": {"addressCountry": "Ukraine", "addressLocality": ["Kyiv", "Lviv"]}}} for i in ids])
+
+    def test_the_filter_is_walked_to_its_last_linked_page(self):
+        mod = self._mod()
+        pager = '<a class="page-link" href="?country=UKR&page=2">2</a>'
+        listed = json.loads(self._ld(800001)[len('<script type="application/ld+json">'):-len("</script>")])
+        listed[0]["jobLocation"] = [{"@type": "Place", "address": {"addressLocality": "Odesa"}}, {"@type": "Place", "address": {"addressLocality": ["Dnipro", "Odesa"]}}]
+        listed = '<script type="application/ld+json">%s</script>' % json.dumps(listed)
+        pages = {mod.LIST: self._ld(833975, 818344) + pager, mod.LIST + "&page=2": self._ld(818344) + listed + pager}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page the pager does not link: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["833975", "818344", "800001"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["places"], rows[0]["experience_months"], rows[0]["posted"], rows[0]["valid_through"]),
+                         ("https://djinni.co/jobs/833975-data-engineer/", "NDA Recruitment", ["Kyiv", "Lviv"], 48.0, "2026-12-07", "2027-01-06"))
+        self.assertEqual(rows[2]["places"], ["Odesa", "Dnipro"])
+        self.assertNotIn("example.org", out.getvalue())
+        self.assertIn("4 JobPosting(s) over 2 of the 2 page(s) the pager links; **3 distinct posting(s) emitted**", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
