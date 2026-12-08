@@ -202,9 +202,7 @@ def cmd_list(a):
         unlinked += len(seen - set(links))
         if len(jobs) < PER_PAGE:
             short.append(f"page {page}: {len(jobs)}")
-        if not jobs or (last is not None and page >= last):
-            break
-        if last is None or page + 1 > last:
+        if last is None or page >= last:  # the last page the pager writes, or no pager
             break
         page += 1
     out = list(rows.values())

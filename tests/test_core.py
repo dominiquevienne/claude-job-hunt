@@ -78545,6 +78545,13 @@ class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.T
         for s in ("someone@example.com", "apply_email", "first_name", "Doe", "0412", "bullet", "description"):
             self.assertNotIn(s, raw)
 
+    def test_the_sample_stops_at_its_own_n_far_below_the_pager(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LIST] = (200, self._page([self._job(i) for i in range(20)], last=4781))
+        recs, raw, err, code, asked = self._run(mod, site, n=2)
+        self.assertEqual((code, asked), (0, [mod.LIST, mod.LIST + "?page=2"]))
+
     def test_hidden_pay_is_not_emitted(self):
         mod = self._mod()
         r, _ = mod.record(self._job(1, hidden=True))
