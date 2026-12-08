@@ -75693,5 +75693,67 @@ class RabotaRuReadsTheDefaultRegionAsADeclaredSampleAndNeverEmitsTheStreet(unitt
             self._run(mod, {mod.LIST: "<title>403</title>"})
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+
+class SuperJobReadsTheOneSearchPageItsRulesLeaveOpenAndNeverEmitsThePhone(unittest.TestCase):
+    """**`superjob.py`, 2026-12-08 (#1780).** Not the HeadHunter network. The rules allow
+    `/vacancy/search/$` and refuse `/vacancy/search/*` and `/*?*`: **one page is asked, never the
+    next**, and the run says it is a sample beside the figure the title states. The place is the first
+    comma-separated part of the first non-label line — never the street; the card's phone and its
+    description never leave."""
+
+    @staticmethod
+    def _card(i, title, emp, place, checked=True):
+        lab = '<span class="_3aLuv UpZks">Проверенный работодатель</span>' if checked else ""
+        e = f'<a class="kk3vp" target="_blank" href="/clients/x-{i}.html">{emp}</a>' if emp else ""
+        return (f'<a class="kk3vp f-test-link" target="_blank" href="https://www.superjob.ru/vakansii/kassir-{i}.html">{title}</a>'
+                f'<div class="f-test-text-company-item-salary"><span>120&nbsp;000<!-- --> <!-- -->—<!-- --> 140&nbsp;000 ₽</span></div>'
+                f'<span class="SvS3f f-test-badge undefined">Полная занятость</span>{e}{lab}'
+                f'<span class="_3aLuv UpZks">Ищем кандидата из:<!-- --> г.<!-- --> Москва и др. городов</span>'
+                f'<span class="_3aLuv UpZks">{place}</span><span>Приемка товара со складов</span>'
+                f'<span>+7 495 183••••</span><span class="_3aLuv UpZks">Добавить в избранное</span>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_superjob", os.path.join(SCRIPTS, "superjob.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, body, code=200):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return code, body
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_one_page_a_declared_sample_beside_the_stated_figure(self):
+        mod = self._mod()
+        body = ("<title>Поиск работы в Москве. 11212 вакансий | SuperJob</title>"
+                + self._card(1, "Кассир", "Пятёрочка", "Москва, Доброслободская, 21")
+                + self._card(2, "Охранник", None, "Московская область, село Новосёлки, вл19с3", checked=False)
+                + '<a href="/vacancy/search/?page=2">2</a>')
+        asked, recs, out, err = self._run(mod, body)
+        self.assertEqual(asked, [mod.SEARCH])
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertIn("**A SAMPLE**", err)
+        self.assertIn("«11212 вакансий»", err)
+        self.assertEqual([r["place"] for r in recs], ["Москва", "Московская область"])
+        self.assertEqual((recs[0]["employer"], recs[1]["employer"]), ("Пятёрочка", None))
+        self.assertEqual(recs[0]["pay"], "120 000 — 140 000 ₽")
+        self.assertEqual(recs[0]["badges"], ["Полная занятость"])
+        for leak in ("Доброслободская", "Новосёлки", "+7", "Приемка", "page=2"):
+            self.assertNotIn(leak, out)
+
+    def test_a_page_with_no_card_is_a_changed_shape(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, "<title>403</title>")
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

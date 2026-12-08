@@ -763,6 +763,7 @@ board being covered and a card naming it.
 | JobMatch.ps, Ministry of Labour (Palestine) | `jobmatch-ps.md` | **Measured 2026-12-08: a shell whose bundle calls `api.jobmatch.ps` with a key sent on every visitor's request — the route needs that key; the owner's decision is pending, no call made.** | — |
 | ГСЗ, gsz.gov.by (Belarus) | `gsz-by.md` | **Adapter `gsz.py` SHIPPED 2026-12-08 (#1776): the public employment portal's search, 50 a page — a declared sample of 4 pages (200 rows) by default, the whole walk (1 629 pages) only on `--all`**; not the HeadHunter network; the workplace address cut to region, district and locality; no advert page | — |
 | Rabota.ru (Russia) | `rabota-ru.md` | **Adapter `rabotaru.py` SHIPPED 2026-12-08 (#1777): the default region's vacancy list, 30 JobPosting cards a page — a declared sample of 4 pages (120 cards) by default, the walk to the last named page (138) only on `--all`**; not the HeadHunter network; the place cut to the locality; no advert page | — |
+| SuperJob (Russia) | `superjob.md` | **Adapter `superjob.py` SHIPPED 2026-12-08 (#1780): the one search page the rules leave open — 40 cards against the 11 212 its title states, a declared sample (`/vacancy/search/*` refused in writing)**; not the HeadHunter network; the place cut to its first part; no phone, no advert page | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
