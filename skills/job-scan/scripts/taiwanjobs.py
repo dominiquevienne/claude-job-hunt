@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Taiwan Jobs (`job.taiwanjobs.gov.tw`, 台灣就業通) — Taiwan's public employment service, read through the JSON its own search page posts to: the 1 000 newest rows the service lets any search reach, **a declared sample the service, not we, bounds**.
+
+  taiwanjobs.py list [--limit N] [--max-windows N]
+
+THE RULES: `User-Agent: ZoomEye` `Disallow: /` — nothing else; our client reads under `*`.
+
+THE PAGE: `/internet/index/job_search_list.aspx` (ASP.NET, about 3 minutes to answer on
+2026-12-08) renders no row; its script `job_search_list.js` posts to
+`ajax/job_search_listPage.ashx` the form `{startAt, pageSize: 20, getRow, sortField,
+specialTag, qStamp}` — `qStamp` read in the page, the session cookie kept — and receives
+`{totalRowsAll, rows}`. `getRow` is the page's own formula, (target page − pages shown) ×
+20: the walk asks windows of 200 (a jump of ten pages), newest first (`TRANDATE_D`).
+
+THE CAP: `totalRowsAll` is 1 000 and a window at `startAt` 1 000 or 5 000 comes back
+empty with `totalRowsAll` 0 (2026-12-08 17:40 UTC): any search reaches 1 000 rows, no more.
+The figure is a cap, not the market — printed, never called coverage.
+
+THE RECORD: id (`HIRE_ID`), address — **the page's own link**,
+`jobQuery_result_statistic.ashx?jl=<JOB_LINK>`, never opened — title as the page builds
+it (occupation, then the job name in brackets), employer, `place` (city and district
+only), positions, pay as printed (type, low–high), `posted` (`TRANDATE`). **`JOB_DETAIL`
+(the description) and `APPLY_CD` (how to apply) never leave.** Requests go through
+`_gated` (#1607); three seconds between requests.
+
+Measured for #1810, 2026-12-08 17:25–17:45 UTC.
+"""
+
+import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import argparse
+import http.cookiejar
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import _gated  # #1607: redirects follow only where the rules allow the target
+from _decode import decode_body
+from _pace import Pace
+from _robots import allowed as robots_allowed, full_path, wire_url
+from _ua import UA
+
+HOST = "job.taiwanjobs.gov.tw"
+BASE = "https://job.taiwanjobs.gov.tw/internet/index/"
+PAGE = BASE + "job_search_list.aspx"
+DATA = BASE + "ajax/job_search_listPage.ashx"
+LINK = BASE + "jobQuery_result_statistic.ashx?jl="
+QSTAMP = (re.compile(r'id="[^"]*hidQStamp"[^>]*value="([^"]*)"'), re.compile(r'value="([^"]*)"[^>]*id="[^"]*hidQStamp"'))
+WINDOW = 200
+MAX_WINDOWS = 10
+
+EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
+EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+# #1398: what a `list` run must produce to count as working — the keys filled on the rows of the
+# run of 2026-12-08.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer", "place", "posted"), "sweep": ("list",)}
+
+
+def die(msg, code=EXIT_BROKEN):
+    print(f"ERROR: {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def note(msg):
+    print(f"[taiwanjobs] {msg}", file=sys.stderr)
+
+
+def gate(url):
+    parts = urllib.parse.urlsplit(url)
+    a = robots_allowed(parts.netloc, full_path(parts))
+    if a["allowed"] is None:
+        die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
+    if not a["allowed"]:
+        die(f"{url}: {a['reason']}", EXIT_REFUSED)
+    return a
+
+
+_PACE = Pace(HOST, own=3.0)
+_OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def fetch(url, data=None):
+    gate(url)
+    _PACE.wait()
+    headers = {"User-Agent": UA}
+    if data is not None:
+        headers.update({"X-Requested-With": "XMLHttpRequest",
+                        "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"})
+        data = urllib.parse.urlencode(data).encode()
+    try:
+        with _OPENER.open(urllib.request.Request(wire_url(url), data=data, headers=headers), timeout=400) as r:
+            return r.getcode(), decode_body(r.read(), r.headers)[0]
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except (urllib.error.URLError, OSError) as e:
+        die(f"{url}: {type(e).__name__}: {e}")
+
+
+def qstamp(body):
+    for rx in QSTAMP:
+        m = rx.search(body or "")
+        if m:
+            return m.group(1)
+    return None
+
+
+def text(v):
+    v = re.sub(r"\s+", " ", str(v or "")).strip()
+    return v or None
+
+
+def record(row):
+    occ, job = text(row.get("OCCU_DESC")), text(row.get("CJOB_NAME"))
+    title = f"{occ}{text(row.get('STRACTIONMSG')) or ''}({job})" if occ and job else (occ or job)
+    low, high = text(row.get("SALARY_L")), text(row.get("SALARY_U"))
+    amount = "–".join(x for x in (low, high) if x)
+    pay = " ".join(x for x in (text(row.get("SALARYTP")), amount) if x) or None
+    place = " ".join(x for x in (text(row.get("CITYNAME")), text(row.get("ZIPNAME"))) if x) or None
+    return {
+        "source": "taiwanjobs", "country": "TW", "ledger_id": f"taiwanjobs:{row['HIRE_ID']}", "id": str(row["HIRE_ID"]),
+        "url": LINK + row["JOB_LINK"] if row.get("JOB_LINK") else None,
+        "title": title,
+        "employer": text(row.get("COMPNAME")),
+        "place": place,
+        "positions": text(row.get("AVAILREQNUM")),
+        "pay": pay,
+        "posted": (text(row.get("TRANDATE")) or "").replace("/", "-") or None,
+    }
+
+
+def cmd_list(a):
+    code, body = fetch(PAGE)
+    if code != 200:
+        die(f"{PAGE}: HTTP {code}")
+    stamp = qstamp(body)
+    if stamp is None:
+        die(f"{PAGE}: HTTP 200 and no `hidQStamp` — the page changed shape.", EXIT_PARTIAL)
+    kept, seen, total, windows, repeats = [], set(), None, 0, 0
+    while windows < a.max_windows:
+        start = windows * WINDOW
+        windows += 1
+        code, body = fetch(DATA, {"startAt": start, "pageSize": 20, "getRow": WINDOW, "sortField": "TRANDATE_D",
+                                  "specialTag": "", "qStamp": stamp})
+        try:
+            data = json.loads(body) if code == 200 else None
+        except ValueError:
+            data = None
+        if not isinstance(data, dict) or not isinstance(data.get("rows"), list):
+            die(f"{DATA}: HTTP {code}, no `rows` — the service changed shape or refused.", EXIT_PARTIAL if kept else EXIT_BROKEN)
+        if total is None:
+            total = data.get("totalRowsAll")
+        new = 0
+        for row in data["rows"]:
+            if not isinstance(row, dict) or "HIRE_ID" not in row:
+                continue
+            if row["HIRE_ID"] in seen:
+                repeats += 1
+                continue
+            seen.add(row["HIRE_ID"])
+            kept.append(record(row))
+            new += 1
+        if not new or len(data["rows"]) < WINDOW or (isinstance(total, int) and len(seen) >= total):
+            break
+    for r in kept[:a.limit] if a.limit else kept:
+        print(json.dumps(r, ensure_ascii=False))
+    note(f"the search service, {windows} window(s) of {WINDOW}: **{len(kept)} distinct row(s) emitted**"
+         + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         + (f"; {repeats} repeat(s) met — the list moved under the walk" if repeats else "") + ".")
+    if isinstance(total, int):
+        note(f"the service's `totalRowsAll` is {total} — **a cap on what any search reaches (1 000 on 2026-12-08), "
+             "not the market**: A SAMPLE, the newest first.")
+    else:
+        note("the service gave no `totalRowsAll` — a zero is the board's state, not a failure.")
+
+
+def main():
+    p = argparse.ArgumentParser(description="Taiwan Jobs (Taiwan, public employment service) — the 1 000 newest rows its search reaches, a declared sample; no advert page, no description.")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s_ = sub.add_parser("list", help="the newest rows, 200 a window, up to the service's cap")
+    s_.add_argument("--limit", type=int)
+    s_.add_argument("--max-windows", type=int, default=MAX_WINDOWS)
+    s_.set_defaults(fn=cmd_list)
+    a = p.parse_args()
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

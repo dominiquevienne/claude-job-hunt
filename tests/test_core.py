@@ -76046,6 +76046,12 @@ class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_cvvp", os.path.join(SCRIPTS, "cvvp.py"))
+class TaiwanJobsWalksTheServiceToItsCapAndNeverEmitsTheDescription(unittest.TestCase):
+    """**`taiwanjobs.py`, 2026-12-08 (#1810).** The search service's windows of 200 up to `totalRowsAll`
+    (a cap of 1 000), the page's own link, city and district only; `JOB_DETAIL` and `APPLY_CD` never leave."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_taiwanjobs", os.path.join(SCRIPTS, "taiwanjobs.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         return mod
@@ -76690,6 +76696,61 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
                 m.cmd_jobs(argparse.Namespace(days=45, limit=None), lambda u: (200, "<html>"), today="2026-12-08")
         self.assertEqual(c.exception.code, m.EXIT_PARTIAL)
 
+    @staticmethod
+    def _row(i, **kw):
+        r = {"HIRE_ID": i, "JOB_LINK": f"aHR{i}", "OCCU_DESC": "社區警衛", "CJOB_NAME": "保全人員", "STRACTIONMSG": "",
+             "COMPNAME": "金固保全股份有限公司", "CITYNAME": "新北市", "ZIPNAME": "新莊區", "AVAILREQNUM": "3",
+             "SALARYTP": "月薪", "SALARY_L": "29,500", "SALARY_U": "42,000", "TRANDATE": "2026/12/08",
+             "JOB_DETAIL": "請洽 0912-345-678 王先生", "APPLY_CD": "電子郵件 a@b.tw"}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, windows, total=1000, max_windows=10):
+        calls = []
+        def fetch(url, data=None):
+            if data is None:
+                return 200, '<input type="hidden" id="CPH1_hidQStamp" value="639" />'
+            calls.append(dict(data))
+            rows = windows[len(calls) - 1] if len(calls) <= len(windows) else []
+            return 200, json.dumps({"totalRowsAll": total, "rows": rows})
+        mod.fetch = fetch
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_windows=max_windows))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), calls
+
+    def test_the_windows_to_the_cap_and_never_the_description(self):
+        mod = self._mod()
+        mod.WINDOW = 2
+        recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(2), self._row(3, ZIPNAME="", SALARY_U="")]], total=4)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual([c["startAt"] for c in calls], [0, 2, 4])
+        self.assertTrue(all(c["qStamp"] == "639" and c["getRow"] == 2 for c in calls))
+        self.assertEqual(recs[0]["title"], "社區警衛(保全人員)")
+        self.assertEqual(recs[0]["url"], "https://job.taiwanjobs.gov.tw/internet/index/jobQuery_result_statistic.ashx?jl=aHR1")
+        self.assertEqual(recs[0]["place"], "新北市 新莊區")
+        self.assertEqual(recs[2]["place"], "新北市")
+        self.assertEqual((recs[0]["pay"], recs[2]["pay"]), ("月薪 29,500–42,000", "月薪 29,500"))
+        self.assertEqual(recs[0]["posted"], "2026-12-08")
+        self.assertNotIn("0912", raw)
+        self.assertNotIn("a@b.tw", raw)
+        self.assertIn("**3 distinct row(s) emitted**", err)
+        self.assertIn("1 repeat(s) met", err)
+        self.assertIn("`totalRowsAll` is 4", err)
+
+    def test_the_walk_stops_at_the_cap(self):
+        mod = self._mod()
+        mod.WINDOW = 2
+        recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(3), self._row(4)], [self._row(5), self._row(6)]], total=4)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(recs), 4)
+
+    def test_a_page_without_its_stamp_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.fetch = lambda url, data=None: (200, "<html></html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None, max_windows=10))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
