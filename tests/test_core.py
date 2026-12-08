@@ -77327,6 +77327,16 @@ class JobMaldivesWalksTheSummaryFeedBackToItsHorizon(unittest.TestCase):
         recs, raw, err, code, asked = self._run(mod, {mod.START: (302, "")})
         self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
 
+    def test_the_label_the_local_date_the_repeat_and_the_first_old_post(self):
+        mod = self._mod()
+        e1 = self._entry(1, "The Recruitment Open Day 2026", "2026-12-08T03:00:00+05:00", ("HR", "Madifushi Private Island Jobs"))
+        p1 = self._page([e1, e1, self._entry(2, "Cook Job Vacancy at A", "2026-10-01T09:00:00+05:00"),
+                         self._entry(3, "Waiter Job Vacancy at B", "2026-12-07T09:00:00+05:00")])
+        recs, raw, err, code, asked = self._run(mod, {mod.START: (200, p1)})
+        self.assertEqual([r["id"] for r in recs], ["1"])  # the repeat once; the walk stops at the first older post
+        self.assertEqual((recs[0]["title"], recs[0]["employer"]), ("The Recruitment Open Day 2026", "Madifushi Private Island"))
+        self.assertEqual(recs[0]["posted"], "2026-12-08")  # Maldives' date, not UTC's 2026-12-07
+
     def test_a_contact_in_the_title_is_withheld_and_declared(self):
         mod = self._mod()
         # a Maldivian number has SEVEN digits
