@@ -71512,5 +71512,66 @@ class EcylReadsItsNewestPageAndNeverTheRefusedEngine(unittest.TestCase):
         rows, err, code, asked = self._run(self.PAGE.replace("de un total de 868", ""))
         self.assertEqual((rows, code), ([], 6))
 
+
+class SaePostsTheEmptyBodyItsApplicationPostsAndCarriesTheStatedSalary(unittest.TestCase):
+    """#1020, measured LIVE 2026-12-07: one POST `{}` answers the whole list (555); the monthly
+    gross floor is on every offer; `idOferta` 01-2026-12345 is the national 012026012345.
+    The payload below is INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1020_sae", os.path.join(SCRIPTS, "sae.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _offer(oid, salary=1487, text="Experiencia en atención al público."):
+        n = lambda v: {"id": 1, "nombre": v}
+        return {"idOferta": oid, "denominacionPuesto": "Auxiliar administrativo", "ocupacionPrincipal": n("EMPLEADOS ADMINISTRATIVOS"),
+                "municipio": n("Sevilla"), "provincia": n("Sevilla"), "tipoContrato": n("TEMPORAL"), "jornadaLaboral": n("COMPLETA"),
+                "categoria": n("A"), "subcategoria": n("B"), "puestosOfertados": 3, "salarioMensualBrutoMinimo": salary,
+                "fechaInicio": "03-12-2026 09:00", "fechaFin": "17-12-2026 23:59", "textoLibreDifusion": text,
+                "ubicacionesMultiples": [], "ubicacionesItinerantes": [], "candidatosOrdenSAE": {}}
+
+    def _run(self, payload, code=200):
+        mod = self._mod()
+        sent = []
+        def fake():
+            sent.append(1)
+            return code, json.dumps(payload)
+        mod.post_list = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, sent
+
+    def test_one_answer_the_salary_floor_and_the_national_number(self):
+        rows, err, rc, sent = self._run([self._offer("01-2026-12345"), self._offer("01-2026-12345"), self._offer("01-2026-00007", salary=0)])
+        self.assertEqual((len(sent), len(rows), rc), (1, 2, 0))
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["national_id"], r["title"], r["location"], r["positions"]),
+                         ("sae:01-2026-12345", "012026012345", "Auxiliar administrativo", "Sevilla", 3))
+        self.assertEqual((r["salary_min"], r["salary_currency"], r["salary_period"], r["salary_gross"]), (1487, "EUR", "MONTH", True))
+        self.assertEqual((r["posted"], r["closes"]), ("2026-12-03", "2026-12-17"))
+        self.assertEqual((rows[1]["salary_min"], rows[1]["salary_currency"], rows[1]["national_id"]), (None, None, "012026000007"))
+
+    def test_the_free_text_is_scrubbed_and_declared(self):
+        rows, err, rc, sent = self._run([self._offer("01-2026-1", text="CV a seleccion@example.org o 955 123 456, del 01/01/2027-31/03/2027.")])
+        blob = json.dumps(rows[0])
+        self.assertNotIn("seleccion@example.org", blob)
+        self.assertNotIn("955 123 456", blob)
+        self.assertIn("01/01/2027-31/03/2027", rows[0]["details"])
+        self.assertEqual((rows[0]["withheld_fields"], rows[0]["contacts_withheld"]), (["e-mail", "telephone"], True))
+
+    def test_an_answer_that_is_not_the_list_is_a_misreading(self):
+        rows, err, rc, sent = self._run({"error": "x"})
+        self.assertEqual((rows, rc), ([], 6))
+        rows, err, rc, sent = self._run([], code=503)
+        self.assertEqual((rows, rc), ([], 2))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
