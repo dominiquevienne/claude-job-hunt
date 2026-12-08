@@ -12197,6 +12197,43 @@ class DieselIsWalkedToTheLastPageItStatesWithoutItsAuthors(unittest.TestCase):
         self.assertIn("2 of the 2 page(s) stated; **3 distinct topic(s) emitted**; 1 repeat(s) met", err.getvalue())
 
 
+class PacificIslandJobsIsReadWholeAndSaysHowManyAreInVanuatu(unittest.TestCase):
+    """**`pacificislandjobs.py`, 2026-12-08 (#1588).** `/api/jobs` answers the whole list in one call,
+    each offer's location as written; the card files the board under Vanuatu, and a run says how many
+    offers name it — zero on 2026-12-08, the board's state. Mutated (`-B`, detached copy): the dedup
+    removed → reddens; the Vanuatu count removed (always 0) → the second case reddens; the slug left
+    out of the address → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_pacificislandjobs", os.path.join(SCRIPTS, "pacificislandjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _offer(i, location):
+        return {"_id": "6b0fa4fab3398e09da22%04d" % i, "title": "Vuvale Centres Lead", "slug": "vuvale-centres-lead-%d" % i,
+                "jobType": "Full-time opportunity in Suva, Fiji.", "employer": "DT Global",
+                "closingDate": "2026-12-20T04:55:55.028Z", "location": location, "logo": {"original": "https://s3/x.jpg"}}
+
+    def _run(self, mod, data):
+        mod.fetch = lambda: data
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_the_list_is_read_whole_and_vanuatu_is_counted(self):
+        mod = self._mod()
+        rows, err = self._run(mod, [self._offer(1, "Fiji"), self._offer(2, "Tuvalu"), self._offer(2, "Tuvalu")])
+        self.assertEqual([r["location"] for r in rows], ["Fiji", "Tuvalu"])
+        self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["closing"]),
+                         ("https://www.pacificislandjobs.com/jobs/vuvale-centres-lead-1", "DT Global", "2026-12-20"))
+        self.assertIn("3 item(s), **2 distinct offer(s) emitted**; 0 name Vanuatu — the board's state today, not a failure.", err)
+        rows, err = self._run(mod, [self._offer(3, "Port Vila, Vanuatu"), self._offer(4, "Fiji")])
+        self.assertIn("2 distinct offer(s) emitted**; 1 name Vanuatu.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 

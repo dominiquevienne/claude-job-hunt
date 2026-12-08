@@ -1,12 +1,12 @@
-# Board measurement — Pacific Island Jobs (`www.pacificislandjobs.com`, Vanuatu): a regional board the country page named — **served as an application shell (Next.js), no text and no offer in the HTML**; its rules path answers something that is not rules; indeterminate
+# Board adapter — Pacific Island Jobs (`www.pacificislandjobs.com`, the Pacific islands; filed under Vanuatu): a Next.js shell whose front fetches **one list, whole, at `/api/jobs` — 6 offers on 2026-12-08, none in Vanuatu**; no paging, no country filter, each offer's location as written; adapter `pacificislandjobs.py`
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.pacificislandjobs.com, pacificislandjobs.com -->
-<!-- script: none -->
+<!-- script: pacificislandjobs.py -->
 <!-- countries: VU -->
-<!-- content: indeterminate · **`https://pacificislandjobs.com/` redirects to `https://www.pacificislandjobs.com/`, 200 ×2 (17 305 B, md5 0b691738ef7e identical), Cloudflare, Next.js: one line of HTML, scripts only, no offer and no country named. The rules path answered 200 with 1 248 B that are not rules (`certain: False`)** · 2026-12-07 -->
-<!-- witness: none — nothing in the HTML · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1588): the HTML is a Next.js shell; the home chunk (`pages/index-9caf17fe61facbc6.js`) fetches `GET /api/jobs` with no parameter, which answers the whole list as JSON (200, 4 642 B): 6 offers at 00:40 UTC — Tuvalu 2, Fiji 1, Cook Islands 1, New York 1, Central London 1; **none in Vanuatu**, the board's state, said in every run. Fields: `_id`, title, slug (→ `/jobs/<slug>`), employer, location as written, closing date, the job-type sentence. No contact in the list. The rules path answers 200 with something that is not rules (`certain: False`). `countries:` stays VU: the board has no country filter, and the other islands it lists are the pilot's call** · 2026-12-08 -->
+<!-- witness: the length of the list against the distinct ids; the offers naming Vanuatu counted · 2026-12-08 -->
 **Found by the Vanuatu search of #1387 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 09:09–09:13 UTC by the declared client, the guard on the exact path first,
