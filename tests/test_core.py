@@ -73280,5 +73280,63 @@ class KimetaSamplesTheLandingPagesItLinksAndNeverTouchesWhatTheRulesClose(unitte
         rows, err, rc, asked = self._run({"/": (200, '<a href="/stellenangebote-berlin">B</a>'), "/stellenangebote-berlin": (200, page)})
         self.assertEqual((len(rows), rc), (2, 6))
 
+
+class MyJobMuReadsItsSitemapAndSaysWhenTheListStatesMore(unittest.TestCase):
+    """#697, measured LIVE 2026-12-08: `myjob.mu/sitemap.xml` lists 1 000 `/job/<id>` among 1 885 `<loc>`
+    while `/jobs` prints «1,136 jobs found»; the advert's JobPosting names «Not Disclosed» for a hidden
+    employer. INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t697_mu", os.path.join(SCRIPTS, "myjobmu.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    B = "https://myjob.mu"
+    SITEMAP = (f"<urlset><url><loc>{B}/job/106894</loc><lastmod>2026-12-04</lastmod></url>"
+               f"<url><loc>{B}/job/59892/housekeeping-supervisor-104</loc><lastmod>2026-12-05</lastmod></url>"
+               f"<url><loc>{B}/companies/cybervadis</loc><lastmod>2026-12-05</lastmod></url></urlset>")
+
+    @staticmethod
+    def _ad(emp):
+        jp = {"@type": "JobPosting", "title": "Housekeeping Supervisor", "datePosted": "2026-12-05", "validThrough": "2027-04-01",
+              "employmentType": "FULL_TIME", "hiringOrganization": {"name": emp},
+              "jobLocation": {"address": {"addressLocality": "Flacq"}}, "description": "<p>Call 5 712 3456</p>"}
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _run(self, fn, ns, stated="2"):
+        mod = self._mod()
+        def fake(url):
+            if url.endswith("/sitemap.xml"):
+                return 200, self.SITEMAP
+            if url.endswith("/jobs"):
+                return 200, f"<h2>{stated} jobs found</h2>"
+            return 200, self._ad("Not Disclosed" if "59892" in url else "CYBERVADIS (Mauritius) Ltd")
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                getattr(mod, fn)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
+
+    def test_discover_keeps_both_advert_shapes_and_is_whole_when_the_counts_meet(self):
+        rows, err, rc = self._run("cmd_discover", argparse.Namespace(since=None))
+        self.assertEqual(([r["id"] for r in rows], rc), (["106894", "59892"], 0), err)
+        self.assertIn("the list states 2", err)
+
+    def test_discover_is_partial_when_the_list_states_more_than_the_sitemap(self):
+        rows, err, rc = self._run("cmd_discover", argparse.Namespace(since=None), stated="1,136")
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("1134 not in the sitemap", err)
+
+    def test_a_hidden_employer_is_null_and_flagged_and_no_text_is_copied(self):
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None))
+        self.assertEqual([(r["employer"], r["employer_disclosed"]) for r in rows],
+                         [("CYBERVADIS (Mauritius) Ltd", True), (None, False)])
+        self.assertNotIn("712", json.dumps(rows))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
