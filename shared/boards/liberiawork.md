@@ -1,13 +1,16 @@
-# Board adapter — LiberiaWork (Liberia): reopened by the 2026-09-07 doctrine, and the transport refuses the client with a static 403 — and served to a browser
+# Board adapter — LiberiaWork (Liberia): the transport refuses the declared client with a 403 — and a connected tab is served the list directly: «72 Job ads found»; `route: browser`
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.liberiawork.com, liberiawork.com -->
 <!-- script: none -->
 <!-- countries: LR -->
-<!-- content: measured · **48 distinct advertisement addresses** over `/job-vacancies-search-liberia?page=0…` (25 + 23; the next page empty), read from a connected browser tab, **against «48 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
-<!-- witness: the page's own «48 Job ads found», read on every page of the walk and printed beside the distinct count («48 emitted, site states 48 — equal») · 2026-09-13 -->
-<!-- route: browser · 48 · 2026-09-13 -->
+<!-- content: measured · **a connected tab, 2026-12-08 13:07:05Z (`/`) and 13:07:31Z (`/job-vacancies-search-liberia`), was served both pages directly — no interstitial**, while the five AfricaWork siblings tried the same minutes (`emploi.ma`, `ghanajob.com`, `namijob.com`, `southsudanjob.com`, `emploiburkina.com`) answered «Un instant…»; the list states **«72 Job ads found»**, 25 adverts on page 1 under `/job-vacancies-liberia/…-<id>`. `Crawl-delay: 10` honoured between the two pages. The declared client got a Cloudflare 403 the same morning (00:19Z, #1664) · 2026-12-08 -->
+<!-- witness: the page's own «72 Job ads found», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
+<!-- route: browser · 72 · 2026-12-08 -->
+<!-- content-2026-09-13: measured · **48 distinct advertisement addresses** over `/job-vacancies-search-liberia?page=0…` (25 + 23; the next page empty), read from a connected browser tab, **against «48 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
+<!-- witness-2026-09-13: the page's own «48 Job ads found», read on every page of the walk and printed beside the distinct count («48 emitted, site states 48 — equal») · 2026-09-13 -->
+<!-- route-2026-09-13: browser · 48 · 2026-09-13 -->
 
 **Measured 2026-09-12 at 12:22:49Z UTC for #233, lot 6 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared
@@ -80,3 +83,7 @@ JobPosting read tolerantly → close.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **AfricaWork franchise** (the same 1 836-byte managed block as `www.emploibenin.com`, `www.emploi.cm`) and the static default — **one read of this host, dated**: under this very file two lot-2 members answer a challenge instead.
+
+## Tab measurement, 2026-12-08
+
+Lot du pilote du 08.12 (cd), règle d'`ab` : un onglet connecté, `navigate` seul, sans rechargement, interstitiel, widget ni case cochée — page servie = borne 0 et la route navigateur compte ; « Un instant… » / Turnstile = borne 2, onglet abandonné. Garde prise sur l'URL exacte (`allowed()` True) dans un appel distinct, avant l'onglet. `/` and `/job-vacancies-search-liberia` were served without a challenge (13:07:05Z, 13:07:31Z): **72 Job ads found** (48 on 2026-09-13), 25 a page. The five AfricaWork siblings tried in the same minutes were all challenged (#1660, #1661, #1663, #1665, #1666): LiberiaWork is the only node of this batch that a tab is served.
