@@ -16,6 +16,17 @@ at 14:48:47 UTC a hub «تصفّح وظائف فلسطين حسب المدينة
 pager, no count. The enumeration by `/categories` or `/locations` (#1772) is to be
 established; no sum of categories will stand for it.
 
+**The enumeration (#1772), measured 2026-12-08 15:58 UTC in one tab, every page
+served directly (200, no interstitial, no widget — bound 0), one tab, no reload:**
+`/categories` (15:58:13) lists 30-odd fields and `/locations` (15:58:23) 24 places,
+**neither with a count**; `/locations/ramallah-jobs` (15:58:32) shows 20 adverts and a
+pager to page 30; page 30 (15:58:45) holds **1 advert** (id 23419) and names 29 as
+the page before. **Ramallah-al-Bireh therefore enumerates to 29 × 20 + 1 = 581
+adverts, derived from the pager** — pages 2 to 29 were not walked, so the 581 is
+a bound read from the pager, not a count of rows read. It is one location's list,
+**not the board's**: no sum of locations or categories stands for the board, and
+no `route:` line is declared from it until the pilot says what it is worth.
+
 **Found by the search of the countries at zero (the order of 27.09; the pilot's
 list of 2026-12-08), measured 2026-12-08 14:40–14:48 UTC: the declared client
 first (`bin/fetch-body.py`, the guard on the exact path in its own call), then one
