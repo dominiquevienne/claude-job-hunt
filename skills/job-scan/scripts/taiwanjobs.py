@@ -63,7 +63,7 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # the ROC calendar's «115/12/08», and «2026/12/08 13» which no whole-date test spares) and never a
 # telephone's — with it in the body, 116 of the 117 matches were dates, and withholding them would
 # declare a contact nobody filed (#1236). Without it: 1 match, the number.
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", not_after="/.-")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d")  # no `/` in the body; no not_after (cd, 08.12: it re-opened «王先生-0912…»)
 MAX_WINDOWS = 12
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
