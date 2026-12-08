@@ -12407,8 +12407,13 @@ class JobandtalentIsReadFrontByFrontWithoutItsStreetAddresses(unittest.TestCase)
             return (200, pages[url]) if url in pages else (404, "")
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
+        code = None
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(country=None, limit=None))
+            try:
+                mod.cmd_list(argparse.Namespace(country=None, limit=None))
+            except SystemExit as e:
+                code = e.code
+        self.assertIsNone(code, "an empty front is the board's state, not an exit: " + err.getvalue())
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         self.assertEqual([r["id"] for r in rows], ["id-1", "id-2", "id-3"])
         self.assertEqual((rows[0]["url"], rows[0]["employer"], rows[0]["locality"], rows[0]["province"], rows[0]["pay"], rows[0]["apply_by"], rows[0]["contract_end"]),
