@@ -75358,5 +75358,99 @@ class RobertHalfFranceWalksItsListAgainstTheStatedTotal(unittest.TestCase):
         self.assertEqual(recs, [])
 
 
+class RandstadProfessionalWalksEachRegionAgainstItsOwnCount(unittest.TestCase):
+    """#1110: `randstadpro.py` (ex-Expectra) reads the regions from `/offres/`, then each
+    `/emploi/<region>/id=7/?i=N` against the «N offre(s) d'emploi» it states."""
+
+    BASE = "https://www.randstadprofessional.fr"
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1110_rp", os.path.join(SCRIPTS, "randstadpro.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _art(self, ref, teaser="Au sein de la Direction Technique, vous participerez aux essais."):
+        return ('<article class="item clearfix"><div class="c"><h2 ><a href="%s/offre/%s/ingenieur_f_h_/" '
+                'onclick="dataLayer.push({})" rel="nofollow">INGENIEUR (F/H)</a></h2>'
+                '<p class="date"><span class="date">23 novembre 2026</span></p><div class="meta" >'
+                '<p><span aria-hidden="true" class="icon icon-marker"></span> Buc (78) </p>'
+                '<p><span aria-hidden="true" class="icon icon-contract"></span> CDI</p>'
+                '<p><span aria-hidden="true" class="icon icon-salary"></span> 45 000 - 55 000 € / an</p></div>'
+                '<p class="description" ><a href="#">%s</a></p></div></article>') % (self.BASE, ref, teaser)
+
+    def _list(self, refs, stated, nxt=None):
+        return ("<h1>%d offre(s) d'emploi Île-de-France</h1>" % stated + "".join(self._art(r) for r in refs)
+                + ('<a class="next" data-value="%d">suivant</a>' % nxt if nxt else ""))
+
+    def _site(self, lists):
+        index = "".join('<a href="%s/emploi/%s/id=7/">x</a>' % (self.BASE, r) for r in lists) \
+            + '<a href="%s/emploi/deposer-mon-cv/">cv</a>' % self.BASE
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url.endswith("/offres/"):
+                return 200, index
+            m = re.search(r"/emploi/([a-z-]+)/id=7/(?:\?i=(\d+))?$", url)
+            pages = lists.get(m.group(1), []) if m else []
+            n = int(m.group(2) or 1) if m else 0
+            return (200, pages[n - 1]) if 0 < n <= len(pages) else (404, "")
+        return get, asked
+
+    def _run(self, m, get, limit=None):
+        out, err, code = io.StringIO(), io.StringIO(), None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get)
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue()
+
+    def test_each_region_is_walked_to_its_count_and_shared_adverts_emit_once(self):
+        m = self._m()
+        get, asked = self._site({
+            "ile-de-france": [self._list(["a%02d" % i for i in range(20)], 22, nxt=2),
+                              self._list(["a20", "a21"], 22, nxt=3)],
+            "bretagne": [self._list(["b0", "a00"], 2)]})
+        code, recs, err = self._run(m, get)
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 23)                      # a00 is in both regions, emitted once
+        self.assertNotIn(self.BASE + "/emploi/ile-de-france/id=7/?i=3", asked)
+        self.assertNotIn("deposer-mon-cv", " ".join(asked))
+        self.assertIn("stated in all: 24; 23 distinct", err)
+
+    def test_a_card_is_read_and_its_teaser_only_counted(self):
+        m = self._m()
+        rec = m.adverts(self._list(["307-u46-r002302_02r"], 1), "ile-de-france")[0][1]
+        self.assertEqual((rec["posted"], rec["location"], rec["contract"], rec["salary"]),
+                         ("2026-11-23", "Buc (78)", "CDI", "45 000 - 55 000 € / an"))
+        self.assertEqual(rec["ledger_id"], "randstadpro:307-u46-r002302_02r")
+        self.assertNotIn("Direction Technique", json.dumps(rec, ensure_ascii=False))
+        self.assertGreater(rec["description_chars"], 20)
+
+    def test_a_region_short_of_its_count_is_partial_and_named(self):
+        m = self._m()
+        get, _ = self._site({"bretagne": [self._list(["b0", "b1"], 5)]})
+        code, recs, err = self._run(m, get)
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertIn("bretagne: 2 of 5", err)
+
+    def test_no_region_link_is_a_misreading(self):
+        m = self._m()
+        code, recs, err = self._run(m, self._site({})[0])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+    def test_a_page_with_nothing_new_stops_the_region(self):
+        m = self._m()
+        same = self._list(["c0", "c1"], 9, nxt=2)
+        get, asked = self._site({"corse": [same, self._list(["c0", "c1"], 9, nxt=3), same]})
+        code, recs, err = self._run(m, get)
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 2)
+        self.assertEqual(sum("corse" in u for u in asked), 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
