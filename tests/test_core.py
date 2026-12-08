@@ -70544,21 +70544,64 @@ class DziseldraSaysItIsWaitingOnASlowHost(unittest.TestCase):
         spec.loader.exec_module(m)
         return m
 
-    def test_a_slow_request_is_said_and_a_fast_one_is_not(self):
-        import time as _time
+    class _Done:
+        """`done.wait(every)` as the bench scripts it: False = an interval passed, still pending."""
+
+        def __init__(self, answers):
+            self.answers, self.asked = list(answers), []
+
+        def wait(self, every):
+            self.asked.append(every)
+            return self.answers.pop(0)
+
+        def set(self):
+            pass
+
+    def _beat(self, answers, ticks):
         m = self._m()
         notes = []
         m.note = notes.append
-        m.WAIT_NOTE_EVERY = 0.05
-        m._get = lambda url: (_time.sleep(0.3), (200, "[]", url))[1]
-        self.assertEqual(m.get("https://dziseldra.com/api/getjobs/?page=1")[0], 200)
-        slow = [n for n in notes if n.startswith("waiting for dziseldra.com, ")]
-        self.assertTrue(slow, notes)
-        notes.clear()
-        m._get = lambda url: (200, "[]", url)
-        m.get("https://dziseldra.com/api/getjobs/?page=2")
-        _time.sleep(0.15)
+        clock = iter(ticks)
+        w = m.waiting("https://dziseldra.com/api/getjobs/?page=1", every=20, clock=lambda: next(clock))
+        w.done = self._Done(answers)
+        w._beat()
+        return notes, w.done.asked
+
+    def test_a_slow_request_is_said_every_interval(self):
+        # #1738: no wall clock. Two intervals pass while the request is pending, then it answers.
+        notes, asked = self._beat([False, False, True], [0.0, 20.4, 40.7])
+        self.assertEqual(len(notes), 2, notes)
+        self.assertTrue(notes[0].startswith("waiting for dziseldra.com, 20 s (https://dziseldra.com/api/getjobs/?page=1)"), notes)
+        self.assertTrue(notes[1].startswith("waiting for dziseldra.com, 41 s "), notes)
+        self.assertEqual(asked, [20, 20, 20])
+
+    def test_a_fast_answer_says_nothing(self):
+        # The request answered before the first interval ended: `wait` returns True at once.
+        notes, asked = self._beat([True], [0.0])
         self.assertEqual(notes, [])
+        self.assertEqual(asked, [20])
+
+    def test_every_request_goes_through_the_waiting_note(self):
+        m = self._m()
+        seen = []
+
+        class Rec:
+            def __init__(self, url, *a, **k):
+                seen.append(("init", url))
+
+            def __enter__(self):
+                seen.append(("enter",))
+                return self
+
+            def __exit__(self, *exc):
+                seen.append(("exit",))
+                return False
+
+        m.waiting = Rec
+        m._get = lambda url: (seen.append(("get", url)), (200, "[]", url))[1]
+        self.assertEqual(m.get("https://dziseldra.com/api/getjobs/?page=2")[0], 200)
+        u = "https://dziseldra.com/api/getjobs/?page=2"
+        self.assertEqual(seen, [("init", u), ("enter",), ("get", u), ("exit",)])
 
 
 _ROOT_1607 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
