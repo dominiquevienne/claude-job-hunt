@@ -765,6 +765,8 @@ board being covered and a card naming it.
 | Rabota.ru (Russia) | `rabota-ru.md` | **Adapter `rabotaru.py` SHIPPED 2026-12-08 (#1777): the default region's vacancy list, 30 JobPosting cards a page — a declared sample of 4 pages (120 cards) by default, the walk to the last named page (138) only on `--all`**; not the HeadHunter network; the place cut to the locality; no advert page | — |
 | SuperJob (Russia) | `superjob.md` | **Adapter `superjob.py` SHIPPED 2026-12-08 (#1780): the one search page the rules leave open — 40 cards against the 11 212 its title states, a declared sample (`/vacancy/search/*` refused in writing)**; not the HeadHunter network; the place cut to its first part; no phone, no advert page | — |
 | JobLab.by (Belarus) | `joblab-by.md` | **Adapter `joblab.py` SHIPPED 2026-12-08 (#1782): the one list page the rules leave open — 30 rows against the 12 741 it states, a declared sample (`/*?*` refused in writing)**; not the HeadHunter network; no description, no advert page | — |
+| Praca.by (Belarus) | `praca-by.md` | **Measured 2026-12-08: no list of the whole board open** — the search and the region lists refused in writing, `/vacancies/` 404, the catalogue per category only | — |
+| Belmeta (Belarus) | `belmeta.md` | **Measured 2026-12-08: an aggregator, «95 387 вакансий»; `Disallow: /vacansii*` and a listing at `/вакансии/Беларусь` (Cyrillic) — not read, the rule's intent is a question** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
