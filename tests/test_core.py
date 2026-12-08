@@ -78694,5 +78694,108 @@ class MustakbilPkReadsThePakistaniItemsOfItsOwnFeedAsASample(unittest.TestCase):
             self.assertEqual(took, ["telephone"], form)
             self.assertFalse(any(c.isdigit() for c in out), form)
 
+
+class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
+    """**`dypa.py`, 2026-12-08 (#1848).** ΔΥΠΑ Hot Jobs renders 15 offers a page and states
+    `data-total-jobs`; the adapter walks `?page=N` against it, reads each offer's attributes, turns
+    «N ημέρες πριν» into a date, and never requests the CV form (`/sendcv`)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_dypa", os.path.join(SCRIPTS, "dypa.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.today = lambda: datetime.date(2026, 12, 8)
+        return mod
+
+    @staticmethod
+    def _offer(i, title="ΘΕΣΕΙΣ ΕΡΓΑΣΙΑΣ ΣΤΗΝ ΕΤΑΙΡΕΙΑ X - ΗΛΕΚΤΡΟΛΟΓΟΣ", ago="42 ημέρες πριν"):
+        return (f'<div class="jp" data-category="t" data-category-name="ΤΕΧΝΙΚΑ ΕΠΑΓΓΕΛΜΑΤΑ" data-nomos-name="ΑΤΤΙΚΗΣ" '
+                f'data-nomos="attikhs" data-city="" data-job-id="{i}" data-job-code="{i}.1" data-unique-id="{i}-7">'
+                f'<div><h3> {title} </h3><span> ΑΤΤΙΚΗΣ </span><span> {ago} </span></div>'
+                f'<div id="job-desc-{i}"><p>Τηλ. 210 1234567, cv@x.gr</p></div>'
+                f'<a href="/sendcv?job_code={i}.1&nomos=ΑΤΤΙΚΗΣ">CV</a></div>')
+
+    @classmethod
+    def _page(cls, ids, total=4):
+        return f'<html><span id="results-count">{total}</span><div data-total-jobs="{total}"></div>' + "".join(cls._offer(i) for i in ids) + "</html>"
+
+    def _run(self, mod, pages):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_walk_reaches_the_stated_count_and_stops(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, self._page([4, 3])), L + "?page=2": (200, self._page([2, 1]))})
+        self.assertEqual((code, asked), (0, [L, L + "?page=2"]))
+        self.assertEqual([r["id"] for r in recs], ["4", "3", "2", "1"])
+        r = recs[0]
+        self.assertEqual((r["code"], r["title"], r["category"], r["place"], r["city"], r["posted"], r["url"]),
+                         ("4.1", "ΘΕΣΕΙΣ ΕΡΓΑΣΙΑΣ ΣΤΗΝ ΕΤΑΙΡΕΙΑ X - ΗΛΕΚΤΡΟΛΟΓΟΣ", "ΤΕΧΝΙΚΑ ΕΠΑΓΓΕΛΜΑΤΑ", "ΑΤΤΙΚΗΣ", None,
+                          "2026-10-27", "https://www.dypa.gov.gr/hotjobs#job-desc-4"))
+        self.assertIn("**4 distinct offer(s) emitted**; the page states 4 — equal.", err)
+        for s in ("1234567", "cv@x.gr", "sendcv"):
+            self.assertNotIn(s, raw)
+
+    def test_a_page_that_brings_nothing_new_ends_a_short_walk_and_says_so(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, self._page([4, 3], total=6)), L + "?page=2": (200, self._page([4, 3], total=6))})
+        self.assertEqual((code, len(recs)), (0, 2))
+        self.assertIn("the page states 6 — **short by 4**; page 2 brought nothing new.", err)
+
+    def test_more_than_stated_is_named_over(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, self._page([4, 3, 2], total=2))})
+        self.assertIn("the page states 2 — **over by 1**", err)
+
+    def test_a_failed_later_page_is_partial_and_an_empty_first_page_is_reread_then_broken(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, self._page([4, 3])), L + "?page=2": (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 2))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {L: (200, "<html>nothing</html>")})
+        self.assertEqual((code, self.slept, asked), (mod.EXIT_BROKEN, [mod.RETRY_WAIT], [L, L]))
+
+    def test_a_stated_zero_is_the_boards_state(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.LIST: (200, self._page([], total=0))})
+        self.assertEqual((code, recs), (0, []))
+        self.assertIn("the page states 0 — equal.", err)
+
+    def test_another_date_form_is_kept_as_a_label_and_the_cv_form_is_never_requested(self):
+        mod = self._mod()
+        tag, block = mod.offers(self._offer(9).replace("42 ημέρες πριν", "2 μήνες πριν"))[0]
+        r = mod.record(tag, block, mod.LIST)
+        self.assertEqual((r["posted"], r["posted_label"]), (None, "2 μήνες πριν"))
+        tag, block = mod.offers(self._offer(9).replace("42 ημέρες πριν", "1 ημέρα πριν"))[0]
+        self.assertEqual(mod.record(tag, block, mod.LIST)["posted"], "2026-12-07")
+        with self.assertRaises(ValueError):
+            mod.get("https://www.dypa.gov.gr/sendcv?job_code=1")
+
+    def test_a_contact_in_the_title_is_withheld(self):
+        mod = self._mod()
+        tag, block = mod.offers(self._offer(9, title="ΟΔΗΓΟΣ τηλ. 6912345678 hr@x.gr"))[0]
+        r = mod.record(tag, block, mod.LIST)
+        self.assertNotIn("6912345678", r["title"])
+        self.assertNotIn("hr@x.gr", r["title"])
+        self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
