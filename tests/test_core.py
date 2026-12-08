@@ -72216,5 +72216,67 @@ class TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFla
         code, rows, err, sent = self._run(mod, ["jobs", "--host", "zw"], lambda url: (200, ""))
         self.assertEqual((code, rows, sent), (2, [], []))
 
+
+class PscGambiaCountsTheAnnouncementsNotTheAccordions(unittest.TestCase):
+    """#1553, measured LIVE 2026-12-08 00:10Z: `pscgov.gm/vacancies-1/` — 26 «VACANCY
+    ANNOUNCEMENT» in 6 accordions (one ministry's accordion held 21); the page splits
+    «G</span>rade». Blocks INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1553_psc", os.path.join(SCRIPTS, "pscgambia.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _block(title, n="(10 positions)", grade=6, amount="74,220.00", closes="no later than 31st December, 2026", at="Department of Livestock Service, Banjul"):
+        t = f"<p><strong>JOB TITLE:</strong> {title}</p>" if title else ""
+        return (f"<p><strong>VACANCY ANNOUNCEMENT</strong></p><p>Applications are invited to fill the following vacant position available at the {at}.</p>{t}"
+                f"<p>Number of Vacancies: {n}</p><p>The salary attached to the position is <span>G</span>rade {grade}, of the Government Integrated New Pay Scale, i.e. D{amount} (words) per annum.</p>"
+                f"<p>Completed applications should be uploaded {closes} before 11:59 GMT. Call +220 422 7324 or hr@example.gm</p>")
+
+    def _page(self, accordions):
+        return "".join(f'<span class="ekit-accordion-title">{h}</span><div class="body">{"".join(bs)}</div>' for h, bs in accordions)
+
+    def _run(self, page):
+        mod = self._mod()
+        mod.fetch = lambda url: (200, page)
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace())
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
+
+    def test_every_announcement_of_an_accordion_is_a_record_under_its_heading(self):
+        rows, err, rc = self._run(self._page([("Forestry Officer (Forestry) 2026", [self._block("Forestry Officer, Grade 8", n="Four (4) Positions", grade=8, amount="101,892.00", closes="not later than 16th December, 2026")]),
+                                              ("Ministry of Agriculture 2026", [self._block("Agricultural Assistant, Grade 6"), self._block("Production Assistant, Grade 5", n="(1 position)", grade=5)])]))
+        self.assertEqual((len(rows), rc), (3, 0), err)
+        r = rows[0]
+        self.assertEqual((r["title"], r["positions"], r["grade"], r["salary_min"], r["salary_currency"], r["salary_period"], r["closes"], r["url"]),
+                         ("Forestry Officer, Grade 8", 4, 8, 101892.0, "GMD", "YEAR", "2026-12-16", "https://pscgov.gm/vacancies-1/"))
+        self.assertEqual([x["announcement"] for x in rows], ["Forestry Officer (Forestry) 2026"] + ["Ministry of Agriculture 2026"] * 2)
+        self.assertEqual((rows[1]["positions"], rows[2]["positions"], rows[1]["closes"]), (10, 1, "2026-12-31"))
+        self.assertEqual(len({x["ledger_id"] for x in rows}), 3)
+        self.assertNotIn("422 7324", json.dumps(rows))
+        self.assertNotIn("hr@example.gm", json.dumps(rows))
+
+    def test_an_announcement_without_its_title_makes_the_run_partial(self):
+        rows, err, rc = self._run(self._page([("A", [self._block("Lab Technician, Grade 5"), self._block(None)])]))
+        self.assertEqual((len(rows), rc), (1, 6))
+        self.assertIn("1 without a readable", err)
+
+    def test_a_page_without_any_announcement_is_a_misreading(self):
+        rows, err, rc = self._run("<html>maintenance</html>")
+        self.assertEqual((rows, rc), ([], 6))
+
+    def test_the_department_sentence_is_scrubbed_and_declared(self):
+        rows, err, rc = self._run(self._page([("A", [self._block("Clerk, Grade 4", at="Registry (hr@example.gm, 9965254)")])]))
+        self.assertNotIn("hr@example.gm", rows[0]["department"])
+        self.assertNotIn("9965254", rows[0]["department"])
+        self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
