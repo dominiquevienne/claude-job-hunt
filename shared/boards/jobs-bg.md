@@ -48,10 +48,15 @@ a real browser   /                       200 (navigate, 0 redirect, history 2)
 3. Each advert is a link `/job/<id>`. Read the title, the employer, the place
    and the date from the card. Scroll: the page loads 20 more through its own
    `?ajax=1&page=N` call.
-4. 23 852 adverts at 20 a scroll is about 1 190 scrolls. A sweep is expected to
-   be filtered (the site's own `categories[]` links) or declared a sample.
-   **Pass the distinct adverts read as `--listed` and `<n>` as `--witness`; a
-   partial walk says so.**
+4. **By default a sweep is a DECLARED SAMPLE**: the first pages of the
+   unfiltered list (the most recent adverts), at a steady pace, with the count
+   read and the count stated both said. 23 852 adverts at 20 a scroll is about
+   1 190 scrolls. That is volume, not a refusal, so the full walk stays
+   available, **but only as an explicit option**. **The total is never rebuilt
+   by walking the site's categories one after the other**: categories overlap,
+   and a sum of them is not the board (the pilot's decision, 2026-12-08).
+   Pass the distinct adverts read as `--listed` and `<n>` as `--witness`. A
+   partial walk says it is a sample.
 
 **Not established**: whether the page's `ajax=1` call answers our declared
 client (not asked), and what an advert page adds (none was opened).
