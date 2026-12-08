@@ -12427,6 +12427,72 @@ class JobandtalentIsReadFrontByFrontWithoutItsStreetAddresses(unittest.TestCase)
         self.assertIn("SE 0 advert(s) read / 0 stated, 0 post(s) offered — the front is empty today", err.getvalue())
 
 
+class KariyerKktcSaysZeroWithItsNewestDateAndNeverReadsTheMenu(unittest.TestCase):
+    """**`kariyerkktc.py`, 2026-12-08 (#725).** A dormant WordPress board: the archive states «Tüm 0
+    sonuçları gösteriliyor», the feed's newest posting is from 2024-09-30. A posting is a link inside
+    the listing wrapper, on this host; the menu once carried `/job/` links to the theme vendor's demo.
+    Mutated (`-B`, detached copy): the whole page read instead of the wrapper → the menu's link counts,
+    reddens; the host not required → the vendor's link counts, reddens; the walk stopped at page 1 →
+    reddens; the zero made an exit → reddens; the newest date taken as the first → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_kariyerkktc", os.path.join(SCRIPTS, "kariyerkktc.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    MENU = ('<ul class="menu"><li><a href="https://kariyerkktc.com/job/menu-demo/">Demo menu job</a></li></ul>')
+
+    def _archive(self, count, cards, next_page=None):
+        pager = '<div class="apus-pagination"><a href="%s">2</a></div>' % next_page if next_page else '<div class="apus-pagination"></div>'
+        return (self.MENU + '<div class="jobs-listing-wrapper main-items-wrapper"><div class="results-count"> %s</div>%s</div>%s'
+                % (count, "".join(cards), pager))
+
+    @staticmethod
+    def _card(href, title):
+        return '<article class="job_listing"><h2 class="job-title"><a href="%s" rel="bookmark">%s</a></h2></article>' % (href, title)
+
+    FEED = ("<rss><channel><item><pubDate>Fri, 26 Jul 2024 12:20:23 +0000</pubDate></item>"
+            "<item><pubDate>Mon, 30 Sep 2024 14:20:45 +0000</pubDate></item>"
+            "<item><pubDate>Tue, 19 Mar 2024 22:21:42 +0000</pubDate></item></channel></rss>")
+
+    def _run(self, mod, pages):
+        def get(url):
+            return (200, pages[url]) if url in pages else (404, "")
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), code
+
+    def test_postings_are_read_in_the_wrapper_across_pages(self):
+        mod = self._mod()
+        pages = {
+            mod.FIRST: self._archive("1–2 / 3 sonuç gösteriliyor", [
+                self._card("https://kariyerkktc.com/job/kasiyer/", "Kasiyer"),
+                self._card("https://apusthemes.com/wp-demo/superio/job/finance-manager/", "Finance Manager"),
+                self._card("https://kariyerkktc.com/?post_type=job_listing&#038;p=9081", "Motion Designer Aranıyor")],
+                next_page=mod.PAGE.format(n=2)),
+            mod.PAGE.format(n=2): self._archive("3–3 / 3 sonuç gösteriliyor", [self._card("https://kariyerkktc.com/job/temizlik/", "Temizlik Görevlisi")]),
+            mod.FEED: self.FEED,
+        }
+        rows, err, code = self._run(mod, pages)
+        self.assertIsNone(code, err)
+        self.assertEqual([r["id"] for r in rows], ["kasiyer", "9081", "temizlik"])
+        self.assertEqual(rows[1]["url"], "https://kariyerkktc.com/?post_type=job_listing&p=9081")
+        self.assertIn("2 page(s): **3 distinct posting(s) emitted**; the newest posting its feed knows is dated 2024-09-30 (3 in the feed).", err)
+
+    def test_an_empty_archive_is_the_boards_state(self):
+        mod = self._mod()
+        rows, err, code = self._run(mod, {mod.FIRST: self._archive("Tüm 0 sonuçları gösteriliyor", []), mod.FEED: self.FEED})
+        self.assertIsNone(code, err)
+        self.assertEqual(rows, [])
+        self.assertIn("0 open today — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
