@@ -75948,6 +75948,8 @@ class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.
                              ("Kļavulapas, Mārupe, Mārupes nov.", "Mārupe, Mārupes nov."),
                              ("Brīvības gatve 401, Rīga", "Rīga"),
                              ("Rīga", "Rīga"),
+                             ("Rīga, Brīvības iela 1", "Rīga"),
+                             ("Brīvmaņi, Vētras", "Vētras"),
                              ("Ludza, Ludzas nov., darbs noliktavā Rīgā", "Ludza, Ludzas nov."),
                              ("", None)):
             self.assertEqual(mod.place_of(vieta), place, vieta)
