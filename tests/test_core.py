@@ -77359,9 +77359,9 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
     `cued`: its shortest number when that is below 7 — scrubbed only after a cue."""
 
     BARE7 = ("AF AG AR AW BB BM BN BO BS BT CD CV DO EC ER GY HR HU IR JM KE KY LC LK MM MU PA "
-             "PR PY SI SOL SY TL TT UY VC VE YE").split()
+             "PR PY SI SOL SY TL TT UY VC VE YE KZ").split()
     CUED = {"FK": 5, "KG": 5, "IR": 5, "KE": 5, "SR": 6, "LA": 6, "MM": 6, "SY": 6, "AR": 6,
-            "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6}
+            "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6, "KZ": 5}
 
     def setUp(self):
         sys.path.insert(0, SCRIPTS)
@@ -77460,6 +77460,199 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
         for s in ("Tel: 2345 6789 0123", "WhatsApp +960 777 1234 5678", "Tel: 23456789"):
             with self.subTest(text=s):
                 self.assertIsNone(only.search(s))
+
+
+class RabotaKzWalksTheListStateAgainstItsCount(unittest.TestCase):
+    """**`rabotakz.py`, 2026-12-08 (#1830).** Kazakhstan's independent board (TOO «E-solutions.kz»): the
+    Relay state of `/job/list?page=N` — `JobListPaginationQuery.viewer.jobEsPagination{count, items}` —
+    walked against its count. The description, the duties and the cabinet data never leave; a city
+    number of seven digits is withheld."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_rabotakz", os.path.join(SCRIPTS, "rabotakz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _item(i, **kw):
+        j = {"_id": i, "position": "Бухгалтер", "company": {"displayedName": "ТОО А", "name": "A"},
+             "location": {"name": "Алматы"}, "salary": {"from": 250000, "to": 300000, "currency": "KZT"},
+             "jobExperience": "between1And3", "jobEmployment": ["full"], "createdAt": "2026-12-01T10:00:00.000Z",
+             "userTouchedAt": "2026-12-08T19:09:19.820Z", "expiredAt": "2027-01-01T00:00:00.000Z",
+             "skills": ["Вести учёт на складе Абая 10"], "description": "<p>Звоните 8 701 234 56 78</p>",
+             "descriptionRaw": "{}", "cabinetData": {"phone": "+77011234567"}}
+        j.update(kw)
+        return {"_id": i, "fromMongo": j}
+
+    @staticmethod
+    def _page(items, count=5):
+        cache = [['{"queryID":"HeaderViewerQuery","variables":{}}', {"data": {"viewer": {"cabinet": None}}}],
+                 ['{"queryID":"JobListPaginationQuery","variables":{"page":1}}',
+                  {"data": {"viewer": {"jobEsPagination": {"aggs": {}, "count": count, "items": items, "pageInfo": {"currentPage": 1}}}}}]]
+        return "<html><script>window.ssrRelayCache=" + json.dumps(cache, ensure_ascii=False) + "</script></html>"
+
+    def _run(self, mod, pages, max_pages=600):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (200, self._page([])))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, max_pages=max_pages))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _site(self, mod, count=5):
+        P = mod.PAGE.format
+        return {P(n=1): (200, self._page([self._item("a"), self._item("b", salary={"from": None, "to": None, "currency": "KZT"})], count)),
+                P(n=2): (200, self._page([self._item("b"), self._item("c", location=None, jobExperience="moreThan6")], count)),
+                P(n=3): (200, self._page([self._item("d"), self._item("e")], count))}
+
+    def test_the_pages_against_the_count_and_never_the_description(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod))
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in recs], ["a", "b", "c", "d", "e"])
+        self.assertEqual(len(asked), 3)
+        r = recs[0]
+        self.assertEqual((r["title"], r["employer"], r["place"]), ("Бухгалтер", "ТОО А", "Алматы"))
+        self.assertEqual((r["pay_min"], r["pay_max"], r["currency"]), (250000, 300000, "KZT"))
+        self.assertEqual((recs[1]["pay_min"], recs[1]["currency"]), (None, None))
+        self.assertEqual((r["experience"], recs[2]["experience"], recs[2]["place"]), ("1-3 years", "6+ years", None))
+        self.assertEqual((r["posted"], r["updated"], r["expires"]), ("2026-12-01", "2026-12-08", "2027-01-01"))
+        self.assertEqual(r["url"], "https://rabota.kz/job/list/a")
+        for s in ("701 234", "77011234567", "Абая", "Звоните"):
+            self.assertNotIn(s, raw)
+        self.assertIn("**5 distinct vacancy(ies) emitted**; 1 repeat(s)", err)
+        self.assertIn("`count` is 5 — read in full", err)
+
+    def test_fewer_than_the_count_is_a_partial_run(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod, count=9))
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 5)
+        self.assertIn("**4 fewer read**", err)
+        self.assertEqual(len(asked), 5)  # page 4 came back empty: read once more, then the stop
+
+    def test_an_index_entry_without_a_record_is_counted_against_the_count_never_emitted(self):
+        # 2026-12-08 20:43-21:00Z: 7 474 emitted + 420 entries `fromMongo: null` = the stated 7 894
+        mod = self._mod()
+        P = mod.PAGE.format
+        hollow = {"_id": "z", "_score": None, "fromMongo": None, "highlight": None}
+        pages = {P(n=1): (200, self._page([self._item("a"), hollow], 4)),
+                 P(n=2): (200, self._page([self._item("b"), dict(hollow, _id="y")], 4))}
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual(([r["id"] for r in recs], code, len(asked)), (["a", "b"], 0, 2))
+        self.assertIn("**2 entry(ies) of the board's index carried no record**", err)
+        self.assertIn("on 2 page(s), the first: 1, 2.", err)
+        self.assertIn("`count` is 4 — read in full: 2 emitted + 2 without a record.", err)
+        self.assertEqual(self.slept, [])
+
+    def test_a_page_of_repeats_only_does_not_stop_the_walk(self):
+        # 2026-12-08 20:19Z: the first run stopped at page 44 of ~395 — the list moves under the walk
+        mod = self._mod()
+        P = mod.PAGE.format
+        pages = {P(n=1): (200, self._page([self._item("a"), self._item("b")], 4)),
+                 P(n=2): (200, self._page([self._item("a"), self._item("b")], 4)),
+                 P(n=3): (200, self._page([self._item("c"), self._item("d")], 4))}
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual([r["id"] for r in recs], ["a", "b", "c", "d"])
+        self.assertEqual(code, 0)
+        self.assertIn("2 repeat(s)", err)
+        self.assertIn("stopped: the count was reached", err)
+
+    def test_an_empty_page_is_read_twice_then_stops_and_says_so(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod, count=9))
+        self.assertEqual(asked[-2:], [mod.PAGE.format(n=4)] * 2)
+        self.assertEqual(self.slept, [mod.RETRY_WAIT])
+        self.assertIn("1 empty page(s) re-read once after 10 s: page 4: still empty.", err)
+        self.assertIn("**4 fewer read** (stopped: page 4 came back with no row twice, the second time after 10 s", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_an_empty_page_that_fills_on_the_re_read_goes_on(self):
+        # 2026-12-08 20:19Z: page 45 came back empty during the walk, with its 20 rows when read again
+        mod = self._mod()
+        P = mod.PAGE.format
+        pages = self._site(mod, count=6)
+        bodies = [self._page([], 6), self._page([self._item("f")], 6)]
+        get = lambda url: (200, bodies.pop(0)) if url == P(n=2) and bodies else pages.get(url, (200, self._page([])))
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, max_pages=600))
+            except SystemExit:
+                pass
+        ids = [json.loads(l)["id"] for l in out.getvalue().splitlines()]
+        self.assertEqual(ids, ["a", "b", "f", "d", "e"])
+        self.assertIn("page 2: 1 row(s) on the re-read", err.getvalue())
+
+    def test_the_first_page_empty_is_the_boards_state_not_a_re_read(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.PAGE.format(n=1): (200, self._page([], 0))})
+        self.assertEqual((recs, self.slept, len(asked)), ([], [], 1))
+
+    def test_a_page_that_breaks_prints_what_was_read(self):
+        mod = self._mod()
+        pages = self._site(mod)
+        pages[mod.PAGE.format(n=2)] = (503, "")
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual([r["id"] for r in recs], ["a", "b"])
+        self.assertIn("**the walk broke**", err)
+
+    def test_a_first_page_without_the_state_is_broken(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.PAGE.format(n=1): (200, "<html>no state</html>")})
+        self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
+
+    def test_the_other_query_first_is_not_read_as_the_list(self):
+        mod = self._mod()
+        body = ("<script>window.ssrRelayCache=" + json.dumps([['{"queryID":"OtherQuery"}', {"data": {"viewer": {"jobEsPagination": {"count": 99, "items": [self._item("x")]}}}}],
+                ['{"queryID":"JobListPaginationQuery"}', {"data": {"viewer": {"jobEsPagination": {"count": 1, "items": [self._item("y")]}}}}]]) + "</script>")
+        self.assertEqual(mod.pagination(body)[0], 1)
+
+    def test_a_seven_digit_city_number_and_a_mail_are_withheld(self):
+        mod = self._mod()
+        P = mod.PAGE.format
+        recs, raw, err, code, asked = self._run(mod, {P(n=1): (200, self._page([
+            self._item("a", position="Водитель, тел. 272-34-56"), self._item("b", company={"displayedName": "ТОО Б hr@b.kz"}),
+            self._item("c", position="Кассир 2/2, смена 09:00-21:00")], count=3))})
+        self.assertNotIn("272-34-56", raw)
+        self.assertNotIn("hr@b.kz", raw)
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+        self.assertEqual(recs[2]["title"], "Кассир 2/2, смена 09:00-21:00")
+
+    def test_a_bare_seven_digit_number_and_a_cued_five_digit_one_are_withheld(self):
+        # ITU plan T020200006F0003: 7 digits after the area code, 5 after a locality's code
+        mod = self._mod()
+        P = mod.PAGE.format
+        recs, raw, err, code, asked = self._run(mod, {P(n=1): (200, self._page([
+            self._item("a", position="Водитель 2723456"), self._item("b", position="Сторож, тел: 31245"),
+            self._item("c", position="Оператор, оклад 250000")], count=3))})
+        self.assertNotIn("2723456", raw)
+        self.assertNotIn("31245", raw)
+        self.assertEqual([r.get("withheld_fields") for r in recs], [["telephone"], ["telephone"], None])
+        self.assertEqual(recs[2]["title"], "Оператор, оклад 250000")
+
+    def test_a_short_page_before_the_last_is_named(self):
+        mod = self._mod()
+        P = mod.PAGE.format
+        pages = {P(n=1): (200, self._page([self._item(str(i)) for i in range(20)], 25)),
+                 P(n=2): (200, self._page([self._item("x"), self._item("y")], 25)),
+                 P(n=3): (200, self._page([self._item("z" + str(i)) for i in range(3)], 25))}
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual((len(recs), code), (25, 0))
+        self.assertIn("**1 page(s) before the last brought fewer than 20 rows** — page (rows): 2 (2); 18 row(s) short in all.", err)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
