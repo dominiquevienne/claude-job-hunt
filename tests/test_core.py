@@ -76924,13 +76924,26 @@ class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):
         spec.loader.exec_module(mod)
         return mod
 
-    def _run(self, mod, pages):
+    def _run(self, mod, pages, code=None):
         asked = []
         mod.get = lambda url: (asked.append(url) or (200, pages[url]))
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
+            if code is None:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            else:
+                with self.assertRaises(SystemExit) as cm:
+                    mod.cmd_list(argparse.Namespace(limit=None))
+                self.assertEqual(cm.exception.code, code)
         return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), asked
+
+    def test_a_full_read_exits_normally(self):
+        mod = self._mod()
+        pages = {mod.SEARCH: self._page(2, [self._node(1)], True), mod.INDEX: '<a href="/search/vacancies?categoryIds=110">a</a>',
+                 mod.BASE + "/search/vacancies?categoryIds=110": self._page(2, [self._node(1), self._node(2)])}
+        recs, raw, err, asked = self._run(mod, pages)
+        self.assertEqual(len(recs), 2)
+        self.assertIn("`totalCount` is 2 — 2 read, all of them", err)
 
     def test_the_union_of_the_category_pages(self):
         mod = self._mod()
@@ -76940,7 +76953,7 @@ class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):
                  mod.INDEX: index,
                  mod.BASE + "/search/vacancies?categoryIds=110": self._page(2, [self._node(1), self._node(3, salaryFrom=None, salaryTo=None)]),
                  mod.BASE + "/search/vacancies?categoryIds=38": self._page(3, [self._node(4, categoryId="38", salaryFrom=None, salaryTo=800)], True)}
-        recs, raw, err, asked = self._run(mod, pages)
+        recs, raw, err, asked = self._run(mod, pages, code=mod.EXIT_PARTIAL)  # emitted, then exit 6
         self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
         self.assertEqual(asked.count(mod.BASE + "/search/vacancies?categoryIds=110"), 1)
         self.assertEqual(recs[0]["url"], "https://boss.az/vacancies/1")

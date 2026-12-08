@@ -21,6 +21,9 @@ THE RECORD: id, address (`/vacancies/<id>`, the site's own form — never opened
 three seconds between requests.
 
 THE WITNESS: the unfiltered search's `totalCount`, compared with the distinct ids read.
+**Exit 6 (`EXIT_PARTIAL`) after emitting** when fewer were read than it states, a
+category renders fewer than its own total, or a category page gave no connection — on
+2026-12-08 the 51 missing were exactly the 51 four categories do not render.
 
 Measured for #1817, 2026-12-08 18:59–19:20 UTC.
 """
@@ -178,6 +181,9 @@ def cmd_list(a):
             note(f"the search's own `totalCount` is {total} — **{total - len(kept)} not read**.")
     else:
         note("the search gave no `totalCount` — a zero is the board's state, not a failure.")
+    # the pilot, 2026-12-08: the gap goes in the exit code, not only in the card (as hanploi.py does)
+    if short or failed or (isinstance(total, int) and len(kept) < total):
+        sys.exit(EXIT_PARTIAL)
 
 
 def main():
