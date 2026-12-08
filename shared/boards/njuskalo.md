@@ -33,6 +33,13 @@ a real browser         /        200, the passive ShieldSquare script loads, noth
   The `claude-user` group refuses `/search`, `/*ctl=contact`,
   `/*ctl=seller_contact`, `/slicni-oglasi/` and the login paths. None is ever
   requested.
+- **Where the rules are read — the browser, never the HTTP client.** The
+  HTTP client is handed the validator when it asks for `robots.txt`: at
+  12:27:15Z, then twice in a row at 12:34:34Z and 12:34:39Z (cd, with the code
+  of #1755). The direct read at 12:24:17Z was the exception. **The rules that
+  count on this host are the ones the browser was served** (6 994 B, 12:28Z,
+  the `claude-user` group). Never rely on «absence of rules, `certain: False`»
+  here: that is the validator talking, not the host.
 - **The paged address, checked on its own** (the pilot's request, 12:27 UTC):
   `allowed('www.njuskalo.hr', '/posao?page=2')` → open but **`certain: False`**,
   because at 12:27:15Z the rules request was itself redirected to the validator
