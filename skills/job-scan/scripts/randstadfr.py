@@ -63,6 +63,14 @@ BOARDS = {
            "own": lambda u: "jobdetails" in u and "/en/" not in u},
     "hu": {"host": "www.randstad.hu", "country": "HU", "lang": "hu-HU,hu;q=0.9", "key": "randstad-hu",
            "own": lambda u: "jobdetails" in u and "/hu/" in u},
+    # #1082 (2026-12-08): the Italian front is the same platform with its index ELSEWHERE —
+    # `/sitemaps/sitemap.xml` answers 404 there (2026-10-06), and `robots.txt` declares
+    # `https://www.randstad.it/sitemap.xml`, which names `sitemaps/jobs/it/sitemap-jobdetails.xml`
+    # and `-2.xml`: 5 000 + 4 998 adverts, `/offerte-lavoro/<poste>_<città>_<uuid>/`, each with the
+    # same JobPosting. The list page says «mostra 10576 offerte» the same night: the sitemaps are
+    # read, and the gap is the site's, stated on the card.
+    "it": {"host": "www.randstad.it", "country": "IT", "lang": "it-IT,it;q=0.9", "key": "randstad-it",
+           "index": "/sitemap.xml", "own": lambda u: "jobdetails" in u and "/jobs/it/" in u},
 }
 BOARD = dict(BOARDS["fr"])   # rewired by --host before any request
 BASE = "https://www.randstad.fr"
@@ -82,14 +90,14 @@ RUN_CONTRACT = {"fields": ("title", "url", "ledger_id")}
 
 
 def use_board(host):
-    """`--host fr|cz|hu` or a hostname → the module's BASE/INDEX rewired; an unknown host is refused before any request."""
+    """`--host fr|cz|hu|it` or a hostname → the module's BASE/INDEX rewired; an unknown host is refused before any request."""
     global BOARD, BASE, INDEX
     h = (host or "fr").strip().lower()
     for k, b in BOARDS.items():
         if h == k or h == b["host"] or h == b["host"].replace("www.", ""):
             BOARD = dict(b, code=k)
             BASE = f"https://{b['host']}"
-            INDEX = BASE + "/sitemaps/sitemap.xml"
+            INDEX = BASE + b.get("index", "/sitemaps/sitemap.xml")
             return BOARD
     die(f"--host {host!r}: not a front of this platform — " + ", ".join(f"{k} ({b['host']})" for k, b in BOARDS.items()))
 
@@ -99,7 +107,14 @@ def scrub(t):
     if not t:
         return t
     t = MAIL_RE.sub("[e-mail withheld]", t)
+    if BOARD.get("country") == "IT":
+        t = IT_PHONE_RE.sub("[telephone withheld]", t)
     return PHONE_RE.sub("[telephone withheld]", t)
+# Italian numbers (#1082): mobiles `3xx` + 6–7 digits («333 1234567», «3401234567») — which the
+# pattern above lets through — and fixed lines `0` + 5–10 digits, with or without `+39`. Applied on
+# the `it` front only, so that no other front's text changes. **It never starts after a digit and a
+# separator**: «fino al 31.03.2027» lost its `03.2027` to it on the first live read (2026-12-08).
+IT_PHONE_RE = re.compile(r"(?<![\d+])(?<!\d[./-])(?:(?:\+|00)39[\s .-]?)?(?:3\d{2}[\s .-]?\d{3}[\s .-]?\d{3,4}|0\d{1,3}[\s .-]?\d{2,4}[\s .-]?\d{2,4}(?:[\s .-]?\d{2,4})?)(?!\d)")
 URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 SITEMAP_BLOCK_RE = re.compile(r"(?s)<sitemap>(.*?)</sitemap>")
 # Reads the plain `<loc>https://…</loc>` and the CDATA-wrapped form both.
@@ -432,7 +447,7 @@ def main():
     for name, fn, helptext in (("discover", cmd_discover, "ad URLs only"),
                                ("search", cmd_search, "read the ads")):
         c = sub.add_parser(name, help=helptext)
-        c.add_argument("--host", help="fr (default) · cz · hu — or the hostname")
+        c.add_argument("--host", help="fr (default) · cz · hu · it — or the hostname")
         c.add_argument("--ville", help="town as in the URL, e.g. royan. Free")
         c.add_argument("--since", help="lastmod >= this ISO date — batched, "
                                        "see `entries`")

@@ -1,11 +1,11 @@
-# Board measurement — Randstad Italy (`www.randstad.it`): the sitemap index the delivered adapter requires answers 404
+# Board adapter — Randstad Italy (`www.randstad.it`): the French platform's front by `randstadfr.py --host it` — its index is the one `robots.txt` declares, **9 998 advertisements in its two job-detail files on 2026-12-08**
 
 <!-- verified: 2026-10-06 -->
 
 <!-- hosts: www.randstad.it, randstad.it -->
-<!-- script: none -->
+<!-- script: randstadfr.py -->
 <!-- countries: IT -->
-<!-- content: measured · read 2026-10-06 — `/sitemaps/sitemap.xml`, the index that `randstadfr.py` reads on its three known fronts, answers 404 on this host, so Italy is NOT the same route; the rules are read and open on both host forms with no rule touching our paths, and `randstadfr.py` refuses this country before any request, so the route here is UNESTABLISHED and not merely unwritten · 2026-10-06 -->
+<!-- content: measured · **2026-12-08: `randstadfr.py discover --host it` listed 9 998 adverts from `sitemaps/jobs/it/sitemap-jobdetails.xml` and `-2.xml` (01:05:23Z); `search --host it --since 2026-12-06` read 20 of 20 JobPosting (01:06:24–01:06:43Z). The list page states «mostra 10576 offerte» the same night.** Earlier: read 2026-10-06 — `/sitemaps/sitemap.xml`, the index that `randstadfr.py` reads on its three known fronts, answers 404 on this host, so Italy is NOT the same route; the rules are read and open on both host forms with no rule touching our paths, and `randstadfr.py` refuses this country before any request, so the route here is UNESTABLISHED and not merely unwritten · 2026-10-06 -->
 <!-- witness: the FR front answers the SAME `sitemaps_for()` emptiness as this one, so that instrument cannot separate them and is not used as evidence here · 2026-10-06 -->
 
 ## Measured 2026-10-06 — the same question as Adecco, the opposite answer
@@ -52,3 +52,14 @@ already recorded for Hays FR→ES (a PARAMETER) against Randstad CH→ES (a REWR
 The Italian route itself. **Nothing says Randstad Italy has no sitemap** — only
 that it is not at the FR path and not declared in `robots.txt`, which the FR
 control shows is normal for this brand. A root reading and a search path remain.
+
+## Shipped 2026-12-08 — `randstadfr.py --host it` (#1082)
+
+**The reserve of 2026-10-06 was right: Italy has a sitemap, just not at the French path.** `robots.txt` declares `https://www.randstad.it/sitemap.xml`, a 31-file index that names **`sitemaps/jobs/it/sitemap-jobdetails.xml` (5 000) and `-2.xml` (4 998)**: 9 998 distinct adverts, `/offerte-lavoro/<poste>_<città>_<uuid>/`. The advert carries the platform's JobPosting: Randstad as `hiringOrganization`, the reference in `identifier` (`CX600639`), place, region and postcode, `TEMPORARY`, a salary range (`EUR` an `HOUR`, 5–10 on the one read), `validThrough`. So the front is a row of `BOARDS` with its own `index`, and its own-language filter is `/jobs/it/`.
+
+**The two counts differ and both are stated**: the list page says «mostra 10576 offerte», the sitemaps list 9 998 (2026-12-08). The adapter reads the sitemaps; the gap belongs to the site.
+
+**Italian telephone numbers.** The shared pattern (FR, CZ, HU) lets Italian mobiles through (`333 1234567`, `3401234567`). An Italian pattern runs on this front only, so no other front's text changes. On its first live read it took the `03.2027` tail of «fino al 31.03.2027»; it now never starts after a digit and a separator. **On the 20 adverts read: 4 with a contact withheld, no date touched.**
+
+The rules: `*` refuses filter facets (`/offerte-lavoro/*/km-10`, `/postcode-`, `/?d=` …) and `/job-redirect/`, none of the adverts; no `Crawl-delay`.
+
