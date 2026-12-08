@@ -12308,6 +12308,66 @@ class HzzIsWalkedThroughItsOwnPagerPostbacks(unittest.TestCase):
         self.assertIn("4 read, «Aktivnih oglasa 4» — equal.", err.getvalue())
 
 
+class HoscoIsReadOnItsRscTilesToTheLastPageItLinks(unittest.TestCase):
+    """**`hosco.py`, 2026-12-08 (#1001).** The directory is an App Router page: 10 `"tile"` objects
+    a page inside the `self.__next_f` chunks, `$undefined` for an empty field, `$$` for a literal `$`,
+    the address composed from the slug and never from `clicked.url` (a `svc.cluster.local` host).
+    Mutated (`-B`, detached copy): `$$` left as is → reddens; `$undefined` kept as a value → reddens;
+    the address taken from `clicked.url` → reddens; the walk stopped at page 1 → reddens; the dedup
+    removed → reddens; the email cut removed, or the empty-field floor removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hosco", os.path.join(SCRIPTS, "hosco.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(tiles, last):
+        rsc = "".join('["$","$L45","%d",{"job":{"tile":%s,"clicked":{"url":"https://web-hoscov2.web.svc.cluster.local/en/jobs/%s"}}}]'
+                      % (t["id"], json.dumps(t), t["slug"]) for t in tiles)
+        chunk = json.dumps(rsc)[1:-1]
+        return ('<a href="/en/jobs?page=2">2</a><a href="/en/jobs?page=%d">%d</a>'
+                '<script>self.__next_f.push([1,"%s"])</script>') % (last, last, chunk)
+
+    @staticmethod
+    def _tile(i, slug, pay="$undefined"):
+        return {"id": i, "slug": slug, "title": "Chef de partie", "companyName": "The Social Hub", "location": "Berlin, Germany",
+                "hasMultipleLocations": False, "types": ["Full-time"], "payRange": pay, "postedDate": "2026-12-07T14:00:39+0100",
+                "application": "$undefined"}
+
+    def test_the_tiles_are_read_to_the_last_page(self):
+        mod = self._mod()
+        cook = self._tile(2, "the-social-hub/cook-2")
+        cook["companyName"] = "jobs.lisboa@example.pt"
+        pages = {
+            mod.FIRST: self._page([self._tile(1, "the-social-hub/chef-1", "$$18-$20 USD per hour"), cook], 2),
+            mod.PAGE.format(n=2): self._page([cook, self._tile(3, "royal-caribbean-group/mixologist", "-")], 2),
+        }
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(max_pages=600, limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "3"])
+        self.assertEqual(rows[0]["pay_range"], "$18-$20 USD per hour")
+        self.assertIsNone(rows[1]["pay_range"])
+        self.assertEqual(rows[2]["url"], "https://www.hosco.com/en/jobs/royal-caribbean-group/mixologist")
+        self.assertIsNone(rows[2]["pay_range"])
+        self.assertIsNone(rows[1]["employer"])
+        self.assertNotIn("@", out.getvalue())
+        self.assertEqual((rows[0]["employer"], rows[0]["location"], rows[0]["job_type"], rows[0]["posted"]),
+                         ("The Social Hub", "Berlin, Germany", "Full-time", "2026-12-07"))
+        self.assertEqual(asked, [mod.FIRST, mod.PAGE.format(n=2)])
+        self.assertIn("2 of the 2 page(s) its pager links; **3 distinct job(s) emitted**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("a pay range on 1.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
