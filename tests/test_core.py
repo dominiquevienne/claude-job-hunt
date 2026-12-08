@@ -74250,5 +74250,73 @@ class DelucruReadsTheNewestPageAndNeverAQueryString(unittest.TestCase):
         self.assertIn("#jobs-list", err)
 
 
+class ZhipinReadsTheShowcaseAsADeclaredSampleAndNeverTheRecruiter(unittest.TestCase):
+    """#1518, measured LIVE 2026-12-08: the root's showcase, 81 recommended cards and 27 jobs
+    under company blocks; each advert asked of the guard on its own path (#156), `l*` refused.
+    The markup below is INVENTED on the live shape."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1518_zhipin", os.path.join(SCRIPTS, "zhipin.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    PAGE = ('<ul><li><div class="sub-li"><a href="/job_detail/043c0e35f9.html" class="job-info"><div class="sub-li-top">'
+            '<p class="name">售后服务专员</p><div class="guide-app-download-icon" data-securityid="SEC" data-bossid="BOSSID"></div>'
+            '<p class="salary"></p></div><p class="job-text"><span>九江</span><span>经验不限</span><span>高中</span>'
+            '<span >正常工作制</span></p></a><div class="sub-li-bottom"><a href="/gongsi/x.html" class="user-info">'
+            '<p><img alt="某公司"><span class="name">某公司</span></p></a></div></div></li>'
+            '<li><div class="sub-li"><a href="/job_detail/lclosed01.html" class="job-info"><p class="name">关闭的</p></a></div></li></ul>'
+            '<div class="company-info"><h3>去哪儿网</h3><p>不需要融资</p></div></a><ul class="company-job-list">'
+            '<li class="company-job-item"><a href="/job_detail/53badf9537.html" class="job-info"><div class="job-info-top">'
+            '<p class="name">核算主管</p></div><p class="job-text"><span>北京</span><span>3-5年</span><span>本科</span></p></a></li></ul>')
+
+    def _run(self, page):
+        mod = self._mod()
+        mod.fetch = lambda url: (200, page)
+        mod.robots_allowed = lambda host, path: {"allowed": not path.startswith("/job_detail/l"), "reason": "t"}
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["zhipin.py", "jobs"]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, out.getvalue(), err.getvalue()
+
+    def test_both_card_shapes_are_read_and_the_sample_is_declared(self):
+        code, out, err = self._run(self.PAGE)
+        recs = [json.loads(l) for l in out.splitlines()]
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in recs], ["043c0e35f9", "53badf9537"])
+        self.assertEqual((recs[0]["title"], recs[0]["employer"], recs[0]["location"], recs[0]["education"], recs[0]["tags"]),
+                         ("售后服务专员", "某公司", "九江", "高中", ["正常工作制"]))
+        self.assertEqual((recs[1]["employer"], recs[1]["experience"]), ("去哪儿网", "3-5年"))
+        for r in recs:
+            self.assertIn("DECLARED SAMPLE", r["listing_scope"])
+            self.assertNotIn("salary", r)
+        self.assertIn("neither a list nor an order", err)
+
+    def test_the_refused_fraction_is_counted_never_emitted(self):
+        code, out, err = self._run(self.PAGE)
+        self.assertNotIn("lclosed01", out)
+        self.assertIn("1 refused or unknown to the guard on their own path", err)
+
+    def test_the_recruiter_identifiers_are_never_carried(self):
+        _, out, _ = self._run(self.PAGE)
+        for leak in ("BOSSID", "SEC", "bossid", "securityid"):
+            with self.subTest(leak=leak):
+                self.assertNotIn(leak, out)
+
+    def test_a_link_in_no_known_card_shape_is_partial(self):
+        code, _, err = self._run(self.PAGE + '<a href="/job_detail/zz99stray.html">x</a>')
+        self.assertEqual(code, 6)
+        self.assertIn("1 in no known card shape", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
