@@ -1,18 +1,18 @@
-# Board measurement — BOSS直聘 BOSS Zhipin (`www.zhipin.com`, China): the largest Chinese recruitment platform by monthly users, served (542 KB) — **its rules close a FRACTION of its adverts by slug prefix (`/job_detail/l*.html`) and every filter query string**, the case #156 was opened on; no adapter yet
+# Board adapter — BOSS直聘 BOSS Zhipin (`www.zhipin.com`, China): the largest Chinese recruitment platform by monthly users; its rules close `/job_detail/l*.html` and every query-string filter, and its path lists go through a security check — **`zhipin.py` reads the home page's showcase (108 adverts), a DECLARED SAMPLE, neither a list nor an order**
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.zhipin.com, zhipin.com -->
-<!-- script: none -->
+<!-- script: zhipin.py -->
 <!-- countries: CN -->
-<!-- content: measured · **`/` 200 ×2 (541 566 B, md5 03ed182c93a0 / 8bfeb31a97d5), «BOSS直聘-找工作BOSS直聘直接谈！招聘求职找工作！», a login captcha widget in the markup (the front itself is served). Rules 1 193 B: SemrushBot and Jobuispider refused; `*` refused `/job_detail/l*.html`, `/brand/*`, `/sem/*`, `*.js*` and the filters `?query=`, `?ka=`, `?position=`, `?city=`, `?experience=`, `?salary=`, `?degree=`, `?period=`; no sitemap** · 2026-12-07 -->
+<!-- content: measured · **2026-12-08 09:12:07Z: `zhipin.py jobs` read the home page's showcase — 108 `/job_detail/<id>.html` links (81 recommended cards, 27 under company blocks), 108 emitted, none in the refused `l*` fraction, each asked of the guard on its own path. A DECLARED SAMPLE, neither a list nor an order: the path lists answer 302 to the site's security check (`ab`, 00:18–00:31Z), never followed; every filter is a refused query string. The salary cell is empty in the served HTML; no recruiter identifier is carried.** · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
 **Found by the China search of #1368 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 07:16–07:18 UTC by the declared client, the guard on the exact path first,
 `bin/fetch-body.py`, two reads.** The method is written on #1368; no composed
 host names. Issue #156 had guarded the same six hosts on 2026-09-04. *A
-measurement, not an adapter.*
+measurement; the adapter followed on 2026-12-08 — see the last section.*
 
 ```
 _robots.allowed('www.zhipin.com', '/')   open, certain
@@ -22,3 +22,24 @@ GET https://www.zhipin.com/              200 ×2
 **A host-level «open» is a true answer about the wrong object** (#156): an
 adapter must ask the guard per advert address, because `/job_detail/l*.html`
 is closed and the rest of `/job_detail/` is not.
+
+## The adapter, 2026-12-08 (#1518) — the showcase, declared as such
+
+`ab` measured on 2026-12-08 00:18–00:31Z that the lists by path (`/c<city>-p<post>/`) answer 302 to
+`/web/passport/zp/verify.html`, the site's security check, which is never followed (bound 2), and
+that every filter is a query string the rules refuse. What the declared client is served is the
+root (`bin/fetch-body.py`, 09:11:22Z, 200, 540 331 B): **108 advert links, none in the refused
+`/job_detail/l*.html` fraction**; `_robots.allowed` opens `/job_detail/<id>.html` on its own path
+and refuses an `l*` one, certain.
+
+`zhipin.py jobs` reads that showcase, under the pilot's rule of 2026-12-08 (a declared sample of
+public pages is built): two card shapes, 81 recommended cards (company in `span.name`) and 27 jobs
+under company blocks (company in `h3`). **108 of 108, live at 09:12:07Z.** The scope is written above
+`RUN_CONTRACT`, in every record's `listing_scope` and in the run's line: **chosen by the site, in no
+established order, a sample and not a list.**
+
+Carried: title, city, experience, education and tags as written, the company. The salary cell is
+EMPTY in the served HTML (filled by script) and nothing is carried for it. The card's recruiter
+identifiers (`data-bossid`, `data-securityid`) are never carried. Each advert is asked of the guard
+on its own path (#156); an `l*` one would be refused and counted, not emitted.
+
