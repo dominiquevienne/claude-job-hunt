@@ -72278,5 +72278,61 @@ class PscGambiaCountsTheAnnouncementsNotTheAccordions(unittest.TestCase):
         self.assertNotIn("9965254", rows[0]["department"])
         self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
 
+
+class ClicLavoroVenetoReadsTheCpiSearchItFramesAgainstItsStatedCount(unittest.TestCase):
+    """#1058, measured LIVE 2026-12-08 00:41Z: the offers live on `cpi-lavoratore.cliclavoroveneto.it`
+    (framed by the Liferay page), «Risultati trovati: 1003», twelve a page by `offset`/`max` —
+    1 003 of 1 003. Cards INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1058_ve", os.path.join(SCRIPTS, "cliclavoroveneto.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.PAGE_SIZE = 2
+        return mod
+
+    @staticmethod
+    def _card(oid, title="CAMERIERI DI RISTORANTE", area="ROANA (VI)"):
+        return (f'<div class="risultato col-12"> <div class="riga card"> <div class="card-body"> <a href="/cpi/ricercaOfferte/show/{oid}?ret=%2Fcpi%2FricercaOfferte%2Findex%3Fformat%3D" class="stretched-link">'
+                f' <span class="titolo">{title}</span> </a> <div class="area"> {area} </div> <div class="data"> Pubblicato il: 04/12/2026 </div> </div> </div> </div>')
+
+    def _page(self, stated, cards):
+        return f'<p>Risultati trovati: <b>{stated}</b></p><div class="row risultati"> ' + "".join(cards) + "</div>"
+
+    def _run(self, pages):
+        mod = self._mod()
+        asked, it = [], iter(pages)
+        def fake(url):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_offsets_to_the_stated_count_on_the_cpi_host(self):
+        rows, err, rc, asked = self._run([(200, self._page(3, [self._card(1), self._card(2)])), (200, self._page(3, [self._card(3, area="VENEZIA (VE)")]))])
+        self.assertEqual(asked, ["https://cpi-lavoratore.cliclavoroveneto.it/cpi/ricercaOfferte/index?format=&offset=0&max=2",
+                                 "https://cpi-lavoratore.cliclavoroveneto.it/cpi/ricercaOfferte/index?format=&offset=2&max=2"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0))
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["location"], r["province"], r["posted"]),
+                         ("cliclavoroveneto:1", "https://cpi-lavoratore.cliclavoroveneto.it/cpi/ricercaOfferte/show/1",
+                          "CAMERIERI DI RISTORANTE", "ROANA", "VI", "2026-12-04"))
+
+    def test_short_of_the_count_without_a_failure_is_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page(4, [self._card(1), self._card(2)])), (200, self._page(4, [self._card(1), self._card(2)]))])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertNotIn("FAILED", err)
+
+    def test_no_stated_count_is_a_misreading(self):
+        rows, err, rc, asked = self._run([(200, "<p>manutenzione</p>")])
+        self.assertEqual((rows, rc), ([], 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
