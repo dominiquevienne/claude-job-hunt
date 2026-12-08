@@ -74456,5 +74456,51 @@ class SoliqueWithholdsTheRecruitersNameFromItsBlock(unittest.TestCase):
                 self.assertEqual(mod.scrub(text), text)
 
 
+class PhoneFloorsAreGuardedInBothDirections(unittest.TestCase):
+    """#1620. Each floor of `DIGITS_FOR_A_PHONE` held by an assertion that goes red if it is RAISED
+    (a national number in its plan's shape walks out) and, where a measured non-telephone shape
+    sits just under it, if it is LOWERED (that shape is eaten). Every number below is INVENTED
+    in the shape of its country's plan; the deadlines are in the shape measured on yemenhr.
+
+    Measured on 2026-12-08 before this class: raising the floor by one left the suite green on
+    myjobsmm, wazefnisy, wazifaha and yemenhr; lowering it by two left it green on myjobsmm,
+    wazifaha and yemenhr."""
+
+    def _mod(self, name):
+        spec = importlib.util.spec_from_file_location("_t1620_" + name, os.path.join(SCRIPTS, name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _out(self, name, s):
+        v = self._mod(name).scrub(s)
+        return v[0] if isinstance(v, tuple) else v
+
+    def test_a_national_number_at_the_floor_is_withheld(self):
+        cases = (
+            # Yemen, mobile 7X XXX XXXX: nine digits, exactly the floor.
+            ("yemenhr", "Call 77 123 4567 for details", "123 4567"),
+            # Myanmar, mobile 09 + 7 digits: nine digits, exactly the floor.
+            ("myjobsmm", "Contact 09 123 4567 today", "123 4567"),
+            # Afghanistan, national form 07X XXX XXXX: ten digits.
+            ("wazifaha", "Call 0700 123 456 now", "0700 123 456"),
+            # Syria, national form 09XX XXX XXX: ten digits.
+            ("wazefnisy", "للتواصل 0912 345 678", "0912 345 678"),
+        )
+        for name, text, number in cases:
+            with self.subTest(adapter=name):
+                out = self._out(name, text)
+                self.assertNotIn(number, out)
+                self.assertIn("[telephone withheld]", out)
+
+    def test_a_spaced_deadline_under_the_floor_is_kept(self):
+        # yemenhr, measured 2026-12-07: 14 runs of 7-8 digits went out, ALL deadlines, some written
+        # `dd - dd - dddd`, which the date pattern does not match: only the floor keeps them.
+        for text in ("Deadline: 15 - 12 - 2026", "Deadline: 15/12/2026"):
+            with self.subTest(text=text):
+                self.assertEqual(self._out("yemenhr", text), text)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
