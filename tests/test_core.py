@@ -75880,5 +75880,53 @@ class SuperJobReadsTheOneSearchPageItsRulesLeaveOpenAndNeverEmitsThePhone(unitte
             self._run(mod, "<title>403</title>")
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+
+class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unittest.TestCase):
+    """**`tootukassa.py`, 2026-12-08 (#1791).** Estonia's public employment service: the list and the
+    offer pages are a shell fed by `/web/graphql`, refused in writing; the job-offer sitemap is the route.
+    One record per offer (the Estonian address only, never its English and Russian alternates), the title
+    from the slug, the date from `lastmod`."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_tootukassa", os.path.join(SCRIPTS, "tootukassa.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    INDEX = ("<sitemapindex><sitemap><loc>https://www.tootukassa.ee/web/joboffers/sitemap.xml?page=1</loc></sitemap>"
+             "<sitemap><loc>https://www.tootukassa.ee/web/joboffers/sitemap.xml?page=2</loc></sitemap></sitemapindex>")
+
+    @staticmethod
+    def _url(loc, lastmod="2026-12-08T00:00:00+02:00"):
+        return f"<url><loc>{loc}</loc><lastmod>{lastmod}</lastmod></url>"
+
+    def test_one_record_per_offer_from_the_estonian_address(self):
+        mod = self._mod()
+        p1 = (self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349")
+              + self._url("https://www.tootukassa.ee/en/joboffers/turvatootaja-846349")
+              + self._url("https://www.tootukassa.ee/ru/vakansii/turvatootaja-846349")
+              + self._url("https://www.tootukassa.ee/et/toopakkumised/kokk-perenaine-845255", "2026-12-04T00:00:00+02:00"))
+        p2 = self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349") + "<url><loc>x</loc></url>"
+        bodies = {mod.INDEX: self.INDEX, mod.INDEX + "?page=1": p1, mod.INDEX + "?page=2": p2}
+        asked = []
+        mod.get = lambda url: (asked.append(url), (200, bodies[url]))[1]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()) as err:
+            mod.cmd_list(argparse.Namespace(limit=None))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(asked, [mod.INDEX, mod.INDEX + "?page=1", mod.INDEX + "?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["846349", "845255"])
+        self.assertEqual(recs[1]["title"], "kokk perenaine")
+        self.assertEqual(recs[1]["lastmod"], "2026-12-04")
+        self.assertEqual(recs[0]["url"], "https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349")
+        self.assertIn("**2 distinct offer(s) emitted**", err.getvalue())
+
+    def test_an_index_without_pages_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<sitemapindex></sitemapindex>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
