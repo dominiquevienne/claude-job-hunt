@@ -22,7 +22,10 @@ the pager    ?start=25 … 1500       written by the page; no count stated
 **What differs from Lithuania**: the host and path; the ids, a separate sequence (1664580
 here, 2312552 in LT on the same evening) — so the ledger is `cvmarket-lv:<id>`; and the
 relative date in Latvian («pirms 10 stundām», «pirms 3 dienām», «vakardien» = yesterday,
-16 of 125 on the first run). A form not recognised is emitted without a date.
+16 of 125 on the first run). A form not recognised is emitted without a date. **The 2
+undated ads of the measured run (1662453, 1662454, page 2, re-read 2026-12-08 23:23:39 UTC)
+show «atlikušas 3 dienas» — «3 days remaining»: the time left before the ad EXPIRES, not
+when it was posted**; it is not turned into a posting date, and no expiry is emitted.
 
 **The same trap as in Lithuania**: the card's analytics `data-event` named another ad in 20
 of 25 cards of the first page; it is never read, and every title was checked against its
