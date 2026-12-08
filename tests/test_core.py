@@ -78599,5 +78599,95 @@ class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.T
         self.assertNotIn("hr@x.com.au", r["employer"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
 
+
+class MustakbilPkReadsThePakistaniItemsOfItsOwnFeedAsASample(unittest.TestCase):
+    """**`mustakbilpk.py`, 2026-12-08 (#1847).** Mustakbil publishes an RSS feed of its 500 newest ads
+    across every country it serves, linked from its own list page. The adapter emits the Pakistani
+    items — never the summary — and prints the count the list page states beside the sample, never
+    as its denominator."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_mustakbilpk", os.path.join(SCRIPTS, "mustakbilpk.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _item(i, country="Pakistan", title="Accountant Jobs in Lahore, Pakistan", company="Acme (Pvt) Ltd", link=None):
+        link = link or f"https://www.mustakbil.com/jobs/job/{i}"
+        return (f"<item><title>{title}</title><description>Summary: call 0300 1234567</description><guid>{link}</guid>"
+                f"<link>{link}</link><pubdate>Tue, 08 Dec 2026 21:52:51 &amp;#x2B;0000</pubdate><category>Sales</category>"
+                f"<company> {company}</company><city>Lahore</city><country>{country}</country>"
+                f"<content:encoded>&lt;p&gt;Long summary&lt;/p&gt;</content:encoded><referencenumber>{i}</referencenumber></item>")
+
+    @classmethod
+    def _feed(cls, items):
+        return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+                "<channel><title>Jobs</title><pubdate>Tue, 08 Dec 2026 22:44:54 GMT</pubdate>" + "".join(items) + "</channel></rss>")
+
+    def _run(self, mod, pages):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _site(self, mod, items):
+        return {mod.FEED: (200, self._feed(items)),
+                mod.LIST: (200, '<script id="mustakbil-state">{"x":{"b":{"totalCount":1139,"page":1}}}</script>')}
+
+    def test_the_pakistani_items_are_emitted_beside_the_stated_count(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod, [self._item(3), self._item(2, country="Egypt"), self._item(1), self._item(1)]))
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in recs], ["3", "1"])
+        r = recs[0]
+        self.assertEqual((r["title"], r["employer"], r["place"], r["category"], r["posted"], r["url"]),
+                         ("Accountant Jobs in Lahore, Pakistan", "Acme (Pvt) Ltd", "Lahore", "Sales", "2026-12-08",
+                          "https://www.mustakbil.com/jobs/job/3"))
+        self.assertIn("the feed: 4 item(s), 3 in Pakistan: **2 distinct job(s) emitted**, posted 2026-12-08 to 2026-12-08", err)
+        self.assertIn("the list page states 1139 open in Pakistan, never the denominator", err)
+        for s in ("Summary", "0300", "Long summary", "content"):
+            self.assertNotIn(s, raw)
+
+    def test_an_item_without_a_job_link_is_named_not_emitted(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod, [self._item(3), self._item(4, link="https://www.mustakbil.com/companies/company/9")]))
+        self.assertEqual([r["id"] for r in recs], ["3"])
+        self.assertIn("**1 Pakistan item(s) carry no `/jobs/job/<id>` link** — not emitted.", err)
+
+    def test_an_empty_feed_is_read_twice_then_broken_and_a_missing_count_is_partial(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.FEED: (200, self._feed([]))})
+        self.assertEqual((code, recs, self.slept, asked), (mod.EXIT_BROKEN, [], [mod.RETRY_WAIT], [mod.FEED, mod.FEED]))
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.FEED: (200, self._feed([self._item(3)])), mod.LIST: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("the list page gave no count (HTTP 503)", err)
+
+    def test_a_page_that_is_not_a_feed_is_broken(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.FEED: (200, "<html>Just a moment...</html>")})
+        self.assertEqual(code, mod.EXIT_BROKEN)
+
+    def test_a_contact_in_the_title_or_employer_is_withheld(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod, [self._item(3, title="Driver call 0300 1234567"),
+                                                                     self._item(4, company="HR hr@x.com.pk")]))
+        self.assertNotIn("1234567", raw)
+        self.assertNotIn("hr@x.com.pk", raw)
+        by = {r["id"]: r for r in recs}
+        self.assertEqual((by["3"]["withheld_fields"], by["4"]["withheld_fields"]), (["telephone"], ["e-mail"]))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
