@@ -1,11 +1,11 @@
 # Board adapter — Tanqeeb (per-country, Arabic-speaking markets)
 
-<!-- verified: 2026-09-05 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: per-country -->
 <!-- script: none -->
 <!-- countries: DZ EG PS SY YE -->
-<!-- content: indeterminate · rules unreadable on 6 of the 7 hosts known, HTTP 202 with a 0-byte body; the seventh was never queried here · 2026-09-05 -->
+<!-- content: indeterminate · palestine.tanqeeb.com now serves its rules (200), but its sitemap and its root still answer HTTP 202 with a 0-byte body; the other hosts as on 2026-09-05 · 2026-12-08 -->
 <!-- witness: none — nothing was fetched beyond robots.txt, and nothing could be -->
 
 **No adapter exists and none can be written until this changes.** The state is
@@ -99,6 +99,29 @@ for countries the operator plausibly serves, is inventing hostnames.
 
 **So the list is six, it is short for a reason that is written down, and it is
 not a claim that the operator serves five markets.**
+
+## Remeasured 2026-12-08 — one host's rules now answer, its content does not
+
+One read each, `bin/fetch-body.py`, declared client (`Claude-User`), on
+`palestine.tanqeeb.com` only:
+
+    /robots.txt    2026-12-08 07:54:34Z   HTTP 200   996 bytes   Apache/2.4.71
+    /sitemap.xml   between the two       HTTP 202   0 bytes     (not saved; time not printed)
+    /              2026-12-08 07:56:55Z   HTTP 202   0 bytes     awselb/2.0
+
+**The rules are readable for the first time.** They refuse everything to a
+named list (Amazonbot, meta-externalagent, Baiduspider, SemrushBot and others),
+give `ClaudeBot` a `Crawl-delay: 60` with the same path refusals as `*`
+(`/search/*?`, `/*?keywords`, `/*?job_id`, `/local-ad/` …), open `/` to `*`, and
+declare `Sitemap: https://palestine.tanqeeb.com/sitemap.xml`. `fetch-body.py`
+applied the 60 s between its reads.
+
+**The content is not.** The declared sitemap and the root both answer **202
+with an empty body**, the root from an AWS load balancer: the same answer as
+on 2026-09-05, now behind rules that would otherwise let us in. A silent 202 is
+not read as a refusal and is not worked around (bound 2). **Nothing is declared
+closed**, and Palestine stays at zero adapters. The other five hosts were not
+re-read.
 
 ## What this blocks
 
