@@ -1,0 +1,22 @@
+# Board measurement — SINE, Portal Emprega Brasil (`servicos.mte.gov.br`, Brazil): the public employment service; the TLS handshake fails on a cipher our client refuses, and the vacancies live in the worker's gov.br account (#1833)
+
+<!-- verified: 2026-12-08 -->
+
+<!-- hosts: servicos.mte.gov.br -->
+<!-- script: none -->
+<!-- countries: BR -->
+<!-- content: indeterminate · **2 reads, 2 `TLS_ALERT_HANDSHAKE_FAILURE`** on `/` (21:04:48Z, 21:05:30Z), rules unread (`certain: False`); `openssl s_client` connects in TLS 1.2 with `AES256-GCM-SHA384` — an RSA key-exchange cipher without forward secrecy, which Python's default context refuses: a cipher mismatch, not a refusal of our client. gov.br describes the vacancies as shown **in the worker's own registration** (portal, Carteira de Trabalho Digital app, SINE offices) · 2026-12-08 -->
+<!-- witness: none read — no answer came past the TLS handshake · 2026-12-08 -->
+
+**Two obstacles, stated apart.**
+
+1. **The cipher.** Getting through would mean allowing a weaker cipher for this one host.
+   Verification would stay intact, but the class of change is not ours to decide alone: a
+   question for the owner, nothing done meanwhile.
+2. **The login.** gov.br's own page («Buscar emprego no Sistema Nacional de Emprego — SINE»)
+   says the vacancies appear in the worker's registration, filtered on their municipality
+   and profile. A login wall is never got past, whatever the cipher.
+
+**Not measured yet:** the states and cities that publish SINE's open vacancies themselves
+(Minas Gerais «Encontrar uma vaga de emprego», Belo Horizonte's spreadsheets). Each is a
+regional public service, to be measured on its own card.
