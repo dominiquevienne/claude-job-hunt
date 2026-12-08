@@ -78971,5 +78971,119 @@ class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
         self.assertNotIn("hr@x.lt", r["employer"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
 
+class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
+    """**`punajuaj.py`, 2026-12-08 (#1853).** PunaJuaj's home page is its list: 30 counted cards a
+    page under «Showing a–b of N jobs», `/page/N/` after; a FEATURED carousel on page 1 is outside
+    the count and never read. «N days ago» becomes a date; «N months ago» stays a label."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_punajuaj", os.path.join(SCRIPTS, "punajuaj.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.today = lambda: datetime.date(2026, 12, 8)
+        return mod
+
+    @staticmethod
+    def _card(i, title="Kamarier/e me eksperience", ago="6 days ago", company="Hotel Tirana", kind="loadmore-item"):
+        return (f'<article class="{kind} noo_job style-1 post-{i} type-noo_job status-publish hentry" data-url="https://www.punajuaj.com/jobs/kamarier-{i}/">'
+                f'<a class="job-details-link" href="https://www.punajuaj.com/jobs/kamarier-{i}/"></a>'
+                f'<img src="https://www.punajuaj.com/wp-content/uploads/logo.jpg" alt="{company}" />'
+                f'<h3 class="loop-item-title">\n<a href="https://www.punajuaj.com/jobs/kamarier-{i}/" title="Permanent link to: x">{title}</a>\n</h3>'
+                f'<p class="content-meta"><span class="job-company" > <a href="https://www.punajuaj.com/companies/h/"><span >{company}</span></a>\n</span>\n'
+                f'<span class="job-type"><a href="https://www.punajuaj.com/job-type/full-time/"><i class="fa"></i><span>Full Time</span></a></span>\n'
+                f'<span class="job-location">\n<a href="https://www.punajuaj.com/job-location/albania/"><em>Albania</em></a>, '
+                f'<a href="https://www.punajuaj.com/job-location/tirane/"><em>Tiranë</em></a>\n</span>\n'
+                f'<span class="job-category"><a href="https://www.punajuaj.com/job-category/kamarier/"> Kamarier</a></span></p>'
+                f'<div class="job-tools"><span data-job-id="{i}" data-security="abc">Save</span></div>'
+                f'<span>{ago}</span></article>')
+
+    @classmethod
+    def _page(cls, ids, total=4, first=1, featured=()):
+        return ("<html>" + "".join(cls._card(i, kind="nextajax-item") for i in featured)
+                + f"Showing {first}&ndash;{first + len(ids) - 1} of {total} jobs\t\t"
+                + "".join(cls._card(i) for i in ids) + "</html>")
+
+    def _run(self, mod, pages, n=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, pages=n))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    P1, P2 = "https://www.punajuaj.com/", "https://www.punajuaj.com/page/2/"
+
+    def test_the_walk_reaches_the_stated_count_and_never_reads_the_featured_carousel(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P1: (200, self._page([4, 3], featured=[99, 98])),
+                                                     self.P2: (200, self._page([2, 1], first=3))})
+        self.assertEqual((code, asked), (0, [self.P1, self.P2]))
+        self.assertEqual([r["id"] for r in recs], ["4", "3", "2", "1"])
+        r = recs[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["place"], r["type"], r["category"], r["posted"]),
+                         ("punajuaj:4", "https://www.punajuaj.com/jobs/kamarier-4/", "Kamarier/e me eksperience", "Hotel Tirana",
+                          "Albania, Tiranë", "Full Time", "Kamarier", "2026-12-02"))
+        self.assertIn("**4 distinct ad(s) emitted**; the page states 4 — equal.", err)
+        for s in ("99", "logo.jpg", "abc"):
+            self.assertNotIn(s, raw)
+
+    def test_hours_are_today_and_coarse_forms_stay_a_label(self):
+        mod = self._mod()
+        r = mod.record("5", self._card(5, ago="3 hours ago"))
+        self.assertEqual(r["posted"], "2026-12-08")
+        r = mod.record("5", self._card(5, ago="1 day ago"))
+        self.assertEqual(r["posted"], "2026-12-07")
+        r = mod.record("5", self._card(5, ago="2 months ago"))
+        self.assertEqual((r["posted"], r["posted_label"]), (None, "2 months ago"))
+        self.assertIsNone(mod.record("5", "<p>no link</p>"))
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("069 123 4567", "+355 69 123 4567", "0691234567", "04 222 3333"):
+            r = mod.record("5", self._card(5, title=f"Kamarier, tel {phone}", company="Hotel x@y.al"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+            self.assertTrue(r["contacts_withheld"])
+        r = mod.record("5", self._card(5, title="Kamarier 2026-12-08"))
+        self.assertNotIn("withheld_fields", r)
+
+    def test_short_over_partial_and_a_declared_sample(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P1: (200, self._page([4, 3], total=6)), self.P2: (200, self._page([4, 3], total=6))})
+        self.assertEqual((code, len(recs)), (0, 2))
+        self.assertIn("the page states 6 — **short by 4**; page 2 brought nothing new.", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([4, 3, 2], total=2))})
+        self.assertIn("the page states 2 — **over by 1**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([4, 3], total=6)), self.P2: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 2))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([4, 3], total=6)),
+                                                              self.P2: (200, self._page([2, 1], total=6))}, n=1)
+        self.assertEqual((code, len(recs), asked), (0, 2, [self.P1]))
+        self.assertIn("a SAMPLE of the first 1 page(s) of the 6 the page states", err)
+
+    def test_an_empty_first_page_is_reread_then_broken_and_a_stated_zero_is_the_boards_state(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P1: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.P1, self.P1], [mod.RETRY_WAIT]))
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P1: (200, "<html>Showing 1&ndash;0 of 0 jobs</html>")})
+        self.assertEqual((code, recs), (0, []))
+        self.assertIn("the page states 0", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (503, "")})
+        self.assertEqual(code, mod.EXIT_BROKEN)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([4]).replace("Showing", "Shown"))})
+        self.assertIn("the page states no count", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
