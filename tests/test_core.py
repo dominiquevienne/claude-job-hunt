@@ -77117,5 +77117,112 @@ class GovDominicaEmitsTheRowsWhoseOwnExpiresHasNotPassed(unittest.TestCase):
         rc, recs, _, _ = self._run(m, "", code=503)
         self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
 
+
+class OsonishReadsTheNationalAndRegionListsItsServerRenders(unittest.TestCase):
+    """**`osonish.py`, 2026-12-08 (#1823).** Uzbekistan's public employment service: the national list and
+    the region lists it links, 20 server-rendered cards each, a declared sample (the next cards come from
+    `/api/`, refused in writing). Each page's figure is read from its description; the region addresses
+    come from the national page, never composed; a card's relative date is counted back from Tashkent's."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_osonish", os.path.join(SCRIPTS, "osonish.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.today = lambda: datetime.date(2026, 12, 9)
+        return mod
+
+    @staticmethod
+    def _card(i, title="Buxgalter", employer='"A" MCHJ', pay="3 000 000 dan 4 000 000 so‘mgacha",
+              place="Navoiy viloyati,  Navoiy shahar", date="20.11.2026", badges=("state",)):
+        b = "".join(f'<span class="card-badge card-badge--{x} el-tooltip__trigger" aria-label="x"><img src="i"></span>' for x in badges)
+        return ('<div class="bg-white rounded-[20px] p-4 sm:p-6 border border-[#E5E7EB] relative" data-v-1>'
+                f'<div class="absolute">{b}</div><div class="pr-20 mb-3" data-v-1>'
+                f'<h3 class="text-lg font-bold" data-v-1><a href="/vacancies/{i}" class="text-inherit" data-v-1>{title}</a></h3>'
+                f'<p class="text-sm sm:text-base text-[#959595] font-medium" data-v-1>{employer}</p></div>'
+                f'<div class="mb-3" data-v-1><p class="text-base sm:text-lg font-medium text-[#252525]" data-v-1>{pay}</p></div>'
+                f'<div class="flex" data-v-1><img src="i" alt="Location" class="w-4" data-v-1><span class="text-sm" data-v-1>{place}</span></div>'
+                f'<p class="text-xs" data-v-1>ID:{i}</p><div class="text-xs" data-v-1>Joylashtirildi: {date}</div></div>')
+
+    @classmethod
+    def _page(cls, cards, desc, links=()):
+        promo = '<div class="bg-white rounded-[20px] p-4 sm:p-6 border promo"><h3>Ish beruvchimisiz?</h3></div>'
+        nav = "".join(f'<a href="{l}">r</a>' for l in links)
+        return (f'<html><head><meta name="description" content="{desc}"></head><body>{nav}'
+                + promo + "".join(cards) + '<a href="tel:+998712000000">call</a></body></html>')
+
+    def _run(self, mod, pages):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _site(self, navoiy=None):
+        B = "https://osonish.uz"
+        nat = self._page([self._card(1, date="3 kun oldin", badges=("private",)), self._card(2, date="kecha")],
+                         "14957 ta vakansiya mavjud. O‘zbekiston", links=("/vacancies/by-region/navoiy", "/vacancies/by-region/xorazm",
+                                                                         "/vacancies/by-region/navoiy"))
+        nav = navoiy or (200, self._page([self._card(2), self._card(3, badges=("state", "social"), place="Navoiy viloyati, Karmana tumani")],
+                                         "Navoiy viloyatida 343 ta bo'sh ish o'rni. Maosh"))
+        xor = self._page([self._card(4, date="12.01.2026")], "Xorazm viloyatida 1 200 ta bo'sh ish o'rni.")
+        return {B + "/vacancies": (200, nat), B + "/vacancies/by-region/navoiy": nav, B + "/vacancies/by-region/xorazm": (200, xor)}
+
+    def test_the_lists_merged_against_their_own_figures(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site())
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual(asked, ["https://osonish.uz/vacancies", "https://osonish.uz/vacancies/by-region/navoiy",
+                                 "https://osonish.uz/vacancies/by-region/xorazm"])
+        self.assertEqual([r["posted"] for r in recs], ["2026-12-06", "2026-12-08", "2026-11-20", "2026-01-12"])
+        self.assertEqual(recs[0]["place"], "Navoiy viloyati, Navoiy shahar")
+        self.assertEqual((recs[0]["sector"], recs[2]["sector"]), (["private"], ["social", "state"]))
+        self.assertEqual((recs[0]["employer"], recs[0]["pay"]), ('"A" MCHJ', "3 000 000 dan 4 000 000 so‘mgacha"))
+        self.assertEqual(recs[0]["url"], "https://osonish.uz/vacancies/1")
+        self.assertNotIn("998712000000", raw)
+        self.assertNotIn("Ish beruvchimisiz", raw)
+        self.assertIn("**4 distinct vacancy(ies) emitted**; 1 repeat(s)", err)
+        self.assertIn("national 14957; the 2 region figure(s) read sum to 1543", err)
+
+    def test_a_region_page_not_read_is_a_partial_run(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(navoiy=(503, "")))
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "4"])
+        self.assertIn("**1 region page(s) not read**: /vacancies/by-region/navoiy (HTTP 503)", err)
+
+    def test_a_contact_in_the_title_or_employer_is_withheld_and_declared(self):
+        mod = self._mod()
+        nat = self._page([self._card(1, title="Haydovchi, tel-998901234567"), self._card(2, employer="YATT hr@a.uz"),
+                          self._card(3, title="Smena 2026/12/08 09:00-18:00")], "10 ta vakansiya mavjud.")
+        recs, raw, err, code, asked = self._run(mod, {"https://osonish.uz/vacancies": (200, nat)})
+        self.assertNotIn("998901234567", raw)
+        self.assertNotIn("hr@a.uz", raw)
+        self.assertEqual(recs[0]["title"], "Haydovchi, tel-[telephone withheld]")
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+        self.assertEqual(recs[2]["title"], "Smena 2026/12/08 09:00-18:00")
+        self.assertNotIn("withheld_fields", recs[2])
+
+    def test_a_date_in_an_unknown_form_is_none_not_a_guess(self):
+        mod = self._mod()
+        day = datetime.date(2026, 12, 9)
+        self.assertEqual([mod.posted(x, day) for x in ("bugun", "5 soat oldin", "kecha", "30 kun oldin", "2 hafta oldin", "")],
+                         ["2026-12-09", "2026-12-09", "2026-12-08", "2026-11-09", None, None])
+
+    def test_a_page_without_cards_is_a_changed_shape(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {"https://osonish.uz/vacancies": (200, "<html>maintenance</html>")})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
