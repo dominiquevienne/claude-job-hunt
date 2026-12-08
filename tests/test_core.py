@@ -75902,8 +75902,8 @@ class TootukassaReadsTheSitemapItsRulesNameAndTakesTheTitleFromTheAddress(unitte
 
     def test_one_record_per_offer_from_the_estonian_address(self):
         mod = self._mod()
-        p1 = (self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349")
-              + self._url("https://www.tootukassa.ee/en/joboffers/turvatootaja-846349")
+        p1 = (self._url("https://www.tootukassa.ee/en/joboffers/turvatootaja-846349")  # an alternate first, as on page 3
+              + self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349")
               + self._url("https://www.tootukassa.ee/ru/vakansii/turvatootaja-846349")
               + self._url("https://www.tootukassa.ee/et/toopakkumised/kokk-perenaine-845255", "2026-12-04T00:00:00+02:00"))
         p2 = self._url("https://www.tootukassa.ee/et/toopakkumised/turvatootaja-846349") + "<url><loc>x</loc></url>"
