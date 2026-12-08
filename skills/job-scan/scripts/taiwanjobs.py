@@ -21,7 +21,9 @@ The figure is a cap, not the market — printed, never called coverage.
 
 THE RECORD: id (`HIRE_ID`), address — **the page's own link**,
 `jobQuery_result_statistic.ashx?jl=<JOB_LINK>`, never opened — title as the page builds
-it (occupation, then the job name in brackets), employer, `place` (city and district
+it (occupation, then the job name in brackets), **scrubbed of e-mail addresses and
+telephone numbers** (the employer writes the occupation: «※請先電洽張督導 <number>» on 1
+of 998 rows on 2026-12-08; `withheld_fields` and `contacts_withheld` say so), employer, `place` (city and district
 only), positions, pay as printed (type, low–high), `posted` (`TRANDATE`). **`JOB_DETAIL`
 (the description) and `APPLY_CD` (how to apply) never leave.** Requests go through
 `_gated` (#1607); three seconds between requests.
@@ -44,6 +46,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import is_date, withheld_a_contact
 
 HOST = "job.taiwanjobs.gov.tw"
 BASE = "https://job.taiwanjobs.gov.tw/internet/index/"
@@ -52,6 +55,14 @@ DATA = BASE + "ajax/job_search_listPage.ashx"
 LINK = BASE + "jobQuery_result_statistic.ashx?jl="
 QSTAMP = (re.compile(r'id="[^"]*hidQStamp"[^>]*value="([^"]*)"'), re.compile(r'value="([^"]*)"[^>]*id="[^"]*hidQStamp"'))
 WINDOW = 200
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# The shared expression is not this one, and both changes were measured on the 998 titles of
+# 2026-12-08: (1) Python's `\w` holds every CJK character, so `(?<![\w/])` lets «張督導0912-…»
+# through — the boundaries are ASCII here; (2) `/` is a date separator in Taiwan («2026/12/08»,
+# the ROC calendar's «115/12/08») and never a telephone's — with it, 116 of the 117 matches were
+# dates, and withholding them would declare a contact nobody filed (#1236). Without it: 1 match,
+# the number.
+PHONE_RE = re.compile(r"(?<![A-Za-z0-9/.\-])\(?\+?\(?\d[\d\s()\-]{6,}\d(?![A-Za-z0-9/])")
 MAX_WINDOWS = 12
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -115,14 +126,29 @@ def text(v):
     return v or None
 
 
+def scrub(s):
+    """Contacts out of an employer's text, and the names of what left (#1238/#1321)."""
+    if not s:
+        return s, []
+    took = []
+    if MAIL_RE.search(s):
+        took.append("e-mail")
+        s = MAIL_RE.sub("[e-mail withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
+    if out != s:
+        took.append("telephone")
+    return out, took
+
+
 def record(row):
     occ, job = text(row.get("OCCU_DESC")), text(row.get("CJOB_NAME"))
     title = f"{occ}{text(row.get('STRACTIONMSG')) or ''}({job})" if occ and job else (occ or job)
+    title, took = scrub(title)
     low, high = text(row.get("SALARY_L")), text(row.get("SALARY_U"))
     amount = "–".join(x for x in (low, high) if x)
     pay = " ".join(x for x in (text(row.get("SALARYTP")), amount) if x) or None
     place = " ".join(x for x in (text(row.get("CITYNAME")), text(row.get("ZIPNAME"))) if x) or None
-    return {
+    r = {
         "source": "taiwanjobs", "country": "TW", "ledger_id": f"taiwanjobs:{row['HIRE_ID']}", "id": str(row["HIRE_ID"]),
         "url": LINK + row["JOB_LINK"] if row.get("JOB_LINK") else None,
         "title": title,
@@ -132,6 +158,11 @@ def record(row):
         "pay": pay,
         "posted": (text(row.get("TRANDATE")) or "").replace("/", "-") or None,
     }
+    if took:
+        r["withheld_fields"] = took
+        if withheld_a_contact(took):
+            r["contacts_withheld"] = True
+    return r
 
 
 def cmd_list(a):

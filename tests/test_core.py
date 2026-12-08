@@ -76734,9 +76734,25 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
         self.assertEqual(recs[0]["posted"], "2026-12-08")
         self.assertNotIn("0912", raw)
         self.assertNotIn("a@b.tw", raw)
+        self.assertNotIn("contacts_withheld", json.dumps(recs[0]))
         self.assertIn("**3 distinct row(s) emitted**", err)
         self.assertIn("1 repeat(s) met", err)
         self.assertIn("`totalRowsAll` is 4", err)
+
+    def test_a_contact_in_the_title_is_withheld_and_declared(self):
+        mod = self._mod()
+        recs, raw, err, calls = self._run(mod, [[self._row(1, OCCU_DESC="打草人員※請先電洽張督導0912-345678，合者統一面試"),
+                                                 self._row(2, OCCU_DESC="收發員 hr@corp.tw"), self._row(3, OCCU_DESC="2026/12/08-2026/12/31 臨時工 115/12/08 起"),
+                                                 self._row(4, OCCU_DESC="電洽(02)2345-6789")]], total=4)
+        self.assertNotIn("0912", raw)
+        self.assertNotIn("hr@corp.tw", raw)
+        self.assertIn("[telephone withheld]", recs[0]["title"])
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+        self.assertNotIn("withheld_fields", recs[2])  # a date is not a telephone
+        self.assertIn("2026/12/08-2026/12/31", recs[2]["title"])
+        self.assertEqual(recs[3]["withheld_fields"], ["telephone"])
+        self.assertNotIn("2345-6789", raw)
 
     def test_the_walk_stops_at_the_cap(self):
         mod = self._mod()
