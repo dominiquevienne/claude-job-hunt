@@ -83,6 +83,7 @@ import shutil
 import ssl
 import sys
 import tempfile
+import types
 import unittest
 
 # #1753: `_robots` keeps the last successful read of each host across processes,
@@ -5721,7 +5722,7 @@ class TheDeclaredDuplicateIsALedgerId(unittest.TestCase):
                                 "change or this went quiet")
         # the skill names boards in prose, so match on the board's own words
         WORDS = {"jobroom": "job-room", "francetravail": "france travail",
-                 "labonnealternance": "la bonne alternance"}
+                 "labonnealternance": "la bonne alternance", "angajat_md": "angajat.md"}
         missing = [e for e in emitters
                    if WORDS.get(e, e.replace("_", " ")) not in skill]
         self.assertEqual(missing, [],
@@ -12497,6 +12498,414 @@ class KariyerKktcSaysZeroWithItsNewestDateAndNeverReadsTheMenu(unittest.TestCase
         self.assertIsNone(code, err)
         self.assertEqual(rows, [])
         self.assertIn("0 open today — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
+
+
+class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
+    """**`angajat_md.py`, 2026-12-08 (#1498).** `POST api.angajat.md/Search/GetJobOffers` takes
+    `pageFrom` as a RECORD OFFSET; the answer states `rowCount`; relayed offers carry their own
+    `jobOfferLink`; contacts ride in every record and must never leave it. Mutated (`-B`, detached
+    copy): the offset advanced by one page number instead of a page of records → reddens (the fake
+    refuses an offset the count does not cover); the walk stopped at offset == `rowCount` → reddens (the
+    repeat pushed the fourth offer to offset 4); the dedup removed → reddens; `companyEmail` emitted
+    → reddens; `duplicate_of` dropped from a Rabota.md relay → reddens; `byAgreement` no longer winning over `salaryType` → reddens; a relayed offer given
+    the portal's own address → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_angajat_md", os.path.join(SCRIPTS, "angajat_md.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _offer(i, **kw):
+        o = {"id": "id-%d" % i, "occupationName": "Contabil %d" % i, "companyName": "SRL %d" % i,
+             "regionNameRo": "CHIŞINĂU", "childRegionNameRo": "BOTANICA", "occupationCode": "241101",
+             "numberOfJobs": 2, "publishedDate": "2026-12-07T11:48:59.35", "createdDate": "2026-12-07T00:00:00",
+             "minSalary": 9000.0, "maxSalary": 12000.0, "salaryType": True, "byAgreement": False,
+             "minWorkExperience": 1, "externalSystemId": None, "externalSystemName": None, "jobOfferLink": None,
+             "companyEmail": "hr@example.md", "companyPhone": "+37322000000", "email": "a@example.md",
+             "companyWebsite": "example.md", "description": "Scrieți la hr@example.md", "companyDescription": "x"}
+        o.update(kw)
+        return o
+
+    def test_the_search_is_walked_by_offset_to_the_count_it_states(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        relayed = self._offer(3, externalSystemId="ext-1", externalSystemName="Rabota.md",
+                              jobOfferLink="https://rabota.md/ro/locuri-de-munca/contabil/1", salaryType=True, byAgreement=True)
+        pages = {0: [self._offer(1), self._offer(2, salaryType=False)],
+                 2: [self._offer(2, salaryType=False), relayed],
+                 4: [self._offer(4)]}
+        asked = []
+
+        def post(offset, size):
+            asked.append(offset)
+            if offset not in pages or size != 2:
+                raise AssertionError(f"asked an offset the count does not cover: {offset}")
+            return 200, json.dumps({"results": pages[offset], "rowCount": 4, "firstRowOnPage": 99, "pageCount": 0})
+        mod.post = post
+        out, err, code = io.StringIO(), io.StringIO(), None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, max_pages=50))
+            except SystemExit as e:
+                code = e.code
+        self.assertIsNone(code, err.getvalue())
+        self.assertEqual(asked, [0, 2, 4])
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["id-1", "id-2", "id-3", "id-4"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["employer"], rows[0]["region"], rows[0]["published"],
+                          rows[0]["pay_min"], rows[0]["pay_max"], rows[0]["pay_kind"], rows[0]["posts"]),
+                         ("https://angajat.md/jobPosition/id-1", "Contabil 1", "SRL 1", "CHIŞINĂU", "2026-12-07",
+                          9000, 12000, "fixed", 2))
+        self.assertEqual(rows[1]["pay_kind"], "negotiable")
+        self.assertEqual((rows[2]["url"], rows[2]["relayed_from"], rows[2]["pay_kind"], rows[2]["duplicate_of"]),
+                         ("https://rabota.md/ro/locuri-de-munca/contabil/1", "Rabota.md", "by_agreement", "rabotamd:1"))
+        self.assertEqual([r["duplicate_of"] for r in rows if r["id"] != "id-3"], [None, None, None])
+        for r in rows:
+            self.assertFalse({"companyEmail", "companyPhone", "email", "companyWebsite", "description",
+                              "companyDescription"} & set(r), r)
+            self.assertNotIn("@", json.dumps(r))
+        self.assertIn("3 request(s) of 2: **4 distinct offer(s) emitted**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("1 relayed from another system, 1 naming a Rabota.md advert (`duplicate_of`). An offer is not a post: 8 post(s) over them.", err.getvalue())
+        self.assertIn("4 read, the search states 4 — equal.", err.getvalue())
+
+
+class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
+    """**`zaposlitevinfo.py`, 2026-12-08 (#1434).** The job list `/prosta-delovna-mesta/` is walked by
+    its «next» link; each card names its title, employer, place, type, category and (in its logo path)
+    the board's job number; its description excerpt may carry a contact and must never leave it; the
+    declared job sitemaps are the witness, compared by slug. Mutated (`-B`, detached copy): the
+    description no longer cut off → reddens (a card without an employer then reads the description's
+    own `wpjb-sub`; with an employer present the cut was an equivalent mutant); the walk stopping after
+    page one → reddens; the walk ignoring a card-less page and following its «next» anyway → reddens
+    (the fake refuses page 4); the archive `/delo/` counted as an advert (slug made optional) → reddens;
+    the dedup removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zaposlitevinfo", os.path.join(SCRIPTS, "zaposlitevinfo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(slug, title, employer, num=None):
+        logo = ('<img data-src="https://zaposlitev.info/wp-content/uploads/wpjobboard/job/%s/company-logo/x.png">' % num) if num else ""
+        return ('<a rel="nofollow" class="job-link custom-wpjb-card" href="https://zaposlitev.info/delo/%s/">'
+                '<div class="wpjb-grid-row wpjb-click-area wpjb-new wpjb-free wpjb-type-redna-zaposlitev wpjb-category-trgovina">'
+                '<div class="wpjb-grid-col wpjb-col-logo">%s</div><div class="wpjb-grid-col wpjb-col-title">'
+                '<span class="wpjb-line-major">\n%s\t\t</span>\n%s</div>'
+                '<div class="wpjb-grid-col wpjb-col-location"><span class="tag location">\nŽalec, Slovenija\t</span>'
+                '<span class="tag type">\nRedno delovno razmerje\t</span><span class="tag date">Dec, 08</span></div></div>'
+                '<div style="width:100%%" class="wpjb-desc">Pišite na hr@example.si ali 041 000 000 — '
+                '<span class="wpjb-sub">Kontakt d.o.o.</span></div></a>') % (
+                    slug, logo, title, ('<span class="wpjb-sub wpjb-sub-small">%s</span>' % employer) if employer else "")
+
+    def test_the_list_is_walked_and_witnessed_by_the_sitemaps(self):
+        mod = self._mod()
+        nxt = '<a class="next page-numbers" href="https://zaposlitev.info/prosta-delovna-mesta/page/%d/"><span></span></a>'
+        pages = {
+            "https://zaposlitev.info/prosta-delovna-mesta/":
+                self._card("prodajalec", "PRODAJALCI (m/ž)", "Mercator d.o.o.", 26125) + self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + nxt % 2,
+            "https://zaposlitev.info/prosta-delovna-mesta/page/2/":
+                self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + self._card("monter", "Monter", None, 7) + nxt % 3,
+            "https://zaposlitev.info/prosta-delovna-mesta/page/3/": "<p>nothing</p>" + nxt % 4,
+            "https://zaposlitev.info/sitemap_index.xml":
+                "<loc>https://zaposlitev.info/post-sitemap1.xml</loc><loc>https://zaposlitev.info/job-sitemap1.xml</loc><loc>https://zaposlitev.info/job-sitemap2.xml</loc>",
+            "https://zaposlitev.info/job-sitemap1.xml":
+                "<url>\n<loc>https://zaposlitev.info/delo/</loc>\n<lastmod>2026-12-08T06:12:13+00:00</lastmod>\n</url>"
+                "<url>\n<loc>https://zaposlitev.info/delo/prodajalec/</loc>\n<lastmod>2026-12-08T06:12:13+00:00</lastmod>\n</url>",
+            "https://zaposlitev.info/job-sitemap2.xml":
+                "<url><loc>https://zaposlitev.info/delo/mizar/</loc><lastmod>2026-10-21T07:15:53+00:00</lastmod></url>"
+                "<url><loc>https://zaposlitev.info/delo/monter/</loc><lastmod>2026-12-01T08:03:13+00:00</lastmod></url>"
+                "<url><loc>https://zaposlitev.info/delo/komercialist/</loc><lastmod>2026-11-23T09:38:57+00:00</lastmod></url>",
+        }
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url not in pages or url.endswith("/page/4/") or "wp-json" in url or "post-sitemap" in url:
+                raise AssertionError(f"asked a page it should not: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=60))
+        rows = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([r["id"] for r in rows], ["prodajalec", "mizar", "monter"])
+        self.assertEqual(asked[:3], ["https://zaposlitev.info/prosta-delovna-mesta/",
+                                     "https://zaposlitev.info/prosta-delovna-mesta/page/2/",
+                                     "https://zaposlitev.info/prosta-delovna-mesta/page/3/"])
+        self.assertEqual((rows[0]["title"], rows[0]["employer"], rows[0]["place"], rows[0]["employment_type"],
+                          rows[0]["category"], rows[0]["job_number"], rows[0]["updated"], rows[0]["ledger_id"]),
+                         ("PRODAJALCI (m/ž)", "Mercator d.o.o.", "Žalec, Slovenija", "Redno delovno razmerje",
+                          "trgovina", "26125", "2026-12-08", "zaposlitevinfo:prodajalec"))
+        self.assertEqual((rows[1]["job_number"], rows[1]["employer"], rows[1]["updated"]), (None, "PRIMA d.o.o.", "2026-10-21"))
+        # a card without an employer: the description's own `wpjb-sub` must not stand in for it
+        self.assertEqual((rows[2]["job_number"], rows[2]["employer"]), ("7", None))
+        blob = out.getvalue()
+        self.assertNotIn("@", blob)
+        self.assertNotIn("041 000", blob)
+        self.assertNotIn("Kontakt", blob)
+        self.assertIn("3 page(s): **3 distinct posting(s) emitted**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("its 2 job sitemap(s) list 4 advert(s) — 0 listed but not in the sitemaps, 1 in the sitemaps but not listed.",
+                      err.getvalue())
+
+
+class GovSiKeepsARowOnlyOnTheStatusItPrints(unittest.TestCase):
+    """**`govsi.py`, 2026-12-08 (#1432).** The State administration's vacancy table, asked with the
+    page's own `status=ongoing` filter, 100 a page; a row is emitted only when its «Status» cell
+    prints «V teku», and the walk asks the next `start` only after a full page. Mutated (`-B`,
+    detached copy): the printed status no longer checked → reddens (a «Zaključeno» row comes out);
+    the next page asked on a short page → reddens (the fake refuses `start=4`); the walk stopping
+    after a full first page → reddens; the «d. m. yyyy» date read month-first → reddens; the dedup
+    removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_govsi", os.path.join(SCRIPTS, "govsi.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(slug, title, status, pub="8. 12. 2026", due="11. 12. 2026", org="Arhiv Republike Slovenije"):
+        cell = lambda k, v: '<td class="td-x" data-key="%s"> <div class="cell">%s</div> </td>' % (k, v)
+        return ('<tr> <td class="td-title" data-key="Naziv"> <div class="cell"><a href="/zbirke/delovna-mesta/%s/">%s </a></div> </td> '
+                % (slug, title)
+                + cell("Datum objave", pub) + cell("Rok za prijavo", due) + cell("Institucija", " %s " % org)
+                + cell("Tip objave", "Javni natečaji") + cell("Način zaposlitve", "Določen čas")
+                + cell("Tip zaposlitve", "Polni delovni čas") + cell("Status", '<i class="label">%s</i>' % status) + " </tr>")
+
+    def test_the_status_each_row_prints_decides(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        head = '<table><thead><tr><th class="th-title"><span>Naziv</span></th></tr></thead><tbody> '
+        pages = {
+            0: head + self._row("sekretar-dm-663", "Sekretar (DM 663)", "V teku") + " </tbody> "
+               + self._row("svetovalec", "Svetovalec", "Zaključeno") + "</table>",
+            2: head + self._row("svetovalec-2", "Svetovalec II", "V teku", pub="3. 11. 2026", due="1. 2. 2027")
+               + self._row("sekretar-dm-663", "Sekretar (DM 663)", "V teku") + "</table>",
+            4: head + self._row("podsekretar", "Podsekretar", "V teku") + "</table>",
+            6: head + "</table>",
+        }
+        asked = []
+
+        def get(url):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            self.assertEqual((q["status"], q["nrOfItems"]), (["ongoing"], ["2"]))
+            start = int(q["start"][0])
+            asked.append(start)
+            if start == 6:
+                raise AssertionError("asked a page after a short one")
+            return 200, pages[start]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=30))
+        rows = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(asked, [0, 2, 4])
+        self.assertEqual([r["id"] for r in rows], ["sekretar-dm-663", "svetovalec-2", "podsekretar"])
+        self.assertEqual((rows[0]["title"], rows[0]["employer"], rows[0]["published"], rows[0]["deadline"], rows[0]["url"],
+                          rows[0]["notice_type"], rows[0]["contract"], rows[0]["working_time"], rows[0]["status"]),
+                         ("Sekretar (DM 663)", "Arhiv Republike Slovenije", "2026-12-08", "2026-12-11",
+                          "https://www.gov.si/zbirke/delovna-mesta/sekretar-dm-663/", "Javni natečaji", "Določen čas",
+                          "Polni delovni čas", "V teku"))
+        self.assertEqual((rows[1]["published"], rows[1]["deadline"]), ("2026-11-03", "2027-02-01"))
+        self.assertIn("5 row(s) read, **3 emitted on their printed status «V teku»**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("dropped, the filter notwithstanding: 1 «Zaključeno»", err.getvalue())
+
+
+class ZrszSendsThePagesKeyOnlyToTheGatewayAndNeverPrintsIt(unittest.TestCase):
+    """**`zrsz.py`, 2026-12-08 (#1431, owner's decision Q23: «construit pour la 23»).** The key is read
+    from the bundle the page serves, on every run, added only to gateway calls, and scrubbed from
+    every message; the walk stops on a short page; the count route is compared with the list's
+    Slovenia facet. The fake sits under `fetch` (at `urlopen`), so the key logic itself runs."""
+
+    KEY = "0123456789abcdef0123456789abcdef"
+    GW = "apigateway-prod-www-prod.apps.ess.gov.si"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zrsz", os.path.join(SCRIPTS, "zrsz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, lists):
+        bundle_url = "https://isk-pdm-www-prod-estoritve.apps.ess.gov.si/zrzs-iskalnik-po-prostih-delovnih-mestih.js?v12"
+        page = '<app-root></app-root><script src="%s"></script>' % bundle_url
+        js = ('x=1,ue_dataFor3ScaleApi_url="https://%s",ue_dataFor3ScaleApi_userKey={keyName:"user_key",keyValue:"%s"},y=2'
+              % (self.GW, self.KEY))
+        facet = [{"koda": "SI", "steviloZadetkov": 2}, {"koda": "AT", "steviloZadetkov": 1}]
+        sent, asked = [], []
+        test = self
+
+        class Resp:
+            headers = None
+
+            def __init__(self, text):
+                self.text = text
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return self.text.encode()
+
+        def urlopen(req, timeout=None):
+            url = req.full_url
+            host = urllib.parse.urlsplit(url).netloc
+            sent.append((host, test.KEY in url))
+            if url == mod.PAGE:
+                return Resp(page)
+            if url == bundle_url:
+                return Resp(js)
+            test.assertEqual(host, test.GW)
+            if url.split("?")[0].endswith(mod.COUNT):
+                return Resp("2")
+            b = json.loads(req.data)
+            test.assertEqual((b["stZadetkov"], b["urejevalniPojem"], b["drzave"]), (2, 0, []))
+            asked.append(b["stran"])
+            if b["stran"] not in lists:
+                raise AssertionError("asked past a short page")
+            return Resp(json.dumps({"steviloDelovnihMest": 3, "filterDrzave": facet,
+                                    "seznamDelovnihMest": lists[b["stran"]]}))
+
+        class NoPace:
+            def __init__(self, *a, **k):
+                pass
+
+            def wait(self):
+                pass
+
+        mod._gated = types.SimpleNamespace(urlopen=urlopen)
+        mod.gate = lambda url: {"allowed": True}
+        mod.Pace = NoPace
+        mod.wire_url = lambda u: u
+        mod.decode_body = lambda raw, headers: (raw.decode(), None)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=10))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue() + err.getvalue(), sent, asked
+
+    @staticmethod
+    def _item(i):
+        return {"idDelovnoMesto": i, "nazivDelovnegaMesta": " Sobar - M/Ž ", "delodajalec": "TERME D.D.",
+                "krajDM": "ŠMARJE", "datumObjave": "2026-12-08T00:00:00+01:00",
+                "datumPrijaveDo": "2027-01-07T00:00:00+01:00", "zrszNapotovanje": "DA"}
+
+    def test_key_route_walk_and_witness(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        it = self._item
+        # page 2 is full with a repeat, page 3 comes back empty: the walk stops there.
+        recs, text, sent, asked = self._run(mod, {1: [it("1"), it("2")], 2: [it("2"), it("EURES-9")], 3: []})
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "EURES-9"])
+        self.assertEqual([r["eures"] for r in recs], [False, False, True])
+        self.assertEqual(recs[0]["url"], mod.PAGE + "#/pdm/1")
+        self.assertEqual((recs[0]["title"], recs[0]["published"], recs[0]["apply_by"]),
+                         ("Sobar - M/Ž", "2026-12-08", "2027-01-07"))
+        self.assertEqual(asked, [1, 2, 3])
+        self.assertIn("1 repeat(s)", text)
+        self.assertIn("the same as the list's Slovenia facet", text)
+        self.assertNotIn(self.KEY, text)
+        # The key went to the gateway only, never to the page or the bundle host.
+        self.assertEqual(sorted(set(sent)), [(self.GW, True),
+                                             ("isk-pdm-www-prod-estoritve.apps.ess.gov.si", False),
+                                             ("www.ess.gov.si", False)])
+        # With the key known, a call to another host still goes out without it.
+        mod.fetch(mod.PAGE)
+        self.assertEqual(sent[-1], ("www.ess.gov.si", False))
+
+    def test_a_short_page_ends_the_walk(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        recs, _, _, asked = self._run(mod, {1: [self._item("1"), self._item("2")], 2: [self._item("3")]})
+        self.assertEqual((len(recs), asked), (3, [1, 2]))
+
+    def test_a_message_carrying_the_key_comes_out_scrubbed(self):
+        mod = self._mod()
+        mod._SECRET[:] = [self.KEY]
+        e = io.StringIO()
+        with contextlib.redirect_stderr(e):
+            mod.note("boom ?user_key=" + self.KEY)
+        self.assertNotIn(self.KEY, e.getvalue())
+        self.assertIn("<user_key>", e.getvalue())
+
+
+class MojeDeloSendsOnlyThePublicRoutingHeadersAndComposesNoAddress(unittest.TestCase):
+    """**`mojedelo.py`, 2026-12-08 (#1435; pilot's decision: option (b)).** The routing headers are read
+    from the public configuration on every run and sent to the search API — nothing else, no reCAPTCHA
+    token; the walk stops at the stated `total`; `adSummary` never leaves the record; and **no advert
+    address is composed** — the site serves no `/oglas/` link over HTTP, so a composed slug could never
+    be checked: `url` is the search page."""
+
+    CFG = ('window.globalsConfig = {"appConfig":{"tenantId":"t-1","jbChannelId":"c-2",'
+           '"defaultLanguageId":"l-3","googleRecaptchaKey":"not-sent"}};')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_mojedelo", os.path.join(SCRIPTS, "mojedelo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(i, title, company=None, anon=None):
+        return {"id": i, "jbqId": "9" + i, "title": title, "company": {"name": company} if company else None,
+                "anonymizedCompany": anon, "adSummary": "Pokličite 041 000 000 ali pisite na x@y.si",
+                "town": {"name": "Tržič", "municipality": {"region": {"name": "Gorenjska", "translation": "Gorenjska"}}},
+                "country": {"countryCode": "SI"}, "jobCategories": [{"translation": "Proizvodnja"}],
+                "startDate": "2026-11-19T23:00:00.000Z", "workModes": [], "jobAdType": {"key": "superior"}}
+
+    def _run(self, mod, pages, cfg=None):
+        asked = []
+
+        def get(url, headers=None):
+            asked.append((url, dict(headers or {})))
+            if url == mod.CONFIG:
+                return 200, cfg if cfg is not None else self.CFG
+            if url not in pages:
+                raise AssertionError("asked past the stated total: " + url)
+            return 200, json.dumps({"data": pages[url]})
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=50))
+        return asked, out.getvalue(), err.getvalue()
+
+    def test_headers_walk_witness_and_no_address(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        p = lambda n: mod.LIST.format(n=2, start=n)
+        pages = {p(0): {"total": 3, "items": [self._item("a", "Operater", "Salax d.o.o."), self._item("b", "Voznik", anon="Anonimno podjetje")]},
+                 p(2): {"total": 3, "items": [self._item("b", "Voznik"), self._item("c", "Prodajalec", "Mercator d.o.o.")]}}
+        asked, out, err = self._run(mod, pages)
+        self.assertEqual([u for u, _ in asked], [mod.CONFIG, p(0), p(2)])
+        for u, h in asked[1:]:
+            self.assertEqual(h, {"tenantId": "t-1", "channelId": "c-2", "languageId": "l-3"})
+        recs = [json.loads(l) for l in out.splitlines()]
+        self.assertEqual([r["id"] for r in recs], ["a", "b", "c"])
+        self.assertEqual([r["employer"] for r in recs], ["Salax d.o.o.", "Anonimno podjetje", "Mercator d.o.o."])
+        self.assertEqual({r["url"] for r in recs}, {mod.SEARCH_PAGE})
+        self.assertEqual((recs[0]["place"], recs[0]["region"], recs[0]["start_date"]), ("Tržič", "Gorenjska", "2026-11-19"))
+        self.assertNotIn("adSummary", out)
+        self.assertNotIn("041 000 000", out)
+        self.assertNotIn("/oglas/", out)
+        self.assertNotIn("not-sent", out + err)
+        self.assertIn("1 repeat(s)", err)
+        self.assertIn("states 3 advert(s); 3 read — equal.", err)
+
+    def test_configuration_without_routing_headers_stops_before_the_api(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, {}, cfg='window.globalsConfig = {"appConfig":{"tenantId":"t-1"}};')
+        self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
 
 
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
@@ -74609,6 +75018,63 @@ class AFailedRereadKeepsTheRulesAlreadyRead(unittest.TestCase):
         os.environ["CLAUDE_JOB_HUNT_ROBOTS_MEMORY"] = "off"
         self._read_ok()
         self.assertFalse(os.path.exists(_robots._last_path(self.HOST)))
+
+
+class HhMdIsWalkedOnItsCatalogueAgainstTheCountsItStates(unittest.TestCase):
+    """**`hhmd.py`, 2026-12-08 (#1499; owner's decision Q8: the 14.09 exclusion of the HeadHunter
+    network does not reach `hh.md` without proof of membership).** The catalogue `/работа` is walked
+    `?p=N` up to the last page its pager names; each card is read only up to the next card; the
+    witness is the page's own `#foundReg` + `#foundVip`; a date label is turned into a date only when
+    it IS a date («Вчера» stays a label)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hhmd", os.path.join(SCRIPTS, "hhmd.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(vid, title, emp=None, city="Кишинёв", pay=None, label="Вчера"):
+        who = ('<a href="/компания/X" class="resultName">%s</a> · <span> %s </span>' % (emp, city)) if emp else ""
+        return ('<div class="result_block"> <div class="r_content"> <p class="r_title"> '
+                '<a class="click_me" target="_blank" href="/работа/job-%s#view">%s</a> '
+                '<span class="r_right resultDate dateYesterday">%s</span> </p> <div> %s %s </div> '
+                '<div><span><a class="resultCatLink" target="_blank" href="/работа/it#result">IT</a></span></div> </div> </div>'
+                % (vid, title, label, who, ('<span class="resultSalary">%s</span>' % pay) if pay else ""))
+
+    def test_walk_cards_and_witness(self):
+        mod = self._mod()
+        head = "<script>$('#foundReg span').text('4').parent().show();$('#foundVip span').text('1');</script>"
+        pager = '<div class="r_pages"><ul><li><a href="/работа?p=1#p">1</a></li><li><a href="/работа?p=2#p">2</a></li></ul></div>'
+        pages = {
+            mod.LIST: head + self._card("1", "Merchandiser", "Orbico", pay="10500 MDL")
+                      + self._card("2", "Monter", None, label="03.12.2026")
+                      + self._card("4", "Casier", "Linella") + pager,
+            mod.LIST + "?p=2": self._card("2", "Monter") + self._card("3", "Agronom", "Purcari", city="Штефан-Водэ") + pager,
+        }
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url not in pages:
+                raise AssertionError("asked past the last page the pager names: " + url)
+            return 200, pages[url]
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=10))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "4", "3"])
+        self.assertEqual(asked, [mod.LIST, mod.LIST + "?p=2"])
+        # The card without an employer does not borrow the next card's.
+        self.assertEqual([r["employer"] for r in recs], ["Orbico", None, "Linella", "Purcari"])
+        self.assertEqual([r["pay"] for r in recs], ["10500 MDL", None, None, None])
+        self.assertEqual([(r["date_label"], r["posted"]) for r in recs[:2]], [("Вчера", None), ("03.12.2026", "2026-12-03")])
+        self.assertEqual(recs[3]["place"], "Штефан-Водэ")
+        self.assertIn("1 repeat(s)", err.getvalue())
+        self.assertIn("states 4 vacancies in its catalogue; 4 read — equal.", err.getvalue())
+        self.assertIn("1 VIP vacancy(ies) besides", err.getvalue())
 
 
 if __name__ == "__main__":
