@@ -1,11 +1,11 @@
-# Board measurement — Umana (`www.umana.it`, Italy): served and readable, and its root enumerates NO vacancy
+# Board adapter — Umana (`www.umana.it`, Italy): the agency's offers — shipped as `umana.py`, **the jobs sitemap the rules declare (1 149 addresses on 2026-12-08), then each server-rendered advert**
 
 <!-- verified: 2026-10-06 -->
 
 <!-- hosts: www.umana.it, umana.it -->
-<!-- script: none -->
+<!-- script: umana.py -->
 <!-- countries: IT -->
-<!-- content: measured · read 2026-10-06 — the root answers 200 with 126 528 B and 6 415 characters of text outside any script, so it is served and not a shell; but of its 171 `href` NOT ONE sits under a vacancy path, the top segments being `per-le-imprese` and `per-le-persone`, so the enumerator of this board is elsewhere and remains to be found · 2026-10-06 -->
+<!-- content: measured · **2026-12-08: `jobs-sitemap.xml` lists 1 149 advert addresses; `umana.py search --since 2026-12-07` read 79 of the 79 with that lastmod, every field filled, 01:03:49–01:06:33Z.** Earlier: read 2026-10-06 — the root answers 200 with 126 528 B and 6 415 characters of text outside any script, so it is served and not a shell; but of its 171 `href` NOT ONE sits under a vacancy path, the top segments being `per-le-imprese` and `per-le-persone`, so the enumerator of this board is elsewhere and remains to be found · 2026-10-06 -->
 <!-- witness: none measured — no board-stated total was read, and the absence of advert links is a statement about the ROOT and never about what the board publishes · 2026-10-06 -->
 
 ## Measured 2026-10-06 — the root is served, and it is not the list
@@ -47,3 +47,14 @@ this reading did not look for.
 Everything about the vacancies: **none was seen.** No count, no shape, no contact
 question. The next measurement is the one that finds the enumerator, and it is a
 measurement DUE and not a renouncement.
+
+## Shipped 2026-12-08 — `umana.py` (#1081)
+
+**The enumerator the 2026-10-06 measurement was missing is the sitemap the rules declare.** The offers page, `/per-le-persone/offerte-di-lavoro/`, carries ten offers in a slider (links to a third party, `api.cving.com`) and an **empty** widget; its search form (`job_search.js`) only builds filter addresses. `sitemap.xml` names `jobs-sitemap.xml`: **1 149 addresses, every one `/per-le-persone/offerte-di-lavoro/<slug>/<id>/`, with a `lastmod`** (254 in December).
+
+**The advert is server-rendered without JSON-LD**, and read on its own markup: the title in `<h1>`; «Offerte di lavoro | <province> | <area>», the province linking `/tutti/<region>/<province>`; a hidden block with two dates, published and expiring; «Filiale UMANA di riferimento» and the branch's city. The description is never copied, its length is given; the branch's street address is the agency's and is not carried.
+
+  `discover` — the sitemap, one request. `search --since D` — then each advert (~95 KB; the whole board ~110 MB). **Run 2026-12-08 01:03:49–01:06:33Z, `--since 2026-12-07`: 79 of 79, title, province, region, area, both dates and branch on every one.**
+
+The rules (`*`: `/wp-admin/` and four absolute PDF addresses) refuse none of these paths and set no `Crawl-delay`; 2 s are ours.
+
