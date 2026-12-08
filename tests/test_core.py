@@ -11831,6 +11831,61 @@ class JobAlioIsReadAgainstTheCountItsRowsCarry(unittest.TestCase):
         self.assertIn("3 read, the list numbers 3 — equal.", err.getvalue())
 
 
+class IncruitIsReadByKeywordUntilItsSearchRunsOut(unittest.TestCase):
+    """**`incruit.py`, 2026-12-07 (#1474).** `search.incruit.com/list/search.asp?col=job&kw=K`,
+    30 rows a page by `startno`, states no count; the walk stops at a page without posting, a page
+    that brings nothing new, or `--max-pages`, and says which. Mutated (`-B`, detached copy): the
+    stop on an empty page removed → the walk case reddens on its stop line (the next guard, «nothing
+    new», stops it and names the wrong reason); the dedup
+    removed → reddens; the cap ignored → the capped case reddens (the fake refuses page two); the
+    `startno` offset of page one set to 30 → the walk case reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_incruit", os.path.join(SCRIPTS, "incruit.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(n):
+        return ('<ul class="c_row" jobno="%s"><li class="c_col "><div class="cell_first"><div class="cl_top">'
+                '<a href="https://www.incruit.com/company/1" class="cpname" target="_blank">(주)하나은행</a></div></div>'
+                '<div class="cell_mid"><div class="cl_top"><a href="https://job.incruit.com/jobdb_info/jobpost.asp?job=%s&src=etc*search" target="_blank">'
+                '자금시장운용부 <span class="highlight">AI</span> 퀀트</a></div><div class="cl_md"><span>서울 중구</span><span>경력</span>'
+                '<span>학력무관</span><span>계약직</span></div><div class="cl_btm"><span>금융사무,</span> <span>AI·빅데이터</span></div></div>'
+                '<div class="cell_last"><div class="cl_btm"><span>~12.18 (금)</span><span>(1시간전 등록)</span></div></div></li></ul>') % (n, n)
+
+    def _run(self, pages, max_pages):
+        mod = self._mod()
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"asked a page the walk should not reach: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(keyword="python", max_pages=max_pages, limit=None))
+        return mod, [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
+
+    def test_the_walk_runs_until_a_page_without_posting(self):
+        u = lambda o: "https://search.incruit.com/list/search.asp?col=job&kw=python&SortCd=reg&startno=%d" % o
+        pages = {u(0): self._row("2612080000017") + self._row("2612070000618"),
+                 u(30): self._row("2612070000618") + self._row("2611240002144"), u(60): "<p>no result</p>"}
+        mod, rows, err = self._run(pages, 10)
+        self.assertEqual([r["id"] for r in rows], ["2612080000017", "2612070000618", "2611240002144"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["employer"], rows[0]["place"], rows[0]["facts"], rows[0]["categories"], rows[0]["deadline"]),
+                         ("https://job.incruit.com/jobdb_info/jobpost.asp?job=2612080000017", "자금시장운용부 AI 퀀트", "(주)하나은행", "서울 중구",
+                          ["서울 중구", "경력", "학력무관", "계약직"], ["금융사무", "AI·빅데이터"], "~12.18 (금)"))
+        self.assertIn("«python» — 3 page(s) read, **3 distinct posting(s) emitted**", err)
+        self.assertIn("the search states no count — nothing to compare; the walk stopped at a page without posting.", err)
+
+    def test_the_cap_is_said(self):
+        u = "https://search.incruit.com/list/search.asp?col=job&kw=python&SortCd=reg&startno=0"
+        mod, rows, err = self._run({u: self._row("2612080000017")}, 1)
+        self.assertIn("the walk stopped at --max-pages 1, more may lie beyond.", err)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
