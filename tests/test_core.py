@@ -77430,6 +77430,13 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
             with self.subTest(text=s):
                 self.assertEqual(rx.sub("<P>", s), s)
 
+    def test_every_country_of_the_table_has_a_cue_language_citing_its_itu_plan(self):
+        """A language dropped from PHONE_CUES would silently drop its countries' cues."""
+        cited = " ".join(src for _, _, src in self.w.PHONE_CUES)
+        for c in sorted(set(self.BARE7) | set(self.CUED)):
+            with self.subTest(country=c):
+                self.assertRegex(cited, r"(?<![A-Z])" + {"SOL": "SO"}.get(c, c) + r"(?![A-Z])")
+
     def test_seven_digits_are_counted_in_digits_so_a_salary_range_is_kept(self):
         """«$500-600 Monthly» was scrubbed when the bodies' character count was lowered
         (jobcentrebrunei's own test caught it); `seven=True` counts digits."""
