@@ -109,3 +109,7 @@ its label and its date, never «the board has».
 
 None — there is nothing to enable. A user who has an enbek.kz vacancy URL can
 hand it to `cover-letter`, which reads one page; that page is permitted.
+
+## The owner's decision: no `override_robots`
+
+Asked whether to use `override_robots` on the listing routes this host refuses in writing (bound 1), the owner answered on 2026-12-08, word for word: «non pour enbek». Nothing is built; the card stays as it is, its listing routes refused in writing.

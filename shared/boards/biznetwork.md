@@ -5,6 +5,7 @@
 <!-- hosts: www.biznetwork.mn, biznetwork.mn -->
 <!-- script: none -->
 <!-- countries: MN -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 08.12.2026, par OBJET et non par classe (§2 sexies), Q20 — the root answers HTTP 404 on `www.` and on the apex (measured 2026-09-17, re-measured 2026-09-24, unchanged to the byte) · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.biznetwork.mn/` and `https://biznetwork.mn/` answer HTTP 404, 196 B, md5 62962daa1b19 identical — a bare «404 Not Found» from the server, no redirect, no page (re-measured 2026-09-24 19:42 UTC, unchanged to the byte); **`/robots.txt` answers the SAME 404 and the SAME 196 B, md5 62962daa1b19** — so `_robots.allowed('www.biznetwork.mn','/')` → open, `certain: True`, `state: absent`, and the 2026-09-17 gloss «the rules file is served» was FALSE; nothing on this host has been shown to be served** · 2026-09-24 -->
 <!-- witness: none — nothing was served · 2026-09-24 -->
 
@@ -45,3 +46,7 @@ a path neither search gave. What is measured is that on two dates, one week
 apart, three paths returned the same bare 404. No issue until a list is found.
 *Found by the same gloss-hunt as `afgjobs` (#644); `unegui.md` carries the same
 sentence and there it is TRUE — its file is read (`state: read`), so it stands.*
+
+## The owner's decision: « sort du faisable »
+
+Decided by the owner on 2026-12-08 (Q20), relayed by the pilot: this host leaves the feasible — the root answers HTTP 404 on `www.` and on the apex (measured 2026-09-17, re-measured 2026-09-24, unchanged to the byte). The decision bears on this OBJECT, not on a class; a later measurement that finds a job board served here reopens it.
