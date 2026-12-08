@@ -2122,6 +2122,47 @@ class EmbeddedIntermediate(unittest.TestCase):
         self.assertIn(self._tls.AIA_URL, text)
         self.assertIn("Do not disable", text)
 
+    def test_no_host_outside_chains_is_ever_given_a_context(self):
+        """#1808: `CHAINS` names hosts one by one. A host it does not name gets `None`, the
+        ordinary default context — never a near match, a parent, a child or a lookalike."""
+        self.assertEqual(self._tls.HOSTS, frozenset(self._tls.CHAINS))
+        for other in ("techghil.mr", "www.techghil.mr", "evil-network.techghil.mr",
+                      "network.techghil.mr.evil.test", "x.network.techghil.mr", "NETWORK.TECHGHIL.MR.",
+                      "mr", "example.com", "notempleate.gob.es", ""):
+            with self.subTest(host=other):
+                self.assertNotIn(other, self._tls.CHAINS)
+                self.assertIsNone(self._tls.context_for(other))
+
+    def test_a_context_completes_the_chain_and_weakens_nothing(self):
+        """**Verification stays whole.** The context is the default one — certificate
+        required, host name checked, the system's roots — plus ONE intermediate, the host's
+        own. A certificate that does not climb to a trusted root is still refused."""
+        import ssl
+        base = len(ssl.create_default_context().get_ca_certs())
+        for host in sorted(self._tls.CHAINS):
+            with self.subTest(host=host):
+                ctx = self._tls.context_for(host)
+                self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                self.assertTrue(ctx.check_hostname)
+                added = [c for c in ctx.get_ca_certs()
+                         if c not in ssl.create_default_context().get_ca_certs()]
+                self.assertEqual(len(ctx.get_ca_certs()), base + 1, "exactly one certificate added")
+                self.assertEqual(len(added), 1)
+
+    def test_each_host_is_given_its_own_intermediate_and_its_own_expiry(self):
+        """#1808: TECHGHIL's Sectigo DV R36 ends 2036-03-21 (measured 2026-12-08); the failure on
+        that day names ITS AIA URL, not empleate's."""
+        import datetime
+        self.assertIs(self._tls.CHAINS["network.techghil.mr"][0], self._tls.TECHGHIL_INTERMEDIATE)
+        self.assertIs(self._tls.CHAINS["empleate.gob.es"][0], self._tls.INTERMEDIATE)
+        end = self._tls.expires("network.techghil.mr")
+        self.assertEqual(f"{end:%Y-%m-%d}", "2036-03-21")
+        self.assertNotEqual(end, self._tls.expires("empleate.gob.es"))
+        with self.assertRaises(self._tls.Expired) as caught:
+            self._tls.context_for("network.techghil.mr", now=end + datetime.timedelta(days=1))
+        self.assertIn(self._tls.TECHGHIL_AIA_URL, str(caught.exception))
+        self.assertNotIn(self._tls.AIA_URL, str(caught.exception))
+
     def test_it_is_still_valid_today(self):
         """A reminder with a date on it, rather than a surprise."""
         import datetime
@@ -76502,6 +76543,7 @@ class AcpeEmitsTheOpenOffersNewestFirst(unittest.TestCase):
         m = self._m()
         code, recs, err, _ = self._run(m, [self._page([("1", "31-12-2026")], stated=None)])
         self.assertEqual(code, m.EXIT_PARTIAL)
+
 
 
 if __name__ == "__main__":

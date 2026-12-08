@@ -36,11 +36,15 @@ WHAT WAS VERIFIED BEFORE THIS WAS EMBEDDED, and the name was not enough:
 
 **It chains, and it was checked rather than assumed from its name.**
 
-NARROW ON PURPOSE. `context_for()` returns `None` for every host but the two
-named, and the caller then uses the ordinary default context. **Nothing here
+NARROW ON PURPOSE. `context_for()` returns `None` for every host not named in
+`CHAINS`, and the caller then uses the ordinary default context. **Nothing here
 widens trust globally**; the augmented store exists for these hosts only.
 
-AND IT WILL EXPIRE. This certificate stops being valid on the date printed by
+A SECOND HOST, 2026-12-08 (#1808). `network.techghil.mr` has the same fault and
+the same four checks were made on its intermediate (see `TECHGHIL_INTERMEDIATE`).
+`CHAINS` maps each host to ITS certificate, never another's.
+
+AND IT WILL EXPIRE. Each certificate stops being valid on the date printed by
 `expires()`, read **from the certificate itself** rather than from a constant
 that could drift away from it. **On that day the failure must name itself** —
 `shared/never-fail-silently.md` — instead of returning as an opaque
@@ -52,12 +56,10 @@ to fetch a fresh one from.
 import datetime
 import ssl
 
-__all__ = ["HOSTS", "AIA_URL", "Expired", "context_for", "expires", "check"]
+__all__ = ["HOSTS", "AIA_URL", "CHAINS", "Expired", "context_for", "expires", "check"]
 
 # The two names the certificate covers and the adapter reads. **A set, not a
 # suffix match**: `notempleate.gob.es` must not pick this up.
-HOSTS = frozenset({"empleate.gob.es", "www.empleate.gob.es"})
-
 AIA_URL = "http://crt.sectigo.com/EntrustOVTLSIssuingRSACA2.crt"
 
 INTERMEDIATE = """\
@@ -100,12 +102,70 @@ qBfllYs4GyW26A==
 """
 
 
+# #1808, measured 2026-12-08: `network.techghil.mr` (TECHGHIL, Mauritania's national employment
+# agency) sends its leaf TWICE and no intermediate — `openssl s_client`: «Verify return code:
+# 21». The leaf's AIA names the URL below; fetched (200, application/pkix-cert, 1 616 B), its
+# subject «Sectigo Public Server Authentication CA DV R36» is the leaf's issuer, its issuer
+# «…Root R46» is in Python's default store, and `openssl verify -untrusted inter.pem leaf.pem`
+# answered OK. **Checked, not assumed from the name** — the same four checks as #104.
+TECHGHIL_AIA_URL = "http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt"
+TECHGHIL_INTERMEDIATE = """\
+-----BEGIN CERTIFICATE-----
+MIIGTDCCBDSgAwIBAgIQOXpmzCdWNi4NqofKbqvjsTANBgkqhkiG9w0BAQwFADBf
+MQswCQYDVQQGEwJHQjEYMBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTYwNAYDVQQD
+Ey1TZWN0aWdvIFB1YmxpYyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gUm9vdCBSNDYw
+HhcNMjEwMzIyMDAwMDAwWhcNMzYwMzIxMjM1OTU5WjBgMQswCQYDVQQGEwJHQjEY
+MBYGA1UEChMPU2VjdGlnbyBMaW1pdGVkMTcwNQYDVQQDEy5TZWN0aWdvIFB1Ymxp
+YyBTZXJ2ZXIgQXV0aGVudGljYXRpb24gQ0EgRFYgUjM2MIIBojANBgkqhkiG9w0B
+AQEFAAOCAY8AMIIBigKCAYEAljZf2HIz7+SPUPQCQObZYcrxLTHYdf1ZtMRe7Yeq
+RPSwygz16qJ9cAWtWNTcuICc++p8Dct7zNGxCpqmEtqifO7NvuB5dEVexXn9RFFH
+12Hm+NtPRQgXIFjx6MSJcNWuVO3XGE57L1mHlcQYj+g4hny90aFh2SCZCDEVkAja
+EMMfYPKuCjHuuF+bzHFb/9gV8P9+ekcHENF2nR1efGWSKwnfG5RawlkaQDpRtZTm
+M64TIsv/r7cyFO4nSjs1jLdXYdz5q3a4L0NoabZfbdxVb+CUEHfB0bpulZQtH1Rv
+38e/lIdP7OTTIlZh6OYL6NhxP8So0/sht/4J9mqIGxRFc0/pC8suja+wcIUna0HB
+pXKfXTKpzgis+zmXDL06ASJf5E4A2/m+Hp6b84sfPAwQ766rI65mh50S0Di9E3Pn
+2WcaJc+PILsBmYpgtmgWTR9eV9otfKRUBfzHUHcVgarub/XluEpRlTtZudU5xbFN
+xx/DgMrXLUAPaI60fZ6wA+PTAgMBAAGjggGBMIIBfTAfBgNVHSMEGDAWgBRWc1hk
+lfmSGrASKgRieaFAFYghSTAdBgNVHQ4EFgQUaMASFhgOr872h6YyV6NGUV3LBycw
+DgYDVR0PAQH/BAQDAgGGMBIGA1UdEwEB/wQIMAYBAf8CAQAwHQYDVR0lBBYwFAYI
+KwYBBQUHAwEGCCsGAQUFBwMCMBsGA1UdIAQUMBIwBgYEVR0gADAIBgZngQwBAgEw
+VAYDVR0fBE0wSzBJoEegRYZDaHR0cDovL2NybC5zZWN0aWdvLmNvbS9TZWN0aWdv
+UHVibGljU2VydmVyQXV0aGVudGljYXRpb25Sb290UjQ2LmNybDCBhAYIKwYBBQUH
+AQEEeDB2ME8GCCsGAQUFBzAChkNodHRwOi8vY3J0LnNlY3RpZ28uY29tL1NlY3Rp
+Z29QdWJsaWNTZXJ2ZXJBdXRoZW50aWNhdGlvblJvb3RSNDYucDdjMCMGCCsGAQUF
+BzABhhdodHRwOi8vb2NzcC5zZWN0aWdvLmNvbTANBgkqhkiG9w0BAQwFAAOCAgEA
+YtOC9Fy+TqECFw40IospI92kLGgoSZGPOSQXMBqmsGWZUQ7rux7cj1du6d9rD6C8
+ze1B2eQjkrGkIL/OF1s7vSmgYVafsRoZd/IHUrkoQvX8FZwUsmPu7amgBfaY3g+d
+q1x0jNGKb6I6Bzdl6LgMD9qxp+3i7GQOnd9J8LFSietY6Z4jUBzVoOoz8iAU84OF
+h2HhAuiPw1ai0VnY38RTI+8kepGWVfGxfBWzwH9uIjeooIeaosVFvE8cmYUB4TSH
+5dUyD0jHct2+8ceKEtIoFU/FfHq/mDaVnvcDCZXtIgitdMFQdMZaVehmObyhRdDD
+4NQCs0gaI9AAgFj4L9QtkARzhQLNyRf87Kln+YU0lgCGr9HLg3rGO8q+Y4ppLsOd
+unQZ6ZxPNGIfOApbPVf5hCe58EZwiWdHIMn9lPP6+F404y8NNugbQixBber+x536
+WrZhFZLjEkhp7fFXf9r32rNPfb74X/U90Bdy4lzp3+X1ukh1BuMxA/EEhDoTOS3l
+7ABvc7BYSQubQ2490OcdkIzUh3ZwDrakMVrbaTxUM2p24N6dB+ns2zptWCva6jzW
+r8IWKIMxzxLPv5Kt3ePKcUdvkBU/smqujSczTzzSjIoR5QqQA6lN1ZRSnuHIWCvh
+JEltkYnTAH41QJ6SAWO66GrrUESwN/cgZzL4JLEqz1Y=
+-----END CERTIFICATE-----
+"""
+
+# **Each host to ITS intermediate, by exact name.** A table of names, never a suffix match:
+# `notempleate.gob.es`, and `techghil.mr` itself (another server, behind another CDN), get
+# nothing.
+CHAINS = {
+    "empleate.gob.es": (INTERMEDIATE, AIA_URL),
+    "www.empleate.gob.es": (INTERMEDIATE, AIA_URL),
+    "network.techghil.mr": (TECHGHIL_INTERMEDIATE, TECHGHIL_AIA_URL),
+    "www.network.techghil.mr": (TECHGHIL_INTERMEDIATE, TECHGHIL_AIA_URL),
+}
+HOSTS = frozenset(CHAINS)
+
+
 class Expired(Exception):
     """The embedded certificate is past its validity. Named, never silent."""
 
 
-def expires():
-    """`notAfter` of the embedded certificate, read from the certificate.
+def expires(host="empleate.gob.es"):
+    """`notAfter` of the certificate embedded for `host`, read from the certificate.
 
     Public API only — `load_verify_locations(cadata=...)` then
     `get_ca_certs()`. **A constant written beside the PEM would be a second
@@ -113,7 +173,7 @@ def expires():
     from what they described.
     """
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
-    ctx.load_verify_locations(cadata=INTERMEDIATE)
+    ctx.load_verify_locations(cadata=CHAINS[host][0])
     got = ctx.get_ca_certs()[0]["notAfter"]
     return datetime.datetime.strptime(got, "%b %d %H:%M:%S %Y %Z").replace(
         tzinfo=datetime.timezone.utc)
@@ -123,38 +183,45 @@ def context_for(host, now=None):
     """An SSL context for `host`, or **`None` — meaning use the default.**
 
     `None` is not a failure: it is *this host needs nothing special*, which is
-    every host but two.
+    every host not named in `CHAINS`.
     """
-    if host not in HOSTS:
+    if host not in CHAINS:
         return None
+    pem, aia = CHAINS[host]
     when = now or datetime.datetime.now(datetime.timezone.utc)
-    end = expires()
+    end = expires(host)
     if when > end:
         raise Expired(
             f"the intermediate certificate embedded for {host} expired on "
             f"{end:%Y-%m-%d}. **This is not a new TLS fault and not a "
             f"change at the operator**: {host} has always sent its leaf alone "
             f"and relied on clients fetching the issuer themselves. Fetch the "
-            f"current one from the AIA URL the leaf publishes — {AIA_URL} — "
+            f"current one from the AIA URL the leaf publishes — {aia} — "
             f"check that it verifies the leaf (`openssl verify -untrusted`), "
             f"and replace the block in `_tls.py`. **Do not disable "
             f"verification**: that removes the check from every connection "
             f"this plugin makes, and it would not fix this one.")
     ctx = ssl.create_default_context()
-    # **Added to the store for these hosts only.** The cost, stated: the
+    # **Added to the store for this host only.** The cost, stated: the
     # intermediate is then trusted directly rather than through its root, so a
     # future distrust of it by that root would not reach us. That is why
-    # `check()` exists and why the set of hosts is two names long.
-    ctx.load_verify_locations(cadata=INTERMEDIATE)
+    # `check()` exists and why `CHAINS` names hosts one by one.
+    ctx.load_verify_locations(cadata=pem)
     return ctx
 
 
 def check():
-    """What to run when this looks wrong: the facts, not a verdict."""
-    end = expires()
-    left = (end - datetime.datetime.now(datetime.timezone.utc)).days
-    return {"hosts": sorted(HOSTS), "expires": f"{end:%Y-%m-%d}",
-            "days_left": left, "aia_url": AIA_URL,
+    """What to run when this looks wrong: the facts, not a verdict. The first
+    host's keys stay at the top level (empleate, #104); every host is in `chains`."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    chains = {}
+    for host in sorted(CHAINS):
+        end = expires(host)
+        chains[host] = {"expires": f"{end:%Y-%m-%d}", "days_left": (end - now).days,
+                        "aia_url": CHAINS[host][1]}
+    first = chains["empleate.gob.es"]
+    return {"hosts": sorted(HOSTS), "expires": first["expires"],
+            "days_left": first["days_left"], "aia_url": AIA_URL, "chains": chains,
             "note": ("re-fetch from `aia_url` and verify with "
                      "`openssl verify -untrusted <new> <leaf>` before "
                      "replacing the embedded block")}
