@@ -77440,7 +77440,8 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
         # a longer run is the body's business (10 digits: main's body takes it whole); the
         # 7-digit form never takes a PIECE of it — «20.000-25» out of «20.000-25.000»
         seven = re.compile(self.w.PHONE_SEVEN)
-        for s in ("de la 20.000-25.000 lei", "18.000-21.000 cu cat. B", "Tel 234 5678 9012"):
+        for s in ("de la 20.000-25.000 lei", "18.000-21.000 cu cat. B", "Tel 234 5678 9012",
+                  "Ref 12-345-6789"):          # only the left guard stops «345-6789» here
             with self.subTest(piece_of=s):
                 self.assertIsNone(seven.search(s))
         for s in ("234-5678", "234 5678", "2345678", "23 45 678"):
