@@ -15,7 +15,8 @@ analogy.
 THE RULES NAME OUR NEIGHBOURS, NOT US
 
 `ClaudeBot` and `Claude-Web` get `Disallow: /`; `*` gets `Allow: /` with
-`Content-Signal: search=yes,ai-train=no,use=reference`. `Claude-User` falls
+`Content-Signal: search=yes,ai-train=no,use=reference`, and a second `*` group,
+at the end of the file, writes **`Crawl-delay: 10`**, which `Pace` reads. `Claude-User` falls
 under `*` (owner's decision of 2026-09-07); fetching an offer for the user who
 asked is the `use=reference` the operator grants, and nothing is trained.
 
@@ -31,8 +32,18 @@ EACH CARD
 the recruiter by name (`/recruteur/<n>`), «Niveau d´études requis», «Niveau
 d'expérience», «Contrat proposé», «Région de», «Compétences clés», and
 `<time datetime>`. The card's description excerpt is free text and goes through
-the e-mail and telephone scrub; any marker is declared. No `Crawl-delay` is
-written; 2 s are ours.
+the e-mail and telephone scrub; any marker is declared. The host's 10 s apply.
+
+THE NODES, EXERCISED OVER HTTP ON 2026-12-08 (#1659–#1666)
+
+`www.emploiburkina.com` (BF, «98 Offres d'emploi trouvées») and
+`www.ethiopiawork.com` (ET, the English template: `/job-vacancies-search-ethiopia`,
+«122 Job ads found», «Education level», «Proposed contract»…) serve the declared
+client and the same rules file as `www.emploi.cf`; they are in `BOARDS`. Six
+siblings — `emploi.ga`, `emploi.ma`, `ghanajob.com`, `liberiawork.com`,
+`namijob.com`, `southsudanjob.com` — serve a 2 676-byte rules file and answer
+the home page with an HTTP 403 of about 5.4 KB: they stay out, and they are
+never probed further. None is a node of the `*jobsearch.com` network.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -54,21 +65,33 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARDS = {
     "cf": {"host": "www.emploi.cf", "list": "/recherche-jobs-centrafrique",
-           "ad": "/offre-emploi-centrafrique/", "country": "CF", "key": "emploi-cf"},
+           "ad": "/offre-emploi-centrafrique/", "country": "CF", "key": "emploi-cf", "lang": "fr-FR,fr;q=0.9"},
+    # #1661, exercised over HTTP 2026-12-08 00:19Z: «98 Offres d'emploi trouvées»
+    "bf": {"host": "www.emploiburkina.com", "list": "/recherche-jobs-burkina-faso",
+           "ad": "/offre-emploi-burkina-faso/", "country": "BF", "key": "emploiburkina", "lang": "fr-FR,fr;q=0.9"},
+    # #1662, exercised over HTTP 2026-12-08 00:20Z: «122 Job ads found» — the English template
+    "et": {"host": "www.ethiopiawork.com", "list": "/job-vacancies-search-ethiopia",
+           "ad": "/job-vacancies-ethiopia/", "country": "ET", "key": "ethiopiawork", "lang": "en"},
 }
 BOARD = dict(BOARDS["cf"], code="cf")
 
 PAGE_SIZE = 25
-STATED = re.compile(r"<span>\s*(\d+)\s*</span>\s*Offres d.emploi trouv")
+STATED = re.compile(r"<span>\s*(\d+)\s*</span>\s*(?:Offres d.emploi trouv|Job ads found)")
 CARD_SPLIT = '<div class="card card-job"'
-TITLE = re.compile(r'(?s)<h3>\s*<a href="([^"]+-(\d+))"[^>]*>(.*?)</a>')
+# Most addresses end in `-<id>`, not all: «…-tax-compliance-officer-bamako» (2026-12-08) has
+# none, and its slug is then the key.
+TITLE = re.compile(r'(?s)<h3>\s*<a href="(/[^"/]+/([^"/?#]+))"[^>]*>(.*?)</a>')
+TAIL_ID = re.compile(r"-(\d+)$")
 COMPANY = re.compile(r'(?s)class="card-job-company company-name">(.*?)</a>')
 DESC = re.compile(r'(?s)<div class="card-job-description">(.*?)<a href="#">')
 FACT = re.compile(r"(?s)<li>\s*([^<:]+?)\s*:\s*<strong>(.*?)</strong>\s*</li>")
 TIME = re.compile(r'<time datetime="(\d{4}-\d{2}-\d{2})"')
 FACTS = {"Niveau d´études requis": "education", "Niveau d'études requis": "education",
          "Niveau d'expérience": "experience", "Contrat proposé": "contract",
-         "Région de": "regions", "Compétences clés": "skills"}
+         "Région de": "regions", "Compétences clés": "skills",
+         # the English template (ethiopiawork.com)
+         "Education level": "education", "Experience level": "experience", "Proposed contract": "contract",
+         "Region of": "regions", "Key Skills": "skills"}
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\d)")
@@ -120,7 +143,7 @@ def fetch(url):
     host = urllib.parse.urlsplit(url).netloc
     _PACERS.setdefault(host, Pace(host, own=2.0)).wait()
     req = urllib.request.Request(wire_url(url), headers={
-        "User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "fr-FR,fr;q=0.9"})
+        "User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": BOARD.get("lang", "en")})
     try:
         with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
@@ -162,9 +185,11 @@ def cards_of(page):
         when = TIME.search(card)
         comp = COMPANY.search(card)
         desc = DESC.search(card)
+        tail = TAIL_ID.search(t.group(2))
+        aid = tail.group(1) if tail else t.group(2)
         rec = {
             "source": BOARD["key"], "country": BOARD["country"],
-            "ledger_id": f"{BOARD['key']}:{t.group(2)}", "id": t.group(2),
+            "ledger_id": f"{BOARD['key']}:{aid}", "id": aid,
             "url": urllib.parse.urljoin(f"https://{BOARD['host']}/", t.group(1)),
             "title": text(t.group(3)) or None,
             "employer": text(comp.group(1)) or None if comp else None,
@@ -229,7 +254,7 @@ def main():
     p = argparse.ArgumentParser(description="Offers from the AfricaTalents network's nodes that serve a plain client.")
     sub = p.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("jobs", help="every offer the node's list states, page by page")
-    j.add_argument("--host", help="cf (default) — a node this adapter has exercised, or its hostname")
+    j.add_argument("--host", help="cf (default), bf, et — a node this adapter has exercised, or its hostname")
     j.add_argument("--limit", type=int)
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args()

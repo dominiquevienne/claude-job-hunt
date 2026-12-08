@@ -25,7 +25,7 @@ Its siblings were read by a browser in September (`emploi-tg.md`: 130 against
 
 **A network adapter with one node in its table.** The siblings (`emploi-tg.md`, `emploi-cm.md`, `emploisenegal.md`, `emploi-ci.md`) were read in a browser in September because the transport refused a plain client; this node served the declared client today, so `BOARDS` holds it alone. **A sibling joins the table when it is exercised over HTTP, never by analogy**, and an unexercised host is refused before any request.
 
-**The rules.** `ClaudeBot` and `Claude-Web` get `Disallow: /`; `*` gets `Allow: /` with `Content-Signal: search=yes,ai-train=no,use=reference`. `Claude-User` falls under `*` (owner, 2026-09-07); fetching an offer for the user who asked is the `use=reference` the operator grants, and nothing is trained. No `Crawl-delay`; 2 s are ours.
+**The rules.** `ClaudeBot` and `Claude-Web` get `Disallow: /`; `*` gets `Allow: /` with `Content-Signal: search=yes,ai-train=no,use=reference`. `Claude-User` falls under `*` (owner, 2026-09-07); fetching an offer for the user who asked is the `use=reference` the operator grants, and nothing is trained. **Correction 2026-12-08:** a second `*` group at the end of the file writes `Crawl-delay: 10` — the shipping note had read only the first group. `Pace` read it on every run; the 10 s were honoured, only the sentence was wrong.
 
 **Run against the live host, 2026-12-07 23:49:39Z: three pages, 62 distinct of the 62 stated**, each with the recruiter by name, the date, education, experience, contract, regions and key skills. The card's description excerpt is free text and goes through the e-mail and telephone scrub (8+ digits, dates kept); none withheld that evening.
 
