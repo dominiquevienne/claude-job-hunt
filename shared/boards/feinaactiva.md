@@ -1,14 +1,31 @@
-# Board measurement — Feina Activa (`feinaactiva.gencat.cat`, Spain/Catalonia): the SOC's candidate portal — **138 API endpoints read across the bundle and 21 of 22 lazy chunks, and NOT ONE lists offers publicly**: every offers endpoint is `admin/`, `private/` (the employer's own) or `candidate/applications/` (the candidate's own); the declared sitemap answers 404; the root is an Angular shell with 2 377 characters of visible text and no offer in it. **No HTTP route to the offers is established. Nothing is declared closed.**
+# Board adapter — Feina Activa (`feinaactiva.gencat.cat`, Spain/Catalonia): the SOC's public job board — shipped as `feinaactiva.py`; the site was REBUILT after 2026-10-05 and its search page now calls a public list that states its own total, read here in an order that is total
 
-<!-- verified: 2026-10-05 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: feinaactiva.gencat.cat -->
-<!-- script: none -->
+<!-- script: feinaactiva.py -->
+<!-- host-forms: feinaactiva.gencat.cat -->
 <!-- countries: ES -->
 <!-- host-forms-basis: read — the APEX serves rules (`state: read`, `certain: True`); `www.feinaactiva.gencat.cat` serves NONE (`state: no-rules`, `certain: False`), so the two forms do not carry the same verdict and the apex is the one to address · 2026-10-05 -->
-<!-- content: measured · **the offers are NOT reachable by the HTTP route, and the absence is established rather than assumed: 138 distinct `/api/` paths were read across `main.1fee695726017481.js` (1 595 713 B) and 21 of the 22 lazy chunks named by `runtime.3126fb1ac6f751c4.js`, and EVERY offers endpoint is administrative or account-bound — `offers/admin/list`, `offers/private`, `offers/private/${n}/applications`, `offers/candidate/applications`, `offers/block/`, `offers/claims`, `offers/questionnaire`; `candidates/searches` is the candidate's SAVED searches and `cvs/search` searches CVs on the employer side. NO public offers list or search exists among the 138. WHAT ELSE THE ROUTE DOES NOT GIVE: the sitemap the `robots.txt` DECLARES — `https://feinaactiva.gencat.cat/sitemap.xml` — answers HTTP 404; and the root (1 458 071 B) is an Angular shell with NO server-rendered content: 773 052 B of inline script for **2 377 characters** of visible text, all of it form-validation strings, with `oferta` 0, `ofertes` 0, `Barcelona` 0, `jornada` 0, `contracte` 0. THE GAP IS NAMED: chunk `592.2f970611b9da29d6.js`, listed in the chunk map, answers HTTP 404 with a 168 344 B body (the shell under a 404 code — a readable body is not an answer), so the reading covers 21 of 22. METHOD: apex `robots.txt` 84 B, `state: read`, `certain: True`, group `*`, **`Disallow` EMPTY**, no AI agent named, no `Crawl-delay` — so 2 s are ours — and it declares the sitemap that 404s; guard open and certain on `/`, `/ca/home`, `/sitemap.xml`, `/ofertes`** · 2026-10-05 -->
+<!-- content: measured · 5 888 distinct offers read by `feinaactiva.py jobs` on 2026-12-07 22:32–22:42Z, 295 pages of 20 from `GET /api/offers/list` ordered by `reference`, against 5 888 the board states — every one, 0 repeated across pages, 0 pages unreadable (the interface's `date` order had read 5 525 with 363 repeated, 22:21–22:31Z); 5 864 naming an employer, 3 342 with the board's own «Salari» line, 4 033 with a closing date, 292 marked special care; oldest published 2010-08-19; on 2026-10-05 the previous build exposed no public listing · 2026-12-07 -->
 
-<!-- witness: none — no page or endpoint states a count, and no public listing was found to count from · 2026-10-05 -->
+<!-- witness: stated — `GET /api/offers/list` answers `total` 5 888 with every page; the sweep reports what it read against it · 2026-12-07 -->
+
+## Shipped 2026-12-07 — `feinaactiva.py`, and the 2026-10-05 verdict was true of a build that is gone
+
+**What changed.** The bundle read on 2026-10-05 was `main.1fee695726017481.js`; on 2026-12-07 the site serves `main-BRHNQKKE.js` and 51 lazy chunks, the declared `sitemap.xml` answers **200** (an index of 295 offer sitemaps, 17 business, 1 static — it answered 404 before), and the search module (`chunk-TWHZYCC3.js`) calls **`GET /api/{e}/list`** with `e = "offers"`. *The finding below was not wrong; it was dated, and the site moved.*
+
+**The route.** `GET /api/offers/list?sort=reference&order=desc&page=N&limit=20` — no account, JSON with `total`, `offset`, `limit`, `included`. Pages are 1-based; the interface asks 20 and `limit=50` answered HTTP 400. The public address is `/search/offers/detail/<reference>` (the interface writes `isAdmin ? externalId : reference`) and `/api/offers/<reference>` is the detail (`ad --reference`); `/api/offers/<externalId>` answers 404.
+
+**Why not the interface's order.** The interface sorts by `date`; a page of 20 under it carried ONE `publishedAt`, and a full sweep in that order read 5 888 stated as 5 525 distinct with 363 repeated across pages and 0 unreadable — nothing looked wrong. Each page read twice was identical; the instability is at page BOUNDARIES under a key that ties. `reference` is unique and the list honours it.
+
+**The employer.** `offerDetail.business.name` is what the public detail page's heading shows a visitor; `hasName` gates only the «other offers» link (read in `chunk-2OEIE3XQ.js`).
+
+**Never carried.** The description and the free-text conditions («Altres …») are counted, not copied; the board's own `Contracte`, `Jornada`, `Salari` lines are carried as text.
+
+**Pace.** The apex's rules declare no `Crawl-delay`; the 2 s between requests are ours (`feinaactiva.py:_PACE`).
+
+**Live run 2026-12-07 22:32–22:42Z:** 295 pages, 5 888 offers emitted, 5 888 distinct references, against 5 888 stated; 0 pages unreadable.
 
 ## Measured 2026-10-05 — 138 endpoints read, and the public search is in none of them
 

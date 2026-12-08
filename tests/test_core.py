@@ -71175,5 +71175,76 @@ class PortalentoEmitsAnAdvertWhileItsOwnDeadlineHasNotPassed(unittest.TestCase):
         self.assertEqual((rows, code), ([], 2))
         self.assertIn("3 unreadable", err)
 
+
+class FeinaActivaReadsTheListItsSearchPageCallsAgainstTheTotalItStates(unittest.TestCase):
+    """#973, measured LIVE 2026-12-07: `/api/offers/list` is public since the rebuild, pages are
+    1-based and 20 long, `total` is stated; the public address is the REFERENCE; free text is
+    counted, never carried. The envelopes below are INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t973_feinaactiva", os.path.join(SCRIPTS, "feinaactiva.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(ref, ext="a1b2", name="Ajuntament de Reus"):
+        return {"externalId": ext, "reference": ref, "status": "PUBLISHED", "isOpenInscription": True,
+                "isSpecialCare": False, "publishedAt": "1796601600000",
+                "content": {"title": "Auxiliar", "place": "TARRAGONA - BAIX CAMP - REUS"},
+                "offerDetail": {"externalId": ext, "title": "Auxiliar administratiu/va",
+                                "business": {"name": name, "hasName": False},
+                                "closesAt": "2027-03-07T00:00:00.000Z", "location": "TARRAGONA - BAIX CAMP - REUS",
+                                "positions": 2, "description": "x" * 30,
+                                "conditions": ["Contracte temporal", "Jornada completa", "Salari segons conveni",
+                                               "Altres: truqueu al 600 000 000"]}}
+
+    def _jobs(self, pages, limit=None):
+        mod = self._mod()
+        asked, sorts = [], set()
+        self._sorts = sorts
+        def fake(url):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query))
+            asked.append((int(q["page"]), int(q["limit"])))
+            sorts.add((q.get("sort"), q.get("order")))
+            return pages.get(int(q["page"]), (500, None))
+        mod.get_json = fake
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), code, asked
+
+    def test_pages_run_from_one_to_the_stated_total_and_the_address_is_the_reference(self):
+        p1 = {"total": 23, "offset": 0, "limit": 20, "included": [self._item("FA%08d" % i, ext="e%d" % i) for i in range(20)]}
+        p2 = {"total": 23, "offset": 20, "limit": 20,
+              "included": [self._item("FA00000019", ext="e19"), self._item("12345678901", ext="x"), self._item("FA00000099", ext="y")]}
+        rows, err, code, asked = self._jobs({1: (200, p1), 2: (200, p2)})
+        sorts = self._sorts
+        self.assertEqual(asked, [(1, 20), (2, 20)])
+        self.assertEqual(sorts, {("reference", "desc")})
+        self.assertEqual(len(rows), 22)
+        self.assertIn("'repeated across pages': 1", err)
+        self.assertIn("states 23", err)
+        r = rows[20]
+        self.assertEqual(r["url"], "https://feinaactiva.gencat.cat/search/offers/detail/12345678901")
+        self.assertEqual((r["ledger_id"], r["employer"]), ("feinaactiva:12345678901", "Ajuntament de Reus"))
+        self.assertEqual((r["closes"], r["contract"], r["salary_text"]), ("2027-03-07", "Contracte temporal", "Salari segons conveni"))
+        self.assertEqual(code, 0)
+
+    def test_free_text_conditions_are_counted_never_carried(self):
+        rows, err, code, asked = self._jobs({1: (200, {"total": 1, "included": [self._item("FA00000001")]})})
+        self.assertEqual(rows[0]["other_conditions_count"], 1)
+        self.assertNotIn("600", json.dumps(rows[0]))
+        self.assertNotIn("x" * 30, json.dumps(rows[0]))
+
+    def test_an_unreadable_first_page_is_broken_not_an_empty_board(self):
+        rows, err, code, asked = self._jobs({1: (400, None)})
+        self.assertEqual((rows, code), ([], 2))
+        self.assertIn("page 1 (HTTP 400)", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
