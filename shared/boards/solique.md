@@ -165,3 +165,22 @@ board in a single call, descriptions included, so there is nothing to page.
 
 **Re-exercised 2026-09-08**: `tenants` lists **13 tenant names** in the sitemap
 index. *Names, not boards* — the card's own 2026-09-02 warning stands.
+
+## The recruiter's name leaves the description too — 2026-12-08 (#1644)
+
+The owner decided on 2026-12-08 (Q15, «&nbsp;15 oui&nbsp;») that a contact name written in the prose
+of a description leaves it, like the telephone and the address already did (#1638), and is
+declared `contact:name` in `withheld_fields` (#1321 Q2). A name alone identifies and does not
+reach, so it does not set `contacts_withheld` by itself; with the number beside it, the record
+says `contacts_withheld: true` as before.
+
+Measured live on 2026-12-08 at 11:13Z (`list --tenant iss`, 117 records; names never printed,
+shapes only): **every record ends on one contact block**, flattened by `to_text`, whose name is
+GLUED to the next word (`Dein Kontakt Firstname LastnameRecruiting Specialist`, `Votre Contact
+Firstname LASTNAMEChargée en recrutement`). `scrub()` bounds the name by that glue, after a
+lead-in (`Dein/Ihr Kontakt`, `Votre contact`, `Ton interlocuteur`, `Il tuo contatto`, …) or,
+in the German block that follows «…nicht retourniert.», before the block's own label. **117 of
+117 names withheld; each removal is two to four capitalised words, none of them a function
+word**, and the function itself (`People & Culture Consultant`, `Spécialiste Recrutement`…) stays.
+The rule is this adapter's, read on its corpus: it is not a shared rule for prose names.
+
