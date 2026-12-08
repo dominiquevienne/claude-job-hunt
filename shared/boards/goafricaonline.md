@@ -1,12 +1,25 @@
-# Board measurement — goafricaonline.com (Gabon): the name answers, and what it serves is a business directory
+# Board adapter — goafricaonline.com (Gabon): a business directory, **with a jobs section `/ga/emploi` that its sitemap does not list** — «24 résultats» on 2026-12-08, none open; adapter `goafrica.py --country ga`
 
-<!-- verified: 2026-10-27 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: goafricaonline.com, www.goafricaonline.com -->
-<!-- script: none -->
+<!-- script: goafrica.py -->
 <!-- countries: GA -->
-<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 26.10.2026, par OBJET et non par classe (§2 sexies) — measured 2026-10-27: unlike the two hosts closed by the SAME decision, this name RESOLVES (NOERROR on both 1.1.1.1 and 8.8.8.8, apex AND `www.`), its `robots.txt` reads 200 with no `Disallow` on our path, and the sitemap index it declares enumerates 739 `<loc>` over 137 countries under EXACTLY FIVE file names — `companies.xml` 321, `categories.xml` 138, `pages.xml` 138, `shoppings.xml` 137, `cms.xml` 5 — and not one of them is a job file; Gabon's five are categories, shoppings, pages and companies ×2. A business directory, not a board · 2026-10-27 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1572): `/ga/emploi` (200) states «24 résultats»; `goafrica.py jobs --country ga` at 12:43:58Z — «0 open today»: 15 advert pages read, 10 expired (`validThrough` before today), 5 declaring no deadline (not emitted; `job-21039`, the first of the list, posted 2026-07-14, states none on its page either), the walk stopping after 10 expired in a row** · 2026-12-08 -->
+<!-- route-2026-10-27-lifted: none · non faisable — « sort du faisable », décision du propriétaire du 26.10.2026, par OBJET et non par classe (§2 sexies) — measured 2026-10-27: unlike the two hosts closed by the SAME decision, this name RESOLVES (NOERROR on both 1.1.1.1 and 8.8.8.8, apex AND `www.`), its `robots.txt` reads 200 with no `Disallow` on our path, and the sitemap index it declares enumerates 739 `<loc>` over 137 countries under EXACTLY FIVE file names — `companies.xml` 321, `categories.xml` 138, `pages.xml` 138, `shoppings.xml` 137, `cms.xml` 5 — and not one of them is a job file; Gabon's five are categories, shoppings, pages and companies ×2. A business directory, not a board · 2026-10-27 -->
 <!-- witness: 2 HTTP requests, both 200, as Claude-User — `https://www.goafricaonline.com/robots.txt` 343 o md5 a2266f99d536 at 06:10:20Z, and `https://goafricaonline.com/sitemap.xml` 90 678 o md5 e25e36e9fc2c at 06:10:44Z; the sitemap lives on the APEX and the rules on `www.`, so the guard was taken twice, on each exact host · 2026-10-27 -->
+
+## Correction, 2026-12-08 (#1572): the exclusion is lifted for the jobs section
+
+**Décision du propriétaire, 08.12 (Q14) : « 14 oui » (verbatim relayé par le pilote) — l'exclusion GoAfrica est levée pour les sections emploi ; règle du pilote du 08.12 : seules les annonces encore ouvertes sont émises, et zéro ouverte est un état, pas une panne.**
+
+The measurement below concluded «a business directory, not a job board» from the sitemap index:
+its five file names hold no job file. That is still true of the SITEMAP, and it was not true of
+the SITE: `/ga/emploi` is a jobs section that the sitemap does not list («24 résultats» on
+2026-12-07 and 2026-12-08). The `route: none` line of 2026-10-27 is kept as dated history
+(`route-2026-10-27-lifted`), no longer as the card's route. `goafrica.py jobs --country ga` reads
+the section; on 2026-12-08 nothing in it was open, and the run says so and exits 0. *What follows
+is the measurement of 2026-10-27, unchanged.*
 
 **This card closes a host that answers.** *Its two companions under the same
 owner decision — `bestjobs.mg` and `emploimali.com` — are NXDOMAIN, so nothing

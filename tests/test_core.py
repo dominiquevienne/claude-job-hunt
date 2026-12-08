@@ -75077,5 +75077,101 @@ class HhMdIsWalkedOnItsCatalogueAgainstTheCountsItStates(unittest.TestCase):
         self.assertIn("1 VIP vacancy(ies) besides", err.getvalue())
 
 
+class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
+    """#1572 (owner's Q14, pilot's ruling of 2026-12-08). The list counts every advert ever
+    posted («776 résultats»), shows no deadline, and is ordered by POSTING date; each
+    advert's page carries `validThrough`. Only open adverts are emitted; the walk stops after
+    STOP_AFTER_EXPIRED expired in a row, not at the first one; zero open exits 0."""
+
+    TODAY = datetime.date(2026, 12, 8)
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1572_goa", os.path.join(SCRIPTS, "goafrica.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _list(ids, cc="ne", stated=None):
+        links = "".join(
+            f'<a class="stretched-link" href="https://www.goafricaonline.com/{cc}/emploi/job-{i}-poste-{i}">P{i}</a>'
+            f'<a href="https://www.goafricaonline.com/{cc}/emploi/job-{i}-poste-{i}">again</a>' for i in ids)
+        return f"<div>{stated if stated is not None else len(ids)} résultats</div>{links}"
+
+    @staticmethod
+    def _ad(i, closes):
+        jp = {"@context": "https://schema.org", "@type": "JobPosting", "title": f"Poste {i}",
+              "description": "Appelez le +227 90 12 34 56", "datePosted": "2026-05-01",
+              "hiringOrganization": {"@type": "Organization", "name": "ACME"},
+              "jobLocation": {"@type": "Place", "address": {"addressLocality": "Niamey"}}}
+        if closes:
+            jp["validThrough"] = closes
+        return '<script type="application/ld+json">' + json.dumps(jp) + "</script>"
+
+    def _site(self, list_pages, ads):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            for key, body in list_pages.items():
+                if url.endswith(key):
+                    return 200, body
+            m = re.search(r"/job-(\d+)-", url)
+            return (200, ads[m.group(1)]) if m and m.group(1) in ads else (404, "")
+        return get, asked
+
+    def test_only_open_adverts_are_emitted_and_an_older_open_one_is_not_missed(self):
+        m = self._m()
+        # Newest first: 30 expired before 31, which is older and still open.
+        ads = {"30": self._ad(30, "2026-05-18"), "31": self._ad(31, "2027-01-15"),
+               "32": self._ad(32, None), "33": self._ad(33, "2026-12-08")}
+        get, _ = self._site({"/ne/emploi": self._list(["30", "31", "32", "33"])}, ads)
+        out, rep = m.walk("ne", get, self.TODAY)
+        self.assertEqual([r["id"] for r in out], ["31", "33"])
+        self.assertEqual((rep["expired"], rep["undated"], rep["read"]), (1, 1, 4))
+        self.assertEqual(rep["stated"], 4)
+        self.assertEqual(out[0]["closes"], "2027-01-15")
+        self.assertNotIn("+227", json.dumps(out))
+        self.assertEqual(out[0]["description_chars"], len("Appelez le +227 90 12 34 56"))
+
+    def test_the_walk_stops_after_the_declared_run_of_expired_adverts(self):
+        m = self._m()
+        ids = [str(100 - k) for k in range(25)]
+        ads = {i: self._ad(i, "2026-05-01") for i in ids}
+        get, asked = self._site({"/ne/emploi": self._list(ids)}, ads)
+        out, rep = m.walk("ne", get, self.TODAY)
+        self.assertEqual(out, [])
+        self.assertEqual(rep["read"], m.STOP_AFTER_EXPIRED)
+        self.assertEqual(len(asked), 1 + m.STOP_AFTER_EXPIRED)
+        self.assertIn("in a row", rep["stopped"])
+
+    def test_zero_open_says_so_and_exits_zero(self):
+        m = self._m()
+        ids = [str(20149 - k) for k in range(m.STOP_AFTER_EXPIRED)]
+        get, _ = self._site({"/ne/emploi": self._list(ids, stated=776)},
+                            {i: self._ad(i, "2026-05-18") for i in ids})
+        m.fetch = get
+        err, out = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            m.cmd_jobs(argparse.Namespace(country="ne", limit=None))
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("0 open today", err.getvalue())
+        self.assertIn("job-20149", err.getvalue())
+        self.assertIn("closing 2026-05-18", err.getvalue())
+        self.assertIn("776 résultats", err.getvalue())
+
+    def test_a_list_without_its_stated_count_is_a_misreading(self):
+        m = self._m()
+        get, _ = self._site({"/ne/emploi": "<html>rien</html>"}, {})
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+            m.walk("ne", get, self.TODAY)
+        self.assertEqual(e.exception.code, m.EXIT_PARTIAL)
+
+    def test_cards_keep_the_list_order_once_each_and_this_country_only(self):
+        m = self._m()
+        page = self._list(["9", "7", "9", "8"]) + self._list(["5"], cc="ga")
+        self.assertEqual([i for i, _ in m.cards(page, "ne")], ["9", "7", "8"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
