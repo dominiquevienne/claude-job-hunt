@@ -5,6 +5,7 @@
 <!-- hosts: www.cliclavoro.gov.it, cliclavoro.gov.it -->
 <!-- script: none -->
 <!-- countries: IT -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 08.12.2026 (« 19 oui », question Q19, verbatim relayé par le pilote), par OBJET et non par classe (§2 sexies) — an editorial portal with no offers: on 2026-12-08 (00:38:56Z, `fetch-body.py`, as Claude-User) the root answered 200 (55 729 B) with the Barometro del lavoro, guides, news and a blog, no offers list, no link to one and no `JobPosting`; its only job-search exit is `siisl.lavoro.gov.it` (#1057), whose offers sit behind a login (#1056) · 2026-12-08 -->
 <!-- content: measured · **read 2026-10-06: the root answers 200 with 55 106 B (md5 9934a0868ff7)** under the declared identity, `state: read`, `certain: True`, with no refusal that names us and **no `Crawl-delay`** — so the 2 s of our own pace apply. It names «concorsi» 3 times and carries no `JobPosting`, no `ld+json`, no `__NEXT_DATA__`, no `data-page` and no `<article>`: **the served HTML does not carry the offers, and that is a statement about what OUR retrieval found and not about what the Ministry publishes.** *So the listing route is the first thing an adapter must establish, and it is not established here.* What is established: the host answers, the rules are read and open, and nothing refuses us · 2026-10-06 -->
 <!-- witness: none — the root states no count, and the three mentions of «concorsi» are prose · 2026-10-06 -->
 
@@ -22,3 +23,10 @@ bind its child; the same applies to a parent's PERMISSION.*
 **No adapter is declared here, and that is the finding rather than an
 omission** — what an adapter needs is named in the `content:` line above, and
 the issue carries it as its reserve.
+
+## Décision du propriétaire — sort du faisable
+
+**Décision du propriétaire, 08.12 (Q19) : « oui » — sort du faisable.** The owner answered «&nbsp;19 oui&nbsp;» on 2026-12-08
+(relayed verbatim by the pilot). Reason, dated: an editorial portal with no offers: on 2026-12-08 (00:38:56Z, `fetch-body.py`, as Claude-User) the root answered 200 (55 729 B) with the Barometro del lavoro, guides, news and a blog, no offers list, no link to one and no `JobPosting`; its only job-search exit is `siisl.lavoro.gov.it` (#1057), whose offers sit behind a login (#1056). The `content:` line above is the
+measurement of 2026-10-06, kept as it was; the `route: none` line carries the decision, and
+`bin/country-boards.py` reads it first.
