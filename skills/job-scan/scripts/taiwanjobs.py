@@ -10,7 +10,10 @@ THE PAGE: `/internet/index/job_search_list.aspx` (ASP.NET, about 3 minutes to an
 `ajax/job_search_listPage.ashx` the form `{startAt, pageSize: 20, getRow, sortField,
 specialTag, qStamp}` — `qStamp` read in the page, the session cookie kept — and receives
 `{totalRowsAll, rows}`. `getRow` is the page's own formula, (target page − pages shown) ×
-20: the walk asks windows of 200 (a jump of ten pages), newest first (`TRANDATE_D`).
+20: the walk asks windows of 200 (a jump of ten pages), newest first (`TRANDATE_D`). The
+window at `startAt` 0 brings 20 rows whatever it asks; from then on 100 and 200 are served
+(2026-12-08 18:00 UTC) — so the walk advances by the rows it RECEIVED, and ends on an empty
+window, a window with nothing new, or the cap. About 110 seconds a window.
 
 THE CAP: `totalRowsAll` is 1 000 and a window at `startAt` 1 000 or 5 000 comes back
 empty with `totalRowsAll` 0 (2026-12-08 17:40 UTC): any search reaches 1 000 rows, no more.
@@ -49,7 +52,7 @@ DATA = BASE + "ajax/job_search_listPage.ashx"
 LINK = BASE + "jobQuery_result_statistic.ashx?jl="
 QSTAMP = (re.compile(r'id="[^"]*hidQStamp"[^>]*value="([^"]*)"'), re.compile(r'value="([^"]*)"[^>]*id="[^"]*hidQStamp"'))
 WINDOW = 200
-MAX_WINDOWS = 10
+MAX_WINDOWS = 12
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -138,9 +141,8 @@ def cmd_list(a):
     stamp = qstamp(body)
     if stamp is None:
         die(f"{PAGE}: HTTP 200 and no `hidQStamp` — the page changed shape.", EXIT_PARTIAL)
-    kept, seen, total, windows, repeats = [], set(), None, 0, 0
+    kept, seen, total, windows, repeats, start = [], set(), None, 0, 0, 0
     while windows < a.max_windows:
-        start = windows * WINDOW
         windows += 1
         code, body = fetch(DATA, {"startAt": start, "pageSize": 20, "getRow": WINDOW, "sortField": "TRANDATE_D",
                                   "specialTag": "", "qStamp": stamp})
@@ -152,6 +154,7 @@ def cmd_list(a):
             die(f"{DATA}: HTTP {code}, no `rows` — the service changed shape or refused.", EXIT_PARTIAL if kept else EXIT_BROKEN)
         if total is None:
             total = data.get("totalRowsAll")
+        start += len(data["rows"])
         new = 0
         for row in data["rows"]:
             if not isinstance(row, dict) or "HIRE_ID" not in row:
@@ -162,7 +165,7 @@ def cmd_list(a):
             seen.add(row["HIRE_ID"])
             kept.append(record(row))
             new += 1
-        if not new or len(data["rows"]) < WINDOW or (isinstance(total, int) and len(seen) >= total):
+        if not new or (isinstance(total, int) and len(seen) >= total):
             break
     for r in kept[:a.limit] if a.limit else kept:
         print(json.dumps(r, ensure_ascii=False))

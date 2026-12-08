@@ -76724,7 +76724,7 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
         mod.WINDOW = 2
         recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(2), self._row(3, ZIPNAME="", SALARY_U="")]], total=4)
         self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
-        self.assertEqual([c["startAt"] for c in calls], [0, 2, 4])
+        self.assertEqual([c["startAt"] for c in calls], [0, 2, 4])  # advanced by the rows received
         self.assertTrue(all(c["qStamp"] == "639" and c["getRow"] == 2 for c in calls))
         self.assertEqual(recs[0]["title"], "社區警衛(保全人員)")
         self.assertEqual(recs[0]["url"], "https://job.taiwanjobs.gov.tw/internet/index/jobQuery_result_statistic.ashx?jl=aHR1")
@@ -76745,12 +76745,13 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(len(recs), 4)
 
-    def test_a_short_window_ends_the_walk(self):
+    def test_the_walk_advances_by_what_it_received(self):
+        # 2026-12-08: the first window brings 20 whatever it asks; a short window does not end the walk
         mod = self._mod()
-        mod.WINDOW = 2
-        recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(3)], [self._row(4), self._row(5)]])
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(len(recs), 3)
+        mod.WINDOW = 3
+        recs, raw, err, calls = self._run(mod, [[self._row(1)], [self._row(2), self._row(3), self._row(4)], []])
+        self.assertEqual([c["startAt"] for c in calls], [0, 1, 4])
+        self.assertEqual(len(recs), 4)
 
     def test_a_page_without_its_stamp_is_a_changed_shape(self):
         mod = self._mod()
