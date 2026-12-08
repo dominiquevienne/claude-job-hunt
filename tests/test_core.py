@@ -72049,5 +72049,77 @@ class AfricaTalentsReadsTheOneNodeThatServedUsAgainstItsStatedCount(unittest.Tes
         rows, err, rc, asked = self._run([], host="www.emploi.tg")
         self.assertEqual((rows, rc, asked), ([], 2, []))
 
+
+class RabotaMdReadsItsListAgainstTheCountItStatesAndKeepsItsSalaries(unittest.TestCase):
+    """#1500, measured LIVE 2026-12-07: `/ro/jobs-moldova` states «6486 joburi», forty cards a
+    page by `/page-N`; tags break across lines and an icon <svg> precedes each name. Cards
+    INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1500_rabotamd", os.path.join(SCRIPTS, "rabotamd.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(vid, excerpt="Despre companie.", title="Șef Producere"):
+        return (f'<div class="vacancyCardItem previewCard noPaddings" data-vacancyId="{vid}"> <a name="ad_{vid}"></a>\n <a\n    href="/ro/locuri-de-munca/sef-producere/{vid}"\n'
+                f'    class="vacancyShowPopup text-primary"\n    rel="noopener" > <svg><path d="M3"/></svg> <span class="sm:line-clamp-1">{title}</span> </a>'
+                '<div class="text-black flex items-center gap-x-6 mb-2 ">\n <a\n  href="/ro/companies/mantis"\n  rel="noopener"\n  class="text-black flex items-center gap-2"\n >'
+                '<svg><path d="M1"/></svg> <span class="">Mantis</span> </a> <div class="flex items-center gap-2"> <svg></svg> <span class="">Chișinău</span> </div> </div>'
+                f'<p class="break-words text-gray-500 !mb-5 line-clamp-3"> {excerpt} </p></div>')
+
+    def _page(self, stated, cards):
+        return f'<span>Lucru în toată Moldova</span> / <span>{stated} joburi</span> <h3>Filtre</h3>' + "".join(cards)
+
+    def _run(self, pages):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        asked, it = [], iter(pages)
+        def fake(url):
+            asked.append(url)
+            return next(it)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_pages_to_the_stated_count(self):
+        rows, err, rc, asked = self._run([(200, self._page(3, [self._card(1), self._card(2)])), (200, self._page(3, [self._card(3)]))])
+        self.assertEqual(asked, ["https://www.rabota.md/ro/jobs-moldova", "https://www.rabota.md/ro/jobs-moldova/page-2"])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0))
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["title"], rows[0]["employer"], rows[0]["location"], rows[0]["url"]),
+                         ("rabotamd:1", "Șef Producere", "Mantis", "Chișinău",
+                          "https://www.rabota.md/ro/locuri-de-munca/sef-producere/1"))
+
+    def test_a_refusal_midway_is_partial_and_a_repeat_is_not_a_new_advert(self):
+        rows, err, rc, asked = self._run([(200, self._page(6, [self._card(1), self._card(2)])),
+                                          (200, self._page(6, [self._card(2), self._card(3)])), (403, "")])
+        self.assertEqual(([r["id"] for r in rows], len(asked), rc), (["1", "2", "3"], 3, 6))
+        self.assertIn("1 repeated", err)
+        self.assertIn("FAILED at page 3: HTTP 403", err)
+
+    def test_reaching_the_count_short_without_a_failure_is_partial(self):
+        rows, err, rc, asked = self._run([(200, self._page(4, [self._card(1), self._card(2)])),
+                                          (200, self._page(4, [self._card(1), self._card(2)]))])
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertNotIn("FAILED", err)
+
+    def test_contacts_are_withheld_and_salaries_years_and_hours_are_kept(self):
+        ex = ("Salariu de la 15 000 - 20 000 lei. ЗП от 12 000 - 15 000 нетто. "
+              "Toyota Prius Plus 2015 - 2018. Program 09.00 - 18.00. Sunați la 069 123 456 sau hr@example.md")
+        rows, err, rc, asked = self._run([(200, self._page(1, [self._card(1, excerpt=ex)]))])
+        e = rows[0]["excerpt"]
+        for kept in ("15 000 - 20 000 lei", "12 000 - 15 000", "2015 - 2018", "09.00 - 18.00"):
+            self.assertIn(kept, e)
+        self.assertNotIn("069 123 456", e)
+        self.assertNotIn("hr@example.md", e)
+        self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

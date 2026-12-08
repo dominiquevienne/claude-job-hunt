@@ -487,7 +487,7 @@ board being covered and a card naming it.
 | ANOFM (Moldova) | `anofm.md` | **Measured 2026-12-07 (#1380), no script yet: the National Employment Agency's site served, rules open; it publishes counts as `.docx` bulletins, its list lives on «angajat.md».** | — |
 | Angajat.md (Moldova) | `angajat-md.md` | **Measured 2026-12-07 (#1380), no script yet: the agency's portal is a Vue application shell, its rules path serves the same shell.** | — |
 | hh.md (Moldova) | `hh-md.md` | **Measured 2026-12-07 (#1380), no script yet: served, «всего 47423 вакансии», rules open; membership of the excluded HeadHunter network not established.** | — |
-| Rabota.md (Moldova) | `rabota-md.md` | **Measured 2026-12-07 (#1380), no script yet: «15 557 joburi» in the title; «ejobs.md» and «www.jobs.md» redirect to it.** | — |
+| Rabota.md (Moldova) | `rabota-md.md` | **Adapter `rabotamd.py` SHIPPED 2026-12-07 (#1500): `/ro/jobs-moldova` against the «6486 joburi» it states**; at 2 s the load balancer refused page 20 (HTTP 403), so 6 s are ours. | — |
 | Delucru.md (Moldova) | `delucru.md` | **Measured 2026-12-07 (#1380), no script yet: «14 436 Locuri de muncă» stated; every query string refused in writing.** | — |
 | Joblist.md (Moldova) | `joblist-md.md` | **Measured 2026-12-07 (#1380): the operator's maintenance notice, adverts sent to «999.md» — a control read is due.** | — |
 | BestJobs (Moldova) | `bestjobs-md.md` | **Measured 2026-12-07 (#1380), no script yet: the `.md` address redirects to the regional `bestjobs.eu` list; the Moldovan share is unmeasured.** | — |
