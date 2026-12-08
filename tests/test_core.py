@@ -85,6 +85,12 @@ import sys
 import tempfile
 import unittest
 
+# #1753: `_robots` keeps the last successful read of each host across processes,
+# in the temp directory. Off for the whole suite, so that one test's fake host
+# cannot lend its rules to another's; the bench of #1753 turns it on, in a
+# directory of its own.
+os.environ["CLAUDE_JOB_HUNT_ROBOTS_MEMORY"] = "off"
+
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "skills", "job-scan", "scripts"))
@@ -74500,6 +74506,109 @@ class PhoneFloorsAreGuardedInBothDirections(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self._out("yemenhr", text), text)
 
+
+
+class AFailedRereadKeepsTheRulesAlreadyRead(unittest.TestCase):
+    """#1753. Njuškalo, 2026-12-08: `robots.txt` read at 12:24 with `Disallow: /search`
+    in the group naming `claude-user`; at 12:27:15Z the same request was redirected to
+    the ShieldSquare validator, and #283 turned that into an absence: `/search` open,
+    `certain: False`. A failed re-read must not erase a refusal already read. Each
+    «process» below is a cleared in-memory cache; what crosses is the disk record."""
+
+    HOST = "banc-1753.invalid"
+    # One group for every agent, so the verdict does not hinge on which token is sent.
+    RULES = ("User-agent: claude-user\nUser-agent: *\nDisallow: /search\nDisallow: /*ctl=contact\n"
+             "Allow: /\n")
+    VALIDATOR = {"state": "unrecognised", "final": "validate.perfdrive.invalid",
+                 "status": 200, "bytes": 5120,
+                 "why": "HTTP 200, Content-Type 'text/html', 5120 bytes, no directive"}
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="banc1753-")
+        self.saved = (_robots._fetch_once, _robots._TIMEOUTS, _robots._LAST_READS,
+                      os.environ.get("CLAUDE_JOB_HUNT_ROBOTS_MEMORY"))
+        _robots._LAST_READS = self.dir
+        _robots._TIMEOUTS = (1,)
+        os.environ["CLAUDE_JOB_HUNT_ROBOTS_MEMORY"] = "on"
+        self._new_process()
+
+    def tearDown(self):
+        (_robots._fetch_once, _robots._TIMEOUTS, _robots._LAST_READS, env) = self.saved
+        os.environ["CLAUDE_JOB_HUNT_ROBOTS_MEMORY"] = env if env is not None else "off"
+        self._new_process()
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def _new_process(self):
+        _robots._CACHE.clear()
+        _robots._ALIAS.clear()
+
+    def _serve(self, answer):
+        _robots._fetch_once = lambda url, host, timeout: dict(answer)
+
+    def _read_ok(self):
+        self._serve({"state": "read", "body": self.RULES, "final": self.HOST,
+                     "status": 200, "bytes": len(self.RULES)})
+        a = _robots.allowed(self.HOST, "/search?x=1")
+        self.assertIs(a["allowed"], False, a)
+        self._new_process()
+
+    def test_a_redirected_reread_keeps_the_disallow_read_before(self):
+        self._read_ok()
+        self._serve(self.VALIDATOR)
+        a = _robots.allowed(self.HOST, "/search?x=1")
+        self.assertIs(a["allowed"], False, a)
+        self.assertIs(_robots.allowed(self.HOST, "/posao?page=2")["allowed"], True)
+        v = _robots.verdict(self.HOST)
+        self.assertTrue(v.get("from_last_read"), v)
+        self.assertEqual(v["reread"]["state"], "unrecognised")
+        self.assertIn("kept because the re-read failed", v["reason"])
+        self.assertIn("validate.perfdrive.invalid", v["reason"])
+
+    def test_a_403_reread_keeps_it_too(self):
+        self._read_ok()
+        self._serve({"state": "no-rules", "status": 403, "kind": "no-rules-403",
+                     "why": "HTTP 403", "final": self.HOST})
+        self.assertIs(_robots.allowed(self.HOST, "/search")["allowed"], False)
+
+    def test_without_an_earlier_read_a_redirect_is_still_an_absence(self):
+        self._serve(self.VALIDATOR)
+        a = _robots.allowed(self.HOST, "/search?x=1")
+        self.assertIs(a["allowed"], True, a)
+        self.assertIs(a["certain"], False, a)
+        self.assertFalse(_robots.verdict(self.HOST).get("from_last_read"))
+
+    def test_a_read_older_than_a_day_is_not_kept(self):
+        self._read_ok()
+        path = _robots._last_path(self.HOST)
+        with open(path, encoding="utf-8") as fh:
+            rec = json.load(fh)
+        rec["stored_at"] -= _robots.LAST_READ_VALID + 60
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh)
+        self._serve(self.VALIDATOR)
+        a = _robots.allowed(self.HOST, "/search?x=1")
+        self.assertIs(a["allowed"], True, a)
+        self.assertIs(a["certain"], False, a)
+
+    def test_a_404_is_an_answer_and_drops_the_stored_read(self):
+        self._read_ok()
+        self._serve({"state": "absent", "status": 404, "why": "HTTP 404",
+                     "final": self.HOST})
+        self.assertIs(_robots.allowed(self.HOST, "/search")["allowed"], True)
+        self.assertFalse(os.path.exists(_robots._last_path(self.HOST)))
+
+    def test_a_reread_that_refuses_is_stricter_and_stands(self):
+        self._read_ok()
+        self._serve({"state": "refused-in-prose", "status": 200, "bytes": 900,
+                     "final": self.HOST, "why": "a refusal written in words"})
+        v = _robots.verdict(self.HOST)
+        self.assertFalse(v.get("from_last_read"), v)
+        self.assertEqual(v["state"], "refused-in-prose")
+
+    def test_the_memory_is_off_when_the_environment_says_so(self):
+        os.environ["CLAUDE_JOB_HUNT_ROBOTS_MEMORY"] = "off"
+        self._read_ok()
+        self.assertFalse(os.path.exists(_robots._last_path(self.HOST)))
 
 
 if __name__ == "__main__":
