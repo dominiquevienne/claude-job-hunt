@@ -19,7 +19,7 @@ GET https://pasifikihr.com/   200 ×2 — Honiara, no Vanuatu
 
 ## The country corrected (2026-12-08)
 
-Re-measured 2026-12-08 02:30 UTC by the declared client (`bin/fetch-body.py`,
+Re-measured 2026-12-08 02:24:55 UTC by the declared client (`bin/fetch-body.py`,
 one read): `https://pasifikihr.com/` 200. Its text names **Honiara and the
 Solomon Islands once each** (the firm's address, with a +677 number — the
 Solomon Islands' dialling code), and **Vanuatu, Port Vila, Fiji, Papua, Tonga,
