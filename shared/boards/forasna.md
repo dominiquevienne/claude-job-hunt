@@ -99,3 +99,13 @@ first try today). It is not the site, not the browser, not an allowlist.
 **What is withheld:** the ad prints the employer's applicant counters and
 nothing of a recruiter; the application is a login (`/login`,
 `/jobseeker/register`), never touched.
+
+## 2026-12-08 — the Libya page states zero
+
+**For the pilot's list of the countries at zero, one tab, the guard on the exact
+path first (open, certain).** `https://forasna.com/a/وظائف-ليبيا` was served
+directly at 14:56:19 UTC (200, no interstitial, no widget) and states **«وظائف
+ليبيا 0 وظائف خالية»** — 0 vacancies, no job card. A zero is the board's state, not
+a failure; `LY` is **not** added to `countries:`, since no Libyan advert was
+there to exercise.
+
