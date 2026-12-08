@@ -78789,6 +78789,18 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.get("https://www.dypa.gov.gr/sendcv?job_code=1")
 
+    def test_a_date_inside_the_description_is_not_the_offers_date(self):
+        mod = self._mod()
+        o = self._offer(9).replace("42 ημέρες πριν", "2 μήνες πριν").replace("<p>Τηλ.", "<p><span>3 ημέρες πριν</span>Τηλ.")
+        tag, block = mod.offers(o)[0]
+        r = mod.record(tag, block, mod.LIST)
+        self.assertEqual((r["posted"], r["posted_label"]), (None, "2 μήνες πριν"))
+
+    def test_a_first_page_that_fails_is_broken_not_partial(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.LIST: (503, "")})
+        self.assertEqual((code, recs, asked), (mod.EXIT_BROKEN, [], [mod.LIST]))
+
     def test_a_contact_in_the_title_is_withheld(self):
         mod = self._mod()
         tag, block = mod.offers(self._offer(9, title="ΟΔΗΓΟΣ τηλ. 6912345678 hr@x.gr"))[0]
