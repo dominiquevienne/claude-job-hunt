@@ -187,8 +187,11 @@ shape for a person; the verdict no longer depends on it.
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import datetime
 import hashlib
+import json
+import os
 import random
 import re
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -330,7 +333,101 @@ def _rules_url(host, scheme=_SCHEMES[0]):
     return f"{scheme}://{host}/robots.txt"
 
 
+# **The last successful read, kept across processes (#1753).** On 2026-12-08
+# `njuskalo.hr/robots.txt` was read at 12:24 (35 lines naming `claude-user`,
+# `Disallow: /search` among them); at 12:27:15Z the same request was
+# redirected to the ShieldSquare validator, and #283 turned that unread file
+# into an absence: `/search` became open, `certain: False`, three minutes after
+# we had read it refused. **A failed re-read does not erase a refusal already
+# read.** RFC 9309 §2.4 lets a crawler use a cached copy beyond 24 hours only
+# while the file is unreachable; this module keeps it for 24 hours and no more.
+#
+# Only a re-read that would OPEN or leave UNKNOWN is replaced: `no-rules`,
+# `unreachable`, `unreadable`, `unrecognised`, `unauthenticated`. A re-read
+# that REFUSES (`refused`, `refused-in-prose`) is stricter and stands, and an
+# `absent` (a 404) is an ANSWER, so it stands too and the stored read is
+# dropped. With no stored read, #283 applies exactly as before. The store
+# lives in the temp directory, as `_pace`'s slots do: a fact about this
+# machine's traffic, not about the user's search (#142).
+_LAST_READS = os.path.join(tempfile.gettempdir(), "claude-job-hunt-robots")
+LAST_READ_VALID = 24 * 3600
+_REREAD_REPLACED = ("no-rules", "unreachable", "unreadable", "unrecognised",
+                    "unauthenticated")
+
+
+def _memory_on():
+    """Off only when the environment says so: the test suite turns it off, so
+    that one test's fake host cannot lend its rules to another's."""
+    return os.environ.get("CLAUDE_JOB_HUNT_ROBOTS_MEMORY", "on") != "off"
+
+
+def _last_path(host):
+    return os.path.join(_LAST_READS,
+                        re.sub(r"[^a-z0-9.-]", "_", host.lower()) + ".json")
+
+
+def _remember(host, got):
+    if not _memory_on():
+        return
+    try:
+        os.makedirs(_LAST_READS, exist_ok=True)
+        rec = dict(got, stored_at=time.time())
+        tmp = f"{_last_path(host)}.{os.getpid()}"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh, ensure_ascii=False, default=str)
+        os.replace(tmp, _last_path(host))
+    except OSError:
+        # A temp directory we cannot write costs the memory, never the read.
+        pass
+
+
+def _forget(host):
+    try:
+        os.remove(_last_path(host))
+    except OSError:
+        pass
+
+
+def _recall(host, now=None):
+    """(record, age in seconds) of the last successful read, or None."""
+    if not _memory_on():
+        return None
+    try:
+        with open(_last_path(host), encoding="utf-8") as fh:
+            rec = json.load(fh)
+        age = (now if now is not None else time.time()) - float(rec["stored_at"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    if rec.get("state") != "read" or not rec.get("body") \
+            or not 0 <= age <= LAST_READ_VALID:
+        return None
+    return rec, age
+
+
 def _fetch(host):
+    """`_fetch_live`, and **a failed re-read keeps the last successful read**
+    instead of becoming an absence (#1753, see `_LAST_READS`)."""
+    if (host, _FETCH) in _CACHE:
+        return _CACHE[(host, _FETCH)]
+    got = _fetch_live(host)
+    if got.get("state") == "read":
+        _remember(host, got)
+    elif got.get("state") == "absent":
+        _forget(host)
+    elif got.get("state") in _REREAD_REPLACED:
+        kept = _recall(host)
+        if kept:
+            rec, age = kept
+            rec.pop("stored_at", None)
+            got = dict(rec, from_last_read=True, last_read_age_s=round(age),
+                       reread={k: got.get(k) for k in
+                               ("state", "kind", "status", "final", "why",
+                                "read_at") if got.get(k) is not None})
+    _CACHE[(host, _FETCH)] = got
+    return got
+
+
+def _fetch_live(host):
     """Read one host's file, and report **which host actually answered**.
 
     `urllib` follows redirects, and a redirect can cross hosts: `ss.ge` sends
@@ -996,6 +1093,21 @@ def verdict(host, agents=None):
 
         Prefixed here instead, where nothing downstream can clobber it.
         """
+        if got.get("from_last_read"):
+            rr = got.get("reread") or {}
+            said = ", ".join(str(rr[k]) for k in ("state", "kind", "status")
+                             if rr.get(k) is not None)
+            where = (f", answered by {rr['final']!r}"
+                     if rr.get("final") and rr.get("final") != host else "")
+            head0 = (f"**Rules from the last successful read "
+                     f"({got.get('read_at')}, {got.get('last_read_age_s')} s "
+                     f"ago), kept because the re-read failed ({said}{where})** "
+                     f"— a failed re-read does not erase a refusal already "
+                     f"read (#1753; RFC 9309 §2.4, at most 24 h).")
+            result["from_last_read"] = True
+            result["reread"] = rr
+            result["reason"] = (head0 + "\n  " + result["reason"]
+                                if result.get("reason") else head0)
         if final == host:
             return result
         head = (f"**These rules were read from {final!r}, not from {host!r}** "
