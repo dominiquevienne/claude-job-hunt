@@ -76406,6 +76406,101 @@ class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
                     with self.subTest(adapter=os.path.basename(path), text=s):
                         self.assertNotIn(digits, rx.sub("<P>", s))
         self.assertGreaterEqual(bodies, 103, "the adapters using `_withheld.phone` have vanished — real, or quiet")
+class AcpeEmitsTheOpenOffersNewestFirst(unittest.TestCase):
+    """#1805: `acpe.py` reads `www.acpe.cg/offres-emplois?page=N`, 12 cards a page newest first, each
+    stating its deadline; only offers open today are emitted, and the walk stops after a run of
+    STOP_AFTER_EXPIRED expired cards."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1805_acpe", os.path.join(SCRIPTS, "acpe.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(oid, closes="22-12-2026"):
+        return ('<div class="company-info"><h5 class="mb-0"><a class="name-job theme" href="employer-single.html">'
+                'CREDIT MUPROCOM</a></h5> POINTE-NOIRE </div><div class="job-block-info py-4">'
+                '<li class="job-cats small rounded p-2 px-3 fulltime">POINTE-NOIRE</li>'
+                '<li class="job-cats small rounded p-2 px-3 private">CDD</li>'
+                '<li class="job-cats small rounded p-2 px-3 urgent">n&eacute;gociable</li>'
+                '<h4 class="mb-1"><a href="job-single.html">Caissi&egrave;re</a></h4></div>'
+                '<span class="small">Date limite de dépôt des candidatures</span>'
+                '<span class="job-price fw-bold theme2 fs-5">%s</span></div>'
+                '<a href="https://www.acpe.cg/details-offre-emplois/%s" target="_blank" class="btn1 job-btn">'
+                'Consulter</a>') % (closes, oid)
+
+    def _page(self, cards, stated="4063"):
+        head = ("<p>%s Offre(s) enregistrée(s)</p>" % stated) if stated is not None else ""
+        return head + "".join(self._card(i, c) for i, c in cards)
+
+    def _run(self, m, pages, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("page=")[1]) if "page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get, today="2026-12-08")
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_a_card_is_read_whole(self):
+        m = self._m()
+        (oid, rec), = m.cards(self._card("4996"))
+        self.assertEqual((rec["title"], rec["employer"], rec["location"], rec["contract"], rec["salary"], rec["closes"]),
+                         ("Caissière", "CREDIT MUPROCOM", "POINTE-NOIRE", "CDD", "négociable", "2026-12-22"))
+        self.assertEqual(rec["url"], "https://www.acpe.cg/details-offre-emplois/4996")
+
+    def test_an_expired_offer_is_never_emitted_and_today_is_still_open(self):
+        m = self._m()
+        page = self._page([("3", "08-12-2026"), ("2", "07-12-2026"), ("1", "31-12-2026")])
+        code, recs, err, _ = self._run(m, [page])
+        self.assertIsNone(code)
+        self.assertEqual([r["id"] for r in recs], ["3", "1"])
+        self.assertIn("1 past their deadline", err)
+
+    def test_the_walk_stops_after_the_declared_run_of_expired_cards(self):
+        m = self._m()
+        k = m.STOP_AFTER_EXPIRED
+        old = [(str(100 + i), "01-01-2026") for i in range(k)]
+        pages = [self._page([("999", "31-12-2026")] + old[:12]), self._page(old[12:]),
+                 self._page([("50", "31-12-2026")])]
+        code, recs, err, asked = self._run(m, pages)
+        self.assertEqual([r["id"] for r in recs], ["999"])
+        self.assertEqual(len(asked), 2)
+        self.assertIn("%d expired cards in a row" % k, err)
+
+    def test_an_open_offer_between_expired_ones_resets_the_run(self):
+        m = self._m()
+        k = m.STOP_AFTER_EXPIRED
+        cards = [(str(200 + i), "01-01-2026") for i in range(k - 1)] + [("150", "31-12-2026")] + \
+                [(str(100 + i), "01-01-2026") for i in range(3)]
+        code, recs, err, _ = self._run(m, [self._page(cards)])
+        self.assertEqual([r["id"] for r in recs], ["150"])
+
+    def test_a_card_without_a_readable_deadline_is_not_emitted(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page([("1", "bientôt"), ("2", "31-12-2026")])])
+        self.assertEqual([r["id"] for r in recs], ["2"])
+        self.assertIn("1 without a readable deadline", err)
+
+    def test_zero_open_is_a_run_that_held(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page([("1", "01-01-2026")])])
+        self.assertIsNone(code)
+        self.assertEqual(recs, [])
+        self.assertIn("0 open today", err)
+
+    def test_no_stated_count_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page([("1", "31-12-2026")], stated=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
 
 
 if __name__ == "__main__":
