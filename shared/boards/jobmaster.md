@@ -1,12 +1,12 @@
-# Board measurement — JobMaster (`www.jobmaster.co.il`, Israel): the third national generalist, served, rules open to `*` (only `/api/` refused); no count on the front; no adapter yet
+# Board adapter — JobMaster (`www.jobmaster.co.il`, Israel): the third national generalist — **a SAMPLE, never the list: every page past the first answers a 302 towards the login (`account.jobmaster.co.il`, `Disallow: /`), so the adapter reads page 1 of each of the 27 regions its front links — 188 distinct on 2026-12-08, against 2 198 announced for the north alone**; an anonymous quota can close page 1 too, and the run stops there; adapter `jobmaster.py`
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.jobmaster.co.il, jobmaster.co.il -->
-<!-- script: none -->
+<!-- script: jobmaster.py -->
 <!-- countries: IL -->
-<!-- content: measured · **`/` 200 ×2 (68 858 B, md5 e43a8480f27d / 277edf4e5ad2), IIS 10, «דרושים | חיפוש עבודה בחינם | לוח דרושים | jobMaster». Rules 336 B: `*` `Allow: /`, `Disallow: /api/`; a group naming Googlebot, Google-Extended, ChatGPT-User and others with the same rules plus `/jobs/checknum.asp`; no Claude token named; no sitemap. No count stated** · 2026-12-07 -->
-<!-- witness: none — no count stated · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1528), A SAMPLE: the bare `/jobs/` serves an empty result box; region, query and category pages are served with their count («נמצאו 2,198 משרות», north) and 10 regular cards (`misra<n>`) plus up to 10 promoted (`Mekudam<n>`). `?currPage=2` and beyond → 302 towards `account.jobmaster.co.il`, whose rules write `Disallow: /` — never followed, no account created. On 2026-12-07 23:32 (`cd`, comment 7499576025) page 1 itself turned into that 302 after about a dozen requests, and was served again at 00:04. `jobmaster.py list`, 00:05:52–00:07:25 UTC: page 1 of 27 of 27 regions, 188 distinct (34 promoted), employer on 151, posting age on 154; regions overlap, so their counts are not summed. No keyword or filter is permuted to rebuild the list (pilot, 2026-12-08). Rules 336 B: `*` allows `/` but `/api/`** · 2026-12-08 -->
+<!-- witness: none for the list — a sample; per region, the cards read against the count the page announces · 2026-12-08 -->
 **Found by the Israel search of #1374 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 07:24–07:26 UTC by the declared client, the guard on the exact path first,
