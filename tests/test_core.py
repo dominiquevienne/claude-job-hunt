@@ -77632,5 +77632,27 @@ class RabotaKzWalksTheListStateAgainstItsCount(unittest.TestCase):
         self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
         self.assertEqual(recs[2]["title"], "Кассир 2/2, смена 09:00-21:00")
 
+    def test_a_bare_seven_digit_number_and_a_cued_five_digit_one_are_withheld(self):
+        # ITU plan T020200006F0003: 7 digits after the area code, 5 after a locality's code
+        mod = self._mod()
+        P = mod.PAGE.format
+        recs, raw, err, code, asked = self._run(mod, {P(n=1): (200, self._page([
+            self._item("a", position="Водитель 2723456"), self._item("b", position="Сторож, тел: 31245"),
+            self._item("c", position="Оператор, оклад 250000")], count=3))})
+        self.assertNotIn("2723456", raw)
+        self.assertNotIn("31245", raw)
+        self.assertEqual([r.get("withheld_fields") for r in recs], [["telephone"], ["telephone"], None])
+        self.assertEqual(recs[2]["title"], "Оператор, оклад 250000")
+
+    def test_a_short_page_before_the_last_is_named(self):
+        mod = self._mod()
+        P = mod.PAGE.format
+        pages = {P(n=1): (200, self._page([self._item(str(i)) for i in range(20)], 25)),
+                 P(n=2): (200, self._page([self._item("x"), self._item("y")], 25)),
+                 P(n=3): (200, self._page([self._item("z" + str(i)) for i in range(3)], 25))}
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual((len(recs), code), (25, 0))
+        self.assertIn("**1 page(s) before the last brought fewer than 20 rows** — page (rows): 2 (2); 18 row(s) short in all.", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
