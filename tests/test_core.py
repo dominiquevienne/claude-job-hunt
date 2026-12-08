@@ -74318,5 +74318,86 @@ class ZhipinReadsTheShowcaseAsADeclaredSampleAndNeverTheRecruiter(unittest.TestC
         self.assertIn("1 in no known card shape", err)
 
 
+class EmploiNcWalksEveryPageAgainstTheStatedCount(unittest.TestCase):
+    """#1568, measured LIVE 2026-12-08: `/offers/search` renders its cards on the server and
+    states «123 résultats trouvés. Page 1 sur 13»; the pager is `?page=N`. INVENTED markup,
+    live shape (React's `<!-- -->` separators kept)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1568_emploinc", os.path.join(SCRIPTS, "emploinc.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _card(self, oid, title="1 Enseignant suppléant", employer="Anonyme", contract="CDD"):
+        return ('<a class="x" href="/offers/%s#top" data-discover="true"><div><p>ANONYME</p></div><div><span><h3>%s</h3></span>'
+                '<div><p>%s</p><p>TOUHO</p><p>Expire le 29/12/2026</p></div>%s<div><p>Publiée le <strong>08/12/2026</strong></p>'
+                '<p>Débute le <strong>12/02/2027</strong></p></div></div></a>'
+                % (oid, title, employer, ("<p><strong>%s</strong></p>" % contract) if contract else ""))
+
+    def _page(self, n, last, cards, stated=3):
+        return ('<html><a href="/offers/20261207aaaa#top">vitrine</a><h1>%d<!-- --> résultat<!-- -->s<!-- --> trouvé<!-- -->s<!-- -->.</h1>'
+                '<div>Page <!-- -->%d<!-- --> sur <!-- -->%d</div>%s'
+                '<script>"com-epife@epefip.nc"</script></html>' % (stated, n, last, "".join(cards)))
+
+    def _run(self, pages):
+        mod = self._mod()
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        mod.fetch = fetch
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["emploinc.py", "jobs"]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    L = "https://emploi.nc/offers/search"
+
+    def test_every_page_is_read_against_the_stated_count(self):
+        pages = {self.L: self._page(1, 2, [self._card("20261208aa01"), self._card("20261208aa02", employer="OPT", contract=None)]),
+                 self.L + "?page=2": self._page(2, 2, [self._card("20261208aa03", contract="CDI")])}
+        code, recs, err, calls = self._run(pages)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(calls, [self.L, self.L + "?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["20261208aa01", "20261208aa02", "20261208aa03"])
+        r = recs[0]
+        self.assertEqual((r["title"], r["employer"], r["location"], r["contract"], r["posted"], r["starts"], r["closes"]),
+                         ("1 Enseignant suppléant", "Anonyme", "TOUHO", "CDD", "2026-12-08", "2027-02-12", "2026-12-29"))
+        self.assertEqual((recs[1]["employer"], recs[1]["contract"]), ("OPT", None))
+        self.assertIn("the service states 3; 3 distinct", err)
+
+    def test_a_short_sweep_is_partial(self):
+        pages = {self.L: self._page(1, 2, [self._card("20261208aa01")])}
+        code, recs, err, _ = self._run(pages)
+        self.assertEqual(code, 6)
+        self.assertIn("FAILED at page 2: HTTP 404", err)
+        self.assertIn("2 fewer than the service states", err)
+
+    def test_no_contact_is_carried(self):
+        t = "Agent d'accueil — écrire à rh@exemple.nc ou appeler le 27 12 34"
+        pages = {self.L: self._page(1, 1, [self._card("20261208aa01", title=t)], stated=1)}
+        code, recs, _, _ = self._run(pages)
+        out = json.dumps(recs, ensure_ascii=False)
+        for leak in ("rh@exemple.nc", "27 12 34", "epefip"):
+            with self.subTest(leak=leak):
+                self.assertNotIn(leak, out)
+        self.assertTrue(recs[0].get("contacts_withheld"))
+        self.assertIn("N°6060/160/2026", self._mod().scrub("N°6060/160/2026 /DEFIJ"))
+
+    def test_a_page_without_its_count_is_a_misreading(self):
+        code, _, err, _ = self._run({self.L: "<html>rien</html>"})
+        self.assertEqual(code, 6)
+        self.assertIn("résultats trouvés", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
