@@ -1,11 +1,11 @@
-# Board measurement — LavoroTurismo (`www.lavoroturismo.it`, Italy): 1 662 277 B that carry 4 578 characters of text, and a Nuxt application
+# Board adapter — LavoroTurismo (`www.lavoroturismo.it`, Italy): tourism, hotel and restaurant jobs — shipped as `lavoroturismo.py`, **the offers sitemap (426 addresses on 2026-12-08), then each advert's server-rendered JobPosting**
 
 <!-- verified: 2026-10-06 -->
 
 <!-- hosts: www.lavoroturismo.it, lavoroturismo.it -->
-<!-- script: none -->
+<!-- script: lavoroturismo.py -->
 <!-- countries: IT -->
-<!-- content: measured · read 2026-10-06 — the root answers 200 with 1 662 277 B and only 4 578 characters of text outside any script, with `_nuxt` among its paths, so the bulk is JavaScript and the page is client-rendered; 14 of its 76 `href` sit under `/offerte-lavoro`, and this verdict is about the ROOT ALONE and says nothing about what an advert page serves · 2026-10-06 -->
+<!-- content: measured · **2026-12-08: `sitemap-offers.xml` lists 426 advert addresses (00:57:27Z); `lavoroturismo.py search --since 2026-12-07` read 179 JobPosting of the 180 adverts with that lastmod, 00:50:47–00:56:58Z.** Earlier: read 2026-10-06 — the root answers 200 with 1 662 277 B and only 4 578 characters of text outside any script, with `_nuxt` among its paths, so the bulk is JavaScript and the page is client-rendered; 14 of its 76 `href` sit under `/offerte-lavoro`, and this verdict is about the ROOT ALONE and says nothing about what an advert page serves · 2026-10-06 -->
 <!-- witness: none measured — the board states no total in this reading, and 14 is a link count on the root · 2026-10-06 -->
 
 ## Measured 2026-10-06 — a client-rendered root, and that verdict does not travel
@@ -45,3 +45,17 @@ page**, and the fourteen `/offerte-lavoro` links are the obvious next reading.
 - **#1001 covers Hosco worldwide in hospitality. This is a DIFFERENT board** on its
   own Italian host, and nothing here claims to cover what #1001 covers.
 - What reopens it: an advert page read from the fourteen links above.
+
+## Shipped 2026-12-08 — `lavoroturismo.py` (#1083)
+
+**The list page is a Nuxt application whose data is a FUNCTION.** `/offerte-lavoro` (1.65 MB) carries its offers in `window.__NUXT__=(function(a,b,c,…){…})`, which only running it would read; this adapter does not run it. **The advert is not client-rendered**: the reserve of 2026-10-06 is lifted — each `/offerte-lavoro/offerta-<slug>` page carries a complete JSON-LD **JobPosting** (title, employer, place and region, contract type, and on some a salary range: `EUR` a `MONTH`, 1 600–2 200 on the one read).
+
+**The enumerator is the sitemap the rules declare**: `sitemap.xml` → `sitemap-offers.xml`, **426 addresses with their `lastmod`** on 2026-12-08 (233 in December). Two slugs end in mixed case (`…-qmjVB5mD`); a lowercase-only pattern read 424.
+
+  `discover` — the sitemap, one request: address, lastmod, ledger key (the slug).
+  `search --since D` — then each advert's JobPosting. **An advert weighs about 1.5 MB**: the whole board is some 640 MB, so `--since` is the intended use. **Run 2026-12-08 00:50:47–00:56:58Z, `--since 2026-12-07`: 179 of 180 read**, one without a readable JobPosting (declared, exit 6).
+
+**The site writes `datePosted: null` and `validThrough: null` on recent adverts** (177 of the 179): carried as empty, and the sitemap's `lastmod` is the freshness signal. The description is never copied; its length is given. The rules: `*` open with `Content-Signal: … use=reference`, `ClaudeBot` refused by name, `Claude-User` not named; no `Crawl-delay`, 2 s are ours.
+
+**Not Hosco (#1001)**: a distinct Italian board on its own host.
+
