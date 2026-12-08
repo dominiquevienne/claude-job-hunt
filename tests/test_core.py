@@ -74706,11 +74706,12 @@ class HhMdIsWalkedOnItsCatalogueAgainstTheCountsItStates(unittest.TestCase):
 
     def test_walk_cards_and_witness(self):
         mod = self._mod()
-        head = "<script>$('#foundReg span').text('3').parent().show();$('#foundVip span').text('1');</script>"
+        head = "<script>$('#foundReg span').text('4').parent().show();$('#foundVip span').text('1');</script>"
         pager = '<div class="r_pages"><ul><li><a href="/работа?p=1#p">1</a></li><li><a href="/работа?p=2#p">2</a></li></ul></div>'
         pages = {
             mod.LIST: head + self._card("1", "Merchandiser", "Orbico", pay="10500 MDL")
-                      + self._card("2", "Monter", None, label="03.12.2026") + pager,
+                      + self._card("2", "Monter", None, label="03.12.2026")
+                      + self._card("4", "Casier", "Linella") + pager,
             mod.LIST + "?p=2": self._card("2", "Monter") + self._card("3", "Agronom", "Purcari", city="Штефан-Водэ") + pager,
         }
         asked = []
@@ -74726,15 +74727,15 @@ class HhMdIsWalkedOnItsCatalogueAgainstTheCountsItStates(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             mod.cmd_list(argparse.Namespace(limit=None, max_pages=10))
         recs = [json.loads(l) for l in out.getvalue().splitlines()]
-        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "4", "3"])
         self.assertEqual(asked, [mod.LIST, mod.LIST + "?p=2"])
         # The card without an employer does not borrow the next card's.
-        self.assertEqual([r["employer"] for r in recs], ["Orbico", None, "Purcari"])
-        self.assertEqual([r["pay"] for r in recs], ["10500 MDL", None, None])
+        self.assertEqual([r["employer"] for r in recs], ["Orbico", None, "Linella", "Purcari"])
+        self.assertEqual([r["pay"] for r in recs], ["10500 MDL", None, None, None])
         self.assertEqual([(r["date_label"], r["posted"]) for r in recs[:2]], [("Вчера", None), ("03.12.2026", "2026-12-03")])
-        self.assertEqual(recs[2]["place"], "Штефан-Водэ")
+        self.assertEqual(recs[3]["place"], "Штефан-Водэ")
         self.assertIn("1 repeat(s)", err.getvalue())
-        self.assertIn("states 3 vacancies in its catalogue; 3 read — equal.", err.getvalue())
+        self.assertIn("states 4 vacancies in its catalogue; 4 read — equal.", err.getvalue())
         self.assertIn("1 VIP vacancy(ies) besides", err.getvalue())
 
 
