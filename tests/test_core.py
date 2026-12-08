@@ -76340,7 +76340,10 @@ class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
             with self.subTest(s=s):
                 self.assertEqual(self.rx.sub("<P>", s), s)
         priced = self.w.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
-        self.assertEqual(priced.sub("<P>", "salary $1200000 or €1500000"), "salary $1200000 or €1500000")
+        # 8 digits: long enough to be a candidate, so only `not_after` keeps them
+        self.assertEqual(priced.sub("<P>", "budget $12000000 or €15000000"), "budget $12000000 or €15000000")
+        self.assertEqual(self.w.phone(r"\+?\d[\d\s().\-]{6,}\d").sub("<P>", "budget $12000000"), "budget $<P>",
+                         "without the guard the same amount is a candidate: the case can fail")
         self.assertEqual(priced.sub("<P>", "電話0912345678"), "電話<P>")
 
     def test_a_date_written_year_first_is_a_date_and_a_number_beside_it_is_not(self):
