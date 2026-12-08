@@ -76590,7 +76590,10 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
                         ("Applications close 3 Jan. 2027", "2027-01-03"),
                         ("the deadline is 31/02/2026, extended to 2026-12-30", "2026-12-30"),
                         ("Posted 1 December 2026. Deadline: see the attached TOR", None),
-                        ("no phrase here 29 December 2026", None)):
+                        ("no phrase here 29 December 2026", None),
+                        # a first phrase with no date, a later one with a date, more than WINDOW apart
+                        ("Deadline: see the attached TOR. " + "x" * 200 + " Closing date: 31 December 2026",
+                         "2026-12-31")):
             with self.subTest(s=s):
                 self.assertEqual(m.deadline(s), want)
 
