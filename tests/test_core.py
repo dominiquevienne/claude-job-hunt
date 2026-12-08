@@ -12838,6 +12838,76 @@ class ZrszSendsThePagesKeyOnlyToTheGatewayAndNeverPrintsIt(unittest.TestCase):
         self.assertIn("<user_key>", e.getvalue())
 
 
+class MojeDeloSendsOnlyThePublicRoutingHeadersAndComposesNoAddress(unittest.TestCase):
+    """**`mojedelo.py`, 2026-12-08 (#1435; pilot's decision: option (b)).** The routing headers are read
+    from the public configuration on every run and sent to the search API — nothing else, no reCAPTCHA
+    token; the walk stops at the stated `total`; `adSummary` never leaves the record; and **no advert
+    address is composed** — the site serves no `/oglas/` link over HTTP, so a composed slug could never
+    be checked: `url` is the search page."""
+
+    CFG = ('window.globalsConfig = {"appConfig":{"tenantId":"t-1","jbChannelId":"c-2",'
+           '"defaultLanguageId":"l-3","googleRecaptchaKey":"not-sent"}};')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_mojedelo", os.path.join(SCRIPTS, "mojedelo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _item(i, title, company=None, anon=None):
+        return {"id": i, "jbqId": "9" + i, "title": title, "company": {"name": company} if company else None,
+                "anonymizedCompany": anon, "adSummary": "Pokličite 041 000 000 ali pisite na x@y.si",
+                "town": {"name": "Tržič", "municipality": {"region": {"name": "Gorenjska", "translation": "Gorenjska"}}},
+                "country": {"countryCode": "SI"}, "jobCategories": [{"translation": "Proizvodnja"}],
+                "startDate": "2026-11-19T23:00:00.000Z", "workModes": [], "jobAdType": {"key": "superior"}}
+
+    def _run(self, mod, pages, cfg=None):
+        asked = []
+
+        def get(url, headers=None):
+            asked.append((url, dict(headers or {})))
+            if url == mod.CONFIG:
+                return 200, cfg if cfg is not None else self.CFG
+            if url not in pages:
+                raise AssertionError("asked past the stated total: " + url)
+            return 200, json.dumps({"data": pages[url]})
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=50))
+        return asked, out.getvalue(), err.getvalue()
+
+    def test_headers_walk_witness_and_no_address(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        p = lambda n: mod.LIST.format(n=2, start=n)
+        pages = {p(0): {"total": 3, "items": [self._item("a", "Operater", "Salax d.o.o."), self._item("b", "Voznik", anon="Anonimno podjetje")]},
+                 p(2): {"total": 3, "items": [self._item("b", "Voznik"), self._item("c", "Prodajalec", "Mercator d.o.o.")]}}
+        asked, out, err = self._run(mod, pages)
+        self.assertEqual([u for u, _ in asked], [mod.CONFIG, p(0), p(2)])
+        for u, h in asked[1:]:
+            self.assertEqual(h, {"tenantId": "t-1", "channelId": "c-2", "languageId": "l-3"})
+        recs = [json.loads(l) for l in out.splitlines()]
+        self.assertEqual([r["id"] for r in recs], ["a", "b", "c"])
+        self.assertEqual([r["employer"] for r in recs], ["Salax d.o.o.", "Anonimno podjetje", "Mercator d.o.o."])
+        self.assertEqual({r["url"] for r in recs}, {mod.SEARCH_PAGE})
+        self.assertEqual((recs[0]["place"], recs[0]["region"], recs[0]["start_date"]), ("Tržič", "Gorenjska", "2026-11-19"))
+        self.assertNotIn("adSummary", out)
+        self.assertNotIn("041 000 000", out)
+        self.assertNotIn("/oglas/", out)
+        self.assertNotIn("not-sent", out + err)
+        self.assertIn("1 repeat(s)", err)
+        self.assertIn("states 3 advert(s); 3 read — equal.", err)
+
+    def test_configuration_without_routing_headers_stops_before_the_api(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, {}, cfg='window.globalsConfig = {"appConfig":{"tenantId":"t-1"}};')
+        self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
