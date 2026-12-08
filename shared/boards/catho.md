@@ -15,5 +15,12 @@ identical on three requests and two paths.
 **Not done:**
 - **Bound 0 is unsettled:** whether this 403 targets our client or everyone. No other client
   was tried.
-- **The browser route is not measured.** The doctrine allows it (no `Disallow` on our path, and
-  no antirobot met so far), but it is a separate, dated step.
+- **Browser route, measured 2026-12-08 21:19–21:21Z** (pilot's order: bound 0, stop at any interstitial).
+  `/vagas/recepcionista/` in the tab: **no interstitial**, the document answers 200 and is
+  rendered server-side, so the 403 targets our HTTP client, not every visitor. The page states
+  **6 209 results**. A banner reads «Muito mais vagas! Cadastre-se agora para visualizar todas as
+  oportunidades»: **part of the list is reserved for registered users.** The tab also posts to
+  `api-collector.catho.com.br/offer/search` and `/offer/detail`, which looks like analytics. Not
+  sent by us.
+- **No adapter yet:** a browser-route adapter would read only what an anonymous visitor sees.
+  Whether each advert states a deadline has not been read.

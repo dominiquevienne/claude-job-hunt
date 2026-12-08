@@ -9,4 +9,8 @@
 <!-- witness: none read · 2026-12-08 -->
 
 A missed read of `robots.txt` means no rules, `certain: False` (#283). The root refused too.
-An indeterminate is not probed, so neither the browser route nor a second client was tried.
+**Browser route, 2026-12-08 21:19–21:21Z** (pilot's order: a `robots.txt` unreadable in 403 means no
+rules, #283, so the tab is permitted; stop at any interstitial): `/` in the tab shows a page titled
+**«Azure WAF»**, «checking your browser». **That's an antirobot interstitial: stopped there**,
+nothing clicked. The varying refusal body was that challenge. Antirobots are never got past, so
+this host stays closed to every route as long as it shows one.
