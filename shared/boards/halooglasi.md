@@ -1,13 +1,37 @@
 # Board adapter — Halo oglasi (Serbia): reopened by the 2026-09-07 doctrine, and the transport refuses the client with a static 403 — and served to a browser
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.halooglasi.com, halooglasi.com -->
 <!-- script: none -->
 <!-- countries: RS -->
+<!-- content: measured · **317 advertisements stated by the site** — «Prikaži 317 oglasa» on `/posao`, read in a real browser tab 2026-12-08 14:23:50 UTC: served directly (navigate, 200, no redirect, title «Posao | Halo oglasi Posao»), no interstitial, no Turnstile widget rendered (the page loads Cloudflare's script, none is placed). Our client: `/posao` 403 «Just a moment...» ×2 at 02:24 UTC the same day · 2026-12-08 -->
 <!-- content: measured · **476 advertisements stated by the site** — the search form's own button «Prikaži 476 oglasa» on `/posao`, the listing `/posao/ponuda-poslova-pretraga` with `/posao/<category>/<slug>/<id>?kid=4` addresses (41 on its first page) and a map note «only the first 300 results are shown on the map»; read from a connected browser tab; no JobPosting on the listing (an Organization only); the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own «Prikaži 476 oglasa» — the count its search button carries with no filter set; the walk to confirm it was not made · 2026-09-13 -->
+<!-- route: browser · 317 · 2026-12-08 -->
 <!-- route: browser · 476 · 2026-09-13 -->
+
+## Remeasured 2026-12-08 (#1672): HTTP still refused, the tab served
+
+```
+our client       https://www.halooglasi.com/posao   403 ×2 «Just a moment...»
+                 (5 525 / 5 523 B, md5 moving) — 02:24 UTC, rules read first:
+                 ClaudeBot refused by name, Claude-User falls to `*`, `/posao` open, certain
+a real browser   https://www.halooglasi.com/posao   200, navigate, 0 redirect,
+                 «Posao | Halo oglasi Posao», «Prikaži 317 oglasa» — 14:23:50 UTC
+```
+
+- **HTTP**: the Cloudflare JavaScript challenge, aimed at the client (bound 0
+  taken twice). Consigned, never defeated: **no HTTP adapter is possible today.**
+- **The tab (bound 0)**: the page was served with no click, no interstitial and
+  no widget. The page loads Cloudflare's passive script and a Turnstile script
+  include, but no Turnstile element is placed on it (none found, checked at
+  14:23 UTC). Under the pilot's rule that is served.
+- **The figure**: 317, the search button's own count with no filter set, down
+  from 476 on 2026-09-13. Only the stated figure was read; the listing was not
+  walked.
+- **The route stays the browser** — and stops at the first challenge or widget
+  shown (bound 2), never solved.
 
 **Measured 2026-09-12 at 15:28:10Z UTC for #233, lot 7 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared
