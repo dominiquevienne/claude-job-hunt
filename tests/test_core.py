@@ -73413,5 +73413,87 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         self.assertEqual([(r["id"], r.get("expired")) for r in rows],
                          [("1796213111252", None), ("1697036663249", None), ("1600000000000", True)])
 
+
+class DubizzleWalksItsOwnNextLinkAndSaysWhenTheHostStopsAtAThousand(unittest.TestCase):
+    """#789, measured LIVE 2026-12-08: `/jobs/search/` states «1,359 Ads», its `__NEXT_DATA__` carries
+    25 hits and `totalPages: 40`; each page names the next; a hit's «Hide Company Name» hides the employer.
+    INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t789_dz", os.path.join(SCRIPTS, "dubizzle.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _hit(i, hide=False, name="Mart Cashier"):
+        d = lambda v: {"en": {"value": v}}
+        return {"id": i, "objectID": f"item:4:2:50:{i}", "name": {"en": name, "ar": name},
+                "absolute_url": {"en": f"https://dubai.dubizzle.com/jobs/accounting-finance/2026/11/21/x---{i}/"},
+                "added": 1796693879, "site": {"en": "Dubai"}, "location_list": {"en": ["UAE", "Dubai", "Deira"]},
+                "details": {"Company Name": d(" REDCON BUILDING CONTRACTING"), "Hide Company Name": d(hide),
+                            "Job Title": d("Cashier"), "Employment Type": d("Full Time"), "Monthly Salary": d("2,000 - 3,999"),
+                            "Gender": d("Male"), "Nationality": d("Indian")}}
+
+    def _page(self, hits, n, pages, stated, nxt=None):
+        state = {"props": {"pageProps": {"reduxWrapperActionsGIPP": [
+            {"type": "other", "payload": {}},
+            {"type": "listings/fetchListingDataForQuery/fulfilled",
+             "payload": {"hits": hits, "pagination": {"page": n, "totalPages": pages, "hitsPerPage": 25, "totalHits": stated}}}]}}}
+        link = f'<link rel="next" href="{nxt}" data-next-head=""/>' if nxt else ""
+        return (f'<head>{link}</head><p>Jobs in UAE &#8226; {stated:,} Ads</p>'
+                f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(state)}</script>')
+
+    def _run(self, pages, **kw):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        ns = argparse.Namespace(category=None, max_pages=None, limit=None)
+        for k, v in kw.items():
+            setattr(ns, k, v)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    S = "https://uae.dubizzle.com/jobs/search/"
+
+    def test_follows_the_pages_own_next_link_to_the_stated_total(self):
+        pages = {self.S: (200, self._page([self._hit(1), self._hit(2, hide=True)], 0, 2, 3, nxt="https://uae.dubizzle.com/jobs/search/?page=2")),
+                 self.S + "?page=2": (200, self._page([self._hit(3, name="عجمان الروضةً")], 1, 2, 3))}
+        rows, err, rc, asked = self._run(pages)
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 0), err)
+        self.assertEqual(asked, [self.S, self.S + "?page=2"])
+        a, b, c = rows
+        self.assertEqual((a["employer"], a["employer_disclosed"], b["employer"], b["employer_disclosed"]),
+                         ("REDCON BUILDING CONTRACTING", True, None, False))
+        self.assertEqual((a["salary_min"], a["salary_max"], a["salary_period"], a["salary_currency"], a["emirate"], a["location"]),
+                         (2000, 3999, "MONTH", "AED", "Dubai", "Dubai, Deira"))
+        self.assertEqual(c["title"], "Cashier")
+        self.assertNotIn("Male", json.dumps(rows))
+        self.assertNotIn("Indian", json.dumps(rows))
+
+    def test_says_when_the_host_stops_before_the_total_and_is_partial(self):
+        pages = {self.S: (200, self._page([self._hit(1), self._hit(2)], 0, 1, 1359))}
+        rows, err, rc, asked = self._run(pages)
+        self.assertEqual((len(rows), rc), (2, 6))
+        self.assertIn("pages at most 25 of the 1359", err)
+
+    def test_a_category_is_read_at_its_own_address_and_an_ignored_pager_stops(self):
+        c = "https://uae.dubizzle.com/jobs/accounting-finance/"
+        page = self._page([self._hit(1)], 0, 2, 2, nxt=c + "?page=2")
+        again = self._page([self._hit(1)], 0, 2, 2, nxt=c + "?page=3")   # the first page again; page 3 does not exist
+        rows, err, rc, asked = self._run({c: (200, page), c + "?page=2": (200, again)}, category="accounting-finance")
+        self.assertEqual(asked, [c, c + "?page=2"])
+        self.assertEqual((len(rows), rc), (1, 6))
+        self.assertIn("pager is being ignored", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
