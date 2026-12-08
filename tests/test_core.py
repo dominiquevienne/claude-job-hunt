@@ -76893,5 +76893,72 @@ class DmeLkReadsThePortalsOneTableAsItsPageAsks(unittest.TestCase):
             mod.cmd_list(argparse.Namespace(limit=None))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+
+class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):
+    """**`bossaz.py`, 2026-12-08 (#1817).** Each page's own `preloadedAds.vacancies` from the flight data, never a
+    neighbouring block; the categories `/vacancies` links, merged on the id; a category that renders fewer than
+    its total is said; description, requirements, e-mail and phones never leave."""
+
+    @staticmethod
+    def _page(total, nodes, has_next=False, decoy=None):
+        conn = {"__typename": "VacancyConnection", "totalCount": total, "nodes": nodes,
+                "pageInfo": {"hasNextPage": has_next}}
+        state = json.dumps({"premiumAds": {"vacancies": {"nodes": decoy or []}}}, ensure_ascii=False)[1:-1] + "," \
+            + '"preloadedAds":' + json.dumps({"vacancies": conn}, ensure_ascii=False)
+        half = len(state) // 2
+        push = lambda part: "<script>self.__next_f.push(" + json.dumps([1, part], ensure_ascii=False, separators=(",", ":")) + ")</script>"  # the site's form
+        return "<html>" + push("{" + state[:half]) + push(state[half:] + "}") + "</html>"
+
+    @staticmethod
+    def _node(i, **kw):
+        n = {"__typename": "Vacancy", "id": str(i), "positionName": "Ofis meneceri", "name": "Azər Medical MMC",
+             "location": "Bakı", "salaryFrom": 300, "salaryTo": 500, "categoryId": "110",
+             "bumpedAt": "2026-12-08T22:40:50+04:00", "jobDescription": "Zəng edin 050 123 45 67",
+             "requirements": "Kompüter biliyi", "email": "hr@azm.az", "phones": ["+994501234567"]}
+        n.update(kw)
+        return n
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_bossaz", os.path.join(SCRIPTS, "bossaz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, pages):
+        asked = []
+        mod.get = lambda url: (asked.append(url) or (200, pages[url]))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), asked
+
+    def test_the_union_of_the_category_pages(self):
+        mod = self._mod()
+        index = '<a href="/search/vacancies?categoryIds=110">a</a><a href="/search/vacancies?categoryIds=110">a</a>' \
+                '<a href="/search/vacancies?categoryIds=38">b</a>'
+        pages = {mod.SEARCH: self._page(5, [self._node(1), self._node(2)], True, decoy=[self._node(99)]),
+                 mod.INDEX: index,
+                 mod.BASE + "/search/vacancies?categoryIds=110": self._page(2, [self._node(1), self._node(3, salaryFrom=None, salaryTo=None)]),
+                 mod.BASE + "/search/vacancies?categoryIds=38": self._page(3, [self._node(4, categoryId="38")], True)}
+        recs, raw, err, asked = self._run(mod, pages)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual(asked.count(mod.BASE + "/search/vacancies?categoryIds=110"), 1)
+        self.assertEqual(recs[0]["url"], "https://boss.az/vacancies/1")
+        self.assertEqual((recs[0]["title"], recs[0]["employer"], recs[0]["place"]), ("Ofis meneceri", "Azər Medical MMC", "Bakı"))
+        self.assertEqual((recs[0]["pay"], recs[2]["pay"]), ("300–500 AZN", None))
+        self.assertEqual(recs[0]["bumped"], "2026-12-08")
+        for leak in ("050 123", "hr@azm.az", "994501234567", "Kompüter"):
+            self.assertNotIn(leak, raw)
+        self.assertIn("**4 distinct vacancy(ies) emitted**", err)
+        self.assertIn("1 category page(s) render fewer than their own total — 2 vacancy(ies) not rendered there (categories 38)", err)
+        self.assertIn("`totalCount` is 5 — **1 not read**", err)
+
+    def test_a_search_without_the_connection_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html>no state</html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
