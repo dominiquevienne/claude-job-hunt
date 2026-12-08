@@ -75736,6 +75736,7 @@ class SuperJobReadsTheOneSearchPageItsRulesLeaveOpenAndNeverEmitsThePhone(unitte
         body = ("<title>Поиск работы в Москве. 11212 вакансий | SuperJob</title>"
                 + self._card(1, "Кассир", "Пятёрочка", "Москва, Доброслободская, 21")
                 + self._card(2, "Охранник", None, "Московская область, село Новосёлки, вл19с3", checked=False)
+                + self._card(1, "Кассир", "Пятёрочка", "Москва")  # a promoted card shown twice
                 + '<a href="/vacancy/search/?page=2">2</a>')
         asked, recs, out, err = self._run(mod, body)
         self.assertEqual(asked, [mod.SEARCH])
