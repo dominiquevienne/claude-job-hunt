@@ -39,7 +39,7 @@ from _sitemap import locs as sitemap_locs
 
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
-from _withheld import is_date, taken, withheld_a_contact
+from _withheld import MARKERS as _MARKERS, is_date, taken, withheld_a_contact
 BASE = "https://live.solique.ch"
 LINK = re.compile(r"/job/details/(\d+)")
 TOTAL = re.compile(r"(\d+)\s*Stellen", re.I)
@@ -161,11 +161,57 @@ def _phone(m):
     return "[telephone withheld]"
 
 
+# #1644, owner's decision of 2026-12-08 (Q15, «&nbsp;15 oui&nbsp;»): the recruiter's NAME leaves the
+# description too, declared as `contact:name` like every other withheld contact (#1321 Q2). Measured
+# LIVE on 2026-12-08 11:13Z (`list --tenant iss`, 117 records, names never printed — shapes only):
+# the block ends the description, flattened by `to_text`, and its name is GLUED to the next word
+# (`Dein Kontakt Firstname LastnameRecruiting Specialist`, `Votre Contact Firstname LASTNAMEChargée
+# en recrutement`). So the name is bounded by that glue — a lower-case or upper-case run that
+# touches the next capital — never by a word list of first names. Three shapes:
+#   1. a lead-in (`Dein/Ihr Kontakt`, `Votre contact/Contact`, `Ton interlocuteur`, `Il tuo
+#      contatto`, `Your contact`…) then one to three capitalised words, the last glued;
+#   2. the same lead-in, the name NOT glued: exactly two capitalised words, and only where the
+#      block ends as measured («Où nous trouver», once in 117) — in German prose a lead-in word
+#      followed by two capitalised NOUNS is ordinary, so an unglued pair is not taken elsewhere;
+#   3. no lead-in, only in the German block that follows «…werden jedoch nicht retourniert.»
+#      (after an optional function, `Recruiting Specialist`): one to four capitalised words glued
+#      to the block's own label (`People & Culture`, `P&C`, `Talent`, `Recruiting`, `Telefon:`).
+#      Unanchored, this rule ate the FUNCTION (`Culture Consultant` glued to `Telefon:`) on the
+#      same corpus — the anchor is the bound, not a convenience.
+# Every bound below was read on that corpus; a description without a block loses no word.
+_UP = "A-ZÀ-ÖØ-Þ"
+_LO = "a-zß-öø-ÿ"
+_CAP = rf"[{_UP}][{_LO}'’.\-]*"
+_LEAD = (r"(?:(?:Dein|Ihr|Deine|Ihre)\s+(?:Kontakt|Ansprechperson|Ansprechpartner(?:in)?)"
+         r"|Kontaktperson|Ansprechperson|Ansprechpartner(?:in)?"
+         r"|(?:Votre|Ton|Ta)\s+(?:[Cc]ontact|interlocut(?:eur|rice))"
+         r"|(?:Il\s+tuo|Il\s+suo|Tuo|Suo)\s+contatto|Your\s+[Cc]ontact|Kontakt)")
+_LAST_GLUED = rf"(?:[{_UP}][{_LO}'’\-]+|[{_UP}]{{2,}})(?=[{_UP}&])"
+NAME_RES = (
+    re.compile(rf"(?<!\w)({_LEAD})\s+((?:{_CAP}\s+){{0,2}}?{_LAST_GLUED})"),
+    re.compile(rf"(?<!\w)({_LEAD})\s+({_CAP}\s+{_CAP})(?=\s+Où nous trouver)"),
+    re.compile(rf"(retourniert\.\s+(?:(?:Recruiting|Talent|Acquisition|Specialist|People|Culture|&)\s+)*)"
+               rf"((?:{_CAP}\s+){{1,3}}[{_UP}][{_LO}'’\-]+)"
+               r"(?=People & Culture|P&C|Talent|Recruiting|Telefon:)"),
+)
+NAME_MARK = "[name withheld]"
+MARKERS = _MARKERS + (("contact:name", NAME_MARK),)
+
+
+def _names(s):
+    for i, rx in enumerate(NAME_RES):
+        if i < 2:
+            s = rx.sub(lambda m: f"{m.group(1)} {NAME_MARK}", s)
+        else:
+            s = rx.sub(lambda m: f"{m.group(1)}{NAME_MARK}", s)
+    return s
+
+
 def scrub(s):
-    """The text with its e-mail addresses and telephone numbers withheld (#1638)."""
+    """The text with its e-mail addresses, telephone numbers and contact names withheld (#1638, #1644)."""
     if not s:
         return s
-    return PHONE_RE.sub(_phone, MAIL_RE.sub("[e-mail withheld]", s))
+    return _names(PHONE_RE.sub(_phone, MAIL_RE.sub("[e-mail withheld]", s)))
 
 
 def card(tenant, jid, **kw):
@@ -180,7 +226,7 @@ def card(tenant, jid, **kw):
     out.update({k: v for k, v in kw.items() if v not in (None, "")})
     if out.get("description"):
         out["description"] = scrub(out["description"])
-    held = taken(out)
+    held = taken(out, MARKERS)
     if held:
         out["withheld_fields"] = held
         if withheld_a_contact(held):

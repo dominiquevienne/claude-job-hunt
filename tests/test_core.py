@@ -74399,5 +74399,62 @@ class EmploiNcWalksEveryPageAgainstTheStatedCount(unittest.TestCase):
         self.assertIn("résultats trouvés", err)
 
 
+class SoliqueWithholdsTheRecruitersNameFromItsBlock(unittest.TestCase):
+    """#1644, owner's decision of 2026-12-08 (Q15): the recruiter's name leaves the description,
+    declared `contact:name` (#1321 Q2). Every name below is INVENTED, written in the shapes
+    measured live on 2026-12-08 (`list --tenant iss`, 117 of 117 records carry one block)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1644_solique", os.path.join(SCRIPTS, "solique.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    SHAPES = (
+        ("… Dein Kontakt Erika MustermannPeople & Culture ConsultantTelefon: +41 58 000 00 00",
+         "Erika", "Mustermann", "People & Culture Consultant"),
+        ("… Ihr Kontakt Hans Peter MusterRecruiting Specialist",
+         "Hans", "Muster", "Recruiting Specialist"),
+        ("… Votre Contact Claire DUPONTChargée en recrutement+41 58 000 00 00",
+         "Claire", "DUPONT", "Chargée en recrutement"),
+        ("… Votre contact Claire Dupont Où nous trouver",
+         "Claire", "Dupont", "Où nous trouver"),
+        ("… Il tuo contatto Giulia RossiTalent Acquisition Specialist",
+         "Giulia", "Rossi", "Talent Acquisition Specialist"),
+        ("… werden jedoch nicht retourniert. Recruiting Specialist Erika MustermannTelefon: 058 000 00 00",
+         "Erika", "Mustermann", "Recruiting Specialist"),
+        ("… werden jedoch nicht retourniert. Erika Muster Erika MusterPeople & Culture Business Partner",
+         "Erika", "Muster", "People & Culture Business Partner"),
+    )
+
+    def test_each_measured_shape_loses_the_name_and_keeps_the_function(self):
+        mod = self._mod()
+        for text, first, last, kept in self.SHAPES:
+            with self.subTest(text=text):
+                out = mod.scrub(text)
+                self.assertNotIn(first, out)
+                self.assertNotIn(last, out)
+                self.assertIn(mod.NAME_MARK, out)
+                self.assertIn(kept, out)
+
+    def test_the_name_is_declared_as_a_contact_name(self):
+        mod = self._mod()
+        rec = mod.card("ISS", 7, description="Dein Kontakt Erika MustermannRecruiting Specialist")
+        self.assertIn("contact:name", rec["withheld_fields"])
+        self.assertNotIn("contacts_withheld", rec, "a name alone identifies, it does not reach (#1321 Q2)")
+        rec = mod.card("ISS", 8, description="Dein Kontakt Erika MustermannTelefon: +41 58 000 00 00")
+        self.assertEqual(rec["withheld_fields"], ["contact:name", "telephone"])
+        self.assertTrue(rec["contacts_withheld"])
+
+    def test_prose_without_a_block_loses_no_word(self):
+        mod = self._mod()
+        for text in ("Du hast Kontakt mit Kunden in Zürich Nord und Basel Stadt.",
+                     "Guter Kontakt Kunden Service Zürich ist wichtig.",
+                     "Votre contact quotidien avec la clientèle Romande.",
+                     "Wir bieten People & Culture Programme und Talent Entwicklung."):
+            with self.subTest(text=text):
+                self.assertEqual(mod.scrub(text), text)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
