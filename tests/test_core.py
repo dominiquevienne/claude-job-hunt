@@ -73266,6 +73266,15 @@ class KimetaSamplesTheLandingPagesItLinksAndNeverTouchesWhatTheRulesClose(unitte
                 mod.gate(u)
             self.assertEqual(e.exception.code, 7)
 
+    def test_the_closed_paths_stay_closed_even_if_the_rules_were_to_open_them(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "test"}
+        self.assertEqual(mod.landing_paths('<a href="/search">S</a><a href="/display-job">D</a><a href="/minijob">M</a>'), ["/minijob"])
+        for u in ("https://www.kimeta.de/display-job/x/y/1.html", "https://www.kimeta.de/search"):
+            with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+                mod.gate(u)
+            self.assertEqual(e.exception.code, 7)
+
     def test_a_landing_that_shows_fewer_cards_than_it_states_is_partial(self):
         page = self._landing(["1", "2"]).replace("1<!-- --> - <!-- -->2", "1<!-- --> - <!-- -->5")
         rows, err, rc, asked = self._run({"/": (200, '<a href="/stellenangebote-berlin">B</a>'), "/stellenangebote-berlin": (200, page)})
