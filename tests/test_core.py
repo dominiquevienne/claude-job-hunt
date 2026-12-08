@@ -76102,5 +76102,99 @@ class JobBankCanadaWalksOneScopeAgainstItsStatedCount(unittest.TestCase):
         self.assertEqual(recs, [])
 
 
+
+class TanitjobsWalksItsListAgainstTheStatedCount(unittest.TestCase):
+    """#1787: `tanitjobs.py` reads `www.tanitjobs.com/jobs/?page=N`, the cards after the results
+    header (`sj-job-card`, featured ones included), against «N offres disponibles»."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t_tanit", os.path.join(SCRIPTS, "tanitjobs.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(jid, featured=False, date="08/12/2026", desc="Assurer le contrôle qualité."):
+        return ('<div class="sj-job-card%s" id="%s"><div class="sj-card-content"><div class="sj-card-title">'
+                '<a href="https://www.tanitjobs.com/job/%s/agent-qualite/">\n AGENT QUALITE\n</a></div>'
+                '<div class="sj-card-company"><a href="https://www.tanitjobs.com/job/%s/agent-qualite/"> wallys car </a>'
+                '<span class="sj-sep">&middot;</span> Tunis</div><div class="sj-card-desc"> %s </div>'
+                '<div class="sj-card-tags"><span class="sj-card-tag sj-loc">Tunis, Tunis, Tunisie</span>'
+                '<span class="sj-card-tag sj-type">CDI</span></div></div><div class="sj-card-right">'
+                '<span class="sj-card-date"> %s </span><a href="https://www.tanitjobs.com/job/%s/agent-qualite/" '
+                'class="sj-card-btn"> Voir Plus </a></div></div>') % (
+                    " sj-featured" if featured else "", jid, jid, jid, desc, date, jid)
+
+    def _page(self, ids, stated="27", before=()):
+        head = ('<p class="sj-results-count"><span>%s</span> offres disponibles</p>' % stated
+                if stated is not None else "")
+        pre = "".join(self._card(i) for i in before)        # a card BEFORE the header is not the list's
+        return pre + head + "".join(self._card(i) for i in ids)
+
+    def _run(self, m, pages, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("page=")[1]) if "page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get)
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_reaches_the_stated_count_and_stops(self):
+        m = self._m()
+        p1 = self._page([str(2000000 + i) for i in range(20)])
+        p2 = self._page([str(2000000 + i) for i in range(19, 27)])
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["2999999"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 27)
+        self.assertEqual(asked, [m.LIST, m.LIST + "?page=2"])
+        self.assertIn("states 27 offres", err)
+
+    def test_a_card_is_read_and_its_teaser_counted_never_copied(self):
+        m = self._m()
+        page = self._page([], stated="1") + self._card("2083215", desc="Écrire à rh@x.tn ou 98 123 456")
+        rec = m.cards(page)[0][1]
+        self.assertEqual((rec["title"], rec["employer"], rec["location"], rec["contract"], rec["posted"]),
+                         ("AGENT QUALITE", "wallys car", "Tunis, Tunis, Tunisie", "CDI", "2026-12-08"))
+        self.assertNotIn("rh@x.tn", json.dumps(rec))
+        self.assertGreater(rec["description_chars"], 20)
+
+    def test_a_featured_card_is_read_and_an_empty_date_is_none(self):
+        m = self._m()
+        page = self._page([], stated="1") + self._card("2083182", featured=True, date="")
+        (jid, rec), = m.cards(page)
+        self.assertEqual((jid, rec["posted"]), ("2083182", None))
+
+    def test_cards_before_the_results_header_are_not_the_lists(self):
+        m = self._m()
+        page = self._page(["2000001"], stated="1", before=["2016606"])
+        self.assertEqual([i for i, _ in m.cards(page)], ["2000001"])
+
+    def test_fewer_than_stated_is_partial_and_said(self):
+        m = self._m()
+        p1 = self._page([str(2000000 + i) for i in range(20)])
+        code, recs, err, _ = self._run(m, [p1, p1])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 20)
+        self.assertIn("7 fewer than the list states", err)
+
+    def test_a_stated_count_with_a_thousands_separator_is_read_whole(self):
+        m = self._m()
+        self.assertEqual(m.stated(self._page([], stated="2 934")), 2934)
+
+    def test_no_stated_count_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["2000001"], stated=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
