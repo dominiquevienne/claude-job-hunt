@@ -69,6 +69,7 @@ import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -114,7 +115,7 @@ AD_RE = re.compile(r"^https?://([a-z0-9.-]+)/[^/?#]*-ID-(\d+)/?$")
 NEXT_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 LD_RE = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 CONTACT_KEYS = ("EmailEmpresa", "TelefonoEmpresa", "NombreContactoEmpresa", "EmailContactoEmpresa", "DireccionEmpresa", "PaginaWebEmpresa")
 FLAGS = (("PermiteTeletrabajo", "remote"), ("PermiteTrabajoHibrido", "hybrid"), ("PermiteHorarioFlexible", "flexible_hours"),
          ("EsPasantia", "internship"), ("PrimerEmpleo", "first_job"), ("PermiteDiscapacidad", "disability_welcome"))

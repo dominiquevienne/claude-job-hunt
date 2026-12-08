@@ -44,6 +44,7 @@ import html as htmlmod
 import http.cookiejar
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -71,7 +72,7 @@ TITLE_RE = re.compile(r'<h1 class="css_headline"[^>]*>(.*?)</h1>', re.S)
 BODY_OPEN_RE = re.compile(r'<div class="csa_jobadText"[^>]*>')
 DIV_RE = re.compile(r"<div\b|</div>", re.I)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
 CONTACT_FACT_RE = re.compile(r"kontakt|contact|telefon|phone|mail|ansvarlig|recruiter|rekrutter", re.I)   # a fact naming a person or how to reach them
 STREET_RE = re.compile(r"\d")            # a segment with a digit is a street («Kingosvej 1-7») or a postcode («8230») — both left behind
 COUNTRIES = {"denmark": "DK", "danmark": "DK", "norway": "NO", "norge": "NO", "sweden": "SE", "sverige": "SE", "germany": "DE", "deutschland": "DE",

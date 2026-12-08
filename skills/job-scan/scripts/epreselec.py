@@ -57,6 +57,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -87,7 +88,7 @@ PAGE_TITLE_RE = re.compile(r"<title>(.*?)</title>", re.S)
 CHALLENGE_RE = re.compile(r"<title>\s*Pardon Our Interruption", re.I)
 MONTHS = {"enero": 1, "febrero": 2, "marzo": 3, "abril": 4, "mayo": 5, "junio": 6, "julio": 7, "agosto": 8, "septiembre": 9, "setiembre": 9, "octubre": 10, "noviembre": 11, "diciembre": 12}
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 _PACES = {}
 TENANT = {"host": None}
 SECTION_NAMES = {"lDescripcionEmpresa": "Descripción", "lFunciones": "Funciones", "lRequisitos": "Requisitos", "lSeOfrece": "Se ofrece"}

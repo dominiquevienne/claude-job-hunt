@@ -42,6 +42,7 @@ import html as htmlmod
 import http.cookiejar
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -71,7 +72,7 @@ INFO_RE = re.compile(r'<span class="subtitle__informations" title="([^"]+)">(.*?
 DESC_RE = re.compile(r'<div class="vacancy__description[^"]*">(.*?)</div>', re.S)
 NONE_RE = re.compile(r"Nessun annuncio disponibile|No vacancies available|No job", re.I)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
 _PACES = {}
 _JAR = http.cookiejar.CookieJar()
 _OPENER = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor(_JAR))

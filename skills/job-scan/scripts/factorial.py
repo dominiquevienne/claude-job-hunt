@@ -48,6 +48,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -67,7 +68,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+34 93 000 00 00», «600 000 000»: 8+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «+34 93 000 00 00», «600 000 000»: 8+ digits with separators
 ITEM_RE = re.compile(r"<li class='job-offer-item[^']*'(.*?)</li>", re.S)
 ATTR_RE = re.compile(r"data-([a-z-]+)='([^']*)'")
 CELL_RE = re.compile(r'<div class="text-sm[^"]*">(.*?)</div>', re.S)

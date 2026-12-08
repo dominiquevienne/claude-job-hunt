@@ -53,6 +53,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -73,7 +74,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 LINK_RE = re.compile(r'<a[^>]+href="([^"]*/download)"[^>]*>(.*?)</a>', re.S | re.I)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{5,}\d")
 CONTACT_RE = re.compile(r"^\s*(e-?mail|contact|tel|telephone|phone|mobile)\b\s*:?", re.I)
 CLOSING_RE = re.compile(r"closing\s*date\s*:?\s*(\d{1,2})\s*(?:st|nd|rd|th)?\s*([A-Za-z]+)\s*(\d{4})", re.I)
 BULLET = "•"

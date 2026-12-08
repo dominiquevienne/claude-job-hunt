@@ -76309,5 +76309,83 @@ class SajjilWalksItsListToThePagersLastPage(unittest.TestCase):
         self.assertEqual(calls, [m.LIST, m.LIST])
 
 
+
+
+class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
+    """#1812, measured by `ab` on 2026-12-08: 103 copies of `(?<![\\w/…])…(?!\\w)` let a number
+    through when a CJK, Arabic or Cyrillic letter touched it, because `\\w` is Unicode. The
+    bounds now live in `_withheld.phone`, ASCII; each adapter keeps its own body. Dates are
+    decided by `_withheld.is_date` (#1609), which now knows `2026/12/08` and `115/12/08`."""
+
+    BODY = r"\(?\+?\(?\d[\d\s().\-/]{6,}\d"        # the most common body, 22 adapters
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import _withheld
+        self.w = _withheld
+        self.rx = _withheld.phone(self.BODY)
+
+    def test_a_number_glued_to_a_cjk_arabic_or_cyrillic_letter_is_scrubbed_on_either_side(self):
+        for script, word in (("CJK", "聯絡人王先生"), ("Arabic", "هاتف"), ("Cyrillic", "телефон"),
+                             ("Thai", "โทร")):
+            for s in (word + "0912345678", "0912345678" + word, word + "0912345678" + word):
+                with self.subTest(script=script, text=s):
+                    self.assertNotIn("0912345678", self.rx.sub("<P>", s))
+
+    def test_a_number_after_a_slash_is_scrubbed(self):
+        self.assertEqual(self.rx.sub("<P>", "Tel/0912 345 678"), "Tel/<P>")
+
+    def test_an_ascii_reference_code_and_a_price_guard_are_kept(self):
+        for s in ("REF12345678", "ID_20261208", "12345678X"):
+            with self.subTest(s=s):
+                self.assertEqual(self.rx.sub("<P>", s), s)
+        priced = self.w.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
+        # 8 digits: long enough to be a candidate, so only `not_after` keeps them
+        self.assertEqual(priced.sub("<P>", "budget $12000000 or €15000000"), "budget $12000000 or €15000000")
+        self.assertEqual(self.w.phone(r"\+?\d[\d\s().\-]{6,}\d").sub("<P>", "budget $12000000"), "budget $<P>",
+                         "without the guard the same amount is a candidate: the case can fail")
+        self.assertEqual(priced.sub("<P>", "電話0912345678"), "電話<P>")
+
+    def test_a_date_written_year_first_is_a_date_and_a_number_beside_it_is_not(self):
+        """116 of 117 candidates on 1 000 Taiwanese titles were dates (#1812). The pattern
+        finds them; `is_date` spares them, whole; a number is never spared for holding one."""
+        for d in ("2026/12/08", "2026.12.08", "2026-12-08", "115/12/08", "08/12/2026", "08.12.2026"):
+            with self.subTest(date=d):
+                self.assertTrue(self.w.is_date(d))
+                self.assertEqual(self.rx.sub(lambda m: m.group(0) if self.w.is_date(m.group(0)) else "<P>",
+                                             "截止" + d + "。"), "截止" + d + "。")
+        for n in ("0912.34.56", "199/12/08", "099/12/08", "2026/13/08", "0912 345 678"):
+            with self.subTest(number=n):
+                self.assertFalse(self.w.is_date(n))
+        out = self.rx.sub(lambda m: m.group(0) if self.w.is_date(m.group(0)) else "<P>",
+                          "截止2026/12/08 電話02-2345-6789")
+        self.assertIn("2026/12/08", out)
+        self.assertNotIn("2345", out)
+        self.assertNotIn("02-", out, "the area code goes with the number")
+
+    def test_no_adapter_carries_its_own_unicode_bound_on_a_number(self):
+        import glob
+        own = []
+        for path in sorted(glob.glob(os.path.join(SCRIPTS, "*.py"))):
+            for line in open(path, encoding="utf-8").read().splitlines():
+                if re.search(r'\(\?<!\[\\w', line) and "\\d" in line:
+                    own.append(os.path.basename(path))
+        self.assertEqual(own, [], "a copy of the Unicode `\\w` bound is back — use `_withheld.phone(body)`")
+
+    def test_every_adapters_own_body_scrubs_through_the_shared_bounds(self):
+        import glob, ast
+        bodies = 0
+        call = re.compile(r'_withheld\.phone\((r"(?:[^"\\]|\\.)*")(?:,\s*not_after=("[^"]*"))?\)')
+        for path in sorted(glob.glob(os.path.join(SCRIPTS, "*.py"))):
+            for body, extra in call.findall(open(path, encoding="utf-8").read()):
+                bodies += 1
+                rx = self.w.phone(ast.literal_eval(body), ast.literal_eval(extra) if extra else "")
+                digits = "۰۹۱۲۳۴۵۶۷۸" if "۰" in body else "0912345678"
+                for s in ("聯絡人" + digits, "هاتف" + digits, "тел" + digits, digits + "聯絡"):
+                    with self.subTest(adapter=os.path.basename(path), text=s):
+                        self.assertNotIn(digits, rx.sub("<P>", s))
+        self.assertGreaterEqual(bodies, 103, "the adapters using `_withheld.phone` have vanished — real, or quiet")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

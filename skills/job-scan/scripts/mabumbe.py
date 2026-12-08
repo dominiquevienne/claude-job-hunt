@@ -63,6 +63,7 @@ import datetime as dt
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -91,7 +92,7 @@ DEADLINE_RES = (
     re.compile(r"(?:apply|applications?\s+(?:should|must|to)\s+be\s+(?:sent|submitted|received))\s+(?:before|by|not\s+later\s+than|on\s+or\s+before)\s+(?P<d>\d{1,2}(?:st|nd|rd|th)?\s+(?:" + MONTHS + r")[,\s]+\d{4}|\d{1,2}[/.]\d{1,2}[/.]\d{4})", re.I),
 )
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 APPLY_RE = re.compile(r"<a\b[^>]*>\s*(?:click\s+here\s+to\s+apply|apply\s+(?:here|now|online))[^<]*</a>", re.I)
 _PACE = Pace(HOST, own=2.0)
 

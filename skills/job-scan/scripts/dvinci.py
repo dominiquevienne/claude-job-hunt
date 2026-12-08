@@ -54,6 +54,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -73,7 +74,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «02772-603 515», «+49 (0)40 …»: 8+ digits with the separators German numbers use
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «02772-603 515», «+49 (0)40 …»: 8+ digits with the separators German numbers use
 LIST_RE = re.compile(r"var\s+DvinciData\s*=\s*\{\s*\"?jobPublications\"?\s*:\s*")
 ONE_RE = re.compile(r"var\s+DvinciData\s*=\s*\{\s*\"?jobPublication\"?\s*:\s*")
 AD_RE = re.compile(r"^/([a-z]{2})/jobs/(\d+)(?:/[^/]*)?/?$")

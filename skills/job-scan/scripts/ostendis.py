@@ -50,6 +50,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import time
 import urllib.error
@@ -70,7 +71,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «+41 62 767 88 00», «062 767 88 00»: 8+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «+41 62 767 88 00», «062 767 88 00»: 8+ digits with separators
 TOKEN_RE = re.compile(r"^[a-z0-9]{32}$")
 LOADER_TOKEN_RE = re.compile(r'<script[^>]*src="https://odm\.ostendis\.com/ojp/assets/loader"[^>]*\bdata-token="([a-z0-9]{32})"|<script[^>]*\bdata-token="([a-z0-9]{32})"[^>]*src="https://odm\.ostendis\.com/ojp/assets/loader"', re.S)
 EMBED_RE = re.compile(r'OSTENDISJOBS\.embed\(\s*"([a-z0-9]{32})"\s*,[^"]*"([A-Za-z]{2})"', re.S)

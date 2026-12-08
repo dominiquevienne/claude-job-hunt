@@ -40,6 +40,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -58,7 +59,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$])\+?\d[\d\s().\-]{7,}\d(?!\w)")   # an international shape: 9+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$")   # an international shape: 9+ digits with separators
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9\-]*$")
 CARD_RE = re.compile(r'<a class="font-semibold text-lg[^"]*" href="(/[^"]+)"[^>]*>([^<]+)</a>(.*?)(?=<a class="font-semibold text-lg|</section>|<h2|$)', re.S)
 TOOLTIP_RE = re.compile(r'aria-label="([^"]*)"')

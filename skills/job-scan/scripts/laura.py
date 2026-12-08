@@ -42,6 +42,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -72,7 +73,7 @@ DESC_LOOSE_RE = re.compile(r"<div class='job_description'[^>]*>(.*)", re.S)
 PERIOD_RE = re.compile(r"<span class='se_text'>([^<]*)</span><span class='se_date'>([^<]*)</span>")
 LOGO_RE = re.compile(r"<div class=\"applicant_logo\">.*?<img[^>]*\balt=\"([^\"]*)\"", re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 _PACES = {}
 TENANT = {"host": None}
 

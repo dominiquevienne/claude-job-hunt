@@ -46,6 +46,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import time
 import urllib.error
@@ -65,7 +66,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 PAGE_SIZE = 20   # the service's cap on $top
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$])\+?\d[\d\s().\-]{7,}\d(?!\w)")   # an international shape: 9+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$")   # an international shape: 9+ digits with separators
 GUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 CCID_RE = re.compile(r"^[0-9]{8}_[0-9]{6}$")
 LANG_RE = re.compile(r"^[a-z]{2}_[A-Z]{2}$")

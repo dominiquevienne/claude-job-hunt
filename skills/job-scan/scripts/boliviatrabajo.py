@@ -32,6 +32,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -58,7 +59,7 @@ STATED_RE = re.compile(r"([\d.,]+)\s*ofertas publicadas")
 LAST_RE = re.compile(r"page=(\d+)")
 LD_RE = re.compile(r"<script[^>]*ld\+json[^>]*>(.*?)</script>", re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{5,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{5,}\d")
 MONTHS = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "set": 9, "oct": 10, "nov": 11, "dic": 12,
           "jan": 1, "apr": 4, "aug": 8, "dec": 12}   # the list writes «12 Sep 2026» and «01 Aug 2026» — English abbreviations beside Spanish ones
 DATE_RE = re.compile(r"(\d{1,2})\s+([A-Za-z]{3})\w*\s+(\d{4})")

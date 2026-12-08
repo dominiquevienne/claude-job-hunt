@@ -49,6 +49,7 @@ import html as htmlmod
 import http.cookiejar
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -91,7 +92,7 @@ STREET_WORD = r"(?:road|rd|street|st|lane|ln|avenue|ave|way|drive|dr|close|place
 STREET_RE = re.compile(r"^\d+[\w\-/ ]*$|\b" + STREET_WORD + r"\.?(?:\s+(?:east|west|north|south))?$", re.I)
 STREET_IN_RE = re.compile(r"\b\d+[\w\-/]*(?:\s+[A-Za-z'\-]+){0,4}?\s+" + STREET_WORD + r"\b(?:\s+(?:east|west|north|south))?", re.I)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$£€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$£€")
 COUNTRY_NAMES = {"united kingdom": "GB", "uk": "GB", "great britain": "GB", "england": "GB", "scotland": "GB", "wales": "GB",
                  "northern ireland": "GB", "ireland": "IE", "republic of ireland": "IE", "united states": "US", "usa": "US",
                  "australia": "AU", "new zealand": "NZ", "canada": "CA", "germany": "DE", "france": "FR", "netherlands": "NL",

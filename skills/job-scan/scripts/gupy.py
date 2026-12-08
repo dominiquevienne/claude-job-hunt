@@ -51,6 +51,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -73,7 +74,7 @@ NEXT_RE = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)<
 COUNT_RE = re.compile(r"\b(\d[\d.]*)\s+vagas?\b", re.I)
 COUNTRIES = {"brasil": "BR", "brazil": "BR", "argentina": "AR", "chile": "CL", "colombia": "CO", "colômbia": "CO", "méxico": "MX", "mexico": "MX", "portugal": "PT", "peru": "PE", "perú": "PE", "uruguai": "UY", "uruguay": "UY", "paraguai": "PY", "paraguay": "PY", "estados unidos": "US"}
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 _PACES = {}
 TENANT = {"host": None}
 

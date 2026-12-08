@@ -54,6 +54,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -73,7 +74,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «030 884 940 400», «+49 (0)30 …»: 8+ digits with the separators German numbers use
+PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")   # «030 884 940 400», «+49 (0)30 …»: 8+ digits with the separators German numbers use
 DATE_RE = re.compile(r"\b\d{1,2}\.\d{1,2}\.\d{2,4}\b")                       # «ab 01.10.2026» is a date, not a telephone — it stays
 ID_LIST_RE = re.compile(r"complete_job_id_list\s*=\s*(?:jobs_selected\s*=\s*)?\[([\d\s,]*)\]")
 CARD_RE = re.compile(r'<div class="matchElement" id="job_id_(\d+)">(.*?)(?=<div class="matchElement"|<div class="pagination)', re.S)

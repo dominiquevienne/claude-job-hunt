@@ -36,6 +36,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -65,7 +66,7 @@ DIV_RE = re.compile(r"<div\b|</div>", re.I)
 QUICK_RE = re.compile(r'<tr class="quick-info-([a-z\-]+)">(.*?)</tr>', re.S)
 PEOPLE_ROWS = ("union-representative", "contact", "contacts", "contact-person", "contact-persons")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$€")
 COUNTRIES = {"sverige": "SE", "sweden": "SE", "norge": "NO", "norway": "NO", "danmark": "DK", "denmark": "DK", "finland": "FI", "suomi": "FI",
              "island": "IS", "iceland": "IS", "tyskland": "DE", "germany": "DE", "storbritannien": "GB", "united kingdom": "GB"}
 _PACES = {}

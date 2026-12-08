@@ -58,6 +58,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -90,7 +91,7 @@ STATED_RE = re.compile(r'Empleos\s+\d[\d,.]*\s+a\s+\d[\d,.]*\s+de\s+([\d,.]+)')
 TENEMOS_RE = re.compile(r'Tenemos\s*<strong>\s*([\d,.]+)\s*ofertas')
 H4_RE = re.compile(r'<h4[^>]*>(.*?)</h4>(.*?)(?=<h4|<div class="row">\s*<div class="col-xs-12 aplicar)', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 NO_SALARY = {"", "-", "--", "----------", "-----", "n/a", "no especificado"}
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

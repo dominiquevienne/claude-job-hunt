@@ -84,6 +84,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -111,8 +112,8 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # POUVAIT PAS atteindre `0700 123 456` — une regle d'expurgation DECORATIVE, et
 # c'est la garde qui l'a trouvee, pas la relecture.** Ancree quand meme, parce
 # qu'une regle large mordrait les references d'annonce (`TKR/09/26/46`).
-TEL_RE = re.compile(
-    r"(?<![\w])(?:\+?93[\s\-.]?)?0?7\d{2}[\s\-.]?\d{3}[\s\-.]?\d{3}(?![\w])")
+TEL_RE = _withheld.phone(
+    r"(?:\+?93[\s\-.]?)?0?7\d{2}[\s\-.]?\d{3}[\s\-.]?\d{3}")
 # **La sentinelle d'absence de ce board : la chaine `"undefined"`.**
 VIDES = ("", "null", "undefined", "none", "n/a")
 # #183 : le critere de sexe ne sort pas. `any` n'est pas un critere.

@@ -52,6 +52,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -115,7 +116,7 @@ VIEWS_RE = re.compile(r'class="job-views">\s*[^\d<]*(\d+)\s*views')
 NEXT_RE = re.compile(r'href="(https://eritreajobsearch\.com/job-vacancy-eritrea/page/(\d+)/[^"]*)"')
 DESC_RE = re.compile(r'<div class="job-detail-description">\s*<h3 class="title">[^<]*</h3>(?P<body>.*?)(?=<div class="job-detail-(?!description)|<aside|<div class="sidebar)', re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 _PACE = Pace(HOST, own=2.0)
 
 

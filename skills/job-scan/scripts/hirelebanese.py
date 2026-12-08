@@ -82,6 +82,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -118,7 +119,7 @@ STATED_RE = re.compile(r"Job Posts\s*(\d[\d,]*)\s*-\s*(\d[\d,]*)\s*of\s*(\d[\d,]
 FACET_RE = re.compile(r'<a href="\.\./searchresults\.aspx\?([^"]+)"[^>]*>(?:<img[^>]*>)?([^<]*)</a>\s*\((\d+)\)')
 POSTED_RE = re.compile(r"Posted at\s+([A-Za-z]{3})\w*\s+(\d{1,2}),\s*(\d{4})")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")
+RUN_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{5,}\d")
 # #1620: the Lebanese plan is 8 digits in national form, 7 for an old mobile without its 0.
 # At 9, the whole board of 2026-12-07 let 52 telephone numbers out in clear (54 runs of 7-8
 # digits, the other 2 dates); at 7 with the two discriminants below, the 52 are withheld,

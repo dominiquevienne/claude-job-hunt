@@ -75,6 +75,7 @@ import email.utils
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -101,9 +102,9 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # RTCN). Une regle plus large mord `9001-2015` et `22000-2018` — des normes ISO —
 # et imprimer `[telephone withheld]` sur une certification est une affirmation
 # sur l'employeur que le board n'a jamais faite. Eprouvee dans les deux sens.
-TEL_RE = re.compile(
-    r"(?<![\w])(?:\+?90[\s\-.]?)?\(?0?\)?[\s\-.]?(?:5\d{2}|392)\)?"
-    r"[\s\-.]?\d{3}[\s\-.]?\d{2}[\s\-.]?\d{2}(?![\w])")
+TEL_RE = _withheld.phone(
+    r"(?:\+?90[\s\-.]?)?\(?0?\)?[\s\-.]?(?:5\d{2}|392)\)?"
+    r"[\s\-.]?\d{3}[\s\-.]?\d{2}[\s\-.]?\d{2}")
 # l'identite d'un avis est le segment NUMERIQUE de son adresse, jamais son slug
 LIEN_RE = re.compile(r"https?://" + re.escape(HOST) + r"/([a-z0-9][a-z0-9\-]*)/(\d+)/")
 ITEM_RE = re.compile(r"<item>(.*?)</item>", re.S)

@@ -84,6 +84,7 @@ import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import time
 import urllib.error
@@ -103,7 +104,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-RUN_RE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s().\-/]{5,}\d(?!\w)")    # a digit run long enough to be a number someone dials
+RUN_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{5,}\d")    # a digit run long enough to be a number someone dials
 DATE_RE = re.compile(r"\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}|\d{4}-\d{2}-\d{2}")
 # #1620: NOT measured -- on 2026-12-07 `api.php?action=get_jobs` answered 200 with 0 bytes
 # three times (#1625), so there was no corpus. Syria's plan writes 10 digits nationally

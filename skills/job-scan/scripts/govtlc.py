@@ -56,6 +56,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -74,7 +75,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
 # the two forms a notice uses to tell an applicant where to write; an address is never carried
 BOX_RE = re.compile(r"\bP\.?\s?O\.?\s?Box\s+[\w-]+", re.I)
 STREET_RE = re.compile(r"\b\d{1,4}[A-Za-z]?,?\s+[A-Z][\w'’-]*(?:\s+[A-Z][\w'’-]*)?\s+"

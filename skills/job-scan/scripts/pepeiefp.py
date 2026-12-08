@@ -57,6 +57,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -75,7 +76,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")   # «(+238) 261 64 46»: the paren comes BEFORE the plus here
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")   # «(+238) 261 64 46»: the paren comes BEFORE the plus here
 REF_RE = re.compile(r"^\d{1,4}/\d{4}$")        # «176/2024» is the platform's filing number, and it has the shape of a phone number
 TABLE_RE = re.compile(r"<table[^>]*>(.*?)</table>", re.S)
 HEAD_RE = re.compile(r"<thead>(.*?)</thead>", re.S)

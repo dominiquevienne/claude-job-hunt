@@ -51,6 +51,7 @@ import html as htmlmod
 import http.cookiejar
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -69,7 +70,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 PAGE_SIZE = 25
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$])\+?\d[\d\s().\-]{7,}\d(?!\w)")   # an international shape: 9+ digits with separators
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$")   # an international shape: 9+ digits with separators
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_\-]*$", re.I)
 LANG_RE = re.compile(r"^[a-z]{2}(?:-[A-Za-z]{2,4})?$")
 PORTAL_RE = re.compile(r"^/([a-z]{2}(?:-[A-Za-z]{2,4})?)/([^/]+)/([^/]+)/?$")

@@ -58,7 +58,12 @@ import re as _re
 # telephone candidate that CONTAINED a date shape -- `+996 551 90-93-93` and
 # `0(701)-86-06-04` crossed it on Lalafo's real corpus. A candidate is spared only if it
 # IS, whole, a valid date: day 1-31, month 1-12, a four-digit year 1900-2100.
-_DATE_WHOLE = _re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})")
+# #1812 (2026-12-08): year first is also written with `/` and `.` («2026/12/08», the Taiwanese
+# and Japanese form: 116 of 117 candidates on 1 000 Taiwanese titles were dates), and the ROC
+# calendar writes a three-digit year first with `/` («115/12/08» = 2026-12-08), taken for
+# years 100-150 (2011-2061) only.
+_DATE_WHOLE = _re.compile(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})"
+                          r"|(\d{3})/(\d{1,2})/(\d{1,2})")
 
 
 def is_date(s):
@@ -79,6 +84,9 @@ def _one_date(s):
     m = _DATE_WHOLE.fullmatch(s.strip())
     if not m:
         return False
+    if m.group(7):
+        y, mo, d = int(m.group(7)), int(m.group(8)), int(m.group(9))
+        return 1 <= d <= 31 and 1 <= mo <= 12 and 100 <= y <= 150
     if m.group(1):
         y, mo, d = m.group(1), int(m.group(2)), int(m.group(3))
     else:
@@ -387,3 +395,33 @@ def withheld_a_contact(names, reached_a_person=False):
             "`contacts_withheld` guess: read as a contact the record over-declares, "
             "read as anything else it hides a removal." % (", ".join(unknown),))
     return bool(contacts) or bool(reached_a_person)
+
+
+# ---------------------------------------------------------------------------------------
+# THE BOUNDS OF A PHONE NUMBER IN FREE TEXT — one definition for every adapter. #1812.
+#
+# 103 adapters carried their own `(?<![\w/…])<body>(?!\w)`. **In Python 3 `\w` is Unicode**:
+# a CJK character, an Arabic, Persian, Cyrillic or Thai letter all count as `\w`, so a number
+# written against one — «聯絡人王先生0912345678», «هاتف0912345678», «тел0912345678», or
+# «0912345678聯絡» — failed the bound and WENT OUT UNSCRUBBED. Measured by `ab` on 2026-12-08
+# building `taiwanjobs.py` (#1810): a recruiter's number glued to a supervisor's name.
+#
+# - LEFT: no ASCII letter, no underscore, no digit of any script before the number. An ASCII
+#   letter still protects a reference code («REF12345678»); a letter of any other script no
+#   longer shields a number. `/` is gone from the bound: «Tel/0912 345 678» is a number. The
+#   cost, stated: an id ending a URL path in free text is withheld too — a lost id, never a
+#   leaked number. `not_after` keeps an adapter's own guard against a price («$», «€», «£»).
+# - RIGHT: the same class, for the same reason.
+# - A DATE IS NOT DECIDED HERE. The pattern finds candidates; `is_date` above spares one that
+#   IS a date or a range of two (#1609). A guard inside the pattern would cut
+#   «01.10.2026 - 31.10.2026» in two and withhold the second half.
+# - EACH ADAPTER KEEPS ITS OWN BODY — which separators, how many digits — tuned per country,
+#   with the reasons in the comments beside each call.
+PHONE_LEFT_CLASS = r"A-Za-z_\d"
+
+
+def phone(body, not_after=""):
+    """The adapter's own `body` between the shared ASCII bounds. `not_after`: extra
+    characters that may not precede the number (an adapter's price guard)."""
+    extra = "".join("\\" + c if c in "\\]^-" else c for c in not_after)
+    return _re.compile(r"(?<![" + PHONE_LEFT_CLASS + extra + r"])" + body + r"(?![A-Za-z_\d])")

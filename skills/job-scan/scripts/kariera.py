@@ -50,6 +50,7 @@ import argparse
 import html
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -81,7 +82,7 @@ SM_RE = re.compile(r"<url>\s*<loc>([^<]+)</loc>\s*(?:<lastmod>([^<]+)</lastmod>)
 BLOCK_RE = re.compile(r'<div class="offer-label">\s*(.*?)\s*</div>\s*(.*?)</div>\s*(?:<a href="#" class="btn-label-more">[^<]*</a>\s*)?</div>\s*</li>', re.S)
 SECTION_RE = re.compile(r'<h([23])[^>]*>\s*(.*?)\s*</h\1>(.*?)(?=<h[23]|<div class="offer-detail-bottom|</section>|<footer)', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().-]{6,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 LABELS = {"miesto práce": "location", "ponúkaný plat (základná mzda)": "salary_text", "ponúkaný plat": "salary_text", "druh pracovného pomeru": "contract",
           "termín nástupu do práce": "start", "minimálne požadované vzdelanie": "education", "jazykové znalosti": "languages", "znalosti": "skills"}
 SECTIONS = {"informácie o pracovnom mieste": "description", "benefity a ďalšie výhody": "benefits", "informácie pre uchádzača": "applicant_info",

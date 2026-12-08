@@ -52,6 +52,7 @@ import argparse
 import html as htmlmod
 import json
 import re
+import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
 import urllib.error
 import urllib.parse
@@ -93,7 +94,7 @@ EXPIRY_RE = re.compile(r"Date d'expiration\s*:\s*(?:</[^>]+>\s*)*(\d{2}/\d{2}/\d
 DESC_RE = re.compile(r'et_pb_code_2_tb_body[^>]*>\s*<div class="et_pb_code_inner">(.*?)</div>\s*</div>\s*</div>\s*</div>', re.S)
 LDJSON_RE = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = re.compile(r"(?<![\w/$€])\+?\d[\d\s().\-]{7,}\d(?!\w)")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€")
 FORM_RE = re.compile(r"https?://(?:forms\.gle|docs\.google\.com/forms)/\S+")   # the application form is the apply link
 _PACE = Pace(HOST, own=2.0)
 
