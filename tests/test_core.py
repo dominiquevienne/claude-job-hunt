@@ -48582,7 +48582,10 @@ class ALabelFromProseAssertsARouteNobodyDeclared(unittest.TestCase):
     #  DECLARE `script: careersgy.py`. Son etiquette vient donc d'un CHAMP et
     #  plus de sa prose, ce que cette classe exige. Son nom reste dans
     #  `LABELLED`, une correction citant ce qu'elle corrige.**
-    DECLARED = ("jwennjob", "careers-gy")
+    #  **ET `sociumjob` EN SORT, le 2026-12-08 : #783 livre `sociumjob.py`,
+    #  et sa fiche DECLARE `script: sociumjob.py`. Meme raison, meme regle :
+    #  son nom reste dans `LABELLED`.**
+    DECLARED = ("jwennjob", "careers-gy", "sociumjob")
 
     def _cb(self):
         import importlib.util
@@ -73337,6 +73340,78 @@ class MyJobMuReadsItsSitemapAndSaysWhenTheListStatesMore(unittest.TestCase):
         self.assertEqual([(r["employer"], r["employer_disclosed"]) for r in rows],
                          [("CYBERVADIS (Mauritius) Ltd", True), (None, False)])
         self.assertNotIn("712", json.dumps(rows))
+
+
+class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.TestCase):
+    """#783, measured LIVE 2026-12-08: `sociumjob.com/sitemap.xml` lists 124 `/jobs/<slug>-<13 digits>` among 890
+    `<loc>`, from 2022 on; a recent advert's JobPosting has `validThrough`, a 2023 one has none; `addressCountry`
+    is a database id. INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t783_so", os.path.join(SCRIPTS, "sociumjob.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    B = "https://sociumjob.com"
+    SITEMAP = (f"<urlset><url><loc>{B}/jobs/acheteur-(se)-food-lagardere-1796213111252</loc><lastmod>2026-12-02T12:05:11Z</lastmod></url>"
+               f"<url><loc>{B}/jobs/comptable-mtn-ci-1697036663249</loc><lastmod>2023-10-12T12:37:49Z</lastmod></url>"
+               f"<url><loc>{B}/jobs/ancien-poste-1600000000000</loc><lastmod>2024-01-01T00:00:00Z</lastmod></url>"
+               f"<url><loc>{B}/entreprises/lagardere</loc></url><url><loc>{B}/emploi-dakar/comptable</loc></url></urlset>")
+
+    @staticmethod
+    def _ad(closes):
+        jp = {"@type": "JobPosting", "title": "Acheteur (se) Food", "datePosted": "2026-12-02T00:00:00.000Z",
+              "employmentType": "CDI", "hiringOrganization": {"name": "LAGARDERE TRAVEL RETAIL SENEGAL"},
+              "jobLocation": {"address": {"addressLocality": "Dakar", "addressRegion": "65df328da27359488292b4a6",
+                                          "addressCountry": "65df328da27359488292b4a6"}},
+              "description": "<p>Écrire à rh@example.sn</p>"}
+        if closes:
+            jp["validThrough"] = closes + "T00:00:00.000Z"
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _run(self, fn, ns):
+        mod = self._mod()
+        def fake(url):
+            if url.endswith("/sitemap.xml"):
+                return 200, self.SITEMAP
+            if url.endswith("1796213111252"):
+                return 200, self._ad("2099-12-16")
+            if url.endswith("1600000000000"):
+                return 200, self._ad("2024-02-01")
+            return 200, self._ad(None)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                getattr(mod, fn)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
+
+    def test_discover_keeps_only_the_advert_addresses_and_filters_on_lastmod(self):
+        rows, err, rc = self._run("cmd_discover", argparse.Namespace(since=None))
+        self.assertEqual([r["id"] for r in rows], ["1796213111252", "1697036663249", "1600000000000"])
+        rows, err, rc = self._run("cmd_discover", argparse.Namespace(since="2026-11-01"))
+        self.assertEqual([r["id"] for r in rows], ["1796213111252"])
+
+    def test_search_skips_the_past_deadline_emits_the_undated_and_says_both(self):
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=False))
+        self.assertEqual(([r["id"] for r in rows], rc), (["1796213111252", "1697036663249"], 0), err)
+        self.assertEqual([r["closes"] for r in rows], ["2099-12-16", None])
+        self.assertIn("1 past their validThrough (skipped)", err)
+        self.assertIn("1 with no validThrough", err)
+        r = rows[0]
+        self.assertEqual((r["country"], r["location"], r["employer"], r["posted"]),
+                         (None, "Dakar", "LAGARDERE TRAVEL RETAIL SENEGAL", "2026-12-02"))
+        self.assertNotIn("65df328d", json.dumps(rows))
+        self.assertNotIn("rh@", json.dumps(rows))
+
+    def test_with_expired_emits_the_past_deadline_flagged(self):
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=True))
+        self.assertEqual([(r["id"], r.get("expired")) for r in rows],
+                         [("1796213111252", None), ("1697036663249", None), ("1600000000000", True)])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
