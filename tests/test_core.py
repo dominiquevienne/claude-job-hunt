@@ -5721,7 +5721,7 @@ class TheDeclaredDuplicateIsALedgerId(unittest.TestCase):
                                 "change or this went quiet")
         # the skill names boards in prose, so match on the board's own words
         WORDS = {"jobroom": "job-room", "francetravail": "france travail",
-                 "labonnealternance": "la bonne alternance"}
+                 "labonnealternance": "la bonne alternance", "angajat_md": "angajat.md"}
         missing = [e for e in emitters
                    if WORDS.get(e, e.replace("_", " ")) not in skill]
         self.assertEqual(missing, [],
@@ -12497,6 +12497,77 @@ class KariyerKktcSaysZeroWithItsNewestDateAndNeverReadsTheMenu(unittest.TestCase
         self.assertIsNone(code, err)
         self.assertEqual(rows, [])
         self.assertIn("0 open today — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
+
+
+class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
+    """**`angajat_md.py`, 2026-12-08 (#1498).** `POST api.angajat.md/Search/GetJobOffers` takes
+    `pageFrom` as a RECORD OFFSET; the answer states `rowCount`; relayed offers carry their own
+    `jobOfferLink`; contacts ride in every record and must never leave it. Mutated (`-B`, detached
+    copy): the offset advanced by one page number instead of a page of records → reddens (the fake
+    refuses an offset the count does not cover); the walk stopped at offset == `rowCount` → reddens (the
+    repeat pushed the fourth offer to offset 4); the dedup removed → reddens; `companyEmail` emitted
+    → reddens; `duplicate_of` dropped from a Rabota.md relay → reddens; `byAgreement` no longer winning over `salaryType` → reddens; a relayed offer given
+    the portal's own address → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_angajat_md", os.path.join(SCRIPTS, "angajat_md.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _offer(i, **kw):
+        o = {"id": "id-%d" % i, "occupationName": "Contabil %d" % i, "companyName": "SRL %d" % i,
+             "regionNameRo": "CHIŞINĂU", "childRegionNameRo": "BOTANICA", "occupationCode": "241101",
+             "numberOfJobs": 2, "publishedDate": "2026-12-07T11:48:59.35", "createdDate": "2026-12-07T00:00:00",
+             "minSalary": 9000.0, "maxSalary": 12000.0, "salaryType": True, "byAgreement": False,
+             "minWorkExperience": 1, "externalSystemId": None, "externalSystemName": None, "jobOfferLink": None,
+             "companyEmail": "hr@example.md", "companyPhone": "+37322000000", "email": "a@example.md",
+             "companyWebsite": "example.md", "description": "Scrieți la hr@example.md", "companyDescription": "x"}
+        o.update(kw)
+        return o
+
+    def test_the_search_is_walked_by_offset_to_the_count_it_states(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        relayed = self._offer(3, externalSystemId="ext-1", externalSystemName="Rabota.md",
+                              jobOfferLink="https://rabota.md/ro/locuri-de-munca/contabil/1", salaryType=True, byAgreement=True)
+        pages = {0: [self._offer(1), self._offer(2, salaryType=False)],
+                 2: [self._offer(2, salaryType=False), relayed],
+                 4: [self._offer(4)]}
+        asked = []
+
+        def post(offset, size):
+            asked.append(offset)
+            if offset not in pages or size != 2:
+                raise AssertionError(f"asked an offset the count does not cover: {offset}")
+            return 200, json.dumps({"results": pages[offset], "rowCount": 4, "firstRowOnPage": 99, "pageCount": 0})
+        mod.post = post
+        out, err, code = io.StringIO(), io.StringIO(), None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, max_pages=50))
+            except SystemExit as e:
+                code = e.code
+        self.assertIsNone(code, err.getvalue())
+        self.assertEqual(asked, [0, 2, 4])
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["id-1", "id-2", "id-3", "id-4"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["employer"], rows[0]["region"], rows[0]["published"],
+                          rows[0]["pay_min"], rows[0]["pay_max"], rows[0]["pay_kind"], rows[0]["posts"]),
+                         ("https://angajat.md/jobPosition/id-1", "Contabil 1", "SRL 1", "CHIŞINĂU", "2026-12-07",
+                          9000, 12000, "fixed", 2))
+        self.assertEqual(rows[1]["pay_kind"], "negotiable")
+        self.assertEqual((rows[2]["url"], rows[2]["relayed_from"], rows[2]["pay_kind"], rows[2]["duplicate_of"]),
+                         ("https://rabota.md/ro/locuri-de-munca/contabil/1", "Rabota.md", "by_agreement", "rabotamd:1"))
+        self.assertEqual([r["duplicate_of"] for r in rows if r["id"] != "id-3"], [None, None, None])
+        for r in rows:
+            self.assertFalse({"companyEmail", "companyPhone", "email", "companyWebsite", "description",
+                              "companyDescription"} & set(r), r)
+            self.assertNotIn("@", json.dumps(r))
+        self.assertIn("3 request(s) of 2: **4 distinct offer(s) emitted**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("1 relayed from another system, 1 naming a Rabota.md advert (`duplicate_of`). An offer is not a post: 8 post(s) over them.", err.getvalue())
+        self.assertIn("4 read, the search states 4 — equal.", err.getvalue())
 
 
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
