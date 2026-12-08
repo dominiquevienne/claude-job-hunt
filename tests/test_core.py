@@ -75988,5 +75988,326 @@ class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.
             mod.cmd_list(argparse.Namespace(limit=None, max_pages=300))
         self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
 
+
+class JobBankCanadaWalksOneScopeAgainstItsStatedCount(unittest.TestCase):
+    """#1781: `jobbankca.py` reads `www.jobbank.gc.ca/jobsearch/jobsearch?…&sort=D&page=N`, 25
+    `<article id="article-N">` a page, against the «N results» page 1 states for the scope."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1781_jb", os.path.join(SCRIPTS, "jobbankca.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(pid, via="Job Bank"):
+        return ('<article id="article-%s" class="action-buttons"><a href="/jobsearch/jobposting/%s;'
+                'jsessionid=ABC.jobsearch74?source=searchresults" class="resultJobItem"><h3 class="title">'
+                '<span class="flag"><span class="new">New</span></span>'
+                '<span class="job-source job-source-icon-16"><span class="wb-inv">%s</span></span>'
+                '<span class="noctitle"> registered nurse\n </span></h3><ul class="list-unstyled">'
+                '<li class="date">December 08, 2026\n</li><li class="business">Clinique &amp; Co</li>'
+                '<li class="location"><span class="fas fa-map-marker-alt" aria-hidden="true"></span> '
+                '<span class="wb-inv">Location</span>\n Toronto (ON)\n</li>'
+                '<li class="salary"><span class="fa fa-dollar" aria-hidden="true"></span> Salary $40.00 hourly</li>'
+                '<li class="source"><span class="job-source job-source-icon-16"><span class="wb-inv">%s</span>'
+                '</span><span class="wb-inv">Job number:</span> <span class="fa fa-hashtag"></span> 37%s</li>'
+                '</ul></a></article>') % (pid, pid, via, via, pid)
+
+    def _page(self, ids, stated="27"):
+        head = ("<div>Remove keyword nurse %s results Sort by</div>" % stated) if stated is not None else ""
+        return head + "".join(self._card(i) for i in ids)
+
+    def _run(self, m, pages, limit=None, max_pages=40, timeouts=()):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("page=")[1])
+            if (n, asked.count(url)) in timeouts:
+                return None, "TimeoutError"
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        a = argparse.Namespace(keywords="nurse", province="ON", age=None, max_pages=max_pages, limit=limit)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(a, get)
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_reaches_the_stated_count_and_stops(self):
+        m = self._m()
+        p1 = self._page([str(50000000 + i) for i in range(25)])
+        p2 = self._page([str(50000000 + i) for i in range(24, 27)])   # one advert shifted by a live posting
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["59999999"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 27)
+        self.assertEqual(len(asked), 2)
+        self.assertIn("searchstring=nurse&fprov=ON&sort=D&page=2", asked[1])
+        self.assertIn("states 27 result(s)", err)
+
+    def test_a_card_is_read_whole_and_its_address_has_no_session(self):
+        m = self._m()
+        rec = m.adverts(self._card("50881910", via="CareerBeacon"))[0][1]
+        self.assertEqual(rec["url"], "https://www.jobbank.gc.ca/jobsearch/jobposting/50881910")
+        self.assertEqual((rec["title"], rec["posted"], rec["employer"]),
+                         ("registered nurse", "2026-12-08", "Clinique & Co"))
+        self.assertEqual((rec["location"], rec["salary"], rec["posted_via"], rec["job_number"]),
+                         ("Toronto (ON)", "$40.00 hourly", "CareerBeacon", "3750881910"))
+
+    def test_fewer_than_stated_is_partial_and_said(self):
+        m = self._m()
+        p1 = self._page([str(50000000 + i) for i in range(25)])
+        code, recs, err, _ = self._run(m, [p1, p1])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+        self.assertIn("2 fewer than the page states", err)
+
+    def test_the_page_bound_stops_the_walk_partial(self):
+        m = self._m()
+        pages = [self._page([str(50000000 + 25 * k + i) for i in range(25)], stated="100") for k in range(4)]
+        code, recs, err, asked = self._run(m, pages, max_pages=2)
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual((len(recs), len(asked)), (50, 2))
+        self.assertIn("--max-pages 2 reached", err)
+
+    def test_a_slow_page_is_asked_once_more_then_the_walk_stops_partial(self):
+        m = self._m()
+        pages = [self._page([str(50000000 + 25 * k + i) for i in range(25)], stated="75") for k in range(3)]
+        code, recs, err, asked = self._run(m, pages, timeouts={(2, 1)})
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 75)
+        code, recs, err, asked = self._run(m, pages, timeouts={(2, 1), (2, 2)})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+        self.assertIn("no answer twice", err)
+
+    def test_a_stated_count_with_a_thousands_comma_is_read_whole(self):
+        m = self._m()
+        self.assertEqual(m.stated(self._page(["50000001"], stated="2,493")), 2493)
+
+    def test_a_walk_cut_by_a_silent_page_is_partial_even_under_a_limit(self):
+        m = self._m()
+        pages = [self._page([str(50000000 + 25 * k + i) for i in range(25)], stated="75") for k in range(3)]
+        code, recs, err, _ = self._run(m, pages, limit=40, timeouts={(2, 1), (2, 2)})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+
+    def test_no_stated_count_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["50000001"], stated=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+
+
+class TanitjobsWalksItsListAgainstTheStatedCount(unittest.TestCase):
+    """#1787: `tanitjobs.py` reads `www.tanitjobs.com/jobs/?page=N`, the cards after the results
+    header (`sj-job-card`, featured ones included), against «N offres disponibles»."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t_tanit", os.path.join(SCRIPTS, "tanitjobs.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(jid, featured=False, date="08/12/2026", desc="Assurer le contrôle qualité."):
+        return ('<div class="sj-job-card%s" id="%s"><div class="sj-card-content"><div class="sj-card-title">'
+                '<a href="https://www.tanitjobs.com/job/%s/agent-qualite/">\n AGENT QUALITE\n</a></div>'
+                '<div class="sj-card-company"><a href="https://www.tanitjobs.com/job/%s/agent-qualite/"> wallys car </a>'
+                '<span class="sj-sep">&middot;</span> Tunis</div><div class="sj-card-desc"> %s </div>'
+                '<div class="sj-card-tags"><span class="sj-card-tag sj-loc">Tunis, Tunis, Tunisie</span>'
+                '<span class="sj-card-tag sj-type">CDI</span></div></div><div class="sj-card-right">'
+                '<span class="sj-card-date"> %s </span><a href="https://www.tanitjobs.com/job/%s/agent-qualite/" '
+                'class="sj-card-btn"> Voir Plus </a></div></div>') % (
+                    " sj-featured" if featured else "", jid, jid, jid, desc, date, jid)
+
+    def _page(self, ids, stated="27", before=()):
+        head = ('<p class="sj-results-count"><span>%s</span> offres disponibles</p>' % stated
+                if stated is not None else "")
+        pre = "".join(self._card(i) for i in before)        # a card BEFORE the header is not the list's
+        return pre + head + "".join(self._card(i) for i in ids)
+
+    def _run(self, m, pages, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("page=")[1]) if "page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get)
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_reaches_the_stated_count_and_stops(self):
+        m = self._m()
+        p1 = self._page([str(2000000 + i) for i in range(20)])
+        p2 = self._page([str(2000000 + i) for i in range(19, 27)])
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["2999999"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 27)
+        self.assertEqual(asked, [m.LIST, m.LIST + "?page=2"])
+        self.assertIn("states 27 offres", err)
+
+    def test_a_card_is_read_and_its_teaser_counted_never_copied(self):
+        m = self._m()
+        page = self._page([], stated="1") + self._card("2083215", desc="Écrire à rh@x.tn ou 98 123 456")
+        rec = m.cards(page)[0][1]
+        self.assertEqual((rec["title"], rec["employer"], rec["location"], rec["contract"], rec["posted"]),
+                         ("AGENT QUALITE", "wallys car", "Tunis, Tunis, Tunisie", "CDI", "2026-12-08"))
+        self.assertNotIn("rh@x.tn", json.dumps(rec))
+        self.assertGreater(rec["description_chars"], 20)
+
+    def test_a_featured_card_is_read_and_an_empty_date_is_none(self):
+        m = self._m()
+        page = self._page([], stated="1") + self._card("2083182", featured=True, date="")
+        (jid, rec), = m.cards(page)
+        self.assertEqual((jid, rec["posted"]), ("2083182", None))
+
+    def test_cards_before_the_results_header_are_not_the_lists(self):
+        m = self._m()
+        page = self._page(["2000001"], stated="1", before=["2016606"])
+        self.assertEqual([i for i, _ in m.cards(page)], ["2000001"])
+
+    def test_fewer_than_stated_is_partial_and_said(self):
+        m = self._m()
+        p1 = self._page([str(2000000 + i) for i in range(20)])
+        code, recs, err, _ = self._run(m, [p1, p1])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 20)
+        self.assertIn("7 fewer than the list states", err)
+
+    def test_a_stated_count_with_a_thousands_separator_is_read_whole(self):
+        m = self._m()
+        self.assertEqual(m.stated(self._page([], stated="2 934")), 2934)
+
+    def test_no_stated_count_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["2000001"], stated=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+
+
+class SajjilWalksItsListToThePagersLastPage(unittest.TestCase):
+    """#1790: `sajjil.py` reads `sajjil.gov.jo/opportunities?page=N`, 5 `result-item` a page, up to
+    the last page its pager names; `--details` reads each advert's deadline and drops the past."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1790_sj", os.path.join(SCRIPTS, "sajjil.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _item(oid, summary="مرافقة باص"):
+        return ('<div class="result-item"><div class="item-header"><div class="cont"><div class="title">'
+                '<span class="ml-3"> التعليم والتدريب </span></div><div class="title"><span class="ml-3">'
+                'المسمى الوظيفي: سكرتير اداري - مرافقة باص </span></div><div class="job"><strong> نوع\n'
+                ' الفرصة: فرصة تشغيل</strong></div></div><div class="pic"><h6><a href="javascript:void(0);">'
+                '<span class="badge"><span class="visually-hidden">البرنامج الوطني</span></span>'
+                '<img src="/x.png" alt=""><br/> روضة مراة الطفل </a></h6></div></div><div class="item-cont">'
+                '<h3>نبذة عن الفرصة</h3><p style="text-align: justify;">%s</p></div><div class="cont">'
+                '<div class="title"><strong> الدولة: الأردن</strong>&nbsp;&nbsp;<strong> المدينة: العاصمة'
+                '</strong>&nbsp;</div></div><div class="item-footer"><a class="item-btn-static" target="_blank"'
+                ' href="https://sajjil.gov.jo/opportunities/%s/info">عرض تفاصيل الفرصة</a></div></div>') % (summary, oid)
+
+    def _page(self, ids, last=2):
+        pager = "".join('<a class="page-link" href="http://sajjil.gov.jo/opportunities?page=%d">%d</a>' % (k, k)
+                        for k in range(2, last + 1))
+        return "".join(self._item(i) for i in ids) + pager
+
+    @staticmethod
+    def _info(closes):
+        return ("<div>تاريخ النشر: 2026-12-01</div><div>آخر موعد للتقديم : %s</div>" % closes) if closes else "<div></div>"
+
+    def _run(self, m, pages, infos=None, details=False, limit=None, max_pages=400):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url.endswith("/info"):
+                return 200, self._info((infos or {}).get(url.split("/")[-2]))
+            n = int(url.split("page=")[1]) if "page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        a = argparse.Namespace(details=details, limit=limit, max_pages=max_pages)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(a, get, today="2026-12-08")
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_stops_at_the_pagers_last_page(self):
+        m = self._m()
+        p1, p2 = self._page(["5", "4", "3", "2", "1"], last=2), self._page(["0"], last=2)
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["99"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 6)
+        self.assertEqual(asked, [m.LIST, m.LIST + "?page=2"])
+
+    def test_an_item_is_read_by_its_labels_and_its_summary_counted(self):
+        m = self._m()
+        (oid, rec), = m.items(self._item("57908", summary="اتصل 0791234567"))
+        self.assertEqual((rec["title"], rec["opportunity_type"], rec["employer"], rec["location"], rec["sector"]),
+                         ("سكرتير اداري - مرافقة باص", "فرصة تشغيل", "روضة مراة الطفل", "العاصمة", "التعليم والتدريب"))
+        self.assertNotIn("0791234567", json.dumps(rec, ensure_ascii=False))
+        self.assertEqual(rec["url"], "https://sajjil.gov.jo/opportunities/57908/info")
+
+    def test_an_item_without_the_programme_badge_still_names_its_employer(self):
+        m = self._m()
+        item = self._item("57907").replace(
+            '<span class="badge"><span class="visually-hidden">البرنامج الوطني</span></span>', "").replace(
+            "المدينة: العاصمة", "المدينة: ")
+        (oid, rec), = m.items(item)
+        self.assertEqual((rec["employer"], rec["location"]), ("روضة مراة الطفل", None))
+        (oid, rec), = m.items(self._item("57908"))
+        self.assertEqual(rec["employer"], "روضة مراة الطفل")     # the badge's hidden label is not the employer
+
+    def test_details_drop_an_advert_past_its_deadline_and_one_without(self):
+        m = self._m()
+        p1 = self._page(["3", "2", "1"], last=1)
+        code, recs, err, _ = self._run(m, [p1], infos={"3": "2026-12-14", "2": "2026-12-07"}, details=True)
+        self.assertIsNone(code)
+        self.assertEqual([r["id"] for r in recs], ["3"])
+        self.assertEqual((recs[0]["posted"], recs[0]["closes"]), ("2026-12-01", "2026-12-14"))
+        self.assertIn("1 past their deadline and 1 without one", err)
+
+    def test_a_deadline_of_today_is_still_open(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["1"], last=1)], infos={"1": "2026-12-08"}, details=True)
+        self.assertEqual(len(recs), 1)
+
+    def test_pages_the_pager_names_but_not_read_are_partial(self):
+        m = self._m()
+        p1 = self._page(["5", "4", "3", "2", "1"], last=3)
+        code, recs, err, _ = self._run(m, [p1, p1, p1])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertIn("1 page(s) of the pager not read", err)   # page 2 was read and brought nothing new
+
+    def test_a_silent_page_is_asked_once_more(self):
+        m = self._m()
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            return (None, "TimeoutError") if len(calls) == 1 else (200, self._page(["1"], last=1))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            m.cmd_jobs(argparse.Namespace(details=False, limit=None, max_pages=400), get, today="2026-12-08")
+        self.assertEqual(len(out.getvalue().splitlines()), 1)
+        self.assertEqual(calls, [m.LIST, m.LIST])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
