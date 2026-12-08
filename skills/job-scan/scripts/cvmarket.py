@@ -123,7 +123,6 @@ def first(pattern, block):
 def record(jid, block):
     """One ad, from the card's VISIBLE markup. The `data-event` analytics JSON on the same tag is
     NOT used: on 2026-12-08 its `item_id` and `item_name` belonged to another ad in 19 of 25 cards."""
-    block = re.sub(r'data-event="[^"]*"', "", block)
     h = HREF.search(block)
     if not h or h.group(2) != jid:
         return None
