@@ -804,6 +804,7 @@ board being covered and a card naming it.
 | ish.mehnat.uz (Uzbekistan) | `ish-mehnat-uz.md` | **Measured 2026-12-08 (#1824): the ministry's older portal — rules and root time out to our client; indeterminate, to be remeasured** (its current platform is Oson Ish, `osonish.md`) | — |
 | Job-Maldives.com (Maldives) | `job-maldives.md` | **Adapter `jobmaldives.py` SHIPPED 2026-12-08 (#1827): the JSON summary feed the page's own slider asks, newest first, back to a horizon — 849 posts in the 30 days to 2026-12-08, from an archive of 80 073 without expiry** (the linked Atom feed loops); no post page | — |
 | rabota.kz (Kazakhstan) | `rabota-kz.md` | **Adapter `rabotakz.py` SHIPPED 2026-12-08 (#1830): the whole list through its numbered pages — 7 474 vacancies emitted + 420 index entries without a record = the 7 894 it states**; no vacancy page, no description, no CV | — |
+| NZ Government Jobs (New Zealand) | `jobs-govt-nz.md` | **Adapter `jobsgovtnz.py` SHIPPED 2026-12-08 (#1839): the public service's results and its own pager form — 1 366 read against the 1 366 stated**; no vacancy page | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be

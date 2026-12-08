@@ -77359,7 +77359,7 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
     `cued`: its shortest number when that is below 7 — scrubbed only after a cue."""
 
     BARE7 = ("AF AG AR AW BB BM BN BO BS BT CD CV DO EC ER GY HR HU IR JM KE KY LC LK MM MU PA "
-             "PR PY SI SOL SY TL TT UY VC VE YE KZ").split()
+             "PR PY SI SOL SY TL TT UY VC VE YE KZ NZ").split()
     CUED = {"FK": 5, "KG": 5, "IR": 5, "KE": 5, "SR": 6, "LA": 6, "MM": 6, "SY": 6, "AR": 6,
             "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6, "KZ": 5}
 
@@ -77769,6 +77769,154 @@ class VagasEmitsASearchsAdvertsWhoseOwnValidThroughHasNotPassed(unittest.TestCas
         self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
 
 
+class JobsGovtNzWalksItsOwnPagerFormAgainstTheStatedTotal(unittest.TestCase):
+    """**`jobsgovtnz.py`, 2026-12-08 (#1839).** NZ Government Jobs: the server-rendered results, then
+    the page's OWN `resultsform` (`POST jncustomsearch.searchAction`, its hidden fields, `in_pg`,
+    `in_nav=next_set`) set after set, against «of N». No vacancy page is opened."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobsgovtnz", os.path.join(SCRIPTS, "jobsgovtnz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _row(i, title="Policy Analyst", agency="Ministry of Health", place="Wellington", lo="<MIN_SAL_PA>", hi="<MAX_SAL_PA>", href=None):
+        href = href or f"jncustomsearch.viewFullSingle?in_organid=16563&amp;in_jnCounter={i}"
+        return (f'<tr>\n\t\t<td class="job_title"><div class="position"><A HREF="{href}" onMouseOver="x">{title}</a></div>'
+                f'<div>at {agency}</div><div class="salary-range"><span class="minimum-sal">{lo}</span><span class="salary-divider"> - </span>'
+                f'<span class="maximum-sal">{hi}</span></div><div class="highlight Permanent Full time"></div></td>\n'
+                f'\t\t<td class="job_location">{place}</td>\n\t\t<td class="job_listed">08-Dec-2026</td>\n'
+                f'\t\t<td class="job_closing">15-Jan-2027</td>\n</tr>')
+
+    @staticmethod
+    def _page(rows, total, first=1, form=True):
+        head = f"<h3>Results {first} to {first + max(len(rows), 1) - 1} of {total}</h3>" if total is not None else ""
+        f = ('<FORM action="jncustomsearch.searchAction" method="POST" name="resultsform"><INPUT TYPE="hidden" NAME="in_organid" VALUE="16563">'
+             '<INPUT TYPE="hidden" NAME="in_jobDate" VALUE="All"><INPUT TYPE="hidden" NAME="in_pg" VALUE=""><INPUT TYPE="hidden" NAME="in_nav" VALUE=""></FORM>') if form else ""
+        return f"<html>{head}<table>{''.join(rows)}</table>{f}</html>"
+
+    def _run(self, mod, first, sets, max_pages=200):
+        """`sets`: {in_pg: [(code, body), …]} answered in order for each POST."""
+        asked = []
+
+        def get(url, form=None):
+            asked.append((url, dict(form) if form else None))
+            if form is None:
+                return first
+            q = sets.get(form["in_pg"], [])
+            return q.pop(0) if q else (200, self._page([], 5))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, max_pages=max_pages))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_pager_is_the_pages_own_form_and_the_total_is_read_in_full(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2, href="/jobs/Otago/21824", lo="80,000", hi="95,000")], 5))
+        sets = {"2": [(200, self._page([self._row(3), self._row(4)], 5, 3))], "4": [(200, self._page([self._row(5)], 5, 5))]}
+        recs, raw, err, code, asked = self._run(mod, first, sets)
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in recs], ["1", "21824", "3", "4", "5"])
+        self.assertEqual(asked[0], (mod.START, None))
+        self.assertEqual([u for u, _ in asked[1:]], [mod.ACTION, mod.ACTION])
+        self.assertEqual(asked[1][1], {"in_organid": "16563", "in_jobDate": "All", "in_pg": "2", "in_nav": "next_set"})
+        r = recs[1]
+        self.assertEqual(r["url"], "https://jobs.govt.nz/jobs/Otago/21824")
+        self.assertEqual(recs[0]["url"], "https://jobs.govt.nz/jobtools/jncustomsearch.viewFullSingle?in_organid=16563&in_jnCounter=1")
+        self.assertEqual((r["title"], r["employer"], r["place"], r["contract"]), ("Policy Analyst", "Ministry of Health", "Wellington", "Permanent Full time"))
+        self.assertEqual((r["pay_min"], r["pay_max"], r["currency"]), (80000.0, 95000.0, "NZD"))
+        self.assertEqual((recs[0]["pay_min"], recs[0]["currency"]), (None, None))
+        self.assertEqual((r["posted"], r["closes"]), ("2026-12-08", "2027-01-15"))
+        self.assertIn("**5 distinct vacancy(ies) emitted**", err)
+        self.assertIn("the page states 5 — read in full.", err)
+        self.assertNotIn("viewFullSingle", "".join(u for u, _ in asked[1:]))
+
+    def test_fewer_than_the_total_is_a_partial_run_with_its_reason(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2)], 7))
+        recs, raw, err, code, asked = self._run(mod, first, {"2": [(200, self._page([self._row(3), self._row(4)], 7, 3))]})
+        self.assertEqual((len(recs), code), (4, mod.EXIT_PARTIAL))
+        self.assertIn("**3 fewer read** (stopped: page 3 came back with no row twice, the second time after 10 s)", err)
+        self.assertIn("page 3: still empty", err)
+        self.assertEqual(self.slept, [mod.RETRY_WAIT])
+
+    def test_an_empty_set_that_fills_on_the_re_read_goes_on(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2)], 4))
+        sets = {"2": [(200, self._page([], 4)), (200, self._page([self._row(3), self._row(4)], 4, 3))]}
+        recs, raw, err, code, asked = self._run(mod, first, sets)
+        self.assertEqual(([r["id"] for r in recs], code), (["1", "2", "3", "4"], 0))
+        self.assertIn("page 2: 2 row(s) on the re-read", err)
+
+    def test_a_set_of_repeats_does_not_stop_the_walk(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2)], 4))
+        sets = {"2": [(200, self._page([self._row(1), self._row(2)], 4, 3))], "4": [(200, self._page([self._row(3), self._row(4)], 4, 5))]}
+        recs, raw, err, code, asked = self._run(mod, first, sets)
+        self.assertEqual((len(recs), code), (4, 0))
+        self.assertIn("2 repeat(s)", err)
+
+    def test_a_set_that_breaks_prints_what_was_read(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2)], 4))
+        recs, raw, err, code, asked = self._run(mod, first, {"2": [(503, "")]})
+        self.assertEqual((len(recs), code), (2, mod.EXIT_PARTIAL))
+        self.assertIn("**the walk broke** — page 2: HTTP 503", err)
+
+    def test_a_first_page_without_its_total_or_its_form_is_broken(self):
+        for first in ((200, self._page([self._row(1)], None)), (200, self._page([self._row(1)], 1, form=False)), (403, "")):
+            mod = self._mod()
+            with self.subTest(first=first[1][:40]):
+                recs, raw, err, code, asked = self._run(mod, first, {})
+                self.assertEqual((recs, code, len(asked)), ([], mod.EXIT_BROKEN, 1))
+
+    def test_a_contact_in_the_title_or_agency_is_withheld(self):
+        mod = self._mod()
+        first = (200, self._page([self._row(1, title="Driver, call 021 234 5678"), self._row(2, agency="DOC hr@doc.govt.nz"),
+                                   self._row(3, title="Analyst (Band 21-24), 2026/27")], 3))
+        recs, raw, err, code, asked = self._run(mod, first, {})
+        self.assertNotIn("234 5678", raw)
+        self.assertNotIn("hr@doc.govt.nz", raw)
+        self.assertEqual([r.get("withheld_fields") for r in recs], [["telephone"], ["e-mail"], None])
+        self.assertTrue(recs[0]["contacts_withheld"])
+        self.assertEqual(recs[2]["title"], "Analyst (Band 21-24), 2026/27")
+
+    def test_a_training_year_range_is_kept_and_a_number_beside_it_is_not(self):
+        # 2026-12-08: «Surgery Registrars - 2027-2028 - Wellington Region» lost its years to the scrub
+        mod = self._mod()
+        for s in ("Surgery Registrars - 2027-2028 - Wellington Region", "House Officers 2027 - 2028 Wellington",
+                  "Registrars 2026\u20132027"):
+            with self.subTest(text=s):
+                self.assertEqual(mod.scrub(s), (s, []))
+        for s in ("Call 2027 2099", "Ring 2027-1028", "Call 2027-2099", "Registrars 2027-2028 ph 04 385 5999",
+                  "Wellington office 385 5999", "Wellington office 3855999"):
+            with self.subTest(text=s):
+                out, took = mod.scrub(s)
+                self.assertEqual(took, ["telephone"])
+                self.assertNotIn("385 5999", out)
+                self.assertNotIn("3855999", out)
+                self.assertNotIn("2099", out)
+
+    def test_a_short_set_before_the_total_is_named(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2)], 4))
+        sets = {"2": [(200, self._page([self._row(3)], 4, 3))], "4": [(200, self._page([self._row(4)], 4, 5))]}
+        recs, raw, err, code, asked = self._run(mod, first, sets)
+        self.assertEqual((len(recs), code), (4, 0))
+        self.assertIn("**1 page(s) brought fewer than 2 rows before the total** — page (rows): 2 (1).", err)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
