@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-10-05 -->
 
-<!-- hosts: www.randstad.es, www.adecco.es, www.adecco.com, www.eurofirms.es, www.nortempo.com, nortempo.com, empleo.nortempo.com -->
+<!-- hosts: www.randstad.es, www.adecco.es, www.eurofirms.es -->
 <!-- script: none -->
 <!-- countries: ES -->
 <!-- host-forms-basis: seven host forms read and FOUR distinct rule states, one per agency — `www.randstad.es` read, 1 131 B, md5 dc2f00da97fb, `certain: True`, 23 `Disallow` to `*` plus thirteen named-bot groups of which the last is `User-agent: ClaudeBot` with `Disallow: /`, so `claude-user` falls under `*` and `identity()` returns «`claude-user` may fetch this path (`claudebot` may not)» — the 2026-09-07 decision doing its work; `www.adecco.es` **`unrecognised`** because `/robots.txt` answers 200 with 305 111 B whose md5 941cb6ab2055 is IDENTICAL to the home page's, `final_url` being `https://www.adecco.com/es-es` — an absence of rules, open, `certain: False`; `www.eurofirms.es` **`no-rules-tls`**, `certain: False`, the transport then naming the cause exactly — `SSL: CERTIFICATE_VERIFY_FAILED, certificate has expired` — and its apex `eurofirms.es` has NO A record on either public resolver; `www.nortempo.com` read, 116 B, WordPress's stock file, answering from the apex `nortempo.com`, while the offers host `empleo.nortempo.com` serves 67 B whose `Disallow:` is EMPTY — nothing closed, the third instance of that form in this pass after `inaem.aragon.es` at 70 B and `employtt.gov.tt` at 26 B · 2026-10-05 -->
@@ -158,3 +158,7 @@ certificate is precisely the kind of cause that gets fixed.
 Adecco's and Nortempo's entry points are identified and not enumerated. The
 Azure AD B2C front on Nortempo was named by the page and not followed: it is an
 identity provider, and this project creates no accounts.
+
+*2026-12-08 (#1025): Nortempo is shipped as `nortempo.py`, card `nortempo-es.md`. Its three host forms (`empleo.nortempo.com`, `www.nortempo.com`, `nortempo.com`) left this card's `hosts:` for that one, so that no host is declared by two cards (#1102). The measurement above, of 2026-10-05, is unchanged.*
+
+*Same day, same reason: `www.adecco.com` leaves this card's `hosts:` too. It is declared by `adecco-es.md` since Adecco Spain shipped (2026-12-07, `adecco.py --host es`), and the Spain page's generator reported the pair as a #1091 «DOUBLON DE HOTE». `www.adecco.es`, whose `/robots.txt` serves the home page, stays here as measured.*
