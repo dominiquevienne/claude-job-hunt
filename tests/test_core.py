@@ -13021,7 +13021,8 @@ class GszReadsTheVacancySearchAsADeclaredSampleAndNeverEmitsTheStreet(unittest.T
                                    "обл. Минская, р-н Солигорский, г. Солигорск, ул. Судиловского,8А") + pager,
             u(2): head + self._row(self._uid(2), "Директор", "ООО Элит", "г. Минск, р-н Октябрьский, д. 1",
                                    profession=False) + self._row(self._uid(1), "Уборщик", "ООО Санта", "г. Минск") + pager,
-            u(3): head + self._row(self._uid(3), "Доярка", "СПК Рассвет", "обл. Гродненская, д. Ивановка, ул. Лесная, д. 4") + pager,
+            u(3): head + '<div class="job-block v2 banner">Электронная ярмарка вакансий</div>'
+                  + self._row(self._uid(3), "Доярка", "СПК Рассвет", "обл. Гродненская, д. Ивановка, ул. Лесная, д. 4") + pager,
         }
 
     def _run(self, mod, pages, **kw):
