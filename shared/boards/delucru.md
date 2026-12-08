@@ -1,17 +1,17 @@
-# Board measurement — Delucru.md («www.delucru.md», Moldova): a national generalist — served, **«14 436 Locuri de muncă» stated**, per-category counts printed; **its rules refuse every query string (`Disallow: /*?*`, `/*?page*`)**, so a walk must use path-shaped pages only; no adapter yet
+# Board adapter — Delucru.md («www.delucru.md», Moldova): a national generalist, **«14 430 Locuri de muncă» stated**; **its rules refuse every query string (`Disallow: /*?*`, `/*?page*`)** and no path-shaped pager exists, so `delucru.py` reads the NEWEST page only — a declared sample
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.delucru.md, delucru.md -->
-<!-- script: none -->
+<!-- script: delucru.py -->
 <!-- countries: MD -->
-<!-- content: measured · **`/` 200 ×2 (494 609 / 494 650 B, md5 c5031b479ae5 / 161e6a10ae0f), nginx, «Lucru în Chișinău – Locuri de muncă noi, actualizate zilnic»; the front states «14 436 Locuri de muncă» and category counts («Achiziții / Import / Export 104 joburi» …). Rules 617 B: `*` open on `/`, refusing `/*?search*`, `/*?page*`, `/*?*`, `/*fbclid*` (the country page had read `/ru/` and `/en/` refused too)** · 2026-12-07 -->
+<!-- content: measured · **2026-12-08 09:07:03Z: `delucru.py jobs` read page 1 of `/jobs` — 118 adverts, 0 unreadable, of the 14 430 the front states («Astăzi pe site»); every further page is `?page=N`, refused by the rules, and is not read. A DECLARED SAMPLE: the newest page (115 «Publicat azi», 3 «Ieri» at 09:06Z), 31 VIP.** Earlier, 2026-12-07: `/` 200 ×2, rules refusing every query string · 2026-12-08 -->
 <!-- witness: the front states «14 436 Locuri de muncă» · 2026-12-07 -->
 **Found by the Moldova search of #1380 (a country never searched) — the
 hosts the country page already named first, then a search — measured
 2026-12-07 07:03–07:05 UTC by the declared client, the guard on the exact path
 first, `bin/fetch-body.py`, two reads.** The method is written on #1380; no
-composed host names. *A measurement, not an adapter.*
+composed host names. *A measurement; the adapter followed on 2026-12-08 — see the last section.*
 
 ```
 _robots.allowed('www.delucru.md', '/')   open, certain
@@ -19,3 +19,29 @@ GET https://www.delucru.md/              200 ×2 — «14 436 Locuri de muncă»
 ```
 
 The refusal of `?page` is written: pagination by query string is closed to us.
+
+## The adapter, 2026-12-08 (#1501) — the newest page, and why nothing else
+
+Read once each with `bin/fetch-body.py`, the declared client, the guard first:
+
+```
+GET /robots.txt                 200  09:05:36Z — `*`: /*?*, /*?page*, /*type*, /jobs/form/, /api/ … refused
+GET /                           200  09:05:37Z — 206 `/jobs/<facet>` links (cities, categories, companies)
+GET /jobs/chisinau              200  09:05:46Z — pager `?page=2` … `?page=59` only
+GET /jobs                       200  09:06:00Z — 118 cards, pager `?page=2` … `?page=79` only
+_robots.allowed('www.delucru.md', '/jobs?page=2')   refused, certain
+```
+
+**No path-shaped pager exists**: every list, the facets included, pages by `?page=N`, which the
+rules refuse in writing. That refusal is honoured, and **the list is never rebuilt from the first
+pages of its 206 facets**: that would be a permutation of the same refused walk (the pilot's rule
+for Liepin and ECyL, 2026-12-07/08). So `delucru.py jobs` reads page 1 of `/jobs` and says so on
+every run, in every record's `listing_scope` and above its `RUN_CONTRACT`.
+
+**What that page is**: newest first, 115 «Publicat azi» and 3 «Ieri» at 09:06Z, 31 with the VIP
+badge. A run made late in the day sees that day's newest; it never sees the board.
+
+Carried: title, the date the title attribute writes («poziție vacantă de la 08.12.2026»), place,
+the salary AS WRITTEN (`650 EUR`, on 84 of 118), the employer the logo names, and the VIP badge.
+Nothing behind `/jobs/form/` (refused) is read.
+
