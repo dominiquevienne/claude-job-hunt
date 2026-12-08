@@ -793,6 +793,8 @@ board being covered and a card naming it.
 | topjobs.lk (Sri Lanka) | `topjobs.md` | **Adapter `topjobs.py` SHIPPED 2026-12-08 (#1813): the hot-jobs panel and «All Vacancies» merged on the advert code — 3 267 adverts, neither page holds them all**; no advert page, no summary text | — |
 | DME+ Job Search Portal (Sri Lanka) | `dme-lk.md` | **Adapter `dme_lk.py` SHIPPED 2026-12-08 (#1814): the Department of Manpower and Employment's portal, every vacancy in one table (42 on the day)**; no vacancy page | — |
 | bdjobs.com (Bangladesh) | `bdjobs.md` | **Measured 2026-12-08 (#1816): the rules close `*` with `Disallow: /` and name ten other crawlers, not ours — nothing read past the rules, no tab** | — |
+| Boss.az (Azerbaijan) | `bossaz.md` | **Adapter `bossaz.py` SHIPPED 2026-12-08 (#1817): the 129 category pages its server renders, merged — 477 of the 528 its search states**; no vacancy page, no description, no contact | — |
+| ƏMAS, e-social.gov.az (Azerbaijan) | `esocial-az.md` | **Measured 2026-12-08 (#1818): the certificate fails verification to our client; no tab, to be remeasured** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
