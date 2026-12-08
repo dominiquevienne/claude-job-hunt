@@ -5,7 +5,7 @@
 <!-- hosts: www.work.ua, work.ua -->
 <!-- script: none -->
 <!-- countries: UA -->
-<!-- content: measured · **77332 distinct vacancies `/jobs/<id>/` listed by the declared `sitemap_index.xml` → `export/google-maps/sitemap_ua_v1…v4.xml` (25 000 + 25 000 + 25 000 + 2 332), read by `bin/fetch-body.py`, 2026-12-08 12:53:02–12:53:34 UTC, 200 each, no challenge; lastmod 2026-11 for 25 330 and 2026-12 for 52 001. A real browser tab got the challenge itself on `/` at 12:52:40Z («Un instant…», 403): bound 2, nothing read there** · 2026-12-08 -->
+<!-- content: indeterminate · **77332 distinct vacancies `/jobs/<id>/` listed by the declared `sitemap_index.xml` → `export/google-maps/sitemap_ua_v1…v4.xml` (25 000 + 25 000 + 25 000 + 2 332), read by `bin/fetch-body.py`, 2026-12-08 12:53:02–12:53:34 UTC, 200 each, no challenge; lastmod 2026-11 for 25 330 and 2026-12 for 52 001. A real browser tab got the challenge itself on `/` at 12:52:40Z («Un instant…», 403): bound 2, nothing read there** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.work.ua/` 403 ×2 (11 967 / 11 966 B, md5 moving, `server: cloudflare`), a JavaScript challenge; `/robots.txt` 200 (4 663 B): `ClaudeBot` named with `Crawl-delay: 2` and its own `Allow` list, `Claude-User` not named, `*` open on `/`; `Sitemap: https://www.work.ua/sitemap_index.xml`. A 2026 press overview reports 66 309 new vacancies a week — reported, not measured** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 
@@ -36,6 +36,10 @@ our client       /sitemap_index.xml   200, 31 168 B, 245 children, every lastmod
   No title, no employer, no place. The advert pages carry those, and they stand
   behind the challenge. **77 332 is the sitemap's enumeration, not a count
   the board states.**
+- **Not built (the pilot's decision, 2026-12-08, by precedent: AllJobs #1526).**
+  An enumeration with no title, whose adverts stand behind a challenge, is no
+  route for a user. The card stays indeterminate and UKR keeps this row «to
+  build».
 
 **Not established**: whether the `en` family lists the same ids (not read);
 whether the advert pages answer our client (none requested).
