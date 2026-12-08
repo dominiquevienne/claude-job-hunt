@@ -74109,7 +74109,7 @@ class Md999RunsEachGroupPagesOwnSearchAndAsksForNoContact(unittest.TestCase):
             sent.append((url, payload))
             if payload is None:
                 return answers.get(url, (404, ""))
-            return answers["gql"][payload["variables"]["input"]["pagination"]["skip"]]
+            return answers["gql"].get(payload["variables"]["input"]["pagination"]["skip"], (404, ""))
         mod.fetch = fake
         out, err = io.StringIO(), io.StringIO()
         old = sys.argv
