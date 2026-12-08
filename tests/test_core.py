@@ -78916,6 +78916,20 @@ class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
         r = mod.record("5", self._ad(5))
         self.assertEqual((r["country"], r["ledger_id"]), ("LT", "cvmarket:5"))
 
+    def test_the_command_line_site_reaches_the_latvian_host(self):
+        mod = self._mod()
+        asked = []
+        mod.get = lambda url: (asked.append(url), (503, ""))[1]
+        argv = sys.argv
+        try:
+            sys.argv = ["cvmarket.py", "list", "--site", "lv", "--pages", "1"]
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                mod.main()
+        finally:
+            sys.argv = argv
+            mod.use("lt")
+        self.assertEqual(asked, ["https://www.cvmarket.lv/darba-piedavajumi"])
+
     def test_relative_dates_and_a_contact_in_the_title(self):
         mod = self._mod()
         for ago, want in (("prieš 30 min.", "2026-12-08"), ("prieš 2 d.", "2026-12-06")):
