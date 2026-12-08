@@ -13074,6 +13074,63 @@ class GszReadsTheVacancySearchAsADeclaredSampleAndNeverEmitsTheStreet(unittest.T
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
 
+class JobLabReadsTheOneListPageItsRulesLeaveOpenAndNeverEmitsTheDescription(unittest.TestCase):
+    """**`joblab.py`, 2026-12-08 (#1782).** Not the HeadHunter network. `/*?*` is refused, so the pager,
+    the 60/90 views and the RSS are never asked: **one request**, a declared sample beside the stated
+    figure. The description (`p.descr2`) never leaves; the date is read as ISO."""
+
+    @staticmethod
+    def _row(i, title, city, emp, day="8 декабря 2026, 17:36"):
+        return (f'<td class="brd" style="padding-top:25px;"><p class="prof"><a href="/vacancy/{i}" target="_blank">{title}</a></p>'
+                f'<p style="padding-bottom:6px;">от <b>1 600</b> руб. <span style="float:right;">{city}</span></p>'
+                f'<p class="org"><a href="/employer/9" target="_blank">{emp}</a></p>'
+                f'<p class="descr1" onClick="x">Полный рабочий день &nbsp;&middot;&nbsp; Опыт от 1 года</p>'
+                f'<p class="descr2" onClick="x">Звоните +375 29 000-00-00, ул. Ленина 5</p>'
+                f'<div class="small"><font color="#009900">{day}</font></div></td>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_joblab", os.path.join(SCRIPTS, "joblab.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, body):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return 200, body
+
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_one_page_a_declared_sample_and_no_description(self):
+        mod = self._mod()
+        body = ('<p>Найдено 12741 вакансия</p><a href="/vacancy.php?&page=2">2</a>'
+                + self._row(1, "Кассир", "Гродно", "ООО &quot;Дельта&quot;")
+                + self._row(2, "Повар", "Минск", "ИП Иванов", day="30 ноября 2026, 09:05")
+                + self._row(1, "Кассир", "Гродно", "ООО Дельта"))
+        asked, recs, out, err = self._run(mod, body)
+        self.assertEqual(asked, [mod.LIST])
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual([r["posted"] for r in recs], ["2026-12-08", "2026-11-30"])
+        self.assertEqual((recs[0]["place"], recs[0]["employer"], recs[0]["pay"]), ("Гродно", 'ООО "Дельта"', "от 1 600 руб."))
+        self.assertEqual(recs[0]["terms"], "Полный рабочий день · Опыт от 1 года")
+        self.assertIn("**A SAMPLE**", err)
+        self.assertIn("«12741 вакансий»", err)
+        for leak in ("+375", "Ленина", "Звоните", "page=2"):
+            self.assertNotIn(leak, out)
+
+    def test_a_page_with_no_row_is_a_changed_shape(self):
+        mod = self._mod()
+        with self.assertRaises(SystemExit) as cm:
+            self._run(mod, "<title>403</title>")
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
