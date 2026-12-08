@@ -1,12 +1,12 @@
-# Board measurement — Diesel forum, «Вакансии» (`diesel.elcat.kg`, Kyrgyzstan): the country's large forum carries a «Работа» section with a «Вакансии» sub-forum — **42 distinct topics on its first page**; rules open with `Crawl-delay: 22`; no adapter yet
+# Board adapter — Diesel forum, «Вакансии» (`diesel.elcat.kg`, Kyrgyzstan): the country's large forum, its vacancy sub-forum read on its own topic list — **886 distinct topics over 23 of 23 stated pages on 2026-12-08, under the rules' `Crawl-delay: 22`**; no topic opened, no author emitted, phones and handles cut from titles; adapter `diesel_elcat.py`
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: diesel.elcat.kg -->
-<!-- script: none -->
+<!-- script: diesel_elcat.py -->
 <!-- countries: KG -->
-<!-- content: measured · **`https://diesel.elcat.kg/` 200 ×2 (≈534 KB, the body varies), nginx, «Дизель Форум», with «Работа», «Поиск работы» and «Вакансии» (`showforum=243`). `/index.php?showforum=243` 200 ×2 (348 157 B), 42 distinct `showtopic` links. Rules open, `Crawl-delay: 22` honoured (reads 29 s apart)** · 2026-12-07 -->
-<!-- witness: none — no total stated · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1557): `/index.php?showforum=243` («Вакансии - Diesel Forum», 200, 348 091 B) lists 40 topics a page sorted by last post and states «Страница 1 из 23»; its pager links `…&prune_day=100&sort_by=Z-A&sort_key=last_post&topicfilter=all&page=N` (topics with a post in the last 100 days). `diesel_elcat.py list`, 00:21–00:29 UTC: 23 of 23 pages, 886 distinct topics, created 2013-06-03 → 2026-12-06; title, creation date, replies (`UserComments` meta) and views on all 886. Posters write their phone into the title: on 46 a run of ≥ 9 digits was cut, a salary range («30000-50000 сом.») kept; 6 messenger handles cut. The author (a member's name) is never emitted, no topic is opened, the forum's session id is dropped from every address. Rules 2 060 B: `showforum` open, `Crawl-delay: 22` honoured** · 2026-12-08 -->
+<!-- witness: the pages walked against the last page stated («Страница 1 из N»), and the distinct topic ids; repeats met during the walk are counted · 2026-12-08 -->
 **Found by the Kyrgyzstan search of #1375 (a country never searched) — the
 hosts the country page already named, measured 2026-12-07 08:03–08:13 UTC by
 the declared client, the guard on the exact path first, `bin/fetch-body.py`,

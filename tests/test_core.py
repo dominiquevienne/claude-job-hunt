@@ -12146,6 +12146,57 @@ class JobMasterIsASampleOfPageOneThatStopsAtTheLogin(unittest.TestCase):
         self.assertIn("1 region(s) not reached, not retried.", err.getvalue())
 
 
+class DieselIsWalkedToTheLastPageItStatesWithoutItsAuthors(unittest.TestCase):
+    """**`diesel_elcat.py`, 2026-12-08 (#1557).** The «Вакансии» sub-forum states «Страница 1 из N»,
+    40 topics a page sorted by last post; a topic answered during the walk moves up and is met
+    twice. Mutated (`-B`, detached copy): the stop at the stated last page removed → the fake
+    refuses page three, reddens; the dedup removed → reddens; the author emitted → the no-author
+    assertion reddens; the replies read on the row's text instead of its meta → the date's year is
+    swallowed, reddens. Posters write their phone into the title (46 of 886): the cut removed →
+    reddens; the salary-range exception removed → «30000-50000 сом.» is cut, reddens; the handle
+    cut removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_diesel_elcat", os.path.join(SCRIPTS, "diesel_elcat.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(tid, title, day):
+        return ("<tr itemscope itemtype=\"http://schema.org/Article\" class='__topic  expandable' id='trow_%d' data-tid=\"%d\">"
+                "<td><h4><a itemprop=\"url\" id=\"tid-link-%d\" href='https://diesel.elcat.kg/index.php?s=187b2b41&amp;showtopic=%d' "
+                "title='x' class='topic_title' > <span itemprop=\"name\">%s</span> </a></h4> <span class='desc'> Автор "
+                "<a class=\"url fn name\" href='x'><span itemprop=\"name\">Aliw</span></a>, <span itemprop=\"dateCreated\">%s</span> </span></td>"
+                "<td class='col_f_views desc blend_links'><ul><li> 1 Ответ <meta itemprop=\"interactionCount\" content=\"UserComments:1\"/> </li>"
+                "<li class='views desc'>14 500 Просмотров</li></ul></td></tr>") % (tid, tid, tid, tid, title, day)
+
+    def test_the_list_is_walked_to_its_stated_last_page(self):
+        mod = self._mod()
+        pages = {mod.FIRST: "Страница 1 из 2" + self._row(293253835, "Курьер", "15-08-2025") + self._row(33352729, "Бухгалтер", "01-12-2026"),
+                 mod.PAGE.format(n=2): "Страница 2 из 2" + self._row(33352729, "Бухгалтер", "01-12-2026") + self._row(292833019, "Повар", "07-12-2026")}
+
+        def get(url):
+            if url not in pages:
+                raise AssertionError(f"a page past the stated last one: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["293253835", "33352729", "292833019"])
+        self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["posted"], rows[0]["replies"], rows[0]["views"]),
+                         ("https://diesel.elcat.kg/index.php?showtopic=293253835", "Курьер", "2025-08-15", 1, 14500))
+        self.assertNotIn("Aliw", out.getvalue())
+        self.assertEqual([mod.without_phones(x) for x in (
+            "Требуется Сварщик 0555123456", "ПАРИКМАХЕР В 12 МИК .БИШКЕК 0 555 12 34 56", "зарплата 30000-50000 сом.",
+            "график 5/2 с 9:00 до 18 00", "Пишите @expert_den", "Тел +996 555 123 456 писать в вотсап")],
+            ["Требуется Сварщик [phone removed]", "ПАРИКМАХЕР В 12 МИК .БИШКЕК [phone removed]", "зарплата 30000-50000 сом.",
+             "график 5/2 с 9:00 до 18 00", "Пишите [handle removed]", "Тел [phone removed] писать в вотсап"])
+        self.assertIn("2 of the 2 page(s) stated; **3 distinct topic(s) emitted**; 1 repeat(s) met", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
