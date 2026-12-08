@@ -72582,5 +72582,76 @@ class GiGroupWalksItsListToTheTotalItStatesAndReadsTheRawApostrophe(unittest.Tes
         rows, err, rc, asked = self._run([(200, "<p>manutenzione</p>")])
         self.assertEqual((rows, rc), ([], 6))
 
+
+class TalentComFranceReadsOnlyTheViewFamilyAndAsksTheRulesWithTheQuery(unittest.TestCase):
+    """#1105, measured LIVE 2026-12-08: `view-fr/sitemap.xml` indexes files of `/view?id=<18 digits>`
+    with a per-advert lastmod; the advert carries a JobPosting. Sitemaps and pages INVENTED on the
+    live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1105_tc", os.path.join(SCRIPTS, "talentcom.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    INDEX = ('<sitemapindex><sitemap><loc>https://fr.talent.com/sitemaps/view-fr-1/sitemap.xml</loc></sitemap>'
+             '<sitemap><loc>https://fr.talent.com/sitemaps/view-fr-2/sitemap.xml</loc></sitemap></sitemapindex>')
+    KID1 = ('<urlset><url><loc>https://fr.talent.com/view?id=577669405315705132</loc><lastmod>2026-12-07</lastmod></url>'
+            '<url><loc>https://fr.talent.com/emploi?k=x</loc><lastmod>2026-12-07</lastmod></url>'
+            '<url><loc>https://fr.talent.com/jobs?id=111111111111111111</loc><lastmod>2026-12-07</lastmod></url></urlset>')
+    KID2 = ('<urlset><url><loc>https://fr.talent.com/view?id=577669422781442348</loc><lastmod>2026-11-01</lastmod></url>'
+            '<url><loc>https://fr.talent.com/view?id=577669405315705132</loc><lastmod>2026-12-07</lastmod></url></urlset>')
+
+    @staticmethod
+    def _ad():
+        jp = {"@context": "https://schema.org/", "@type": "JobPosting", "title": "Nounou &agrave; domicile", "datePosted": "2026-10-01",
+              "employmentType": "PART_TIME", "occupationalCategory": "39-9011.01",
+              "hiringOrganization": {"@type": "Organization", "name": "Kangourou Kids"},
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Ons-en-Bray", "addressRegion": "Picardy"}},
+              "description": "<p>Appelez le 06 12 34 56 78</p>"}
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _run(self, ns, answers):
+        mod = self._mod()
+        asked = []
+        mod.fetch = lambda url: asked.append(url) or answers(url)
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                ns.fn(mod)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def _site(self, url):
+        if url.endswith("/view-fr/sitemap.xml"):
+            return 200, self.INDEX
+        if "view-fr-1/" in url:
+            return 200, self.KID1
+        if "view-fr-2/" in url:
+            return 200, self.KID2
+        return 200, self._ad()
+
+    def test_discover_keeps_view_addresses_once_across_files(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, files=None, fn=lambda m: m.cmd_discover), self._site)
+        self.assertEqual(([r["id"] for r in rows], rc), (["577669405315705132", "577669422781442348"], 0))
+        self.assertIn("2 of the 2 view-fr file(s) read", err)
+
+    def test_a_failed_file_makes_discover_partial(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, files=None, fn=lambda m: m.cmd_discover),
+                                         lambda url: (503, "") if "view-fr-2/" in url else self._site(url))
+        self.assertEqual((len(rows), rc), (1, 6))
+        self.assertIn("1 FAILED", err)
+
+    def test_search_reads_the_jobposting_and_never_copies_the_description(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since="2026-12-01", files=None, limit=None, fn=lambda m: m.cmd_search), self._site)
+        self.assertEqual((len(rows), rc), (1, 0), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["location"], r["posted"], r["contract"], r["occupation_code"]),
+                         ("talentcom:577669405315705132", "https://fr.talent.com/view?id=577669405315705132", "Nounou à domicile",
+                          "Kangourou Kids", "Ons-en-Bray", "2026-10-01", "PART_TIME", "39-9011.01"))
+        self.assertNotIn("06 12", json.dumps(rows))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
