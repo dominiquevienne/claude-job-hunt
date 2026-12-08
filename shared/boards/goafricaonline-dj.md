@@ -1,0 +1,13 @@
+# Board adapter — GoAfrica, emploi (`www.goafricaonline.com/dj/emploi`, Djibouti): the directory's jobs section — «2 résultats» on 2026-12-08, none open; adapter `goafrica.py --country dj` (#1803)
+
+<!-- verified: 2026-12-08 -->
+
+<!-- hosts: www.goafricaonline.com, goafricaonline.com -->
+<!-- script: goafrica.py -->
+<!-- countries: DJ -->
+<!-- content: measured · **2 résultats, 0 open today** — `goafrica.py jobs --country dj` at 17:11:25Z read the 2 advert pages: both expired; the newest, `job-21811`, posted 2026-08-20, closed 2026-09-19. A zero is the section's state, not a failure (#1398, as Gabon) · 2026-12-08 -->
+<!-- witness: «2 résultats» on `/dj/emploi`, and each advert's own JSON-LD `validThrough` · 2026-12-08 -->
+
+**The same adapter as Niger and Gabon (#1572).** Djibouti's section was found in the site's
+own menu of 21 country sections, read on `/cg/emploi`. It was not composed. Two adverts in
+the section's whole history is a thin section; the run says so every time.

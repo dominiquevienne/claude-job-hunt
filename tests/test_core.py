@@ -2122,6 +2122,47 @@ class EmbeddedIntermediate(unittest.TestCase):
         self.assertIn(self._tls.AIA_URL, text)
         self.assertIn("Do not disable", text)
 
+    def test_no_host_outside_chains_is_ever_given_a_context(self):
+        """#1808: `CHAINS` names hosts one by one. A host it does not name gets `None`, the
+        ordinary default context — never a near match, a parent, a child or a lookalike."""
+        self.assertEqual(self._tls.HOSTS, frozenset(self._tls.CHAINS))
+        for other in ("techghil.mr", "www.techghil.mr", "evil-network.techghil.mr",
+                      "network.techghil.mr.evil.test", "x.network.techghil.mr", "NETWORK.TECHGHIL.MR.",
+                      "mr", "example.com", "notempleate.gob.es", ""):
+            with self.subTest(host=other):
+                self.assertNotIn(other, self._tls.CHAINS)
+                self.assertIsNone(self._tls.context_for(other))
+
+    def test_a_context_completes_the_chain_and_weakens_nothing(self):
+        """**Verification stays whole.** The context is the default one — certificate
+        required, host name checked, the system's roots — plus ONE intermediate, the host's
+        own. A certificate that does not climb to a trusted root is still refused."""
+        import ssl
+        base = len(ssl.create_default_context().get_ca_certs())
+        for host in sorted(self._tls.CHAINS):
+            with self.subTest(host=host):
+                ctx = self._tls.context_for(host)
+                self.assertEqual(ctx.verify_mode, ssl.CERT_REQUIRED)
+                self.assertTrue(ctx.check_hostname)
+                added = [c for c in ctx.get_ca_certs()
+                         if c not in ssl.create_default_context().get_ca_certs()]
+                self.assertEqual(len(ctx.get_ca_certs()), base + 1, "exactly one certificate added")
+                self.assertEqual(len(added), 1)
+
+    def test_each_host_is_given_its_own_intermediate_and_its_own_expiry(self):
+        """#1808: TECHGHIL's Sectigo DV R36 ends 2036-03-21 (measured 2026-12-08); the failure on
+        that day names ITS AIA URL, not empleate's."""
+        import datetime
+        self.assertIs(self._tls.CHAINS["network.techghil.mr"][0], self._tls.TECHGHIL_INTERMEDIATE)
+        self.assertIs(self._tls.CHAINS["empleate.gob.es"][0], self._tls.INTERMEDIATE)
+        end = self._tls.expires("network.techghil.mr")
+        self.assertEqual(f"{end:%Y-%m-%d}", "2036-03-21")
+        self.assertNotEqual(end, self._tls.expires("empleate.gob.es"))
+        with self.assertRaises(self._tls.Expired) as caught:
+            self._tls.context_for("network.techghil.mr", now=end + datetime.timedelta(days=1))
+        self.assertIn(self._tls.TECHGHIL_AIA_URL, str(caught.exception))
+        self.assertNotIn(self._tls.AIA_URL, str(caught.exception))
+
     def test_it_is_still_valid_today(self):
         """A reminder with a date on it, rather than a surprise."""
         import datetime
@@ -74567,6 +74608,27 @@ class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCas
         self.assertNotIn("description", recs[0])
         self.assertFalse([u for u in calls if "/api/" in u])
 
+    def test_the_country_code_is_the_measured_slugs_and_null_for_any_other(self):
+        # Congo-Brazzaville exercised live on 2026-12-08: 200 served of 894 stated.
+        for pays, iso in (("congo-brazzaville", "CG"), ("niger", "NE"), ("mauritanie", None)):
+            with self.subTest(pays=pays):
+                url = "https://simoon-cv.com/emplois/pays/" + pays
+                pages = {url: (200, self._page())}
+                pages.update(self._sitemaps([self.A, self.B]))
+                mod = self._mod()
+                mod.fetch = lambda u, pages=pages: pages.get(u, (404, ""))
+                out, old = io.StringIO(), sys.argv
+                sys.argv = ["simooncv.py", "jobs", "--pays", pays]
+                try:
+                    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                        mod.main()
+                except SystemExit:
+                    pass
+                finally:
+                    sys.argv = old
+                recs = [json.loads(l) for l in out.getvalue().splitlines()]
+                self.assertEqual({r["country"] for r in recs}, {iso}, "a code is never guessed")
+
     def test_the_address_is_the_sitemaps_and_never_composed_from_the_title(self):
         pages = {self.PAGE: (200, self._page())}
         pages.update(self._sitemaps([self.A]))
@@ -76385,6 +76447,201 @@ class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
                     with self.subTest(adapter=os.path.basename(path), text=s):
                         self.assertNotIn(digits, rx.sub("<P>", s))
         self.assertGreaterEqual(bodies, 103, "the adapters using `_withheld.phone` have vanished — real, or quiet")
+class AcpeEmitsTheOpenOffersNewestFirst(unittest.TestCase):
+    """#1805: `acpe.py` reads `www.acpe.cg/offres-emplois?page=N`, 12 cards a page newest first, each
+    stating its deadline; only offers open today are emitted, and the walk stops after a run of
+    STOP_AFTER_EXPIRED expired cards."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1805_acpe", os.path.join(SCRIPTS, "acpe.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(oid, closes="22-12-2026"):
+        return ('<div class="company-info"><h5 class="mb-0"><a class="name-job theme" href="employer-single.html">'
+                'CREDIT MUPROCOM</a></h5> POINTE-NOIRE </div><div class="job-block-info py-4">'
+                '<li class="job-cats small rounded p-2 px-3 fulltime">POINTE-NOIRE</li>'
+                '<li class="job-cats small rounded p-2 px-3 private">CDD</li>'
+                '<li class="job-cats small rounded p-2 px-3 urgent">n&eacute;gociable</li>'
+                '<h4 class="mb-1"><a href="job-single.html">Caissi&egrave;re</a></h4></div>'
+                '<span class="small">Date limite de dépôt des candidatures</span>'
+                '<span class="job-price fw-bold theme2 fs-5">%s</span></div>'
+                '<a href="https://www.acpe.cg/details-offre-emplois/%s" target="_blank" class="btn1 job-btn">'
+                'Consulter</a>') % (closes, oid)
+
+    def _page(self, cards, stated="4063"):
+        head = ("<p>%s Offre(s) enregistrée(s)</p>" % stated) if stated is not None else ""
+        return head + "".join(self._card(i, c) for i, c in cards)
+
+    def _run(self, m, pages, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("page=")[1]) if "page=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get, today="2026-12-08")
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_a_card_is_read_whole(self):
+        m = self._m()
+        (oid, rec), = m.cards(self._card("4996"))
+        self.assertEqual((rec["title"], rec["employer"], rec["location"], rec["contract"], rec["salary"], rec["closes"]),
+                         ("Caissière", "CREDIT MUPROCOM", "POINTE-NOIRE", "CDD", "négociable", "2026-12-22"))
+        self.assertEqual(rec["url"], "https://www.acpe.cg/details-offre-emplois/4996")
+
+    def test_an_expired_offer_is_never_emitted_and_today_is_still_open(self):
+        m = self._m()
+        page = self._page([("3", "08-12-2026"), ("2", "07-12-2026"), ("1", "31-12-2026")])
+        code, recs, err, _ = self._run(m, [page])
+        self.assertIsNone(code)
+        self.assertEqual([r["id"] for r in recs], ["3", "1"])
+        self.assertIn("1 past their deadline", err)
+
+    def test_the_walk_stops_after_the_declared_run_of_expired_cards(self):
+        m = self._m()
+        k = m.STOP_AFTER_EXPIRED
+        old = [(str(100 + i), "01-01-2026") for i in range(k)]
+        pages = [self._page([("999", "31-12-2026")] + old[:12]), self._page(old[12:]),
+                 self._page([("50", "31-12-2026")])]
+        code, recs, err, asked = self._run(m, pages)
+        self.assertEqual([r["id"] for r in recs], ["999"])
+        self.assertEqual(len(asked), 2)
+        self.assertIn("%d expired cards in a row" % k, err)
+
+    def test_an_open_offer_between_expired_ones_resets_the_run(self):
+        m = self._m()
+        k = m.STOP_AFTER_EXPIRED
+        cards = [(str(200 + i), "01-01-2026") for i in range(k - 1)] + [("150", "31-12-2026")] + \
+                [(str(100 + i), "01-01-2026") for i in range(k - 1)] + [("50", "31-12-2026")]
+        code, recs, err, _ = self._run(m, [self._page(cards)])
+        self.assertEqual([r["id"] for r in recs], ["150", "50"],
+                         "an open card resets the run: k-1 expired on each side of it never stop the walk")
+
+    def test_a_card_without_a_readable_deadline_is_not_emitted(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page([("1", "bientôt"), ("2", "31-12-2026")])])
+        self.assertEqual([r["id"] for r in recs], ["2"])
+        self.assertIn("1 without a readable deadline", err)
+
+    def test_zero_open_is_a_run_that_held(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page([("1", "01-01-2026")])])
+        self.assertIsNone(code)
+        self.assertEqual(recs, [])
+        self.assertIn("0 open today", err)
+
+    def test_no_stated_count_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page([("1", "31-12-2026")], stated=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+
+
+
+
+class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
+    """#1811: `ssngoforum.py` reads the Forum's `jobs` category through its own JSON, reads each
+    recent topic's first post, and emits a topic only when its text states a deadline of today
+    or later. The text is counted, never copied. INVENTED payloads on the live shape."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1811_ssngo", os.path.join(SCRIPTS, "ssngoforum.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _run(self, m, pages, posts, days=45):
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            if "/c/jobs/5.json" in url:
+                n = int(url.split("page=")[1]) if "page=" in url else 0
+                return 200, json.dumps({"topic_list": {"topics": pages[n] if n < len(pages) else []}})
+            tid = int(url.rsplit("/", 1)[1].split(".")[0])
+            return (200, json.dumps({"post_stream": {"posts": [{"cooked": posts[tid]}]}})) if tid in posts else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(days=days, limit=None), get, today="2026-12-08")
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    @staticmethod
+    def _t(tid, created="2026-12-07T10:00:00.000Z", pinned=False):
+        return {"id": tid, "slug": "vacancy-%d" % tid, "title": "Vacancy &amp; Driver", "created_at": created,
+                "pinned": pinned}
+
+    def test_the_deadline_is_read_in_the_forms_the_forum_writes(self):
+        m = self._m()
+        for s, want in (("Deadline: 29th December 2026 at 5:00 PM", "2026-12-29"),
+                        ("Closing date will be Thursday December 19 th , 2026", "2026-12-19"),
+                        ("submit on or before 05/01/2027", "2027-01-05"),
+                        ("Applications close 3 Jan. 2027", "2027-01-03"),
+                        ("the deadline is 31/02/2026, extended to 2026-12-30", "2026-12-30"),
+                        ("Posted 1 December 2026. Deadline: see the attached TOR", None),
+                        ("no phrase here 29 December 2026", None),
+                        # a first phrase with no date, a later one with a date, more than WINDOW apart
+                        ("Deadline: see the attached TOR. " + "x" * 200 + " Closing date: 31 December 2026",
+                         "2026-12-31")):
+            with self.subTest(s=s):
+                self.assertEqual(m.deadline(s), want)
+
+    def test_only_a_stated_open_deadline_is_emitted_and_the_text_is_never_copied(self):
+        m = self._m()
+        posts = {1: "<p>Deadline: 20th December 2026. Send to hr@ngo.org</p>",
+                 2: "<p>Deadline: 08/12/2026</p>",
+                 3: "<p>Closing date 1 December 2026</p>",
+                 4: '<p>See the TOR <a href="/uploads/tor.pdf">tor.pdf</a></p>'}
+        code, recs, err, _ = self._run(m, [[self._t(0, pinned=True), self._t(1), self._t(2), self._t(3), self._t(4)]], posts)
+        self.assertIsNone(code, err)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(recs[0]["url"], "https://comms.southsudanngoforum.org/t/vacancy-1/1")
+        self.assertEqual((recs[0]["title"], recs[0]["closes"], recs[0]["posted"]),
+                         ("Vacancy & Driver", "2026-12-20", "2026-12-07"))
+        self.assertNotIn("hr@ngo.org", json.dumps(recs))
+        self.assertIn("1 past the deadline", err)
+        self.assertIn("1 stating none in their text", err)
+
+    def test_the_pinned_terms_topic_is_never_read(self):
+        m = self._m()
+        code, recs, err, calls = self._run(m, [[self._t(0, pinned=True), self._t(1)]], {1: "Deadline: 2026-12-31"})
+        self.assertFalse([c for c in calls if c.endswith("/t/0.json")])
+
+    def test_the_walk_stops_at_the_first_page_outside_the_window(self):
+        m = self._m()
+        pages = [[self._t(1)], [self._t(2, created="2026-11-20T00:00:00Z")],
+                 [self._t(3, created="2026-09-01T00:00:00Z")], [self._t(4)]]
+        posts = {i: "Deadline: 2026-12-31" for i in range(1, 5)}
+        code, recs, err, calls = self._run(m, pages, posts, days=45)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertFalse([c for c in calls if "page=3" in c], "no page is read past the first stale one")
+        self.assertIn("since 2026-10-24 (--days 45)", err)
+
+    def test_an_unreadable_topic_is_partial(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [[self._t(1), self._t(9)]], {1: "Deadline: 2026-12-31"})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("1 unreadable", err)
+
+    def test_a_list_that_is_not_the_forums_shape_is_a_misreading(self):
+        m = self._m()
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as c:
+                m.cmd_jobs(argparse.Namespace(days=45, limit=None), lambda u: (200, "<html>"), today="2026-12-08")
+        self.assertEqual(c.exception.code, m.EXIT_PARTIAL)
 
 
 if __name__ == "__main__":
