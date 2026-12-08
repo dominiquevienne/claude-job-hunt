@@ -1,11 +1,11 @@
-# Board measurement — dubizzle jobs (`uae.dubizzle.com/jobs/`, United Arab Emirates): the classifieds group's jobs vertical — a Next.js page whose own state carries an Algolia query on the index `jobs.com` answering `nbHits: 1784` (full-time 1 711, part-time 43, contract 24, temporary 6) on 2026-09-20; served to the declared client (321 KB), rules open; the domain from the search engine, never composed; no adapter yet
+# Board adapter — dubizzle jobs (`uae.dubizzle.com/jobs/`, United Arab Emirates): shipped as `dubizzle.py` on 2026-12-08 (#789) — **the server-rendered list `/jobs/search/`, page by page through its own `rel=next`, against the «N Ads» it states; the host pages at most 1 000, so `--category` reads one category whole.** The Algolia index the page queries is never called. The measure of 2026-09-20 below is kept as written
 
 <!-- verified: 2026-09-20 -->
 
 <!-- hosts: uae.dubizzle.com -->
-<!-- script: none -->
+<!-- script: dubizzle.py -->
 <!-- countries: AE -->
-<!-- content: measured · **`/jobs/` (200, 321 027 / 321 010 B, md5 5ae68986a1ec / e79f1960efee — a rendered element moves) is a Next.js page (`__NEXT_DATA__`) whose Redux state carries the results of the page's own Algolia queries — app id `WD0PTZ13ZS`, index `jobs.com` (the search key is not in `__NEXT_DATA__` — the bundle or a network panel would name it) — including a facet count with `hitsPerPage=0`: `nbHits: 1784`, `required_commitment` FT 1 711, PT 43, CO 24, TP 6 (`exhaustiveNbHits: true`); the list itself (`/jobs/search/`) and the ad were not read; links `/jobs/`, `/ar/jobs/`, `/jobs-wanted/` (job seekers' own ads — not the board); rules read: `*` refused `/report/`, `/profile/*`, `/accounts/*` and nothing under `/jobs/`, no Crawl-delay; `_robots.allowed('uae.dubizzle.com','/jobs/')` → open, certain. Egypt: the prose that named «dubizzle» beside Egypt gave no domain and no source in this search named one — not measured, not composed** · 2026-09-20 -->
+<!-- content: measured · **2026-12-08: `dubizzle.py jobs` read 40 pages, 1 000 distinct of the 1 359 `/jobs/search/` states — the host's pagination ends at 40 × 25 (02:56:30–02:57:50Z); `--category accounting-finance` read 115 of 115.** Earlier: **`/jobs/` (200, 321 027 / 321 010 B, md5 5ae68986a1ec / e79f1960efee — a rendered element moves) is a Next.js page (`__NEXT_DATA__`) whose Redux state carries the results of the page's own Algolia queries — app id `WD0PTZ13ZS`, index `jobs.com` (the search key is not in `__NEXT_DATA__` — the bundle or a network panel would name it) — including a facet count with `hitsPerPage=0`: `nbHits: 1784`, `required_commitment` FT 1 711, PT 43, CO 24, TP 6 (`exhaustiveNbHits: true`); the list itself (`/jobs/search/`) and the ad were not read; links `/jobs/`, `/ar/jobs/`, `/jobs-wanted/` (job seekers' own ads — not the board); rules read: `*` refused `/report/`, `/profile/*`, `/accounts/*` and nothing under `/jobs/`, no Crawl-delay; `_robots.allowed('uae.dubizzle.com','/jobs/')` → open, certain. Egypt: the prose that named «dubizzle» beside Egypt gave no domain and no source in this search named one — not measured, not composed** · 2026-09-20 -->
 <!-- witness: the page's own Algolia `nbHits: 1784` for the index `jobs.com` on 2026-09-20, with its commitment facets summing to 1 784 · 2026-09-20 -->
 
 **Named without a domain on the Egypt page's prose and as a bare line on
@@ -38,3 +38,14 @@ SparkHire's and Cornerstone's tokens, replayed with the page's parameters) on
 emitted count; the ad by its page. Never: the seekers' ads
 (`/jobs-wanted/`), the contact reveal (a phone behind a button), the
 accounts.
+
+## Shipped 2026-12-08 — `dubizzle.py` (#789)
+
+**No Algolia call, no key.** `/jobs/search/` is rendered by the server: «Jobs in UAE • **1,359** Ads», and its `__NEXT_DATA__` carries the 25 hits of the page with `{"page": 0, "totalPages": 40, "hitsPerPage": 25, "totalHits": 1359}`. Each page names the next (`<link rel="next" href="…/?page=2">`); the walk follows it. `/jobs/` itself is a hub (four category links, no list).
+
+**THE HOST PAGES AT MOST 1 000.** `totalPages` is 40 for 1 359 hits: the walk of 2026-12-08 read 40 pages and 1 000 distinct adverts, and the run says «the host pages at most 1000 of the 1359 it states» and exits 6. **`--category <slug>` reads one category whole**: `accounting-finance` stated «115 Ads», 5 pages, 115 read. The declared sitemaps (`/sitemaps/sitemaps/jobs-lpv-en-1.xml`, 1 326 `<loc>`) list category and place pages with a February `lastmod`, never an advert.
+
+**Each hit** gives the title, the employer's «Job Title», «Company Name» (**withheld when the advert sets «Hide Company Name»**; 579 of the 1 000 carry no disclosed employer, hidden or empty), the emirate (Dubai 787, Abu Dhabi 84, Sharjah 72 …), the place, the date, contract, industry, education, experience, remote, and «Monthly Salary» as written («2,000 - 3,999», with its bounds, in **AED** — the field holds no currency, but the same card renders «AED 2,000 - 3,999 per month»). **Gender and nationality preferences are not carried.** No contact is in the hit. The `url` is the advert on its emirate host (`dubai.dubizzle.com`), carried, not fetched.
+
+The rules refuse `/api/`, `/profile/`, `/sitemap-*` and the posting paths to `*`; `/jobs/` is open, `Claude-User` not named. No `Crawl-delay`; 2 s are ours.
+
