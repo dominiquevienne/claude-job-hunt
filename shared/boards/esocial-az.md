@@ -1,0 +1,12 @@
+# Board measurement — ƏMAS on e-social.gov.az (Azerbaijan): the State Employment Agency's vacancy subsystem — **its certificate fails verification to our client**; no tab, to be remeasured
+
+<!-- verified: 2026-12-08 -->
+
+<!-- hosts: e-social.gov.az, dma.gov.az -->
+<!-- script: none -->
+<!-- countries: AZ -->
+<!-- content: indeterminate · **`e-social.gov.az/robots.txt`: `SSL: CERTIFICATE_VERIFY_FAILED` to our client (2026-12-08 18:58:55 UTC: no rules, not certain)** — the Agency's own site `dma.gov.az` (rules open to us; they name only Googlebot, Slurp, Bingbot and Applebot) carries no vacancy and sends its «Vakansiya bankı» to e-social.gov.az; verification is not bypassed, so no data address was read and no tab opened · 2026-12-08 -->
+
+**The first of Azerbaijan's order of market (public service first), measured
+2026-12-08 18:58–19:00 UTC; issue #1818.** The ministry states more than 65 000 active
+vacancies in the subsystem; nothing here confirms or reads them. Next: remeasure.

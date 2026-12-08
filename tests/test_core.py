@@ -76644,5 +76644,368 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
         self.assertEqual(c.exception.code, m.EXIT_PARTIAL)
 
 
+class JobThaiReadsTheOnePageItsServerRendersAndNeverEmitsTheWorkLocation(unittest.TestCase):
+    """**`jobthai.py`, 2026-12-08 (#1807).** The first `searchJobs` of the page's Apollo state: 20 rows and a
+    total, a declared sample (the next pages come from an API whose rules refuse everything). The place is
+    the district and the province; `workLocation`, a free text, never leaves."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobthai", os.path.join(SCRIPTS, "jobthai.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(rows, total=47616):
+        state = {"props": {"apolloState": {"ROOT_QUERY": {
+            "translator": {"x": 1},
+            "popularCompanies": {"data": {"total": 3, "data": [{"id": 99, "companyName": "X"}]}},  # another query, first
+            'searchJobs({"filter":{"l":"th","page":1},"orderBy":"UPDATED_AT_DESC"})': {"data": {"total": total, "data": rows}}}}}}
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps(state, ensure_ascii=False) + "</script></html>"
+
+    @staticmethod
+    def _row(i, **kw):
+        r = {"id": i, "jobTitle": "พนักงานขาย", "companyName": "บริษัท เอ จำกัด", "province": {"id": "59", "name": "สมุทรปราการ"},
+             "district": {"id": "5903", "name": "บางพลี"}, "workLocation": "ซอย 7 ถนนสุขุมวิท ร้านเอ", "salary": "13,000 บาท",
+             "urgent": {"id": 1, "name": "รับสมัครด่วน"}, "jobType": {"id": 4, "name": "งานขาย"},
+             "region": {"id": "6", "name": "กรุงเทพและปริมณฑล"}, "updatedAt": "2026-12-08T17:05:43.000Z"}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, body):
+        mod.get = lambda url: (200, body)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_the_rows_against_the_total_and_never_the_work_location(self):
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self._page([self._row(1), self._row(1), self._row(2, urgent={"id": 0, "name": ""}, district=None)]))
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(recs[0]["place"], "บางพลี, สมุทรปราการ")
+        self.assertEqual(recs[1]["place"], "สมุทรปราการ")
+        self.assertEqual((recs[0]["urgent"], recs[1]["urgent"]), (True, False))
+        self.assertEqual(recs[0]["updated"], "2026-12-08")
+        self.assertEqual(recs[0]["url"], "https://www.jobthai.com/th/job/1")
+        self.assertNotIn("ถนน", raw)
+        self.assertIn("**2 job row(s) emitted**", err)
+        self.assertIn("`total` 47616", err)
+
+    def test_a_contact_in_the_title_is_withheld_and_declared(self):
+        # 2026-12-08, the pilot (#1812): the employer writes the title; a number glued to Thai letters
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self._page([self._row(1, jobTitle="พนักงานขาย โทร0812345678"),
+                                                    self._row(2, companyName="บริษัท hr@a.co.th"), self._row(3)]))
+        self.assertNotIn("0812345678", raw)
+        self.assertNotIn("hr@a.co.th", raw)
+        self.assertEqual(recs[0]["title"], "พนักงานขาย โทร[telephone withheld]")
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+        self.assertNotIn("withheld_fields", recs[2])
+
+    def test_a_page_without_the_search_state_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html>no state</html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+
+class TaiwanJobsWalksTheServiceToItsCapAndNeverEmitsTheDescription(unittest.TestCase):
+    """**`taiwanjobs.py`, 2026-12-08 (#1810).** The search service's windows of 200 up to `totalRowsAll`
+    (a cap of 1 000), the page's own link, city and district only; `JOB_DETAIL` and `APPLY_CD` never leave."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_taiwanjobs", os.path.join(SCRIPTS, "taiwanjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(i, **kw):
+        r = {"HIRE_ID": i, "JOB_LINK": f"aHR{i}", "OCCU_DESC": "社區警衛", "CJOB_NAME": "保全人員", "STRACTIONMSG": "",
+             "COMPNAME": "金固保全股份有限公司", "CITYNAME": "新北市", "ZIPNAME": "新莊區", "AVAILREQNUM": "3",
+             "SALARYTP": "月薪", "SALARY_L": "29,500", "SALARY_U": "42,000", "TRANDATE": "2026/12/08",
+             "JOB_DETAIL": "請洽 0912-345-678 王先生", "APPLY_CD": "電子郵件 a@b.tw"}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, windows, total=1000, max_windows=10):
+        calls = []
+        def fetch(url, data=None):
+            if data is None:
+                return 200, '<input type="hidden" id="CPH1_hidQStamp" value="639" />'
+            calls.append(dict(data))
+            rows = windows[len(calls) - 1] if len(calls) <= len(windows) else []
+            return 200, json.dumps({"totalRowsAll": total, "rows": rows})
+        mod.fetch = fetch
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_windows=max_windows))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), calls
+
+    def test_the_windows_to_the_cap_and_never_the_description(self):
+        mod = self._mod()
+        mod.WINDOW = 2
+        recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(2), self._row(3, ZIPNAME="", SALARY_U="")]], total=4)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual([c["startAt"] for c in calls], [0, 2, 4])  # advanced by the rows received
+        self.assertTrue(all(c["qStamp"] == "639" and c["getRow"] == 2 for c in calls))
+        self.assertEqual(recs[0]["title"], "社區警衛(保全人員)")
+        self.assertEqual(recs[0]["url"], "https://job.taiwanjobs.gov.tw/internet/index/jobQuery_result_statistic.ashx?jl=aHR1")
+        self.assertEqual(recs[0]["place"], "新北市 新莊區")
+        self.assertEqual(recs[2]["place"], "新北市")
+        self.assertEqual((recs[0]["pay"], recs[2]["pay"]), ("月薪 29,500–42,000", "月薪 29,500"))
+        self.assertEqual(recs[0]["posted"], "2026-12-08")
+        self.assertNotIn("0912", raw)
+        self.assertNotIn("a@b.tw", raw)
+        self.assertNotIn("contacts_withheld", json.dumps(recs[0]))
+        self.assertIn("**3 distinct row(s) emitted**", err)
+        self.assertIn("1 repeat(s) met", err)
+        self.assertIn("`totalRowsAll` is 4", err)
+
+    def test_a_contact_in_the_title_is_withheld_and_declared(self):
+        mod = self._mod()
+        recs, raw, err, calls = self._run(mod, [[self._row(1, OCCU_DESC="打草人員※請先電洽張督導0912-345678，合者統一面試"),
+                                                 self._row(2, OCCU_DESC="收發員 hr@corp.tw"), self._row(3, OCCU_DESC="2026/12/08-2026/12/31 臨時工 115/12/08 起"),
+                                                 self._row(4, OCCU_DESC="電洽(02)2345-6789"),
+                                                 self._row(5, OCCU_DESC="請洽王先生-0912345678 或 Tel.0223456789 或 Tel/0287654321")]], total=5)
+        self.assertNotIn("0912", raw)
+        self.assertNotIn("hr@corp.tw", raw)
+        self.assertIn("[telephone withheld]", recs[0]["title"])
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+        self.assertNotIn("withheld_fields", recs[2])  # a date is not a telephone
+        self.assertIn("2026/12/08-2026/12/31", recs[2]["title"])
+        self.assertEqual(recs[3]["withheld_fields"], ["telephone"])
+        self.assertNotIn("2345-6789", raw)
+        self.assertNotIn("0912345678", raw)  # after a hyphen (cd, 08.12)
+        self.assertNotIn("0223456789", raw)  # after a dot
+        self.assertNotIn("0287654321", raw)  # after a slash
+
+    def test_the_walk_stops_at_the_cap(self):
+        mod = self._mod()
+        mod.WINDOW = 2
+        recs, raw, err, calls = self._run(mod, [[self._row(1), self._row(2)], [self._row(3), self._row(4)], [self._row(5), self._row(6)]], total=4)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(len(recs), 4)
+
+    def test_the_walk_advances_by_what_it_received(self):
+        # 2026-12-08: the first window brings 20 whatever it asks; a short window does not end the walk
+        mod = self._mod()
+        mod.WINDOW = 3
+        recs, raw, err, calls = self._run(mod, [[self._row(1)], [self._row(2), self._row(3), self._row(4)], []])
+        self.assertEqual([c["startAt"] for c in calls], [0, 1, 4])
+        self.assertEqual(len(recs), 4)
+
+    def test_a_page_without_its_stamp_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.fetch = lambda url, data=None: (200, "<html></html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None, max_windows=10))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+
+class TopJobsMergesItsTwoListingPagesAndNeverEmitsTheSummary(unittest.TestCase):
+    """**`topjobs.py`, 2026-12-08 (#1813).** The home page's hot-jobs panel and «All Vacancies» merged on the
+    advert code; the list's fields win, each page's own link; the summary column never leaves."""
+
+    HOME = ("<b>Hot Jobs: 3,009 new hot jobs and 1000+ more jobs | </b>"
+            "<a href=\"JavaScript:openSizeWindow('employer/JobAdvertismentServlet?ac=DEFZZZ&ec=DEFZZZ&jc=0001&pg=index.jsp',1098,631,'tjadv')\">Technician<h5>Ranmo Plastics</h5></a>"
+            "<a href=\"JavaScript:openSizeWindow('employer/JobAdvertismentServlet?ac=DEFZZZ&ec=DEFZZZ&jc=0001&pg=index.jsp',1098,631,'tjadv')\">Technician<h5>Ranmo Plastics</h5></a>"
+            "<a href=\"JavaScript:openSizeWindow('employer/JobAdvertismentServlet?ac=0000000223&ec=0000000266&jc=0002&pg=index.jsp',1098,631,'tjadv')\">Driver call 077 123 4567<h5>DMS (Pvt) Ltd</h5></a>")
+
+    @staticmethod
+    def _row(n, jc, title, employer, summary, opened, closes, place):
+        return (f'<tr id="tr{n}" onclick="createAlert()"><td>{n+1}</td><td>{int(jc)}</td><td>'
+                f'<span id="hdnJC{n}" hidden>{jc}</span><h2><span>{title}</span></h2><h1>{employer}</h1></td>'
+                f'<td>{summary}&nbsp;</td><td> {opened}</td><!-- <td>{opened}</td> --><td> {closes}</td>'
+                f'<!-- <td>{closes}</td> --><td> {place}</td>'
+                f"<!-- <td><a href=\"JavaScript:openSizeWindow('../employer/JobAdvertismentServlet?rid={n}&ac=A&jc={jc}&ec=E&pg=applicant/vacancybyfunctionalarea.jsp',1098,631,'x')\"></a></td> --></tr>")
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_topjobs", os.path.join(SCRIPTS, "topjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, home, listing):
+        mod.get = lambda url: (200, home if url == mod.HOME else listing)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_the_union_of_the_two_pages(self):
+        mod = self._mod()
+        listing = (self._row(0, "0002", "Mechatronics Engineers (Male)", "DMS (Pvt) Ltd", "Call 0771234567 or hr@dms.lk",
+                             "Tue Dec 08 2026", "Tue Dec 22 2026", "Colombo 3, Kandy")
+                   + self._row(1, "0003", "Accountant", "Finax", "Please refer the vacancy", "Mon Dec 07 2026", "Mon Dec 14 2026", ""))
+        recs, raw, err = self._run(mod, self.HOME, listing)
+        by = {r["id"]: r for r in recs}
+        self.assertEqual(sorted(by), ["0001", "0002", "0003"])
+        self.assertEqual(by["0001"]["panels"], ["hot"])
+        self.assertEqual(by["0002"]["panels"], ["hot", "all"])
+        self.assertEqual(by["0003"]["panels"], ["all"])
+        self.assertEqual(by["0002"]["title"], "Mechatronics Engineers (Male)")  # the list's, not the panel's
+        self.assertEqual((by["0002"]["opened"], by["0002"]["closes"], by["0002"]["place"]), ("2026-12-08", "2026-12-22", "Colombo 3, Kandy"))
+        self.assertEqual(by["0001"]["url"], "https://www.topjobs.lk/employer/JobAdvertismentServlet?ac=DEFZZZ&ec=DEFZZZ&jc=0001&pg=index.jsp")
+        self.assertEqual(by["0003"]["url"], "https://www.topjobs.lk/employer/JobAdvertismentServlet?rid=1&ac=A&jc=0003&ec=E&pg=applicant/vacancybyfunctionalarea.jsp")
+        self.assertIsNone(by["0003"]["place"])
+        self.assertIsNone(by["0001"]["opened"])
+        self.assertNotIn("refer the vacancy", raw)
+        self.assertNotIn("hr@dms.lk", raw)
+        self.assertNotIn("0771234567", raw)
+        self.assertIn("**3 distinct advert(s) emitted** — the hot-jobs panel 2, «All Vacancies» 2, 1 on both", err)
+        self.assertIn("«3009 new hot jobs» against the 2 codes", err)
+
+    def test_a_panel_title_with_a_number_is_scrubbed_and_declared(self):
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self.HOME, "")
+        by = {r["id"]: r for r in recs}
+        self.assertEqual(by["0002"]["title"], "Driver call [telephone withheld]")
+        self.assertEqual((by["0002"]["withheld_fields"], by["0002"]["contacts_withheld"]), (["telephone"], True))
+        self.assertNotIn("withheld_fields", by["0001"])
+
+    def test_two_pages_without_adverts_are_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html></html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+
+class DmeLkReadsThePortalsOneTableAsItsPageAsks(unittest.TestCase):
+    """**`dme_lk.py`, 2026-12-08 (#1814).** One POST with the three empty fields the page sends on load; each
+    row's own link; contacts scrubbed from title and employer; a deadline that is not a date is dropped."""
+
+    @staticmethod
+    def _row(i, title, employer, place, cat, deadline):
+        return (f'<tr class="hover:bg-slate-50 transition-colors duration-150"><td class="p-4"><div>{title}</div></td>'
+                f'<td class="p-4">{employer}</td><td class="p-4"><div><svg><path d="M1 2"/></svg>{place}</div></td>'
+                f'<td class="p-4">{cat}</td><td class="p-4"><span><svg></svg>{deadline}</span></td>'
+                f'<td class="p-4"><a href="view_jobs.php?id={i}" class="x">More Details</a></td></tr>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_dme_lk", os.path.join(SCRIPTS, "dme_lk.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_the_table_row_by_row(self):
+        mod = self._mod()
+        sent = []
+        body = "<table>" + self._row(2790, "Field Officer", "Berendina", "Kurunegala", "Accounting", "2027-01-31") \
+            + self._row(2790, "Field Officer", "Berendina", "Kurunegala", "Accounting", "2027-01-31") \
+            + self._row(164, "Driver - call 0771234567", "A &amp; B Ltd", "Colombo", "Logistics", "Open") + "</table>"
+        mod.post = lambda url, form: (sent.append((url, dict(form))) or (200, body))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(sent, [(mod.DATA, {"vacancy_title": "", "location": "", "industry": ""})])
+        self.assertEqual([r["id"] for r in recs], ["2790", "164"])
+        self.assertEqual(recs[0]["url"], "https://domeskilltests.lk/DME_Career_Go_v8/view_jobs.php?id=2790")
+        self.assertEqual((recs[0]["place"], recs[0]["category"], recs[0]["closes"]), ("Kurunegala", "Accounting", "2027-01-31"))
+        self.assertIsNone(recs[1]["closes"])
+        self.assertEqual(recs[1]["employer"], "A & B Ltd")
+        self.assertEqual(recs[1]["title"], "Driver - call [telephone withheld]")
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["telephone"], True))
+        self.assertNotIn("withheld_fields", recs[0])
+        self.assertNotIn("0771234567", out.getvalue())
+        self.assertIn("**2 vacancy(ies) emitted**", err.getvalue())
+
+    def test_an_answer_without_a_table_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.post = lambda url, form: (200, "<p>maintenance</p>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+
+
+class BossAzMergesTheCategoryPagesAgainstTheSearchTotal(unittest.TestCase):
+    """**`bossaz.py`, 2026-12-08 (#1817).** Each page's own `preloadedAds.vacancies` from the flight data, never a
+    neighbouring block; the categories `/vacancies` links, merged on the id; a category that renders fewer than
+    its total is said; description, requirements, e-mail and phones never leave."""
+
+    @staticmethod
+    def _page(total, nodes, has_next=False, decoy=None):
+        conn = {"__typename": "VacancyConnection", "totalCount": total, "nodes": nodes,
+                "pageInfo": {"hasNextPage": has_next}}
+        state = json.dumps({"premiumAds": {"vacancies": {"nodes": decoy or []}}}, ensure_ascii=False)[1:-1] + "," \
+            + '"preloadedAds":' + json.dumps({"vacancies": conn}, ensure_ascii=False)
+        half = len(state) // 2
+        push = lambda part: "<script>self.__next_f.push(" + json.dumps([1, part], ensure_ascii=False, separators=(",", ":")) + ")</script>"  # the site's form
+        return "<html>" + push("{" + state[:half]) + push(state[half:] + "}") + "</html>"
+
+    @staticmethod
+    def _node(i, **kw):
+        n = {"__typename": "Vacancy", "id": str(i), "positionName": "Ofis meneceri", "name": "Azər Medical MMC",
+             "location": "Bakı", "salaryFrom": 300, "salaryTo": 500, "categoryId": "110",
+             "bumpedAt": "2026-12-08T22:40:50+04:00", "jobDescription": "Zəng edin 050 123 45 67",
+             "requirements": "Kompüter biliyi", "email": "hr@azm.az", "phones": ["+994501234567"]}
+        n.update(kw)
+        return n
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_bossaz", os.path.join(SCRIPTS, "bossaz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, pages, code=None):
+        asked = []
+        mod.get = lambda url: (asked.append(url) or (200, pages[url]))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            if code is None:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            else:
+                with self.assertRaises(SystemExit) as cm:
+                    mod.cmd_list(argparse.Namespace(limit=None))
+                self.assertEqual(cm.exception.code, code)
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), asked
+
+    def test_a_full_read_exits_normally(self):
+        mod = self._mod()
+        pages = {mod.SEARCH: self._page(2, [self._node(1)], True), mod.INDEX: '<a href="/search/vacancies?categoryIds=110">a</a>',
+                 mod.BASE + "/search/vacancies?categoryIds=110": self._page(2, [self._node(1), self._node(2)])}
+        recs, raw, err, asked = self._run(mod, pages)
+        self.assertEqual(len(recs), 2)
+        self.assertIn("`totalCount` is 2 — 2 read, all of them", err)
+
+    def test_the_union_of_the_category_pages(self):
+        mod = self._mod()
+        index = '<a href="/search/vacancies?categoryIds=110">a</a><a href="/search/vacancies?categoryIds=110">a</a>' \
+                '<a href="/search/vacancies?categoryIds=38">b</a>'
+        pages = {mod.SEARCH: self._page(5, [self._node(1), self._node(2)], True, decoy=[self._node(99)]),
+                 mod.INDEX: index,
+                 mod.BASE + "/search/vacancies?categoryIds=110": self._page(2, [self._node(1), self._node(3, salaryFrom=None, salaryTo=None)]),
+                 mod.BASE + "/search/vacancies?categoryIds=38": self._page(3, [self._node(4, categoryId="38", salaryFrom=None, salaryTo=800)], True)}
+        recs, raw, err, asked = self._run(mod, pages, code=mod.EXIT_PARTIAL)  # emitted, then exit 6
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual(asked.count(mod.BASE + "/search/vacancies?categoryIds=110"), 1)
+        self.assertEqual(recs[0]["url"], "https://boss.az/vacancies/1")
+        self.assertEqual((recs[0]["title"], recs[0]["employer"], recs[0]["place"]), ("Ofis meneceri", "Azər Medical MMC", "Bakı"))
+        self.assertEqual((recs[0]["pay"], recs[2]["pay"], recs[3]["pay"]), ("300–500 AZN", None, "800 AZN"))
+        self.assertEqual(recs[0]["bumped"], "2026-12-08")
+        for leak in ("050 123", "hr@azm.az", "994501234567", "Kompüter"):
+            self.assertNotIn(leak, raw)
+        self.assertIn("**4 distinct vacancy(ies) emitted**", err)
+        self.assertIn("1 category page(s) render fewer than their own total — 2 vacancy(ies) not rendered there (categories 38)", err)
+        self.assertIn("`totalCount` is 5 — **1 not read**", err)
+
+    def test_a_search_without_the_connection_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html>no state</html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

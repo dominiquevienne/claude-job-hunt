@@ -780,6 +780,20 @@ board being covered and a card naming it.
 | Jobnet (Denmark) | `jobnet-dk.md` | **Measured 2026-12-08 (#1789): the public employment service's API answers 401 to our client and 200 with `X-CSRF: 1` — 21 376 adverts; whether to send the header is a question to the pilot** | — |
 | Töötukassa (Estonia) | `tootukassa.md` | **Adapter `tootukassa.py` SHIPPED 2026-12-08 (#1791): the public employment service's job-offer sitemap — 1 394 offers, title from the address; the list's API is refused in writing**; no employer, no place | — |
 | CVVP, cvvp.nva.gov.lv (Latvia) | `cvvp-lv.md` | **Adapter `cvvp.py` SHIPPED 2026-12-08 (#1792): the State Employment Agency's vacancy view, walked to its end — 3 242 vacancies**; no street, no farm, no vacancy page | — |
+| National Career Service, ncs.gov.in (India) | `ncs-in.md` | **Measured 2026-12-08 (#1794): the public employment service's search API accepts only payloads the page encrypts — a page's encryption is not reproduced (the pilot), no route** | — |
+| Naukri.com (India) | `naukri.md` | **Measured 2026-12-08 (#1795): rules and root time out to our client; no tab opened, to be remeasured** | — |
+| Karirhub, karirhub.kemnaker.go.id (Indonesia) | `karirhub.md` | **Measured 2026-12-08 (#1798): the public employment service blocks our client and a browser tab (Cloudflare) — blocked, every route, on 2026-12-08** | — |
+| JobStreet Indonesia | `jobstreet-id.md` | **Measured 2026-12-08 (#1799): a Cloudflare challenge on its rules and in a tab — stopped at the interstitial, nothing read** | — |
+| MYFutureJobs (Malaysia) | `myfuturejobs.md` | **Measured 2026-12-08 (#1801): rules and root time out to our client; no tab opened, to be remeasured** | — |
+| JobStreet Malaysia | `jobstreet-my.md` | **Measured 2026-12-08 (#1802): a Cloudflare challenge on its rules — no tab, nothing read** | — |
+| JobThai (Thailand) | `jobthai.md` | **Adapter `jobthai.py` SHIPPED 2026-12-08 (#1807): the one list page its server renders — 20 rows against the 47 616 its state gives, a declared sample (the API refuses everything)**; no advert page, no street | — |
+| SmartJob, smartjob.doe.go.th (Thailand) | `smartjob-th.md` | **Measured 2026-12-08 (#1806): the rules time out to our client; no tab opened, to be remeasured** | — |
+| Taiwan Jobs, 台灣就業通 (Taiwan) | `taiwanjobs.md` | **Adapter `taiwanjobs.py` SHIPPED 2026-12-08 (#1810): the public employment service's search, 1 000 rows read of the 1 000 it lets any search reach — a declared sample, the cap is the service's**; no advert page, no description, contacts scrubbed from the title | — |
+| topjobs.lk (Sri Lanka) | `topjobs.md` | **Adapter `topjobs.py` SHIPPED 2026-12-08 (#1813): the hot-jobs panel and «All Vacancies» merged on the advert code — 3 267 adverts, neither page holds them all**; no advert page, no summary text | — |
+| DME+ Job Search Portal (Sri Lanka) | `dme-lk.md` | **Adapter `dme_lk.py` SHIPPED 2026-12-08 (#1814): the Department of Manpower and Employment's portal, every vacancy in one table (42 on the day)**; no vacancy page | — |
+| bdjobs.com (Bangladesh) | `bdjobs.md` | **Measured 2026-12-08 (#1816): the rules close `*` with `Disallow: /` and name ten other crawlers, not ours — nothing read past the rules, no tab** | — |
+| Boss.az (Azerbaijan) | `bossaz.md` | **Adapter `bossaz.py` SHIPPED 2026-12-08 (#1817): the 129 category pages its server renders, merged — 477 of the 528 its search states**; no vacancy page, no description, no contact | — |
+| ƏMAS, e-social.gov.az (Azerbaijan) | `esocial-az.md` | **Measured 2026-12-08 (#1818): the certificate fails verification to our client; no tab, to be remeasured** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be

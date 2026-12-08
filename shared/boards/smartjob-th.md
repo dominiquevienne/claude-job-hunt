@@ -1,0 +1,11 @@
+# Board measurement — SmartJob (`smartjob.doe.go.th`, Thailand): the Department of Employment's portal — **its rules time out to our client**; no tab opened, to be remeasured
+
+<!-- verified: 2026-12-08 -->
+
+<!-- hosts: smartjob.doe.go.th -->
+<!-- script: none -->
+<!-- countries: TH -->
+<!-- content: indeterminate · **`/robots.txt` timed out to our client (2026-12-08 ~17:15 UTC: no rules, not certain)** — no body read, so no data address to confront with the rules and no tab · 2026-12-08 -->
+
+**The first of Thailand's order of market (public service first), measured
+2026-12-08 ~17:15 UTC; issue #1806.** Next: remeasure at another hour.
