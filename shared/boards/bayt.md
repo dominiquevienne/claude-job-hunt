@@ -2,7 +2,8 @@
 
 <!-- verified: 2026-09-13 -->
 <!-- hosts: www.bayt.com -->
-<!-- countries: AE SA EG JO LB KW QA BH OM MA DZ -->
+<!-- countries: AE SA EG JO LB KW QA BH OM MA DZ LY -->
+<!-- content: measured · **Libya, exercised 2026-12-08 14:56:10 UTC in a real browser tab: `/en/libya/jobs/` served directly (200, no redirect, no interstitial, no widget — bound 0), «Jobs in Libya (Dec 2026)», «120 jobs found», 30 `/en/libya/jobs/<slug>-<id>/` cards on page 1 and a pager to page 4 (4 × 30 = 120, consistent)** — one page read, the walk not made · 2026-12-08 -->
 <!-- content: measured · **the UAE listing states three figures and the card names them**: «13.6K jobs found» in the listing header, «8378 jobs openings» in its prose, and a pager to 333 pages of 30 (≤ 9 990) — read from a connected browser tab at 12:51 UTC, 30 `/en/uae/jobs/<slug>-<id>/` cards and a JSON-LD ItemList on the page; the declared client gets a 403 of 5 695 B whose md5 moves between two reads (a challenge page, family 3), which the tab passed with nothing to click · 2026-09-13 -->
 <!-- witness: three figures the site states about one listing, none equal to another — the header's 13.6K, the prose's 8 378, the pager's 333 × 30; the card carries all three rather than choosing · 2026-09-13 -->
 <!-- route: browser · 13600 · 2026-09-13 -->
@@ -91,3 +92,21 @@ as the site's and the other two beside it, never one corrected into
 another. The procedure: guard → tab → read the header → `?page=1 … 333`
 1.5 s apart collecting `/en/uae/jobs/<slug>-<id>/` → «n emitted, site
 states 13.6K (header) / 8 378 (prose)» → close. *One page read.*
+
+## 2026-12-08 — Libya exercised (the countries at zero)
+
+**For the pilot's list of the countries at zero (Libya had no covered board), one
+tab under the pilot's rule, the guard on the exact path first (open, certain).**
+
+```
+a real tab   https://www.bayt.com/en/libya/jobs/   200, navigate, 0 redirect — «Jobs in Libya (Dec 2026) - Bayt.com»
+                                                   «120 jobs found»; 30 cards on page 1; pager to page 4
+```
+
+- **Bound 0**: served with no click, no interstitial and no widget.
+- **The figure is the site's own**, «120 jobs found»; the pager agrees (4 pages
+  of 30). Only page 1 was read; the same procedure as the UAE listing walks
+  `?page=1 … 4`.
+- `LY` is added to `countries:` because this instance was exercised; the route
+  line stays the UAE's figure, the one walked first.
+
