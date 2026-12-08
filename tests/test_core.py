@@ -72334,5 +72334,70 @@ class ClicLavoroVenetoReadsTheCpiSearchItFramesAgainstItsStatedCount(unittest.Te
         rows, err, rc, asked = self._run([(200, "<p>manutenzione</p>")])
         self.assertEqual((rows, rc), ([], 6))
 
+
+class LavoroTurismoReadsTheOffersSitemapThenEachAdvertsJobPosting(unittest.TestCase):
+    """#1083, measured LIVE 2026-12-08: `sitemap-offers.xml` 426 addresses (two slugs end in
+    mixed case, «…-qmjVB5mD»); each advert carries a JSON-LD JobPosting, whose dates are
+    `null` on recent adverts. Pages INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1083_lt", os.path.join(SCRIPTS, "lavoroturismo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    SITEMAP = ('<urlset><url><loc>https://www.lavoroturismo.it/offerte-lavoro/offerta-cameriere-sala-bellaria</loc><lastmod>2026-11-09</lastmod></url>'
+               '<url><loc>https://www.lavoroturismo.it/offerte-lavoro/offerta-barista-sesto-qmjVB5mD</loc><lastmod>2026-12-08</lastmod></url>'
+               '<url><loc>https://www.lavoroturismo.it/offerte-lavoro</loc></url></urlset>')
+
+    @staticmethod
+    def _ad(title="Cameriere sala", posted="2026-11-09T18:23:44Z", salary=True):
+        jp = {"@context": "https://schema.org", "@type": "JobPosting", "title": title, "datePosted": posted, "validThrough": None,
+              "employmentType": "FULL_TIME", "hiringOrganization": {"@type": "Organization", "name": "Cirenaica s.r.l."},
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Bellaria-Igea Marina", "addressRegion": "Emilia Romagna"}},
+              "description": "<p>Cerchiamo un cameriere. Scrivere a hr@example.it</p>"}
+        if salary:
+            jp["baseSalary"] = {"@type": "MonetaryAmount", "currency": "EUR", "value": {"@type": "QuantitativeValue", "unitText": "MONTH", "minValue": 1600, "maxValue": 2200}}
+        return f'<html><script type="application/ld+json">{json.dumps(jp)}</script></html>'
+
+    def _run(self, argv_ns, answers):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            return answers(url)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                argv_ns.fn(mod)(argv_ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_discover_keeps_every_advert_address_mixed_case_included(self):
+        ns = argparse.Namespace(since=None, fn=lambda m: m.cmd_discover)
+        rows, err, rc, asked = self._run(ns, lambda url: (200, self.SITEMAP))
+        self.assertEqual([r["id"] for r in rows], ["offerta-cameriere-sala-bellaria", "offerta-barista-sesto-qmjVB5mD"])
+        self.assertIn("lists 2 advert address(es) of 3 <loc>", err)
+
+    def test_search_since_reads_the_jobposting_and_never_copies_the_description(self):
+        ns = argparse.Namespace(since="2026-12-01", limit=None, fn=lambda m: m.cmd_search)
+        rows, err, rc, asked = self._run(ns, lambda url: (200, self.SITEMAP) if url.endswith("sitemap-offers.xml") else (200, self._ad(posted=None)))
+        self.assertEqual((len(rows), rc, len(asked)), (1, 0, 2), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["title"], r["employer"], r["location"], r["region"], r["posted"], r["salary_min"], r["salary_max"], r["salary_currency"], r["salary_period"]),
+                         ("lavoroturismo:offerta-barista-sesto-qmjVB5mD", "Cameriere sala", "Cirenaica s.r.l.", "Bellaria-Igea Marina", "Emilia Romagna", None, 1600, 2200, "EUR", "MONTH"))
+        self.assertNotIn("hr@example.it", json.dumps(rows))
+        self.assertGreater(r["description_chars"], 0)
+
+    def test_an_advert_without_its_jobposting_makes_the_run_partial(self):
+        ns = argparse.Namespace(since=None, limit=None, fn=lambda m: m.cmd_search)
+        rows, err, rc, asked = self._run(ns, lambda url: (200, self.SITEMAP) if url.endswith("sitemap-offers.xml")
+                                         else (200, self._ad()) if "bellaria" in url else (200, "<html>nuxt</html>"))
+        self.assertEqual((len(rows), rc), (1, 6))
+        self.assertIn("1 without a readable JobPosting", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
