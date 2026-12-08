@@ -1,11 +1,12 @@
 # Board measurement — Israeli Employment Service (`www.taasuka.gov.il`, Israel): the public employment service — **the root and the rules file answer 403 (134 B, `via: 1.1 google`) to the declared client**; nothing read; a transport refusal, a browser candidate, not a closure; no adapter yet
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: www.taasuka.gov.il, taasuka.gov.il -->
 <!-- script: none -->
 <!-- countries: IL -->
-<!-- content: indeterminate · **`https://www.taasuka.gov.il/` 403 ×2 (134 B, md5 cf4bf23ae244 identical, `via: 1.1 google`), «403 Forbidden»; `/robots.txt` the same 403 — rules unread, `certain: False`. The country page had recorded the same refusal on 2026-09-02** · 2026-12-07 -->
+<!-- content: indeterminate · **the browser is refused too**: in a tab (`navigate` only, 2026-12-08 ~15:3xZ) `/robots.txt` and `/` both render a bare «403 Forbidden», not a challenge page. The refusal is not aimed at our client alone; whether it is a geographic restriction is not established. No route; never worked around · 2026-12-08 -->
+<!-- content-2026-12-07: indeterminate · **`https://www.taasuka.gov.il/` 403 ×2 (134 B, md5 cf4bf23ae244 identical, `via: 1.1 google`), «403 Forbidden»; `/robots.txt` the same 403 — rules unread, `certain: False`. The country page had recorded the same refusal on 2026-09-02** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 **Found by the Israel search of #1374 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
