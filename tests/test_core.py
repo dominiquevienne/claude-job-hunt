@@ -76771,7 +76771,7 @@ class TaiwanJobsWalksTheServiceToItsCapAndNeverEmitsTheDescription(unittest.Test
         recs, raw, err, calls = self._run(mod, [[self._row(1, OCCU_DESC="打草人員※請先電洽張督導0912-345678，合者統一面試"),
                                                  self._row(2, OCCU_DESC="收發員 hr@corp.tw"), self._row(3, OCCU_DESC="2026/12/08-2026/12/31 臨時工 115/12/08 起"),
                                                  self._row(4, OCCU_DESC="電洽(02)2345-6789"),
-                                                 self._row(5, OCCU_DESC="請洽王先生-0912345678 或 Tel.0223456789")]], total=5)
+                                                 self._row(5, OCCU_DESC="請洽王先生-0912345678 或 Tel.0223456789 或 Tel/0287654321")]], total=5)
         self.assertNotIn("0912", raw)
         self.assertNotIn("hr@corp.tw", raw)
         self.assertIn("[telephone withheld]", recs[0]["title"])
@@ -76783,6 +76783,7 @@ class TaiwanJobsWalksTheServiceToItsCapAndNeverEmitsTheDescription(unittest.Test
         self.assertNotIn("2345-6789", raw)
         self.assertNotIn("0912345678", raw)  # after a hyphen (cd, 08.12)
         self.assertNotIn("0223456789", raw)  # after a dot
+        self.assertNotIn("0287654321", raw)  # after a slash
 
     def test_the_walk_stops_at_the_cap(self):
         mod = self._mod()
