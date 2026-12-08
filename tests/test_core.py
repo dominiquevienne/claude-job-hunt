@@ -72111,11 +72111,12 @@ class RabotaMdReadsItsListAgainstTheCountItStatesAndKeepsItsSalaries(unittest.Te
         self.assertNotIn("FAILED", err)
 
     def test_contacts_are_withheld_and_salaries_years_and_hours_are_kept(self):
-        ex = ("Salariu de la 15 000 - 20 000 lei. ЗП от 12 000 - 15 000 нетто. "
+        # each kept form is covered by ONE rule alone: currency after / salary word before
+        ex = ("Plata: 15 000 - 20 000 lei. Salariu de la 8000 - 12000, colectiv. "
               "Toyota Prius Plus 2015 - 2018. Program 09.00 - 18.00. Sunați la 069 123 456 sau hr@example.md")
         rows, err, rc, asked = self._run([(200, self._page(1, [self._card(1, excerpt=ex)]))])
         e = rows[0]["excerpt"]
-        for kept in ("15 000 - 20 000 lei", "12 000 - 15 000", "2015 - 2018", "09.00 - 18.00"):
+        for kept in ("15 000 - 20 000 lei", "8000 - 12000", "2015 - 2018", "09.00 - 18.00"):
             self.assertIn(kept, e)
         self.assertNotIn("069 123 456", e)
         self.assertNotIn("hr@example.md", e)
