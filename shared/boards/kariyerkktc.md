@@ -1,15 +1,16 @@
-# Board measurement — Kariyer KKTC (`kariyerkktc.com`, Northern Cyprus): «İş İlanları - Kariyer KKTC» — a WordPress 7.1 site (Elementor) whose `/is-ilanlari/` page carries no ad, count or listing (its schema dates it modified 2023-09-20), a `/jobs/` link and a posting form, served to the declared client (112 KB), rules open; **`/jobs/` is now READ and it lists NOTHING of its own: its 11 `/job/` links all point to `apusthemes.com/wp-demo/superio/`, the THEME VENDOR'S DEMO SITE** — and no sitemap of the eight declared carries a single advert URL, while the blog is maintained to 2026-01-06; a live site with employers and articles and zero vacancies of its own; no adapter, and the write-off is NOT declared here
+# Board adapter — Kariyer KKTC (`kariyerkktc.com`, Northern Cyprus): a job board on WordPress (theme Superio), dormant — **its archive states 0 results and its feed's newest posting is dated 2024-09-30**; adapter `kariyerkktc.py`, which says «0 open today» with that date
 
-<!-- verified: 2026-10-02 -->
+<!-- verified: 2026-12-08 -->
 
 <!-- hosts: kariyerkktc.com -->
-<!-- script: none -->
+<!-- script: kariyerkktc.py -->
 <!-- countries: CYN -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#725): `/jobs/` (200 ×2, 108 758 B) is the theme's `job_listing` archive and states «Tüm 0 sonuçları gösteriliyor» — 0 results — as does `/jobs/page/2/`; its feed `/jobs/feed/` carries 10 old postings, the newest dated 2024-09-30 (`lastBuildDate` 2024-10-15). `kariyerkktc.py list` 02:35:36–02:35:39 UTC: «0 open today — the archive states 0; the newest posting its feed knows is dated 2024-09-30». A dormant board, read as it is; the menu is never read.** · 2026-12-08 -->
 <!-- content: measured · **`/jobs/` (200, 55 985 B) is READ at last and carries NO advert of this site: zero `<article>`, zero internal advert link, and its **11 `/job/<slug>` matches are menu items whose `href` is `https://apusthemes.com/wp-demo/superio/job/…` — the Superio theme's DEMO site on the vendor's own domain** (junior-graphic-designer-web, finance-manager-health, software-engineer…). Its whole visible text is that demo navigation («Job - Single 1» … «Job - Apply Email»), 298 characters. The declared sitemap is an INDEX of 8: post (79 `<loc>`, lastmod to **2026-01-06**, real Turkish articles on the KKTC job market), page, product, employer (10 `<loc>`, 9 real `/işveren/<slug>/` profiles, lastmod to 2025-01-24), apus_megamenu, category, employer_category, candidate_location — **and NOT ONE of the eight is a job sitemap; advert-shaped URLs across all of them: ZERO**. `/is-ilanlari/` (200, 111 362 B) still carries no `<article>` and no advert link The rules file is served (`state: read`, `certain: True`, group `*`, NO Crawl-delay — 2 s are ours) and it DECLARES `sitemap.xml`.** · 2026-10-02 -->
 <!-- content: measured · **`/is-ilanlari/` (200, 111 528 B, md5 acde7f199e9d / 3a2da960fe74 — a rendered element moves) is a WordPress 7.1 page with Elementor and no `<article>`, no ad link, no count; its JSON-LD `@graph` is Organization / WebSite / WebPage / Person / Article (dateModified 2023-09-20), no JobPosting; links `/jobs/`, `/is-olustur/` (post a job), `/giris-yap-kayit-ol/`; `_robots.allowed('kariyerkktc.com','/is-ilanlari/')` → open, certain** · 2026-09-18 -->
+<!-- witness: the archive's «results-count» (0) against the postings read (0), with the feed's newest date beside it (2024-09-30) · 2026-12-08 -->
 <!-- witness: none, and now for a MEASURED reason: no advert exists to count — the site's only job links belong to its theme vendor's demo · 2026-10-02 -->
 
-<!-- witness: none — the page lists nothing · 2026-09-18 -->
 
 **Found by the Northern Cyprus search of #606 (a country never searched),
 measured 2026-09-18 07:20–07:22 UTC by the declared client, the guard on the
@@ -67,3 +68,15 @@ _robots.verdict('kariyerkktc.com')   state: read, certain: True, group '*', dela
                                      sitemaps: ['https://kariyerkktc.com/sitemap.xml']
 GET /jobs/ · /is-ilanlari/ · /sitemap.xml · /post-sitemap.xml · /employer-sitemap.xml   — all 200
 ```
+
+## The adapter (2026-12-08, #725)
+
+**A dormant board is still a board** (rule of 2026-09-03): `kariyerkktc.py`
+reads `/jobs/` and its pager against the archive's own «results-count», and
+prints the newest date its feed knows. On 2026-12-08 that is **«0 open today»,
+newest posting 2024-09-30** — a zero that is the board's state, not a failure
+(#1398). A posting is a link **inside the listing wrapper, on this host**, to
+`/job/<slug>/` or `?post_type=job_listing&p=<n>` (the form the feed's ten old
+postings carry): the menu, whose `/job/` links went to the theme vendor's demo
+on 2026-10-02, is never read.
+
