@@ -807,6 +807,8 @@ board being covered and a card naming it.
 | Job-Maldives.com (Maldives) | `job-maldives.md` | **Adapter `jobmaldives.py` SHIPPED 2026-12-08 (#1827): the JSON summary feed the page's own slider asks, newest first, back to a horizon — 849 posts in the 30 days to 2026-12-08, from an archive of 80 073 without expiry** (the linked Atom feed loops); no post page | — |
 | rabota.kz (Kazakhstan) | `rabota-kz.md` | **Adapter `rabotakz.py` SHIPPED 2026-12-08 (#1830): the whole list through its numbered pages — 7 474 vacancies emitted + 420 index entries without a record = the 7 894 it states**; no vacancy page, no description, no CV | — |
 | NZ Government Jobs (New Zealand) | `jobs-govt-nz.md` | **Adapter `jobsgovtnz.py` SHIPPED 2026-12-08 (#1839): the public service's results and its own pager form — 1 366 read against the 1 366 stated**; no vacancy page | — |
+| PNGworkForce.com (Papua New Guinea) | `pngworkforce.md` | **Adapter `pngworkforce.py` SHIPPED 2026-12-08 (#1844): the 150 latest and the 96 category pages, merged on the id — 212 vacancies; no total is stated, 149 of the 150 latest are in the categories**; no vacancy page, no redirect, no summary | — |
+| Department of Personnel Management (Papua New Guinea) | `dpm-pg.md` | **Measured 2026-12-08 (#1843): the public service publishes no vacancy online — one «Vacancy Gazette» entry, no file, no date; to be remeasured** | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be

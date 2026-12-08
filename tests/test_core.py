@@ -77362,7 +77362,7 @@ class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
     `cued`: its shortest number when that is below 7 — scrubbed only after a cue."""
 
     BARE7 = ("AF AG AR AW BB BM BN BO BS BT CD CV DO EC ER GY HR HU IR JM KE KY LC LK MM MU PA "
-             "PR PY SI SOL SY TL TT UY VC VE YE KZ NZ").split()
+             "PR PY SI SOL SY TL TT UY VC VE YE KZ NZ PG").split()
     CUED = {"FK": 5, "KG": 5, "IR": 5, "KE": 5, "SR": 6, "LA": 6, "MM": 6, "SY": 6, "AR": 6,
             "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6, "KZ": 5}
 
@@ -78335,6 +78335,131 @@ class ARangeOfYearsOrOfAmountsIsNotATelephoneNumber(unittest.TestCase):
         self.assertNotIn("YEARS", src)
         self.assertNotIn("years(", src)
 
+
+
+class PngWorkForceMergesTheLatestAndItsCategoriesOnTheId(unittest.TestCase):
+    """**`pngworkforce.py`, 2026-12-08 (#1844).** PNGworkForce.com: «latest» (150 cards with a date)
+    and the 96 category pages (Funnelback cards, whose link is `/s/redirect?…&url=<vacancy>` — read,
+    never requested), merged on the id. No total is stated: every «latest» id must be found in the
+    union of the categories, and the run says how many are not."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_pngworkforce", os.path.join(SCRIPTS, "pngworkforce.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _latest_card(i, title="Accountant", employer="Islands Petroleum Ltd", place="Morobe", date="04 Dec 2026"):
+        return (f'<div class="job-result cols1 clearfix"><div class="col1"><a href="/jobs/view/x/{i}"><img alt="logo"></a></div>'
+                f'<div class="col2"><h4 class="t2"><a href="/jobs/view/x/{i}">{title}</a></h4><p>'
+                f'Date advertised: <strong>{date}</strong> <br/><strong>{employer}  - {place}</strong></p>'
+                f'<p>Summary: call 7123 4567, apply to hr@x.pg</p><div class="more"><a href="/jobs/view/x/{i}">+ Read More</a></div></div></div>')
+
+    @staticmethod
+    def _cat_card(i, cat="IT", cat_id=22, place="National Capital District", employer="WR Carpenter (PNG) Limited", title="Logistics Executive"):
+        r = (f"https://www.pngworkforce.com/s/redirect?collection=pngwf_live&amp;url=https%3A%2F%2Fwww.pngworkforce.com"
+             f"%2Fjobs%2Fview%2Fx%2F{i}&amp;auth=abc&amp;rank=1")
+        return (f'<div class="job-result cols1 clearfix"><div class="col2"><h4 class="t2"><a href="{r}">{title}</a></h4><p>'
+                f'<strong>{employer}</strong><br/><a class="link" href="/jobs/search-results?collection=pngwf_live&amp;meta_R=&amp;meta_C={cat_id}">{cat}</a>'
+                f' | <a class="link" href="/jobs/search-results?collection=pngwf_live&amp;meta_R=1&amp;meta_C=">{place}</a></p>'
+                f'<p>Summary text</p><div class="more"><a href="{r}">+ Read More</a></div></div></div>')
+
+    @staticmethod
+    def _page(cards, pager=""):
+        return "<html>" + "".join(cards) + f'<div class="pager"><ul>{pager}<li><a class="active" href="javascript:void(0);">1</a></li></ul></div></html>'
+
+    def _run(self, mod, pages):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            assert "/s/redirect" not in url
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _site(self, mod):
+        B = mod.BASE
+        home = '<a href="/jobs/category/22/it">IT</a><a href="/jobs/category/18/health">Health</a><a href="/jobs/category/22/it">IT</a>'
+        return {mod.HOME: (200, home),
+                mod.LATEST: (200, self._page([self._latest_card(30), self._latest_card(29, place="National Capital District")])),
+                B + "/jobs/category/22/it": (200, self._page([self._cat_card(30), self._cat_card(5)], '<li><a href="/jobs/category/22/it?page=2">2</a></li>')),
+                B + "/jobs/category/22/it?page=2": (200, self._page([self._cat_card(4)])),
+                B + "/jobs/category/18/health": (200, self._page([self._cat_card(29, cat="Health", cat_id=18, place="National Capital District")]))}
+
+    def test_latest_and_categories_merge_on_the_id_and_the_witness_holds(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, self._site(mod))
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in recs], ["30", "29", "5", "4"])
+        r = recs[0]
+        self.assertEqual((r["title"], r["employer"], r["place"], r["posted"], r["categories"]),
+                         ("Accountant", "Islands Petroleum Ltd", "Morobe", "2026-12-04", ["IT"]))
+        self.assertEqual(r["url"], "https://www.pngworkforce.com/jobs/view/x/30")
+        self.assertEqual((recs[2]["posted"], recs[2]["place"], recs[2]["employer"]), (None, "National Capital District", "WR Carpenter (PNG) Limited"))
+        self.assertEqual(len([u for u in asked if u.endswith("/22/it")]), 1)  # the category is read once, not twice
+        self.assertIn(mod.BASE + "/jobs/category/22/it?page=2", asked)
+        self.assertIn("**4 distinct vacancy(ies) emitted**; 2 found in a category only", err)
+        self.assertIn("2 of the 2 «latest» are in the union of the categories — all of them.", err)
+        for s in ("7123 4567", "hr@x.pg", "Summary", "/s/redirect"):
+            self.assertNotIn(s, raw)
+
+    def test_a_latest_id_missing_from_every_category_is_named(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LATEST] = (200, self._page([self._latest_card(30), self._latest_card(29), self._latest_card(31)]))
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertEqual(code, 0)
+        self.assertIn("2 of the 3 «latest» are in the union of the categories; **1 is not**: 31.", err)
+
+    def test_a_category_that_fails_is_a_partial_run_that_prints_what_was_read(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.BASE + "/jobs/category/18/health"] = (503, "")
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 4))
+        self.assertIn("**1 category page(s) failed** — /jobs/category/18/health: HTTP 503", err)
+
+    def test_an_empty_latest_is_read_twice_then_the_run_is_broken(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LATEST] = (200, self._page([]))
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertEqual((code, recs, self.slept), (mod.EXIT_BROKEN, [], [mod.RETRY_WAIT]))
+        self.assertEqual(asked.count(mod.LATEST), 2)
+
+    def test_a_home_without_categories_is_broken(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.HOME: (200, "<html>no link</html>")})
+        self.assertEqual((code, len(asked)), (mod.EXIT_BROKEN, 1))
+
+    def test_the_redirect_is_never_requested(self):
+        mod = self._mod()
+        with self.assertRaises(ValueError):
+            mod.get("https://www.pngworkforce.com/s/redirect?collection=x&url=y")
+        self.assertEqual(mod.target("https://www.pngworkforce.com/s/redirect?url=https%3A%2F%2Fwww.pngworkforce.com%2Fjobs%2Fview%2Fa-b%2F77&amp;auth=z"),
+                         ("https://www.pngworkforce.com/jobs/view/a-b/77", "77"))
+
+    def test_a_contact_in_the_title_or_employer_is_withheld(self):
+        mod = self._mod()
+        site = self._site(mod)
+        site[mod.LATEST] = (200, self._page([self._latest_card(30, title="Driver - call 7123 4567, office 3045678"),
+                                             self._latest_card(29, employer="Hr hr@x.com.pg")]))
+        recs, raw, err, code, asked = self._run(mod, site)
+        self.assertNotIn("7123 4567", raw)
+        self.assertNotIn("hr@x.com.pg", raw)
+        self.assertNotIn("3045678", raw)
+        by = {r["id"]: r for r in recs}
+        self.assertEqual((by["30"]["withheld_fields"], by["29"]["withheld_fields"]), (["telephone"], ["e-mail"]))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
