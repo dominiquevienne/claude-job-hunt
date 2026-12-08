@@ -1,12 +1,27 @@
-# Board measurement — 고용24 Work24 (`www.work24.go.kr`, Korea): the Ministry of Employment and Labor's employment portal, served — **«채용공고 수 130,428 건» stated on its front**; rules open with a sitemap declared; no adapter yet
+# Board adapter — 고용24 Work24 (`www.work24.go.kr`, Korea): the Ministry of Employment and Labor's portal, «채용공고 수 130,428 건» stated — **read by keyword through its own detailed search, «python»: 488 read, the search states 488**; a portal of portals, each row naming the board it came from; adapter `work24.py`
 
 <!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.work24.go.kr, work24.go.kr -->
-<!-- script: none -->
+<!-- script: work24.py -->
 <!-- countries: KR -->
-<!-- content: measured · **`https://www.work24.go.kr/` redirects to `/cm/main.do`, 200 ×2 (375 487 B, md5 0bcc5a63b7c7 identical), «고용24»; the front states «채용공고 수 130,428 건» (vacancies) and 21,389 training courses. Rules 255 B, `*` open, `Sitemap: https://www.work24.go.kr/cm/static/sitemap.xml`** · 2026-12-07 -->
-<!-- witness: the front states «채용공고 수 130,428 건» · 2026-12-07 -->
+<!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1466): the detailed search `/wk/a/b/1200/retriveDtlEmpSrchList.do` answers a plain GET; without a keyword it lists the whole board («검색건수 129,978 건», 10 a page), so the adapter reads it by keyword — `srcKeyword`, `resultCnt=50`, `pageIndex`, newest first. `work24.py list --keyword python` (22:55 UTC): 488 read over 10 pages, the search states 488 — equal; `--max-pages 20` by default, what lies beyond said, not read. Each row names its provider («정보제공처»): on the first 50 «python» rows, 원티드 31, 고용24 10, 사람인 3, 중소벤처기업진흥공단 3, 잡코리아 1, 인크루트 1, 공채속보 1 — the id is the source code with the number. 22 of the 50 rows are «상시» or «채용시까지», with `2099-…` in their script and no printed deadline: `until_filled` true. Rows carry employer, pay, experience, education, schedule, place, registration date; no contact. Rules: an orphan `Allow: /`, then `*` refusing `/cm/common/`, `/sa/`, `/ei/` and the unified search post route** · 2026-12-07 -->
+<!-- witness: the search's own «검색건수 N 건» against the distinct rows read; a keyword's view, not the board · 2026-12-07 -->
+**Shipped 2026-12-07 for #1466.** Measured 22:45–23:00 UTC by the declared
+client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):
+
+```
+GET /wk/a/b/1200/retriveDtlEmpSrchList.do?keyword=python                     200 — keyword ignored, «검색건수 129,978 건»
+GET /wk/a/b/1200/retriveDtlEmpSrchList.do?srcKeyword=python&resultCnt=50     200 — «검색건수 488 건», 50 rows
+work24.py list --keyword python                                              488 read over 10 pages — 488 stated, equal
+```
+
+*What it never gives:* the board whole (a keyword's view, said in every
+run), the vacancy page, contacts. A posting syndicated from JobKorea or
+Saramin appears here too, under its provider's code.
+
+## Before the adapter — the country search that found it
+
 **Found by the Korea search of #1376 (a country never searched) — the hosts
 the country page already named first, then two searches — measured 2026-12-07
 06:18–06:32 UTC by the declared client, the guard on the exact path first,
