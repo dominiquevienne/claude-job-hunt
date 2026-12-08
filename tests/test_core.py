@@ -77224,5 +77224,129 @@ class OsonishReadsTheNationalAndRegionListsItsServerRenders(unittest.TestCase):
         self.assertEqual(code, mod.EXIT_PARTIAL)
         self.assertEqual(recs, [])
 
+
+class JobMaldivesWalksTheSummaryFeedBackToItsHorizon(unittest.TestCase):
+    """**`jobmaldives.py`, 2026-12-08 (#1827).** The JSON summary feed the page's own slider asks, newest
+    first, following the feed's own `next` links, to the first post older than the horizon: posts never
+    expire, so the feed's 80 073 is printed and never a denominator. A post's roles are kept as its title
+    prints them; the employer comes from «Job Vacancy at», else the «… Jobs» label, else «Opportunities at»."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_jobmaldives", os.path.join(SCRIPTS, "jobmaldives.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.now = lambda: datetime.datetime(2026, 12, 8, 20, 0, tzinfo=datetime.timezone.utc)
+        return mod
+
+    @staticmethod
+    def _entry(i, title, when, labels=("Kitchen",)):
+        return {"id": {"$t": f"tag:blogger.com,1999:blog-46.post-{i}"}, "published": {"$t": when},
+                "title": {"$t": title}, "summary": {"$t": "\n \n"},
+                "category": [{"term": l} for l in labels],
+                "link": [{"rel": "replies", "href": "x"}, {"rel": "alternate", "href": f"https://www.job-maldives.com/2026/12/p{i}.html"}]}
+
+    @staticmethod
+    def _page(entries, nxt=None, cb="jmSliderFallbackCb", total="80073"):
+        links = [{"rel": "self", "href": "https://www.blogger.com/feeds/46/posts/summary"}]
+        if nxt:
+            links.append({"rel": "next", "href": nxt})
+        f = {"feed": {"openSearch$totalResults": {"$t": total}, "link": links, "entry": entries}}
+        return f"// API callback\n{cb}(" + json.dumps(f) + ");"
+
+    def _run(self, mod, pages, days=30):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(days=days, limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _site(self):
+        mod = self._mod()
+        n1 = "https://www.blogger.com/feeds/46/posts/summary?alt=json-in-script&start-index=3&max-results=2&orderby=published"
+        n2 = "https://www.blogger.com/feeds/46/posts/summary?alt=json-in-script&start-index=5&max-results=2&orderby=published"
+        p1 = self._page([self._entry(1, "Chef de Partie Job Vacancy at Baros Maldives ", "2026-12-08T19:45:00.000+05:00", ("Kitchen", "Baros Maldives Jobs")),
+                         self._entry(2, "Career Opportunities at Eku Travels", "2026-12-01T10:00:00.000+05:00", ("Travel",))], nxt=n1)
+        p2 = self._page([self._entry(3, "Boat Mechanic, Waiter and Room Attendant Job Vacancy at Reethi Faru Resort", "2026-11-20T09:00:00+05:00",
+                                     ("Engineering", "Reethi Faru Resort  Jobs")),
+                         self._entry(4, "Spa Therapist Job Vacancy at Coco Bodu Hithi", "2026-11-01T09:00:00.000+05:00")], nxt=n2, cb="gdata.io.handleScriptLoaded")
+        return mod, {mod.START: (200, p1), n1: (200, p2)}, n2
+
+    def test_the_feed_to_its_horizon_and_never_further(self):
+        mod, pages, n2 = self._site()
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual(code, 0)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertNotIn(n2, asked)
+        self.assertEqual(asked[0], mod.START)
+        self.assertEqual((recs[0]["title"], recs[0]["employer"]), ("Chef de Partie", "Baros Maldives"))
+        self.assertEqual((recs[1]["title"], recs[1]["employer"]), ("Career Opportunities at Eku Travels", "Eku Travels"))
+        self.assertEqual((recs[2]["title"], recs[2]["employer"]), ("Boat Mechanic, Waiter and Room Attendant", "Reethi Faru Resort"))
+        self.assertEqual((recs[0]["departments"], recs[0]["posted"]), (["Kitchen"], "2026-12-08"))
+        self.assertEqual(recs[0]["url"], "https://www.job-maldives.com/2026/12/p1.html")
+        self.assertIn("**3 post(s) published in the last 30 day(s) emitted**", err)
+        self.assertIn("the feed states 80073 post(s) in all", err)
+        self.assertNotIn("horizon was not reached", err)
+
+    def test_a_shorter_horizon_stops_sooner(self):
+        mod, pages, n2 = self._site()
+        recs, raw, err, code, asked = self._run(mod, pages, days=10)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(len(asked), 2)
+
+    def test_the_end_of_the_feed_before_the_horizon_is_said(self):
+        mod = self._mod()
+        p1 = self._page([self._entry(1, "Cook Job Vacancy at A", "2026-12-08T10:00:00+05:00")])
+        recs, raw, err, code, asked = self._run(mod, {mod.START: (200, p1)})
+        self.assertEqual(len(recs), 1)
+        self.assertIn("**the horizon was not reached** — the feed ended first", err)
+
+    def test_a_next_link_to_another_host_is_not_followed(self):
+        mod = self._mod()
+        p1 = self._page([self._entry(1, "Cook Job Vacancy at A", "2026-12-08T10:00:00+05:00")], nxt="https://evil.example/feeds?x=1")
+        recs, raw, err, code, asked = self._run(mod, {mod.START: (200, p1)})
+        self.assertEqual(asked, [mod.START])
+
+    def test_a_page_that_is_not_the_script_is_a_changed_shape(self):
+        mod, pages, n2 = self._site()
+        pages[list(pages)[1]] = (200, "<html>Moved</html>")
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertIn("**the walk broke before the horizon**", err)
+
+    def test_a_first_page_that_is_not_the_script_prints_nothing(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {mod.START: (302, "")})
+        self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
+
+    def test_the_label_the_local_date_the_repeat_and_the_first_old_post(self):
+        mod = self._mod()
+        e1 = self._entry(1, "The Recruitment Open Day 2026", "2026-12-08T03:00:00+05:00", ("HR", "Madifushi Private Island Jobs"))
+        p1 = self._page([e1, e1, self._entry(2, "Cook Job Vacancy at A", "2026-10-01T09:00:00+05:00"),
+                         self._entry(3, "Waiter Job Vacancy at B", "2026-12-07T09:00:00+05:00")])
+        recs, raw, err, code, asked = self._run(mod, {mod.START: (200, p1)})
+        self.assertEqual([r["id"] for r in recs], ["1"])  # the repeat once; the walk stops at the first older post
+        self.assertEqual((recs[0]["title"], recs[0]["employer"]), ("The Recruitment Open Day 2026", "Madifushi Private Island"))
+        self.assertEqual(recs[0]["posted"], "2026-12-08")  # Maldives' date, not UTC's 2026-12-07
+
+    def test_a_contact_in_the_title_is_withheld_and_declared(self):
+        mod = self._mod()
+        # a Maldivian number has SEVEN digits
+        p1 = self._page([self._entry(1, "Driver (call 7771234) Job Vacancy at A", "2026-12-08T10:00:00+05:00"),
+                         self._entry(2, "Cook Job Vacancy at hr@a.mv", "2026-12-08T09:00:00+05:00")])
+        recs, raw, err, code, asked = self._run(mod, {mod.START: (200, p1)})
+        self.assertNotIn("7771234", raw)
+        self.assertNotIn("hr@a.mv", raw)
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
+        self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
