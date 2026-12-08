@@ -77654,5 +77654,121 @@ class RabotaKzWalksTheListStateAgainstItsCount(unittest.TestCase):
         self.assertEqual((len(recs), code), (25, 0))
         self.assertIn("**1 page(s) before the last brought fewer than 20 rows** — page (rows): 2 (2); 18 row(s) short in all.", err)
 
+class VagasEmitsASearchsAdvertsWhoseOwnValidThroughHasNotPassed(unittest.TestCase):
+    """`vagas.py` reads one search's list pages at `www.vagas.com.br/vagas-de-<term>`, then each
+    advert's own page for its JSON-LD `validThrough`; only an advert open today is emitted."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_tvagas", os.path.join(SCRIPTS, "vagas.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(vid, title="Analista de Sistemas", employer="Progen S.A.", city="São Paulo / SP"):
+        return ('<li class="vaga even "><header><h2 class="cargo"><a class="link-detalhes-vaga" '
+                'data-id-vaga="%s" title="%s" id="v%s" href="/vagas/v%s/analista">%s</a></h2>'
+                '<span class="emprVaga"> %s </span><span class="nivelVaga"> Pleno </span></header>'
+                '<footer><div class="vaga-local"> <i class="bx bx-map"></i> %s <div class="tooltip-place">'
+                'x</div></div><span>09/11/2026</span></footer></li>') % (vid, title, vid, vid, title, employer, city)
+
+    @staticmethod
+    def _list(cards, total=67, nxt=None, h1="vagas de emprego para analista"):
+        return ("<html><head>" + ("<link rel='next' href='?pagina=%d' />" % nxt if nxt else "") +
+                "</head><body><h1>%d %s</h1><ul>%s</ul></body></html>" % (total, h1, "".join(cards)))
+
+    @staticmethod
+    def _ad(valid="2026-12-16", posted="2026-11-09"):
+        jp = {"@context": "https://schema.org", "@type": "JobPosting", "title": "x", "datePosted": posted}
+        if valid is not None:
+            jp["validThrough"] = valid
+        return '<script type="application/ld+json">%s</script>' % json.dumps(jp)
+
+    def _run(self, m, pages, ads, q="analista de sistemas", where=None, npages=1, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if "/vagas/v" in url:
+                return ads.get(url.split("/vagas/v")[1].split("/")[0], (404, ""))
+            return pages.get(url, (404, ""))
+        out, err = io.StringIO(), io.StringIO()
+        rc = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(q=q, where=where, pages=npages, limit=limit), get, today="2026-12-08")
+            except SystemExit as e:
+                rc = e.code
+        return rc, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    L1 = "https://www.vagas.com.br/vagas-de-analista-de-sistemas-em-sao-paulo"
+
+    def test_the_search_address_is_the_boards_own_slug(self):
+        m = self._m()
+        self.assertEqual(m.search_url("Analista de Sistemas", "São Paulo"), self.L1)
+        self.assertEqual(m.search_url("recepcionista", None, 3),
+                         "https://www.vagas.com.br/vagas-de-recepcionista?pagina=3")
+
+    def test_a_card_and_its_page_make_one_record(self):
+        m = self._m()
+        rc, recs, err, asked = self._run(m, {self.L1: (200, self._list([self._card("2842492", "Analista &amp; Dev")]))},
+                                         {"2842492": (200, self._ad())}, where="São Paulo")
+        self.assertIsNone(rc)
+        self.assertEqual(asked, [self.L1, "https://www.vagas.com.br/vagas/v2842492/analista"])
+        self.assertEqual(recs, [{
+            "source": "vagas", "country": "BR", "ledger_id": "vagas:2842492", "id": "2842492",
+            "url": "https://www.vagas.com.br/vagas/v2842492/analista", "title": "Analista & Dev",
+            "employer": "Progen S.A.", "level": "Pleno", "location": "São Paulo / SP",
+            "posted": "2026-11-09", "closes": "2026-12-16"}])
+        self.assertIn("states 67 vagas", err)
+
+    def test_an_advert_past_its_own_valid_through_is_never_emitted_and_today_still_is(self):
+        m = self._m()
+        page = self._list([self._card("1"), self._card("2"), self._card("3")])
+        rc, recs, err, _ = self._run(m, {self.L1: (200, page)},
+                                     {"1": (200, self._ad("2026-12-07")), "2": (200, self._ad("2026-12-08")),
+                                      "3": (200, self._ad(None))}, where="São Paulo")
+        self.assertIsNone(rc)
+        self.assertEqual([r["id"] for r in recs], ["2"])
+        self.assertIn("1 past their own validThrough, 1 without one", err)
+
+    def test_an_advert_page_that_does_not_answer_is_unreadable_and_the_run_partial(self):
+        m = self._m()
+        page = self._list([self._card("1"), self._card("2")])
+        rc, recs, err, _ = self._run(m, {self.L1: (200, page)}, {"2": (200, self._ad())}, where="São Paulo")
+        self.assertEqual((rc, [r["id"] for r in recs]), (m.EXIT_PARTIAL, ["2"]))
+        self.assertIn("1 unreadable", err)
+
+    def test_the_boards_own_next_link_is_followed_up_to_pages_and_a_card_seen_twice_is_read_once(self):
+        m = self._m()
+        p1 = "https://www.vagas.com.br/vagas-de-analista"
+        pages = {p1: (200, self._list([self._card("1")], nxt=2)),
+                 p1 + "?pagina=2": (200, self._list([self._card("1"), self._card("2")], nxt=3)),
+                 p1 + "?pagina=3": (200, self._list([self._card("3")]))}
+        ads = {k: (200, self._ad()) for k in "123"}
+        rc, recs, _, asked = self._run(m, pages, ads, q="analista", npages=2)
+        self.assertIsNone(rc)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertNotIn(p1 + "?pagina=3", asked)
+        self.assertEqual(sum("/vagas/v1/" in u for u in asked), 1)
+
+    def test_the_total_is_read_in_spanish_too(self):
+        m = self._m()
+        page = self._list([self._card("1")], total=266, h1="anuncios de vacantes de empleo para recepcionista")
+        _, _, err, _ = self._run(m, {self.L1: (200, page)}, {"1": (200, self._ad())}, where="São Paulo")
+        self.assertIn("states 266 vagas", err)
+
+    def test_a_page_with_neither_a_total_nor_a_card_is_a_misreading_not_an_empty_search(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, {self.L1: (200, "<html><body>Manutenção</body></html>")}, {}, where="São Paulo")
+        self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
+
+    def test_a_search_that_does_not_answer_is_broken_not_empty(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, {self.L1: (503, "")}, {}, where="São Paulo")
+        self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
