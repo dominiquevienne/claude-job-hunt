@@ -72996,5 +72996,74 @@ class JobijobaAsksItsPagerWhatTheBrowserAsksFromThePagesOwnSeededTags(unittest.T
         rows, err, rc, asked = self._run([(200, self._page(["a1"], 2, seed=False))])
         self.assertEqual((rows, rc, len(asked)), ([], 6, 1))
 
+
+class JoobleReadsOnlyItsAdvertFilesAndKeepsTheNegativeIds(unittest.TestCase):
+    """#1104, measured LIVE 2026-12-08: the index lists `jdp` 517, `rjdp` 125, `kwserp` 76 files; both
+    `jdp` and `rjdp` are adverts; half the ids are NEGATIVE (1 008 of 2 000); the `<lastmod>` is the file's.
+    INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1104_jo", os.path.join(SCRIPTS, "jooble.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    B = "https://fr.jooble.org"
+    INDEX = (f"<sitemapindex><sitemap><loc>{B}/sitemap_tree_kwserp_fr_FR_1.xml</loc></sitemap>"
+             f"<sitemap><loc>{B}/sitemap_tree_jdp_fr_FR_1.xml</loc></sitemap>"
+             f"<sitemap><loc>{B}/sitemap_tree_rjdp_fr_FR_1.xml</loc></sitemap></sitemapindex>")
+    JDP = (f"<urlset><url><loc>{B}/jdp/9011277258300268404</loc><lastmod>2026-12-07T23:11:00Z</lastmod></url>"
+           f"<url><loc>{B}/jdp/-5512345678901234567</loc><lastmod>2026-12-07T23:11:00Z</lastmod></url>"
+           f"<url><loc>{B}/away/123456789</loc></url></urlset>")
+    RJDP = f"<urlset><url><loc>{B}/rjdp/8189086812481925915</loc><lastmod>2026-12-07T23:11:00Z</lastmod></url></urlset>"
+
+    @staticmethod
+    def _ad():
+        jp = {"@type": "JobPosting", "title": "cuisinier (ère) H/F", "datePosted": "2026-12-07T10:00:00", "validThrough": "2027-02-20",
+              "employmentType": ["TEMPORARY"], "hiringOrganization": {"name": "confidential"},
+              "jobLocation": {"address": {"addressLocality": "L'Île-Bouchard", "addressRegion": "Centre"}},
+              "description": "<p>Contact 02 47 00 00 00</p>"}
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _answer(self, url):
+        if url.endswith("/sitemap.xml"):
+            return 200, self.INDEX
+        if "kwserp" in url:
+            raise AssertionError("a facet file was read")
+        if "sitemap_tree_jdp" in url:
+            return 200, self.JDP
+        if "sitemap_tree_rjdp" in url:
+            return 200, self.RJDP
+        return 200, self._ad()
+
+    def _run(self, fn, ns):
+        mod = self._mod()
+        asked = []
+        mod.fetch = lambda url: (asked.append(url), self._answer(url))[1]
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                getattr(mod, fn)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_discover_reads_jdp_and_rjdp_never_the_facets_and_keeps_negative_ids(self):
+        rows, err, rc, asked = self._run("cmd_discover", argparse.Namespace(files=None))
+        self.assertEqual([(r["id"], r["kind"]) for r in rows],
+                         [("9011277258300268404", "jdp"), ("-5512345678901234567", "jdp"), ("8189086812481925915", "rjdp")])
+        self.assertIn("2 of the 2 advert file(s) read", err)
+        self.assertNotIn("lastmod", rows[0])
+        self.assertEqual(rc, 0)
+
+    def test_search_reads_the_jobposting_up_to_the_limit_and_copies_no_text(self):
+        rows, err, rc, asked = self._run("cmd_search", argparse.Namespace(files=1, limit=2))
+        self.assertEqual((len(rows), rc), (2, 0), err)
+        self.assertEqual((rows[1]["url"], rows[0]["location"], rows[0]["posted"], rows[0]["description_chars"]),
+                         ("https://fr.jooble.org/jdp/-5512345678901234567", "L'Île-Bouchard", "2026-12-07", 22))
+        self.assertNotIn("02 47", json.dumps(rows))
+        self.assertEqual(sum("/jdp/" in u for u in asked), 2)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
