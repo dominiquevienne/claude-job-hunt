@@ -3,9 +3,9 @@
 <!-- verified: 2026-10-07 -->
 
 <!-- hosts: www.kimeta.de, kimeta.de -->
-<!-- script: none -->
+<!-- script: kimeta.py -->
 <!-- countries: DE -->
-<!-- content: measured · read 2026-10-06 — the rules refuse our path IN WRITING and the refusal is a blanket one: `User-agent: * / Disallow: /`, so `allowed=False`, `rule=/`, `kind=host-closed`, `group=*`, `certain=True`, and NO `Crawl-delay` is written because the file closes everything instead of pacing it. Borne 1 blocks every route including the browser, so nothing was retrieved. BOTH host forms were queried separately and BOTH were answered by `www.kimeta.de`, which the tool says itself, so the bare form's own file is UNREAD and this verdict is about `www.kimeta.de` · 2026-10-07 -->
+<!-- content: measured · **2026-12-08: the rules CHANGED — a `Claude-User` group now opens `/` and refuses `/search` and `/display-job`. `kimeta.py jobs` read the 15 landing pages among the 41 pages the home page links: 75 cards shown of 345 904 the pages state (overlapping), 71 distinct (02:31:30–02:32:53Z). A SAMPLE by design.** Earlier: read 2026-10-06 — the rules refuse our path IN WRITING and the refusal is a blanket one: `User-agent: * / Disallow: /`, so `allowed=False`, `rule=/`, `kind=host-closed`, `group=*`, `certain=True`, and NO `Crawl-delay` is written because the file closes everything instead of pacing it. Borne 1 blocks every route including the browser, so nothing was retrieved. BOTH host forms were queried separately and BOTH were answered by `www.kimeta.de`, which the tool says itself, so the bare form's own file is UNREAD and this verdict is about `www.kimeta.de` · 2026-10-07 -->
 <!-- witness: none, and none possible by any route we may take — no body was fetched, so nothing is known of what this board publishes; and no rate was read, there being no `Crawl-delay` in a file that closes everything · 2026-10-07 -->
 
 ## Measured 2026-10-06 — a written refusal, the only one in this tranche
@@ -45,3 +45,12 @@ bought here is knowing WHICH host answered, not two independent verdicts.*
   this card says so and does not ask for it.*
 - What would reopen it without that key: a change in this host's own rules — or
   a reading of `kimeta.de`'s own file, which a redirect has so far prevented.
+
+## Shipped 2026-12-08 — `kimeta.py` (#1090), a sample by design
+
+**The rules of 2026-10-06 are gone.** The file read 2026-12-08 (8 068 B, md5 `2a38f159040d`) still refuses everything to `*` and to `ClaudeBot`, but gives **`Claude-User`** its own group: `Allow: /` and fourteen refusals, among them **`/search`** — the result list and its paging — and **`/display-job`** — every advert. `_robots.allowed('/')`: `True`, group `claude-user`. No sitemap (`/sitemap.xml` 404, no `Sitemap:` line).
+
+**What is left is what the landing pages show.** The home page links 41 single-segment pages; 15 of them print «1 - 5 von N Treffern» — `/stellenangebote-berlin` states **66 709** — and show five offers, each linked to `/display-job/…`. Their paging goes through `/search`. So `kimeta.py jobs` reads the home page and the pages it links itself (no address composed by us), keeps those that print a count, and emits their cards. **Decision of the pilot, 2026-12-08: build the sample, in line with `ecyl.py`, and say so on every run** — the `listing_scope` of every record and the run's last line state «first 5 per landing page; the list and the adverts are refused to Claude-User in writing».
+
+**Run 2026-12-08: 75 cards shown, 71 distinct**, every one with title, employer, place, date and contract tags («Leiharbeit / Unbefristet / Festanstellung · Vollzeit»). The `url` is the card's `/display-job/…`, carried for a person to open and **never fetched** (the gate refuses it before the rules are even asked). `override_robots`, set by the user, remains the only door to the list. No `Crawl-delay` for us; 2 s are ours.
+
