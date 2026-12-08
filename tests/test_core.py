@@ -76776,5 +76776,74 @@ class SsNgoForumEmitsOnlyTopicsWhoseTextStatesAnOpenDeadline(unittest.TestCase):
             mod.cmd_list(argparse.Namespace(limit=None, max_windows=10))
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+
+class TopJobsMergesItsTwoListingPagesAndNeverEmitsTheSummary(unittest.TestCase):
+    """**`topjobs.py`, 2026-12-08 (#1813).** The home page's hot-jobs panel and «All Vacancies» merged on the
+    advert code; the list's fields win, each page's own link; the summary column never leaves."""
+
+    HOME = ("<b>Hot Jobs: 3,009 new hot jobs and 1000+ more jobs | </b>"
+            "<a href=\"JavaScript:openSizeWindow('employer/JobAdvertismentServlet?ac=DEFZZZ&ec=DEFZZZ&jc=0001&pg=index.jsp',1098,631,'tjadv')\">Technician<h5>Ranmo Plastics</h5></a>"
+            "<a href=\"JavaScript:openSizeWindow('employer/JobAdvertismentServlet?ac=DEFZZZ&ec=DEFZZZ&jc=0001&pg=index.jsp',1098,631,'tjadv')\">Technician<h5>Ranmo Plastics</h5></a>"
+            "<a href=\"JavaScript:openSizeWindow('employer/JobAdvertismentServlet?ac=0000000223&ec=0000000266&jc=0002&pg=index.jsp',1098,631,'tjadv')\">Driver call 077 123 4567<h5>DMS (Pvt) Ltd</h5></a>")
+
+    @staticmethod
+    def _row(n, jc, title, employer, summary, opened, closes, place):
+        return (f'<tr id="tr{n}" onclick="createAlert()"><td>{n+1}</td><td>{int(jc)}</td><td>'
+                f'<span id="hdnJC{n}" hidden>{jc}</span><h2><span>{title}</span></h2><h1>{employer}</h1></td>'
+                f'<td>{summary}&nbsp;</td><td> {opened}</td><!-- <td>{opened}</td> --><td> {closes}</td>'
+                f'<!-- <td>{closes}</td> --><td> {place}</td>'
+                f"<!-- <td><a href=\"JavaScript:openSizeWindow('../employer/JobAdvertismentServlet?rid={n}&ac=A&jc={jc}&ec=E&pg=applicant/vacancybyfunctionalarea.jsp',1098,631,'x')\"></a></td> --></tr>")
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_topjobs", os.path.join(SCRIPTS, "topjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, home, listing):
+        mod.get = lambda url: (200, home if url == mod.HOME else listing)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue()
+
+    def test_the_union_of_the_two_pages(self):
+        mod = self._mod()
+        listing = (self._row(0, "0002", "Mechatronics Engineers (Male)", "DMS (Pvt) Ltd", "Call 0771234567 or hr@dms.lk",
+                             "Tue Dec 08 2026", "Tue Dec 22 2026", "Colombo 3, Kandy")
+                   + self._row(1, "0003", "Accountant", "Finax", "Please refer the vacancy", "Mon Dec 07 2026", "Mon Dec 14 2026", ""))
+        recs, raw, err = self._run(mod, self.HOME, listing)
+        by = {r["id"]: r for r in recs}
+        self.assertEqual(sorted(by), ["0001", "0002", "0003"])
+        self.assertEqual(by["0001"]["panels"], ["hot"])
+        self.assertEqual(by["0002"]["panels"], ["hot", "all"])
+        self.assertEqual(by["0003"]["panels"], ["all"])
+        self.assertEqual(by["0002"]["title"], "Mechatronics Engineers (Male)")  # the list's, not the panel's
+        self.assertEqual((by["0002"]["opened"], by["0002"]["closes"], by["0002"]["place"]), ("2026-12-08", "2026-12-22", "Colombo 3, Kandy"))
+        self.assertEqual(by["0001"]["url"], "https://www.topjobs.lk/employer/JobAdvertismentServlet?ac=DEFZZZ&ec=DEFZZZ&jc=0001&pg=index.jsp")
+        self.assertEqual(by["0003"]["url"], "https://www.topjobs.lk/employer/JobAdvertismentServlet?rid=1&ac=A&jc=0003&ec=E&pg=applicant/vacancybyfunctionalarea.jsp")
+        self.assertIsNone(by["0003"]["place"])
+        self.assertIsNone(by["0001"]["opened"])
+        self.assertNotIn("refer the vacancy", raw)
+        self.assertNotIn("hr@dms.lk", raw)
+        self.assertNotIn("0771234567", raw)
+        self.assertIn("**3 distinct advert(s) emitted** — the hot-jobs panel 2, «All Vacancies» 2, 1 on both", err)
+        self.assertIn("«3009 new hot jobs» against the 2 codes", err)
+
+    def test_a_panel_title_with_a_number_is_scrubbed_and_declared(self):
+        mod = self._mod()
+        recs, raw, err = self._run(mod, self.HOME, "")
+        by = {r["id"]: r for r in recs}
+        self.assertEqual(by["0002"]["title"], "Driver call [telephone withheld]")
+        self.assertEqual((by["0002"]["withheld_fields"], by["0002"]["contacts_withheld"]), (["telephone"], True))
+        self.assertNotIn("withheld_fields", by["0001"])
+
+    def test_two_pages_without_adverts_are_a_changed_shape(self):
+        mod = self._mod()
+        mod.get = lambda url: (200, "<html></html>")
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
