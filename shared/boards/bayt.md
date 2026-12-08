@@ -1,6 +1,6 @@
 # Assessed — Bayt.com: the rules permit, Cloudflare refuses, the browser reads
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-08 -->
 <!-- hosts: www.bayt.com -->
 <!-- countries: AE SA EG JO LB KW QA BH OM MA DZ LY -->
 <!-- content: measured · **Libya, exercised 2026-12-08 14:56:10 UTC in a real browser tab: `/en/libya/jobs/` served directly (200, no redirect, no interstitial, no widget — bound 0), «Jobs in Libya (Dec 2026)», «120 jobs found», 30 `/en/libya/jobs/<slug>-<id>/` cards on page 1 and a pager to page 4 (4 × 30 = 120, consistent)** — one page read, the walk not made · 2026-12-08 -->
