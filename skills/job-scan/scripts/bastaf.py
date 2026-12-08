@@ -113,7 +113,7 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # c'est la garde qui l'a trouvee, pas la relecture.** Ancree quand meme, parce
 # qu'une regle large mordrait les references d'annonce (`TKR/09/26/46`).
 TEL_RE = _withheld.phone(
-    r"(?:\+?93[\s\-.]?)?0?7\d{2}[\s\-.]?\d{3}[\s\-.]?\d{3}")
+    r"(?:\+?93[\s\-.]?)?0?7\d{2}[\s\-.]?\d{3}[\s\-.]?\d{3}", seven=True)
 # **La sentinelle d'absence de ce board : la chaine `"undefined"`.**
 VIDES = ("", "null", "undefined", "none", "n/a")
 # #183 : le critere de sexe ne sort pas. `any` n'est pas un critere.

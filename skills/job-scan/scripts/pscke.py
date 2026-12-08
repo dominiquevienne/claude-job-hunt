@@ -82,7 +82,7 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
 REF_RE = re.compile(r"^\d{1,4}/\d{4}$")     # «143/2026» is an advert number and has the shape of a phone number
 STRIP_RE = re.compile(r"(?s)<style.*?</style>|<script.*?</script>")
 ROW_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S)

@@ -56,7 +56,7 @@ PLACE_COUNTRY = {"dji-dj": "DJ", "kenya": "KE", "zimbabwe": "ZW"}
 JOB_RE = re.compile(r'href="(https://raadsojobs\.com/jobs/([a-z0-9][a-z0-9-]*)/?)"')
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

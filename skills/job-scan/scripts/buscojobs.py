@@ -115,7 +115,7 @@ AD_RE = re.compile(r"^https?://([a-z0-9.-]+)/[^/?#]*-ID-(\d+)/?$")
 NEXT_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 LD_RE = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d", seven=True)
 CONTACT_KEYS = ("EmailEmpresa", "TelefonoEmpresa", "NombreContactoEmpresa", "EmailContactoEmpresa", "DireccionEmpresa", "PaginaWebEmpresa")
 FLAGS = (("PermiteTeletrabajo", "remote"), ("PermiteTrabajoHibrido", "hybrid"), ("PermiteHorarioFlexible", "flexible_hours"),
          ("EsPasantia", "internship"), ("PrimerEmpleo", "first_job"), ("PermiteDiscapacidad", "disability_welcome"))

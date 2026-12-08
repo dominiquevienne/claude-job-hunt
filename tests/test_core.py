@@ -76448,11 +76448,11 @@ class APhoneNumberGluedToANonLatinLetterIsStillScrubbed(unittest.TestCase):
     def test_every_adapters_own_body_scrubs_through_the_shared_bounds(self):
         import glob, ast
         bodies = 0
-        call = re.compile(r'_withheld\.phone\((r"(?:[^"\\]|\\.)*")(?:,\s*not_after=("[^"]*"))?\)')
+        call = re.compile(r'_withheld\.phone\((r"(?:[^"\\]|\\.)*")(?:,\s*not_after=("[^"]*"))?(?:,\s*seven=(True))?\)')
         for path in sorted(glob.glob(os.path.join(SCRIPTS, "*.py"))):
-            for body, extra in call.findall(open(path, encoding="utf-8").read()):
+            for body, extra, seven in call.findall(open(path, encoding="utf-8").read()):
                 bodies += 1
-                rx = self.w.phone(ast.literal_eval(body), ast.literal_eval(extra) if extra else "")
+                rx = self.w.phone(ast.literal_eval(body), ast.literal_eval(extra) if extra else "", bool(seven))
                 digits = "۰۹۱۲۳۴۵۶۷۸" if "۰" in body else "0912345678"
                 for s in ("聯絡人" + digits, "هاتف" + digits, "тел" + digits, digits + "聯絡",
                           # punctuation glued on the left: the four adapters of #1820 had it in `not_after`
@@ -77347,6 +77347,119 @@ class JobMaldivesWalksTheSummaryFeedBackToItsHorizon(unittest.TestCase):
         self.assertNotIn("hr@a.mv", raw)
         self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["telephone"], True))
         self.assertEqual((recs[1]["withheld_fields"], recs[1]["contacts_withheld"]), (["e-mail"], True))
+class APhoneNumberAtItsCountrysItuMinimumIsScrubbed(unittest.TestCase):
+    """#1829: the bodies required 7 to 9 digits; a country whose ITU national numbering plan has
+    shorter numbers leaked them («Driver (call 7771234)», the Maldives, measured by ab). Two
+    answers: a bare 7-digit number is scrubbed by the adapters of a country whose plan writes
+    one; a 4-to-7-digit number is scrubbed by EVERY pattern when a phone cue precedes it.
+
+    `ITU` is what the plans say, read 2026-12-08 on www.itu.int/oth/T0202 (document ids in
+    `_withheld.PHONE_CUES`; Panama read on the regulator's page ITU links to, ASEP «2XX-XXXX»).
+    `bare7`: the plan has a 7-digit number, whole or as the subscriber part after an area code.
+    `cued`: its shortest number when that is below 7 — scrubbed only after a cue."""
+
+    BARE7 = ("AF AG AR AW BB BM BN BO BS BT CD CV DO EC ER GY HR HU IR JM KE KY LC LK MM MU PA "
+             "PR PY SI SOL SY TL TT UY VC VE YE").split()
+    CUED = {"FK": 5, "KG": 5, "IR": 5, "KE": 5, "SR": 6, "LA": 6, "MM": 6, "SY": 6, "AR": 6,
+            "HR": 6, "HU": 6, "BT": 6, "ER": 6, "YE": 6}
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import _withheld
+        self.w = _withheld
+
+    def _patterns(self):
+        """[(adapter, countries, compiled)] for every `_withheld.phone(...)` call, multi-line
+        bodies included, with the countries its card declares."""
+        import glob, ast
+        boards = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shared", "boards")
+        cards = {}
+        for f in glob.glob(os.path.join(boards, "*.md")):
+            t = open(f, encoding="utf-8").read()
+            sc = re.search(r"^<!-- script: (\S+) -->", t, re.M)
+            co = re.search(r"^<!-- countries: (.*?) -->", t, re.M)
+            if sc and co:
+                cards.setdefault(sc.group(1), set()).update(c for c in re.split(r"[,\s]+", co.group(1)) if c)
+        call = re.compile(r'_withheld\.phone\(\s*((?:r"(?:[^"\\]|\\.)*"\s*(?:#[^\n]*\n\s*)?)+)(?:,\s*not_after=("[^"]*"))?(?:,\s*seven=(True))?\s*\)')
+        out = []
+        for path in sorted(glob.glob(os.path.join(SCRIPTS, "*.py"))):
+            name = os.path.basename(path)
+            for parts, extra, seven in call.findall(open(path, encoding="utf-8").read()):
+                body = "".join(ast.literal_eval(x) for x in re.findall(r'r"(?:[^"\\]|\\.)*"', parts))
+                out.append((name, cards.get(name, set()),
+                            self.w.phone(body, ast.literal_eval(extra) if extra else "",
+                                         **({"seven": True} if seven else {}))))
+        self.assertGreaterEqual(len(out), 108, "the `_withheld.phone` calls have vanished — real, or quiet")
+        return out
+
+    def test_a_bare_seven_digit_number_is_scrubbed_where_the_countrys_plan_has_one(self):
+        hit = 0
+        for name, countries, rx in self._patterns():
+            for c in sorted(countries & set(self.BARE7)):
+                hit += 1
+                for s in ("Driver 2345678 Male", "Driver 234 5678", "Driver 234-5678"):
+                    with self.subTest(adapter=name, country=c, text=s):
+                        self.assertNotIn("5678", rx.sub("<P>", s))
+        self.assertGreaterEqual(hit, 40, "the countries with 7-digit numbers have no adapter left — real, or quiet")
+
+    def test_a_cued_number_at_the_countrys_itu_minimum_is_scrubbed(self):
+        hit = 0
+        for name, countries, rx in self._patterns():
+            for c in sorted(countries & set(self.CUED)):
+                digits = "2345678"[:self.CUED[c]]
+                hit += 1
+                with self.subTest(adapter=name, country=c, digits=digits):
+                    self.assertNotIn(digits, rx.sub("<P>", "Tel: " + digits))
+        self.assertGreaterEqual(hit, 20)
+
+    def test_every_pattern_scrubs_a_short_number_after_each_languages_cue(self):
+        pats = self._patterns()
+        for lang, words, source in self.w.PHONE_CUES:
+            self.assertTrue(words and source, lang)
+            for word in words:
+                for n in (4, 5, 6, 7):
+                    digits = "3456789"[:n]
+                    for name, _, rx in pats[::9]:          # one pattern in nine: the branch is shared
+                        with self.subTest(lang=lang, cue=word, n=n, adapter=name):
+                            self.assertNotIn(digits, rx.sub("<P>", f"{word}: {digits}"))
+
+    def test_a_short_number_without_a_cue_and_a_year_after_one_are_kept(self):
+        rx = self.w.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d")
+        for s in ("Room 101-105", "Salary 4500 USD", "Call 2026 recruitment", "Contact 1999",
+                  "Grade 12345", "Team of 250000", "2026/12/08 13:30", "Driver 2345678"):
+            with self.subTest(text=s):
+                self.assertEqual(rx.sub("<P>", s), s)
+
+    def test_every_country_of_the_table_has_a_cue_language_citing_its_itu_plan(self):
+        """A language dropped from PHONE_CUES would silently drop its countries' cues."""
+        cited = " ".join(src for _, _, src in self.w.PHONE_CUES)
+        for c in sorted(set(self.BARE7) | set(self.CUED)):
+            with self.subTest(country=c):
+                self.assertRegex(cited, r"(?<![A-Z])" + {"SOL": "SO"}.get(c, c) + r"(?![A-Z])")
+
+    def test_seven_digits_are_counted_in_digits_so_a_salary_range_is_kept(self):
+        """«$500-600 Monthly» was scrubbed when the bodies' character count was lowered
+        (jobcentrebrunei's own test caught it); `seven=True` counts digits."""
+        rx = self.w.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
+        for s in ("$500-600 Monthly", "450-850 mdl", "80- 100%", "13:30-16:00", "Grade 12-345"):
+            with self.subTest(text=s):
+                self.assertEqual(rx.sub("<P>", s), s)
+        # a longer run is the body's business (10 digits: main's body takes it whole); the
+        # 7-digit form never takes a PIECE of it — «20.000-25» out of «20.000-25.000»
+        seven = re.compile(self.w.PHONE_SEVEN)
+        for s in ("de la 20.000-25.000 lei", "18.000-21.000 cu cat. B", "Tel 234 5678 9012",
+                  "Ref 12-345-6789"):          # only the left guard stops «345-6789» here
+            with self.subTest(piece_of=s):
+                self.assertIsNone(seven.search(s))
+        for s in ("234-5678", "234 5678", "2345678", "23 45 678"):
+            with self.subTest(text=s):
+                self.assertEqual(rx.sub("<P>", "Driver " + s), "Driver <P>")
+
+    def test_the_cue_branch_never_cuts_a_number_short(self):
+        only = re.compile(self.w.PHONE_CUED)
+        for s in ("Tel: 2345 6789 0123", "WhatsApp +960 777 1234 5678", "Tel: 23456789"):
+            with self.subTest(text=s):
+                self.assertIsNone(only.search(s))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

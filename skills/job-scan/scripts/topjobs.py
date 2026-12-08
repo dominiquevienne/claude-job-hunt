@@ -65,7 +65,7 @@ ROW_EMPLOYER = re.compile(r"<h1>(.*?)</h1>", re.S)
 TD = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d")  # no `/` in the body; no not_after (cd, 08.12: it re-opened «王先生-0912…»)
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", seven=True)  # no `/` in the body; no not_after (cd, 08.12: it re-opened «王先生-0912…»)
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8

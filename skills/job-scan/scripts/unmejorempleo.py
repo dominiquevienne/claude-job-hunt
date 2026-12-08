@@ -91,7 +91,7 @@ STATED_RE = re.compile(r'Empleos\s+\d[\d,.]*\s+a\s+\d[\d,.]*\s+de\s+([\d,.]+)')
 TENEMOS_RE = re.compile(r'Tenemos\s*<strong>\s*([\d,.]+)\s*ofertas')
 H4_RE = re.compile(r'<h4[^>]*>(.*?)</h4>(.*?)(?=<h4|<div class="row">\s*<div class="col-xs-12 aplicar)', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d", seven=True)
 NO_SALARY = {"", "-", "--", "----------", "-----", "n/a", "no especificado"}
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
