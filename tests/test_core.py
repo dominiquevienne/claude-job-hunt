@@ -75189,9 +75189,12 @@ class NortempoReadsItsKeyFromThePageAndNeverKeepsIt(unittest.TestCase):
         return m
 
     def _bundle(self, key=True, lang=True):
-        b = ('var xx="' + self.OTHER + '";'
+        # A minified bundle reuses names: an EARLIER `ue` binds something else, and the
+        # logged-in header set (with `Authorization`) binds another variable. Only the last
+        # `ue` before the ANONYMOUS set is the page's search key.
+        b = ('var ue="' + self.OTHER + '";var ke="' + self.OTHER + '";'
              + ('var ue="' + self.FAKE + '";' if key else 'var ue=window.k;')
-             + 'var Ye={"Ocp-Apim-Subscription-Key":ue,"Content-Type":"application/json",Authorization:" "},'
+             + 'var Ye={"Ocp-Apim-Subscription-Key":ke,"Content-Type":"application/json",Authorization:" "},'
              'Ke={"Ocp-Apim-Subscription-Key":ue,"Content-Type":"application/json"};'
              'fetch("".concat(wa,"/api/oferta/buscar?palabrasClave=").concat(a));')
         if lang:

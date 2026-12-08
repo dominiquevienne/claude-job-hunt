@@ -124,9 +124,14 @@ def key_from(bundle):
     m = KEY_VAR.search(bundle)
     if not m:
         return None
-    lits = re.findall(r'(?<![\w$.])' + re.escape(m.group(1)) + r'\s*=\s*"([0-9a-f]{32})"',
-                      bundle[:m.start()])
-    return lits[-1] if lits else None
+    # The LAST assignment of that name before the header set, whatever it is: a minified bundle
+    # reuses names, and an earlier literal bound to the same letter is another value. Only when
+    # that last assignment IS the 32-hex literal is it the key.
+    sets = list(re.finditer(r'(?<![\w$.=!<>])' + re.escape(m.group(1)) + r'\s*=(?!=)\s*([^,;]+)',
+                            bundle[:m.start()]))
+    last = sets[-1].group(1).strip() if sets else ""
+    lit = re.fullmatch(r'"([0-9a-f]{32})"', last)
+    return lit.group(1) if lit else None
 
 
 def language_id(bundle):
