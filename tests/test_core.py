@@ -73069,5 +73069,75 @@ class JoobleReadsOnlyItsAdvertFilesAndKeepsTheNegativeIds(unittest.TestCase):
         rows, err, rc, asked = self._run("cmd_search", argparse.Namespace(files=1, limit=1))
         self.assertEqual((len(rows), sum("/jdp/" in u for u in asked)), (1, 1))
 
+
+class AdeccoGermanyReadsItsOwnJobHostsSitemapPagesNotTheSearchFile(unittest.TestCase):
+    """#1089, measured LIVE 2026-12-08: `www.adecco.com/jobsindex.xml` has no German file; the German
+    front's jobs live on `jobs.de.adecco.com`, whose `/sitemap.xml` names `sitemap-jobs.xml` and
+    `?p=2..4` (3 072 adverts, a real lastmod each) and `sitemap-job-search.xml` (search pages).
+    INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1089_ad", os.path.join(SCRIPTS, "adeccode.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    B = "https://jobs.de.adecco.com"
+    INDEX = (f"<sitemapindex><sitemap><loc>{B}/sitemap-jobs.xml</loc></sitemap><sitemap><loc>{B}/sitemap-jobs.xml?p=2</loc></sitemap>"
+             f"<sitemap><loc>{B}/sitemap-job-search.xml</loc></sitemap></sitemapindex>")
+    P1 = (f"<urlset><url><loc>{B}/473q-2x-industriemechaniker-ke-technikum-erl-w-19/</loc><lastmod>2026-12-04</lastmod></url>"
+          f"<url><loc>{B}/gabelstaplerfahrer-m-w-d/</loc><lastmod>2026-11-19</lastmod></url></urlset>")
+    P2 = f"<urlset><url><loc>{B}/finanzbuchhalter-m-w-d-koeln/</loc><lastmod>2026-12-07</lastmod></url><url><loc>{B}/jobs/?search=vollzeit</loc></url></urlset>"
+
+    @staticmethod
+    def _ad():
+        jp = {"@type": "JobPosting", "title": "Industriemechaniker (m/w/d) in Erlangen", "datePosted": "2026-12-04T00:00:00+01:00",
+              "validThrough": "2027-03-03T23:59:59+01:00", "employmentType": "FULL_TIME", "salaryCurrency": "EUR",
+              "identifier": {"@type": "PropertyValue", "name": "Job Reference Number", "value": "JN -102026-1187307"},
+              "hiringOrganization": {"name": "Adecco Personaldienstleistungen GmbH"}, "relevantOccupation": "Industriemechaniker/in",
+              "jobLocation": [{"@type": "Place", "address": {"addressLocality": "Erlangen", "addressRegion": "Bayern", "postalCode": "91058"}}],
+              "description": "<p>Ruf an: 09131 123456, bewerbung@example.de</p>"}
+        return f'<script type="application/ld+json">{json.dumps(jp)}</script>'
+
+    def _run(self, fn, ns):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            if url.endswith("/sitemap.xml"):
+                return 200, self.INDEX
+            if "job-search" in url:
+                raise AssertionError("the search-page file was read")
+            if url.endswith("?p=2"):
+                return 200, self.P2
+            if url.endswith("sitemap-jobs.xml"):
+                return 200, self.P1
+            return 200, self._ad()
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                getattr(mod, fn)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_discover_reads_every_jobs_page_and_only_advert_addresses(self):
+        rows, err, rc, asked = self._run("cmd_discover", argparse.Namespace(since=None, files=None))
+        self.assertEqual([r["id"] for r in rows], ["473q-2x-industriemechaniker-ke-technikum-erl-w-19", "gabelstaplerfahrer-m-w-d", "finanzbuchhalter-m-w-d-koeln"])
+        self.assertIn("2 of the 2 job sitemap page(s) read", err)
+        self.assertEqual(rc, 0)
+
+    def test_search_filters_on_the_adverts_lastmod_and_copies_no_text(self):
+        rows, err, rc, asked = self._run("cmd_search", argparse.Namespace(since="2026-12-01", files=None, limit=None))
+        self.assertEqual((len(rows), rc), (2, 0), err)
+        self.assertEqual(sum(u.endswith("/") and "sitemap" not in u for u in asked), 2)
+        r = rows[0]
+        self.assertEqual((r["reference"], r["location"], r["postcode"], r["region"], r["employer"], r["trade"]),
+                         ("JN -102026-1187307", "Erlangen", "91058", "Bayern", "Adecco Personaldienstleistungen GmbH", "Industriemechaniker/in"))
+        self.assertNotIn("09131", json.dumps(rows))
+        self.assertNotIn("example.de", json.dumps(rows))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

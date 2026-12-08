@@ -2,10 +2,10 @@
 
 <!-- verified: 2026-10-07 -->
 
-<!-- hosts: www.adecco.de, adecco.de -->
-<!-- script: none -->
+<!-- hosts: www.adecco.de, adecco.de, jobs.de.adecco.com -->
+<!-- script: adeccode.py -->
 <!-- countries: DE -->
-<!-- content: measured · read 2026-10-06 — both host forms answer as `www.adecco.com`, the very host the French, Norwegian, Finnish and Italian fronts live on, so the pattern `sitemap-jobs-<country>-<lang>.xml` was the obvious candidate and it is REFUTED: `/sitemap-jobs-germany-de.xml` answers 404 with 146 B. the rules that govern both forms were read from `www.adecco.com` — the tool says so itself, the bare form being redirected — and they are open with no rule touching our paths and no `Crawl-delay`, and `adecco.py` refuses this country before any request in four spellings, so the German route is UNESTABLISHED rather than merely unwritten · 2026-10-07 -->
+<!-- content: measured · **2026-12-08: `adeccode.py discover` listed 3 072 adverts from the 4 pages of `jobs.de.adecco.com/sitemap-jobs.xml` (02:19:52Z); `search --since 2026-12-07 --limit 20` read 20 of 20 JobPosting (to 02:20:51Z).** Earlier: read 2026-10-06 — both host forms answer as `www.adecco.com`, the very host the French, Norwegian, Finnish and Italian fronts live on, so the pattern `sitemap-jobs-<country>-<lang>.xml` was the obvious candidate and it is REFUTED: `/sitemap-jobs-germany-de.xml` answers 404 with 146 B. the rules that govern both forms were read from `www.adecco.com` — the tool says so itself, the bare form being redirected — and they are open with no rule touching our paths and no `Crawl-delay`, and `adecco.py` refuses this country before any request in four spellings, so the German route is UNESTABLISHED rather than merely unwritten · 2026-10-07 -->
 <!-- witness: none — nothing was counted on this host, and the 404 is a statement about ONE guessed path and never about what the board publishes · 2026-10-07 -->
 
 ## Measured 2026-10-06 — the guess that worked for Italy fails here
@@ -46,3 +46,12 @@ direction.**
 not at the name the other four fronts use. *Unlooked-at: `www.adecco.com/sitemap.xml`
 (guarded, open, not fetched), what `adecco.de` serves at its root, and whether the
 German offering lives under a `/de-de/` path as Italy's lives under `/it-it/`.*
+
+## Shipped 2026-12-08 — `adeccode.py` (#1089)
+
+**The reservation of 2026-10-06 is lifted: the German front has a sitemap, on its own host.** `www.adecco.com/robots.txt` declares `/jobsindex.xml`, and that index lists **60** `sitemap-jobs-<country>-<lang>.xml` files on 2026-12-08 — Austria and Switzerland in German, **no Germany**. So the 404 on `sitemap-jobs-germany-de.xml` was not a naming accident: the file does not exist. The German front, `www.adecco.com/de-de`, sends «Alle Jobs» and «Jobsuche» to **`jobs.de.adecco.com`**.
+
+**That host welcomes us by name.** Its rules (473 B) allow everything to `*` and write `Allow: /` for `Claude-User`, `ClaudeBot` and other agents; they point to an `llms.txt` and declare `/sitemap.xml`: `sitemap-jobs.xml` and `?p=2` … `?p=4` — **3 072 adverts** — and `sitemap-job-search.xml`, search pages, not read. **Each `<lastmod>` is the advert's** (83 distinct days in the first page), so `--since` filters before any advert is read.
+
+**The advert, `/<slug>/` (~95 KB), carries a JobPosting**: title, the agency as employer («Adecco Personaldienstleistungen GmbH»), reference («JN -102026-1187307»), town, Land, postcode, dates, contract, trade. **Run 2026-12-08: 20 of 20.** The description is never copied. A separate script rather than a row of `adecco.py`: another host, another sitemap shape. No `Crawl-delay` is written; 2 s are ours.
+
