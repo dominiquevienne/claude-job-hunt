@@ -767,6 +767,7 @@ board being covered and a card naming it.
 | JobLab.by (Belarus) | `joblab-by.md` | **Adapter `joblab.py` SHIPPED 2026-12-08 (#1782): the one list page the rules leave open — 30 rows against the 12 741 it states, a declared sample (`/*?*` refused in writing)**; not the HeadHunter network; no description, no advert page | — |
 | Praca.by (Belarus) | `praca-by.md` | **Measured 2026-12-08: no list of the whole board open** — the search and the region lists refused in writing, `/vacancies/` 404, the catalogue per category only | — |
 | Belmeta (Belarus) | `belmeta.md` | **Measured 2026-12-08: an aggregator, «95 387 вакансий»; `Disallow: /vacansii*` and a listing at `/вакансии/Беларусь` (Cyrillic), covered by the rule's intent — not read** | — |
+| ANOFM, mediere.anofm.ro (Romania) | `anofm-ro.md` | **Adapter `anofm.py` SHIPPED 2026-12-08 (#1785): the public employment service's vacancy API, 250 a page — 8 785 offers read = the API's total, 40 881 positions = the page's figure**; no advert page, no contact | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be

@@ -13131,6 +13131,73 @@ class JobLabReadsTheOneListPageItsRulesLeaveOpenAndNeverEmitsTheDescription(unit
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
 
+class AnofmReadsEveryOfferAgainstTheTotalItsApiReturns(unittest.TestCase):
+    """**`anofm.py`, 2026-12-08 (#1785).** Romania's public employment service: the JSON its own page
+    posts to, 250 a page, until the distinct rows reach the API's `total` or a page brings nothing new;
+    the run says whether it read the total, fewer or more. The record carries no contact and the
+    apprenticeship qualification joins the title as the page shows it."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_anofm", os.path.join(SCRIPTS, "anofm.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(i, **kw):
+        r = {"id": i, "occupation": "SUDOR", "open_positions": 2, "employer_name": "SC X SRL",
+             "address_locality_name": "Cluj > CLUJ-NAPOCA > CLUJ-NAPOCA", "job_expiry_date": "2027-01-08",
+             "minimum_salary": "4050.00", "apprentice_qualification_id": None, "apprentice_qualification_name": None}
+        r.update(kw)
+        return r
+
+    def _run(self, mod, pages, total, **kw):
+        asked = []
+
+        def post(url, payload):
+            asked.append(payload)
+            rows = pages[payload["current"] - 1] if payload["current"] <= len(pages) else []
+            return 200, {"rows": rows, "total": total}
+
+        mod.post = post
+        out, err = io.StringIO(), io.StringIO()
+        ns = dict(limit=None, max_pages=80)
+        ns.update(kw)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(**ns))
+        return asked, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue()
+
+    def test_reads_to_the_total_and_says_so(self):
+        mod = self._mod()
+        pages = [[self._row(1), self._row(2, apprentice_qualification_id=7, apprentice_qualification_name="BRUTAR")],
+                 [self._row(2), self._row(3, minimum_salary=None)]]
+        asked, recs, err = self._run(mod, pages, 3)
+        self.assertEqual([p["current"] for p in asked], [1, 2])
+        self.assertEqual(asked[0]["rowCount"], 250)
+        self.assertEqual(asked[0]["sort"], {"created_at": "desc"})
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual(recs[1]["title"], "SUDOR - BRUTAR")
+        self.assertEqual((recs[0]["pay_min"], recs[0]["currency"]), (4050.0, "RON"))
+        self.assertEqual((recs[2]["pay_min"], recs[2]["currency"]), (None, None))
+        self.assertEqual(recs[0]["url"], "https://mediere.anofm.ro/app/module/mediere/job/1")
+        self.assertIn("1 repeat(s)", err)
+        self.assertIn("`total` is 3 — read in full", err)
+
+    def test_fewer_than_the_total_is_said(self):
+        mod = self._mod()
+        asked, recs, err = self._run(mod, [[self._row(1)], [self._row(2)]], 5, max_pages=2)
+        self.assertEqual(len(recs), 2)
+        self.assertIn("**3 fewer read**", err)
+        self.assertIn("--max-pages 2", err)
+
+    def test_an_answer_without_rows_is_a_changed_shape(self):
+        mod = self._mod()
+        mod.post = lambda url, payload: (200, {"error": "x"})
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=80))
+        self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
