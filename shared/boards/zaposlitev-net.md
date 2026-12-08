@@ -5,6 +5,7 @@
 <!-- hosts: zaposlitev.net, www.zaposlitev.net -->
 <!-- script: none -->
 <!-- countries: SI -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 08.12.2026, par OBJET et non par classe (§2 sexies), Q2 — the name resolves on neither 1.1.1.1 nor 8.8.8.8, apex and `www` alike, on 2026-08-31 and again on 2026-12-07 · 2026-12-08 -->
 <!-- content: indeterminate · **`https://zaposlitev.net/` and `https://www.zaposlitev.net/`: `URLError [Errno 8] nodename nor servname provided` on two reads each (06:04–06:05 UTC); `dig @1.1.1.1` and `dig @8.8.8.8` return no address for either name (06:05 UTC). Nothing of the site was read and no rules were read (`certain: False`). Its sister board `deloglasnik.md` was closed by the same operator on 2025-03-31 — observed, not concluded** · 2026-12-07 -->
 <!-- witness: none — nothing was read · 2026-12-07 -->
 **Found on the Slovenia page itself — a host it named that the #1384 search
@@ -27,3 +28,7 @@ The owner's rule of 18.09.2026 (extended 06.10) classes as non-feasible only a P
 SERVICE, national or regional, that does not resolve or whose transport fails. This host is not one,
 and declaring any other host closed needs the owner's express validation. The dated measure above
 stands; the host stays in the feasible denominator as «a measure to redo» until the owner decides.
+
+## The owner's decision: « sort du faisable »
+
+Decided by the owner on 2026-12-08 (Q2), relayed by the pilot: this host leaves the feasible — the name resolves on neither 1.1.1.1 nor 8.8.8.8, apex and `www` alike, on 2026-08-31 and again on 2026-12-07. The decision bears on this OBJECT, not on a class; a later measurement that finds a job board served here reopens it.

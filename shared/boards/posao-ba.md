@@ -5,6 +5,7 @@
 <!-- hosts: www.posao.ba, posao.ba -->
 <!-- script: none -->
 <!-- countries: BA -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 08.12.2026, par OBJET et non par classe (§2 sexies), Q1 — the address redirects to `serda.ba`, the Sarajevo Regional Development Agency, and serves no job board (measured 2026-12-07) · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.posao.ba/` redirects to `https://serda.ba/`, 200 ×2 (46 632 / 46 631 B, md5 5c6c9702bae0 / 773fa31e85ad), Apache, «SERDA.BA - Sarajevska regionalna razvojna agencija» — an agency site (history, projects, regional development), no job list. `www.posao.ba/robots.txt` answers 10 365 B declaring `Sitemap:http://serda.ba/index.php?sitemap_index.xml` — the rules of the site it redirects to, not of a board** · 2026-12-07 -->
 <!-- witness: none — no board served · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
@@ -26,3 +27,7 @@ The owner's rule of 18.09.2026 (extended 06.10) classes as non-feasible only a P
 SERVICE, national or regional, that does not resolve or whose transport fails. This host is not one,
 and declaring any other host closed needs the owner's express validation. The dated measure above
 stands; the host stays in the feasible denominator as «a measure to redo» until the owner decides.
+
+## The owner's decision: « sort du faisable »
+
+Decided by the owner on 2026-12-08 (Q1), relayed by the pilot: this host leaves the feasible — the address redirects to `serda.ba`, the Sarajevo Regional Development Agency, and serves no job board (measured 2026-12-07). The decision bears on this OBJECT, not on a class; a later measurement that finds a job board served here reopens it.
