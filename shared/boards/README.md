@@ -797,6 +797,7 @@ board being covered and a card naming it.
 | Oson Ish, osonish.uz (Uzbekistan) | `osonish.md` | **Adapter `osonish.py` SHIPPED 2026-12-08 (#1823): the public employment service's national list and the 14 region lists its server renders — 296 distinct rows against the 14 957 the pages state, a declared sample (`/api/` is refused in writing)**; no advert page, no CV | — |
 | ish.mehnat.uz (Uzbekistan) | `ish-mehnat-uz.md` | **Measured 2026-12-08 (#1824): the ministry's older portal — rules and root time out to our client; indeterminate, to be remeasured** (its current platform is Oson Ish, `osonish.md`) | — |
 | Job-Maldives.com (Maldives) | `job-maldives.md` | **Adapter `jobmaldives.py` SHIPPED 2026-12-08 (#1827): the JSON summary feed the page's own slider asks, newest first, back to a horizon — 849 posts in the 30 days to 2026-12-08, from an archive of 80 073 without expiry** (the linked Atom feed loops); no post page | — |
+| rabota.kz (Kazakhstan) | `rabota-kz.md` | **Adapter `rabotakz.py` SHIPPED 2026-12-08 (#1830): the whole list through its numbered pages — 7 474 vacancies emitted + 420 index entries without a record = the 7 894 it states**; no vacancy page, no description, no CV | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
