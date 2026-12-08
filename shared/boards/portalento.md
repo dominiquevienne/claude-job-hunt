@@ -1,13 +1,27 @@
-# Board measurement — Portalento (`www.portalento.es`, Spain): Inserta Empleo / Fundación ONCE, the disability-employment board — **582 adverts are enumerable through a DECLARED `sitemap_ofertas.xml` and every one carries a real `JobPosting`, but `hiringOrganization` names the INTERMEDIARY on 8 of 8 and never the end employer**; the listing itself is WebForms and shows zero advert links, which is a signature and not a content; rules open with no AI agent named
+# Board adapter — Portalento (`www.portalento.es`, Spain): Inserta Empleo / Fundación ONCE, the disability-employment board — shipped as `portalento.py`; the declared sitemap dates nothing, so each advert is emitted while its OWN deadline has not passed, and the placement body that owns the board is carried as the placer, never as the employer
 
-<!-- verified: 2026-10-05 -->
+<!-- verified: 2026-12-07 -->
 
 <!-- hosts: www.portalento.es -->
-<!-- script: none -->
+<!-- script: portalento.py -->
+<!-- host-forms: www.portalento.es -->
+<!-- host-forms-basis: read — `portalento.py:BASE`, a single literal; the sitemap's own `<loc>` are all on `www.` · 2026-12-07 -->
 <!-- countries: ES -->
-<!-- content: measured · **582 adverts are enumerable in ONE request and each carries a real `JobPosting`: `sitemap_ofertas.xml` (200, 97 702 B, md5 4d2930eb4c17) declares 582 `<loc>`, all `/Candidatos/Ofertas/Detalle/<slug>/<guid>`, and 8 adverts fetched (1 first + 7 sampled with a fixed seed) carried a `JobPosting` block 8 times out of 8, with `title`, `datePosted`, `employmentType`, `hiringOrganization` and `jobLocation`. WHAT THE FIELDS DO NOT GIVE: `hiringOrganization` is the bare string «Inserta Empleo» on 8 of 8 — Fundación ONCE's own placement arm, the INTERMEDIARY and never the end employer; `baseSalary` is null on 7 of 7 sampled; `validThrough` is null on 7 of 7; and `jobLocation.address` is a STRING, not a `PostalAddress`, so a reader expecting `address.addressLocality` gets nothing. THE SITEMAP CANNOT DATE ANYTHING — it carries ZERO `lastmod` — but every advert states its own `datePosted`, and the eight span 2026-03-30 to 2026-10-02, so freshness is establishable PER ADVERT and not from the enumerator. The listing `/Candidatos/Ofertas` («Búsqueda de ofertas», 40 287 B) carries ZERO advert link, ZERO `<article>` and `__VIEWSTATE` ×4: ASP.NET WebForms, whose results arrive by `__doPostBack` — the sitemap bypasses it entirely. METHOD: `robots.txt` 4 597 B (`state: read`, `certain: True`, group `*`, no AI agent named, no `Crawl-delay` — so 2 s are ours), declaring five sitemaps of which `sitemap_ofertas.xml`; guard open and certain on `/`, `/Candidatos/Ofertas`, an advert path and `/sitemap.xml`** · 2026-10-05 -->
+<!-- content: measured · 608 of 608 sitemap adverts read by `portalento.py jobs --include-closed` on 2026-12-07 22:16–22:36Z: 608 open by their own deadline, 0 past it, 0 without one; 0 gone, 0 unreadable; 594 in `/Candidatos/`, 14 in `/Universitarios/`; 555 placed by «Inserta Empleo» with the employer left empty, 53 naming an employer; 596 with a salary in € on the page; oldest `datePosted` 2025-06-24; 582 adverts in the sitemap on 2026-10-05 · 2026-12-07 -->
 
-<!-- witness: none — the board states no count anywhere, and the listing that would state one is a WebForms search page that returns no result without a postback; 582 is the sitemap's extent · 2026-10-05 -->
+<!-- witness: none — the board states no count anywhere, and the listing that would state one is a WebForms search page that returns no result without a postback; 608 is the sitemap's extent in distinct adverts · 2026-12-07 -->
+
+## Shipped 2026-12-07 — `portalento.py`, and the deadline decides
+
+**What it does.** Reads the DECLARED `sitemap_ofertas.xml` — 637 `<loc>` on 2026-12-07, in TWO sections of one shape, `/Candidatos/Ofertas/Detalle/<slug>/<guid>` and `/Universitarios/Ofertas/Detalle/<slug>/<guid>` (the graduates' board, carried as `section`) — then each advert's page: its `JobPosting` and its labelled fields, `<strong>Label: </strong>value</p>`.
+
+**The deadline decides, not the date.** `Inscripción hasta: dd/mm/yyyy` is on the advert; `jobs` emits an advert while that date is today or later (UTC), counts the others, and `--include-closed` emits them with `open: false`. An advert without the field is emitted with `open: null`, never guessed. *`datePosted` does not decide: an advert published 2025-06-24 read «Inscripción hasta: 30/12/2026».*
+
+**The intermediary.** `hiringOrganization` is a bare string; when it reads «Inserta Empleo» it is carried as `placed_by` and `employer` stays empty — the board's owner places, it does not employ (#971). Any other name is the `employer`.
+
+**The salary is on the page, not in the JSON-LD.** «Salario bruto: Entre dd.ddd € y dd.ddd €» or «Hasta dd.ddd €»: carried as `salary_text`, and as `salary_min`/`salary_max` with `salary_currency` EUR only where «€» follows the figures. No period is stated, so none is set.
+
+**Live run 2026-12-07 22:16–22:36Z (608 adverts, 2 s apart):** 608 open, 0 closed, 0 without a deadline; 555 placed by «Inserta Empleo», 53 naming an employer; 596 with a salary; 0 gone, 0 unreadable.
 
 ## Measured 2026-10-05 — the enumerator is declared, and the employer field is filled by the intermediary
 

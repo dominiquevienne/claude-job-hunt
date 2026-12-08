@@ -71103,5 +71103,77 @@ class EmpregoXuntaPostsItsOwnFormAndNeverCarriesTheContactMedium(unittest.TestCa
         rows, err, code, sent = self._run([self._rows("1", "36/2026/00001", "X", "a@b.org")], post_code=500)
         self.assertEqual((rows, code), ([], 2))
 
+
+class PortalentoEmitsAnAdvertWhileItsOwnDeadlineHasNotPassed(unittest.TestCase):
+    """#971, measured LIVE 2026-12-07: the declared sitemap dates nothing; each advert states
+    `Inscripción hasta: dd/mm/yyyy`, and an advert published 2025-06-24 was open to 2026-12-30.
+    The salary is on the page, not in the JSON-LD; «Inserta Empleo» places, it does not employ.
+    The pages below are INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t971_portalento", os.path.join(SCRIPTS, "portalento.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _page(deadline, org="Inserta Empleo", salary="Entre 18.000 € y 21.000 €", ld=True):
+        jp = {"@context": "https://schema.org", "@type": "JobPosting", "title": "Operario/a de limpieza",
+              "datePosted": "2025-06-24", "employmentType": "Temporal", "description": "x" * 50,
+              "hiringOrganization": org, "jobLocation": {"@type": "Place", "address": "Madrid (Madrid)"}}
+        fields = ("<p><strong>Fecha publicación: </strong>24/06/2025</p>"
+                  "<p><strong>Número de puestos: </strong>2</p>"
+                  "<p><strong>Salario bruto: </strong>%s</p>"
+                  "<p><strong>Inscripción hasta: </strong>%s</p>" % (salary, deadline))
+        head = '<script type="application/ld+json">%s</script>' % json.dumps(jp) if ld else ""
+        return "<html><head>%s</head><body>%s</body></html>" % (head, fields)
+
+    SITEMAP = ("<urlset>"
+               "<url><loc>https://www.portalento.es/Candidatos/Ofertas/Detalle/a/11111111-1111-1111-1111-111111111111</loc></url>"
+               "<url><loc>https://www.portalento.es/Universitarios/Ofertas/Detalle/b/22222222-2222-2222-2222-222222222222</loc></url>"
+               "<url><loc>https://www.portalento.es/Candidatos/Ofertas/Detalle/c/33333333-3333-3333-3333-333333333333</loc></url>"
+               "</urlset>")
+
+    def _jobs(self, pages, include_closed=False):
+        mod = self._mod()
+        mod.today_utc = lambda: "2026-12-07"
+        def fake_get(url):
+            return (200, self.SITEMAP) if url.endswith("sitemap_ofertas.xml") else pages[url.rsplit("/", 1)[1][0]]
+        mod.get = fake_get
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None, include_closed=include_closed))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), code
+
+    def test_an_old_advert_open_by_its_deadline_is_emitted_and_a_passed_one_is_not(self):
+        rows, err, code = self._jobs({"1": (200, self._page("30/12/2026")),
+                                      "2": (200, self._page("06/12/2026", org="Ilunion S.L.")),
+                                      "3": (200, self._page("07/12/2026", org="Ilunion S.L."))})
+        self.assertEqual([r["id"][0] for r in rows], ["1", "3"])
+        r = rows[0]
+        self.assertEqual((r["deadline"], r["open"], r["posted"]), ("2026-12-30", True, "2025-06-24"))
+        self.assertEqual((r["placed_by"], r["employer"]), ("Inserta Empleo", None))
+        self.assertEqual((rows[1]["placed_by"], rows[1]["employer"]), (None, "Ilunion S.L."))
+        self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"]), (18000, 21000, "EUR"))
+        self.assertEqual((r["location"], r["positions"], r["section"]), ("Madrid (Madrid)", 2, "Candidatos"))
+        self.assertIn("'closed': 1", err)
+        self.assertEqual(code, 0)
+
+    def test_include_closed_says_closed_and_a_missing_deadline_is_never_guessed(self):
+        rows, err, code = self._jobs({"1": (200, self._page("01/01/2026")), "2": (200, self._page("")),
+                                      "3": (200, self._page("30/12/2026", salary="Según convenio"))}, include_closed=True)
+        self.assertEqual([(r["open"], r["deadline"]) for r in rows], [(False, "2026-01-01"), (None, None), (True, "2026-12-30")])
+        self.assertEqual(rows[1]["section"], "Universitarios")
+        self.assertEqual((rows[2]["salary_text"], rows[2]["salary_min"], rows[2]["salary_currency"]), ("Según convenio", None, None))
+
+    def test_a_page_without_a_jobposting_is_unreadable_not_closed(self):
+        rows, err, code = self._jobs({"1": (200, self._page("30/12/2026", ld=False)), "2": (500, ""), "3": (200, self._page("30/12/2026", ld=False))})
+        self.assertEqual((rows, code), ([], 2))
+        self.assertIn("3 unreadable", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
