@@ -83,6 +83,7 @@ import shutil
 import ssl
 import sys
 import tempfile
+import types
 import unittest
 
 # #1753: `_robots` keeps the last successful read of each host across processes,
@@ -12817,6 +12818,9 @@ class ZrszSendsThePagesKeyOnlyToTheGatewayAndNeverPrintsIt(unittest.TestCase):
         self.assertEqual(sorted(set(sent)), [(self.GW, True),
                                              ("isk-pdm-www-prod-estoritve.apps.ess.gov.si", False),
                                              ("www.ess.gov.si", False)])
+        # With the key known, a call to another host still goes out without it.
+        mod.fetch(mod.PAGE)
+        self.assertEqual(sent[-1], ("www.ess.gov.si", False))
 
     def test_a_short_page_ends_the_walk(self):
         mod = self._mod()
