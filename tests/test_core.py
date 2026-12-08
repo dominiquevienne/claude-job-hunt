@@ -77900,11 +77900,23 @@ class JobsGovtNzWalksItsOwnPagerFormAgainstTheStatedTotal(unittest.TestCase):
                   "Registrars 2026\u20132027"):
             with self.subTest(text=s):
                 self.assertEqual(mod.scrub(s), (s, []))
-        for s in ("Call 2027 2099", "Ring 2027-1028", "Registrars 2027-2028 ph 04 385 5999", "Wellington office 385 5999"):
+        for s in ("Call 2027 2099", "Ring 2027-1028", "Call 2027-2099", "Registrars 2027-2028 ph 04 385 5999",
+                  "Wellington office 385 5999", "Wellington office 3855999"):
             with self.subTest(text=s):
                 out, took = mod.scrub(s)
                 self.assertEqual(took, ["telephone"])
                 self.assertNotIn("385 5999", out)
+                self.assertNotIn("3855999", out)
+                self.assertNotIn("2099", out)
+
+    def test_a_short_set_before_the_total_is_named(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        first = (200, self._page([self._row(1), self._row(2)], 4))
+        sets = {"2": [(200, self._page([self._row(3)], 4, 3))], "4": [(200, self._page([self._row(4)], 4, 5))]}
+        recs, raw, err, code, asked = self._run(mod, first, sets)
+        self.assertEqual((len(recs), code), (4, 0))
+        self.assertIn("**1 page(s) brought fewer than 2 rows before the total** — page (rows): 2 (1).", err)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
