@@ -12651,6 +12651,69 @@ class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
                       err.getvalue())
 
 
+class GovSiKeepsARowOnlyOnTheStatusItPrints(unittest.TestCase):
+    """**`govsi.py`, 2026-12-08 (#1432).** The State administration's vacancy table, asked with the
+    page's own `status=ongoing` filter, 100 a page; a row is emitted only when its «Status» cell
+    prints «V teku», and the walk asks the next `start` only after a full page. Mutated (`-B`,
+    detached copy): the printed status no longer checked → reddens (a «Zaključeno» row comes out);
+    the next page asked on a short page → reddens (the fake refuses `start=4`); the walk stopping
+    after a full first page → reddens; the «d. m. yyyy» date read month-first → reddens; the dedup
+    removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_govsi", os.path.join(SCRIPTS, "govsi.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(slug, title, status, pub="8. 12. 2026", due="11. 12. 2026", org="Arhiv Republike Slovenije"):
+        cell = lambda k, v: '<td class="td-x" data-key="%s"> <div class="cell">%s</div> </td>' % (k, v)
+        return ('<tr> <td class="td-title" data-key="Naziv"> <div class="cell"><a href="/zbirke/delovna-mesta/%s/">%s </a></div> </td> '
+                % (slug, title)
+                + cell("Datum objave", pub) + cell("Rok za prijavo", due) + cell("Institucija", " %s " % org)
+                + cell("Tip objave", "Javni natečaji") + cell("Način zaposlitve", "Določen čas")
+                + cell("Tip zaposlitve", "Polni delovni čas") + cell("Status", '<i class="label">%s</i>' % status) + " </tr>")
+
+    def test_the_status_each_row_prints_decides(self):
+        mod = self._mod()
+        mod.PAGE_SIZE = 2
+        head = '<table><thead><tr><th class="th-title"><span>Naziv</span></th></tr></thead><tbody> '
+        pages = {
+            0: head + self._row("sekretar-dm-663", "Sekretar (DM 663)", "V teku") + " </tbody> "
+               + self._row("svetovalec", "Svetovalec", "Zaključeno") + "</table>",
+            2: head + self._row("svetovalec-2", "Svetovalec II", "V teku", pub="3. 11. 2026", due="1. 2. 2027")
+               + self._row("sekretar-dm-663", "Sekretar (DM 663)", "V teku") + "</table>",
+            4: head + self._row("podsekretar", "Podsekretar", "V teku") + "</table>",
+            6: head + "</table>",
+        }
+        asked = []
+
+        def get(url):
+            q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+            self.assertEqual((q["status"], q["nrOfItems"]), (["ongoing"], ["2"]))
+            start = int(q["start"][0])
+            asked.append(start)
+            if start == 6:
+                raise AssertionError("asked a page after a short one")
+            return 200, pages[start]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=30))
+        rows = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual(asked, [0, 2, 4])
+        self.assertEqual([r["id"] for r in rows], ["sekretar-dm-663", "svetovalec-2", "podsekretar"])
+        self.assertEqual((rows[0]["title"], rows[0]["employer"], rows[0]["published"], rows[0]["deadline"], rows[0]["url"],
+                          rows[0]["notice_type"], rows[0]["contract"], rows[0]["working_time"], rows[0]["status"]),
+                         ("Sekretar (DM 663)", "Arhiv Republike Slovenije", "2026-12-08", "2026-12-11",
+                          "https://www.gov.si/zbirke/delovna-mesta/sekretar-dm-663/", "Javni natečaji", "Določen čas",
+                          "Polni delovni čas", "V teku"))
+        self.assertEqual((rows[1]["published"], rows[1]["deadline"]), ("2026-11-03", "2027-02-01"))
+        self.assertIn("5 row(s) read, **3 emitted on their printed status «V teku»**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("dropped, the filter notwithstanding: 1 «Zaključeno»", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
