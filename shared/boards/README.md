@@ -794,6 +794,8 @@ board being covered and a card naming it.
 | bdjobs.com (Bangladesh) | `bdjobs.md` | **Measured 2026-12-08 (#1816): the rules close `*` with `Disallow: /` and name ten other crawlers, not ours — nothing read past the rules, no tab** | — |
 | Boss.az (Azerbaijan) | `bossaz.md` | **Adapter `bossaz.py` SHIPPED 2026-12-08 (#1817): the 129 category pages its server renders, merged — 477 of the 528 its search states**; no vacancy page, no description, no contact | — |
 | ƏMAS, e-social.gov.az (Azerbaijan) | `esocial-az.md` | **Measured 2026-12-08 (#1818): the certificate fails verification to our client; no tab, to be remeasured** | — |
+| Oson Ish, osonish.uz (Uzbekistan) | `osonish.md` | **Adapter `osonish.py` SHIPPED 2026-12-08 (#1823): the public employment service's national list and the 14 region lists its server renders — 296 distinct rows against the 14 957 the pages state, a declared sample (`/api/` is refused in writing)**; no advert page, no CV | — |
+| ish.mehnat.uz (Uzbekistan) | `ish-mehnat-uz.md` | **Measured 2026-12-08 (#1824): the ministry's older portal — rules and root time out to our client; indeterminate, to be remeasured** (its current platform is Oson Ish, `osonish.md`) | — |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
