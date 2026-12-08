@@ -12234,6 +12234,80 @@ class PacificIslandJobsIsReadWholeAndSaysHowManyAreInVanuatu(unittest.TestCase):
         self.assertIn("2 distinct offer(s) emitted**; 1 name Vanuatu.", err)
 
 
+class HzzIsWalkedThroughItsOwnPagerPostbacks(unittest.TestCase):
+    """**`hzz_burzarada.py`, 2026-12-08 (#1444).** The exchange's search shows only its 300 newest,
+    so the walk goes by the landing page's occupation tree: a category within the cap is read whole,
+    one above it group by group; each list's pager is followed through the postback its link names,
+    posted with the page's own fields. Mutated (`-B`, detached copy): `__VIEWSTATE` left out of the
+    postback → the fake answers a blank form, reddens; the next target read for the SAME page →
+    the second page never comes, reddens; a category above the cap read whole instead of by its
+    groups → reddens; the dedup removed → reddens; the deadline left as written → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hzz_burzarada", os.path.join(SCRIPTS, "hzz_burzarada.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _row(n, title):
+        return ('<div class="prInfobox"> <a class="TitleLink" href=\'RadnoMjesto_Ispis.aspx?WebSifra=%d\' onclick=\'x\'> %s</a> <br /> '
+                'Mjesto rada: <span id="ctl00_MainContent_gwSearch_ctl02_MjeNazivLabel" style="x">VELIKA GORICA</span> <br /> '
+                'Traženo radnika: <span id="ctl00_MainContent_gwSearch_ctl02_StvarnoTrazenoRadnikaLabel" style="x">2</span> <br /> '
+                'Poslodavac: <span id="ctl00_MainContent_gwSearch_ctl02_PosNazivLabel" style="x">Umjetnička škola</span> <br /> '
+                'Rok za prijavu: <span id="ctl00_MainContent_gwSearch_ctl02_RadMjeRokPrijaveLabel" style="x">7.1.2027.</span> </div>') % (n, title)
+
+    @staticmethod
+    def _form(state, inner):
+        return ('<form method="post" id="aspnetForm"><input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="%s" />'
+                '<input type="hidden" name="__EVENTTARGET" value="" /><input type="submit" name="ctl00$Go" value="Traži" />'
+                '<select name="ctl00$MainContent$ddlSort"><option value="1">a</option><option selected="selected" value="2">b</option></select>'
+                '%s</form>') % (state, inner)
+
+    def _list(self, state, stated, rows, pager):
+        return self._form(state, 'Pronađeno oglasa: %d za kategoriju <table id="ctl00_MainContent_gwSearch">%s</table>'
+                                 '<ul class="pagination">%s</ul>' % (stated, rows, pager))
+
+    def test_the_tree_is_walked_and_each_list_through_its_pager(self):
+        mod = self._mod()
+        mod.CAP = 2
+        pb = lambda t, label: '<a href="javascript:__doPostBack(&#39;%s&#39;,&#39;&#39;)">%s</a>' % (t, label)
+        link = lambda n, t: '<li><a title="Idi na stranicu %d" href="javascript:__doPostBack(&#39;%s&#39;,&#39;&#39;)">%d</a></li>' % (n, t, n)
+        catA, catB = "ctl00$MainContent$DataList1$ctl00$lnkKategorija", "ctl00$MainContent$DataList1$ctl01$lnkKategorija"
+        grpB = "ctl00$MainContent$DataList1$ctl01$Skupine$rptSkupine$ctl01$lnkSkupina"
+        grpA = "ctl00$MainContent$DataList1$ctl00$Skupine$rptSkupine$ctl01$lnkSkupina"
+        land = self._form("VS0", "Aktivnih oglasa 4 " + pb(catA, "Informatičari") + pb(grpA, "Programeri")
+                          + pb(catB, "Ugostitelji") + pb(grpB, "Kuhari"))
+        pages = {
+            catA: self._list("VSA1", 2, self._row(168692353, "PROGRAMER") + self._row(168689775, "ANALITIČAR"), link(1, "p$1") + link(2, "p$2")),
+            ("VSA1", "p$2"): self._list("VSA2", 2, self._row(168689775, "ANALITIČAR") + self._row(168600001, "TESTER"), link(1, "p$1") + link(2, "p$2")),
+            catB: self._list("VSB", 3, self._row(1, "WRONG"), ""),
+            grpB: self._list("VSG", 1, self._row(168600002, "KUHAR"), ""),
+        }
+        posted = []
+
+        def get(url, form=None):
+            if form is None:
+                return 200, mod.LIST, land if url == mod.LIST else ""
+            f = dict(form)
+            posted.append(f["__EVENTTARGET"])
+            if "ctl00$Go" in f or f.get("ctl00$MainContent$ddlSort") != "2":
+                raise AssertionError(f"the postback is not the form a browser sends: {f}")
+            key = f["__EVENTTARGET"] if f.get("__VIEWSTATE") == "VS0" else (f.get("__VIEWSTATE"), f["__EVENTTARGET"])
+            return 200, url, pages.get(key, self._form("VSX", ""))
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(max_pages=2000, limit=None))
+        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
+        self.assertEqual([r["id"] for r in rows], ["168692353", "168689775", "168600001", "168600002"])
+        self.assertEqual((rows[0]["url"], rows[0]["place"], rows[0]["workers_sought"], rows[0]["employer"], rows[0]["deadline"]),
+                         ("https://burzarada.hzz.hr/RadnoMjesto_Ispis.aspx?WebSifra=168692353", "VELIKA GORICA", 2, "Umjetnička škola", "2027-01-07"))
+        self.assertEqual(posted, [catA, "p$2", catB, grpB])
+        self.assertIn("2 list(s), 3 page(s); **4 distinct posting(s) emitted**", err.getvalue())
+        self.assertIn("4 read, «Aktivnih oglasa 4» — equal.", err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
