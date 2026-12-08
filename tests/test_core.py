@@ -12575,9 +12575,11 @@ class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
     its «next» link; each card names its title, employer, place, type, category and (in its logo path)
     the board's job number; its description excerpt may carry a contact and must never leave it; the
     declared job sitemaps are the witness, compared by slug. Mutated (`-B`, detached copy): the
-    description no longer cut off → reddens; the walk stopping after page one → reddens; the walk
-    ignoring a card-less page and following its «next» anyway → reddens (the fake refuses page 3);
-    the archive `/delo/` counted as an advert → reddens; the dedup removed → reddens."""
+    description no longer cut off → reddens (a card without an employer then reads the description's
+    own `wpjb-sub`; with an employer present the cut was an equivalent mutant); the walk stopping after
+    page one → reddens; the walk ignoring a card-less page and following its «next» anyway → reddens
+    (the fake refuses page 4); the archive `/delo/` counted as an advert (slug made optional) → reddens;
+    the dedup removed → reddens."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_zaposlitevinfo", os.path.join(SCRIPTS, "zaposlitevinfo.py"))
@@ -12591,11 +12593,12 @@ class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
         return ('<a rel="nofollow" class="job-link custom-wpjb-card" href="https://zaposlitev.info/delo/%s/">'
                 '<div class="wpjb-grid-row wpjb-click-area wpjb-new wpjb-free wpjb-type-redna-zaposlitev wpjb-category-trgovina">'
                 '<div class="wpjb-grid-col wpjb-col-logo">%s</div><div class="wpjb-grid-col wpjb-col-title">'
-                '<span class="wpjb-line-major">\n%s\t\t</span>\n<span class="wpjb-sub wpjb-sub-small">%s</span></div>'
+                '<span class="wpjb-line-major">\n%s\t\t</span>\n%s</div>'
                 '<div class="wpjb-grid-col wpjb-col-location"><span class="tag location">\nŽalec, Slovenija\t</span>'
                 '<span class="tag type">\nRedno delovno razmerje\t</span><span class="tag date">Dec, 08</span></div></div>'
                 '<div style="width:100%%" class="wpjb-desc">Pišite na hr@example.si ali 041 000 000 — '
-                '<span class="wpjb-sub">Kontakt d.o.o.</span></div></a>') % (slug, logo, title, employer)
+                '<span class="wpjb-sub">Kontakt d.o.o.</span></div></a>') % (
+                    slug, logo, title, ('<span class="wpjb-sub wpjb-sub-small">%s</span>' % employer) if employer else "")
 
     def test_the_list_is_walked_and_witnessed_by_the_sitemaps(self):
         mod = self._mod()
@@ -12604,7 +12607,7 @@ class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
             "https://zaposlitev.info/prosta-delovna-mesta/":
                 self._card("prodajalec", "PRODAJALCI (m/ž)", "Mercator d.o.o.", 26125) + self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + nxt % 2,
             "https://zaposlitev.info/prosta-delovna-mesta/page/2/":
-                self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + self._card("monter", "Monter", "Elektro d.o.o.", 7) + nxt % 3,
+                self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + self._card("monter", "Monter", None, 7) + nxt % 3,
             "https://zaposlitev.info/prosta-delovna-mesta/page/3/": "<p>nothing</p>" + nxt % 4,
             "https://zaposlitev.info/sitemap_index.xml":
                 "<loc>https://zaposlitev.info/post-sitemap1.xml</loc><loc>https://zaposlitev.info/job-sitemap1.xml</loc><loc>https://zaposlitev.info/job-sitemap2.xml</loc>",
@@ -12637,6 +12640,8 @@ class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
                          ("PRODAJALCI (m/ž)", "Mercator d.o.o.", "Žalec, Slovenija", "Redno delovno razmerje",
                           "trgovina", "26125", "2026-12-08", "zaposlitevinfo:prodajalec"))
         self.assertEqual((rows[1]["job_number"], rows[1]["employer"], rows[1]["updated"]), (None, "PRIMA d.o.o.", "2026-10-21"))
+        # a card without an employer: the description's own `wpjb-sub` must not stand in for it
+        self.assertEqual((rows[2]["job_number"], rows[2]["employer"]), ("7", None))
         blob = out.getvalue()
         self.assertNotIn("@", blob)
         self.assertNotIn("041 000", blob)
