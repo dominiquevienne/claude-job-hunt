@@ -75988,5 +75988,108 @@ class CvvpReadsTheGridsDataViewToItsEndAndNeverEmitsTheStreetOrTheFarm(unittest.
             mod.cmd_list(argparse.Namespace(limit=None, max_pages=300))
         self.assertEqual(cm.exception.code, mod.EXIT_BROKEN)
 
+
+class JobBankCanadaWalksOneScopeAgainstItsStatedCount(unittest.TestCase):
+    """#1781: `jobbankca.py` reads `www.jobbank.gc.ca/jobsearch/jobsearch?…&sort=D&page=N`, 25
+    `<article id="article-N">` a page, against the «N results» page 1 states for the scope."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1781_jb", os.path.join(SCRIPTS, "jobbankca.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(pid, via="Job Bank"):
+        return ('<article id="article-%s" class="action-buttons"><a href="/jobsearch/jobposting/%s;'
+                'jsessionid=ABC.jobsearch74?source=searchresults" class="resultJobItem"><h3 class="title">'
+                '<span class="flag"><span class="new">New</span></span>'
+                '<span class="job-source job-source-icon-16"><span class="wb-inv">%s</span></span>'
+                '<span class="noctitle"> registered nurse\n </span></h3><ul class="list-unstyled">'
+                '<li class="date">December 08, 2026\n</li><li class="business">Clinique &amp; Co</li>'
+                '<li class="location"><span class="fas fa-map-marker-alt" aria-hidden="true"></span> '
+                '<span class="wb-inv">Location</span>\n Toronto (ON)\n</li>'
+                '<li class="salary"><span class="fa fa-dollar" aria-hidden="true"></span> Salary $40.00 hourly</li>'
+                '<li class="source"><span class="job-source job-source-icon-16"><span class="wb-inv">%s</span>'
+                '</span><span class="wb-inv">Job number:</span> <span class="fa fa-hashtag"></span> 37%s</li>'
+                '</ul></a></article>') % (pid, pid, via, via, pid)
+
+    def _page(self, ids, stated="27"):
+        head = ("<div>Remove keyword nurse %s results Sort by</div>" % stated) if stated is not None else ""
+        return head + "".join(self._card(i) for i in ids)
+
+    def _run(self, m, pages, limit=None, max_pages=40, timeouts=()):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("page=")[1])
+            if (n, asked.count(url)) in timeouts:
+                return None, "TimeoutError"
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        a = argparse.Namespace(keywords="nurse", province="ON", age=None, max_pages=max_pages, limit=limit)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(a, get)
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_reaches_the_stated_count_and_stops(self):
+        m = self._m()
+        p1 = self._page([str(50000000 + i) for i in range(25)])
+        p2 = self._page([str(50000000 + i) for i in range(24, 27)])   # one advert shifted by a live posting
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["59999999"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 27)
+        self.assertEqual(len(asked), 2)
+        self.assertIn("searchstring=nurse&fprov=ON&sort=D&page=2", asked[1])
+        self.assertIn("states 27 result(s)", err)
+
+    def test_a_card_is_read_whole_and_its_address_has_no_session(self):
+        m = self._m()
+        rec = m.adverts(self._card("50881910", via="CareerBeacon"))[0][1]
+        self.assertEqual(rec["url"], "https://www.jobbank.gc.ca/jobsearch/jobposting/50881910")
+        self.assertEqual((rec["title"], rec["posted"], rec["employer"]),
+                         ("registered nurse", "2026-12-08", "Clinique & Co"))
+        self.assertEqual((rec["location"], rec["salary"], rec["posted_via"], rec["job_number"]),
+                         ("Toronto (ON)", "$40.00 hourly", "CareerBeacon", "3750881910"))
+
+    def test_fewer_than_stated_is_partial_and_said(self):
+        m = self._m()
+        p1 = self._page([str(50000000 + i) for i in range(25)])
+        code, recs, err, _ = self._run(m, [p1, p1])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+        self.assertIn("2 fewer than the page states", err)
+
+    def test_the_page_bound_stops_the_walk_partial(self):
+        m = self._m()
+        pages = [self._page([str(50000000 + 25 * k + i) for i in range(25)], stated="100") for k in range(4)]
+        code, recs, err, asked = self._run(m, pages, max_pages=2)
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual((len(recs), len(asked)), (50, 2))
+        self.assertIn("--max-pages 2 reached", err)
+
+    def test_a_slow_page_is_asked_once_more_then_the_walk_stops_partial(self):
+        m = self._m()
+        pages = [self._page([str(50000000 + 25 * k + i) for i in range(25)], stated="75") for k in range(3)]
+        code, recs, err, asked = self._run(m, pages, timeouts={(2, 1)})
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 75)
+        code, recs, err, asked = self._run(m, pages, timeouts={(2, 1), (2, 2)})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+        self.assertIn("no answer twice", err)
+
+    def test_no_stated_count_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["50000001"], stated=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
