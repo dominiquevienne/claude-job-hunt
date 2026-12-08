@@ -79079,6 +79079,7 @@ class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
         recs, raw, err, code, asked = self._run(mod, {self.P1: (200, "<html>Showing 1&ndash;0 of 0 jobs</html>")})
         self.assertEqual((code, recs), (0, []))
         self.assertIn("the page states 0", err)
+        self.assertNotIn("brought nothing new", err)  # a stated zero is the board's state, not a stale page
         recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (503, "")})
         self.assertEqual(code, mod.EXIT_BROKEN)
         recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([4]).replace("Showing", "Shown"))})
