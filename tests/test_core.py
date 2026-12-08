@@ -75274,5 +75274,89 @@ class NortempoReadsItsKeyFromThePageAndNeverKeepsIt(unittest.TestCase):
             self.assertEqual(re.findall(r"(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", fh.read()), [])
 
 
+class RobertHalfFranceWalksItsListAgainstTheStatedTotal(unittest.TestCase):
+    """#1111: `roberthalffr.py` reads `www.roberthalf.com/fr/fr/offres-emploi?pagenumber=N`,
+    25 cards a page, against the `found` the page's own search settings state."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1111_rh", os.path.join(SCRIPTS, "roberthalffr.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _card(jid, lo="30000", hi="45000", copy="&lt;p&gt;Poste.&lt;/p&gt;"):
+        return ('<rhcl-job-card job-id="%s" variant="card">'
+                '<a href="https://www.roberthalf.com/fr/fr/emploi/paris/comptable-fh/%s" slot="headline" target="_blank">'
+                ' Comptable F/H </a><ul slot="job-info"><li data-subslot="location">Paris, Île-de-France</li>'
+                '<li data-subslot="worksite">onsite</li><li data-subslot="type">CDI</li>'
+                '<li data-subslot="salary"><span data-subslot="salary-min">%s</span> - '
+                '<span data-subslot="salary-max">%s</span> <span data-subslot="salary-currency">EUR</span> / '
+                '<span data-subslot="salary-period">Yearly</span></li>'
+                '<li data-subslot="copy">%s</li><li data-subslot="date">2026-12-08T10:56:43Z</li></ul>'
+                '</rhcl-job-card>') % (jid, jid, lo, hi, copy)
+
+    def _page(self, ids, found="27", **kw):
+        head = ("<script>aemSettings.rh_job_search.initialResults = JSON.parse('{\\x22data\\x22:{"
+                "\\x22found\\x22:\\x22%s\\x22}}');</script>" % found) if found is not None else ""
+        return head + "".join(self._card(i, **kw) for i in ids)
+
+    def _run(self, m, pages, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            n = int(url.split("pagenumber=")[1]) if "pagenumber=" in url else 1
+            return (200, pages[n - 1]) if n <= len(pages) else (200, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=limit), get)
+            except SystemExit as e:
+                code = e.code
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_walk_reaches_the_stated_total_and_stops(self):
+        m = self._m()
+        p1 = self._page(["%09d-frfr" % i for i in range(25)])
+        p2 = self._page(["%09d-frfr" % i for i in range(25, 27)])
+        code, recs, err, asked = self._run(m, [p1, p2, self._page(["999999999-frfr"])])
+        self.assertIsNone(code)
+        self.assertEqual(len(recs), 27)
+        self.assertEqual(asked, [m.LIST, m.LIST + "?pagenumber=2"])
+        self.assertIn("states 27 found", err)
+
+    def test_the_salary_slots_inside_the_list_item_are_all_read(self):
+        m = self._m()
+        rec = m.cards(self._page(["000000001-frfr"]))[0][1]
+        self.assertEqual((rec["salary_min"], rec["salary_max"]), (30000, 45000))
+        self.assertEqual((rec["salary_currency"], rec["salary_period"]), ("EUR", "Yearly"))
+        self.assertEqual((rec["contract"], rec["posted"], rec["location"]), ("CDI", "2026-12-08", "Paris, Île-de-France"))
+
+    def test_the_description_is_counted_never_copied(self):
+        m = self._m()
+        copy = "&lt;p&gt;Écrire à rh@client.fr ou au 06 12 34 56 78.&lt;/p&gt;"
+        code, recs, err, _ = self._run(m, [self._page(["000000001-frfr"], found="1", copy=copy)])
+        self.assertIsNone(code)
+        self.assertNotIn("rh@client.fr", json.dumps(recs))
+        self.assertNotIn("06 12 34 56 78", json.dumps(recs))
+        self.assertGreater(recs[0]["description_chars"], 20)
+
+    def test_fewer_than_stated_is_partial_and_said(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["%09d-frfr" % i for i in range(25)]),
+                                           self._page(["%09d-frfr" % i for i in range(25)])])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 25)
+        self.assertIn("2 fewer than the search states", err)
+
+    def test_no_stated_total_is_a_misreading(self):
+        m = self._m()
+        code, recs, err, _ = self._run(m, [self._page(["000000001-frfr"], found=None)])
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
