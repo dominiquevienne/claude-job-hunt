@@ -12570,6 +12570,87 @@ class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
         self.assertIn("4 read, the search states 4 — equal.", err.getvalue())
 
 
+class ZaposlitevInfoIsWalkedByItsListAgainstItsJobSitemaps(unittest.TestCase):
+    """**`zaposlitevinfo.py`, 2026-12-08 (#1434).** The job list `/prosta-delovna-mesta/` is walked by
+    its «next» link; each card names its title, employer, place, type, category and (in its logo path)
+    the board's job number; its description excerpt may carry a contact and must never leave it; the
+    declared job sitemaps are the witness, compared by slug. Mutated (`-B`, detached copy): the
+    description no longer cut off → reddens (a card without an employer then reads the description's
+    own `wpjb-sub`; with an employer present the cut was an equivalent mutant); the walk stopping after
+    page one → reddens; the walk ignoring a card-less page and following its «next» anyway → reddens
+    (the fake refuses page 4); the archive `/delo/` counted as an advert (slug made optional) → reddens;
+    the dedup removed → reddens."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zaposlitevinfo", os.path.join(SCRIPTS, "zaposlitevinfo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    @staticmethod
+    def _card(slug, title, employer, num=None):
+        logo = ('<img data-src="https://zaposlitev.info/wp-content/uploads/wpjobboard/job/%s/company-logo/x.png">' % num) if num else ""
+        return ('<a rel="nofollow" class="job-link custom-wpjb-card" href="https://zaposlitev.info/delo/%s/">'
+                '<div class="wpjb-grid-row wpjb-click-area wpjb-new wpjb-free wpjb-type-redna-zaposlitev wpjb-category-trgovina">'
+                '<div class="wpjb-grid-col wpjb-col-logo">%s</div><div class="wpjb-grid-col wpjb-col-title">'
+                '<span class="wpjb-line-major">\n%s\t\t</span>\n%s</div>'
+                '<div class="wpjb-grid-col wpjb-col-location"><span class="tag location">\nŽalec, Slovenija\t</span>'
+                '<span class="tag type">\nRedno delovno razmerje\t</span><span class="tag date">Dec, 08</span></div></div>'
+                '<div style="width:100%%" class="wpjb-desc">Pišite na hr@example.si ali 041 000 000 — '
+                '<span class="wpjb-sub">Kontakt d.o.o.</span></div></a>') % (
+                    slug, logo, title, ('<span class="wpjb-sub wpjb-sub-small">%s</span>' % employer) if employer else "")
+
+    def test_the_list_is_walked_and_witnessed_by_the_sitemaps(self):
+        mod = self._mod()
+        nxt = '<a class="next page-numbers" href="https://zaposlitev.info/prosta-delovna-mesta/page/%d/"><span></span></a>'
+        pages = {
+            "https://zaposlitev.info/prosta-delovna-mesta/":
+                self._card("prodajalec", "PRODAJALCI (m/ž)", "Mercator d.o.o.", 26125) + self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + nxt % 2,
+            "https://zaposlitev.info/prosta-delovna-mesta/page/2/":
+                self._card("mizar", "Mizar m/ž", "PRIMA d.o.o.") + self._card("monter", "Monter", None, 7) + nxt % 3,
+            "https://zaposlitev.info/prosta-delovna-mesta/page/3/": "<p>nothing</p>" + nxt % 4,
+            "https://zaposlitev.info/sitemap_index.xml":
+                "<loc>https://zaposlitev.info/post-sitemap1.xml</loc><loc>https://zaposlitev.info/job-sitemap1.xml</loc><loc>https://zaposlitev.info/job-sitemap2.xml</loc>",
+            "https://zaposlitev.info/job-sitemap1.xml":
+                "<url>\n<loc>https://zaposlitev.info/delo/</loc>\n<lastmod>2026-12-08T06:12:13+00:00</lastmod>\n</url>"
+                "<url>\n<loc>https://zaposlitev.info/delo/prodajalec/</loc>\n<lastmod>2026-12-08T06:12:13+00:00</lastmod>\n</url>",
+            "https://zaposlitev.info/job-sitemap2.xml":
+                "<url><loc>https://zaposlitev.info/delo/mizar/</loc><lastmod>2026-10-21T07:15:53+00:00</lastmod></url>"
+                "<url><loc>https://zaposlitev.info/delo/monter/</loc><lastmod>2026-12-01T08:03:13+00:00</lastmod></url>"
+                "<url><loc>https://zaposlitev.info/delo/komercialist/</loc><lastmod>2026-11-23T09:38:57+00:00</lastmod></url>",
+        }
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if url not in pages or url.endswith("/page/4/") or "wp-json" in url or "post-sitemap" in url:
+                raise AssertionError(f"asked a page it should not: {url}")
+            return 200, pages[url]
+        mod.get = get
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_pages=60))
+        rows = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([r["id"] for r in rows], ["prodajalec", "mizar", "monter"])
+        self.assertEqual(asked[:3], ["https://zaposlitev.info/prosta-delovna-mesta/",
+                                     "https://zaposlitev.info/prosta-delovna-mesta/page/2/",
+                                     "https://zaposlitev.info/prosta-delovna-mesta/page/3/"])
+        self.assertEqual((rows[0]["title"], rows[0]["employer"], rows[0]["place"], rows[0]["employment_type"],
+                          rows[0]["category"], rows[0]["job_number"], rows[0]["updated"], rows[0]["ledger_id"]),
+                         ("PRODAJALCI (m/ž)", "Mercator d.o.o.", "Žalec, Slovenija", "Redno delovno razmerje",
+                          "trgovina", "26125", "2026-12-08", "zaposlitevinfo:prodajalec"))
+        self.assertEqual((rows[1]["job_number"], rows[1]["employer"], rows[1]["updated"]), (None, "PRIMA d.o.o.", "2026-10-21"))
+        # a card without an employer: the description's own `wpjb-sub` must not stand in for it
+        self.assertEqual((rows[2]["job_number"], rows[2]["employer"]), ("7", None))
+        blob = out.getvalue()
+        self.assertNotIn("@", blob)
+        self.assertNotIn("041 000", blob)
+        self.assertNotIn("Kontakt", blob)
+        self.assertIn("3 page(s): **3 distinct posting(s) emitted**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("its 2 job sitemap(s) list 4 advert(s) — 0 listed but not in the sitemaps, 1 in the sitemaps but not listed.",
+                      err.getvalue())
+
+
 class ADeclaredSitemapIsReadRatherThanGuessed(unittest.TestCase):
     """**82 of 187 rules bodies declare a sitemap and not one was read.**
 
