@@ -5,13 +5,16 @@
 <!-- hosts: www.jobs.ps, jobs.ps -->
 <!-- script: none -->
 <!-- countries: PS -->
-<!-- content: indeterminate · **our client: `https://www.jobs.ps/` 403 ×2 «Just a moment...» (5 440 / 5 435 B, md5 moving, Cloudflare) at 14:40–14:42 UTC; a real browser tab at 14:48:27 UTC: `/` served directly (200, no redirect, no interstitial, no widget), «وظائف شاغرة في فلسطين», 29 advert links `/jobs/<slug>-<id>`; `/jobs` at 14:48:47 UTC a hub «تصفّح وظائف فلسطين حسب المدينة والمجال» with 8 advert links, no pager, no count — the enumeration (`/categories`, `/locations`) not walked** · 2026-12-08 -->
+<!-- content: indeterminate · **our client: `https://www.jobs.ps/` 403 ×2 «Just a moment...» (5 440 / 5 435 B, md5 moving, Cloudflare) at 14:40–14:42 UTC; no count stated; the enumeration (`/categories`, `/locations`, #1772) not established — no route declared until it is** · 2026-12-08 -->
 <!-- witness: none — no count stated on `/` or `/jobs` · 2026-12-08 -->
-<!-- route: browser · 29 · 2026-12-08 -->
 
-**The route line is a floor, not an enumeration**: 29 is the advert links the home page
-served to a real tab at 14:48:27 UTC (bound 0). The enumeration by `/categories` or
-`/locations` (#1772) is still to be established; no sum of categories will stand for it.
+**What a tab showed, not a route** (the pilot, 08.12 15:3x: a floor of home-page links
+is neither a stated count nor a sample of an enumerated list, so no `route:` line):
+at 14:48:27 UTC `/` was served directly to a tab (200, no redirect, no interstitial, no
+widget — bound 0), «وظائف شاغرة في فلسطين», 29 advert links `/jobs/<slug>-<id>`; `/jobs`
+at 14:48:47 UTC a hub «تصفّح وظائف فلسطين حسب المدينة والمجال» with 8 advert links, no
+pager, no count. The enumeration by `/categories` or `/locations` (#1772) is to be
+established; no sum of categories will stand for it.
 
 **Found by the search of the countries at zero (the order of 27.09; the pilot's
 list of 2026-12-08), measured 2026-12-08 14:40–14:48 UTC: the declared client
