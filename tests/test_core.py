@@ -72399,5 +72399,69 @@ class LavoroTurismoReadsTheOffersSitemapThenEachAdvertsJobPosting(unittest.TestC
         self.assertEqual((len(rows), rc), (1, 6))
         self.assertIn("1 without a readable JobPosting", err)
 
+
+class UmanaReadsItsJobsSitemapThenEachAdvertPageWithoutJsonLd(unittest.TestCase):
+    """#1081, measured LIVE 2026-12-08: `jobs-sitemap.xml` 1 149 addresses
+    `/per-le-persone/offerte-di-lavoro/<slug>/<id>/`; the advert is server-rendered WITHOUT
+    JSON-LD — h1, province link `/tutti/<region>/<province>`, area link, two hidden dates, branch
+    city. Pages INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1081_um", os.path.join(SCRIPTS, "umana.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    SITEMAP = ('<urlset><url><loc>https://www.umana.it/per-le-persone/offerte-di-lavoro/impiegato-paghe/317470/</loc><lastmod>2026-12-07T10:00:00+00:00</lastmod></url>'
+               '<url><loc>https://www.umana.it/per-le-persone/offerte-di-lavoro/operaio/312212/</loc><lastmod>2026-11-02T10:00:00+00:00</lastmod></url>'
+               '<url><loc>https://www.umana.it/per-le-persone/offerte-di-lavoro/</loc></url></urlset>')
+
+    @staticmethod
+    def _ad(title="IMPIEGATO UFFICIO PAGHE"):
+        return (f'<h1 style="font-size: 36px">{title}</h1> <a href="https://www.umana.it/per-le-persone/offerte-di-lavoro/">Offerte di lavoro</a> | '
+                '<a class="shortlink" href="/per-le-persone/offerte-di-lavoro/tutti/umbria/perugia">Perugia</a> | '
+                '<a class="shortlink" href="/per-le-persone/offerte-di-lavoro/amministrazione-acquisti/#results">Amministrazione - Acquisti</a>'
+                '<br/>Cerchiamo un impiegato. Scrivere a hr@example.it</div> <div style="display:none"> 2026-12-07<br/> 2027-01-30 </div>'
+                '<div class="branch"> <h6>Filiale UMANA di riferimento:</h6> <strong class="address"> Foligno<br/> Via Treviso 2/C - 06034 - Foligno (PG) </strong>')
+
+    def _run(self, ns, answers):
+        mod = self._mod()
+        asked = []
+        def fake(url):
+            asked.append(url)
+            return answers(url)
+        mod.fetch = fake
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                ns.fn(mod)(ns)
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc, asked
+
+    def test_discover_keeps_the_advert_addresses_only(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, fn=lambda m: m.cmd_discover), lambda url: (200, self.SITEMAP))
+        self.assertEqual([r["id"] for r in rows], ["317470", "312212"])
+        self.assertIn("lists 2 advert address(es) of 3 <loc>", err)
+
+    def test_search_since_reads_the_page_and_never_copies_the_text_or_the_address(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since="2026-12-01", limit=None, fn=lambda m: m.cmd_search),
+                                         lambda url: (200, self.SITEMAP) if url.endswith("jobs-sitemap.xml") else (200, self._ad()))
+        self.assertEqual((len(rows), rc, len(asked)), (1, 0, 2), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["title"], r["province"], r["region"], r["area"], r["posted"], r["closes"], r["branch"]),
+                         ("umana:317470", "IMPIEGATO UFFICIO PAGHE", "Perugia", "umbria", "Amministrazione - Acquisti", "2026-12-07", "2027-01-30", "Foligno"))
+        self.assertNotIn("hr@example.it", json.dumps(rows))
+        self.assertNotIn("Via Treviso", json.dumps(rows))
+        self.assertGreater(r["description_chars"], 0)
+
+    def test_an_advert_without_its_title_makes_the_run_partial(self):
+        rows, err, rc, asked = self._run(argparse.Namespace(since=None, limit=None, fn=lambda m: m.cmd_search),
+                                         lambda url: (200, self.SITEMAP) if url.endswith("jobs-sitemap.xml")
+                                         else (200, self._ad()) if "317470" in url else (200, "<html>manutenzione</html>"))
+        self.assertEqual((len(rows), rc), (1, 6))
+        self.assertIn("1 without a readable title", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
