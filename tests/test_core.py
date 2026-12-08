@@ -71573,5 +71573,63 @@ class SaePostsTheEmptyBodyItsApplicationPostsAndCarriesTheStatedSalary(unittest.
         rows, err, rc, sent = self._run([], code=503)
         self.assertEqual((rows, rc), ([], 2))
 
+
+class ComunidadMadridReadsItsTableAgainstTheHeaderNotByPosition(unittest.TestCase):
+    """#1020, measured LIVE 2026-12-07: one GET serves every offer in `#tablaTodasOfertas`;
+    «Título» is declared and empty, so the columns are found by their header. The table
+    below is INVENTED on the live shape, its columns REORDERED on purpose. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1020_mad", os.path.join(SCRIPTS, "comunidadmadrid.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    U1, U2 = "c6663fa7-dc52-4bb0-aeb1-06b6e81d5795", "04c2c067-64ef-e811-a2cc-005056b54806"
+
+    def _page(self, heads=("Ocupación", "Identificador", "Título", "Localización", "Fecha de publicacíon",
+                          "Nivel formativo requerido", "Oficina de empleo", "")):
+        th = "".join(f"<th>{h}</th>" for h in heads)
+        def row(num, occ, place, day):
+            link = f'<a title="Detalle oferta" href="/AreaPublica/Ofertas/DetalleOferta/?id={self.U1}&amp;uag={self.U2}">x</a>'
+            cells = {"Ocupación": occ, "Identificador": num, "Título": "", "Localización": place,
+                     "Fecha de publicacíon": f'<span class="fechaFormato"> {day} </span>', "Nivel formativo requerido": "",
+                     "Oficina de empleo": "COLMENAR VIEJO", "": link}
+            return "<tr>" + "".join(f"<td><span> {cells.get(h, '')} </span></td>" for h in heads) + "</tr>"
+        return (f'<table id="tablaTodasOfertas"><thead><tr>{th}</tr></thead><tbody>'
+                + row("132026009910", "VIGILANTES, EN GENERAL", "BUITRAGO DEL LOZOYA", "04/12/2026")
+                + row("132026009910", "VIGILANTES, EN GENERAL", "BUITRAGO DEL LOZOYA", "04/12/2026")
+                + row("132026000001", "PEONES", "GETAFE", "01/12/2026") + "</tbody></table>")
+
+    def _run(self, page):
+        mod = self._mod()
+        mod.fetch = lambda url: (200, page)
+        out, err = io.StringIO(), io.StringIO()
+        rc = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                rc = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
+
+    def test_columns_by_header_the_occupation_as_title_and_the_detail_without_uag(self):
+        rows, err, rc = self._run(self._page())
+        self.assertEqual((len(rows), rc), (2, 0))
+        r = rows[0]
+        self.assertEqual((r["id"], r["title"], r["location"], r["posted"], r["office"]),
+                         ("132026009910", "VIGILANTES, EN GENERAL", "BUITRAGO DEL LOZOYA", "2026-12-04", "COLMENAR VIEJO"))
+        self.assertTrue(r["url"].endswith("DetalleOferta/?id=" + self.U1))
+        self.assertNotIn("uag", r["url"])
+        self.assertIn("states no total", err)
+
+    def test_a_header_that_lost_a_column_is_refused_not_guessed(self):
+        rows, err, rc = self._run(self._page().replace("<th>Identificador</th>", "<th>Número</th>"))
+        self.assertEqual((rows, rc), ([], 6))
+
+    def test_no_table_is_a_misreading(self):
+        rows, err, rc = self._run("<html>mantenimiento</html>")
+        self.assertEqual((rows, rc), ([], 6))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
