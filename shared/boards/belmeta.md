@@ -1,11 +1,11 @@
-# Board measurement — Belmeta (`belmeta.com`, Belarus): an aggregator of Belarusian boards and employers, «95 387 вакансий»; **its rules refuse `/vacansii*`, and the listing the root links is `/вакансии/Беларусь` — the same word in Cyrillic**; not read, the intent is a question
+# Board measurement — Belmeta (`belmeta.com`, Belarus): an aggregator of Belarusian boards and employers, «95 387 вакансий»; **its rules refuse `/vacansii*`, and the listing the root links is `/вакансии/Беларусь` — the same word in Cyrillic, covered by the rule's intent**; not read
 
 <!-- verified: 2026-12-08 -->
 
 <!-- hosts: belmeta.com -->
 <!-- script: none -->
 <!-- countries: BY -->
-<!-- content: indeterminate · **2026-12-08 15:59:44 UTC: the root 200 (65 101 B), «Работа в Беларуси сегодня, 95000+ вакансий», «Поиск работы в Беларуси среди 95 387 вакансий»; the search form posts to `/vacansii` (refused by `*`: `Disallow: /vacansii*`); the root links `/вакансии/Беларусь`, which the literal rules leave open** — not fetched: whether the Latin `Disallow` means the Cyrillic path is a question of intent · 2026-12-08 -->
+<!-- content: indeterminate · **2026-12-08 15:59:44 UTC: the root 200 (65 101 B), «Работа в Беларуси сегодня, 95000+ вакансий», «Поиск работы в Беларуси среди 95 387 вакансий»; the search form posts to `/vacansii` (refused by `*`: `Disallow: /vacansii*`); the root links `/вакансии/Беларусь`, which the literal rules leave open** — not fetched: the Latin `Disallow` covers the Cyrillic path by its intent (§3 bis, the pilot, 2026-12-08 16:0x UTC) · 2026-12-08 -->
 <!-- witness: the root states «95 387 вакансий» (15:59:44 UTC) — an aggregator's figure, not compared · 2026-12-08 -->
 
 **Named by the Belarus page («Agrégateur biélorusse, reprenant les grands boards et
@@ -20,13 +20,14 @@ the root     /                      200, 65 101 B — «95 387 вакансий�
 the listing  /вакансии/Беларусь     literal verdict: allowed, certain — NOT FETCHED
 ```
 
-## The question
+## The rule's intent covers the listing
 
 `Disallow: /vacansii*` refuses the search in Latin letters; the listing the root
 links is the same word in Cyrillic (`/вакансии/…`, percent-encoded on the wire),
 which no rule names. **We honour the intent of a rule with a hole in it** (paths,
-never tokens): the Cyrillic path is read as covered until the pilot or the owner
-says otherwise. If it is not covered, the listing is the board's list.
+never tokens): the Cyrillic path is the same resource under another spelling,
+and the `Disallow` covers it — **settled by that rule, the pilot, 2026-12-08
+16:0x UTC; no question to the owner**. Belmeta stays unread.
 
 ## Not established
 
