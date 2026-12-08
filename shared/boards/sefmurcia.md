@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-12-07 -->
 
-<!-- hosts: sefoficinavirtual.carm.es -->
+<!-- hosts: sefoficinavirtual.carm.es, www.sefcarm.es, sefcarm.es -->
 <!-- script: sefmurcia.py -->
 <!-- host-forms: sefoficinavirtual.carm.es -->
 <!-- host-forms-basis: read — `sefoficinavirtual.carm.es/robots.txt` answers 404, state `absent`, `certain: True`: no file, so no rules and no `Crawl-delay`, and the 2 s between requests are ours; `sefmurcia.py:HOST`, a single literal · 2026-12-07 -->
@@ -20,3 +20,5 @@
 **Each row.** «Número Oferta» (12 digits, the national numbering — the same identifiers as the SNE's PDF), «Descripción» (the trade), «Municipio». `url` is the detail page, `detalle-oferta.xhtml?id=<id>`, a GET without a session. Nothing else is carried, so no contact can be.
 
 **Why its own adapter when the SNE lists it.** The owner's rule of 03.09: every identified board deserves its adapter, even when another covers it — and this host serves its OWN offers (177 here against 180 in the national PDF, 175 shared, 2026-12-07).
+
+*Hosts `www.sefcarm.es`, `sefcarm.es` joined this card on 2026-12-08 from the grouped card `servicios-regionales-es.md`, re-split by #1733 so that no host is declared by two cards (#1102). They were measured there on 2026-10-05.*

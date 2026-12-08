@@ -1,4 +1,6 @@
-# Board adapter — Hays España, shipped 2026-12-07 as `hays.py --host es`: **467 adverts enumerable in the job sitemap its own `robots.txt` declares**, a whitelist inside a blacklist that opens 68 hand-listed facets, and the CDATA trap of `hays.py` confirmed on a host that module never saw
+# Board adapter — Hays España (`www.hays.es`, Spain): **467 adverts enumerable in the job sitemap its own `robots.txt` declares**, a whitelist inside a blacklist that opens 68 hand-listed facets, and the CDATA trap of `hays.py` confirmed on a host that module never saw
+
+*Shipped 2026-12-07 as `hays.py --host es` (#1029).*
 
 <!-- verified: 2026-12-07 -->
 
