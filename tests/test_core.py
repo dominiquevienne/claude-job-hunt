@@ -74171,5 +74171,84 @@ class Md999RunsEachGroupPagesOwnSearchAndAsksForNoContact(unittest.TestCase):
         self.assertIn("4 fewer than the groups state", err)
 
 
+class DelucruReadsTheNewestPageAndNeverAQueryString(unittest.TestCase):
+    """#1501, measured LIVE 2026-12-08: `/jobs` page 1, newest first, against «Astăzi pe site:
+    14430 Locuri de muncă»; every further page is `?page=N`, refused by the rules (`/*?*`).
+    A DECLARED SAMPLE. The markup below is INVENTED on the live shape (double spaces kept)."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1501_delucru", os.path.join(SCRIPTS, "delucru.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _card(self, i, title="Manager vânzări", vip=False, salary="650 EUR"):
+        return ('<div class="job-item"> <div class="job-compny-logo position-relative "> <a class="link-job"  '
+                'href="https://www.delucru.md/job/%d"> <img width="95"  alt="Grafit Holding" src="x.png">%s</a> </div>'
+                '<div class="job-body"><div class="job-date"> Publicat azi </div><div class="job-title">'
+                '<a class="link-job" href="https://www.delucru.md/job/%d" title="%s, poziție vacantă de la 08.12.2026"> %s </a>'
+                '</div><div class="job-options">%s<span><i class="ci ci-location_outline"></i> Bălți</span></div>'
+                '<a rel="nofollow" href="https://www.delucru.md/jobs/form/%d">Trimite CV</a></div></div>'
+                % (i, ' <img class="lazy position-absolute badge-vip" alt="VIP">' if vip else "", i, title, title,
+                   ('<span class="text-success-2"><i class="ci ci-data"></i> %s</span>' % salary) if salary else "", i))
+
+    def _page(self, cards, stated="14430"):
+        return ('<html>Astăzi pe site: %s Locuri de muncă, 40043 CV-uri <div id="jobs-list">%s</div>'
+                '<ul class="pagination"><li><a href="https://www.delucru.md/jobs?page=2">2</a></li></ul></html>'
+                % (stated, "".join(cards)))
+
+    def _run(self, page):
+        mod = self._mod()
+        calls = []
+        mod.fetch = lambda url: (calls.append(url), (200, page))[1]
+        out, err = io.StringIO(), io.StringIO()
+        old = sys.argv
+        sys.argv = ["delucru.py", "jobs"]
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                mod.main()
+        except SystemExit as e:
+            code = e.code or 0
+        finally:
+            sys.argv = old
+        return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), calls
+
+    def test_one_page_is_read_and_the_sample_is_declared(self):
+        code, recs, err, calls = self._run(self._page([self._card(1, vip=True), self._card(2, salary=None)]))
+        self.assertEqual(code, 0, err)
+        self.assertEqual(calls, ["https://www.delucru.md/jobs"])
+        self.assertEqual([r["ledger_id"] for r in recs], ["delucru:1", "delucru:2"])
+        r = recs[0]
+        self.assertEqual((r["title"], r["employer"], r["location"], r["salary_text"], r["posted"], r["vip"]),
+                         ("Manager vânzări", "Grafit Holding", "Bălți", "650 EUR", "2026-12-08", True))
+        self.assertIsNone(recs[1]["salary_text"])
+        self.assertFalse(recs[1]["vip"])
+        for x in recs:
+            self.assertIn("newest page only, of 14430 stated", x["listing_scope"])
+        self.assertIn("the newest page of the 14430 the front states", err)
+
+    def test_a_query_string_is_refused_even_where_the_rules_open_it(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "open"}
+        with contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as cm:
+                mod.gate("https://www.delucru.md/jobs?page=2")
+        self.assertEqual(cm.exception.code, 7)
+        self.assertIsNotNone(mod.gate("https://www.delucru.md/jobs"))
+
+    def test_a_card_without_a_titled_link_is_unreadable(self):
+        broken = '<div class="job-item"><a class="link-job" href="https://www.delucru.md/job/9"><img alt="X"></a></div>'
+        code, recs, err, _ = self._run(self._page([self._card(1), broken]))
+        self.assertEqual(code, 6)
+        self.assertEqual(len(recs), 1)
+        self.assertIn("1 card(s) unreadable", err)
+
+    def test_a_page_without_the_list_is_a_misreading(self):
+        code, recs, err, _ = self._run("<html>nothing</html>")
+        self.assertEqual(code, 6)
+        self.assertIn("#jobs-list", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
