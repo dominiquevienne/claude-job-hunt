@@ -82883,5 +82883,96 @@ class HabrCareerWalksTheListsOwnPagerAndNamesItsCap(unittest.TestCase):
         self.assertIn("?page=2&type=all: HTTP 404", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
 
+
+class EthiojobsWalksItsPagerAndNeverReadsTheToken(unittest.TestCase):
+    """#1980, measured LIVE 2026-12-09: `/jobs` carries `pageProps.jobs` (`data`, 12 a page;
+    `meta.total` 1458, `last_page` 122) and a `pageProps.token` for its own API, and writes its
+    pager `/jobs?page=N`. Shapes INVENTED on those measured; the token is a sentinel."""
+
+    TOKEN = "SENTINEL-TOKEN-NEVER-SENT-0123456789"
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1980_ej", os.path.join(SCRIPTS, "ethiojobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _e(slug, expiry="2026-12-20"):
+        return {"id": "eyJpdiI6ImVuY3J5cHRlZCJ9", "slug": slug, "title": f"Job {slug}", "state": "Addis Ababa",
+                "location_type": "Office", "date_published": "2026-12-08T09:00:00.000000Z",
+                "date_expiry": f"{expiry}T23:59:59.000000Z", "description": "<p>Send CV to hr@firm.example</p>",
+                "application_email": "hr@firm.example",
+                "company": {"name": "Firm PLC", "email": "boss@firm.example", "phone": "+251 911 000000"}}
+
+    def _page(self, items, total, last, pager=True):
+        nd = {"props": {"pageProps": {"token": self.TOKEN, "jobs": {"data": items, "meta": {"pageNumber": 1, "itemsPerPage": 2, "lastPage": last, "total": total}}}}}
+        nav = '<a href="/jobs?page=2">2</a>' if pager else ""
+        return f'<html>{nav}<script id="__NEXT_DATA__" type="application/json">{json.dumps(nd)}</script></html>'
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=kw.get("limit"), pages=kw.get("pages")), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, out.getvalue(), err.getvalue(), sent
+
+    def _site(self, mod):
+        return {mod.LIST: self._page([self._e("a1-x"), self._e("b2-y", "2026-12-01")], 3, 2),
+                mod.BASE + "/jobs?page=2": self._page([self._e("c3-z"), self._e("a1-x")], 3, 2)}
+
+    def test_the_walk_reads_the_written_pager_and_counts_against_total(self):
+        mod = self._mod()
+        code, out, err, sent = self._run(mod, self._site(mod))
+        recs = [json.loads(l) for l in out.splitlines()]
+        self.assertEqual(sent, [mod.LIST, mod.BASE + "/jobs?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["a1-x", "c3-z"])
+        self.assertEqual(recs[0]["url"], "https://ethiojobs.net/job/a1-x")
+        self.assertEqual((recs[0]["posted"], recs[0]["closes"], recs[0]["employer"]), ("2026-12-08", "2026-12-20", "Firm PLC"))
+        self.assertIn("3 distinct read (1 repeated on a later page), the list states 3 — equal; 1 past their date_expiry; **2 emitted**", err)
+        self.assertEqual(code, 0)
+
+    def test_the_token_is_never_sent_nor_emitted(self):
+        mod = self._mod()
+        code, out, err, sent = self._run(mod, self._site(mod))
+        self.assertFalse([u for u in sent if self.TOKEN in u or "api." in u], sent)
+        self.assertNotIn(self.TOKEN, out + err)
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        code, out, err, sent = self._run(mod, self._site(mod))
+        recs = [json.loads(l) for l in out.splitlines()]
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        for leak in ("hr@firm", "boss@firm", "+251", "Send CV"):
+            self.assertNotIn(leak, out)
+
+    def test_a_pager_the_page_no_longer_writes_is_not_composed(self):
+        mod = self._mod()
+        code, out, err, sent = self._run(mod, {mod.LIST: self._page([self._e("a1-x")], 3, 2, pager=False)})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual(sent, [mod.LIST])
+
+    def test_a_meta_without_last_page_stops_rather_than_ending_after_page_one(self):
+        mod = self._mod()
+        page = self._page([self._e("a1-x")], 3, 2).replace('"lastPage": 2, ', "")
+        code, out, err, sent = self._run(mod, {mod.LIST: page})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("no `lastPage`", err)
+        self.assertEqual(out, "")
+
+    def test_an_unread_page_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, out, err, sent = self._run(mod, {mod.LIST: self._page([self._e("a1-x")], 3, 2)})
+        self.assertIn("/jobs?page=2: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
