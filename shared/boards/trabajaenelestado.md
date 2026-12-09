@@ -1,12 +1,13 @@
-# Board adapter — Trabaja en el Estado (`www.trabajaenelestado.cl` · `elastic.serviciocivil.cl`, Chile): the Servicio Civil's public-service calls, read from the index the page queries itself — 349 open calls stated, 349 emitted, the appointed person's name never emitted, the refusing host never fetched
+# Board adapter — Trabaja en el Estado (`www.trabajaenelestado.cl` · `elastic.serviciocivil.cl`, Chile): the Servicio Civil's public-service calls, read from the index the page queries itself — **326 stated and emitted, of which 313 are already closed and 13 still open (#2080)**; the appointed person's name never emitted
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: elastic.serviciocivil.cl, www.trabajaenelestado.cl -->
 <!-- script: trabajaenelestado.py -->
 <!-- host-forms: elastic.serviciocivil.cl -->
 <!-- host-forms-basis: read — `trabajaenelestado.py:HOST`, a single literal; the page's own `$.ajax` names exactly `https://elastic.serviciocivil.cl/listado_teee/_doc/_search` and nothing else · 2026-09-14 -->
 <!-- countries: CL -->
+<!-- content: measured · **326 stated by the index for `Estado: postulacion`, 326 emitted over 10 pages — equal, but 313 of them have a `closes` date before 2026-12-09 and 13 are still open: the index keeps «postulacion» after the closing date (#2080). All 255 addresses on `www.empleospublicos.cl` are closed (2026-06-03 to 2026-08-17); 0 of the 24 calls that live site showed is among them. Read before 21:12:51 UTC** · 2026-12-09 -->
 <!-- content: measured · **`hits.total` 349 stated by the index for `Estado: postulacion`, 349 emitted over 10 pages of 36 — equal** — read by the declared client through the page's own POST, 00:02 UTC; 28 of the 349 carry no `ID Conv` (the JUNJI feed) and take the index's `_id`, said on the record; 255 of the 349 addresses are on `www.empleospublicos.cl` (`Disallow: /`) and are emitted as data, never fetched — there is no `ad` command; the rules — `elastic.serviciocivil.cl/robots.txt` 404 (an absence, certain, open), `www.trabajaenelestado.cl/robots.txt` an S3 `AccessDenied` (an absence since #283); **`Ganador`, the appointed person's name on finished calls, is never emitted** · 2026-09-14 -->
 <!-- witness: the index's own `hits.total` (`track_total_hits: true`), read on the first page of every walk and printed beside the emitted count; a bounded walk says so and is never «short»; the 10 000 window the page itself caps at is named when reached · 2026-09-14 -->
 
@@ -115,3 +116,16 @@ finalizadas --pages 1 --limit 2`. Three tests; six mutations on a
 detached worktree (`python3 -B`), six red — the script sort restored, the
 `_id` fallback dropped, `Ganador` emitted, the total read as the hit
 count, the window stop dropped, the refusing-host note dropped.
+
+## 2026-12-09 — the index serves closed calls as open, and the refusing host's rules are no longer served
+
+**Closed calls (#2080).** The walk still ends «equal», 326 stated and 326 emitted. The records' own
+`closes` field says otherwise: 313 are past, 13 are not. Equality with the index's total is a check of
+the walk, never of the calls' freshness.
+
+**`www.empleospublicos.cl/robots.txt`, two dated readings:**
+- 2026-09-03: `User-agent: * / Disallow: /` (`chile-public-sector.md`). The sections above rest on it.
+- 2026-12-09, before 20:51:49 UTC: HTTP 403, so no rule is read (`no-rules-403`, `certain: False`, an
+  absence of rules under #283).
+
+The adapter still never fetches that host.
