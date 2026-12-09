@@ -83276,5 +83276,85 @@ class JobInRwandaReadsTheJobsTabAndNamesTheOthersByTheirOwnCounts(unittest.TestC
             code, recs, err = self._run(mod, page)
             self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+
+class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase):
+    """#1982, measured LIVE 2026-12-09: `/Jamaica` links 36 lists; each list writes `?Page=N` in
+    double quotes and its cards in single quotes; an advert sits in several lists. `CARD` is
+    VERBATIM from `/Jamaica/Accounting-Finance-Jobs` (17:22Z, Claude-User), its signed logo URL
+    replaced by `logo.png`."""
+
+    CARD = '<div class="module job-result job-card ">\n                        <div class="module-content job-card__body">\n                            <div class="job-card__header">\n                                <div class="job-card__logo">\n                                            <img src="logo.png" alt="not-disclosed" onerror="smallLogoNotFound(this)" />\n                                </div>\n\n                                <div class="job-result-title job-card__heading">\n                                    <h2 itemprop="title" class="job-card__title"><a jobId="242775" href=\'/ASSISTANT-ACCOUNTANT-COSTING-OFFICER-Job-242775.aspx\' >ASSISTANT ACCOUNTANT/COSTING OFFICER</a></h2>\n                                    <h3 itemprop="name" class="job-card__company">\n                                    </h3>\n                                </div>\n\n                                <div class="job-result-toggle job-card__toggle">\n                                    <span class="not-for-me" style="display:none;">Not for me</span>\n                                </div>\n                            </div>\n                            <div class="job-result-overview job-card__meta">\n                                <ul class="job-card__meta-list">\n                                    <li itemprop="baseSalary" class="job-card__meta-item job-card__meta-item--salary">See description</li>\n                                    <li itemprop="datePosted" class="job-card__meta-item job-card__meta-item--date">Updated 08/12/2026</li>\n                                        <li itemprop="jobLocation" class="job-card__meta-item job-card__meta-item--location">\n                                                <a href="/Jamaica/Kingston-and-St-Andrew-Jobs">Kingston and St. Andrew</a><span>&nbsp;/&nbsp;</span>                                                <a href="/Jamaica/St-Catherine-Jobs">St. Catherine</a>                                        </li>\n                                </ul>\n                            </div>\n                            <p itemprop="description" class="job-card__description">\n                                    <span>ASSISTANT ACCOUNTANT / COSTING OFFICER</span>\n                            </p>\n                            <div class="job-result-cta job-card__actions">\n                                <a class="save-job job-card__save " role="button" jobId="242775">Save This Job</a>\n                                <a class="show-more job-card__more" href=\'/ASSISTANT-ACCOUNTANT-COSTING-OFFICER-Job-242775.aspx\' jobId="242775">Show More</a>\n                            </div>\n                        </div>\n                    </div>\n                    '
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1982_cb", os.path.join(SCRIPTS, "caribbeanjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _c(self, jid):
+        return self.CARD.replace("242775", jid)
+
+    def _run(self, mod, pages, country="JM"):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(country=country, limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_and_its_description_never_leaves(self):
+        mod = self._mod()
+        r = {k: v for k, v in mod.cards(self.CARD, "JM")[0].items() if k in mod.KEEP}
+        self.assertEqual(r, {"source": "caribbeanjobs", "country": "JM", "ledger_id": "caribbeanjobs:242775", "id": "242775",
+                             "url": "https://www.caribbeanjobs.com/ASSISTANT-ACCOUNTANT-COSTING-OFFICER-Job-242775.aspx",
+                             "title": "ASSISTANT ACCOUNTANT/COSTING OFFICER", "employer": None, "salary_as_shown": "See description",
+                             "locations": ["Kingston and St. Andrew", "St. Catherine"], "updated": "2026-12-08"})
+
+    def test_every_linked_list_is_walked_with_its_own_pager_and_repeats_are_counted(self):
+        mod = self._mod()
+        B = mod.BASE
+        landing = ("<a href='/Jamaica/Accounting-Finance-Jobs'>A</a><a href='/Jamaica/Hanover-Jobs'>H</a>"
+                   "<a href='/Jamaica/Accounting-Finance-Jobs'>again</a><a href='/Trinidad-and-Tobago/Hotel-Jobs'>another country</a>")
+        pages = {B + "/Jamaica": landing,
+                 B + "/Jamaica/Accounting-Finance-Jobs": '<a href="/Jamaica/Accounting-Finance-Jobs?Page=2">2</a>' + self._c("1") + self._c("2"),
+                 B + "/Jamaica/Accounting-Finance-Jobs?Page=2": self._c("3"),
+                 B + "/Jamaica/Hanover-Jobs": self._c("2") + self._c("4")}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + "/Jamaica", B + "/Jamaica/Accounting-Finance-Jobs", B + "/Jamaica/Accounting-Finance-Jobs?Page=2",
+                                B + "/Jamaica/Hanover-Jobs"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertFalse([u for u in sent if "PerPage" in u])
+        self.assertIn("2 list(s) linked by the landing page, 3 page(s) read, 0 unread; 5 card appearance(s), 1 of them an advert "
+                      "already met in another list; **4 emitted** — the site states no total.", err)
+        desc = re.search(r'class="job-card__description">\s*<span>(.*?)</span>', self.CARD, re.S).group(1).strip()
+        self.assertTrue(desc)
+        self.assertNotIn(desc[:30], json.dumps(recs, ensure_ascii=False))
+
+    def test_only_the_exercised_countries_and_the_country_path(self):
+        mod = self._mod()
+        self.assertEqual(mod.COUNTRIES, {"JM": "Jamaica", "TT": "Trinidad-and-Tobago"})
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/Trinidad-and-Tobago": "<a href='/Trinidad-and-Tobago/Hotel-Jobs'>x</a>",
+                                                mod.BASE + "/Trinidad-and-Tobago/Hotel-Jobs": self._c("9")}, country="tt")
+        self.assertEqual([(r["id"], r["country"]) for r in recs], [("9", "TT")])
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_list(argparse.Namespace(country="LC", limit=None), get=lambda u: (200, ""))
+
+    def test_a_landing_without_lists_is_a_misreading_and_an_unread_page_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/Jamaica": "<html></html>"})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/Jamaica": "<a href='/Jamaica/Hotel-Jobs'>x</a><a href='/Jamaica/Agriculture-Jobs'>y</a>",
+                                                mod.BASE + "/Jamaica/Hotel-Jobs": self._c("1")})
+        self.assertIn("/Jamaica/Agriculture-Jobs: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
