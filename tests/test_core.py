@@ -78050,5 +78050,81 @@ class EmpregosEmitsWhatTheBoardFlagsActiveAndNeverCallsItADeadline(unittest.Test
         self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
 
 
+class ARunOfWildcardsInARobotsRuleIsOneWildcard(unittest.TestCase):
+    """#1842: `_match_len` turned each `*` into `.*`, so a run of n `*` became n `.*` and
+    backtracked exponentially on a path that does not match. Trade Me's rules write ~110 to
+    ~150 in a row: `allowed("www.trademe.co.nz", "/a/jobs")` ran 9 min 44 s without
+    returning. A run of `*` matches exactly what one does; it is collapsed first."""
+
+    STARS = "*" * 150
+    PATH = "/a/jobs/it/programming-development/full-time-and-other-things"
+
+    def setUp(self):
+        sys.path.insert(0, SCRIPTS)
+        import _robots
+        self.r = _robots
+
+    def _bounded(self, fn, *a):
+        import signal
+        import time
+
+        t0 = time.monotonic()
+        if not hasattr(signal, "SIGALRM"):
+            # Windows has no alarm: timed only. The hard bound is kept where it exists — a
+            # regression hangs Linux and macOS CI there, and fails on the time here.
+            return fn(*a), time.monotonic() - t0
+
+        def boom(*_):
+            raise TimeoutError("still matching after 3 s")
+        old = signal.signal(signal.SIGALRM, boom)
+        signal.alarm(3)
+        t0 = time.monotonic()
+        try:
+            return fn(*a), time.monotonic() - t0
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
+
+    def test_150_wildcards_on_a_path_that_does_not_match_return_within_a_second(self):
+        got, took = self._bounded(self.r._match_len, "/a/" + self.STARS + "k97.cc", self.PATH)
+        self.assertEqual(got, -1)
+        self.assertLess(took, 1.0)
+
+    def test_a_pattern_of_many_double_wildcards_returns_within_a_second_too(self):
+        """A `**` left as `.*.*` gives the same verdict and multiplies the work by the path's
+        length at each one: four `**a` on sixty `a` take seconds. Every run collapses, two included."""
+        got, took = self._bounded(self.r._match_len, "/a/" + "**a" * 4 + "z", "/a/" + "a" * 60)
+        self.assertEqual(got, -1)
+        self.assertLess(took, 1.0)
+
+    def test_the_verdict_of_a_run_is_the_verdict_of_one_wildcard(self):
+        m = self.r._match_len
+        self.assertEqual(self._bounded(m, "/a/" + self.STARS, "/a/jobs")[0], len("/a/jobs"))
+        self.assertEqual(self._bounded(m, "/a/my-trade-me" + self.STARS, "/a/jobs")[0], -1)
+        self.assertEqual(self._bounded(m, "/a/" + self.STARS + "k97.cc", "/a/x/k97.cc")[0], len("/a/x/k97.cc"))
+        self.assertEqual(self._bounded(m, "/a/" + self.STARS + ".cc$", "/a/x.cc?q")[0], -1)
+        for pat in ("/a/**/b", "/a/***", "*/x**$", "/**", "/a/*b**c*"):
+            for path in ("/a/z/b", "/a/", "/q/x", "/", "/a/qbzzc", "/a/b"):
+                with self.subTest(pattern=pat, path=path):
+                    self.assertEqual(m(pat, path), m(re.sub(r"\*+", "*", pat), path))
+
+    def test_a_trade_me_shaped_file_is_judged_and_the_judgement_returns(self):
+        body = ("User-agent: ClaudeBot\nAllow: /a/" + "*" * 110 + "\nDisallow: /a/my-trade-me" + "*" * 110 +
+                "\n\nUser-agent: *\nDisallow: /a/" + self.STARS + "k97.cc\n")
+        host = "stars.test"
+        key = (host, self.r._FETCH)
+        self.r._CACHE[key] = {"state": "read", "status": 200, "body": body, "bytes": len(body),
+                              "final": host, "vendor": {}, "read_at": "2026-12-08T00:00:00Z", "attempts": 1}
+        try:
+            a, took = self._bounded(self.r.allowed, host, self.PATH)
+        finally:
+            for k in [k for k in self.r._CACHE if k[0] == host]:
+                self.r._CACHE.pop(k, None)
+            for k in [k for k in self.r._ALIAS if k[0] == host]:
+                self.r._ALIAS.pop(k, None)
+        self.assertTrue(a["allowed"])
+        self.assertLess(took, 1.0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
