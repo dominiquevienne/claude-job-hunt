@@ -21,7 +21,15 @@ never leave**.
 **What it does not serve to a plain request**: pages 2 to 100. The pager calls
 `aspxDVPagerClick('…dvOglasiSearch','PBN')`, a POST of the whole form — `__VIEWSTATE`
 (112 064 characters), `__EVENTVALIDATION` — with a callback argument whose encoding is the
-library's (`DXR.axd` scripts), not an address the page writes. **Not built**: rebuilding a
-library's callback protocol is composing a request, and it breaks with the library. The
-decision is the pilot's (#1855). Until then North Macedonia is read by `vrabotuvanje`
-and `kariera-mk`.
+library's (`DXR.axd` scripts), not an address the page writes. **Never composed**:
+rebuilding a library's callback protocol is composing a request, and it breaks with the
+library.
+
+**The pilot's decision (c), 2026-12-09 (#1855): a page route, not a script.** The page makes
+the callback itself when its pager is clicked, so the route is a tab — open
+`OglasSearch.aspx`, read the 6 cards, click the page's own «next», at most N pages, as a
+declared sample — like the browser routes of other boards. **One condition, not yet met: a
+tab served with no interstitial, measured at a later slot.** Until then this card stays a
+measurement. When the route is written, each card maps «Валиден до» to `valid_through`
+(and «Објавен на» to `posted`); the employer's address, e-mail and telephone are never
+emitted. North Macedonia is read meanwhile by `vrabotuvanje` and `kariera-mk`.
