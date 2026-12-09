@@ -80404,5 +80404,96 @@ class VdabReadsItsDeclaredSitemapAndNeverItsSearchApi(unittest.TestCase):
         self.assertEqual((r["employment_types"], r["locality"], r["posted"], r["listed"], r["employer"]), (["PART_TIME"], None, None, None, None))
 
 
+class ActirisReadsItsOwnPagesCallAndOnlyItsAllowList(unittest.TestCase):
+    """**`actiris.py`, 2026-12-09 (#1876).** Brussels' public employment service: the list is the
+    call the offers page makes (`POST /api/Offer/GetAllOffers`) with the bundle's default body,
+    only `page` changing; `total` is printed, never the denominator; the record is an allow-list."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_actiris", os.path.join(SCRIPTS, "actiris.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _offer(ref, title="After Sales Manager M/V/X", employer="None", created="2026-12-09T00:10:00+01:00", **extra):
+        o = {"reference": str(ref), "codeDomaineImt": "Q'1", "codeModeGestion": "", "codePostal": "1000",
+             "employer": employer, "regimeTravail": "FT", "titreFr": title, "titreNl": title, "typeContrat": "CDI",
+             "typeOffer": "Hrxml", "codePays": "BE", "communeFr": "Bruxelles", "communeNl": "Brussel",
+             "numeroEntreprise": "0729915991", "typeContratLibelle": "Contrat à durée indéterminée",
+             "dureeContrat": "", "dureeContratLibelle": "", "dateCreation": created, "dateModification": created}
+        o.update(extra)
+        return o
+
+    def _run(self, mod, answers, pages=2, limit=None):
+        asked = []
+
+        def post(page):
+            asked.append(mod.body(page))
+            return answers.get(page, (500, None))
+        mod.post = post
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=pages, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_body_is_the_pages_default_and_only_page_moves(self):
+        mod = self._mod()
+        b1, b3 = mod.body(1), mod.body(3)
+        self.assertEqual(b1["offreFilter"], b3["offreFilter"])
+        self.assertEqual((b1["pageOption"], b3["pageOption"]), ({"page": 1, "from": 0, "pageSize": 10}, {"page": 3, "from": 0, "pageSize": 10}))
+        f = b1["offreFilter"]
+        self.assertEqual((f["texte"], f["localisation"], f["keywordSearchType"], f["isOffreActiris"], f["isOfferPartner"],
+                          f["dateDerniereModification"], f["references"]), ("", "Tout", "Partout", False, False, None, []))
+
+    def test_pages_records_and_the_stated_total(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {
+            1: (200, {"total": 28660, "offers": [self._offer(6019356, title="Sales &amp; Marketing", employer="ACME"), self._offer(6019355)]}),
+            2: (200, {"total": 28661, "offers": [self._offer(6019355), self._offer(6019001, typeOffer="DirectOnline", titreNl="Verkoper")]})})
+        self.assertEqual((code, [b["pageOption"]["page"] for b in asked]), (0, [1, 2]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["title"], a["title_nl"], a["employer"], a["postcode"], a["locality"], a["contract"],
+                          a["regime"], a["duration"], a["offer_type"], a["posted"], a["modified"], a["country"]),
+                         ("actiris:6019356", "Sales & Marketing", None, "ACME", "1000", "Bruxelles", "Contrat à durée indéterminée",
+                          "FT", None, "Hrxml", "2026-12-09", "2026-12-09", "BE"))
+        self.assertEqual(a["url"], "https://www.actiris.brussels/fr/citoyens/detail-offre-d-emploi/?reference=6019356&type=Hrxml")
+        self.assertEqual([r["id"] for r in recs], ["6019356", "6019355", "6019001"])
+        self.assertEqual((recs[1]["employer"], recs[2]["title_nl"], recs[2]["url"][-18:]), (None, "Verkoper", "&type=DirectOnline"))
+        for s in ("numeroEntreprise", "0729915991", "codeDomaineImt", "codeModeGestion"):
+            self.assertNotIn(s, raw)
+        self.assertIn("2 page(s) of 10 read, 3 distinct offer(s) — a declared sample (--pages 2); the site states total 28660, never this run's denominator.", err)
+
+    def test_failures_reread_empty_and_limit(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {1: (200, {"error": "x"})})
+        self.assertEqual((code, len(asked), self.slept), (mod.EXIT_BROKEN, 2, [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {1: (200, {"total": 2, "offers": [self._offer(1)]}), 2: (503, None)})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {1: (200, {"total": 1, "offers": [self._offer(1), self._offer("abc"), "x"]}), 2: (200, {"total": 1, "offers": []})}, pages=3)
+        self.assertEqual((code, len(recs), len(asked)), (mod.EXIT_PARTIAL, 1, 2))
+        self.assertIn("**2 unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {1: (200, {"total": 9, "offers": [self._offer(1), self._offer(2)]})}, pages=1, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct offer(s)", err)
+
+    def test_contacts_leave_titles_and_employer(self):
+        mod = self._mod()
+        for phone in ("02 505 14 11", "+32 2 505 14 11", "0475/12.34.56"):
+            r = mod.record(self._offer(1, title=f"Vendeur {phone}", employer="Shop jobs@shop.be"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        r = mod.record(self._offer(1, title="Vendeur dès le 2026-12-15"))
+        self.assertEqual((r["title"], r.get("withheld_fields")), ("Vendeur dès le 2026-12-15", None))
+        r = mod.record(self._offer(1, titreFr="", title="x", titreNl="Verkoper"))
+        self.assertEqual((r["title"], r["title_nl"]), ("Verkoper", None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
