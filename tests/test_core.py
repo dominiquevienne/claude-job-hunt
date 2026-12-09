@@ -78068,6 +78068,12 @@ class ARunOfWildcardsInARobotsRuleIsOneWildcard(unittest.TestCase):
         import signal
         import time
 
+        t0 = time.monotonic()
+        if not hasattr(signal, "SIGALRM"):
+            # Windows has no alarm: timed only. The hard bound is kept where it exists — a
+            # regression hangs Linux and macOS CI there, and fails on the time here.
+            return fn(*a), time.monotonic() - t0
+
         def boom(*_):
             raise TimeoutError("still matching after 3 s")
         old = signal.signal(signal.SIGALRM, boom)
