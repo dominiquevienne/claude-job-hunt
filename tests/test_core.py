@@ -83143,5 +83143,78 @@ class CareerJunctionWalksItsPagerFromTheCardsAndStatesNoTotal(unittest.TestCase)
         self.assertIn("?page=2: HTTP 404", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
 
+
+class PrakseLvWalksItsListPagesAndKeepsBothOfItsTypes(unittest.TestCase):
+    """#1978, measured LIVE 2026-12-09: `/vacancy/list` states «129 results», holds 25 cards in
+    `load-more-pager list` (`data-href="/vacancies/2"`), then a «Recommended vacancies» block.
+    `LIST_CARD` and `RECOMMENDED` are VERBATIM from `/vacancy/list` (16:5xZ, Claude-User)."""
+
+    LIST_CARD = '<h2 class="item-middle-title"><a href="/vacancy/175582/livland-group/arhitekta-asistents-e" class="" target="_blank">Arhitekta asistents/-e</a></h2>\n            \n                            <h5 class="item-middle-subtitle"><a href="/enterprise/profile/98/livland-group" class="content-link">Livland Group</a></h5>\n            \n            \n                            <ul class="item-middle-additional">\n                                            <li><i class="icon internship" aria-hidden="true"></i>&nbsp;Internship • till&nbsp;17.12.2026 • Rīga, Latvia</li>\n                                    </ul>\n                    </article>'
+    RECOMMENDED = '<h2 class="item-middle-title"><a href="/vacancy/176297/sadales-tikls/tehniskais-specialists-e" class="content-link">Tehniskais speciālists/-e</a></h2>\n            \n                            <h5 class="item-middle-subtitle"><a href="/enterprise/profile/2661/sadales-tikls" class="content-link">SADALES TĪKLS</a></h5>\n            \n            \n                            <ul class="item-middle-additional">\n                                            <li><span><i class="icon vacancy" aria-hidden="true"></i>&nbsp;Work</span></li>\n                                            <li>till 15.12.2026</li>\n                                    </ul>\n                    </article>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1978_pk", os.path.join(SCRIPTS, "prakse_lv.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _c(self, cid, kind="Internship", till="17.12.2026"):
+        c = self.LIST_CARD.replace("175582", cid).replace("17.12.2026", till)
+        return c if kind == "Internship" else c.replace("icon internship", "icon vacancy").replace("&nbsp;Internship", "&nbsp;Work")
+
+    def _page(self, cards, stated=4, rec=True):
+        return ('<span>%d</span> &nbsp;results<div class="load-more-pager list" data-href="/vacancies/2" data-href-base="/vacancies/1">'
+                % stated + "".join(cards) + "</div>" + ("<h3>Recommended vacancies</h3>" + self.RECOMMENDED if rec else ""))
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=kw.get("limit"), max_pages=kw.get("max_pages")), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_list_card_reads_and_the_recommended_block_is_cut_off(self):
+        mod = self._mod()
+        recs = mod.cards(self._page([self.LIST_CARD]))
+        self.assertEqual(recs, [{"source": "prakse_lv", "country": "LV", "ledger_id": "prakse_lv:175582", "id": "175582",
+                                 "url": "https://www.prakse.lv/vacancy/175582/livland-group/arhitekta-asistents-e",
+                                 "title": "Arhitekta asistents/-e", "employer": "Livland Group", "type": "Internship",
+                                 "location": "Rīga, Latvia", "closes": "2026-12-17"}])
+
+    def test_the_walk_reads_pages_until_one_adds_nothing_and_counts_both_types(self):
+        mod = self._mod()
+        P = lambda n: mod.BASE + f"/vacancies/{n}"
+        pages = {mod.LIST: self._page([self._c("1"), self._c("2", "Work")]),
+                 P(2): self._page([self._c("3"), self._c("4", till="01.12.2026")]),
+                 P(3): self._page([self._c("5", "Work")]),
+                 P(4): self._page([self._c("4")])}
+        code, recs, err, sent = self._run(mod, {k: v.replace("%d</span>" % 4, "%d</span>" % 5) for k, v in pages.items()})
+        self.assertEqual(sent, [mod.LIST, P(2), P(3), P(4)])
+        self.assertEqual([(r["id"], r["type"]) for r in recs], [("1", "Internship"), ("2", "Work"), ("3", "Internship"), ("5", "Work")])
+        self.assertIn("5 distinct read, the list states 5 — equal; 1 past their date (not emitted)", err)
+        self.assertIn("**4 emitted** — by the board's own type: Internship 2, Work 2.", err)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertEqual(code, 0)
+
+    def test_a_page_that_no_longer_writes_its_next_address_is_not_composed(self):
+        mod = self._mod()
+        page = self._page([self._c("1")]).replace('data-href="/vacancies/2"', 'data-href="/x"')
+        code, recs, err, sent = self._run(mod, {mod.LIST: page})
+        self.assertEqual((code, recs, sent), (mod.EXIT_PARTIAL, [], [mod.LIST]))
+
+    def test_an_unread_page_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._c("1")])})
+        self.assertIn("/vacancies/2: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
