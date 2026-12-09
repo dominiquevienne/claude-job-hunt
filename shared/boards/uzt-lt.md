@@ -25,5 +25,9 @@ the pilot's call (#1849). Nothing is declared closed.
 
 One tab, `navigate` only, on `https://uzt.lt/` at 10:22:37 UTC: **the challenge is shown to a
 real browser too** («Un instant…», 44 754 B). Bound 2: the tab stopped there — no wait, no
-click, no reload. Neither route is open; what stays is the pilot's question about reading LT
-through `eures.py` (a country filter, an LT run, LT declared in `eures.md`).
+click, no reload. Neither route to UŽT itself is open.
+
+**Lithuania is read through EURES instead** (#1925, d2c7bfea): `eures.py list --country lt` —
+the portal's own `locationCodes` filter, exercised by cd 2026-12-09 10:30:26–10:42:28 UTC,
+**3 531 of 3 531**, equal to the host's `POSITION_LOCATION` facet and under its declared ceiling
+of 10 000. Whether EURES carries UŽT's own vacancies is not established here.
