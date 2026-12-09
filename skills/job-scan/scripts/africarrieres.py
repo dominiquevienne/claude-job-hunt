@@ -65,7 +65,7 @@ import _gated  # #1607
 HOST = "africarrieres.com"
 BASE = "https://africarrieres.com"
 # the sections exercised — and so declared in `countries:` — on 2026-12-07
-SECTIONS = {"DJ": "djibouti/fr", "MR": "mauritania/en", "NA": "namibia/en", "SS": "south-sudan/en", "SZ": "eswatini/en", "TD": "chad/en", "TZ": "tanzania/en"}
+SECTIONS = {"CG": "congo/fr", "DJ": "djibouti/fr", "MR": "mauritania/en", "NA": "namibia/en", "SS": "south-sudan/en", "SZ": "eswatini/en", "TD": "chad/en", "TZ": "tanzania/en"}
 STATED_RE = re.compile(r"(\d[\d\s \xa0]*)\s+(?:offres?\s+trouv[ée]es?|jobs?\s+found)", re.I)
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
