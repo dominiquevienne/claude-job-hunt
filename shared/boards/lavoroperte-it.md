@@ -1,12 +1,45 @@
-# Board measurement — Lavoro per te (`lavoroperte.regione.emilia-romagna.it`, Italy): the Emilia-Romagna region's employment portal — a 1 083-byte root that is a meta-refresh into a `secure` path
+# Board adapter — Lavoro per te (`lavoroperte.regione.emilia-romagna.it`, Italy): the Emilia-Romagna region's employment portal — shipped as `lavoroperte.py`, read on its PUBLIC search (`/offerte-lavoro/vacancy/cerca`), **354 of the 355 offers the search states on 2026-12-09**
 
-<!-- verified: 2026-10-06 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: lavoroperte.regione.emilia-romagna.it -->
-<!-- script: none -->
+<!-- script: lavoroperte.py -->
 <!-- countries: IT -->
-<!-- content: measured · **the root answers 200 with only 1 083 B (md5 bfaebf368885), and it is not a page: it is a `<meta http-equiv="REFRESH" content="0;url=…/MyPortal/faces/secure/welcome">` over a spinner.** The portal is a JSF/PrimeFaces application (`javax.faces.resource`, `MyPortal`), and **the destination its own root sends us to is under `/secure/`** — so the entry point this host offers an anonymous client is an authenticated area. *That is measured, and it is NOT a verdict of closure: §2 sexies reserves that to the owner, and nothing here says the offers are unreachable — only that the root does not lead to them without a session.* The rules are `state: read`, `certain: True`, with no refusal that names us and **no `Crawl-delay`**, so the 2 s of our own pace apply. **A regional portal, covered by the owner's rule of 2026-09-18 as extended on 2026-10-06 («oui, c'est la même règle»).** What remains: whether any public listing exists outside `/secure/` · 2026-10-06 -->
-<!-- witness: none — a 1 083-byte redirect states nothing at all · 2026-10-06 -->
+<!-- content: measured · **`lavoroperte.py jobs` read 354 distinct offers of the 355 the search states (`rowCount:355`), 71 pages of 5, and every advert page for its dates, 2026-12-09 12:18:54–12:33:07Z; one card was read twice (the list, sorted by publication, moved under the walk), so the run exited 6 and said so.** All 354 carry `validThrough` and the «Scade il» the page shows, equal on every one; none was closed. The root still leads to a CAS login; the search is public. Rules (122 B, 12:12:15Z) refuse only `/MyAccount/register/confirm/`. · 2026-12-09 -->
+<!-- witness: the search's own `rowCount` (355 on 2026-12-09 12:16:05Z), printed beside the count emitted · 2026-12-09 -->
+
+## Shipped 2026-12-09 (#1059)
+
+**The premise of 2026-10-06 held, and the answer to its reserve is yes.** The root still
+redirects into `/MyPortal/faces/secure/welcome`, which now lands on a CAS login
+(`/MyCas/login`). **That login page itself links to `/offerte-lavoro`**, a public search
+(«Cerca lavoro») that asks for no session beyond the cookie it sets.
+
+**The list is the page's own postbacks.** The search is JSF/PrimeFaces 6.2. Its grid is empty
+and hidden until the search is submitted. `lavoroperte.py`:
+
+1. sends the search button's own `PrimeFaces.ab` (its source id read from the page on every run, keyword empty);
+2. turns the pages as PrimeFaces 6.2's `DataGrid.handlePagination` builds the request (read in `components.js`), carrying the `ViewState` each answer returns;
+3. reads each advert's `JobPosting` (`datePosted`, `validThrough`) and the «Scade il ( DD-MM-YYYY )» the page shows, takes the **earlier** as `closes`, and **does not emit an advert already closed**.
+
+| 2026-12-09, live | |
+|---|--:|
+| stated by the search (`rowCount`) | 355 |
+| pages of 5 read | 71 |
+| distinct offers | 354 (one card read twice) |
+| emitted | 354 |
+| closed, not emitted | 0 |
+| `validThrough` ≠ «Scade il» | 0 of 354 |
+| provinces (top) | BO 69, FC 64, RA 49, RN 42, MO 37 |
+
+**Not only the region:** 10 of the 354 are placed outside Emilia-Romagna (RM 4, CN 4, PD 2).
+The place is emitted as written, and no region is inferred.
+
+**Never emitted:** the advert's `applicationContact` and `description`, the card's description
+excerpt, the application form. No free text leaves, so no contact can.
+
+**What it does not do:** filter by keyword or province (the run reads everything the search
+states; the selection is the scorer's).
 
 ## Measured 2026-10-06 under the declared identity, one guard per host
 

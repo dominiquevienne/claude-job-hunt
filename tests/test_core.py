@@ -82222,5 +82222,117 @@ class UradpraceWithholdsAContactNameWrittenInTheProseOfItsDescription(unittest.T
                 self.assertNotIn("contacts_withheld", r); self.assertIsNone(r["withheld_fields"])
 
 
+class LavoroPerTeReadsThePublicSearchThroughThePagesOwnPostbacks(unittest.TestCase):
+    """#1059, measured LIVE 2026-12-09 12:16:05Z: the root of Lavoro per te leads to a CAS login,
+    but `/offerte-lavoro/vacancy/cerca` is public. Its grid is empty until the page's own search
+    postback, which states «rowCount:355», five cards a page; each advert carries a `JobPosting`
+    with `validThrough` and shows «Scade il ( DD-MM-YYYY )». The EARLIER closes the advert; a closed
+    one is not emitted; the advert's `applicationContact` and `description` never leave.
+    Shapes INVENTED on those measured."""
+
+    SEARCH = ('<form id="searchForm" name="searchForm" method="post" action="/offerte-lavoro/vacancy/cerca;jsessionid=X">'
+              '<input type="hidden" name="javax.faces.ViewState" id="j_id1:javax.faces.ViewState:0" value="vs-1" />'
+              '<script>PrimeFaces.ab({s:"searchForm:j_idt49",f:"searchForm",p:"searchForm",u:"x"})</script></form>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1059_lpt", os.path.join(SCRIPTS, "lavoroperte.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _card(oid, title, place="Castenaso (BO)"):
+        return (f'<div id="job-{oid}" class="job-item"><div class="job-summary"><div class="job-title"><h3>'
+                f'<a href="/offerte-lavoro/bologna/x-y/{oid}" id="g:0:j_idt177" class="job-link uppercase"> {title} </a></h3>'
+                f'<p class="job-posted-date pull-right">Aggiornata <time class="timeago" datetime="2026-12-09T11:56:43+01:00"></time></p></div>'
+                f'<div class="job-description">EXCERPT {oid} chiamare il recruiter</div>'
+                f'<div class="job-company"><div class="company-name">Ditta {oid} &amp; C.</div>'
+                f'<div class="job-location"> - <i class="fa"></i> {place} </div></div>'
+                f'<div class="job-tags"><p><span class="job-tag" title="Lavoro Dipendente TI">Lavoro Dipendente TI</span></p></div>'
+                f'<div class="job-controls"></div></div></div>')
+
+    @staticmethod
+    def _xml(cards, total, vs):
+        return (f'<?xml version="1.0"?><partial-response><changes><update id="g"><![CDATA[{"".join(cards)}'
+                f'<script>PrimeFaces.cw("DataGrid","w",{{paginator:{{id:[],rows:2,rowCount:{total},page:0}}}})</script>]]></update>'
+                f'<update id="j_id1:javax.faces.ViewState:0"><![CDATA[{vs}]]></update></changes></partial-response>')
+
+    @staticmethod
+    def _ad(valid, shown):
+        vt = f',"validThrough":"{valid}"' if valid else ""
+        sh = f'<li>Scade il <span>( {shown} )</span></li>' if shown else ""
+        return (f'<script type="application/ld+json">{{"@context":"http://schema.org","@type":"JobPosting","title":"T",'
+                f'"datePosted":"2026-12-01","description":"DESCR chiamare","applicationContact":{{"email":"x@y.example"}}{vt}}}</script>{sh}')
+
+    def _run(self, mod, pages, ads, total, today="2026-12-09", limit=None):
+        sent = []
+        def get(url, form=None, ajax=False):
+            sent.append((url, dict(form) if form else None))
+            if form is None and "vacancy/cerca" in url:
+                return 200, self.SEARCH
+            if form is not None:
+                first = int(form.get(f"{mod.GRID}_first", 0))
+                return 200, self._xml(pages[first // 2], total, f"vs-{len(sent)}")
+            oid = url.rsplit("/", 1)[-1]
+            return (200, ads[oid]) if oid in ads else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=limit), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_earlier_written_date_closes_and_a_closed_advert_is_not_emitted(self):
+        mod = self._mod()
+        pages = [[self._card(1, "A"), self._card(2, "B")], [self._card(3, "C", "Roma (RM)")]]
+        ads = {"1": self._ad("2026-12-30", "20-12-2026"),     # shown earlier than validThrough -> 2026-12-20
+               "2": self._ad("2026-12-31", "08-12-2026"),     # shown already passed -> closed, not emitted
+               "3": self._ad("2026-12-05", None)}             # validThrough passed -> closed
+        code, recs, err, sent = self._run(mod, pages, ads, 3)
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertEqual((recs[0]["closes"], recs[0]["valid_through_ldjson"], recs[0]["closes_shown"]),
+                         ("2026-12-20", "2026-12-30", "2026-12-20"))
+        self.assertEqual((recs[0]["location"], recs[0]["province"], recs[0]["company"]), ("Castenaso", "BO", "Ditta 1 & C."))
+        self.assertIn("2 already closed", err)
+        self.assertEqual(code, 0)
+
+    def test_the_pages_postbacks_are_replayed_with_the_viewstate_each_answer_returns(self):
+        mod = self._mod()
+        pages = [[self._card(1, "A"), self._card(2, "B")], [self._card(3, "C")]]
+        ads = {str(i): self._ad("2027-01-06", None) for i in (1, 2, 3)}
+        code, recs, err, sent = self._run(mod, pages, ads, 3)
+        posts = [f for _, f in sent if f]
+        self.assertEqual(posts[0]["javax.faces.source"], "searchForm:j_idt49")
+        self.assertEqual(posts[0]["javax.faces.ViewState"], "vs-1")
+        self.assertEqual((posts[1][f"{mod.GRID}_first"], posts[1][f"{mod.GRID}_rows"], posts[1]["javax.faces.behavior.event"]),
+                         ("2", "2", "page"))
+        self.assertEqual(posts[1]["javax.faces.ViewState"], "vs-2")      # the one the search answer returned
+        self.assertEqual(len(posts), 2)                                  # stops at the stated total
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+
+    def test_no_free_text_and_no_contact_leaves_and_a_short_walk_is_partial(self):
+        mod = self._mod()
+        pages = [[self._card(1, "A"), self._card(2, "B")], []]
+        ads = {"1": self._ad("2027-01-06", None), "2": self._ad("2027-01-06", None)}
+        code, recs, err, sent = self._run(mod, pages, ads, 5)
+        blob = json.dumps(recs)
+        for leak in ("EXCERPT", "DESCR", "x@y.example", "chiamare"):
+            self.assertNotIn(leak, blob)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("3 fewer than the search states", err)
+
+    def test_a_card_read_twice_is_named_as_the_list_moving(self):
+        mod = self._mod()
+        pages = [[self._card(1, "A"), self._card(2, "B")], [self._card(2, "B"), self._card(3, "C")]]
+        ads = {str(i): self._ad("2027-01-06", None) for i in (1, 2, 3)}
+        code, recs, err, sent = self._run(mod, pages, ads, 4)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertIn("1 read twice", err); self.assertIn("the list moving under the walk", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
