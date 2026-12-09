@@ -79690,6 +79690,8 @@ class WokIKikWalksItsNextJobsLinkAndNamesEachSource(unittest.TestCase):
             self.assertTrue(r["contacts_withheld"])
         r = mod.record("job_x", self._card("x", title="Cashier 2026-12-09"))
         self.assertNotIn("withheld_fields", r)
+        r = mod.record("job_x", self._card("x", title="Cashier 7123456 Port Vila"))  # a bare 7-digit number (#1829)
+        self.assertEqual((r["title"], r["withheld_fields"]), ("Cashier [telephone withheld] Port Vila", ["telephone"]))
 
     def test_errors_a_stale_page_and_a_declared_sample(self):
         mod = self._mod()
