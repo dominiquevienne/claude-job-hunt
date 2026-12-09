@@ -81787,5 +81787,26 @@ class TheZimbabweanJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
         self.assertNotIn("592 of 671", sig)     # the Sudan node's figure («South Sudanese» is in every node's)
 
 
+class TheMozambicanJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
+    """#1917, measured LIVE 2026-12-09 09:48Z: `mozambiquejobsearch.com` 424 of 424 at
+    `/job-vacancy-mozambique/` (no «in» — read from its home page). Its own marks: 350 of 424
+    at the template, «SSP» against `MT`. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+
+    def test_the_mozambican_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "mozambiquejobsearch.com", "/job-vacancy-mozambique/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "mz"], lambda url: (
+            (200, self._N._page(H, P, [5], 1)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 1, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("mozambiquejobsearch:5", "MZ"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Mozambique", "#1917", "350 of 424", "`MT`"):
+            self.assertIn(want, sig)
+        self.assertNotIn("353 of 567", sig)     # the Zimbabwe node's figure
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
