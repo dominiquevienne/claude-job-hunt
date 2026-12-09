@@ -41,3 +41,8 @@ login form on the home page is a Drupal form with an antibot key — not touched
 says is what our tab did not find**: «can only view the advertised jobs» names a view that no
 page of the menu links to; whether it exists behind the registration is not read, and is not
 to be read (no account is created).
+
+**Status (pilot, 2026-12-09): `blocked`** — a public employment service whose every job link
+leads to registration, in the class validated by the owner (18.09, 06.10: a public employment
+service we cannot reach). **The host is NOT declared closed**: that needs the owner, and nothing
+here asks for it. A re-read is due if the site gains a public list.
