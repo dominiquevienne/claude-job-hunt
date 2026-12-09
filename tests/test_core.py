@@ -83356,5 +83356,100 @@ class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase
         self.assertIn("/Jamaica/Agriculture-Jobs: HTTP 404", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
 
+class Jobs4dzReadsTheFeedThenThePagesAndStopsWhereTheWindowEnds(unittest.TestCase):
+    """#1992. Specimens LIVE 2026-12-09, VERBATIM (images reduced to `<img>`): a feed item (bodies
+    removed), a page-1 card with a RELATIVE date and a page-20 card with an ABSOLUTE one."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    ITEM = '<item>\n\t\t<title>إعلان توظيف بالمدرسة الوطنية المتعددة التقنيات بقسنطينة 2026 (مهندسو دولة في هذه التخصصات)</title>\n\t\t<link>https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/</link>\n\t\t\t\t\t<comments>https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/#respond</comments>\n\t\t\n\t\t<dc:creator><![CDATA[محمد الامين]]></dc:creator>\n\t\t<pubDate>Wed, 09 Dec 2026 12:31:00 +0000</pubDate>\n\t\t\t\t<category><![CDATA[الوظيف العمومي]]></category>\n\t\t<category><![CDATA[توظيف حسب الولايات]]></category>\n\t\t<category><![CDATA[قسنطينة]]></category>\n\t\t<category><![CDATA[مدونة التوظيف 2026]]></category>\n\t\t<category><![CDATA[مسابقات التوظيف 2026]]></category>\n\t\t<category><![CDATA[مسابقات التوظيف ديسمبر 2026]]></category>\n\t\t<guid isPermaLink="false">https://www.jobs4dz.com/?p=113613</guid>\n\n\t\t\t\t\t\n\t\t\n\t\t\t\t\t<wfw:commentRss>https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/feed/</wfw:commentRss>\n\t\t\t<slash:comments>0</slash:comments>\n\t\t\n\t\t\n\t\t\t</item>'
+    CARD1 = '<li class="post-item  post-113613 post type-post status-publish format-standard has-post-thumbnail category-3 category-6 category-34 tag---2020 tag----2026 tie-standard">\n\n\t\n\t\t\t<a aria-label="إعلان توظيف بالمدرسة الوطنية المتعددة التقنيات بقسنطينة 2026 (مهندسو دولة في هذه التخصصات)" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/" class="post-thumb"><span class="post-cat-wrap"><span class="post-cat tie-cat-3">الوظيف العمومي</span></span><img></a>\n\t<div class="post-details">\n\n\t\t<div class="post-meta clearfix"><span class="author-meta single-author no-avatars"><span class="meta-item meta-author-wrapper meta-author-1"><span class="meta-author"><a href="https://www.jobs4dz.com/author/admin/" class="author-name tie-icon" title="محمد الامين">محمد الامين</a></span></span></span><span class="date meta-item tie-icon">منذ 7 ساعات</span><div class="tie-alignright"><span class="meta-comment tie-icon meta-item fa-before">0</span></div></div><!-- .post-meta -->\n\t\t\t\t<h2 class="post-title"><a href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/">إعلان توظيف بالمدرسة الوطنية المتعددة التقنيات بقسنطينة 2026 (مهندسو دولة في هذه التخصصات)</a></h2>\n\t\t\n\t\t\t\t\t\t<p class="post-excerpt">وزارة التعليم العالي والبحث العلمي المدرسة الوطنية المتعددة التقنيات بقسنطينة إعلان عن توظيف خارجي أعلنت المدرسة الوطنية المتعددة التقنيات بقسنطينة&hellip;</p>\n\t\t\t\t<a class="more-link button" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/">أكمل القراءة &raquo;</a>\t</div>\n</li>'
+    CARD20 = '<li class="post-item  post-112375 post type-post status-publish format-standard has-post-thumbnail category-25 category----2023 category-6 tag------ccls tag---2020 tag----2026 tie-standard">\n\n\t\n\t\t\t<a aria-label="إعلان توظيف بتعاونية الحبوب والبقول الجافة عبر فرع وكالة التشغيل: سائق آلة شوكية وعون صيانة" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%aa%d8%b9%d8%a7%d9%88%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d8%a8%d9%88%d8%a8-%d9%88%d8%a7%d9%84%d8%a8%d9%82%d9%88%d9%84-%d8%a7/" class="post-thumb"><span class="post-cat-wrap"><span class="post-cat tie-cat-520">القطاع الاقتصادي</span></span><img></a>\n\t<div class="post-details">\n\n\t\t<div class="post-meta clearfix"><span class="author-meta single-author no-avatars"><span class="meta-item meta-author-wrapper meta-author-1"><span class="meta-author"><a href="https://www.jobs4dz.com/author/admin/" class="author-name tie-icon" title="محمد الامين">محمد الامين</a></span></span></span><span class="date meta-item tie-icon">نوفمبر 3, 2026</span><div class="tie-alignright"><span class="meta-comment tie-icon meta-item fa-before">0</span></div></div><!-- .post-meta -->\n\t\t\t\t<h2 class="post-title"><a href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%aa%d8%b9%d8%a7%d9%88%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d8%a8%d9%88%d8%a8-%d9%88%d8%a7%d9%84%d8%a8%d9%82%d9%88%d9%84-%d8%a7/">إعلان توظيف بتعاونية الحبوب والبقول الجافة عبر فرع وكالة التشغيل: سائق آلة شوكية وعون صيانة</a></h2>\n\t\t\n\t\t\t\t\t\t<p class="post-excerpt">الفرع الولائي للتشغيل: الجلفة الملحقة المحلية للتشغيل: الجلفة عرض عمل الهيئة المستخدمة: تعاونية الحبوب و البقول الجافة تاريخ التسجيل: 28/10/2026&hellip;</p>\n\t\t\t\t<a class="more-link button" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%aa%d8%b9%d8%a7%d9%88%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d8%a8%d9%88%d8%a8-%d9%88%d8%a7%d9%84%d8%a8%d9%82%d9%88%d9%84-%d8%a7/">أكمل القراءة &raquo;</a>\t</div>\n</li>'
+    NAV = '<a class="page-numbers" href="https://www.jobs4dz.com/page/2/">2</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1992_j4", os.path.join(SCRIPTS, "jobs4dz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _feed(self, *items):
+        return "<rss><channel>" + "".join(items) + "</channel></rss>"
+
+    def _page(self, *cards, nav=True):
+        return '<ul id="posts-container" class="posts-items">' + "".join(cards) + "</ul>" + (self.NAV if nav else "")
+
+    def _run(self, mod, pages, days=30):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(days=days, limit=None), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_cards_and_item_read_both_date_forms(self):
+        mod = self._mod()
+        it = mod.feed_items(self._feed(self.ITEM))[0]
+        self.assertEqual((it["id"], it["posted"]), ("113613", datetime.date(2026, 12, 9)))
+        c1, c20 = mod.list_items(self._page(self.CARD1, self.CARD20))
+        self.assertEqual((c1["id"], c1["url"]), ("113613", it["url"]))
+        self.assertEqual(mod.posted_of(c1["shown"], self.TODAY), datetime.date(2026, 12, 9))
+        self.assertEqual((c20["id"], c20["shown"]), ("112375", "نوفمبر 3, 2026"))
+        self.assertEqual(mod.posted_of(c20["shown"], self.TODAY), datetime.date(2026, 11, 3))
+        self.assertEqual(c20["title"], "إعلان توظيف بتعاونية الحبوب والبقول الجافة عبر فرع وكالة التشغيل: سائق آلة شوكية وعون صيانة")
+        self.assertEqual(mod.posted_of("جوان 5, 2026", self.TODAY), datetime.date(2026, 6, 5))
+
+    def test_the_walk_keeps_the_feeds_date_dedups_and_stops_past_the_window(self):
+        mod = self._mod()
+        B = mod.BASE
+        fresh = self.CARD20.replace("نوفمبر 3, 2026", "ديسمبر 1, 2026").replace("post-112375", "post-112376").replace("%d8%a7/\"", "%d8%a7-2/\"")
+        pages = {mod.FEED: self._feed(self.ITEM), B + "/": self._page(self.CARD1, fresh),
+                 B + "/page/2/": self._page(self.CARD20), B + "/page/3/": self._page(self.CARD20)}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.FEED, B + "/", B + "/page/2/"])
+        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("113613", "2026-12-09"), ("112376", "2026-12-01")])
+        self.assertIsNone(recs[0]["added_as_shown"])
+        self.assertEqual(recs[1]["added_as_shown"], "ديسمبر 1, 2026")
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertEqual(recs[0]["kind"], "notice")
+        self.assertIn("3 distinct post(s)", err)
+        self.assertIn("1 older than the window", err)
+        self.assertIn("**2 emitted**, newest 2026-12-09.", err)
+        self.assertEqual(code, 0)
+
+    def test_results_and_lists_are_set_aside_and_counted(self):
+        mod = self._mod()
+        B = mod.BASE
+        result = self.CARD1.replace(">إعلان توظيف بالمدرسة", ">نتائج مسابقة توظيف بالمدرسة")
+        code, recs, err, sent = self._run(mod, {mod.FEED: "", B + "/": self._page(result, self.CARD20, nav=False)})
+        self.assertEqual(recs, [])
+        self.assertIn("set aside: 1 result/list/convocation/roundup post(s)", err)
+        self.assertIn("www.jobs4dz.com/feed/: HTTP 200, no item — not read, named here", err)
+
+    def test_a_page_whose_dates_do_not_read_stops_the_walk_and_is_named(self):
+        mod = self._mod()
+        B = mod.BASE
+        blind = self.CARD20.replace("نوفمبر 3, 2026", "قبل قليل")
+        pages = {mod.FEED: self._feed(self.ITEM), B + "/": self._page(self.CARD1),
+                 B + "/page/2/": self._page(blind), B + "/page/3/": self._page(self.CARD20)}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.FEED, B + "/", B + "/page/2/"])
+        self.assertIn("/page/2/: no card date reads", err)
+        self.assertIn("1 with an unreadable date", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.FEED: self._feed(self.ITEM), mod.BASE + "/": "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
