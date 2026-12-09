@@ -82321,5 +82321,76 @@ class FedGroupReadsItsOwnListAndNeverTheCardsExcerpt(unittest.TestCase):
         self.assertEqual((r["posted"], r["closes"], r["location"], r["id"]), ("2026-12-09", "2027-01-08", "TOULOUSE", "0221879"))
         self.assertNotIn("DURAND", out.getvalue())
 
+
+class BongThomReadsTheSitesOwnFeedAndEachAdvertsClosingDate(unittest.TestCase):
+    """#1888, measured LIVE 2026-12-09: `/` and `/job_list.html` are a 6 KB client shell, and the
+    shell links `/rss.xml` (257 items). Each advert page is server-rendered with «Closing Date» as
+    `<time datetime>`, Location, Career Category, Schedule, Salary, the employer («with …») and a
+    «Contact Details» block. A closed advert is not emitted; the contact block and the description
+    never leave. Shapes INVENTED on those measured."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1888_bt", os.path.join(SCRIPTS, "bongthom.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _feed(*ids):
+        it = "".join(f"<item><title><![CDATA[Job {i}]]></title><link>https://www.bongthom.com/job_detail/job_{i}_{i}.html</link>"
+                     f"<description><![CDATA[call 012 345 678 x@y.example]]></description><pubDate>Wed, 09 Dec 2026 17:22:12 +0700</pubDate></item>"
+                     for i in ids)
+        return f"<rss><channel><title>Job Listings</title>{it}</channel></rss>"
+
+    @staticmethod
+    def _ad(closes):
+        c = (f'<strong class="text-blue text-uppercase"><span class="fa"></span>Closing Date:</strong> '
+             f'<time datetime="{closes}"><strong>x</strong></time>') if closes else ""
+        return (f'<h1 class="title">Job</h1><a href="https://www.bongthom.com/company_detail/view_details_742.html" class="clearfix sub-title">with Sipar</a>{c}'
+                '<li><strong class="x"><span class="fa fa-map-marker"></span>Location:</strong> <span class="value" style="x"> Phnom Penh </span></li>'
+                '<li><strong class="x"><span class="fa"></span>Career Category: </strong> <span class="value"> Accounting </span></li>'
+                '<h4 class="header" id="contact-info">Contact Details</h4><p>#148 Norodom Blvd, hr@sipar.example, 012 345 678</p>'
+                '<h2 class="header">Announcement Description</h2><div class="ql-editor"><p>Send CV to hr@sipar.example</p></div>')
+
+    def _run(self, mod, feed, ads, today="2026-12-09", limit=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            if url == mod.FEED:
+                return 200, feed
+            i = url.rsplit("_", 1)[-1].split(".")[0]
+            return (200, ads[i]) if i in ads else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=limit), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_each_feed_item_is_read_and_a_closed_advert_is_not_emitted(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._feed("1", "2", "3"), {"1": self._ad("2026-12-21"), "2": self._ad("2026-12-08"), "3": self._ad(None)})
+        self.assertEqual([r["id"] for r in recs], ["1", "3"])
+        self.assertEqual((recs[0]["closes"], recs[0]["employer"], recs[0]["location"], recs[0]["category"], recs[0]["posted"]),
+                         ("2026-12-21", "Sipar", "Phnom Penh", "Accounting", "2026-12-09"))
+        self.assertIn("1 already closed", err); self.assertIn("1 with no closing date", err)
+        self.assertEqual(code, 0)
+
+    def test_the_contact_block_the_description_and_the_feed_text_never_leave(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._feed("1"), {"1": self._ad("2026-12-21")})
+        blob = json.dumps(recs)
+        for leak in ("sipar.example", "x@y.example", "012 345 678", "Norodom", "Send CV"):
+            self.assertNotIn(leak, blob)
+
+    def test_an_unread_advert_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._feed("1", "2"), {"1": self._ad("2026-12-21")})
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("HTTP 404", err); self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
