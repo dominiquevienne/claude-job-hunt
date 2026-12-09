@@ -17,7 +17,13 @@ results on 2026-12-09). **Beware:** Mitradel has warned about a fake look-alike 
 «+ 0 usuarios activos diariamente» and «+ 0 empresas registradas», probably filled in by script. This
 is not measured as a figure.
 
-**Next, the pilot's to decide:** one tab, one real click on «Todas las Oportunidades de Empleo», no
-input. Then read the rendered list (count, pager) without opening an offer.
+**Tab, 2026-12-09 (pilot's yes; one navigation, ONE real click on «Todas las Oportunidades de Empleo»,
+no input; closed before 20:24Z):** the page routed itself to **`/btpvacantecww`** («Oportunidades de
+empleo»), with no sign-in and no challenge. **The list came pre-filtered by the site itself**:
+«Filtrando por Categoria (Contiene Salud)», «Página 1 de 1, Registros: **9**». The offers seen were
+occupational-safety posts (WORLD INVESTMENT REALTY, ZPMC PANAMA…), each with category, place and a
+mode («PRESENCIAL»). The links are `btpvacantecww?<opaque token>`: a GeneXus state parameter, never
+reused. The filter was not touched. **What the unfiltered list holds is not measured.** Removing the
+site's filter is an action for the pilot to decide.
 
 **Never:** the GeneXus event by script, registration, the CV, sign-in.
