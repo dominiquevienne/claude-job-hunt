@@ -5,9 +5,13 @@
 <!-- hosts: www.adecco.com -->
 <!-- script: adecco.py -->
 <!-- countries: ES -->
-<!-- route: http · OPEN — `allowed()` on the sitemap and on an advert path of `www.adecco.com`: `allowed: True`, `certain: True`, `crawl_delay: None`, so no Crawl-delay is written and the pace is the adapter's own (`--delay`); `www.adecco.es/robots.txt` serves the HOME PAGE (305 111 o, the md5 of `/`, 2026-10-05, `agencias-es.md`), which is why the rules that bind are `www.adecco.com`'s, where the sitemap and the adverts live · 2026-12-07 -->
+<!-- route: http -->
 <!-- content: measured · `sitemap-jobs-spain-es.xml`, DECLARED in `jobsindex.xml` beside `sitemap-jobs-unitedstates-es.xml`, answers 200 with 824 849 B and 3 858 `<loc>`, all distinct, all under `/es-es/ofertas-trabajo/<slug>/<id>`; `adecco.py search --host es --all --limit 3` run against the live host at 23:12Z read 5 adverts, kept 3, and 2 answered 410 Gone · 2026-12-07 -->
 <!-- witness: none — the board states no total; 3 858 is our count of distinct `<loc>` in the file it publishes · 2026-12-07 -->
+
+**The route, as the `route:` line stated it** (moved out of the line word for word, #2062 — the line now reads `http` alone, which the country pages can read):
+
+OPEN — `allowed()` on the sitemap and on an advert path of `www.adecco.com`: `allowed: True`, `certain: True`, `crawl_delay: None`, so no Crawl-delay is written and the pace is the adapter's own (`--delay`); `www.adecco.es/robots.txt` serves the HOME PAGE (305 111 o, the md5 of `/`, 2026-10-05, `agencias-es.md`), which is why the rules that bind are `www.adecco.com`'s, where the sitemap and the adverts live · 2026-12-07
 
 ## Shipped 2026-12-07 — one `BOARDS` entry (#1025)
 

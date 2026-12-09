@@ -5,9 +5,13 @@
 <!-- hosts: empleo.nortempo.com, www.nortempo.com, nortempo.com -->
 <!-- script: nortempo.py -->
 <!-- countries: ES -->
-<!-- route: http · OPEN — `empleo.nortempo.com/robots.txt` 200, `User-agent: *` with an EMPTY `Disallow:`; `allowed()` True, `certain: True` on `/search_offers/0/`, `/static/js/` and the exact search path; no `Crawl-delay`, so 2 s are ours · 2026-12-08 -->
+<!-- route: http -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1025, owner's Q17): `nortempo.py jobs` at 12:54:20Z read 569 offers in one answer, 569 distinct `idOferta`, 569 emitted, 0 unreadable; posted 2026-07 → 2026-12 (303 in November, 136 in December); 5 with a contact withheld from the description; `ciudad` empty on all 569.** The search is the page's own call, `GET /candidatos/api/oferta/buscar?palabrasClave=&provincia=0&idioma=88`, with the `Ocp-Apim-Subscription-Key` its bundle embeds · 2026-12-08 -->
 <!-- witness: none — the page states no total; 569 is what one answer served · 2026-12-08 -->
+
+**The route, as the `route:` line stated it** (moved out of the line word for word, #2062 — the line now reads `http` alone, which the country pages can read):
+
+OPEN — `empleo.nortempo.com/robots.txt` 200, `User-agent: *` with an EMPTY `Disallow:`; `allowed()` True, `certain: True` on `/search_offers/0/`, `/static/js/` and the exact search path; no `Crawl-delay`, so 2 s are ours · 2026-12-08
 
 **Found by the Spain pass of #949 (2026-10-05, card `agencias-es.md`), whose route was
 established on 2026-12-07 (#1025) and built on 2026-12-08 after the owner's decision.**
