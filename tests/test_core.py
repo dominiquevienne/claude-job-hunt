@@ -73008,7 +73008,7 @@ class TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFla
 
     def test_a_node_not_in_the_table_is_refused_before_any_request(self):
         mod = self._mod()
-        code, rows, err, sent = self._run(mod, ["jobs", "--host", "zw"], lambda url: (200, ""))
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "qq"], lambda url: (200, ""))   # zw is a node since #1910
         self.assertEqual((code, rows, sent), (2, [], []))
 
 
@@ -81764,6 +81764,27 @@ class WorkiMnAsksOnlyForItsAllowListNeverADescription(unittest.TestCase):
         self.assertEqual(self._mod().record(self._ad("4", salary={"min": None, "max": 900000}))["salary_currency"], "MNT")
         self.assertNotIn("withheld_fields", recs[1])
         self.assertIn("2 printed under --limit", err)
+
+
+class TheZimbabweanJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
+    """#1910, measured LIVE 2026-12-09 09:32Z: `zimbabwejobsearch.com` 567 of 567 at
+    `/job-vacancy-in-zimbabwe/` (read from its home page). The 403 of 05.09 is gone. Its own
+    marks: 353 of 567 at the template, «SSP» against `ZWD`. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+
+    def test_the_zimbabwean_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "zimbabwejobsearch.com", "/job-vacancy-in-zimbabwe/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "zw"], lambda url: (
+            (200, self._N._page(H, P, [4], 1)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 1, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("zimbabwejobsearch:4", "ZW"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Zimbabwe", "#1910", "353 of 567", "ZWD"):
+            self.assertIn(want, sig)
+        self.assertNotIn("592 of 671", sig)     # the Sudan node's figure («South Sudanese» is in every node's)
 
 
 if __name__ == "__main__":
