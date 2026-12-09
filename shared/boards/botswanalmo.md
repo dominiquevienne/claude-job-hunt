@@ -1,0 +1,31 @@
+# Board measurement — Botswana Labour Market Observatory (`botswanalmo.org.bw`, Botswana): the public employment exchange — it answers, but no page we read links its vacancies (#1926)
+
+<!-- verified: 2026-12-09 -->
+
+<!-- hosts: botswanalmo.org.bw -->
+<!-- script: none -->
+<!-- countries: BW -->
+<!-- content: indeterminate · **6 reads, 6 answers (200), 0 links to a list of vacancies**: the rules, `/`, `/node/22` «Labour Exchange», `/node/125` «Job Vacancy Reports» (2018 statistical reports, not adverts), `/node/135` «Jobseekers», `/rss.xml` (2 items), all 2026-12-09 10:48–10:50Z; the site says unregistered visitors «can only view the advertised jobs», and no address for them was read. None composed · 2026-12-09 -->
+<!-- witness: none read · 2026-12-09 -->
+
+**Why this board:** it is Botswana's public employment service. gov.bw says the former DPSM
+unemployed database is now integrated with the Labour Market Observatory (LMO), and that job
+seekers register through its module. The Botswana page did not name it.
+
+**Rules, 2026-12-09 10:48:20Z:** `/robots.txt` 200, Drupal's stock file. It writes
+**`Crawl-delay: 10`** under `*` and refuses `/admin/`, `/search/`, `/user/login/` and the
+like. Nothing on the pages read is refused.
+
+**What was read, one read each, declared client (`bin/fetch-body.py`):**
+- `/` and `/node/22` «Labour Exchange»: employers post vacancies free of charge, and
+  «job-seekers not registered can only view the advertised jobs». **No link to those jobs**:
+  every job link is `/jobseeker/register` or `/employer/register`.
+- `/node/125` «Job Vacancy Reports»: quarterly statistical reports for 2018 (for example
+  1 289 jobs advertised in newspapers in April–June 2018), as PDFs. Not adverts.
+- `/node/135` «Jobseekers»: an empty page apart from its registration link.
+- `/rss.xml`: two items, «Labour Exchange» and «About LMIS».
+
+**So the vacancies' address is not established by our tool, and none was composed.** What
+remains (#1926): ONE tab, `navigate` only, to see whether a menu shows a list the
+server-rendered pages do not. If one shows, its address is confronted with the rules before any
+adapter. If none shows without an account, the pilot decides.
