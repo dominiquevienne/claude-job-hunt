@@ -36,9 +36,9 @@ counted and printed.
 THE PAGER'S HOLE (#1858, measured 2026-12-09): every ad of a day carries the same date, and the
 pager does not order a day's ads the same way from one page to the next — page 2 repeated 30 of
 page 1's 36 cards, on two requests out of two (deterministic, not a race). Each repeated card
-fills a slot that another ad of the stretch should have held, so an ad of that day is never
-shown, to us or to a visitor. The run counts the cards, the distinct ads and the repeats, and
-says the repeats are ads it could not reach; the page's filters are script calls, never
+fills a slot another ad could have held. The run counts the cards, the distinct ads and the
+repeats; how many ads were never shown is NOT measured — at most the repeats, if the list's
+stated total is exact — and the run says so; the page's filters are script calls, never
 composed.
 
 THE WITNESS: the pages walked against the `data-max-page` the list states, and the distinct ads
@@ -242,7 +242,8 @@ def cmd_list(a):
         where = f"a SAMPLE: {where}"
     note(f"{where}: {slots} card(s), {len(out)} distinct ad(s) read"
          + (f" — **{repeats} card(s) repeated an ad of an earlier page: the pager orders same-day ads "
-            f"differently from one page to the next, so as many ads of the list were never shown**"
+            f"differently from one page to the next; the ads it never showed are not measured, at most {repeats} "
+            f"if its stated total is exact**"
             if repeats else "")
          + (f"; {inverted} page(s) held an ad posted after the oldest of an earlier page" if inverted else "")
          + f". **{len(kept)} emitted** (posted at most {a.max_age} day(s) ago"

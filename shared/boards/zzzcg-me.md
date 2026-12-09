@@ -1,4 +1,4 @@
-# Board adapter — Zavod za zapošljavanje Crne Gore (`www.zzzcg.me`, Montenegro): the public employment service — `zzzcg.py list`, **every page of the list (244 = 244), 8,767 cards but 6,520 distinct ads: the pager repeated 2,247 cards, so as many ads were never shown; only ads at most `--max-age` days old (60 by default) are emitted: 1,995**
+# Board adapter — Zavod za zapošljavanje Crne Gore (`www.zzzcg.me`, Montenegro): the public employment service — `zzzcg.py list`, **every page of the list (244 = 244), 8,767 cards but 6,520 distinct ads: the pager repeated 2,247 cards, and the ads it never showed are not measured — at most 2,247 if its stated total is exact; a run takes eight minutes; only ads at most `--max-age` days old (60 by default) are emitted: 1,995**
 
 <!-- verified: 2026-12-09 -->
 
@@ -34,16 +34,19 @@ that many days ago are emitted; the older are counted and never emitted.
 **The whole list is walked, every time.** The list is not reliably newest first: on the first
 run page 23 held an ad of 23 November after one of 13 November on an earlier page, and on the
 full walk 17 pages did the same. No page can be taken as the last one inside the window, so
-the walk reads all the pages the list states (eight minutes at two seconds a page) and filters
-after. The pages that break the order are counted and printed.
+the walk reads all the pages the list states and filters after. **This board is slow: a run
+takes about eight minutes** (244 pages at two seconds a page; 03:30:41–03:38:51 UTC on
+2026-12-09), whatever `--max-age` says — only `--pages N` shortens it, as a declared sample. The pages that break the order are counted and printed.
 
 **The pager's hole.** Every ad of a day carries the same date (the taxonomy page shows
 `datetime="2026-12-07T00:00:00+02:00"` on all of them), and the pager does not order a day's
 ads the same way from one page to the next: **page 2 repeated 30 of page 1's 36 cards, on two
 requests out of two** — deterministic, not a race. Each repeated card fills a slot another ad
-should have held, so **an ad of that stretch is never shown, to us or to anyone browsing**:
-2,247 on 2026-12-09, a quarter of the list. The run names the count; it does not recover
-them. The page's filters (municipality, category) are script buttons whose calls would have to
+could have held: **2,247 repeats counted on 2026-12-09, a quarter of the cards. How many ads
+were never shown, to us or to anyone browsing, is NOT measured — at most 2,247, if the total
+the list states (244 pages of 36) is exact.** The run prints the repeats; it does not recover
+anything (the pilot's decision, 2026-12-09: the taxonomy list `?srm_tip=aktuelna` has the same
+ties and no employer, so it is not walked as a complement). The page's filters (municipality, category) are script buttons whose calls would have to
 be composed — never done. The sitemaps stop in August.
 
 **What never leaves.** Each card carries a **street address** (`POLJE BB`) under a marker

@@ -79294,7 +79294,7 @@ class ZzzcgWalksEveryPageAndCountsWhatItsPagerHides(unittest.TestCase):
     next page named by the page's own `e-load-more-anchor`, the walk ending at `data-page ==
     data-max-page`. Every card says «current» and the list runs back to January, so a 60-day
     window applies AFTER a full walk — the list is not reliably newest first. The pager repeats
-    same-day ads across pages; each repeat is an ad never shown, counted. The street address on
+    same-day ads across pages; the repeats are counted, the ads never shown are not measured. The street address on
     each card never leaves."""
 
     def _mod(self):
@@ -79380,6 +79380,7 @@ class ZzzcgWalksEveryPageAndCountsWhatItsPagerHides(unittest.TestCase):
         })
         self.assertEqual((code, [r["id"][-1] for r in recs]), (0, ["1", "2", "3"]))
         self.assertIn("4 card(s), 3 distinct ad(s) read — **1 card(s) repeated an ad of an earlier page", err)
+        self.assertIn("the ads it never showed are not measured, at most 1 if its stated total is exact**", err)
         self.assertEqual(asked, [self.L, p2])  # a page of repeats does not end the walk
 
     def test_the_window_is_applied_after_the_whole_walk_at_its_frontier(self):
