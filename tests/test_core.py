@@ -82154,5 +82154,26 @@ class AnpeMaliTakesTheDeadlineWrittenInTheAdvertBeforeThePlatformsExpiry(unittes
         self.assertIn("page 1: 1 advert(s) of 2", err)
 
 
+class GoAfricasMaliInstanceReadsOnlyItsOwnCountrysAdverts(unittest.TestCase):
+    """#1930, measured LIVE 2026-12-09 11:28Z: `/ml/emploi` states «1 035 résultats», 30 cards
+    all under `/ml/`; `--country ml` emitted 5 open of 23 read, stopped after 10 expired in a
+    row. Both ways: Mali's list is read under `/ml/` and its rows say ML; a card of another
+    instance on that list is not taken."""
+
+    _G = GoAfricaEmitsOnlyOpenAdvertsNewestFirst
+
+    def test_the_mali_instance_reads_its_own_list_and_skips_another_countrys_card(self):
+        g = self._G()
+        m = g._m()
+        self.assertEqual(m.COUNTRIES["ml"], "ML")
+        mixed = g._list([31, 30], cc="ml", stated=3) + g._list([29], cc="ne", stated="")
+        get, asked = g._site({m.list_url("ml", 1): mixed}, {"31": g._ad(31, "2026-12-20"), "30": g._ad(30, "2026-12-21"),
+                                                            "29": g._ad(29, "2026-12-22")})
+        out, rep = m.walk("ml", get, datetime.date(2026, 12, 9))
+        self.assertEqual(sorted(r["id"] for r in out), ["30", "31"])
+        self.assertEqual({r["country"] for r in out}, {"ML"})
+        self.assertTrue(all("/ml/emploi" in u for u in asked), asked)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

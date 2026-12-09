@@ -2,7 +2,7 @@
 """GoAfrica (`www.goafricaonline.com`) — the jobs section of the African business
 directory, one country at a time: the adverts STILL OPEN, read newest first.
 
-  goafrica.py jobs --country ne|ga [--limit N]
+  goafrica.py jobs --country ne|ga|cg|dj|ml [--limit N]
 
 THE LIST AND ITS ORDER
 
@@ -68,7 +68,7 @@ from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.goafricaonline.com"
-COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ"}   # the instances measured; others are not guessed
+COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML"}   # the instances measured; others are not guessed
 PAGE_SIZE = 30                           # what the site's own pager steps by
 STOP_AFTER_EXPIRED = 10                  # expired adverts in a row before the walk stops
 STATED = re.compile(r"(\d[\d\s ]*)\s+résultats")
