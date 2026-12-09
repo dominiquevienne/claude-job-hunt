@@ -80284,5 +80284,125 @@ class QuebecEmploiEmitsTheListsAdvertsOpenByTheirOwnDeadline(unittest.TestCase):
         self.assertNotIn("514", recs[1]["title"])
 
 
+class VdabReadsItsDeclaredSitemapAndNeverItsSearchApi(unittest.TestCase):
+    """**`vdab.py`, 2026-12-09 (#1873).** Flanders' public employment service: the rules refuse
+    `/api/vindeenjob/` and declare a vacancies sitemap; the newest files, their newest URLs, and
+    each ad's schema.org `JobPosting` — never its description."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_vdab", os.path.join(SCRIPTS, "vdab.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    B = "https://www.vdab.be"
+    I = B + "/sitemap/vindeenjob/vacatures/index.xml"
+
+    def _index(self, files):
+        return ('<?xml version="1.0"?><sitemapindex>' + "".join(
+            f"<sitemap><loc>{self.B}/sitemap/vindeenjob/vacatures/{n}</loc><lastmod>{d}</lastmod></sitemap>" for n, d in files)
+            + f"<sitemap><loc>{self.B}/sitemap/elders.xml</loc><lastmod>2099-01-01</lastmod></sitemap></sitemapindex>")
+
+    def _file(self, ads):
+        return ("<urlset>" + "".join(f"<url><loc>{self.B}/vindeenjob/vacatures/{i}/job-{i}</loc><lastmod>{d}T09:58:00.157+00:00</lastmod></url>"
+                                     for i, d in ads) + "</urlset>")
+
+    @staticmethod
+    def _ad(title="Magazijnier", org="Onsite Paulig", posted="2026-12-07T08:00:00Z", desc="Bel 0475 12 34 56 voor info"):
+        jp = {"@context": "https://schema.org/", "@type": "JobPosting", "title": title, "description": desc,
+              "hiringOrganization": {"@type": "Organization", "name": org},
+              "jobLocation": [{"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "ROESELARE",
+                                                             "postalCode": "8800", "addressCountry": "BE"}}],
+              "employmentType": ["FULL_TIME", "TEMPORARY"], "datePosted": posted}
+        return f'<html><script type="application/ld+json">{json.dumps(jp, ensure_ascii=False)}</script></html>'
+
+    def _run(self, mod, pages, files=1, ads=20, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(files=files, ads=ads, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _ad_url(self, i):
+        return f"{self.B}/vindeenjob/vacatures/{i}/job-{i}"
+
+    def test_the_newest_file_its_newest_ads_and_never_the_api_or_a_description(self):
+        mod = self._mod()
+        F50, F49 = self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-1.xml", self.B + "/sitemap/vindeenjob/vacatures/index-2026-49-1.xml"
+        recs, raw, err, code, asked = self._run(mod, {
+            self.I: (200, self._index([("index-2026-49-1.xml", "2026-12-06"), ("index-2026-50-1.xml", "2026-12-09")])),
+            F50: (200, self._file([(1, "2026-12-05"), (2, "2026-12-07"), (3, "2026-12-06")])),
+            self._ad_url(2): (200, self._ad()), self._ad_url(3): (200, self._ad(title="Kok", org="Hotel")),
+            self._ad_url(1): (410, "")}, ads=3)
+        self.assertEqual((code, asked), (0, [self.I, F50, self._ad_url(2), self._ad_url(3), self._ad_url(1)]))
+        self.assertNotIn(F49, asked)
+        self.assertFalse([u for u in asked if "/api/" in u])
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["locality"], a["postcode"],
+                          a["employment_types"], a["posted"], a["listed"], a["country"]),
+                         ("vdab:2", self._ad_url(2), "Magazijnier", "Onsite Paulig", "ROESELARE", "8800",
+                          ["FULL_TIME", "TEMPORARY"], "2026-12-07", "2026-12-07", "BE"))
+        self.assertEqual([r["id"] for r in recs], ["2", "3"])
+        for s in ("description", "Bel 0475", "elders"):
+            self.assertNotIn(s, raw)
+        self.assertIn("1 of 2 sitemap file(s) read, 3 ad URL(s) in them; the newest 3 asked: 2 read, 1 gone (404/410)"
+                      " — a declared sample (--files 1, --ads 3).", err)
+
+    def test_two_files_merge_on_id_and_keep_the_newer_listing(self):
+        mod = self._mod()
+        F1, F2 = self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-2.xml", self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-1.xml"
+        recs, raw, err, code, asked = self._run(mod, {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09"), ("index-2026-50-2.xml", "2026-12-09")])),
+            F1: (200, self._file([(7, "2026-11-01")])), F2: (200, self._file([(7, "2026-12-08"), (8, "2026-12-01")])),
+            self._ad_url(7): (200, self._ad()), self._ad_url(8): (200, self._ad())}, files=2, ads=5)
+        self.assertEqual(code, 0)
+        self.assertEqual([(r["id"], r["listed"]) for r in recs], [("7", "2026-12-08"), ("8", "2026-12-01")])
+        self.assertIn("2 of 2 sitemap file(s) read, 2 ad URL(s) in them", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F2: (200, self._file([(7, "2026-12-08"), (8, "2026-12-01")])),
+            self._ad_url(7): (200, self._ad()), self._ad_url(8): (200, self._ad())}, ads=1)
+        self.assertEqual(([r["id"] for r in recs], asked[-1]), (["7"], self._ad_url(7)))  # --ads bounds what is ASKED, not only printed
+
+    def test_failures_and_the_reread_of_an_empty_index(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.I: (200, "<sitemapindex></sitemapindex>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.I, self.I], [mod.RETRY_WAIT]))
+        F = self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-1.xml"
+        recs, raw, err, code, asked = self._run(self._mod(), {self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F: (503, "")})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+        self.assertIn("**file failed** — index-2026-50-1.xml: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F: (200, self._file([(1, "2026-12-07"), (2, "2026-12-06")])),
+            self._ad_url(1): (200, "<html>no posting</html>"), self._ad_url(2): (200, self._ad())})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**ad unreadable** — 1: no JobPosting", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F: (200, self._file([(1, "2026-12-07"), (2, "2026-12-06")])),
+            self._ad_url(1): (200, self._ad()), self._ad_url(2): (200, self._ad())}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 read, 0 gone", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("0475 12 34 56", "+32 475 12 34 56", "09/123.45.67"):
+            r = mod.record("1", "u", "2026-12-07", mod.posting(self._ad(title=f"Kok {phone}", org="Hotel hr@hotel.be")))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+        r = mod.record("1", "u", None, mod.posting(self._ad(title="Kok vanaf 2026-12-15")))
+        self.assertEqual((r["title"], r.get("withheld_fields")), ("Kok vanaf 2026-12-15", None))  # a date is not a telephone
+        r = mod.record("1", "u", None, {"@type": "JobPosting", "title": "Kok", "employmentType": "PART_TIME", "jobLocation": None})
+        self.assertEqual((r["employment_types"], r["locality"], r["posted"], r["listed"], r["employer"]), (["PART_TIME"], None, None, None, None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
