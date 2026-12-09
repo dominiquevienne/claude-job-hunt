@@ -83410,7 +83410,9 @@ class Jobs4dzReadsTheFeedThenThePagesAndStopsWhereTheWindowEnds(unittest.TestCas
         B = mod.BASE
         fresh = self.CARD20.replace("نوفمبر 3, 2026", "ديسمبر 1, 2026").replace("post-112375", "post-112376").replace("%d8%a7/\"", "%d8%a7-2/\"")
         pages = {mod.FEED: self._feed(self.ITEM), B + "/": self._page(self.CARD1, fresh),
-                 B + "/page/2/": self._page(self.CARD20), B + "/page/3/": self._page(self.CARD20)}
+                 # page 2 names page 3, so ONLY the window can stop the walk there
+                 B + "/page/2/": self._page(self.CARD20) + self.NAV.replace("/2/", "/3/").replace(">2<", ">3<"),
+                 B + "/page/3/": self._page(self.CARD20)}
         code, recs, err, sent = self._run(mod, pages)
         self.assertEqual(sent, [mod.FEED, B + "/", B + "/page/2/"])
         self.assertEqual([(r["id"], r["posted"]) for r in recs], [("113613", "2026-12-09"), ("112376", "2026-12-01")])
