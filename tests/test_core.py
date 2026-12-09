@@ -82549,5 +82549,110 @@ class CvonlineWithholdsTheAddressItsDeclarationSaysItWithheld(unittest.TestCase)
         self.assertIsNone(mod.prose(None))
 
 
+
+class LiberiaHrJobsReadsTheNewestAdvertSitemapInItsWindow(unittest.TestCase):
+    """#1949, measured LIVE 2026-12-09: `/sitemap.xml` names `iwj_job-sitemap.xml` …
+    `iwj_job-sitemap4.xml`; each advert page carries a JobPosting with `validThrough`.
+    Shapes INVENTED on those measured; no name, address or number of a real advert."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1949_lr", os.path.join(SCRIPTS, "liberiahrjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _index():
+        return ("<sitemapindex>"
+                "<sitemap><loc>https://liberiahrjobs.com/iwj_job-sitemap.xml</loc></sitemap>"
+                "<sitemap><loc>https://liberiahrjobs.com/iwj_job-sitemap10.xml</loc></sitemap>"
+                "<sitemap><loc>https://liberiahrjobs.com/iwj_candidate-sitemap3.xml</loc></sitemap>"
+                "<sitemap><loc>https://liberiahrjobs.com/iwj_job-sitemap2.xml</loc></sitemap>"
+                "</sitemapindex>")
+
+    @staticmethod
+    def _sitemap(*rows):
+        out = []
+        for slug, lm in rows:
+            out.append(f"<url><loc>https://liberiahrjobs.com/job/{slug}/</loc>"
+                       + (f"<lastmod>{lm}T10:00:00+00:00</lastmod>" if lm else "") + "</url>")
+        return "<urlset>" + "".join(out) + "</urlset>"
+
+    @staticmethod
+    def _ad(title, closes):
+        jp = {"@context": "https://schema.org", "@type": "JobPosting", "title": title,
+              "hiringOrganization": {"@type": "Organization", "name": "Org"},
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Monrovia"}},
+              "datePosted": "2026-12-01T09:00:00+00:00", "validThrough": closes,
+              "description": "Send CV to hr@org.example or call 0770 123 456"}
+        return f'<html><script type="application/ld+json">{json.dumps(jp)}</script></html>'
+
+    def _run(self, mod, pages, window=60, limit=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(window=window, limit=limit), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _pages(self, mod):
+        J = "https://liberiahrjobs.com/job/"
+        return {mod.INDEX: self._index(),
+                "https://liberiahrjobs.com/iwj_job-sitemap10.xml": self._sitemap(
+                    ("open-a", "2026-12-08"), ("closed-b", "2026-12-01"), ("nolm-c", None), ("old-d", "2026-09-01")),
+                J + "open-a/": self._ad("Open A", "2026-12-20"),
+                J + "closed-b/": self._ad("Closed B", "2026-12-05"),
+                J + "nolm-c/": self._ad("No lastmod C", "2026-12-09"),
+                J + "old-d/": self._ad("Old D", "2027-01-31")}
+
+    def test_the_newest_file_by_number_its_window_and_the_open_ones(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._pages(mod))
+        self.assertEqual(sent[1], "https://liberiahrjobs.com/iwj_job-sitemap10.xml")
+        self.assertFalse(any("candidate" in u for u in sent))
+        self.assertNotIn("https://liberiahrjobs.com/job/old-d/", sent)
+        self.assertEqual([r["id"] for r in recs], ["open-a", "nolm-c"])
+        self.assertEqual((recs[0]["closes"], recs[0]["posted"], recs[0]["location"]), ("2026-12-20", "2026-12-01", "Monrovia"))
+        self.assertIn("4 advert(s), 3 with lastmod within 60 day(s) or none; **2 emitted** (open), 1 past their validThrough", err)
+        self.assertEqual(code, 0)
+
+    def test_a_wider_window_reads_the_older_entry(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._pages(mod), window=120)
+        self.assertEqual([r["id"] for r in recs], ["open-a", "nolm-c", "old-d"])
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._pages(mod))
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        blob = json.dumps(recs, ensure_ascii=False)
+        for leak in ("hr@org", "0770"):
+            self.assertNotIn(leak, blob)
+
+    def test_an_unread_advert_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        pages = self._pages(mod)
+        del pages["https://liberiahrjobs.com/job/nolm-c/"]
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertIn("nolm-c/: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_an_index_without_an_advert_sitemap_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.INDEX: "<sitemapindex></sitemapindex>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
+    def test_the_default_window_is_sixty_days(self):
+        self.assertEqual(self._mod().WINDOW, 60)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
