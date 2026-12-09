@@ -79113,8 +79113,21 @@ class HrGeReadsHrAmAsItsTenant21(unittest.TestCase):
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         mod.check_robots = lambda host: None
-        mod.time.sleep = lambda s: None
+        # #1869: a copy of `time` for this module only — assigning `mod.time.sleep` patched the
+        # process's ONE `time` module, never restored, and `PacingSurvivesTheProcess` then
+        # slept 0.050s on Windows, whose coarse monotonic clock had not moved
+        quiet = types.ModuleType("time")
+        quiet.__dict__.update(mod.time.__dict__)
+        quiet.sleep = lambda s: None
+        mod.time = quiet
         return mod
+
+    def test_silencing_the_adapters_sleep_leaves_the_processs_time_alone(self):
+        real = sys.modules["time"].sleep
+        mod = self._mod()
+        self.assertIs(sys.modules["time"].sleep, real)
+        mod.time.sleep(3600)  # returns at once: the copy is silenced
+        self.assertIsNot(mod.time, sys.modules["time"])
 
     def _out(self, fn, ns):
         out, err, code = io.StringIO(), io.StringIO(), 0
