@@ -83521,5 +83521,92 @@ class KawaderReadsTheRootsAdvertsNeverJobSearchAndRepairsOnlyTheBadEscape(unitte
         self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
         self.assertIn("HTTP 404, no JobPosting — not read, named here", err)
 
+class WillhabenReadsPagesOneOnlyBecauseThePagerIsRefusedInWriting(unittest.TestCase):
+    """#2004. Two entries of `/jobs/suche`'s `__NEXT_DATA__`, LIVE 2026-12-09 20:0xZ, VERBATIM except
+    `description`: the real one names a recruiter and a phone, so a SYNTHETIC one stands in — it is
+    there to prove the field never leaves. The facet links are written in both forms the pages use
+    (relative on `/jobs/`, absolute on `/jobs/suche`)."""
+
+    ENTRIES = [{'id': 13293069, 'uuid': '02336a00-c380-4da8-ae8a-59456118d888', 'title': 'Betriebsleitung/Küchenleitung (m/w/d) in der Betriebsgastronomie - Graz', 'slugTitle': 'betriebsleitung-kuechenleitung-m-w-d-in-der-betriebsgastronomie-', 'creationDate': '2026-11-17T11:36:30.612786', 'firstPublishDate': '2026-11-17T11:36:29.747', 'lastReorderDate': '2026-12-08T01:50:00.038', 'isExpired': False, 'overpay': True, 'topJob': True, 'position': 'Leitung/Management', 'jobLocations': [{'name': 'Graz'}], 'description': 'Ihre Ansprechpartnerin: Erika Muster, Tel. +43 1 000 00 00 (synthetic — the real text names a recruiter)', 'company': {'id': 33445, 'title': 'Sodexo Service Solutions Austria GmbH', 'slugTitle': 'sodexo-service-solutions-austria-gmbh', 'logoUrl': 'https://www.willhaben.at/jobs/api/v1/images/public/9774271?resolution=480'}, 'lastModifiedDate': '2026-12-08T01:50:59.705524', 'salary': 3800, 'salaryTimeFrame': 'monatlich', 'employmentTime': 'ab sofort', 'employmentModes': ['Vollzeit'], 'brandNew': False, 'internalApplication': False}, {'id': 13295702, 'uuid': '620c79b3-f187-4122-b37b-8310ed784548', 'title': 'Koch/Köchin (m/w/d) - Bludenz', 'slugTitle': 'koch-koechin-m-w-d-bludenz', 'creationDate': '2026-11-24T16:16:29.686110', 'firstPublishDate': '2026-11-24T16:16:28.738', 'lastReorderDate': '2026-12-08T01:50:00.038', 'isExpired': False, 'overpay': True, 'topJob': True, 'position': 'Mitarbeiter:in', 'jobLocations': [{'name': 'Bludenz'}], 'description': 'Ihre Ansprechpartnerin: Erika Muster, Tel. +43 1 000 00 00 (synthetic — the real text names a recruiter)', 'company': {'id': 33445, 'title': 'Sodexo Service Solutions Austria GmbH', 'slugTitle': 'sodexo-service-solutions-austria-gmbh', 'logoUrl': 'https://www.willhaben.at/jobs/api/v1/images/public/9774271?resolution=480'}, 'lastModifiedDate': '2026-12-08T01:51:12.766656', 'salary': 2153, 'salaryTimeFrame': 'monatlich', 'employmentTime': 'ab sofort', 'employmentModes': ['Vollzeit'], 'brandNew': False, 'internalApplication': False}]
+    HEAD = {'adsPerPage': 30, 'selectedSorting': 'publish_date_desc', 'totalResults': 14184, 'currentPage': 1, 'searchCriteriaHeading': ''}
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2004_wh", os.path.join(SCRIPTS, "willhaben_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _page(self, entries, links=()):
+        nd = {"props": {"pageProps": {"jobsSearchResultRoot": {"data": dict(self.HEAD, entries=entries)}}}}
+        return ("".join(f'<a href="{l}">x</a>' for l in links)
+                + '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(nd) + "</script>")
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_entry_reads_and_its_description_never_leaves(self):
+        mod = self._mod()
+        r = mod.record(self.ENTRIES[0])
+        self.assertEqual((r["id"], r["url"], r["employer"], r["locations"], r["salary"], r["salary_period"], r["top_job"], r["posted"]),
+                         ("13293069", "https://www.willhaben.at/jobs/job/betriebsleitung-kuechenleitung-m-w-d-in-der-betriebsgastronomie-/13293069",
+                          "Sodexo Service Solutions Austria GmbH", ["Graz"], 3800, "monatlich", True, "2026-11-17"))
+        B = mod.BASE
+        code, recs, err, sent = self._run(mod, {B + "/jobs/": "", B + "/jobs/suche": self._page(self.ENTRIES)})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertNotIn("Erika Muster", json.dumps(recs, ensure_ascii=False))
+        self.assertNotIn("+43", json.dumps(recs))
+
+    def test_the_facets_the_pages_write_are_read_once_and_deduplicated(self):
+        mod = self._mod()
+        B = mod.BASE
+        a, b = self.ENTRIES
+        gone = dict(b, id=1, slugTitle="weg", isExpired=True)
+        pages = {B + "/jobs/": '<a href="/jobs/suche/wien">W</a><a href="/jobs/suche/wien?page=2">2</a>',
+                 B + "/jobs/suche": self._page([a], links=["https://www.willhaben.at/jobs/suche/it-edv"]),
+                 B + "/jobs/suche/wien": self._page([a, b]), B + "/jobs/suche/it-edv": self._page([b, gone])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + "/jobs/", B + "/jobs/suche", B + "/jobs/suche/it-edv", B + "/jobs/suche/wien"])
+        self.assertEqual([r["id"] for r in recs], ["13293069", "13295702"])
+        self.assertIn("3 page(s) read (`/jobs/suche` and 2 facet(s) of 2 written)", err)
+        self.assertIn("3 distinct (2 repeated across facets), 1 expired (not emitted); **sample 2 of `totalResults` 14184**", err)
+        self.assertEqual(code, 0)
+
+    def test_a_query_on_the_search_is_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2004_wh_g", os.path.join(SCRIPTS, "willhaben_jobs.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for q in ("/jobs/suche?page=2", "/jobs/suche/wien?page=2&rows=30"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + q)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_facet_without_a_job_list_is_set_aside_and_named(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {B + "/jobs/": '<a href="/jobs/suche/firmen">F</a>', B + "/jobs/suche": self._page(self.ENTRIES),
+                 B + "/jobs/suche/firmen": "<html>Firmen</html>"}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertIn("1 set aside (/jobs/suche/firmen)", err)
+        self.assertEqual(code, 0)
+
+    def test_a_search_page_without_its_data_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/jobs/": "", mod.BASE + "/jobs/suche": "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
