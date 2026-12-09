@@ -5,7 +5,7 @@
 <!-- hosts: tuempleo.mintrabajo.gob.gt -->
 <!-- script: none -->
 <!-- countries: GT -->
-<!-- content: indeterminate · **refused to every client from here, measured: `https://tuempleo.mintrabajo.gob.gt/` 403 ×2, 5 605 B, md5 33e53a837742 / 4913890d7bc1 (moving: the ray id), at 19:46:08Z and 19:46:15Z, «Attention Required! | Cloudflare» / «Sorry, you have been blocked — You are unable to access mintrabajo.gob.gt»; the guard read no rules (`no-rules-403`, an absence of rules under #283). ONE tab `navigate` (bound 0): the same block page in the browser — a WAF block on the whole domain, not a challenge. No route; nothing probed further; declaring the host closed is the owner's** · 2026-12-09 -->
+<!-- content: indeterminate · **refused to every client from here, measured: `https://tuempleo.mintrabajo.gob.gt/` 403 ×2, 5 605 B, md5 33e53a837742 / 4913890d7bc1 (moving: the ray id), at 19:46:08Z and 19:46:15Z, «Attention Required! | Cloudflare» / «Sorry, you have been blocked — You are unable to access mintrabajo.gob.gt»; the guard read no rules (`no-rules-403`, an absence of rules under #283). ONE tab `navigate` (bound 0): the same block page in the browser — a WAF block on the whole domain, not a challenge. No route; nothing probed further; ticket `adapter`+`blocked` #2064 (the owner's class of a public employment service that does not answer; re-measure 16.12)** · 2026-12-09 -->
 <!-- witness: none — no list was served · 2026-12-09 -->
 
 **What it is:** the job portal of Guatemala's labour ministry (Mintrabajo). It is named as a free
