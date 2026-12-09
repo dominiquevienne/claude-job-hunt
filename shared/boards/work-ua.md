@@ -1,10 +1,11 @@
 # Board measurement — work.ua (`www.work.ua`, Ukraine): one of the two largest Ukrainian boards — **the pages stand behind a Cloudflare challenge for our client AND for a real browser tab (bound 2); its declared vacancy sitemap is served to our client and lists 77332 vacancies `/jobs/<id>/`**; no adapter yet
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.work.ua, work.ua -->
 <!-- script: none -->
 <!-- countries: UA -->
+<!-- content: indeterminate · **re-checked 2026-12-09 (level 6), one read: `https://www.work.ua/` 403, 11 967 B, md5 6aca476d0342, Cloudflare's JavaScript challenge (`_cf_chl_opt`), 21:09:42Z; rules read, `/` and `/jobs/` allowed. No tab (bound 2: the tab of 2026-12-08 met the challenge). The 77332 vacancy ids of the declared sitemaps, read on 2026-12-08, were not re-read: the route is the Q40 question** · 2026-12-09 -->
 <!-- content: indeterminate · **77332 distinct vacancies `/jobs/<id>/` listed by the declared `sitemap_index.xml` → `export/google-maps/sitemap_ua_v1…v4.xml` (25 000 + 25 000 + 25 000 + 2 332), read by `bin/fetch-body.py`, 2026-12-08 12:53:02–12:53:34 UTC, 200 each, no challenge; lastmod 2026-11 for 25 330 and 2026-12 for 52 001. A real browser tab got the challenge itself on `/` at 12:52:40Z («Un instant…», 403): bound 2, nothing read there** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.work.ua/` 403 ×2 (11 967 / 11 966 B, md5 moving, `server: cloudflare`), a JavaScript challenge; `/robots.txt` 200 (4 663 B): `ClaudeBot` named with `Crawl-delay: 2` and its own `Allow` list, `Claude-User` not named, `*` open on `/`; `Sitemap: https://www.work.ua/sitemap_index.xml`. A 2026 press overview reports 66 309 new vacancies a week — reported, not measured** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
