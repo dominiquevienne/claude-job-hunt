@@ -1,10 +1,11 @@
 # Board measurement — SINE, Portal Emprega Brasil (`servicos.mte.gov.br`, Brazil): the public employment service; the TLS handshake fails on a cipher our client refuses, and the vacancies live in the worker's gov.br account (#1833)
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: servicos.mte.gov.br -->
 <!-- script: none -->
 <!-- countries: BR -->
+<!-- content: indeterminate · **re-checked 2026-12-09 ~19:00 UTC (level 5): the guard on `/` returns `no-rules-tls` — the TLS handshake still fails; not probed, never bypassed** · 2026-12-09 -->
 <!-- content: indeterminate · **2 reads, 2 `TLS_ALERT_HANDSHAKE_FAILURE`** on `/` (21:04:48Z, 21:05:30Z), rules unread (`certain: False`); `openssl s_client` connects in TLS 1.2 with `AES256-GCM-SHA384` — an RSA key-exchange cipher without forward secrecy, which Python's default context refuses: a cipher mismatch, not a refusal of our client. gov.br describes the vacancies as shown **in the worker's own registration** (portal, Carteira de Trabalho Digital app, SINE offices) · 2026-12-08 -->
 <!-- witness: none read — no answer came past the TLS handshake · 2026-12-08 -->
 

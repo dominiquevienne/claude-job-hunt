@@ -5,6 +5,7 @@
 <!-- hosts: www.pelprek.com -->
 <!-- script: none -->
 <!-- countries: KH -->
+<!-- content: indeterminate · **re-checked 2026-12-09 ~19:00 UTC (level 5): the guard on `/` did not answer within 200 s — still indeterminate, not probed** · 2026-12-09 -->
 <!-- content: indeterminate · **`/robots.txt` asked at 07:18:34 UTC answered HTTP 301 (162 B, an nginx «301 Moved Permanently» page; the provenance records no target) at 07:23:57 UTC — 5 min 23 s; no rule was read** — nothing else asked · 2026-12-09 -->
 <!-- witness: none — nothing read · 2026-12-09 -->
 
