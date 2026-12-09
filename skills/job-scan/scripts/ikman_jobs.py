@@ -5,10 +5,11 @@ category): the newest job ads, page by page, from the `initialData` the list pag
 
   ikman_jobs.py list [--pages N] [--limit N]
 
-THE RULES: `ikman.lk/robots.txt` (2 279 B, 2026-12-09) allows `ClaudeBot`, `anthropic-ai`,
-`Claude-SearchBot` and other AI agents `/` by name; `*` refuses query parameters (`sort=`,
-`filters=`, `query=`, `type=`, `phones=` …), account/edit/payment paths and `/*--*`.
-`/en/ads/sri-lanka/jobs` and `?page=N` are allowed.
+THE RULES: `ikman.lk/robots.txt` (2 279 B, 2026-12-09) names `ClaudeBot`, `anthropic-ai`,
+`Claude-SearchBot` and other AI agents and allows them `/` — not `Claude-User`, the token this
+project sends, so `*` governs: it refuses query parameters (`sort=`, `filters=`, `query=`,
+`type=`, `phones=` …), account/edit/payment paths and `/*--*`. `allowed()` answers
+`/en/ads/sri-lanka/jobs` and `?page=N` allowed, certain, under `*`.
 
 THE PAGE: `window.initialData` → `serp.ads.data` — `ads` (25 a page, plus a top ad) and
 `paginationData` {total, pageSize, activePage}. An ad: id, slug, title, `details` (the

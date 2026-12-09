@@ -12,10 +12,13 @@
 **Sri Lanka's fourth adapter, for the country's level 3. Measured 2026-12-09 07:10–07:12 UTC;
 issue #1885.** The address is the board's own; nothing was composed.
 
-**The rules** (2 279 B, 07:10:54 UTC) allow `ClaudeBot`, `anthropic-ai`, `Claude-SearchBot`
-and other AI agents `/` by name; `*` refuses query parameters (`sort=`, `filters=`, `query=`,
-`type=`, `phones=` …), account, edit and payment paths and `/*--*`. The list and `?page=N`
-are allowed, certain.
+**The rules** (2 279 B, 07:10:54 UTC) name `ClaudeBot`, `anthropic-ai`, `Claude-SearchBot`
+and other AI agents and allow them `/` — but **not `Claude-User`, the token this project
+sends**, so the `*` group governs us. `*` refuses query parameters (`sort=`, `filters=`,
+`query=`, `type=`, `phones=` …), account, edit and payment paths and `/*--*`.
+`allowed("ikman.lk", "/en/ads/sri-lanka/jobs")` and `…?page=2` both answer **allowed,
+certain, under `*`** («no `Disallow` matches this path in `*`», 2026-12-09); the named
+groups decide nothing for us.
 
 **The page.** `/en/ads/sri-lanka/jobs` (774 738 B) ships `window.initialData`;
 `serp.ads.data` holds `ads` (25 a page plus a top ad) and `paginationData` {total 10 279,
