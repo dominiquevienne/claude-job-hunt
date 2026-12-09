@@ -11276,6 +11276,22 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         self.assertEqual([r["section"] for r in rows], ["eswatini/en"])
         self.assertIn("1 distinct offer(s) read, the list states 2 — 1 short.", err)
 
+    def test_the_three_sections_of_1961_are_declared_and_read_under_their_own_path(self):
+        """2026-12-09: chad/en, namibia/en, south-sudan/en (#1961, read from the root by ab) and
+        tanzania/en (#1969, its section page links its own list)."""
+        for cc, sec in (("TD", "chad/en"), ("NA", "namibia/en"), ("SS", "south-sudan/en"), ("TZ", "tanzania/en")):
+            B = "https://africarrieres.com/%s/emplois" % sec
+            rows, err, seen = self._run({B: '<p>1 jobs found</p><a href="%s/poste-a">x</a>' % B,
+                                         B + "/poste-a": self._offer("Poste A", "2099-12-25")}, country=cc)
+            self.assertEqual(seen[0], B)
+            self.assertEqual([r["section"] for r in rows], [sec])
+            self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
+
+    def test_lesotho_is_not_declared(self):
+        """No link from the root leads to a Lesotho section (ab, #1961): it is not guessed."""
+        self.assertNotIn("LS", self._mod().SECTIONS)
+        self.assertEqual(self._mod().SECTIONS["SS"], "south-sudan/en")
+
     def test_the_mauritania_section_is_the_address_the_root_links(self):
         """2026-12-09: the portal's root links `https://africarrieres.com/mauritania/en`."""
         B = "https://africarrieres.com/mauritania/en/emplois"
