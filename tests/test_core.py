@@ -81415,5 +81415,120 @@ class MyjobsNeverEmitsTheEmailsItsApiServes(unittest.TestCase):
         self.assertEqual((r["title"], r.get("withheld_fields"), r["duration_days"], r["published"]), ("Driver from 2026-12-15", None, None, None))
 
 
+class JordanJobsReadsItsListAgainstItsCountAndPointsSajjilRepostsAtSajjil(unittest.TestCase):
+    """#1901, measured LIVE 2026-12-09: `jordanjobs.net/ar/jo/jobs`, twelve `article.jj-job`
+    cards a page, «<strong>2,016</strong> وظيفة حسب بحثك», a pager that never names its last
+    page. A slug `sajjil-<id>` is Sajjil's own opportunity id (17 of 17 matched): the row is
+    emitted WITH `same_as: sajjil:<id>`, never skipped. Cards INVENTED on the live shape."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1901_jj", os.path.join(SCRIPTS, "jordanjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: {"allowed": True}
+        return mod
+
+    @staticmethod
+    def _card(slug, title="مهندس", company="شركة", place="عمان، الأردن"):
+        return (f'<div class="col-12 jj-list-item"><article class="jj-job "><div class="jj-job-top"><div class="jj-job-head">'
+                f'<h3 class="jj-job-title"><a href="https://jordanjobs.net/ar/jo/job/{slug}">{title}</a></h3>'
+                f'<span class="jj-job-company">{company}</span></div></div><ul class="jj-job-meta">'
+                f'<li><svg><path d="x"/></svg> {place}</li><li><svg></svg> دوام كامل</li><li><svg></svg> منذ يومين</li></ul></article></div>')
+
+    def _page(self, slugs, stated):
+        return (f'<p id="jj-results-summary" tabindex="-1"><strong>{stated}</strong> وظيفة حسب بحثك</p>'
+                + "".join(self._card(s) for s in slugs))
+
+    def _run(self, mod, argv, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return pages.get(url, (200, self._page([], 0)))
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        p = argparse.Namespace(max_pages=400, limit=None)
+        for k, v in zip(argv[::2], argv[1::2]):
+            setattr(p, k, v)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(p, get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_list_is_read_to_the_first_page_with_nothing_new_and_equals_the_count(self):
+        mod = self._mod()
+        L = "https://jordanjobs.net/ar/jo/jobs"
+        pages = {L: (200, self._page(["sajjil-57847", "marriott-26159463", "mechanical-engineer-khcc"], "4")),
+                 L + "?page=2": (200, self._page(["sajjil-57847", "مهندس-مدني"], "4")),
+                 L + "?page=3": (200, self._page(["sajjil-57847"], "4"))}
+        code, rows, err, sent = self._run(mod, [], pages)
+        self.assertEqual((code, len(rows), len(sent)), (0, 4, 3), err)
+        by = {r["id"]: r for r in rows}
+        self.assertEqual(by["sajjil-57847"]["same_as"], "sajjil:57847")
+        self.assertEqual(by["sajjil-57847"]["ledger_id"], "jordanjobs:sajjil-57847")
+        self.assertNotIn("same_as", by["marriott-26159463"])
+        self.assertEqual(by["marriott-26159463"]["republished_from"], "Marriott careers")
+        self.assertNotIn("same_as", by["mechanical-engineer-khcc"])
+        self.assertNotIn("republished_from", by["mechanical-engineer-khcc"])
+        self.assertEqual((by["مهندس-مدني"]["place"], by["مهندس-مدني"]["country"]), ("عمان، الأردن", "JO"))
+        self.assertNotIn("age_as_stated", by["مهندس-مدني"])   # measured false: «6 years» on a 2025 advert
+        self.assertIn("1 Sajjil re-posts", err)
+        self.assertIn("the site states 4: equal", err)
+
+    def test_a_slug_that_only_looks_like_sajjil_gets_no_same_as(self):
+        mod = self._mod()
+        for slug in ("sajjil-teacher", "xsajjil-12", "sajjil-12-b"):
+            self.assertNotIn("same_as", mod.record(self._card(slug)), slug)
+
+    def test_short_of_the_stated_count_is_partial_and_says_by_how_much(self):
+        mod = self._mod()
+        L = "https://jordanjobs.net/ar/jo/jobs"
+        code, rows, err, sent = self._run(mod, [], {L: (200, self._page(["a-1", "b-2"], "2,019"))})
+        self.assertEqual((code, len(rows)), (6, 2))
+        self.assertIn("2019: **+2017 against what was read.**", err)
+
+    def test_a_404_past_the_last_page_is_the_lists_end_not_a_failure(self):
+        mod = self._mod()
+        L = "https://jordanjobs.net/ar/jo/jobs"
+        code, rows, err, sent = self._run(mod, [], {L: (200, self._page(["a-1", "b-2"], "2")), L + "?page=2": (404, "")})
+        self.assertEqual((code, len(rows)), (0, 2), err)
+        self.assertIn("page 2 answered 404 (the list's end)", err)
+
+    def test_an_advert_posted_during_the_walk_is_recovered_by_the_closing_re_read(self):
+        mod = self._mod()
+        L = "https://jordanjobs.net/ar/jo/jobs"
+        calls = {"p1": 0}
+        first = self._page(["a-1", "b-2"], "4")
+        later = self._page(["new-9", "a-1"], "4")       # «new-9» posted after page 1 was read
+        def get(url):
+            if url == L:
+                calls["p1"] += 1
+                return 200, first if calls["p1"] == 1 else later
+            if url == L + "?page=2":
+                return 200, self._page(["b-2", "c-3"], "4")   # b-2 slid down: seen twice
+            return 404, ""
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(max_pages=400, limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        ids = [json.loads(l)["id"] for l in out.getvalue().splitlines()]
+        self.assertEqual((code, sorted(ids)), (0, ["a-1", "b-2", "c-3", "new-9"]), err.getvalue())
+        self.assertIn("re-read from page 1 found 1 posted during the walk", err.getvalue())
+        self.assertIn("the site states 4: equal", err.getvalue())
+
+    def test_a_first_page_without_cards_stops_and_a_failed_page_is_partial(self):
+        mod = self._mod()
+        L = "https://jordanjobs.net/ar/jo/jobs"
+        code, rows, err, sent = self._run(mod, [], {L: (200, "<html>changed</html>")})
+        self.assertEqual((code, rows), (6, []))
+        code, rows, err, sent = self._run(mod, [], {L: (200, self._page(["a-1"], "1")), L + "?page=2": (503, "")})
+        self.assertEqual((code, len(rows)), (6, 1))
+        self.assertIn("page 2: HTTP 503", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
