@@ -79289,5 +79289,154 @@ class AplicirajWalksItsActiveListThroughThePagersOwnLinks(unittest.TestCase):
         self.assertEqual(code, mod.EXIT_BROKEN)
 
 
+class ZzzcgWalksEveryPageAndCountsWhatItsPagerHides(unittest.TestCase):
+    """**`zzzcg.py`, 2026-12-09 (#1858).** Montenegro's employment service: 36 cards a page, the
+    next page named by the page's own `e-load-more-anchor`, the walk ending at `data-page ==
+    data-max-page`. Every card says «current» and the list runs back to January, so a 60-day
+    window applies AFTER a full walk — the list is not reliably newest first. The pager repeats
+    same-day ads across pages; each repeat is an ad never shown, counted. The street address on
+    each card never leaves."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_zzzcg", os.path.join(SCRIPTS, "zzzcg.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.today = lambda: datetime.date(2026, 12, 9)
+        return mod
+
+    @staticmethod
+    def _line(icon, value):
+        return (f'<li class="elementor-icon-list-item"> <span class="elementor-icon-list-icon"> '
+                f'<svg aria-hidden="true" class="e-font-icon-svg {icon}" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg">'
+                f'<path d="M436 480h-20V24"></path></svg> </span> <span class="elementor-icon-list-text">{value}</span> </li>')
+
+    @classmethod
+    def _card(cls, n, posted="07/12/2026", title="Nastavnik/ca gitare", employer="JU ŠKOLA ZA MUZIČKO OBRAZOVANJE",
+              street="NJEGOŠEVA BB", classes="opstina-bijelo-polje kategorija_posla_nova-nerasporedjeni nivo_obrazovanja-vii-1"):
+        return (f'<div data-elementor-type="loop-item" data-elementor-id="71292" class="elementor elementor-71292 e-loop-item '
+                f'e-loop-item-{n + 9000} post-{n + 9000} oglas type-oglas status-publish {classes} srm_tip-aktuelna '
+                f'vrsta_zaposlenja-ostalo" data-elementor-post-type="elementor_library">'
+                f'<a class="elementor-element e-con" href="https://www.zzzcg.me/oglas/2010026{n:05d}/"> <div class="e-con-inner">'
+                f'<h3 class="elementor-heading-title elementor-size-default">{title}</h3> <ul class="elementor-icon-list-items">'
+                + cls._line("e-fas-building", employer) + cls._line("e-fas-map-marker-alt", street)
+                + cls._line("e-far-calendar-alt", posted) + '</ul></div></a></div>')
+
+    NEXT = "https://www.zzzcg.me/srm/?e-page-740d986={}"
+    FOOTER = ('<footer><ul>' + '<li><span class="elementor-icon-list-text"><b>Adresa:</b> Bulevar revolucije br. 5</span></li>'
+              '<svg aria-hidden="true" class="e-font-icon-svg e-fas-map-marker-alt" viewBox="0 0 1 1"></svg> </span> '
+              '<span class="elementor-icon-list-text">FOOTER STREET 1</span></ul></footer>')
+
+    @classmethod
+    def _page(cls, cards, page=1, last=2, nxt=None):
+        nxt = nxt if nxt is not None else cls.NEXT.format(page + 1)
+        return ('<html><main>' + "".join(cards)
+                + f'<div class="e-load-more-anchor" data-page="{page}" data-max-page="{last}" data-next-page="{nxt}"></div>'
+                + cls.FOOTER + '</main></html>')
+
+    def _run(self, mod, pages, n=None, age=60):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, pages=n, max_age=age))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    L = "https://www.zzzcg.me/slobodna-radna-mjesta/"
+
+    def test_the_walk_follows_the_pages_own_link_and_ends_at_the_stated_last_page(self):
+        mod = self._mod()
+        p2 = self.NEXT.format(2)
+        recs, raw, err, code, asked = self._run(mod, {
+            self.L: (200, self._page([self._card(1), self._card(2)])),
+            p2: (200, self._page([self._card(3)], page=2, last=2)),  # still names page 3, which does not exist
+        })
+        self.assertEqual((code, asked), (0, [self.L, p2]))
+        self.assertEqual([r["id"] for r in recs], ["201002600001", "201002600002", "201002600003"])
+        r = recs[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["municipality"], r["category"],
+                          r["education"], r["kind"], r["srm_tip"], r["posted"], r["country"]),
+                         ("zzzcg:201002600001", "https://www.zzzcg.me/oglas/201002600001/", "Nastavnik/ca gitare",
+                          "JU ŠKOLA ZA MUZIČKO OBRAZOVANJE", "bijelo-polje", "nerasporedjeni", "vii-1", "ostalo",
+                          "aktuelna", "2026-12-07", "ME"))
+        for s in ("NJEGOŠEVA", "Bulevar", "FOOTER STREET"):
+            self.assertNotIn(s, raw)
+        self.assertIn("2 of the 2 page(s) the list states: 3 card(s), 3 distinct ad(s) read. **3 emitted**", err)
+
+    def test_a_repeated_card_is_counted_as_an_ad_the_pager_never_showed(self):
+        mod = self._mod()
+        p2 = self.NEXT.format(2)
+        recs, raw, err, code, asked = self._run(mod, {
+            self.L: (200, self._page([self._card(1), self._card(2)])),
+            p2: (200, self._page([self._card(2), self._card(3)], page=2)),
+        })
+        self.assertEqual((code, [r["id"][-1] for r in recs]), (0, ["1", "2", "3"]))
+        self.assertIn("4 card(s), 3 distinct ad(s) read — **1 card(s) repeated an ad of an earlier page", err)
+        self.assertEqual(asked, [self.L, p2])  # a page of repeats does not end the walk
+
+    def test_the_window_is_applied_after_the_whole_walk_at_its_frontier(self):
+        mod = self._mod()
+        p2 = self.NEXT.format(2)
+        old, edge, out = "05/09/2026", "10/10/2026", "09/10/2026"  # 95, 60 and 61 days before 2026-12-09
+        recs, raw, err, code, asked = self._run(mod, {
+            self.L: (200, self._page([self._card(1, posted=edge), self._card(2, posted=old)])),
+            p2: (200, self._page([self._card(3, posted=out), self._card(4)], page=2)),  # newer after older: read anyway
+        })
+        self.assertEqual((code, asked, [r["id"][-1] for r in recs]), (0, [self.L, p2], ["1", "4"]))
+        self.assertIn("1 page(s) held an ad posted after the oldest of an earlier page", err)
+        self.assertIn("**2 emitted** (posted at most 60 day(s) ago); older, counted and never emitted: 2.", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1, posted=old)], last=1))}, age=95)
+        self.assertEqual(len(recs), 1)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1, posted=old)], last=1))}, age=94)
+        self.assertEqual(len(recs), 0)
+        self.assertNotIn("held an ad posted after", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("067 222 232", "+382 67 222 232", "+38267222232", "020 123 456"):
+            r = mod.record("9001", "opstina-bar", self._card(1, title=f"Konobar, tel {phone}", employer="Hotel x@y.me"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+            self.assertTrue(r["contacts_withheld"])
+        r = mod.record("9001", "opstina-bar", self._card(1, title="Konobar 07/12/2026"))
+        self.assertNotIn("withheld_fields", r)
+        self.assertIsNone(mod.record("9001", "", "<p>no link</p>"))
+        r = mod.record("9001", "", self._card(1, posted="uskoro"))
+        self.assertIsNone(r["posted"])
+
+    def test_errors_partial_a_foreign_next_and_a_declared_sample(self):
+        mod = self._mod()
+        p2 = self.NEXT.format(2)
+        recs, raw, err, code, asked = self._run(mod, {self.L: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.L, self.L], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (503, "")})
+        self.assertEqual(code, mod.EXIT_BROKEN)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1)])), p2: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1)])),
+                                                              p2: (200, "<html>changed</html>")})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("page 2: no card — the page changed shape", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1)], nxt="https://evil.example/srm/?e-page-1=2"))})
+        self.assertEqual((code, asked), (mod.EXIT_PARTIAL, [self.L]))
+        self.assertIn("names no next page of its own list", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1)])),
+                                                              p2: (200, self._page([self._card(2)], page=2))}, n=1)
+        self.assertEqual((code, len(recs), asked), (0, 1, [self.L]))
+        self.assertIn("a SAMPLE: 1 of the 2 page(s) the list states", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, "<html>" + self._card(1) + "</html>")})
+        self.assertEqual((code, asked), (0, [self.L]))
+        self.assertIn("1 page(s); the list states no page count", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
