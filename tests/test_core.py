@@ -83805,5 +83805,93 @@ class TelegrafiJobsReadsJobsThenTheCityListsAndCountsWhatTheyAdd(unittest.TestCa
         code, recs, err, sent = self._run(mod, {mod.BASE + "/jobs": "<html></html>"})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
+    """#2019. Specimens LIVE 2026-12-09 21:0xZ, VERBATIM: the first card of `/jobs/all`, its count line and its
+    `rel="next"` link."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    CARD = '<div class="company"><div class="company_header"><div class="company_kicker"><span class="company_number">01</span></div><h3><a href="/job/16100/Operations_Agent">Operations Agent</a></h3><div class="address"><span class="v v4 jobs_employer_badge"><b>JOB BY</b></span> <strong><a href="/company/64697/kantipurjobcom">Kantipurjob.com</a></strong></div></div><div class="cont desc">Lead and supervise daily call center operations.Monitor team performance, KPIs, and productivity.Handle customer escalations and ensure service quality....</div><div class="cont listing_stats"><div class="listing_stats_scroll scroller"><div class="s"><i class="listing_icon fa-calendar" aria-hidden="true"></i><span>5 days ago</span></div><div class="s"><i class="fa fa-suitcase" aria-hidden="true"></i><span>Employee</span></div><div class="s"><i class="fa fa-clock-o" aria-hidden="true"></i><span>Full Time</span></div><div class="clear"></div></div></div><div class="clear"></div><div class="company_btns company_btns_one"><a href="/job/16100/Operations_Agent"><i class="listing_icon fa-long-arrow-right" aria-hidden="true"></i>View Job</a></div></div>'
+    HEAD = '<div class="pages_container_top">We found <b>40</b> job offers</div>'
+    NEXT = '<a href="/jobs/all/2" class="pages_arrow" rel="next">'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2019_nyp", os.path.join(SCRIPTS, "nepalyp.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _card(self, i, age="5 days ago", poster=None):
+        c = self.CARD.replace("16100", i).replace("<span>5 days ago</span>", f"<span>{age}</span>")
+        if poster:
+            c = c.replace(">Kantipurjob.com<", f">{poster}<").replace("/company/64697/kantipurjobcom", "/company/1/other")
+        return c
+
+    def _page(self, cards, nxt=None):
+        return self.HEAD + "".join(cards) + (self.NEXT.replace("/jobs/all/2", nxt) + "</a>" if nxt else "") + "</main>"
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_and_its_excerpt_never_leaves(self):
+        mod = self._mod()
+        self.assertEqual(mod.cards(self.CARD), [{
+            "id": "16100", "url": "https://www.nepalyp.com/job/16100/Operations_Agent", "title": "Operations Agent",
+            "poster": "Kantipurjob.com", "poster_url": "https://www.nepalyp.com/company/64697/kantipurjobcom",
+            "posted_as_shown": "5 days ago", "kind_as_shown": "Employee", "hours_as_shown": "Full Time"}])
+        self.assertEqual(mod.stated(self.HEAD), 40)
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self.CARD])})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertEqual(recs[0]["posted"], "2026-12-04")
+        self.assertNotIn("call center operations", json.dumps(recs).lower())
+
+    def test_the_three_age_forms(self):
+        mod = self._mod()
+        T = self.TODAY
+        self.assertEqual(mod.posted("23 days ago", T), (datetime.date(2026, 11, 16), False))
+        self.assertEqual(mod.posted("3 month(s) ago", T), (None, True))
+        self.assertEqual(mod.posted("13 Jun, 2026", T), (datetime.date(2026, 6, 13), True))
+        self.assertEqual(mod.posted("whenever", T), (None, False))
+
+    def test_the_walk_follows_rel_next_and_counts_posters_and_old_adverts(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {mod.LIST: self._page([self._card("1"), self._card("2", "3 month(s) ago")], nxt="/jobs/all/2"),
+                 B + "/jobs/all/2": self._page([self._card("2"), self._card("3", "24 Jul, 2026", poster="Acme Pvt. Ltd.")])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.LIST, B + "/jobs/all/2"])
+        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("1", "2026-12-04"), ("2", None), ("3", "2026-07-24")])
+        self.assertIn("2 page(s) read by rel=\"next\", 0 unread; 3 distinct (1 repeated)", err)
+        self.assertIn("2 shown as posted a month or more ago", err)
+        self.assertIn("by poster account: Kantipurjob.com 2, Acme Pvt. Ltd. 1 (2 account(s)); **3 emitted**, "
+                      "the page states «We found 40 job offers».", err)
+        self.assertEqual(code, 0)
+
+    def test_a_card_that_does_not_read_is_counted_and_never_paths_are_refused(self):
+        mod = self._mod()
+        broken = self._card("9").replace("<h3>", "<h4>")
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1"), broken])})
+        self.assertIn("1 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        spec = importlib.util.spec_from_file_location("_t2019_nyp_g", os.path.join(SCRIPTS, "nepalyp.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/jobs/post-a-job", "/create-business-listing"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
