@@ -206,7 +206,7 @@ def record(row):
 
 def cmd_list(a):
     out, seen, unread, pages, failed, stated, url = [], set(), 0, 0, [], None, LIST
-    while url and pages < a.pages:
+    while url:  # `url` is None once page --pages is read
         code, body = get(url)
         found = rows(body) if code == 200 else None
         if code == 200 and found is None and pages == 0:

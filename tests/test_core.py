@@ -80025,7 +80025,7 @@ class MohrssReadsItsPagesThroughItsOwnFormAndNeverItsContacts(unittest.TestCase)
         mod = self._mod()
         recs, raw, err, code, asked = self._run(mod, {
             self.L: (200, self._page([self._row(78515279), self._row(81867900, title="数据分析师")])),
-            self._q(2): (200, self._page([self._row(81867151, posted="2026-12-07")], page=2))}, n=2)
+            self._q(2): (200, self._page([self._row(81867151, posted="2026-12-07")], page=2, total=122995))}, n=2)  # the count moves between pages: page 1's is the one printed
         self.assertEqual((code, asked), (0, [self.L, self._q(2)]))
         a = recs[0]
         self.assertEqual((a["ledger_id"], a["url"], a["title"], a["occupation"], a["employer"], a["district"], a["city"],
