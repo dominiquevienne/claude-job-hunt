@@ -147,7 +147,7 @@ def record(url, vid, block):
     employer, t2 = scrub(text(name.group(2)) or None)
     took = t1 + t2
     sal = SALARY.search(block)
-    salary = " ".join(text(x) for x in re.findall(r"<span>(.*?)</span>", sal.group(1), re.S)) if sal else None
+    salary = text(sal.group(1)) if sal else None
     city, kind = CITY.search(block), KIND.search(block)
     r = {"source": "employment_kg", "country": "KG", "ledger_id": f"employment_kg:{vid}", "id": vid, "url": url,
          "title": title, "employer": employer, "salary": salary or None,

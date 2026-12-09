@@ -79551,6 +79551,7 @@ class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
         recs, raw, err, code, asked = self._run(self._mod(), {P1: (200, self._page([], total=0, more=0))})
         self.assertEqual((code, recs, asked), (0, [], [P1]))
         self.assertIn("the list states 0 — equal", err)
+        self.assertNotIn("brought nothing new", err)  # a stated zero is the board's state, not a stale page
         recs, raw, err, code, asked = self._run(self._mod(), {P1: (403, "")})
         self.assertEqual((code, asked), (mod.EXIT_BROKEN, [P1]))
         self.assertIn("never retried with a header", err)
