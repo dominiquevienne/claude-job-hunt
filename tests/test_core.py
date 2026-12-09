@@ -83444,6 +83444,18 @@ class VisiDarbiReadsASampleNamesItsSourcesAndDropsPastDeadlines(unittest.TestCas
         code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("a1")], pager=False)})
         self.assertEqual((code, recs, sent), (mod.EXIT_PARTIAL, [], [mod.LIST]))
 
+    def test_a_list_page_that_renders_empty_is_named_and_the_walk_goes_on(self):
+        # measured 2026-12-09: page 403 answered 200 with the site's shell and no card, twice; 404 held 12
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("a1")]), L + "?page=2": "<html><title>Darbs</title></html>",
+                 L + "?page=3": self._page([self._card("d4", "08.01")])}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "d4"])
+        self.assertIn("?page=2: HTTP 200, no card — not read, named here", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
     def test_a_card_whose_title_does_not_read_is_counted_not_silent(self):
         mod = self._mod()
         broken = self._card("z9").replace("<h3>", "<h4>")
