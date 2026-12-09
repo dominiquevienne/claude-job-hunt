@@ -83592,5 +83592,79 @@ class JobsArabSudanHonoursTheSitesOwnNotValidMarkThenTheWindow(unittest.TestCase
         code, recs, err, sent = self._run(mod, {})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+
+class JobfindGrWalksEveryCategoryWithItsPagerAndCountsTheRepeats(unittest.TestCase):
+    """#1972, measured LIVE 2026-12-09 (Claude-User, `fetch-body.py`): `LINKS` are the search
+    page's links to two category lists and to one country cut, and `CARD` is a card of the
+    Marketing list, all VERBATIM. The category links are single-quoted, the pager double-quoted."""
+
+    LINKS = "<a href='/JobAds/Marketing/all/GR/Theseis_Ergasias'>Marketing - Διαφήμιση - Επικοινωνία <span>(257)</span></a><a href='/JobAds/Nautilia/all/GR/Theseis_Ergasias'>Ναυτιλία <span>(14)</span></a><a href='/JobAds/all/all/GR/Theseis_Ergasias?cnt=2'>Κύπρος <span>(83)</span></a>"
+    CARD = '<div class="jobitem ">\n                                                    <div class="row">\n                                                        <div class="col-xs-6">\n                                                            \n                                                            <span class="datemob">09/12/2026</span>\n                                                        </div>\n                                                        <div class="col-xs-6 visible-xs text-right ">\n                                                            \n                                                            \n                                                        </div>\n                                                    </div>\n                                                    <div class="row">\n                                                        <div class="col-sm-8">\n                                                            <div class="titleph">\n                                                                <h3 class="title">\n                                                                    <a href="/JobAd/View/GR/Theseis_Ergasias/2eaaa870-da53-4c37-aceb-9f28ef0a7a58/">Social Media Assistant - Content Creator</a>\n                                                                </h3>\n                                                                <div class="deskinfo hidden-xs">\n                                                                    <span class="category">Marketing - Διαφήμιση - Επικοινωνία</span>\n                                                                </div>\n                                                            </div>\n                                                            <div class="details">\n                                                                <div class="company">\n                                                                    \n                                                                </div>\n                                                                <div class="city">\n                                                                    <img src="/images/2021/pin-2.svg" alt="πόλη" />SUPER PARADISE BEACH CLUB | ΜΥΚΟΝΟΣ\n                                                                </div>\n                                                                <div class="type">\n                                                                    <img src="/images/2021/clock-2.svg" alt="απασχόληση" />Πλήρης απασχόληση\n                                                                </div>\n                                                                <div class="salary">\n                                                                    \n                                                                </div>\n                                                            </div>\n                                                        </div>\n                                                        <div class="col-sm-4 hidden-xs text-right">\n                                                            <div class="logo hidden-xs">\n                                                                <div class="signin">\n<div class="signinwrapper">\n<p>Για να στείλετε το βιογραφικό σας</p><a href=\'/RegisterUser/GR/Katahorisi_Biografikoy\' rel=\'nofollow\'>\nεγγραφείτε</a> ή <a href=\'/SignIn/GR/Eisodos\' rel=\'nofollow\'>συνδεθείτε</a>\n</div>\n</div>\n\n                                                            </div>\n                                                            \n                                                        </div>\n                                                    </div>\n                                                </div>\n                                            \n                                                \n                                                \n                                                \n\n                                                '
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1972_jf", os.path.join(SCRIPTS, "jobfind_gr.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _c(self, uid):
+        return self.CARD.replace("2eaaa870-da53-4c37-aceb-9f28ef0a7a58", uid)
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_search_page_names_its_categories_and_their_counts_not_the_country_cuts(self):
+        mod = self._mod()
+        self.assertEqual([(s, c) for _, s, c in mod.categories(self.LINKS)], [("Marketing", 257), ("Nautilia", 14)])
+
+    def test_the_real_card_reads(self):
+        mod = self._mod()
+        r = {k: v for k, v in mod.cards(self.CARD)[0].items() if k in mod.KEEP}
+        self.assertEqual(r, {"source": "jobfind_gr", "country": "GR", "ledger_id": "jobfind_gr:2eaaa870-da53-4c37-aceb-9f28ef0a7a58",
+                             "id": "2eaaa870-da53-4c37-aceb-9f28ef0a7a58",
+                             "url": "https://www.jobfind.gr/JobAd/View/GR/Theseis_Ergasias/2eaaa870-da53-4c37-aceb-9f28ef0a7a58/",
+                             "title": "Social Media Assistant - Content Creator", "employer": None,
+                             "place": "SUPER PARADISE BEACH CLUB | ΜΥΚΟΝΟΣ", "employment": "Πλήρης απασχόληση",
+                             "posted": "2026-12-09", "category": "Marketing - Διαφήμιση - Επικοινωνία"})
+
+    def test_every_category_is_walked_with_its_pager_and_repeats_are_counted(self):
+        mod = self._mod()
+        B, M, N = mod.BASE, "/JobAds/Marketing/all/GR/Theseis_Ergasias", "/JobAds/Nautilia/all/GR/Theseis_Ergasias"
+        pages = {B + mod.SEARCH: self.LINKS,
+                 B + M: '<a href="%s?pageid=2">2</a>' % M + self._c("00000000-0000-0000-0000-000000000001") + self._c("00000000-0000-0000-0000-000000000002"),
+                 B + M + "?pageid=2": '<a href="%s?pageid=3">3</a>' % M + self._c("00000000-0000-0000-0000-000000000003"),
+                 B + M + "?pageid=3": "<html></html>",
+                 B + N: self._c("00000000-0000-0000-0000-000000000002") + self._c("00000000-0000-0000-0000-000000000004")}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + mod.SEARCH, B + M, B + M + "?pageid=2", B + M + "?pageid=3", B + N])
+        self.assertFalse([u for u in sent if "cnt=" in u])
+        self.assertEqual([r["id"][-1] for r in recs], ["1", "2", "3", "4"])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertIn("2 category list(s) linked, stating 271 in sum; 3 page(s) read, 0 unread; 5 card appearance(s), 1 of them "
+                      "an advert already met in another category; **4 emitted** next to the categories' 271", err)
+        self.assertEqual(code, 0)
+
+    def test_a_category_whose_first_page_fails_is_named_and_partial(self):
+        mod = self._mod()
+        B = mod.BASE
+        code, recs, err, sent = self._run(mod, {B + mod.SEARCH: self.LINKS,
+                                                B + "/JobAds/Marketing/all/GR/Theseis_Ergasias": self.CARD})
+        self.assertIn("/JobAds/Nautilia/all/GR/Theseis_Ergasias: HTTP 404", err)
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        code, recs, err, sent = self._run(mod, {B + mod.SEARCH: "<html></html>"})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
