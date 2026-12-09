@@ -68,9 +68,8 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # #1829: a NZ fixed number is a 1-digit area code + a 7-digit subscriber number (ITU plan
 # T02020000990003, geographic N(S)N 8 digits), written locally as «385 5999» — `seven=True`
 PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", seven=True)
-# «Surgery Registrars - 2027-2028 - Wellington Region» (2026-12-08): a training-year range is not
-# a number — two years 19xx/20xx, the second 0 to 5 after the first, and nothing else
-YEARS = re.compile(r"((?:19|20)\d\d)\s*[-\u2013]\s*((?:19|20)\d\d)")
+# «Surgery Registrars - 2027-2028 - Wellington Region» (2026-12-08): a training-year range is
+# spared by the shared `phone()` itself since #1831, for every adapter
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -131,15 +130,10 @@ def scrub(s):
     if MAIL_RE.search(s):
         took.append("e-mail")
         s = MAIL_RE.sub("[e-mail withheld]", s)
-    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) or years(m.group(0)) else "[telephone withheld]", s)
+    out = PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
     if out != s:
         took.append("telephone")
     return out, took
-
-
-def years(s):
-    m = YEARS.fullmatch(s.strip())
-    return bool(m) and 0 <= int(m.group(2)) - int(m.group(1)) <= 5
 
 
 def day(s):

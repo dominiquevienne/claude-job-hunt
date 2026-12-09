@@ -45253,7 +45253,10 @@ class TwoTagsForOneFieldAndAPagerThatNamesItsLast(unittest.TestCase):
         })
         self.assertEqual(rows[0]["salary"], "500,000 - 700,000",
                          "cette forme entre en collision avec la regle du telephone : money() porte ici")
-        self.assertNotEqual(mod.scrub("500,000 - 700,000"), "500,000 - 700,000",
+        # #1831 (2026-12-09): a range of GROUPED amounts is spared by the shared `phone()` itself;
+        # an ungrouped one still collides, and that is what the exemption still protects
+        self.assertEqual(mod.scrub("500,000 - 700,000"), "500,000 - 700,000")
+        self.assertNotEqual(mod.scrub("300000 - 500000"), "300000 - 500000",
                             "si le texte libre ne la detruisait pas, l'exemption ne protegerait rien")
 
     def test_the_bound_is_read_from_the_first_page_only(self):
@@ -78260,6 +78263,77 @@ class SineBhEmitsTheDaysSheetCheckedAgainstItsOwnTotals(unittest.TestCase):
         self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
         rc, recs, _, _ = self._run(m, self._sheet(), code=503)
         self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
+
+
+class ARangeOfYearsOrOfAmountsIsNotATelephoneNumber(unittest.TestCase):
+    """#1831: the shared `phone()` spares, for EVERY adapter body, a whole range of two years
+    (19xx/20xx, a dash, the second 0 to 5 after the first) and a whole range of two amounts
+    written with thousands separators («20.000-25.000»). Most adapters withhold without any
+    spare callback, so the guard lives in the expression itself. Anything else in the run of
+    digits, and the run is withheld as before."""
+
+    BODIES = (r"\(?\+?\(?\d[\d\s()\-]{6,}\d", r"\+?\(?\d[\d\s().\-]{7,}\d", r"\+?\d[\d\s.\-]{6,}\d")
+
+    def _w(self):
+        spec = importlib.util.spec_from_file_location("_t1831_withheld", os.path.join(SCRIPTS, "_withheld.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    def _rx(self):
+        w = self._w()
+        return [w.phone(b, seven=s) for b in self.BODIES for s in (False, True)]
+
+    KEPT = ("Surgery Registrars - 2027-2028 - Wellington Region",            # jobs.govt.nz, ab 08.12
+            "PGY2 and PGY2 plus House Officers 2027-2028 Wellington Region",
+            "AVIS DE RECRUTEMENT D'ENSEIGNANATS ET DE FORMATEURS – Année 2026-2027",  # latin corpus
+            "Programme de Formation TALENTS - EMPLOIS 2026 -2027 par ACAC Leadership",
+            "Registrars 2026\u20132027", "School year 2030 \u2014 2031",
+            "Consultant în vânzări de la  20.000-25.000  lei",               # latin corpus
+            "Șef echipă montare, 20.000-25.000", "Salário 1.500 - 2.000 + benefícios",
+            "Pay 1,250,000-1,500,000 UGX", "R$ 3.038,95 - 3.500,00")
+
+    WITHHELD = ("Call 2027 2099", "Ring 2027-1028", "Call 2027-2099", "Season 2020-2026",
+                "Registrars 2027-2028 04 385 5999", "Ring 2026-2027-12", "Call 021 234-567 890")
+    # what only a body that takes «.» ever matched — withheld by those bodies, before and after
+    WITHHELD_DOTTED = ("CPF 123.456.789-09", "ring 20.000-25.000-123", "Tel 021.234-5678",
+                       "Pay 20.000-25.000.1234", "Tel 02.12345-678.90123", "Ring 20.000-25.000-12")
+
+    def test_a_whole_range_of_years_or_of_amounts_is_kept_by_every_body(self):
+        for rx in self._rx():
+            for s in self.KEPT:
+                with self.subTest(pattern=rx.pattern[:40], text=s):
+                    self.assertEqual([m.group(0) for m in rx.finditer(s)], [])
+
+    def test_anything_else_in_the_run_and_it_is_withheld_as_before(self):
+        for rx in self._rx():
+            for s in self.WITHHELD:
+                with self.subTest(pattern=rx.pattern[:40], text=s):
+                    self.assertFalse(re.search(r"\d", rx.sub("[telephone withheld]", s)), s)
+        w = self._w()
+        for b in self.BODIES[1:]:
+            for seven in (False, True):
+                rx = w.phone(b, seven=seven)
+                for s in self.WITHHELD_DOTTED:
+                    with self.subTest(body=b, text=s):
+                        self.assertFalse(re.search(r"\d", rx.sub("[telephone withheld]", s)), s)
+
+    def test_a_range_beside_a_number_keeps_the_range_and_takes_the_number(self):
+        w = self._w()
+        rx = w.phone(r"\(?\+?\(?\d[\d\s()\-]{6,}\d", seven=True)
+        self.assertEqual(rx.sub("[telephone withheld]", "Registrars 2027-2028 ph 04 385 5999"),
+                         "Registrars 2027-2028 ph [telephone withheld]")
+        self.assertEqual(rx.sub("[telephone withheld]", "de la 20.000-25.000 lei, tel 0721 234 567"),
+                         "de la 20.000-25.000 lei, tel [telephone withheld]")
+        # the candidate may not start INSIDE an amount either: «20.» would be left, «000-25.000» taken
+        rx = w.phone(r"\+?\(?\d[\d\s().\-]{7,}\d", seven=True)
+        for t in ("de la 20.000-25.000 lei", "R$ 3.038,95 - 3.500,00"):
+            self.assertEqual(rx.sub("[telephone withheld]", t), t)
+
+    def test_jobsgovtnz_carries_no_local_year_guard_any_more(self):
+        src = open(os.path.join(SCRIPTS, "jobsgovtnz.py"), encoding="utf-8").read()
+        self.assertNotIn("YEARS", src)
+        self.assertNotIn("years(", src)
 
 
 if __name__ == "__main__":

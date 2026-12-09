@@ -517,6 +517,25 @@ PHONE_CUED = _cued()
 PHONE_SEVEN = r"(?<!\d)(?<!\d[\s.\-])\d(?:[\s.\-]?\d){6}(?![\s().\-]?\d)"
 
 
+# #1831 (2026-12-09): a RANGE is not a number someone dials. The bodies count characters, so a
+# range of two years («Surgery Registrars - 2027-2028», jobs.govt.nz; «Année 2026-2027», 5 of
+# 9 554 Latin titles) or of two amounts with thousands separators («20.000-25.000 lei», 2 of
+# the same 9 554) was withheld whole. Most adapters withhold with no spare callback (89 of
+# 115 calls), so the guard is in the expression: a candidate may not START on a whole range,
+# nor inside an amount's own digits when a range follows. Whole means nothing continues it:
+# «Registrars 2027-2028 04 385 5999» is one run and stays withheld.
+# - Years: 19xx/20xx, a dash, the second 0 to 5 after the first (ab's local guard of #1839,
+#   moved here) — «2027-1028», «2027-2099», «2020-2026» and «2027 2099» stay withheld.
+# - Amounts: 1 to 3 digits then groups of exactly 3 after «.» or «,» (and cents), on BOTH
+#   sides. A space is not a thousands separator here: telephones are grouped by spaces.
+_YEAR_RANGES = "|".join(f"{y}\\s*[-\u2013\u2014]\\s*(?:{'|'.join(str(y + k) for k in range(6) if y + k <= 2099)})"
+                        for y in range(1900, 2100))
+_AMOUNT = r"\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?"
+_RANGE_ENDS = r"(?![\s().\-]?\d)(?![.,]\d)"
+PHONE_NOT_A_RANGE = (r"(?!(?:" + _YEAR_RANGES + r"|" + _AMOUNT + r"\s*[-\u2013\u2014]\s*" + _AMOUNT + r")" + _RANGE_ENDS + r")"
+                     r"(?!(?<=\d[.,])[\d.,]*\s*[-\u2013\u2014]\s*" + _AMOUNT + _RANGE_ENDS + r")")
+
+
 def phone(body, not_after="", seven=False):
     """The adapter's own `body` between the shared ASCII bounds. `not_after`: currency signs
     that may not precede the number (an adapter's price guard) — anything else is refused.
@@ -530,5 +549,5 @@ def phone(body, not_after="", seven=False):
     extra = "".join(not_after)
     if seven:
         body = r"(?:" + body + r"|" + PHONE_SEVEN + r")"
-    return _re.compile(r"(?:(?<![" + PHONE_LEFT_CLASS + extra + r"])" + body + r"(?![A-Za-z_\d]))"
+    return _re.compile(r"(?:(?<![" + PHONE_LEFT_CLASS + extra + r"])" + PHONE_NOT_A_RANGE + body + r"(?![A-Za-z_\d]))"
                        r"|(?:" + PHONE_CUED + r")")
