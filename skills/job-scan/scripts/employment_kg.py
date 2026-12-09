@@ -48,7 +48,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from zoneinfo import ZoneInfo
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
@@ -65,7 +64,7 @@ MAX_PAGES = 50
 MAX_AGE = 60
 UNIT = {"week": 7, "month": 30, "year": 365}  # days per unit of a coarse form
 COARSE = {"недел": "week", "месяц": "month", "год": "year", "лет": "year"}
-TZ = ZoneInfo("Asia/Bishkek")
+TZ = datetime.timezone(datetime.timedelta(hours=6))  # Asia/Bishkek, UTC+6, no summer time since 2005
 RETRY_WAIT = 10
 sleep = time.sleep
 today = lambda: datetime.datetime.now(TZ).date()  # noqa: E731

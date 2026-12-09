@@ -40,7 +40,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from zoneinfo import ZoneInfo
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
@@ -54,7 +53,7 @@ HOST = "vanuatuwok.vu"
 BASE = "https://vanuatuwok.vu"
 LIST = BASE + "/jobs"
 MAX_PAGES = 30
-TZ = ZoneInfo("Pacific/Efate")
+TZ = datetime.timezone(datetime.timedelta(hours=11))  # Pacific/Efate, UTC+11, no summer time
 RETRY_WAIT = 10
 sleep = time.sleep
 today = lambda: datetime.datetime.now(TZ).date()  # noqa: E731

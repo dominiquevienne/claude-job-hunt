@@ -58,7 +58,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from zoneinfo import ZoneInfo
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
@@ -74,10 +73,23 @@ LIST = BASE + "/slobodna-radna-mjesta/"
 NEXT = re.compile(r"https://www\.zzzcg\.me/srm/\?e-page-[0-9a-f]+=\d+")
 MAX_PAGES = 300
 MAX_AGE = 60
-TZ = ZoneInfo("Europe/Podgorica")
 RETRY_WAIT = 10
 sleep = time.sleep
-today = lambda: datetime.datetime.now(TZ).date()  # noqa: E731
+today = lambda: local(datetime.datetime.now(datetime.timezone.utc))  # noqa: E731
+
+def eu_summer(utc):
+    """The EU summer-time rule (since 1996): from the last Sunday of March to the last Sunday of
+    October, 01:00 UTC both. Computed here because Windows ships no tz database (`ZoneInfo`
+    fails at import there, #1869's Windows jobs)."""
+    def last_sunday(month):
+        d = datetime.datetime(utc.year, month, 31, 1, tzinfo=datetime.timezone.utc)
+        return d - datetime.timedelta(days=(d.weekday() + 1) % 7)
+    return last_sunday(3) <= utc.astimezone(datetime.timezone.utc) < last_sunday(10)
+
+
+def local(utc):
+    """Europe/Podgorica's date: UTC+1, UTC+2 under the EU summer rule."""
+    return (utc.astimezone(datetime.timezone.utc) + datetime.timedelta(hours=2 if eu_summer(utc) else 1)).date()
 CARD = re.compile(r'class="elementor elementor-\d+ e-loop-item e-loop-item-(\d+) ([^"]*)"')
 ANCHOR = re.compile(r'<div class="e-load-more-anchor" data-page="(\d+)" data-max-page="(\d+)" data-next-page="([^"]*)"')
 LINK = re.compile(r'href="(https://www\.zzzcg\.me/oglas/(\d+)/)"')

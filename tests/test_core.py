@@ -79913,5 +79913,40 @@ class VanuatuWokWalksItsPagesAndMarksItsTenders(unittest.TestCase):
         self.assertNotIn("tender", mod.record("job", self._li("a", title="PROCUREMENT OFFICER")))
 
 
+class NoAdapterNeedsATimeZoneDatabase(unittest.TestCase):
+    """**#1869, 2026-12-09: four adapters failed to IMPORT on the Windows jobs.** `ZoneInfo("Asia/
+    Bishkek")` raises `ZoneInfoNotFoundError` there: Windows ships no tz database and `tzdata` is
+    not a dependency. A country without summer time is a fixed offset; the EU countries compute
+    the EU rule (last Sunday of March and of October, 01:00 UTC)."""
+
+    def test_no_script_imports_zoneinfo(self):
+        import ast
+        hits = []
+        for name in sorted(os.listdir(SCRIPTS)):
+            if not name.endswith(".py"):
+                continue
+            with open(os.path.join(SCRIPTS, name), encoding="utf-8") as f:
+                tree = ast.parse(f.read())
+            for node in ast.walk(tree):
+                mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) else []
+                hits += [name for m in mods if m and m.split(".")[0] == "zoneinfo"]
+        self.assertEqual(hits, [])
+
+    def test_the_eu_rule_turns_at_one_utc_on_the_last_sundays(self):
+        U = datetime.timezone.utc
+        for script in ("zzzcg.py", "cvmarket.py"):
+            spec = importlib.util.spec_from_file_location("_t1869_" + script[:-3], os.path.join(SCRIPTS, script))
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            for stamp, summer in (("2026-03-29T00:59", False), ("2026-03-29T01:00", True), ("2026-10-25T00:59", True),
+                                  ("2026-10-25T01:00", False), ("2027-03-28T01:00", True), ("2027-03-27T01:00", False)):
+                self.assertEqual(mod.eu_summer(datetime.datetime.fromisoformat(stamp).replace(tzinfo=U)), summer, (script, stamp))
+        zz = importlib.util.module_from_spec(importlib.util.spec_from_file_location("_t1869_zz", os.path.join(SCRIPTS, "zzzcg.py")))
+        zz.__spec__.loader.exec_module(zz)
+        self.assertEqual(zz.local(datetime.datetime(2026, 7, 1, 22, 30, tzinfo=U)), datetime.date(2026, 7, 2))
+        self.assertEqual(zz.local(datetime.datetime(2026, 12, 1, 22, 30, tzinfo=U)), datetime.date(2026, 12, 1))
+        self.assertEqual(zz.local(datetime.datetime(2026, 12, 1, 23, 0, tzinfo=U)), datetime.date(2026, 12, 2))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

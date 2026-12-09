@@ -43,7 +43,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from zoneinfo import ZoneInfo
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
@@ -55,7 +54,7 @@ from _withheld import is_date, withheld_a_contact
 
 HOST = "wokikik.com"
 BASE = "https://wokikik.com"
-TZ = ZoneInfo("Pacific/Efate")
+TZ = datetime.timezone(datetime.timedelta(hours=11))  # Pacific/Efate, UTC+11, no summer time
 MAX_PAGES = 40
 NEXT = re.compile(r'<a[^>]*href="(/\?page=(\d+))"[^>]*>\s*Next jobs\s*</a>')
 RETRY_WAIT = 10

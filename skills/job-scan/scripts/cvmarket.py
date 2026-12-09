@@ -30,7 +30,6 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import zoneinfo
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
@@ -46,19 +45,19 @@ SITES = {
            "list_name": "Visi darbo skelbimai",
            "ago": r">\s*(prieš\s+(\d+)\s*(min|val|d)\.?)\s*<", "label": r">\s*(prieš\s+[^<]{1,20}?)\s*<",
            "units": {"min": "minutes", "val": "hours", "d": "days"}, "words": {},
-           "tz": "Europe/Vilnius", "left": None},  # no «N days left» form observed in LT
+           "utc": 2, "left": None},  # no «N days left» form observed in LT
     "lv": {"host": "www.cvmarket.lv", "path": "/darba-piedavajumi", "country": "LV", "prefix": "cvmarket-lv",
            "list_name": "Darba piedāvājumi",
            "ago": r">\s*(pirms\s+(\d+)\s*(minūt|stund|dien)\w*)\s*<", "label": r">\s*(pirms\s+[^<]{1,24}?)\s*<",
            "units": {"minūt": "minutes", "stund": "hours", "dien": "days"},
            "words": {"vakardien": 1},  # «yesterday», seen on 16 of 125 LV ads on 2026-12-08
-           "tz": "Europe/Riga", "left": r">\s*atlikušas\s+(\d+)\s+dienas\s*<"},  # «3 days left», 2 of 125
+           "utc": 2, "left": r">\s*atlikušas\s+(\d+)\s+dienas\s*<"},  # «3 days left», 2 of 125
     "ee": {"host": "www.cvkeskus.ee", "path": "/toopakkumised", "country": "EE", "prefix": "cvkeskus",  # #1852
            "list_name": "Tööpakkumised",
            "ago": r">\s*((\d+)\s*(minut|tund|päev)\w*\s+tagasi)\s*<", "label": r">\s*([^<>]{1,24}?\s+tagasi)\s*<",
            "units": {"minut": "minutes", "tund": "hours", "päev": "days"},
            "words": {"päev tagasi": 1},  # «a day ago», no number — 21 of 125 EE ads on 2026-12-08
-           "tz": "Europe/Tallinn", "left": r">\s*(\d+)\s+päeva\s+jäänud\s*<"},  # «2 days left», 1 of 125
+           "utc": 2, "left": r">\s*(\d+)\s+päeva\s+jäänud\s*<"},  # «2 days left», 1 of 125
 }
 
 
@@ -79,6 +78,16 @@ DEFAULT_PAGES = 5
 RETRY_WAIT = 10
 sleep = time.sleep
 now = lambda: datetime.datetime.now(datetime.timezone.utc)  # noqa: E731
+
+def eu_summer(utc):
+    """The EU summer-time rule (since 1996): from the last Sunday of March to the last Sunday of
+    October, 01:00 UTC both. Computed here because Windows ships no tz database (`ZoneInfo`
+    fails at import there, #1869's Windows jobs)."""
+    def last_sunday(month):
+        d = datetime.datetime(utc.year, month, 31, 1, tzinfo=datetime.timezone.utc)
+        return d - datetime.timedelta(days=(d.weekday() + 1) % 7)
+    return last_sunday(3) <= utc.astimezone(datetime.timezone.utc) < last_sunday(10)
+
 ARTICLE = re.compile(r"(<article\b[^>]*\bdata-component-jobId=\"(\d+)\"[^>]*>.*?</article>)", re.S)  # the tag carries data-event
 HREF = re.compile(r'<a\s[^>]*?href="(/[^"?#]+-(\d+))"')
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -166,7 +175,8 @@ def record(jid, block):
     # forms observed — LV «atlikušas N dienas», EE «N päeva jäänud»; a deadline, never a posting date)
     left = re.search(SITE["left"], text) if SITE["left"] else None
     if left:
-        local = now().astimezone(zoneinfo.ZoneInfo(SITE["tz"])).date()
+        u = now().astimezone(datetime.timezone.utc)  # the country's date: EET, EEST under the EU rule
+        local = (u + datetime.timedelta(hours=SITE["utc"] + eu_summer(u))).date()
         r["valid_through"] = (local + datetime.timedelta(days=int(left.group(1)))).isoformat()
     a = AGO.search(text)
     if a:
