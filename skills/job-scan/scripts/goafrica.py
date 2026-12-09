@@ -2,7 +2,7 @@
 """GoAfrica (`www.goafricaonline.com`) — the jobs section of the African business
 directory, one country at a time: the adverts STILL OPEN, read newest first.
 
-  goafrica.py jobs --country ne|ga|cg|dj|ml [--limit N]
+  goafrica.py jobs --country ne|ga|cg|dj|ml|bj|bi|tg|cm|gn|bf [--limit N] [--days N]
 
 THE LIST AND ITS ORDER
 
@@ -22,14 +22,22 @@ each advert's own page carries a JSON-LD `JobPosting` with `validThrough`. On
 2026-05-18. **An expired advert is never emitted** (pilot's ruling, 2026-12-08,
 #1572).
 
-**WHERE THE WALK STOPS, AND WHY IT IS NOT «AT THE FIRST EXPIRED ADVERT».** The
-list is ordered by POSTING date, not by deadline: `job-20149` (newer) closed on
-18 May while `job-20146` (older) closed on 23 May. Stopping at the first
-expired advert could miss an older one still open. So the walk reads each
-advert's page newest first and stops after `STOP_AFTER_EXPIRED` (10) expired
-adverts IN A ROW — a declared bound, printed in the run line. An advert whose
-page declares no `validThrough` is not emitted either (its openness is not
-known) and is counted apart.
+**WHERE THE WALK STOPS: A WINDOW ON THE CARDS' POSTING DATE (#1957, 2026-12-09).**
+The list is ordered by POSTING date, not by deadline, and each card writes its own
+«Posté le 10 nov. 2026». The walk reads the advert pages of the cards newest first
+and **stops at the first card posted more than `WINDOW_DAYS` (180) days ago**;
+`--days N` widens or narrows it. The run line names the window.
+
+Why not «10 expired in a row» (the bound until 2026-12-09): measured by two FULL
+walks the same day, it lost open adverts that sit behind runs of expired ones.
+Guinea, 15:32–15:53Z: **76 open** in 586, where the old bound stopped at 14; all 76
+were posted within 168 days, so the 180-day window keeps every one. Benin,
+15:53–16:3xZ: **16 open** in 1 345, where the old bound stopped at 9; the window
+keeps 6, and **the 10 it leaves were all posted more than 180 days ago** (up to
+595), closing between 2027 and 9999. That gap is declared, not hidden: a user who
+wants them passes `--days`. A card whose date does not read is not a stop: its
+advert page is read. An advert whose page declares no `validThrough` is not emitted
+(its openness is not known) and is counted apart.
 
 **A RUN THAT FINDS NOTHING OPEN SAYS «0 open today»** with the newest advert,
 its posting date and its deadline, and exits 0: a dormant section is the
@@ -68,9 +76,12 @@ from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.goafricaonline.com"
-COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML"}   # the instances measured; others are not guessed
+COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML", "bj": "BJ", "bi": "BI", "tg": "TG", "cm": "CM", "gn": "GN", "bf": "BF"}   # the instances measured; others are not guessed
 PAGE_SIZE = 30                           # what the site's own pager steps by
-STOP_AFTER_EXPIRED = 10                  # expired adverts in a row before the walk stops
+WINDOW_DAYS = 180                        # #1957: the walk stops at the first card posted before today − this
+MONTHS = {"janv.": 1, "févr.": 2, "mars": 3, "avr.": 4, "mai": 5, "juin": 6, "juil.": 7, "août": 8,
+          "sept.": 9, "oct.": 10, "nov.": 11, "déc.": 12}   # the abbreviations the cards write (fr)
+POSTED = re.compile(r"Posté le (\d{1,2}) (\S+) (\d{4})")
 STATED = re.compile(r"(\d[\d\s ]*)\s+résultats")
 CARD = re.compile(r'href="(https://www\.goafricaonline\.com/([a-z]{2})/emploi/job-(\d+)-[^"#?]*)"')
 
@@ -80,7 +91,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 # #1572: what a `jobs` run must produce to count as working — title, url, ledger_id on every
 # advert emitted. **SCOPE: the adverts still open (`validThrough` today or later), read newest
-# first, the walk stopping after STOP_AFTER_EXPIRED expired adverts in a row.** Zero open is a
+# first, the walk stopping at the first card posted more than WINDOW_DAYS ago.** Zero open is a
 # run that held: «0 open today», exit 0 (as `kariyerkktc.py`).
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
@@ -142,6 +153,24 @@ def cards(page, cc):
     return out
 
 
+def card_dates(page, cc):
+    """{id: the card's «Posté le» date, or None} — the date written between a card's first link
+    and the next card's."""
+    starts = []
+    for m in CARD.finditer(page):
+        if m.group(2) == cc and m.group(3) not in {j for j, _ in starts}:
+            starts.append((m.group(3), m.start()))
+    out = {}
+    for k, (jid, at) in enumerate(starts):
+        end = starts[k + 1][1] if k + 1 < len(starts) else len(page)
+        d = POSTED.search(page, at, end)
+        try:
+            out[jid] = datetime.date(int(d.group(3)), MONTHS[d.group(2)], int(d.group(1))) if d else None
+        except (KeyError, ValueError):
+            out[jid] = None
+    return out
+
+
 def text(s):
     return re.sub(r"\s+", " ", html_mod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
@@ -174,11 +203,13 @@ def record(jid, url, page, cc):
     }
 
 
-def walk(cc, get, today, limit=None):
-    """Read the list newest first and each advert's page; return (open records, report)."""
-    rep = {"stated": None, "pages": 0, "read": 0, "expired": 0, "undated": 0,
-           "unreadable": 0, "newest": None, "stopped": None}
-    out, run, page = [], 0, 1
+def walk(cc, get, today, limit=None, days=WINDOW_DAYS):
+    """Read the list newest first and each advert's page, up to the first card posted before
+    today − `days`; return (open records, report)."""
+    cut = today - datetime.timedelta(days=days)
+    rep = {"stated": None, "pages": 0, "read": 0, "expired": 0, "undated": 0, "undated_cards": 0,
+           "unreadable": 0, "newest": None, "newest_card": None, "stopped": None, "cut": cut, "days": days}
+    out, page = [], 1
     while True:
         url = list_url(cc, page)
         code, body = get(url)
@@ -197,7 +228,17 @@ def walk(cc, get, today, limit=None):
                 die(f"{url}: «{rep['stated']} résultats» and no advert link — the page changed.",
                     EXIT_PARTIAL)
             break
+        dates = card_dates(body, cc)
         for jid, aurl in got:
+            posted = dates.get(jid)
+            if rep["newest_card"] is None:
+                rep["newest_card"] = (jid, posted)
+            if posted is None:
+                rep["undated_cards"] += 1
+            elif posted < cut:
+                rep["stopped"] = (f"the first card posted before {cut.isoformat()} (job-{jid}, "
+                                  f"{posted.isoformat()}), a window of {days} days")
+                return out, rep
             acode, apage = get(aurl)
             rep["read"] += 1
             rec = record(jid, aurl, apage, cc) if acode == 200 else None
@@ -209,16 +250,10 @@ def walk(cc, get, today, limit=None):
             closes = day(rec["closes"])
             if closes is None:
                 rep["undated"] += 1
-                run = 0
                 continue
             if closes < today:
                 rep["expired"] += 1
-                run += 1
-                if run >= STOP_AFTER_EXPIRED:
-                    rep["stopped"] = f"{STOP_AFTER_EXPIRED} expired adverts in a row"
-                    return out, rep
                 continue
-            run = 0
             out.append(rec)
             if limit and len(out) >= limit:
                 rep["stopped"] = f"--limit {limit}"
@@ -232,17 +267,20 @@ def walk(cc, get, today, limit=None):
 def cmd_jobs(a):
     cc = a.country
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    recs, rep = walk(cc, fetch, today, a.limit)
+    recs, rep = walk(cc, fetch, today, a.limit, a.days)
     for r in recs:
         print(json.dumps(r, ensure_ascii=False))
     n = rep["newest"]
     newest = (f"the first advert of the list (newest first), job-{n['id']}, posted {n['posted']}, "
-              f"closing {n['closes']}" if n else "no advert page read")
+              f"closing {n['closes']}" if n else
+              (f"no advert page read: the newest card, job-{rep['newest_card'][0]}, was posted "
+               f"{rep['newest_card'][1]}, before the window" if rep["newest_card"] else "no advert page read"))
     head = (f"0 open today — {newest}. A zero is the section's state, not a failure."
             if not recs else f"{len(recs)} open advert(s) emitted; {newest}.")
     note(f"{head} The list states {rep['stated']} résultats (every date); {rep['pages']} list "
          f"page(s), {rep['read']} advert page(s) read: {rep['expired']} expired, {rep['undated']} "
          f"without a deadline (not emitted), {rep['unreadable']} unreadable"
+         + (f"; {rep['undated_cards']} card(s) without a readable date (read)" if rep["undated_cards"] else "")
          + (f"; stopped: {rep['stopped']}" if rep["stopped"] else "") + ".")
     if rep["unreadable"] and rep["unreadable"] == rep["read"]:
         die("no advert page carried a JobPosting — the advert page changed; a misreading.",
@@ -258,6 +296,8 @@ def main():
     j = sub.add_parser("jobs", help="the open adverts of one country's section")
     j.add_argument("--country", required=True, choices=sorted(COUNTRIES))
     j.add_argument("--limit", type=int)
+    j.add_argument("--days", type=int, default=WINDOW_DAYS,
+                   help=f"stop at the first card posted more than N days ago (default {WINDOW_DAYS})")
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args()
     a.fn(a)
