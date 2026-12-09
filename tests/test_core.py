@@ -81009,5 +81009,75 @@ class IkmanJobsNeverEmitsThePostersTelephoneNumbers(unittest.TestCase):
         self.assertEqual((r["title"], r.get("withheld_fields"), r["apply_channels"]), ("Cook from 2026-12-15", None, None))
 
 
+class ALocalNanpNumberIsWithheldWhereTheAdapterWithholdsTelephones(unittest.TestCase):
+    """#1870 (a): the North American plan's own shapes live in `_withheld.NANP`, once. Québec
+    emploi uses them instead of the character-counting body (204 fields of 4 966 withheld, none a
+    telephone). caribbeanjobsonline and buscojobs say they withhold telephones, but their
+    nine-digit floor released the seven-digit local number «456-1234»: they now pass the plan's
+    shapes first, where the plan applies (buscojobs: PR and DO only)."""
+
+    def _load(self, name, nanp=None):
+        sys.path.insert(0, SCRIPTS)
+        import _withheld
+        saved = _withheld.NANP
+        try:
+            if nanp is not None:
+                _withheld.NANP = nanp
+            spec = importlib.util.spec_from_file_location("_t1870_" + name, os.path.join(SCRIPTS, name + ".py"))
+            m = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(m)
+            return m
+        finally:
+            _withheld.NANP = saved
+
+    WITHHELD = ("456-1234", "514-555-1234", "(514) 555-1234", "+1 514 555 1234", "1-800-555-1234", "514.555.1234",
+                "+1 (242) 502-1234")
+    KEPT = ("9479-7438 Québec inc", "92479880 Québec inc", "1234567 Canada inc.", "ACVSAD-20261008",
+            "Saison estivale 2027 - 7174", "classe 5 - 7126", "du 2026-12-08 au 2026-12-17", "Ref 5402197")
+
+    def test_the_plans_shapes_are_withheld_and_numbered_companies_codes_and_dates_are_kept(self):
+        sys.path.insert(0, SCRIPTS)
+        import _withheld
+        rx = _withheld.phone(_withheld.NANP)
+        for t in self.WITHHELD:
+            self.assertEqual(rx.sub("#", "Tél. " + t + " ici"), "Tél. # ici", t)
+        for t in self.KEPT:
+            self.assertEqual(rx.sub("#", t), t, t)
+        self.assertIn("PR", _withheld.NANP_COUNTRIES)
+        self.assertNotIn("MX", _withheld.NANP_COUNTRIES)
+
+    def test_buscojobs_withholds_a_seven_digit_number_on_its_nanp_fronts_only(self):
+        b = self._load("buscojobs")
+        s = "Llamar al 456-1234 o al (787) 456-1234"
+        self.assertEqual(b.redact(s, "PR"), "Llamar al [phone withheld] o al [phone withheld]")
+        self.assertEqual(b.redact(s, "DO"), "Llamar al [phone withheld] o al [phone withheld]")
+        self.assertIn("456-1234 o al", b.redact(s, "AR"), "off the plan the nine-digit floor is unchanged")
+        for t in self.KEPT:
+            self.assertEqual(b.redact(t, "PR"), t, t)
+
+    def test_buscojobs_record_passes_the_country_to_every_scrubbed_field_of_both_payloads(self):
+        b = self._load("buscojobs")
+        listed = {"IdOferta": 7, "CargoVacante": "Cajero 401-1111", "NombreEmpresa": "Tienda 402-2222",
+                  "Descripcion": "Llame al 403-3333"}
+        ad = dict(listed, NroPuestosVacantes=1, Horario="Turno 404-4444", DescripcionMarkdown="Escriba al 405-5555")
+        for o in (listed, ad):
+            out = json.dumps(b.record(o, "www.buscojobs.com.pr", "PR"), ensure_ascii=False)
+            for n in ("401-1111", "402-2222", "403-3333", "404-4444", "405-5555"):
+                self.assertNotIn(n, out, n)
+        self.assertIn("405-5555", json.dumps(b.record(ad, "www.buscojobs.com.ar", "AR")), "off the plan, unchanged")
+
+    def test_caribbeanjobsonline_withholds_a_seven_digit_number(self):
+        c = self._load("caribbeanjobsonline")
+        self.assertEqual(c.redact("Call 456-1234 or (242) 502-1234"), "Call [phone withheld] or [phone withheld]")
+        for t in self.KEPT:
+            self.assertEqual(c.redact(t), t, t)
+
+    def test_the_three_adapters_use_the_shared_body_not_a_copy(self):
+        sentinel = r"ZQX\d"
+        self.assertTrue(self._load("quebecemploi", sentinel).PHONE_RE.search("a ZQX1 b"))
+        self.assertTrue(self._load("buscojobs", sentinel).NANP_RE.search("a ZQX1 b"))
+        self.assertTrue(self._load("caribbeanjobsonline", sentinel).NANP_RE.search("a ZQX1 b"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

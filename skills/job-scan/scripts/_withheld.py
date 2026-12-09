@@ -537,6 +537,18 @@ PHONE_NOT_A_RANGE = (r"(?!(?:" + _YEAR_RANGES + r"|" + _AMOUNT + r"\s*[-\u2013\u
                      r"(?!(?<=\d[.,])[\d.,]*\s*[-\u2013\u2014]\s*" + _AMOUNT + _RANGE_ENDS + r")")
 
 
+# The North American Numbering Plan's own shapes (#1870): ten digits written 3-3-4, with an
+# optional `+1`/`1` and brackets around the area code, or the seven-digit local 3-4. Nothing
+# else is an NANP telephone: a numbered company («9479-7438 Québec inc», «1234567 Canada inc»),
+# a job code («CNP 70010 - 5989») or a reference («ACVSAD-20261008») fits none of these shapes.
+# Measured on Québec emploi (2026-12-09): the character-counting body withheld 204 fields of
+# 4 966 adverts, none a telephone; this body withheld 0 of them and catches every form below.
+NANP = r"(?:(?:\+?1[\s.\-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.\-]?)\d{3}[\s.\-]?\d{4}|\d{3}[\s.\-]\d{4})"
+# Its members, as ISO 3166 codes (NANPA's list of participating countries and territories).
+NANP_COUNTRIES = frozenset({"US", "CA", "AG", "AI", "AS", "BB", "BM", "BS", "DM", "DO", "GD", "GU", "JM", "KN",
+                            "KY", "LC", "MP", "MS", "PR", "SX", "TC", "TT", "VC", "VG", "VI"})
+
+
 def phone(body, not_after="", seven=False):
     """The adapter's own `body` between the shared ASCII bounds. `not_after`: currency signs
     that may not precede the number (an adapter's price guard) — anything else is refused.

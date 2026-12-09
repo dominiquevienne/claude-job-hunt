@@ -102,6 +102,12 @@ SUMMARY_RE = re.compile(r'<div class="[^"]*vacDetails-job-summary">(.*?)</div>',
 DETAILS_RE = re.compile(r'<div class="[^"]*vacDetails-job-details">(.*?)</div>\s*</div>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d", seven=True)
+# 19 of the 28 territories are on the NANP plan, where a local number is SEVEN digits,
+# «456-1234», which the nine-digit floor below lets through: the plan's own shapes are withheld
+# as well (#1870), on every territory. The nine others (Aruba, Belize, Guyana, Suriname…) also
+# write their local numbers in seven digits, so there the 3-4 shape is a telephone all the same;
+# and the ad page names no territory at all.
+NANP_RE = _withheld.phone(_withheld.NANP)
 KEYS = {"organisation": "employer", "reference": "reference", "contract type": "contract", "industries": "industry", "location": "location",
         "salary & benefits": "salary_text", "date posted": "posted", "expiry date": "valid_through"}
 
@@ -186,6 +192,7 @@ def clean(s):
 
 def redact(s):
     s = EMAIL_RE.sub("[e-mail withheld]", s or "")
+    s = NANP_RE.sub("[phone withheld]", s)      # first, so «(787) 456-1234» goes whole
     return PHONE_RE.sub(lambda m: "[phone withheld]" if sum(c.isdigit() for c in m.group(0)) >= 9 else m.group(0), s)
 
 
