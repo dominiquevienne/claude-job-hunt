@@ -81530,5 +81530,50 @@ class JordanJobsReadsItsListAgainstItsCountAndPointsSajjilRepostsAtSajjil(unitte
         self.assertIn("page 2: HTTP 503", err)
 
 
+class TheSudaneseJobSearchNodeListsUnderItsOwnPathAndAdvertsAreUnescapedOnce(unittest.TestCase):
+    """#1906, measured LIVE 2026-12-09 08:46Z: `sudanjobsearch.com` 671 of 671, listed at
+    `/job-vacancy-in-sudan/` (with «in», read from its home page — not the siblings' shape),
+    its own marks (592/671, «SSP» against `SDG`). And the site escapes its JobPosting title
+    TWICE («Banking &amp;#038; Finance»): `ad` unescapes until stable. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+    H, P = "sudanjobsearch.com", "/job-vacancy-in-sudan/"
+
+    def test_the_sudanese_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = self.H, self.P
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "sd"], lambda url: (
+            (200, self._N._page(H, P, [1, 2], 2)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 2, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("sudanjobsearch:1", "SD"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Sudan", "#1906", "592 of 671", "SDG"):
+            self.assertIn(want, sig)
+        self.assertNotIn("Tunisia", sig)
+
+    def test_a_title_escaped_twice_by_the_site_is_unescaped_until_stable(self):
+        mod = self._mod()
+        self.assertEqual(mod.plain("Banking &amp;#038; Finance"), "Banking & Finance")
+        self.assertEqual(mod.plain("R&amp;D"), "R&D")
+        self.assertEqual(mod.plain("AT&T – plain"), "AT&T – plain")
+        self.assertEqual(mod.plain("&amp;amp;amp;amp;"), "&amp;")       # three passes at most
+        self.assertIsNone(mod.plain(None))
+
+    def test_the_ad_path_gives_the_unescaped_title_employer_and_place(self):
+        mod = self._mod()
+        url = f"https://{self.H}/job/role-9/"
+        ld = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"JobPosting",'
+              '"title":"Analyst Job Vacancy in Omdurman, Sudan \\u2013 Banking &amp;#038; Finance",'
+              '"hiringOrganization":{"@type":"Organization","name":"A &amp;#038; B"},'
+              '"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Wad &amp;#038; Madani"}},'
+              '"datePosted":"2026-12-06","baseSalary":{"@type":"MonetaryAmount","currency":"SDG","value":{"@type":"QuantitativeValue"}}}</script>')
+        code, rows, err, sent = self._run(mod, ["ad", "--url", url], lambda u: (200, ld))
+        self.assertEqual((code, sent), (0, [url]), err)
+        self.assertEqual((rows[0]["title"], rows[0]["company"], rows[0]["place"]),
+                         ("Analyst Job Vacancy in Omdurman, Sudan – Banking & Finance", "A & B", "Wad & Madani"))
+        self.assertEqual(rows[0]["country"], "SD")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
