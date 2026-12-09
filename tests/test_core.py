@@ -79442,5 +79442,150 @@ class ZzzcgWalksEveryPageAndCountsWhatItsPagerHides(unittest.TestCase):
         self.assertIn("1 page(s); the list states no page count", err)
 
 
+class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
+    """**`employment_kg.py`, 2026-12-09 (#1861).** `/vacancies` states «Всего N вакансий» and
+    carries no ad; the site's `js/common.js` fetches `/ajax/vacancies?<four empty fields>&page=N`.
+    The pilot's decision (d): ask that, WITHOUT `X-Requested-With`; a refusal falls back to a tab,
+    never to the header. Hidden markers give the total and whether more remain."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_employment_kg", os.path.join(SCRIPTS, "employment_kg.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.today = lambda: datetime.date(2026, 12, 9)
+        return mod
+
+    @staticmethod
+    def _card(i, title="Финансовый аналитик", employer="A Plus Development ", age="Опубликована\n\n 18 часов назад\n\n ",
+              salary='<span>от 80000 сом</span><br>\n<span>до 90000 сом</span><br>', city="Бишкек", active=""):
+        emp = f"<span>{employer}</span>" if employer is not None else ""
+        return (f'<li class="\n\n {active}\n\n">\n <a href="https://employment.kg/vacancies/{i}" target="_blank">\n </a>\n'
+                f' <div class="img-wrapper">\n <img src="https://placehold.it/65x65" alt="">\n </div>\n'
+                f' <div class="name col-md-7 ">\n\n <p>{title}</p>\n\n {emp}\n </div>\n'
+                f' <div class="salary">\n {salary}\n </div>\n <div class="maps">\n <span>{city}</span>\n </div>\n'
+                f' <div class="time">\n <div class="index-box">\n <span>полная занятость</span>\n </div>\n'
+                f' <p>{age}</p>\n </div>\n </li>\n')
+
+    @classmethod
+    def _page(cls, ids, total=4, more=1, **kw):
+        return ('<ul class="main-page-vacancies-list">' + "".join(cls._card(i, **kw) for i in ids) + '</ul>'
+                f'<div class="total" style="display: none;">{total} вакансий</div>'
+                f'<div class="show_load_more" style="display: none;">{more}</div>')
+
+    def _run(self, mod, pages, n=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, pages=n))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    C = "https://employment.kg/ajax/vacancies?query=&city_id=&scope_id=&busyness_id=&page={}"
+
+    def test_the_call_is_the_scripts_own_and_the_walk_ends_on_the_hidden_zero(self):
+        mod = self._mod()
+        P1, P2 = self.C.format(1), self.C.format(2)
+        recs, raw, err, code, asked = self._run(mod, {P1: (200, self._page([4, 3])), P2: (200, self._page([2, 1], more=0))})
+        self.assertEqual((code, asked), (0, [P1, P2]))
+        self.assertEqual([r["id"] for r in recs], ["4", "3", "2", "1"])
+        r = recs[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["salary"], r["city"], r["employment"],
+                          r["age_label"], r["posted"], r["country"]),
+                         ("employment_kg:4", "https://employment.kg/vacancies/4", "Финансовый аналитик", "A Plus Development",
+                          "от 80000 сом до 90000 сом", "Бишкек", "полная занятость", "Опубликована 18 часов назад",
+                          "2026-12-09", "KG"))
+        self.assertIn("2 page(s) of the list's call: 4 distinct ad(s) read; the list states 4 — equal.", err)
+        self.assertNotIn("placehold", raw)
+        self.assertEqual(mod.CALL.format(1), P1)
+
+    def test_published_and_updated_dates_and_coarse_labels(self):
+        mod = self._mod()
+        r = mod.record("u", "7", self._card(7, age="Опубликована\n 3 дня назад\n"))
+        self.assertEqual((r["posted"], r["age_label"]), ("2026-12-06", "Опубликована 3 дня назад"))
+        r = mod.record("u", "7", self._card(7, age="Обновлена 1 день назад"))
+        self.assertEqual((r.get("updated"), "posted" in r), ("2026-12-08", False))
+        r = mod.record("u", "7", self._card(7, age="Опубликована 21 дней назад"))
+        self.assertEqual(r["posted"], "2026-11-18")
+        r = mod.record("u", "7", self._card(7, age="Опубликована 40 минут назад"))
+        self.assertEqual(r["posted"], "2026-12-09")
+        for coarse in ("3 недели", "неделю", "месяц"):
+            r = mod.record("u", "7", self._card(7, age=f"Опубликована {coarse} назад"))
+            self.assertEqual((r["age_label"], "posted" in r, "updated" in r), (f"Опубликована {coarse} назад", False, False))
+        r = mod.record("u", "7", self._card(7, employer=None, salary="<span>зарплата не указана</span>"))
+        self.assertEqual((r["employer"], r["salary"]), (None, "зарплата не указана"))
+        self.assertIsNone(mod.record("u", "7", "<p>no name block</p>"))
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("0555 123 456", "+996 555 123 456", "0312 123456", "+996555123456"):
+            r = mod.record("u", "7", self._card(7, title=f"Кассир, тел {phone}", employer="Магазин x@y.kg"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+            self.assertTrue(r["contacts_withheld"])
+        r = mod.record("u", "7", self._card(7, title="Кассир 09.12.2026"))
+        self.assertNotIn("withheld_fields", r)
+
+    def test_short_over_stale_partial_sample_zero_and_a_refused_call(self):
+        mod = self._mod()
+        P1, P2 = self.C.format(1), self.C.format(2)
+        recs, raw, err, code, asked = self._run(mod, {P1: (200, self._page([4, 3], total=6)), P2: (200, self._page([4, 3], total=6))})
+        self.assertEqual((code, len(recs)), (0, 2))
+        self.assertIn("the list states 6 — **short by 4**; page 2 brought nothing new.", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P1: (200, self._page([4, 3, 2], total=2, more=0))})
+        self.assertIn("the list states 2 — **over by 1**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P1: (200, self._page([4, 3], total=6)), P2: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 2))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P1: (200, self._page([4, 3], total=6)), P2: (200, self._page([2, 1], total=6))}, n=1)
+        self.assertEqual((code, len(recs), asked), (0, 2, [P1]))
+        self.assertIn("a SAMPLE of the first 1 page(s); the list states 6", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P1: (200, self._page([], total=0, more=0))})
+        self.assertEqual((code, recs, asked), (0, [], [P1]))
+        self.assertIn("the list states 0 — equal", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P1: (403, "")})
+        self.assertEqual((code, asked), (mod.EXIT_BROKEN, [P1]))
+        self.assertIn("never retried with a header", err)
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {P1: (200, "<ul></ul>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [P1, P1], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {P1: (200, self._page([4], more=0).replace('class="total"', 'class="t"'))})
+        self.assertIn("the list states no total", err)
+
+    def test_no_header_but_the_projects_own_identity_is_sent(self):
+        mod = self._mod()
+        seen = []
+
+        class R:
+            headers = {}
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return b""
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+        mod.gate = lambda url: None
+        mod._PACE = types.SimpleNamespace(wait=lambda: None)
+        mod._gated = types.SimpleNamespace(urlopen=lambda req, timeout: seen.append(dict(req.header_items())) or R())
+        mod.decode_body = lambda raw, headers: ("", None)
+        mod.get(self.C.format(1))
+        self.assertNotIn("X-requested-with", seen[0])
+        self.assertEqual(seen[0]["User-agent"], mod.UA)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

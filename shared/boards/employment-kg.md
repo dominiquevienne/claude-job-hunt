@@ -1,28 +1,45 @@
-# Board measurement — employment.kg (Kyrgyzstan): a national board — **«Всего 59 вакансий» stated, and the list's HTML carries no ad: a script call fills it**; no adapter yet, the route awaits the pilot's decision (#1861)
+# Board adapter — employment.kg (Kyrgyzstan): a national board — `employment_kg.py list`, **the list read from the call the site's own script writes, against the total it states: 59 = 59 on 3 pages**
 
 <!-- verified: 2026-12-09 -->
 
 <!-- hosts: employment.kg -->
-<!-- script: none -->
+<!-- script: employment_kg.py -->
 <!-- countries: KG -->
-<!-- content: indeterminate · **`/vacancies` (200, 15 862 B) states «Всего 59 вакансий» and carries 0 ad links: its `filtered_container` is filled by `js/common.js` through `$.get('/ajax/vacancies', form + "&page=N")`, never composed; the home page links the 3 newest ads, the HTML site map none; 2026-12-09 03:55:37–03:57 UTC** — 59 is the page's statement, not a read · 2026-12-09 -->
-<!-- witness: «Всего 59 вакансий» on `/vacancies`, 2026-12-09 03:55:51 UTC — stated, not yet read against · 2026-12-09 -->
+<!-- content: measured · **`employment_kg.py list` read `/ajax/vacancies?query=&city_id=&scope_id=&busyness_id=&page=1…3` on 2026-12-09 04:00:12–04:00:17 UTC: 59 rows, 59 distinct ads, equal to the hidden «59 вакансий»** — title, salary, city, employment type and age label on 59 of 59, employer on 58 (the board's card for 33654 carries none); 57 «Опубликована», 2 «Обновлена»; dated to the day: 23 `posted`, 1 `updated`; 35 kept as weeks/months labels; Бишкек 40, Каракол 8, Ош 6; contacts withheld on 0 · 2026-12-09 -->
+<!-- witness: «Всего 59 вакансий» on `/vacancies` and `<div class="total">59 вакансий` in the call's answer, read equal; `show_load_more` 1, 1, 0 on pages 1–3 · 2026-12-09 -->
 
-**Measured 2026-12-09 for Kyrgyzstan's second-adapter level; issue #1861.** The address
-comes from a search result naming an ad page of the board (`employment.kg/vacancies/30740`);
-nothing was composed.
+**Kyrgyzstan's third adapter, after `lalafo_kg.py` and `diesel_elcat.py`. Measured
+2026-12-09 03:55:37–04:00:17 UTC; issue #1861.** The address comes from a search result
+naming an ad page of the board (`employment.kg/vacancies/30740`); nothing was composed.
 
 ```
 rules        /robots.txt   «User-agent: * / Disallow:» — everything open (certain);
-                           no Crawl-delay, no Sitemap
-the list     /vacancies    «Всего 59 вакансий», an empty `filtered_container`, and
-                           «Показать еще» (data-page="1") — the cards come from a script
-the ad page  /vacancies/<id>   title, employer, city, salary, employment type,
-                           «Опубликована N дней назад», «Истёк срок подачи заявок» when
-                           closed — and the contact's TELEPHONE, never emitted
+                           no Crawl-delay — the pace is ours, 2 s; no Sitemap
+the list     /vacancies    «Всего 59 вакансий», an empty `filtered_container`, «Показать еще»
+the call     /ajax/vacancies?query=&city_id=&scope_id=&busyness_id=&page=N
+                           — written by the site's js/common.js: 20 `<li>` cards a page,
+                           hidden `total` and `show_load_more` (0 on the last page)
+the ad page  /vacancies/<id>   the contact's TELEPHONE — never opened
 ```
 
-**Why no adapter yet.** The only list is the one the site's own script fetches; reading it
-over HTTP means composing that call. North Macedonia's public service raised the same class
-(#1855, the pilot's decision (c): a browser tab that clicks the page's own button, never a
-composed call). The decision is the pilot's, written on #1861.
+**Why the call, and on what condition.** The list page's HTML carries no ad; the site's own
+script asks `$.get('/ajax/vacancies', form.serialize() + "&page=" + page)` with the form's four
+fields empty. **The pilot's decision (d), 2026-12-09 (#1861)**: the address is written by the
+site's script itself — not a library's internals, as North Macedonia's DevExpress callback was
+(#1855, a tab there) — so it is read over HTTP. **On one condition**: jQuery adds
+`X-Requested-With` on its own; **the call answered without it** (200, 20 cards, 03:59:25 UTC),
+so it is not sent, and if the call ever stops answering without it the header is NOT added —
+the run exits 2 and says the fallback is a tab.
+
+**The age.** Each card says «Опубликована» (published) or «Обновлена» (updated) «N … назад»:
+the words are kept verbatim in `age_label`; minutes and hours give today's date and «N
+дней» N days back (Asia/Bishkek), under `posted` or `updated` as the card says; «неделю»,
+«N недели» and «месяц» are too coarse for a date and stay a label.
+
+**Fields.** `id` and `ledger_id` (`employment_kg:<id>`), `url`, `title`, `employer`, `salary`
+as shown («от 43000 сом до 87450 сом», «зарплата не указана»), `city`, `employment`,
+`age_label`, `posted` or `updated`. Title and employer are scrubbed of telephones and e-mails.
+
+**Exit codes.** 2: the first call in error (never retried with the header), or no card and
+no stated zero (an empty answer is read twice, ten seconds apart). 6: a later page in error;
+the rows read are printed. 7/8: the rules refuse or cannot be read.
