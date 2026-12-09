@@ -16,7 +16,12 @@ ILO document puts it at about 90 000 vacancies a day (an old figure, not measure
 name (`busquedaSinSesion`), but it is a POST that the site's XSRF interceptor equips with a token.
 **That is the class where we stop and report before reading or coding.**
 
-**Next, the pilot's to decide:** a tab where the site makes its own calls, or nothing.
+**Tab, 2026-12-09 (pilot's (a), one navigation, no click; closed before 20:02Z):** `/PortalDigital` was
+served with no sign-in and no challenge. It shows «Ofertas de empleo actuales **62,638**» and a
+`<button>` «list» (no href). The calls the page made itself, read from its `performance` entries, were
+`/api/Login/homeSinSesion`, `/api/OfertaEmpleo/consultaOfertasEntidad` and `/api/version`. **No search
+call was made**, because nothing was clicked. The list sits behind that button or behind the «¿Qué?
+/ ¿Dónde?» form. Neither was used: that is the pilot's decision.
 
 **Never:** sign-in, «Busco empleo» registration, the CURP calls, `/Persona/verCV`, candidate searches,
 any borrowed header or token.
