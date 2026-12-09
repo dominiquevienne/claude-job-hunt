@@ -81887,5 +81887,106 @@ class VacancyMailNeverEmitsAnAdvertPastTheClosingDateItsCardStates(unittest.Test
         self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
 
 
+class TwoMozambicanWordPressBoardsEmitOnlyTheAdvertsStillOpenByTheEarlierDate(unittest.TestCase):
+    """#1920 / #1921, measured LIVE 2026-12-09: emprego.co.mz and Sovagas declare job sitemaps
+    that are an ARCHIVE (back to 2013 / 2023). The window bounds what is read; each advert's
+    JobPosting decides; the closing date is the EARLIER of `validThrough` and the page's own
+    («Expira 26.12.2026» / «Prazo dezembro 15, 2026»). Shapes INVENTED on the live ones."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1920_vz", os.path.join(SCRIPTS, "vagasmz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: {"allowed": True}
+        return mod
+
+    @staticmethod
+    def _ad(title, valid=None, shown=""):
+        vt = f',"validThrough":"{valid}"' if valid else ""
+        return (f'<script type="application/ld+json">{{"@context":"https://schema.org","@type":"JobPosting",'
+                f'"title":"{title}","datePosted":"2026-12-01","hiringOrganization":{{"@type":"Organization","name":"Org"}},'
+                f'"jobLocation":{{"@type":"Place","address":"Maputo"}}{vt}}}</script><div>{shown}</div>')
+
+    def _run(self, mod, host, answers, today="2026-12-09", days=60):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return answers.get(url, (404, ""))
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(host=host, days=days, limit=None), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_window_bounds_what_is_read_and_an_expired_advert_is_not_emitted(self):
+        mod = self._mod()
+        S = "https://sovagas.co.mz"
+        idx = (f"<sitemapindex><sitemap><loc>{S}/job_listing-sitemap9.xml</loc><lastmod>2026-12-09T09:25:29+00:00</lastmod></sitemap>"
+               f"<sitemap><loc>{S}/job_listing-sitemap2.xml</loc><lastmod>2023-02-01T05:04:50+00:00</lastmod></sitemap>"
+               f"<sitemap><loc>{S}/resume-sitemap.xml</loc><lastmod>2026-12-06T12:56:21+00:00</lastmod></sitemap></sitemapindex>")
+        sm = (f"<urlset><url><loc>{S}/vaga/a/</loc><lastmod>2026-12-09T09:00:00+00:00</lastmod></url>"
+              f"<url><loc>{S}/vaga/b/</loc><lastmod>2026-12-05T09:00:00+00:00</lastmod></url>"
+              f"<url><loc>{S}/vaga/c/</loc><lastmod>2026-12-04T09:00:00+00:00</lastmod></url>"
+              f"<url><loc>{S}/vaga/old/</loc><lastmod>2026-08-01T09:00:00+00:00</lastmod></url></urlset>")
+        answers = {f"{S}/sitemap_index.xml": (200, idx), f"{S}/job_listing-sitemap9.xml": (200, sm),
+                   f"{S}/vaga/a/": (200, self._ad("A", "2026-12-14T23:59:59+02:00", "Prazo dezembro 15, 2026")),
+                   f"{S}/vaga/b/": (200, self._ad("B", "2026-12-08T23:59:59+02:00")),
+                   f"{S}/vaga/c/": (200, self._ad("C"))}
+        code, rows, err, sent = self._run(mod, "sovagas", answers)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn(f"{S}/resume-sitemap.xml", sent)          # CVs are never read
+        self.assertNotIn(f"{S}/job_listing-sitemap2.xml", sent)    # outside the window
+        self.assertNotIn(f"{S}/vaga/old/", sent)
+        self.assertEqual([r["id"] for r in rows], ["a", "c"])       # b closed yesterday
+        self.assertEqual((rows[0]["closes"], rows[0]["valid_through_ldjson"], rows[0]["closes_as_shown"]),
+                         ("2026-12-14", "2026-12-14", "2026-12-15"))
+        self.assertIsNone(rows[1]["closes"])
+        self.assertIn("1 past their closing date (not emitted), 1 without one (emitted)", err)
+
+    def test_the_earlier_date_wins_whichever_side_it_is_on(self):
+        mod = self._mod()
+        r = mod.record("emprego-co-mz", "MZ", "https://www.emprego.co.mz/vaga/x/",
+                       self._ad("X", "2026-12-26", "Publicado 09.12.2026 Expira 20.12.2026"))
+        self.assertEqual((r["closes"], r["valid_through_ldjson"], r["closes_as_shown"]), ("2026-12-20", "2026-12-26", "2026-12-20"))
+        r = mod.record("sovagas", "MZ", "https://sovagas.co.mz/vaga/y/", self._ad("Y", "2026-12-14T23:59:59+02:00", "Prazo dezembro 15, 2026"))
+        self.assertEqual(r["closes"], "2026-12-14")
+
+    def test_the_shown_date_is_parsed_and_a_wrong_shape_gives_none(self):
+        mod = self._mod()
+        self.assertEqual(mod.shown("<p>Expira 3.1.2027</p>"), "2027-01-03")
+        self.assertEqual(mod.shown("<p>Prazo março 2, 2027</p>"), "2027-03-02")
+        for bad in ("<p>Expira 31.02.2027</p>", "<p>Prazo brumaire 2, 2027</p>", "<p>Publicado 09.12.2026</p>"):
+            self.assertIsNone(mod.shown(bad), bad)
+
+    def test_with_no_date_field_the_deadline_written_in_the_text_decides(self):
+        """The live Sovagas advert (2026-12-09): no validThrough, no «Prazo» field, and
+        «Prazo para o envio das candidaturas: 27 de Outubro de 2026» in its body."""
+        mod = self._mod()
+        page = self._ad("P", None, "<p>Prazo para o envio das candidaturas: 27 de Outubro de 2026 NB: …</p>")
+        r = mod.record("sovagas", "MZ", "https://sovagas.co.mz/vaga/p/", page)
+        self.assertEqual((r["closes"], r["closes_in_text"]), ("2026-10-27", "2026-10-27"))
+        self.assertEqual(mod.in_text("<p>Até 2 anos de experiência; 3 de março de 2027</p>"), None)
+        self.assertEqual(mod.in_text("<p>Maputo, aos 13 de Novembro de 2026 Validade: 13 de Dezembro de 2026</p>"), "2026-12-13")
+        self.assertEqual(mod.in_text("<p>no prazo de 30 dias, contado a partir da data da última publicação</p>"), None)
+        # a structured date wins over the text; the text is not even read then
+        r = mod.record("sovagas", "MZ", "u", self._ad("Q", "2026-12-20", "<p>Prazo: 1 de Janeiro de 2026</p>"))
+        self.assertEqual((r["closes"], r["closes_in_text"]), ("2026-12-20", None))
+
+    def test_a_page_without_a_jobposting_is_unreadable_and_the_run_is_partial(self):
+        mod = self._mod()
+        E = "https://www.emprego.co.mz"
+        idx = f"<sitemapindex><sitemap><loc>{E}/job-sitemap25.xml</loc><lastmod>2026-12-09</lastmod></sitemap></sitemapindex>"
+        sm = (f"<urlset><url><loc>{E}/vaga/a/</loc><lastmod>2026-12-09</lastmod></url>"
+              f"<url><loc>{E}/vaga/b/</loc><lastmod>2026-12-09</lastmod></url></urlset>")
+        answers = {f"{E}/sitemap_index.xml": (200, idx), f"{E}/job-sitemap25.xml": (200, sm),
+                   f"{E}/vaga/a/": (200, self._ad("A", "2026-12-26")), f"{E}/vaga/b/": (200, "<html>no posting</html>")}
+        code, rows, err, sent = self._run(mod, "emprego", answers)
+        self.assertEqual((code, [r["id"] for r in rows]), (6, ["a"]))
+        self.assertIn("1 unreadable", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
