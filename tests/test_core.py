@@ -11278,8 +11278,9 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
 
     def test_the_three_sections_of_1961_are_declared_and_read_under_their_own_path(self):
         """2026-12-09: chad/en, namibia/en, south-sudan/en (#1961, read from the root by ab) and
-        tanzania/en (#1969, its section page links its own list)."""
-        for cc, sec in (("TD", "chad/en"), ("NA", "namibia/en"), ("SS", "south-sudan/en"), ("TZ", "tanzania/en")):
+        tanzania/en (#1969, its section page links its own list); congo/fr (#2001, named in search
+        results, exercised by ab: 39 of 39)."""
+        for cc, sec in (("TD", "chad/en"), ("NA", "namibia/en"), ("SS", "south-sudan/en"), ("TZ", "tanzania/en"), ("CG", "congo/fr")):
             B = "https://africarrieres.com/%s/emplois" % sec
             rows, err, seen = self._run({B: '<p>1 jobs found</p><a href="%s/poste-a">x</a>' % B,
                                          B + "/poste-a": self._offer("Poste A", "2099-12-25")}, country=cc)
