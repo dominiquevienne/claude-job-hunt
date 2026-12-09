@@ -82805,5 +82805,83 @@ class RobotsRanksTheLongerRuleNotTheLongerMatch(unittest.TestCase):
         self.assertEqual(_robots._priority("/z", "/pq"), -1)
 
 
+
+class HabrCareerWalksTheListsOwnPagerAndNamesItsCap(unittest.TestCase):
+    """#1964, measured LIVE 2026-12-09: `/vacancies` carries `vacancies.list` (25) and
+    `vacancies.meta` (totalResults 1851, totalPages 66) in its SSR state and writes its pager
+    `/vacancies?page=N&type=all`; page 67 is empty. Shapes INVENTED on those measured."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1964_hb", os.path.join(SCRIPTS, "habr_career.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _v(i, archived=False):
+        return {"id": i, "title": f"Developer {i}", "href": f"/vacancies/{i}", "archived": archived,
+                "company": {"title": "Firm", "href": "/companies/firm"}, "locations": [{"title": "Москва"}],
+                "remoteWork": True, "salary": {"formatted": "от 200 000 ₽"}, "publishedDate": {"date": "2026-12-08T10:00:00+03:00"},
+                "qualification": "Middle", "employment": "full_time", "contacts": {"email": "hr@firm.example"}}
+
+    @staticmethod
+    def _page(items, total, pages, n=1, pager=True):
+        st = {"vacancies": {"list": items, "meta": {"totalResults": total, "perPage": 2, "currentPage": n, "totalPages": pages}}}
+        nav = '<a href="/vacancies?page=2&amp;type=all">2</a>' if pager else ""
+        return f'<html>{nav}<script type="application/json" data-ssr-state="true">{json.dumps(st)}</script></html>'
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=kw.get("limit"), pages=kw.get("pages")), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_walk_follows_the_written_pager_to_the_last_page_and_says_equal(self):
+        mod = self._mod()
+        P2 = mod.BASE + "/vacancies?page=2&type=all"
+        pages = {mod.LIST: self._page([self._v(1), self._v(2)], 4, 2), P2: self._page([self._v(3), self._v(4, archived=True)], 4, 2, 2)}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.LIST, P2])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual((recs[0]["posted"], recs[0]["locations"], recs[0]["remote"]), ("2026-12-08", ["Москва"], True))
+        self.assertIn("1 archived; **3 emitted**, the list states 4", err)
+        self.assertEqual(code, 0)
+
+    def test_a_list_that_shows_fewer_pages_than_it_counts_is_named_as_the_cap(self):
+        mod = self._mod()
+        P2 = mod.BASE + "/vacancies?page=2&type=all"
+        pages = {mod.LIST: self._page([self._v(1), self._v(2)], 9, 2), P2: self._page([self._v(3), self._v(4)], 9, 2, 2)}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(len(recs), 4)
+        self.assertIn("5 short: **the list's own pager stops at 2 pages of 2 (4), fewer than it counts**", err)
+        self.assertNotIn("?page=3", " ".join(sent))
+
+    def test_a_pager_the_page_no_longer_writes_is_not_composed(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._v(1)], 4, 2, pager=False)})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertEqual(sent, [mod.LIST])
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._v(1)], 1, 1)})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertNotIn("hr@firm", json.dumps(recs))
+
+    def test_an_unread_page_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._v(1), self._v(2)], 4, 2)})
+        self.assertIn("?page=2&type=all: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
