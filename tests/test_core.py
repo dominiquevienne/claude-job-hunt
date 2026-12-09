@@ -79142,6 +79142,8 @@ class HrGeReadsHrAmAsItsTenant21(unittest.TestCase):
 
         def get(url, timeout=90, as_json=False):
             asked.append(url)
+            if len(asked) > 3:
+                raise AssertionError(f"the one-page brand was asked again: {asked}")
             return (404, b"", {}) if "?" in url else (200, page.encode(), {})  # www.hr.am 404s on any ?p=
         mod.get = get
         recs, err, code = self._out(mod.cmd_search, argparse.Namespace(tenant=21, pages=None, limit=None, delay=0))
