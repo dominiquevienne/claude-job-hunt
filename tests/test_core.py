@@ -82726,5 +82726,67 @@ class WadhefaReadsItsWholeListInOneRequest(unittest.TestCase):
         self.assertEqual((recs, code), ([], mod.EXIT_PARTIAL))
 
 
+
+class RobotsRanksTheLongerRuleNotTheLongerMatch(unittest.TestCase):
+    """#1975, RFC 9309 §2.2.2: the most specific match is the one with the most octets,
+    the RULE's. Real rule shapes from the recorded files (2026-12-09), both directions:
+    Trade Me's advert becomes permitted, jobteaser's paged list with an extra parameter
+    becomes refused. The paths a delivered adapter asks stay as they were."""
+
+    def setUp(self):
+        _robots._CACHE.clear()
+        _robots._ALIAS.clear()
+        self._real = _robots._fetch
+
+    def tearDown(self):
+        _robots._fetch = self._real
+        _robots._CACHE.clear()
+        _robots._ALIAS.clear()
+
+    def _ask(self, body, path):
+        _robots._fetch = lambda host: {"state": "read", "body": body, "final": host, "attempts": 1}
+        return _robots._allowed_by_rules("rules.example", path, agents=("claude-user",))
+
+    TRADEME = ("User-agent: *\nAllow: /\nDisallow: /a/*listing/\nDisallow: /a/*page=\n"
+               "Allow: /a/jobs/*/listing\nAllow: /a/jobs$\n")
+    JOBTEASER = ("User-agent: *\nDisallow: /*?*\nAllow: /*/job-offers?locale=*\n"
+                 "Disallow: /*/job-offers?locale=*&page=*&*\n")
+
+    def test_the_longer_allow_wins_on_a_trademe_advert(self):
+        v = self._ask(self.TRADEME, "/a/jobs/accounting/accountants/auckland/auckland-city/full-time/listing/5123456")
+        self.assertIs(v["allowed"], True)
+        self.assertEqual(v["rule"], "/a/jobs/*/listing")
+
+    def test_the_trademe_pager_stays_refused(self):
+        v = self._ask(self.TRADEME, "/a/jobs/accounting?page=2")
+        self.assertIs(v["allowed"], False)
+        self.assertEqual(v["rule"], "/a/*page=")
+
+    def test_the_longer_disallow_wins_on_a_jobteaser_paged_list_with_one_more_parameter(self):
+        v = self._ask(self.JOBTEASER, "/fr/job-offers?locale=fr&page=2&sort=recent")
+        self.assertIs(v["allowed"], False)
+        self.assertEqual(v["rule"], "/*/job-offers?locale=*&page=*&*")
+
+    def test_the_jobteaser_list_itself_stays_permitted(self):
+        v = self._ask(self.JOBTEASER, "/fr/job-offers?locale=fr&page=2")
+        self.assertIs(v["allowed"], True)
+        self.assertEqual(v["rule"], "/*/job-offers?locale=*")
+
+    def test_a_tie_still_goes_to_allow(self):
+        v = self._ask("User-agent: *\nDisallow: /jobs\nAllow: /jobs\n", "/jobs/1")
+        self.assertIs(v["allowed"], True)
+
+    def test_the_route_of_a_delivered_public_lu_adapter_is_unchanged(self):
+        # govjobs_lu.py asks `?b=N`; the public.lu template refuses `/*?*` and re-opens `/*?b=*`
+        body = "User-agent: *\nDisallow: /*?*\nAllow: /*?b=*\nDisallow: /*?b=*&*\n"
+        self.assertIs(self._ask(body, "/fr/rechercher-parmi-offres-emploi.html?b=20")["allowed"], True)
+        self.assertIs(self._ask(body, "/fr/rechercher-parmi-offres-emploi.html?b=20&q=x")["allowed"], False)
+
+    def test_match_len_keeps_its_meaning(self):
+        self.assertEqual(_robots._match_len("/a*b", "/axxb"), 5)
+        self.assertEqual(_robots._priority("/a*b", "/axxb"), 4)
+        self.assertEqual(_robots._priority("/z", "/pq"), -1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

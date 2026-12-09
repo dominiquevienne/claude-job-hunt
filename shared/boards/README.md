@@ -1445,6 +1445,12 @@ different questions, and until #101 only the first existed:
 while `/` is absent, so `sweep` is **True** and every vacancy on it is
 refused. **A green light on the host is not a green light on the path.**
 
+**When an `Allow` and a `Disallow` both match, the longer RULE wins, `Allow` on a tie:
+RFC 9309 §2.2.2, «the most specific match is the match that has the most octets»**, which
+are the rule's octets as written, not the part of the path a `*` consumed (`_priority()`,
+#1975, 2026-12-09). A verdict that this opens is not a route: a new route still needs its
+own measurement and its own change.
+
 **And say what you do with a refusal.** Counted 2026-09-03 across 61 adapters: **16 ask, 45 do
 not.** The module was corrected three times that week — #96, #98, #99 — and
 those corrections reach the sixteen.
