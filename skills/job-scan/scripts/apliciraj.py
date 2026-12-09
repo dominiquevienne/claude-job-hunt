@@ -131,13 +131,12 @@ def cards(body):
 def premium_cards(body):
     """The «Премиум Огласи за работа» box of the right sidebar: real cards (a title in an `h3`),
     NOT in the regular list (3 of 3 on 2026-12-09), repeated on every page. Its region runs
-    from `premium-box` to the page footer; the image banners there are not cards."""
+    from `premium-box` on; the image banners there are not cards."""
     body = body or ""
     i = body.find('class="premium-box')
     if i < 0:
         return []
-    k = body.find("<footer", i)
-    return _blocks(body[i:k if k > 0 else len(body)])
+    return _blocks(body[i:])
 
 
 def record(block):
