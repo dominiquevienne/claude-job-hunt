@@ -83666,5 +83666,54 @@ class JobfindGrWalksEveryCategoryWithItsPagerAndCountsTheRepeats(unittest.TestCa
         code, recs, err, sent = self._run(mod, {B + mod.SEARCH: "<html></html>"})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+class PngJobSeekWithholdsAHonorificLedNameAndKeepsARoleAddress(unittest.TestCase):
+    """#1934, decision 2 of 2026-12-08. Measured LIVE 2026-12-09 20:37–20:40Z on all 83 adverts,
+    names never printed: two shapes, both led by an honorific — «Authorized by:⏎Ms. ‹two words›⏎Governor»
+    (4) and «to the ‹function›, Mr ‹two words›, at ‹e-mail›» (1). The rule took exactly those 5 and
+    nothing else. The fixtures keep the measured STRUCTURE around a SYNTHETIC stand-in name; a role
+    address without a name (8 adverts) is the negative, word for word."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1934_png", os.path.join(SCRIPTS, "pngjobseek.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _ad(self, mod, req_cells, desc_cells=("Seeking an officer.",)):
+        import contextlib
+        page = ('<html><body><a>Back to Jobs</a><h1>ICT Operations Manager</h1><span>Bank of Papua New Guinea</span>'
+                '<span>Port Moresby</span><span>Banking</span><span>Not Disclosed</span><span>4 December 2026</span>'
+                '<h3>Job Description</h3>' + "".join(f"<p>{c}</p>" for c in desc_cells)
+                + '<h3>Requirements</h3>' + "".join(f"<p>{c}</p>" for c in req_cells) + '<button>Apply Now</button></body></html>')
+        mod.get = lambda u: (200, page)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="https://www.pngjobseek.com/jobs/18762"))
+        return json.loads(out.getvalue())
+
+    def test_the_authorized_by_block_loses_the_name_and_keeps_the_function(self):
+        d = self._ad(self._mod(), ("Only shortlisted applicants will be contacted for interviews", "Authorized by:",
+                                   "Ms. Aname Bname", "Governor"))
+        self.assertEqual(d["requirements"], "Only shortlisted applicants will be contacted for interviews\nAuthorized by:\n"
+                                            "Ms. [name withheld]\nGovernor")
+        self.assertEqual(d["withheld_fields"], ["contact:name"])
+        self.assertNotIn("contacts_withheld", d)          # a name alone reaches no one: `_withheld` classes it «other»
+        self.assertNotIn("Aname", json.dumps(d))
+
+    def test_the_inline_shape_stops_at_the_comma(self):
+        d = self._ad(self._mod(), ("A cover letter.",),
+                     desc_cells=("Send your CV, experience and referees to the DP Academic, Mr Cname Dname, at hr@example.org .",))
+        self.assertEqual(d["description"], "Send your CV, experience and referees to the DP Academic, Mr [name withheld], at hr@example.org .")
+        self.assertEqual(d["withheld_fields"], ["contact:name"])
+
+    def test_a_role_address_without_a_name_stays_word_for_word_and_nothing_is_declared(self):
+        req = ("Applications must be addressed to:", "The Manager", "Human Resource Department", "Bank of Papua New Guinea",
+               "P.O. Box 121", "Port Moresby, National Capital District", "Proficient in MS Word and Excel", "Dr Street, Lae")
+        d = self._ad(self._mod(), req)
+        self.assertEqual(d["requirements"], "\n".join(req))
+        self.assertNotIn("withheld_fields", d)
+        self.assertNotIn("contacts_withheld", d)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
