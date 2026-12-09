@@ -83356,5 +83356,86 @@ class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase
         self.assertIn("/Jamaica/Agriculture-Jobs: HTTP 404", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
 
+
+class CareersSlWalksTheApiItsListSendsAndNeverEmitsTheSummary(unittest.TestCase):
+    """#1985, route read in the site's own code by ab and validated by the pilot (2026-12-09):
+    `GET api.careers.sl/v1/search/listings?listingType=job&limit=20&offset=N`, no header but our
+    identity, until no `nextOffset`. `JOB` and `CONSULTANCY` are two hits VERBATIM from that API
+    (17:3xZ, `fetch-body.py`, Claude-User); the e-mail planted in a summary is a sentinel."""
+
+    JOB = json.loads('{"id": "wp_122523", "slug": "clinical-officer-co", "listingType": "job", "title": "Clinical Officer (CO)", "summary": "Vacancy Announcement\\n\\nJob Title:\\nClinical Officer (CO)\\n\\nWork Location:\\nKono District, Sierra Leone\\n\\nDepartment:\\nClinical\\n\\nReport to:\\nNCD Clinical mentor\\n\\nRequisition Number:\\n4933\\n\\nLine Management\\nNo\\n\\nPosition Overview\\n\\nThe Clinical officer ", "districts": ["kono"], "categories": ["health-public-health"], "contractType": "full_time", "applyMode": "external_url", "boostTier": "standard", "orgId": "wp_org_99580", "orgSnapshot": {"name": "Partners In Health", "logoUrl": "https://firebasestorage.googleapis.com/v0/b/bkt-prj-p-crs-crs-careers-n5q3-storage/o/public%2Flogos%2Fwp_org_99580%2Fwp-eae4bcb32cb36bd06f6004c2c01ac551e9e06f14a33663416d95dc5003b25ceb.jpg?alt=media", "sector": "corporate", "verified": false}, "deadlineAt": 1796990400000, "expiresAt": null, "publishedAt": 1796800359515, "rankReason": null}')
+    CONSULTANCY = json.loads('{"id": "wp_122626", "slug": "terms-of-reference-tor-for-a-endline-assessment", "listingType": "consultancy", "title": "TERMS OF REFERENCE (TOR) FOR A ENDLINE ASSESSMENT", "summary": "TERMS OF REFERENCE (TOR) FOR A ENDLINE ASSESSMENT \\nYOUTHLEAD: Youth Leadership to Enhance Accountability and Development \\nOverview \\nSocial Enterprise Development (SEND) Sierra Leone is seeking a consultant(s) to conduct a \\nEndline Assessmen", "districts": ["kenema", "pujehun", "port-loko", "kambia"], "categories": ["consultancy"], "contractType": "consultancy", "applyMode": "email", "boostTier": "standard", "orgId": "wp_org_99654", "orgSnapshot": {"name": "Send Sierra Leone", "logoUrl": "https://firebasestorage.googleapis.com/v0/b/bkt-prj-p-crs-crs-careers-n5q3-storage/o/public%2Flogos%2Fwp_org_99654%2Fwp-5f030e413ad3b0cf5933a611dd104c2b6ba9656ab5fe05aef7c6b2584905fbc0.png?alt=media", "sector": "corporate", "verified": false}, "deadlineAt": 1797786000000, "expiresAt": null, "publishedAt": 1796748103021, "rankReason": null}')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1985_cs", os.path.join(SCRIPTS, "careers_sl.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, answers, today=datetime.date(2026, 12, 9)):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, json.dumps(answers[url])) if url in answers else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _site(self, mod):
+        planted = dict(self.JOB, id="wp_1", slug="planted", summary="Send your CV to hr@planted.example or call +232 76 000000")
+        old = dict(self.JOB, id="wp_2", slug="old", deadlineAt=1764547200000)            # 2025-12-01
+        return {mod.page_url(0): {"estimatedTotalHits": 4, "nextOffset": 20, "hits": [self.JOB, planted]},
+                mod.page_url(20): {"estimatedTotalHits": 4, "nextOffset": None, "hits": [self.CONSULTANCY, old]}}
+
+    def test_the_real_hit_reads_as_the_api_gives_it(self):
+        mod = self._mod()
+        r = {k: v for k, v in mod.record(self.JOB).items() if k in mod.KEEP}
+        self.assertEqual(r, {"source": "careers_sl", "country": "SL", "ledger_id": "careers_sl:wp_122523", "id": "wp_122523",
+                             "url": "https://careers.sl/job/clinical-officer-co", "title": "Clinical Officer (CO)",
+                             "employer": "Partners In Health", "districts": ["kono"], "categories": ["health-public-health"],
+                             "contract": "full_time", "apply_mode": "external_url", "posted": "2026-12-09", "closes": "2026-12-11"})
+
+    def test_the_walk_follows_next_offset_and_sets_aside_by_the_apis_own_type(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._site(mod))
+        self.assertEqual(sent, [mod.page_url(0), mod.page_url(20)])
+        self.assertTrue(all(u.startswith("https://api.careers.sl/v1/search/listings?listingType=job&limit=20&offset=") for u in sent))
+        self.assertEqual([r["id"] for r in recs], ["wp_122523", "wp_1"])
+        self.assertIn("4 distinct hit(s), the API states 4 — equal; 1 past their deadline, set aside by the API's own "
+                      "`listingType`: consultancy 1; **2 emitted**. Tenders and quick jobs are never asked.", err)
+
+    def test_the_summary_and_the_org_snapshot_beyond_its_name_never_leave(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._site(mod))
+        dump = json.dumps(recs, ensure_ascii=False)
+        for leak in ("hr@planted", "+232 76", "logoUrl", "firebasestorage", "Vacancy Announcement"):
+            self.assertNotIn(leak, dump)
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+
+    def test_the_get_carries_no_header_but_our_identity(self):
+        mod = self._mod()
+        seen = []
+        class R:
+            def __init__(self): self.headers = {}
+            def getcode(self): return 200
+            def read(self): return b'{"hits": []}'
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+        mod._PACE = types.SimpleNamespace(wait=lambda: 0.0)
+        mod._gated = types.SimpleNamespace(urlopen=lambda req, timeout=None: (seen.append(dict(req.header_items())), R())[1])
+        mod.fetch(mod.page_url(0))
+        self.assertEqual(set(seen[0]), {"User-agent"})
+
+    def test_an_unreadable_first_page_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
