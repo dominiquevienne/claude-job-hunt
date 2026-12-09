@@ -5,7 +5,7 @@
 <!-- hosts: tunisiajobsearch.com -->
 <!-- script: eritreajobsearch.py -->
 <!-- countries: TN -->
-<!-- content: measured · **`eritreajobsearch.py jobs --host tn` read 655 of the 655 the counter states, two pages of 384, 2026-12-09 07:52:13–07:52:17Z; 543 of 655 titles at the generator's template; the advert read printed «2500 – 3500 SSP per month» against a JobPosting currency `د.ت`.** · 2026-12-09 -->
+<!-- content: measured · **FABRICATION SUSPECTED** — a node of a 32-host network (`fabricated-network.md`): 543 of 655 titles at one template, salaries in SSP (South Sudanese pound) against a JobPosting in `د.ت`; consigned (#1891), not established. **`eritreajobsearch.py jobs --host tn` read 655 of the 655 the counter states, two pages of 384, 2026-12-09 07:52:13–07:52:17Z; 543 of 655 titles at the generator's template; the advert read printed «2500 – 3500 SSP per month» against a JobPosting currency `د.ت`.** · 2026-12-09 -->
 <!-- witness: the site's own counter `.job-count-number` (655 on 2026-12-09) · 2026-12-09 -->
 
 **A node of the network `shared/fabricated-network.md` names (line 48).** The Tunisia page
