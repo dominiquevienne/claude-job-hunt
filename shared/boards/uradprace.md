@@ -93,7 +93,11 @@ period, so `salary_unit_stated` is true; 2 425 hourly), hours a week,
 shift, contract types, minimum education, suitability, benefits,
 languages, skills, start/end, posted/changed/expires, the card and agency
 flags, `up_office`, and `description` (`upresnujiciInformace`) scrubbed
-of e-mail addresses and Czech telephone numbers. **The contact person
+of e-mail addresses and Czech telephone numbers, **and of the contact
+name the prose writes after «Kontakt» / «Kontaktní osoba» (#1644, measured
+2026-12-09 12:02:52–12:03:20Z: 2 562 of 31 543 descriptions, the name
+replaced by `[name withheld]` and declared `contact:name`; an academic
+title before it stays).** **The contact person
 (`prvniKontaktSeZamestnavatelem`: name, e-mail, telephone, where to
 report) and the establishment's `email`/`telefon` are never emitted;
 `contacts_withheld` on every record.** The small lists (shift, education,
