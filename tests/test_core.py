@@ -80566,5 +80566,100 @@ class AcademicWorkSwedenIsTheSameStackUnderItsOwnTenant(ANordicAgencyWhoseListin
         self.assertEqual(sent, ["sv", "nb"])
 
 
+class PublicjobsWalksItsOleeoBoardByItsOwnNextLinks(unittest.TestCase):
+    """**`publicjobs_ie.py`, 2026-12-09 (#1879).** Ireland's public-service recruitment body:
+    board 3 of `publicjobs.tal.net`, server-rendered tiles, walked by the page's own «Next page»
+    link (`?start=N`) under the host's Crawl-delay; agent/ats/channel paths never asked."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_publicjobs_ie", os.path.join(SCRIPTS, "publicjobs_ie.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    OPP = "https://publicjobs.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/3/opp/"
+
+    def _tile(self, oid, title="Assistant Principal Officer", kind="publicjobs", org="Department of Finance", loc="Dublin",
+              posted="4 Dec 2026", closes="14 Jan 2027"):
+        def f(n, label, v):
+            return f'<div class="candidate-opp-field-{n}"><span class="candidate-opp-field-label">{label}:</span> {v}</div>'
+        return (f'<li class="col-md-6 opp-container" id="oppid-{oid}" data-oppid="{oid}"> <div class="opp_{oid} search_res">'
+                f'<h3 class="candidate-opp-field-2"> <a class="subject" href="{self.OPP}{oid}-Slug/en-GB"> {title} </a> </h3>'
+                + f(3, "Vacancy type", kind) + f(5, "Department/Organisation", org) + f(6, "Location", loc)
+                + f(7, "Advertising Date", posted) + f(8, "Closing Date", closes) + "</div> </li>")
+
+    def _page(self, tiles, nxt=None):
+        pager = f'<div class="paging"> <span class="next_links"> <a href="{nxt}">Next page</a> </span> </div>' if nxt else '<div class="paging"></div>'
+        return "<html><ul>" + "".join(tiles) + "</ul>" + pager + "</html>"
+
+    def _run(self, mod, pages, n=10, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), code, asked
+
+    def test_the_walk_follows_the_pages_own_next_link_to_the_end(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, err, code, asked = self._run(mod, {
+            L: (200, self._page([self._tile(11425, title="Príomhoifigeach Cúnta &amp; Eile", kind="State Boards", org="Údarás", loc="An Spidéal"),
+                                 self._tile(11124)], nxt="?start=50")),
+            L + "?start=50": (200, self._page([self._tile(11124), self._tile(9001, posted="19 Feb 2026", closes="31 May 2027")]))})
+        self.assertEqual((code, asked), (0, [L, L + "?start=50"]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["vacancy_type"], a["organisation"], a["location"], a["posted"], a["closes"], a["country"]),
+                         ("publicjobs-ie:11425", self.OPP + "11425-Slug/en-GB", "Príomhoifigeach Cúnta & Eile", "State Boards", "Údarás",
+                          "An Spidéal", "2026-12-04", "2027-01-14", "IE"))
+        self.assertEqual([r["id"] for r in recs], ["11425", "11124", "9001"])
+        self.assertEqual((recs[2]["posted"], recs[2]["closes"]), ("2026-02-19", "2027-05-31"))
+        self.assertIn("2 page(s) walked, 3 distinct vacancies — stopped on no next link — the end of the board. The board states no total.", err)
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1)], nxt="?start=50")),
+                                                         L + "?start=50": (200, self._page([self._tile(2)], nxt="?start=100"))}, n=2)
+        self.assertEqual((code, len(asked), len(recs)), (0, 2, 2))
+        self.assertIn("stopped on --pages 2", err)
+
+    def test_failures_loops_and_the_reread(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, err, code, asked = self._run(mod, {L: (200, "<html>maintenance</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [L, L], [mod.RETRY_WAIT]))
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1)], nxt="?start=50")), L + "?start=50": (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**walk broken**", err)
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1)], nxt="?start=50")),
+                                                         L + "?start=50": (200, self._page([self._tile(1)], nxt="?start=100"))})
+        self.assertEqual((code, len(asked)), (mod.EXIT_PARTIAL, 2))
+        self.assertIn("brought nothing new", err)
+        broken = '<li class="col-md-6 opp-container" id="oppid-5" data-oppid="5"><div>no link</div></li>'
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1), broken]))}, limit=None)
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 unreadable tile(s)**", err)
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1), self._tile(2)]))}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct vacancies", err)
+
+    def test_the_refused_paths_are_never_asked(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "test"}   # offline: the script's own refusal is what is tested
+        self.assertTrue(mod.gate(mod.LIST)["allowed"])
+        for path in ("/vx/x/agent/1", "/vx/x/ats/1", "/vx/x/channel/1"):
+            with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+                mod.gate("https://publicjobs.tal.net" + path)
+            self.assertEqual(cm.exception.code, mod.EXIT_REFUSED, path)
+        self.assertEqual(mod.day("4 Dec 2026"), "2026-12-04")
+        self.assertIsNone(mod.day("soon"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
