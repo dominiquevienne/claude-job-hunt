@@ -81988,5 +81988,99 @@ class TwoMozambicanWordPressBoardsEmitOnlyTheAdvertsStillOpenByTheEarlierDate(un
         self.assertIn("1 unreadable", err)
 
 
+class EuresFiltersByTheHostsOwnCountryCodeAndNeverEmitsARecordOutsideIt(unittest.TestCase):
+    """#1849, measured 2026-12-09 (ab 10:28Z, cd 10:29Z): `locationCodes` is the portal's
+    own key, sent ALONE as a lowercase array. The unfiltered facet: 32 codes, `lt` 3 531,
+    all under `lt-NS`, the ten NUTS-3 children at 0; the filtered `numberRecords` 3 531.
+    Shapes copied from that facet, records invented."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_eures_1849", str(pathlib.Path(SCRIPTS) / "eures.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    FACET = {"POSITION_LOCATION": {"facetEntriesList": [
+        {"code": "lt", "count": 3, "childrenList": [{"code": "lt-NS", "count": 3, "childrenList": []}]
+         + [{"code": f"lt0{n}", "count": 0, "childrenList": []} for n in (11, 21, 22, 29)]},
+        {"code": "el", "count": 208, "childrenList": []},
+        {"code": "de", "count": 643601, "childrenList": []},
+        {"code": "NS", "count": 790, "childrenList": []}]}}
+
+    @staticmethod
+    def _jv(i, country="LT"):
+        return {"id": f"id{i}", "title": f"t{i}", "locationMap": {country: []}, "employer": {"name": "E"}}
+
+    def _run(self, mod, argv, pages, total=3):
+        """`pages`: the list of `jvs` lists the filtered walk answers, page by page."""
+        bodies = []
+        def as_json(url, body=None, what=""):
+            if url == mod.PROPS:
+                return {mod.CEILING_KEY: "10000"}
+            bodies.append(dict(body))
+            if "locationCodes" not in body:
+                return {"numberRecords": 1879247, "jvs": [self._jv(99, "DE")], "facets": self.FACET}
+            n = body["page"] - 1
+            return {"numberRecords": total, "jvs": pages[n] if n < len(pages) else []}
+        mod.as_json = as_json
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.main(["list", "--no-notes"] + argv)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), bodies
+
+    def test_the_country_goes_alone_lowercase_and_the_walk_is_complete_when_it_meets_the_total(self):
+        mod = self._mod()
+        code, rows, err, bodies = self._run(mod, ["--country", "lt", "--page-size", "2"],
+                                            [[self._jv(1), self._jv(2)], [self._jv(3)]])
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in rows], ["id1", "id2", "id3"])
+        self.assertEqual(bodies[0], {"resultsPerPage": 1, "page": 1})          # the facet, unfiltered
+        self.assertEqual(bodies[1], {"resultsPerPage": 2, "page": 1, "locationCodes": ["lt"]})
+        self.assertEqual(len(bodies), 3)                                        # stops AT the total
+        self.assertIn("they AGREE", err)
+        self.assertIn("COMPLETE.", err)
+
+    def test_an_unknown_code_an_uppercase_code_and_ns_are_refused_before_any_filtered_call(self):
+        mod = self._mod()
+        for bad in ("xx", "LT", "NS", "ns", "lt-NS"):
+            code, rows, err, bodies = self._run(mod, ["--country", bad], [[self._jv(1)]])
+            self.assertEqual((code, rows), (2, []), bad)
+            self.assertFalse([b for b in bodies if "locationCodes" in b], bad)
+        code, rows, err, bodies = self._run(mod, ["--country", "lt,el", "--country", "lt"], [[self._jv(1)]])
+        self.assertEqual(bodies[1]["locationCodes"], ["lt", "el"])
+
+    def test_a_record_outside_the_country_is_a_gap_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, rows, err, bodies = self._run(mod, ["--country", "lt"], [[self._jv(1), self._jv(2, "DE"), self._jv(3)]])
+        self.assertEqual(code, 6)
+        self.assertEqual([r["id"] for r in rows], ["id1", "id3"])
+        self.assertIn("1 record(s) named no requested country", err)
+        # with --max an incomplete walk is not partial — the record outside still is
+        code, rows, err, bodies = self._run(mod, ["--country", "lt", "--max", "5"], [[self._jv(1), self._jv(2, "DE"), self._jv(3)]])
+        self.assertEqual((code, len(rows)), (6, 2))
+
+    def test_an_ignored_filter_stops_after_page_one(self):
+        mod = self._mod()
+        page = [self._jv(i, "DE") for i in range(3)]
+        code, rows, err, bodies = self._run(mod, ["--country", "lt", "--page-size", "3"],
+                                            [page] * 5, total=1879247)
+        self.assertEqual((code, rows), (6, []))
+        self.assertEqual(len([b for b in bodies if "locationCodes" in b]), 1)
+        self.assertIn("looks IGNORED", err)
+
+    def test_a_short_walk_is_not_complete_and_without_the_option_the_body_is_unchanged(self):
+        mod = self._mod()
+        code, rows, err, bodies = self._run(mod, ["--country", "lt"], [[self._jv(1)]])
+        self.assertEqual(code, 6)
+        self.assertIn("NOT complete", err)
+        code, rows, err, bodies = self._run(mod, ["--max", "1"], [])
+        self.assertTrue(all("locationCodes" not in b for b in bodies))
+        self.assertEqual(code, 0, err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
