@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Africarrières (`africarrieres.com`) — a pan-African jobs-and-studies portal with one section per country, read on a section's own job list.
 
-  africarrieres.py list --country DJ|SZ [--limit N]
+  africarrieres.py list --country DJ|MR|SZ [--limit N]
 
 ONE SECTION PER COUNTRY; THE SECTION COUNTS ITSELF
 
@@ -15,11 +15,11 @@ filters are never posted: the unfiltered list is the list. Pagination, when
 a section has more than one page, is followed by `?page=N` while the page
 links it.
 
-**Two sections are exercised, so two are declared** (2026-12-07
-14:04–14:12 UTC): Djibouti (`djibouti/fr`, «1 offres trouvées»,
-«Directeur Financier (H/F) – Fonds Souverain de Djibouti», AfricSearch,
-valid through 2026-12-25) and Eswatini (`eswatini/en`, «1 jobs found», a
-World Health Organization agreement). Other sections exist; `--section
+**Three sections are exercised, so three are declared.** Djibouti (`djibouti/fr`, «1 offres
+trouvées», «Directeur Financier (H/F) – Fonds Souverain de Djibouti», AfricSearch, valid
+through 2026-12-25) and Eswatini (`eswatini/en`, «1 jobs found», a World Health Organization
+agreement), 2026-12-07 14:04–14:12 UTC; **Mauritania** (`mauritania/en`, the address linked
+from the portal's own root), 2026-12-09 14:01:04Z: «2» stated, 2 read, 2 emitted. Other sections exist; `--section
 <country>/<lang>` reads one, unexercised and undeclared.
 
 THE WITNESS: the list's own «N offres trouvées / jobs found» against the
@@ -61,7 +61,7 @@ import _gated  # #1607
 HOST = "africarrieres.com"
 BASE = "https://africarrieres.com"
 # the sections exercised — and so declared in `countries:` — on 2026-12-07
-SECTIONS = {"DJ": "djibouti/fr", "SZ": "eswatini/en"}
+SECTIONS = {"DJ": "djibouti/fr", "MR": "mauritania/en", "SZ": "eswatini/en"}
 STATED_RE = re.compile(r"(\d[\d\s \xa0]*)\s+(?:offres?\s+trouv[ée]es?|jobs?\s+found)", re.I)
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
