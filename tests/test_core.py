@@ -83666,5 +83666,81 @@ class JobfindGrWalksEveryCategoryWithItsPagerAndCountsTheRepeats(unittest.TestCa
         code, recs, err, sent = self._run(mod, {B + mod.SEARCH: "<html></html>"})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+
+class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittest.TestCase):
+    """#1993, measured LIVE 2026-12-09 (Claude-User, `fetch-body.py`): `PIN` is the commented-out
+    pinned advert, `CONSULTANCY` (45397) and `JOB` (45396) two table rows, and `PAGER` the line of
+    the page that writes its pager, all VERBATIM from `/emplois.html`."""
+
+    PIN = '<!--- ici---- \n \n<tr>\n<td colspan="6" style="background-color:#fff2c2;">\n<table cellpadding="0" cellspacing="0" border="0" width="100%" style="font-size: 16px;">\n\n<tr >\n<td style="width:22px;padding-left:0px;"  ><span style="color: Orange;"><i class="fas fa-star"></i></span>\n<a href="page-mediacongo-183.html"></a></td>\n<td style="padding-left: 10px; padding-right: 10px;  padding-top: 5px;   padding-bottom: 5px;"><a href="emploi-societe-34626_pejab_expert_en_suivi_evaluation_eve.html"><strong>\n  PEJAB recrute un expert en Suivi-Evaluation (EVE) pour Kinshasa </strong></a></td>\n<td> </td>\n<td> </td>\n \n</td>\n</tr>\n\n\n\n</table>\n</td>\n</tr>\n \n --- end ici--->'
+    CONSULTANCY = '<tr>\n<td class="tdclas  clas1"><a href="emploi-societe-45397_paaf_consultant_individuel_charge_de_l_elaboration_de_la_strategie_nationale_de_formation_initiale_des_enseignants_du_secondaire_fies_en_rdc_et_de_son.html"></a></td>\n<td><a href="emploi-societe-45397_paaf_consultant_individuel_charge_de_l_elaboration_de_la_strategie_nationale_de_formation_initiale_des_enseignants_du_secondaire_fies_en_rdc_et_de_son.html"><strong>Consultant individuel chargé de l’élaboration de la Stratégie nationale de Formation Initiale des Enseignants du Secondaire (FIES) en RDC et de son plan d’action budgétisé</strong><br><strong class="format_id_emploi">OEM45397</strong></a></td>\n<td class="grey"><a href="emploi-societe-45397_paaf_consultant_individuel_charge_de_l_elaboration_de_la_strategie_nationale_de_formation_initiale_des_enseignants_du_secondaire_fies_en_rdc_et_de_son.html">PAAF</a></td>\n<td><a href="emploi-societe-45397_paaf_consultant_individuel_charge_de_l_elaboration_de_la_strategie_nationale_de_formation_initiale_des_enseignants_du_secondaire_fies_en_rdc_et_de_son.html">Kinshasa</a></td>\n<td class="grey"><a href="emploi-societe-45397_paaf_consultant_individuel_charge_de_l_elaboration_de_la_strategie_nationale_de_formation_initiale_des_enseignants_du_secondaire_fies_en_rdc_et_de_son.html">09.12.2026\n</a></td>\n<td rel="45397" class=" favorite_no "></td>\n</tr>'
+    JOB = '<tr>\n<td class="tdclas  clas1"><a href="emploi-societe-45396_irc_capitaine_canot_rapide.html"></a></td>\n<td><a href="emploi-societe-45396_irc_capitaine_canot_rapide.html"><strong>Capitaine Canot Rapide</strong><br><strong class="format_id_emploi">OEM45396</strong></a></td>\n<td class="grey"><a href="emploi-societe-45396_irc_capitaine_canot_rapide.html">IRC</a></td>\n<td><a href="emploi-societe-45396_irc_capitaine_canot_rapide.html">Maï-Ndombe</a></td>\n<td class="grey"><a href="emploi-societe-45396_irc_capitaine_canot_rapide.html">09.12.2026\n</a></td>\n<td rel="45396" class=" favorite_no "></td>\n</tr>'
+    PAGER = '<a href="emplois-search--tri-offres_recentes-page-3.html"><img src="pics2/pleft.svg" class="nav_left" width="45" height="45" alt="left" /></a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1993_mc", os.path.join(SCRIPTS, "mediacongo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _row(self, rid):
+        return self.JOB.replace("45396", rid)
+
+    def test_the_real_rows_read_and_the_pin_in_a_comment_does_not(self):
+        mod = self._mod()
+        R = mod.rows("<table>" + self.PIN + self.CONSULTANCY + self.JOB + "</table>")
+        self.assertEqual([r["id"] for r in R], ["45397", "45396"])
+        c, j = R
+        self.assertEqual((c["ref"], c["employer"], c["place"], c["posted"], c["kind"]), ("OEM45397", "PAAF", "Kinshasa", "2026-12-09", "consultancy"))
+        self.assertTrue(c["title"].startswith("Consultant individuel chargé de l’élaboration"))
+        self.assertNotIn("OEM", c["title"])
+        self.assertEqual((j["id"], j["kind"], j["employer"]), ("45396", None, "IRC"))
+        self.assertEqual(set(c), set(mod.KEEP))
+        # a row in the ordinary table form, but inside a comment, is not shown and is not read
+        self.assertEqual(mod.rows("<table><!--- ici----" + self._row("34626") + "--- end ici---></table>"), [])
+
+    def test_the_walk_follows_the_written_pager_skips_page_one_and_stops(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {B + mod.FIRST: self.PAGER + self.PIN + self.CONSULTANCY + self.JOB,
+                 B + mod.PAGE.format(2): self.PAGER + self._row("45001") + self._row("45002"),
+                 B + mod.PAGE.format(3): self.PAGER + self._row("45002") + self._row("44932")}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + mod.FIRST, B + mod.PAGE.format(2), B + mod.PAGE.format(3)])
+        self.assertFalse([u for u in sent if "appels" in u or "page-1." in u])
+        self.assertEqual([r["id"] for r in recs], ["45397", "45396", "45001", "45002", "44932"])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertIn("3 page(s) read, 0 unread; 5 distinct advert(s), newest id 45397, posted 2026-12-09 → 2026-12-09; "
+                      "1 titled as a consultancy (emitted, `kind`); **5 emitted**.", err)
+        self.assertEqual(code, 0)
+
+    def test_a_page_that_adds_nothing_ends_the_walk(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {B + mod.FIRST: self.PAGER + self.JOB, B + mod.PAGE.format(2): self.PAGER + self.JOB}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + mod.FIRST, B + mod.PAGE.format(2)])
+        self.assertEqual(len(recs), 1)
+
+    def test_an_unreadable_first_page_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
