@@ -30987,7 +30987,7 @@ class ANordicAgencyWhoseListingStatesItsCountButPagesByAServerActionAndWhoseAdSh
         self.assertEqual(([r["id"] for r in rows], rows[0]["lastmod"], rows[2]["lastmod"]), (["TGU2N7", "QGJSIS", "UEV7UW"], "2026-09-07", None))
         self.assertIn("3 job row(s) in www.academicwork.no's sitemap (2 other rows set aside", err)
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [], host="www.academicwork.se")
+            self._run(mod, [], host="www.academicwork.fi")   # a front not measured yet (#1878 measured .se)
         self.assertEqual(cm.exception.code, 2)
         mod = self._mod()
         mod.gate = lambda url: {"allowed": True}
@@ -80493,6 +80493,77 @@ class ActirisReadsItsOwnPagesCallAndOnlyItsAllowList(unittest.TestCase):
         self.assertEqual((r["title"], r.get("withheld_fields")), ("Vendeur dès le 2026-12-15", None))
         r = mod.record(self._offer(1, titreFr="", title="x", titreNl="Verkoper"))
         self.assertEqual((r["title"], r["title_nl"]), ("Verkoper", None))
+
+
+class AcademicWorkSwedenIsTheSameStackUnderItsOwnTenant(ANordicAgencyWhoseListingStatesItsCountButPagesByAServerActionAndWhoseAdShipsItsObjectInFlightData):
+    """**`academicwork.py --host se`, 2026-12-09 (#1878).** The Swedish front: «399 lediga jobb»
+    and `totalItems` 399 on `/lediga-jobb`, 399 `/lediga-jobb/j/<slug>/<ID6>` rows in the
+    sitemap, the same `advert` object with `owningCm`. One output shape for NO and SE (the
+    pilot, 2026-12-09); Swedish telephone numbers leave the texts too. The Norwegian cases are
+    inherited and must stay green under this class as well."""
+
+    SE_SITEMAP = ('<?xml version="1.0"?><urlset><url><loc>https://www.academicwork.se/foretag/tjanster/academyprogram</loc></url>'
+                  '<url><loc>https://www.academicwork.se/lediga-jobb/j/systemingenjor-till-var-kund-i-ostersund/TVSENW</loc><lastmod>2026-12-08</lastmod></url>'
+                  '<url><loc>https://www.academicwork.no/ledige-stillinger/j/elektronikkingenir-til-sonitor/TGU2N7</loc></url></urlset>')
+
+    def _se_listing(self, total):
+        return self._push(("33", '["$","span",null,{"children":"' + str(total) + ' lediga jobb"}],["$","$L4e",null,{"currentPage":1,"pageSize":10,"totalItems":' + str(total) + ',"setPage":"$h4f"}]'))
+
+    def test_the_swedish_front_its_count_rows_and_scrubbed_texts(self):
+        mod = self._mod()
+        ad = self._advert("TVSENW", "systemingenjor-till-var-kund-i-ostersund", "Systemingenjör till vår kund i Östersund")
+        ad.update(country="SE", language="sv")
+        ad["advertText"]["workTasks"]["text"] = "Frågor? Ring 070-123 45 67 eller +46 (0)8-123 45 67."
+        page = self._ad_page(ad, reqs="- Civilingenjör\n- Kontakt: 08-12 34 56 eller 0480-123 45, start 2026-12-15")
+        rows, err, asked, raw = self._run(mod, [(200, self._se_listing(399)), (200, self.SE_SITEMAP), (200, page)], host="se")
+        self.assertEqual(asked, ["https://www.academicwork.se/lediga-jobb", "https://www.academicwork.se/sitemap.xml",
+                                 "https://www.academicwork.se/lediga-jobb/j/systemingenjor-till-var-kund-i-ostersund/TVSENW"])
+        a = rows[0]
+        self.assertEqual((a["source"], a["country"], a["ledger_id"], a["title"]),
+                         ("academicwork-se", "SE", "academicwork-se:TVSENW", "Systemingenjör till vår kund i Östersund"))
+        self.assertEqual(a["tasks"], "Frågor? Ring [telephone withheld] eller [telephone withheld].")
+        self.assertEqual(a["requirements"], "- Civilingenjör\n- Kontakt: [telephone withheld] eller [telephone withheld], start 2026-12-15")
+        self.assertTrue(a["contacts_withheld"])
+        for secret in ("Nordmann", "academicwork.example", "owningCm", "123 45 67", "12 34 56"):
+            self.assertNotIn(secret, raw)
+        self.assertIn("the site states 399", err)
+        rows, err, asked, raw = self._run(mod, [(200, self.SE_SITEMAP)], cmd="sitemap", host="www.academicwork.se")
+        self.assertEqual([r["id"] for r in rows], ["TVSENW"])   # the Norwegian row in a Swedish sitemap is not a Swedish job
+
+    def test_each_front_asks_in_its_own_language(self):
+        mod = self._mod()
+        mod.gate = lambda url: {"allowed": True}
+        sent = []
+
+        class Pace:
+            def wait(self):
+                pass
+
+        class Resp:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return b"<html></html>"
+
+        class Gated:
+            @staticmethod
+            def urlopen(req, timeout=None):
+                sent.append(req.get_header("Accept-language"))
+                return Resp()
+        mod._gated = Gated
+        mod._PACES.update({"www.academicwork.se": Pace(), "www.academicwork.no": Pace()})
+        mod.request("https://www.academicwork.se/lediga-jobb")
+        mod.request("https://www.academicwork.no/ledige-stillinger")
+        self.assertEqual(sent, ["sv", "nb"])
 
 
 if __name__ == "__main__":
