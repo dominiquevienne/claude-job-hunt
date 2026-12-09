@@ -4,6 +4,7 @@
 <!-- hosts: sence.gob.cl, www.trabajaenelestado.cl, www.practicasparachile.cl, directoresparachile.cl, adp.serviciocivil.cl, www.empleospublicos.cl -->
 <!-- countries: CL -->
 <!-- content: measured · **re-measured 2026-12-09 (level 6), guards before 20:51:49 UTC: `adp.serviciocivil.cl` still `Disallow: /` (host closed, read); `directoresparachile.cl` and `www.empleospublicos.cl` no longer serve their `Disallow: /` — robots.txt answers 403 (`no-rules-403`, an absence of rules under #283), and `/` answers our client nginx's default 403 (118 B, md5 bad2e8579dcd, ×2 each). In a tab: Directores para Chile is served, 81 open calls (its own card, `directoresparachile.md`, browser route); Empleos Públicos is served, «280 Convocatorias — Mostrando 12 de 280» on its home page (tab closed before 20:52:56 UTC), no route declared; `www.practicasparachile.cl` 200 ×2 (16 112 B, md5 0050a75ac2e6 identical; internships, never mixed); `sence.gob.cl` rules read, allowed** · 2026-12-09 -->
+<!-- witness: Empleos Públicos' own «Mostrando 12 de 280 resultados disponibles» beside its «280 Convocatorias», read once in a tab; Directores para Chile's witness is on its own card · 2026-12-09 -->
 
 Five Chilean portals were assessed for an adapter on 2026-09-03. **None of
 them yields one, and each fails for a different reason.**
