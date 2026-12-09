@@ -75469,7 +75469,9 @@ class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
         posted = posted or {}
         links = "".join(
             f'<a class="stretched-link" href="https://www.goafricaonline.com/{cc}/emploi/job-{i}-poste-{i}">P{i}</a>'
-            f' <!--[0--><div class="[grid-area:date]"><i class="tnp tnp-clock"></i> Posté le {posted.get(i, "1 déc. 2026")}</div>'
+            + (f' <!--[0--><div class="[grid-area:date]"><i class="tnp tnp-clock"></i> Posté le {posted.get(i, "1 déc. 2026")}</div>'
+               if posted.get(i, "") is not None else "")
+            +
             f'<a href="https://www.goafricaonline.com/{cc}/emploi/job-{i}-poste-{i}">again</a>' for i in ids)
         return f"<div>{stated if stated is not None else len(ids)} résultats</div>{links}"
 
@@ -75535,12 +75537,12 @@ class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
 
     def test_a_card_whose_date_does_not_read_is_read_not_a_stop(self):
         m = self._m()
-        page = self._list(["9", "8"], posted={"9": "3 décembre 2026", "8": "1 janv. 2020"})
-        self.assertEqual(m.card_dates(page, "ne"), {"9": None, "8": datetime.date(2020, 1, 1)})
-        get, asked = self._site({"/ne/emploi": page}, {"9": self._ad(9, "2027-01-01")})
+        page = self._list(["9", "7", "8"], posted={"9": "3 décembre 2026", "7": None, "8": "1 janv. 2020"})
+        self.assertEqual(m.card_dates(page, "ne"), {"9": None, "7": None, "8": datetime.date(2020, 1, 1)})
+        get, asked = self._site({"/ne/emploi": page}, {"9": self._ad(9, "2027-01-01"), "7": self._ad(7, "2027-01-02")})
         out, rep = m.walk("ne", get, self.TODAY)
-        self.assertEqual([r["id"] for r in out], ["9"])
-        self.assertEqual(rep["undated_cards"], 1)
+        self.assertEqual([r["id"] for r in out], ["9", "7"], "a card with no date never takes the next card's")
+        self.assertEqual(rep["undated_cards"], 2)
 
     def test_zero_open_says_so_and_exits_zero(self):
         m = self._m()
