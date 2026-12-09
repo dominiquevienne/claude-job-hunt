@@ -1,0 +1,18 @@
+# Board measurement — Worknet (`worknet.gov.ge`, Georgia): the labour-market information system of the State Employment Support Agency — **rules read (Cloudflare's managed file: `*` allowed, ClaudeBot refused by name), the site itself timed out on two reads**; no adapter yet
+
+<!-- verified: 2026-12-09 -->
+
+<!-- hosts: worknet.gov.ge -->
+<!-- script: none -->
+<!-- countries: GE -->
+<!-- content: indeterminate · **`/robots.txt` read (200, 2 676 B, 2026-12-09 08:19:29 UTC): Cloudflare's managed file — `*` `Allow: /` with `Content-Signal: search=yes,ai-train=no,use=reference`, ~30 AI crawlers refused `/` by name (`ClaudeBot`, `anthropic-ai`, `Claude-Web` among them, `Claude-User` not named), so `*` governs this project: `allowed("worknet.gov.ge", "/")` allowed, certain. `/` timed out twice — attempts recorded 08:21:58 and 08:24:38 UTC (`URLError: timed out`)** — no page read · 2026-12-09 -->
+<!-- witness: none — no page read · 2026-12-09 -->
+
+**Measured 2026-12-09 for Georgia's level 3; issue #1898.** The host is the one Georgian
+employment law names for the labour-market information system (`www.worknet.gov.ge`, in the
+FAO copy of the law); a 2025 pilot of the job-seeker portal is reported by the Ministry's
+annual report (press: SOVA, bm.ge). Another address, `worknet.moh.gov.ge`, appears only on a
+recruitment firm's page and was not asked.
+
+**What stays open:** re-measure at a later slot. If `/` answers, read where the vacancy list
+gets its data and confront that address with the rules before any route.

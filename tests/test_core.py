@@ -81319,5 +81319,101 @@ class ShramSansarKeepsTheNepaliDeadlineInItsOwnCalendar(unittest.TestCase):
         self.assertEqual((r["title"], r.get("withheld_fields")), ("Driver from 2026-12-15", None))
 
 
+class MyjobsNeverEmitsTheEmailsItsApiServes(unittest.TestCase):
+    """**`myjobs.py`, 2026-12-09 (#1899).** MyJobs (Georgia): the public `/api/en/public/vacancies`
+    its own client calls; an ad carries its description, `vacancy_emails` and the company's
+    `vacancy_email` — none of which reaches a record; salary only when `show_salary` is set."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_myjobs", os.path.join(SCRIPTS, "myjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _ad(aid, title="Content Operator TKT.ge", **extra):
+        a = {"id": aid, "title": title, "status": "active", "description": "<p>Send CV to jobs@tnet.ge</p>", "vacancy_emails": ["hr@tnet.ge"],
+             "company": {"id": 1, "brand_name": "TNET", "vacancy_email": "vac@tnet.ge", "user_id": 10099867, "description": "about"},
+             "recruiter_company_name": None, "category_data": {"id": 160, "title": "Marketing", "sub_category": {"id": 178, "title": "Content"}},
+             "country": {"id": 1, "title": "Georgia", "city": {"id": 2, "title": "Tbilisi"}}, "employment_type": "full_time", "job_type": "hybrid",
+             "hire_types": ["temporary"], "experience_levels": [{"vacancy_id": aid, "experience_level": "junior"}, {"vacancy_id": aid, "experience_level": "mid-level"}],
+             "salary_from": 1500, "salary_to": 2000, "salary_period": "monthly", "salary_type": "range", "show_salary": 1,
+             "created_at": "2026-11-30T04:23:16.000000Z", "duration": 30, "is_international": False, "view_count": 32}
+        a.update(extra)
+        return a
+
+    @staticmethod
+    def _page(ads, total=679, last=68):
+        return json.dumps({"data": ads, "links": {}, "meta": {"current_page": 1, "last_page": last, "per_page": 10, "total": total}})
+
+    def _run(self, mod, pages, n=3, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (500, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_pages_the_allow_list_and_never_an_email(self):
+        mod = self._mod()
+        P = mod.API.format
+        self.assertEqual(P(2), "https://api.myjobs.ge/api/en/public/vacancies?page=2")
+        recs, raw, err, code, asked = self._run(mod, {
+            P(1): (200, self._page([self._ad(32192), self._ad("32591", show_salary=0, company={"brand_name": None}, recruiter_company_name="Velvet",
+                                                              is_international=1, hire_types="x", experience_levels=[]), self._ad(32000, status="closed")])),
+            P(2): (200, self._page([self._ad(32591), self._ad(32181)], total=680)),
+            P(3): (200, self._page([], total=681))})
+        self.assertEqual((code, asked), (0, [P(1), P(2), P(3)]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["category"], a["sub_category"], a["city"], a["work_country"],
+                          a["employment_type"], a["job_type"], a["hire_types"], a["experience_levels"], a["salary_from"], a["salary_to"],
+                          a["salary_period"], a["salary_type"], a["published"], a["duration_days"], a["international"], a["country"]),
+                         ("myjobs:32192", "https://myjobs.ge/ka/vacancy/32192", "Content Operator TKT.ge", "TNET", "Marketing", "Content", "Tbilisi", "Georgia",
+                          "full_time", "hybrid", ["temporary"], ["junior", "mid-level"], 1500, 2000, "monthly", "range", "2026-11-30", 30, False, "GE"))
+        b = recs[1]
+        self.assertEqual((b["employer"], b["salary_from"], b["salary_to"], b["salary_period"], b["salary_type"], b["international"], b["hire_types"], b["experience_levels"]),
+                         ("Velvet", None, None, None, None, False, None, None))
+        self.assertEqual([r["id"] for r in recs], ["32192", "32591", "32181"])
+        for s in ("@", "description", "10099867", "Send CV", "view_count"):
+            self.assertNotIn(s, raw)
+        self.assertIn("3 page(s) read, 3 distinct ad(s), 1 not active — a declared sample (--pages 3); the board states total 679, never this run's denominator.", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad(1)], last=1))})
+        self.assertEqual((code, asked), (0, [P(1)]))
+
+    def test_failures_the_reread_and_limit(self):
+        mod = self._mod()
+        P = mod.API.format
+        recs, raw, err, code, asked = self._run(mod, {P(1): (200, '{"message":"oops"}')})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [P(1), P(1)], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad(1)])), P(2): (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad(1), self._ad("x"), self._ad(3, title=" "), "x"])), P(2): (200, self._page([]))})
+        self.assertEqual((code, len(recs), len(asked)), (mod.EXIT_PARTIAL, 1, 2))
+        self.assertIn("**3 unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad(1), self._ad(2)]))}, n=1, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct ad(s)", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("555 12 34 56", "+995 555 123 456", "032 2 12 34 56"):
+            r = mod.record(self._ad(1, title=f"Driver call {phone}", company={"brand_name": "Firm hr@firm.ge"}))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        self.assertEqual([mod.record(self._ad(1, show_salary=v))["salary_from"] for v in (1, True, "1", 0, None)], [1500, 1500, None, None, None])
+        r = mod.record(self._ad(1, title="Driver from 2026-12-15", duration=-1, created_at="yesterday"))
+        self.assertEqual((r["title"], r.get("withheld_fields"), r["duration_days"], r["published"]), ("Driver from 2026-12-15", None, None, None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
