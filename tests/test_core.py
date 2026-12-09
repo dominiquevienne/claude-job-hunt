@@ -82443,5 +82443,82 @@ class TaleezAdGuardsTheHostItReadsAndNeedsNoTenant(unittest.TestCase):
         code, out, asked = self._run(self._mod(), False)
         self.assertEqual((code, out), (7, ""))
 
+
+class InfostudWalksThePagesItsFirstPageWritesAndKeepsAnAllowList(unittest.TestCase):
+    """#1948, measured LIVE 2026-12-09: `/oglasi-za-posao` carries `__NEXT_DATA__` →
+    `initialSearchResults` (`totalPrimaryItems`, `jobs.primary` 30 a page, `jobs.hotSlot` repeats)
+    and writes its pager (`?page=2`…`?page=87`). Shapes INVENTED on those measured."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1948_is", os.path.join(SCRIPTS, "infostud_rs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _job(i, closes="16.12.2026", url=None):
+        return {"id": i, "title": f"Posao {i}", "companyName": "Firma", "location": "Beograd", "expirationDate": closes,
+                "onlineViewDate": "01.12.2026", "url": url or f"https://poslovi.infostud.com/posao/posao-{i}/firma/{i}",
+                "salary": None, "primaryCategory": {"englishName": "sales"}, "hybridWork": False, "workFromHome": False,
+                "fieldwork": True, "textAdSnippet": "Pozovite 064 123 4567, hr@firma.example", "jobSummary": "Kontakt: Petar Petrović",
+                "applicationDeliveryMethod": {"email": "hr@firma.example"}}
+
+    @staticmethod
+    def _page(total, primary, hot=(), last=None):
+        d = {"props": {"pageProps": {"initialSearchResults": {"totalPrimaryItems": total,
+             "jobs": {"primary": primary, "hotSlot": list(hot)}}}}}
+        pager = f'<a href="https://poslovi.infostud.com/oglasi-za-posao?page={last}">{last}</a>' if last else ""
+        return f'<html>{pager}<script id="__NEXT_DATA__" type="application/json">{json.dumps(d)}</script></html>'
+
+    def _run(self, mod, pages, limit=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=None, limit=limit), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_walk_reaches_the_last_written_page_skips_hot_slots_and_past_ads(self):
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page(4, [self._job(1), self._job(2, "08.12.2026")], hot=[self._job(9)], last=2),
+                 L + "?page=2": self._page(4, [self._job(3), self._job(1)])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [L, L + "?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["1", "3"])
+        self.assertEqual((recs[0]["closes"], recs[0]["posted"], recs[0]["category"]), ("2026-12-16", "2026-12-01", "sales"))
+        self.assertIn("3 distinct read, the site states 4 (totalPrimaryItems) — 1 short", err)
+        self.assertIn("1 past their expirationDate", err)
+        self.assertEqual(code, 0)
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page(1, [self._job(1)])})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        blob = json.dumps(recs, ensure_ascii=False)
+        for leak in ("064 123", "hr@firma", "Petar"):
+            self.assertNotIn(leak, blob)
+
+    def test_an_unread_page_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page(60, [self._job(1)], last=2)})
+        self.assertIn("?page=2: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_limit_stops_the_walk(self):
+        mod = self._mod()
+        L = mod.LIST
+        code, recs, err, sent = self._run(mod, {L: self._page(4, [self._job(1), self._job(2)], last=2)}, limit=2)
+        self.assertEqual(sent, [L])
+        self.assertIn("stopped by --limit", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
