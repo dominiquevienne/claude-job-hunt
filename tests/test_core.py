@@ -83805,5 +83805,58 @@ class TelegrafiJobsReadsJobsThenTheCityListsAndCountsWhatTheyAdd(unittest.TestCa
         code, recs, err, sent = self._run(mod, {mod.BASE + "/jobs": "<html></html>"})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+
+class EveryRouteLineReadsByTheCountryPagesOwnPatterns(unittest.TestCase):
+    """#2062. `bin/country-boards.py` reads a card's `route:` with `ROUTE` (or, for a declared nothing,
+    `ROUTE_NONE`); a line either rejects — prose after the date, `http · <prose>` — makes `route_of`
+    None, and the country page prints «non déclaré» for a board that was measured, **with no red
+    anywhere**. Found by ab on 2026-12-09 on IISDA and Catho (corrected in #2061); ten more on `main`
+    (Adecco ES and IT, Les Jeudis, L'Étudiant, Nortempo, StaffSanté, Studyrama, Swatch Group,
+    Työmarkkinatori, UKG Pro) were corrected here, their prose moved word for word out of the line.
+    The format and the patterns are not touched: this only guards against the silent gap."""
+
+    TOOL = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bin", "country-boards.py")
+    BOARDS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shared", "boards")
+
+    def _tool(self):
+        spec = importlib.util.spec_from_file_location("_t2062_cb", self.TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _unreadable(self, boards_dir):
+        mod = self._tool()
+        cards = mod.read_cards(boards_dir)
+        self.assertTrue(cards, boards_dir)
+        return [f"{c['name']}: {c['h']['route'][:120]!r}" for c in cards
+                if c["h"].get("route") is not None
+                and not (mod.ROUTE.match(c["h"]["route"]) or mod.ROUTE_NONE.match(c["h"]["route"]))]
+
+    def test_every_route_line_of_the_repository_reads(self):
+        bad = self._unreadable(self.BOARDS)
+        self.assertEqual(bad, [], "these `route:` lines read by neither ROUTE nor ROUTE_NONE, so their country page "
+                                  "prints «non déclaré» — move the prose out of the line: " + "; ".join(bad))
+
+    def test_the_guard_reddens_on_prose_and_not_on_a_readable_line(self):
+        # a BENCH copy, never shared/boards/: one line with prose after the date (the IISDA form), one
+        # `http · <prose>` (the ten), and readable ones of every kind — the guarded branch is reached
+        d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, d)
+        lines = {"prose-after-date": "browser · 80 · 2026-12-09 — the WHOLE list in one tab",
+                 "http-prose": "http · OPEN — `allowed()` True on the sitemap",
+                 "browser-ok": "browser · 80 · 2026-12-09", "http-ok": "http", "http-count": "http · 1 130 · 2026-09-08",
+                 "none-ok": "none · refused in writing to `*` · 2026-09-13"}
+        for name, v in lines.items():
+            with open(os.path.join(d, name + ".md"), "w", encoding="utf-8") as fh:
+                fh.write(f"# {name}\n\n<!-- route: {v} -->\n")
+        bad = self._unreadable(d)
+        self.assertEqual(sorted(b.split(":")[0] for b in bad), ["http-prose", "prose-after-date"])
+        self.assertIn("prose-after-date: 'browser · 80 · 2026-12-09 — the WHOLE list in one tab'", bad)
+        mod = self._tool()
+        by = {c["name"]: c for c in mod.read_cards(d)}
+        self.assertIsNone(mod.route_of(by["prose-after-date"]))       # the silent «non déclaré» this guards
+        self.assertEqual(mod.route_of(by["browser-ok"]), ("browser", 80, "2026-12-09"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
