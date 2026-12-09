@@ -1,4 +1,4 @@
-# Board adapter — VisiDarbi (`www.visidarbi.lv`, Latvia): an aggregator, shipped as `visidarbi.py` — **a 10-page sample by default (140 emitted), `--full` for the 822 pages under the host's 10 s Crawl-delay**; the overlap declared from the site's own «Avots» attribution, no `same_as` because no page names its source
+# Board adapter — VisiDarbi (`www.visidarbi.lv`, Latvia): an aggregator, shipped as `visidarbi.py` — **a 10-page sample by default (140 emitted), `--full` for the 822 pages under the host's 10 s Crawl-delay**; the overlap declared from the site's own «Avots» attribution; an aggregated card names its source (`aggregated_from`), but no source id is written, so no `same_as`
 
 <!-- verified: 2026-12-09 -->
 
@@ -49,15 +49,27 @@ attributes the stated count to its sources, and the run line prints that attribu
 | VisiDarbi.lv | 157 |
 | Four smaller sources | 358 |
 
-The sources sum exactly to the stated 11 505 (18:50Z). **Neither a card nor an advert page names
-its source.** Four advert pages were checked, one of them deep in the list. The application is a
-modal on VisiDarbi itself, and «CV.lv» appears only in the footer of the CV-Online group. So no
-record carries `same_as`. An advert that another board also lists is emitted here as VisiDarbi
+The sources sum exactly to the stated 11 505 (18:50Z). **An aggregated card names its source**
+(`<span class="source">avots: cv.lv</span>`), carried as `aggregated_from`; VisiDarbi's own and
+premium cards name none. **The source's own id is written nowhere**: not on the card, and not on
+the advert page, whose application is a modal on VisiDarbi itself. So no record carries
+`same_as`. *Corrected 2026-12-09 19:2xZ: this card first said no card names its source; the four
+advert pages checked were right, the cards had not been read.* An advert that another board also lists is emitted here as VisiDarbi
 shows it. Prakse.lv's own card records the same overlap from its side.
 
-**Some list pages render empty.** A `--full` walk (16:58Z, interrupted at page 546 at 18:29Z)
+**The list shows VisiDarbi's own adverts first.** The default sample (the first 10 pages) held
+140 of its own 157 and **no aggregated card**, so a sample is not representative of the stated
+count; the run line says so. Only `--full` is.
+
+**The first adapter misread the aggregated cards.** A `--full` walk (16:58:23–19:16:45Z, exit 6)
+read 821 pages and found only 157 adverts, VisiDarbi's own, plus **4 204 cards without a readable
+title**: aggregated cards use a bare `class="item"` and an absolute link, which the patterns did
+not accept. Both are fixed and tested on a real aggregated card from page 300.
+
+**Some list pages render empty.** The same walk
 met **57 pages that answer 200 with the site's shell and no card**. They begin at page 358 and
 grow denser deeper in, with every page from 543 to 546 empty. This is the site's own behaviour,
 not a reaction to our pace: page 403, re-read alone at 18:49Z, was empty again, while page 404
-held 12 cards. Each such page is named as unread, and the run exits partial (6).
+held 12 cards. By the end of the walk, **164 pages** were unread, the last ones answering HTTP
+500. Each such page is named as unread, and the run exits partial (6).
 
