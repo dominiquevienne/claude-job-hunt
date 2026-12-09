@@ -80833,5 +80833,97 @@ class AjiraEmitsTheNoticesOpenByTheDeadlineTheyState(unittest.TestCase):
         self.assertIn("e-mail", recs[0]["withheld_fields"])
 
 
+class BestjobsReadsItsDeclaredSitemapNeverItsIpSortedList(unittest.TestCase):
+    """**`bestjobs_ro.py`, 2026-12-09 (#1883).** BestJobs Romania: the list is sorted by the
+    distance from the client's IP, so the declared jobs sitemap is the inventory, and each ad
+    is read from its page's `__NEXT_DATA__` `job` — never its description; the employer
+    withheld when the ad says it is confidential."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_bestjobs_ro", os.path.join(SCRIPTS, "bestjobs_ro.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    B = "https://www.bestjobs.eu/loc-de-munca/"
+
+    def _sitemap(self, slugs):
+        return "<urlset>" + "".join(f"<url><loc>{self.B}{s}</loc><lastmod>2026-12-08</lastmod></url>" for s in slugs) + \
+            "<url><loc>https://www.bestjobs.eu/locuri-de-munca-in-bucuresti</loc></url></urlset>"
+
+    @staticmethod
+    def _ad(jid, title="Corporate Marketing Specialist", employer="Regina Maria", confidential=False, expired=False, active=True, **extra):
+        job = {"jobId": jid, "title": title, "active": active, "state": "active", "expired": expired,
+               "employer": {"employerName": employer, "confidential": confidential, "description": "Despre noi: sunați 0721 123 456"},
+               "workplace": {"name": employer}, "description": "Sună la 0721 123 456 pentru detalii",
+               "locations": [{"name": "București", "tooltip": "București, România", "geoLocation": {"lat": 44.42, "lng": 26.10}}],
+               "employmentTypes": ["Full time"], "careerLevels": [{"name": "Middle (2-5 ani)", "slug": "m"}], "remote": False,
+               "partialRemote": True, "vacancies": 2, "estimatedSalary": "1340 - 1485 EUR/luna", "salaryConfidential": True}
+        job.update(extra)
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps({"props": {"pageProps": {"job": job}}}, ensure_ascii=False) + "</script></html>"
+
+    def _run(self, mod, pages, ads=20, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(ads=ads, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_sitemap_in_order_the_job_object_and_never_the_description(self):
+        mod = self._mod()
+        S = mod.SITEMAP
+        recs, raw, err, code, asked = self._run(mod, {
+            S: (200, self._sitemap(["a-1", "b-2", "a-1", "c-3", "d-4"])),
+            self.B + "a-1": (200, self._ad(1)), self.B + "b-2": (200, self._ad(2, employer="Secret SRL", confidential=True)),
+            self.B + "c-3": (200, self._ad(3, expired=True)), self.B + "d-4": (200, self._ad(4, active=False))}, ads=10)
+        self.assertEqual((code, asked), (0, [S, self.B + "a-1", self.B + "b-2", self.B + "c-3", self.B + "d-4"]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["workplace"], a["locations"], a["employment_types"],
+                          a["career_levels"], a["remote"], a["partial_remote"], a["vacancies"], a["estimated_salary"], a["salary_is_the_boards_estimate"], a["country"]),
+                         ("bestjobs-ro:1", self.B + "a-1", "Corporate Marketing Specialist", "Regina Maria", "Regina Maria", ["București, România"],
+                          ["Full time"], ["Middle (2-5 ani)"], False, True, 2, "1340 - 1485 EUR/luna", True, "RO"))
+        b = recs[1]
+        self.assertEqual((b["employer"], b["workplace"], b["employer_confidential"]), (None, None, True))
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        for s in ("Secret SRL", "description", "0721", "44.42", "geoLocation", "Despre"):
+            self.assertNotIn(s, raw)
+        self.assertIn("4 ad URL(s) in the sitemap; the first 4 asked: 2 read, 2 gone (404/410, expired or inactive) — a declared sample (--ads 10)", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {S: (200, self._sitemap(["a-1", "b-2"])), self.B + "a-1": (200, self._ad(1))}, ads=1)
+        self.assertEqual((code, len(asked), len(recs)), (0, 2, 1))
+
+    def test_failures_the_reread_and_limit(self):
+        mod = self._mod()
+        S = mod.SITEMAP
+        recs, raw, err, code, asked = self._run(mod, {S: (200, "<urlset></urlset>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [S, S], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {S: (200, self._sitemap(["a-1", "b-2", "c-3"])), self.B + "a-1": (200, "<html>no data</html>"),
+                                                              self.B + "b-2": (200, self._ad(2)), self.B + "c-3": (410, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**ad unreadable** — a-1: no `job` object", err)
+        self.assertIn("1 read, 1 gone", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {S: (200, self._sitemap(["a-1", "b-2"])), self.B + "a-1": (200, self._ad(1)), self.B + "b-2": (200, self._ad(2))}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 read", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("0721 123 456", "+40 721 123 456", "021.312.34.56"):
+            r = mod.record("x", "u", mod.job_of(self._ad(1, title=f"Vânzător {phone}", employer="Firma hr@firma.ro")))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        r = mod.record("x", "u", mod.job_of(self._ad(1, title="Vânzător din 2026-12-15", employmentTypes="Full time", locations=[{"name": "Cluj"}])))
+        self.assertEqual((r["title"], r.get("withheld_fields"), r["employment_types"], r["locations"]), ("Vânzător din 2026-12-15", None, None, ["Cluj"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
