@@ -81079,5 +81079,38 @@ class ALocalNanpNumberIsWithheldWhereTheAdapterWithholdsTelephones(unittest.Test
         self.assertTrue(self._load("caribbeanjobsonline", sentinel).NANP_RE.search("a ZQX1 b"))
 
 
+class TheTunisianJobSearchNodeIsTheSameRouteWithItsOwnFlag(unittest.TestCase):
+    """#1891, measured LIVE 2026-12-09 07:52Z: `tunisiajobsearch.com` 655 of 655 by the Eritrean
+    node's template (`eritreajobsearch.py --host tn`). Its rows carry ITS OWN consigned marks
+    (543 of 655 titles at the template, «SSP» against `د.ت`), and `ad --url` picks the node
+    from the address. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _page, _run = _N._mod, _N._page, _N._run
+    H, P = "tunisiajobsearch.com", "/job-vacancy-tunisia/"
+
+    def test_the_tunisian_node_walks_its_own_listing_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = self.H, self.P
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "tn"], lambda url: (
+            (200, self._N._page(H, P, [1, 2], 2)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 2, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["country"]), ("tunisiajobsearch:1", "TN"))
+        sig = r["source_signals"][0]
+        self.assertIn("Tunisia", sig)
+        self.assertIn("#1891", sig)
+        self.assertIn("543 of 655", sig)
+        self.assertNotIn("Eswatini", sig)
+        self.assertIn("the site states 2: equal", err)
+
+    def test_an_advert_address_on_the_tunisian_host_is_read_on_that_node(self):
+        mod = self._mod()
+        url = f"https://{self.H}/job/role-9/"
+        code, rows, err, sent = self._run(mod, ["ad", "--url", url], lambda u: (404, ""))
+        self.assertEqual(sent, [url], err)
+        self.assertNotEqual(code, 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
