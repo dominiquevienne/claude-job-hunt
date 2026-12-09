@@ -79180,5 +79180,100 @@ class HrGeReadsHrAmAsItsTenant21(unittest.TestCase):
         self.assertEqual((asked[0].split("/tenant/")[1].split("/")[0], recs[0]["country"]), ("1", "GE"))
 
 
+class AplicirajWalksItsActiveListThroughThePagersOwnLinks(unittest.TestCase):
+    """**`apliciraj.py`, 2026-12-09 (#1856).** Apliciraj.mk's «Огласи за работа»: the cards of
+    the `oglasi-regular` section, never the sidebar's banner ads that point at the same ad pages;
+    the next page only when the page links it; «N д.» becomes a date."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_apliciraj", os.path.join(SCRIPTS, "apliciraj.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.today = lambda: datetime.date(2026, 12, 9)
+        return mod
+
+    @staticmethod
+    def _card(slug, title="Доктор по дентална медицина", company="ПЗУ Дилевски", ago="2 д."):
+        return (f'<div class="listing-box animate"><div class="main-info"><a href="https://apliciraj.mk/oglas/firma/{slug}/">'
+                f'<div class="logo"><img data-src="https://apliciraj.mk/wp-content/uploads/logo.jpeg" /></div></a>'
+                f'<div class="info"><div class="company-name"><a href="https://apliciraj.mk/kompanija/firma/"><span class="name">\n{company}   </span></a></div>'
+                f'<h3><a href="https://apliciraj.mk/oglas/firma/{slug}/">{title}</a></h3></div></div>'
+                f'<div class="other-info"><div class="location icon-wrap"><div class="locations"><div class="loc-box"><a href="https://apliciraj.mk/rabota-skopje/">'
+                f'<span class="loc-name">Скопје</span></a></div><div class="loc-box"><a href="#"><span class="loc-name">Битола</span></a></div></div></div>'
+                f'<div class="published-date icon-wrap"><img class="icon-sm" src="x.svg" />{ago}        </div></div></div>')
+
+    @classmethod
+    def _page(cls, slugs, nxt=None):
+        banner = '<div class="sidebar"><a class="gofollow" href="https://apliciraj.mk/oglas/banner/baner-1/"><img src="b.jpg"/></a></div>'
+        pager = f'<a href="https://apliciraj.mk/oglasi/page/{nxt}/">{nxt}</a>' if nxt else ""
+        return (f"<html>{banner}<section class=\"oglasi-archive\"><section class=\"oglasi-regular\">"
+                + "".join(cls._card(s) for s in slugs) + f"</section>{pager}</section></html>")
+
+    def _run(self, mod, pages):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            if len(asked) > 8:
+                raise AssertionError(f"too many requests: {asked}")
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    L1, L2, L3 = "https://apliciraj.mk/oglasi/", "https://apliciraj.mk/oglasi/page/2/", "https://apliciraj.mk/oglasi/page/3/"
+
+    def test_the_walk_follows_only_the_pages_the_pager_links_and_never_reads_a_banner(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L1: (200, self._page(["a", "b"], nxt=2)),
+                                                     self.L2: (200, self._page(["c"], nxt=2)),
+                                                     self.L3: (200, self._page(["d"]))})
+        self.assertEqual((code, asked), (0, [self.L1, self.L2]))
+        self.assertEqual([r["id"] for r in recs], ["firma/a", "firma/b", "firma/c"])
+        r = recs[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["place"], r["posted"], r["country"]),
+                         ("apliciraj:firma/a", "https://apliciraj.mk/oglas/firma/a/", "Доктор по дентална медицина", "ПЗУ Дилевски",
+                          "Скопје, Битола", "2026-12-07", "MK"))
+        self.assertIn("2 page(s) of «Огласи за работа», to the last the pager links: **3 distinct ad(s) emitted**; the page states no count.", err)
+        for s in ("banner", "logo.jpeg"):
+            self.assertNotIn(s, raw)
+
+    def test_another_date_form_stays_a_label_and_contacts_leave(self):
+        mod = self._mod()
+        r = mod.record(self._card("a", ago="1 нед."))
+        self.assertEqual((r["posted"], r["posted_label"]), (None, "1 нед."))
+        r = mod.record(self._card("a", ago="0 д."))
+        self.assertEqual(r["posted"], "2026-12-09")
+        for phone in ("070 123 456", "+389 70 123 456", "02 312 3456", "02/312-3456"):
+            r = mod.record(self._card("a", title=f"Готвач, тел. {phone}", company="Ресторан x@y.mk"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+            self.assertTrue(r["contacts_withheld"])
+        self.assertNotIn("withheld_fields", mod.record(self._card("a", title="Готвач 09.12.2026")))
+        self.assertIsNone(mod.record("<p>no title</p>"))
+        self.assertEqual(mod.cards('<a class="gofollow" href="https://apliciraj.mk/oglas/x/y/">b</a>'), [])
+
+    def test_a_failed_page_is_partial_a_stale_page_ends_and_an_empty_first_page_is_reread_then_broken(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L1: (200, self._page(["a"], nxt=2)), self.L2: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L1: (200, self._page(["a"], nxt=2)), self.L2: (200, self._page(["a"], nxt=3))})
+        self.assertEqual((code, len(recs), asked), (0, 1, [self.L1, self.L2]))
+        self.assertIn("page 2 brought nothing new", err)
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L1: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.L1, self.L1], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L1: (503, "")})
+        self.assertEqual(code, mod.EXIT_BROKEN)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
