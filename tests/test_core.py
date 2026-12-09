@@ -82520,5 +82520,34 @@ class InfostudWalksThePagesItsFirstPageWritesAndKeepsAnAllowList(unittest.TestCa
         self.assertIn("stopped by --limit", err)
 
 
+
+class CvonlineWithholdsTheAddressItsDeclarationSaysItWithheld(unittest.TestCase):
+    """#1959, measured live 2026-12-09: 2 of 15 `cvonline ad` records declared
+    `contacts_withheld: true` (the page's `contacts` block) while their description's prose
+    still carried an e-mail. The prose address now leaves under the shared marker and is
+    named; prose without an address is untouched; a telephone is not guessed at."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1959_cv", os.path.join(SCRIPTS, "cvonline.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def test_an_address_in_the_prose_leaves_and_is_named(self):
+        mod = self._mod()
+        d = mod.prose("Saada CV aadressil toopakkumine@firma.example.ee hiljemalt 20.12.2026")
+        self.assertNotIn("@", d)
+        self.assertIn("[e-mail withheld]", d)
+        self.assertIn("20.12.2026", d)
+        self.assertEqual(mod.taken({"description": d}, mod._MARKERS), ["e-mail"])
+
+    def test_prose_without_an_address_is_untouched_and_names_nothing(self):
+        mod = self._mod()
+        s = "Palk 1800-2200 EUR, tel. kontoris kohapeal; kandideeri lehel www.firma.ee/karjaar."
+        self.assertEqual(mod.prose(s), s)
+        self.assertEqual(mod.taken({"description": mod.prose(s)}, mod._MARKERS), [])
+        self.assertIsNone(mod.prose(None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

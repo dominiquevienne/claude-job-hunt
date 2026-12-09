@@ -57,7 +57,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
-from _withheld import present, withheld_a_contact
+from _withheld import MARKERS as _MARKERS, present, taken, withheld_a_contact
 from _zero import empty_first_page
 import _gated  # #1607: redirects follow only where the rules allow the target
 
@@ -84,6 +84,20 @@ AD_WITHHELD = {
     "contact:e-mail": [("contacts", "email")],
     "contact:telephone": [("contacts", "phone")],
 }
+
+
+# #1959, measured live 2026-12-09 14:2xZ: on 2 of 15 adverts the DESCRIPTION's prose carries an
+# e-mail address while the record declares `contacts_withheld: true` and names `contact:e-mail`
+# (the page's `contacts` block, which is dropped). The declaration said what the record did not
+# do; the prose address now leaves under the shared marker, and `taken()` names it. Telephones in
+# prose are NOT touched: no instrument here tells a number from a date or a salary range (#1959).
+_PROSE_MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}")
+_MAIL_MARK = dict(_MARKERS)["e-mail"]
+
+
+def prose(s):
+    """`s` with every e-mail address replaced by the shared marker (#1959)."""
+    return _PROSE_MAIL.sub(_MAIL_MARK, s) if s else s
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -309,7 +323,7 @@ def cmd_ad(a):
         "title": text(v.get("position")),
         "employer": emp or None,
         "mediated_by": "Töötukassa" if emp == MEDIATED else None,
-        "employer_about": text((v.get("employer") or {}).get("about")) or None,
+        "employer_about": prose(text((v.get("employer") or {}).get("about"))) or None,
         "employer_site": (v.get("employer") or {}).get("webpageUrl"),
         "posted": v.get("firstPublishDate"), "modified": v.get("dateModified"),
         "valid_from": st.get("dateStart"), "valid_through": st.get("dateTo"),
@@ -319,10 +333,11 @@ def cmd_ad(a):
         "remote_type": hi.get("remoteWorkType"),
         "language": v.get("languageIso"), "status": v.get("status"),
         "details_kind": kind, "details_url": body_url,
-        "description": "\n".join(parts)[:20000],
+        "description": prose("\n".join(parts))[:20000],
         # `contacts` — a recruiter's e-mail and phone — is on the page and is not emitted;
         # `withheld_fields` names what it carried (#1321)
     }
+    held = sorted(set(held or ()) | set(taken(r, _MARKERS)))
     if held:
         r["withheld_fields"] = held
         if withheld_a_contact(held):
