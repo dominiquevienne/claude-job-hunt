@@ -6,6 +6,7 @@
 <!-- script: none -->
 <!-- countries: BW -->
 <!-- content: indeterminate · **6 reads, 6 answers (200), 0 links to a list of vacancies**: the rules, `/`, `/node/22` «Labour Exchange», `/node/125` «Job Vacancy Reports» (2018 statistical reports, not adverts), `/node/135` «Jobseekers», `/rss.xml` (2 items), all 2026-12-09 10:48–10:50Z; the site says unregistered visitors «can only view the advertised jobs», and no address for them was read. None composed · 2026-12-09 -->
+<!-- content: measured · **a real tab, 2026-12-09 13:14:54–13:15:30 UTC (`navigate` only, 10 s apart, no challenge, bound 0): `/` (77 links), `/node/22` and `/node/135`, the site's own menu read on each — every job-ish link is `/jobseeker/register`, `/employer/register` or `/user/register`; the content of `/node/22` links only Home and About; `/node/135` is empty** — the tab sees what the declared client saw: no menu leads to the «advertised jobs» · 2026-12-09 -->
 <!-- witness: none read · 2026-12-09 -->
 
 **Why this board:** it is Botswana's public employment service. gov.bw says the former DPSM
@@ -29,3 +30,19 @@ like. Nothing on the pages read is refused.
 remains (#1926): ONE tab, `navigate` only, to see whether a menu shows a list the
 server-rendered pages do not. If one shows, its address is confronted with the rules before any
 adapter. If none shows without an account, the pilot decides.
+
+## The tab of 2026-12-09 (#1926)
+
+One tab in the user's Chrome, `navigate` only, 10 s between pages, stopped before any form:
+**no challenge, and no list.** The home page's 77 links name the vacancies only through
+registration (`/jobseeker/register`, `/employer/register`, `/user/register`); «Labour Exchange»
+(`/node/22`) links Home and About in its content; «Jobseekers» (`/node/135`) is empty. The
+login form on the home page is a Drupal form with an antibot key — not touched. **What this
+says is what our tab did not find**: «can only view the advertised jobs» names a view that no
+page of the menu links to; whether it exists behind the registration is not read, and is not
+to be read (no account is created).
+
+**Status (pilot, 2026-12-09): `blocked`** — a public employment service whose every job link
+leads to registration, in the class validated by the owner (18.09, 06.10: a public employment
+service we cannot reach). **The host is NOT declared closed**: that needs the owner, and nothing
+here asks for it. A re-read is due if the site gains a public list.

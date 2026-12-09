@@ -1,12 +1,14 @@
-# Board measurement — Агенција за вработување (`av.gov.mk` → `e-rabota.av.gov.mk`, North Macedonia): the public employment service — **6 offers served on page 1, «Страна 1 од 100»; pages 2–100 only through a DevExpress callback, not built**; no adapter
+# Board measurement — Агенција за вработување (`av.gov.mk` → `e-rabota.av.gov.mk`, North Macedonia): the public employment service — **browser route: a tab on `OglasSearch.aspx`, its own «next» clicked — 30 offers read on pages 5–9 of «од 100» on 2026-12-09**; the callback is never composed
 
 <!-- verified: 2026-12-09 -->
 
 <!-- hosts: av.gov.mk, e-rabota.av.gov.mk -->
 <!-- script: none -->
+<!-- route: browser · 30 · 2026-12-09 -->
 <!-- countries: MK -->
+<!-- content: measured · **one tab, 2026-12-09 10:22:45–10:23:08 UTC: `OglasSearch.aspx` served with no interstitial (bound 0), 6 offers, «Страна 1 од 100»; the page's own pager «next» clicked, the pager advancing on each click; pages 5–9 read — 30 offers, 30 distinct, occupation / published / valid until / employer / place / municipality on 30 of 30; «Валиден до» 11.12.2026 or 07.04.2027** — a counted sample; pages 1–4 were passed by an earlier click and not read · 2026-12-09 -->
 <!-- content: indeterminate · **2 hosts: `av.gov.mk` (rules 231 B, `*` open but technical folders and `*.pdf`) links `e-rabota.av.gov.mk/OglasSearch.aspx` (rules 404 — no rules, certain); the page (200, 572 576 B, 2026-12-09 00:28:34 UTC) renders 6 offers and a pager «Страна 1 од 100»; the other 99 pages are reached only through a DevExpress callback** — not built; 6 read, no count stated · 2026-12-09 -->
-<!-- witness: none — the pager's «од 100» counts pages, not offers, and only page 1 was read · 2026-12-09 -->
+<!-- witness: the pager's own «Страна N од M» advancing on each click — it counts pages, never offers · 2026-12-09 -->
 
 **Measured 2026-12-09 00:28:12–00:28:34 UTC, first in the order for North Macedonia's
 second-adapter level; issue #1855.** Rules: `av.gov.mk/robots.txt` sets no `Crawl-delay`;
@@ -33,3 +35,23 @@ tab served with no interstitial, measured at a later slot.** Until then this car
 measurement. When the route is written, each card maps «Валиден до» to `valid_through`
 (and «Објавен на» to `posted`); the employer's address, e-mail and telephone are never
 emitted. North Macedonia is read meanwhile by `vrabotuvanje` and `kariera-mk`.
+
+## The tab of 2026-12-09 (#1855) — the pilot's decision (c)
+
+**The recipe.** One tab on `https://e-rabota.av.gov.mk/OglasSearch.aspx`; read the `.dxdvItem`
+cards; click the page's own «next» (the element whose `onclick` carries `PBN`) and wait until
+«Страна N од M» changes; at most the number of pages the user asks for; stop at the first
+challenge or widget shown. **The callback is never composed** — the page makes it.
+
+**The record — an allow-list read by label** («Label: value» lines of a card): Занимање
+(occupation), Објавен на (published), Валиден до → `valid_through`, Правно лице (employer),
+Место (place), Општина (municipality). **Адреса, E-mail, Телефон and Забелешка are never
+read into a record.** An offer has **no link of its own**: its address is the search page.
+
+**Measured 2026-12-09 10:22:45–10:23:08 UTC:** served (bound 0), 6 offers a page; pages 5–9
+read after the page's own «next» — **30 offers, 30 distinct, the six fields on 30 of 30**.
+Pages 1–4 were passed by a first click whose reading did not return, and were not read:
+the sample is pages 5–9, said as such.
+
+**Trap:** «од 100» counts pages, not offers, and may be a cap rather than the end — it is
+printed beside the offers read, never multiplied into a total.

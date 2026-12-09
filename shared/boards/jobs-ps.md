@@ -1,12 +1,70 @@
-# Board measurement — Jobs.ps, جوبس (`www.jobs.ps`, Palestine): «the #1 job site in Palestine» by its own account — **our client gets Cloudflare's «Just a moment...» (403 ×2); a real browser tab is served directly (bound 0)**; the list is a hub whose enumeration route is not established; no adapter yet
+# Board measurement — Jobs.ps, جوبس (`www.jobs.ps`, Palestine): «the #1 job site in Palestine» by its own account — **our client gets Cloudflare's «Just a moment...» (403 ×2); a real browser tab is served directly (bound 0)**; **browser route, one place per run** — Ramallah on 2026-12-09: 579 rows on its list, an archive back to 2015; of the 111 of 2026, **74 open by the deadline each ad page states**
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.jobs.ps, jobs.ps -->
 <!-- script: none -->
+<!-- route: browser · 74 · 2026-12-09 -->
 <!-- countries: PS -->
+<!-- content: measured · **one tab, 2026-12-09 10:15–10:20:13 UTC: the 111 rows of 2026 on `/locations/ramallah-jobs` pages 1–6, each ad page opened (`navigate`, 0 challenge): «آخر موعد للتقديم» read on 111 of 111 — 74 on or after 2026-12-09, 37 passed** — the open ads of ONE place, Ramallah-al-Bireh, not the country's · 2026-12-09 -->
+<!-- content: measured · **one tab, 2026-12-09 ~10:09–10:13:51 UTC: `/locations/ramallah-jobs` pages 1–29 every one read (`?page=N` as the pager writes it), 0 challenge, 0 widget; 579 rows, 579 distinct ids = 28 × 20 + 19, the pager's own last page 29; employer on 579; place cut with «...» on 11; dates: 111 without a year (2026, «9, Dec» back to «19, Jan»), 468 with one, 2015–2025; the oldest row «12, Sep, 2015» (id 23419); ad 66682 «12, May» states «آخر موعد للتقديم 24 - May - 2026» and is still listed** — one location's list, an archive, not the open inventory and not the board's · 2026-12-09 -->
 <!-- content: indeterminate · **our client: `https://www.jobs.ps/` 403 ×2 «Just a moment...» (5 440 / 5 435 B, md5 moving, Cloudflare) at 14:40–14:42 UTC; no count stated; the enumeration (`/categories`, `/locations`, #1772) not established — no route declared until it is** · 2026-12-08 -->
-<!-- witness: none — no count stated on `/` or `/jobs` · 2026-12-08 -->
+<!-- witness: the list's own pager («الأخير» → `?page=29`) against rows read — 579 read on 29 pages of 29; never a count of open ads · 2026-12-09 -->
+
+## The walk of 2026-12-09 (#1772) — what a browser recipe would read
+
+**One tab, the user's Chrome, `navigate` only — no click, no reload loop; the walk stops
+at the first challenge or widget shown (bound 0).** None was shown on any of the 30 pages.
+
+### Configuration and URL
+
+- The list: `https://www.jobs.ps/locations/<place>-jobs`, then `?page=N` **as the pager
+  writes it** (links «2», «3», «التالي», «الأخير»). `/locations` names 24 places;
+  `/categories` some thirty fields; **neither states a count.**
+- The last page is the pager's «الأخير» link, read on page 1 — **29 on 2026-12-09, 30 on
+  2026-12-08**: it moves, so it is read on each walk, never kept.
+
+### Extraction — one card
+
+`a.list-3--title.list-3--row` is the whole card:
+
+| field | where | note |
+| :-- | :-- | :-- |
+| url, id | `href` — `/jobs/<slug>-<id>` | the id is the trailing digits |
+| title | the anchor's `title` attribute | Arabic or English as posted |
+| employer | `.list--cell--company` | present on 579 of 579 |
+| place | `.tooltip` text | **cut with «...» when long** (11 of 579); the full value is held by Tooltipster in script, not in an attribute |
+| posted | `.list-3--cell-4` | «9, Dec» **without a year for the current year**, «12, Sep, 2015» with one otherwise |
+
+The ad page carries **no JobPosting**; its deadline is printed: «آخر موعد للتقديم 24 - May - 2026».
+
+### Traps
+
+- **The list is an archive, not the open inventory.** 579 rows reach back to 2015; 111 are
+  of 2026. **An ad stays listed after its deadline** (66682, posted «12, May», deadline
+  24 May 2026, listed on 2026-12-09) and nothing on the card marks it closed. Openness is
+  read on the ad page's «آخر موعد للتقديم», never inferred from the list.
+- **A yearless date is the current year**, and only that: a reader that gives every
+  «d, Mon» the year of the run is right; one that infers the year from the row's position
+  is wrong at the January boundary.
+- **Past the last page the site serves a «not found» page WITH rows**: `?page=30` was titled
+  «الصفحة التي تبحث عنها غير موجودة.» and held 25 cards, 10 of them already in the list. A
+  walk ends on the pager's last page, never on an empty page — there is none.
+- **A truncated place is truncated**: «رام الله والبيرة, الخليل, أريح...» is not three places.
+
+### The recipe — decided by the pilot, 2026-12-09 (#1772)
+
+1. **One place per run**, named by the user (`/locations/<place>-jobs`); the count is that
+   place's, **never the country's** — no sum of places stands for the board.
+2. Walk the pager from page 1 to the «الأخير» page read on page 1, **and stop there**: the
+   page past it is a «not found» page that still serves 25 rows.
+3. Keep **only the rows without a year** (the current year).
+4. Open each kept ad's page and read «آخر موعد للتقديم d - Mon - YYYY». **Emit only an ad whose
+   deadline is today or later; an unreadable deadline is not emitted.**
+5. Stop at the first challenge or widget shown (bound 0). Never a contact.
+
+**Measured on Ramallah, 2026-12-09:** 111 rows of 2026 on pages 1–6 → 111 ad pages read →
+**74 open**, 37 past their deadline, 0 unreadable.
 
 **What a tab showed, not a route** (the pilot, 08.12 15:3x: a floor of home-page links
 is neither a stated count nor a sample of an enumerated list, so no `route:` line):
