@@ -37,6 +37,7 @@ from _ldjson import absent_reason, postings
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 from _robots import allowed as robots_allowed, full_path
@@ -276,10 +277,18 @@ def cmd_jobs(a):
 
 
 def cmd_ad(a):
-    _v = robots_verdict(f"{a.tenant}.taleez.com")
+    # **The host this command reads, because it has no tenant.** `ad <slug>` reads
+    # `taleez.com/apply/<slug>` (AD_URL), the platform's page, and the subparser has never
+    # defined `--tenant`. The guard added on 2026-09-02 (c3872c39) read `a.tenant`, so EVERY
+    # `ad` call crashed with an `AttributeError` before reaching the network — the same
+    # defect `cmd_sitemap` had and lost on 2026-09-03 (b3f060c5), left here. Found
+    # 2026-12-09 by running `ad` on 15 slugs of the sitemap sweep (#1934). The tenant is
+    # not known on this route, so its own rules cannot be read here; `jobs --tenant` keeps
+    # the per-tenant check.
+    _v = robots_verdict(urllib.parse.urlsplit(AD_URL.format(a.slug)).netloc)
     if not _v["sweep"]:
-        die(f"{_v['host']}: {_v['reason']} On Taleez the host belongs to the employer, so this is that employer's "
-            f"answer and not the platform's — and it refuses the content, not just the sweep. Issue #73.",
+        die(f"{_v['host']}: {_v['reason']} This is the platform's page, not an employer's host: "
+            f"the tenant is not known on this route. Issue #73.",
                 8 if _v["sweep"] is None else 7)
     print(json.dumps({"slug": a.slug, "url": AD_URL.format(a.slug),
                       **ad_fields(a.slug, fetch(AD_URL.format(a.slug)))},
