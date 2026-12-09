@@ -231,8 +231,10 @@ A name word is a capitalised word, possibly hyphenated, outside a short list of 
 word for word.
 
 **Not taken:** a name in running prose with neither an honorific nor a lead-in, which was not measured.
-**Not this change:** e-mail addresses and telephone numbers, which this board's descriptions also carry
-in clear (#1934 «seen on the way»).
+**What the description emits, said plainly (#75):** the e-mail addresses and telephone numbers the
+employer writes in the description are emitted as written. Names of persons are withheld (`contact:name`).
+So a name leaves, but an address like `vorname.nachname@…` stays. That is the employer's contact, which
+#75 allows; it was measured in #1959 (6 of 15) and that issue is closed on this conclusion.
 
 ## Ad kinds — it is not only jobs
 

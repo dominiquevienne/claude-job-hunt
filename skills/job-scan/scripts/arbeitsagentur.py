@@ -87,8 +87,10 @@ A name word is a capitalised word, possibly hyphenated, that is not in
 25 adverts. «Kontakt: Bitte…» and «Kontakt: ‹verb› auch Sie» stay word for
 word. NOT taken (unmeasured, no lead-in): a name in running prose
 («Gerne steht Ihnen ‹name› zur Verfügung» is taken only through its
-`Frau`/`Herr`). E-mail addresses and telephone numbers are a separate
-question (#1934 «seen on the way»), not this change.
+`Frau`/`Herr`). The e-mail addresses and telephone numbers the employer
+writes in the description are emitted as written: the employer's contact,
+which #75 allows (#1959, closed on that conclusion). Only a person's name is
+withheld, so `vorname.nachname@…` stays as written.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
