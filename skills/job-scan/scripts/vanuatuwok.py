@@ -140,8 +140,7 @@ def record(classes, block):
     t = TITLE.search(block)
     if not t:
         return None
-    inner = re.sub(r"<div class='jr_fx_temp_thumb'.*?</div>|<input[^>]*>", " ", t.group(3), flags=re.S)
-    title, t1 = scrub(text(inner) or None)
+    title, t1 = scrub(text(t.group(3)) or None)  # the logo and the hidden «days left» carry no text
     employer, t2 = scrub(text(t.group(4)) or None)
     took = t1 + t2
     kind, place, posted, left = TYPE.search(block), PLACE.search(block), POSTED.search(block), LEFT.search(t.group(3))
