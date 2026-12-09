@@ -83742,5 +83742,68 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         code, recs, err, sent = self._run(mod, {})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+
+class TelegrafiJobsReadsJobsThenTheCityListsAndCountsWhatTheyAdd(unittest.TestCase):
+    """#1990, measured LIVE 2026-12-09 (Claude-User, `fetch-body.py`): `CARD` is a position card
+    and `CITY` the link to a city list, both VERBATIM from `/jobs` (the card's logo URL replaced
+    by `logo.png`)."""
+
+    CARD = '<a class="relative group block" aria-label="View job Sektorist/e at Viva Fresh Store" href="/companies/viva-fresh-store/jobs/sektoriste-0f1e3697cd0c4038847ff89141201224"><article class="relative flex flex-shrink-0 cursor-pointer border overflow-hidden p-5 transition-all duration-200 hover:border-[--tenant-color]/80 hover:shadow-lg rounded-[24px] border-[--tenant-border] bg-white flex-col md:flex-row items-start gap-x-6" role="link" tabindex="-1"><div class="flex w-full flex-wrap items-start "><div class="flex flex-1 items-start gap-x-6 "><div class="relative flex-shrink-0"><div class="relative overflow-hidden flex-shrink-0 bg-gray-100 rounded-lg ring-2 ring-gray-50 dark:ring-0 h-20 w-20 rounded-none !important" style="width:58px;height:58px"><img src="logo.png" alt="Viva Fresh Store" width="58" height="58" loading="lazy" decoding="async" fetchPriority="auto" class="object-contain w-full h-full rounded-lg"/></div></div><div class="w-full flex-1 mt-0 min-w-0"><div class="flex items-start w-full justify-between"><div class="flex-1 min-w-0 pr-4"><h2 class="text-lg font-semibold text-gray-900 line-clamp-2 group-hover:text-[--tenant-accent-color] transition-colors max-w-full">Sektorist/e</h2></div></div><div class="mt-1 md:block hidden"><span class="inline-flex items-center text-[15px] font-medium text-gray-600">Viva Fresh Store</span></div></div></div><div class="mt-3 w-full"><div class="flex items-end justify-between"><div class="flex flex-wrap items-center gap-2 max-w-[85%]"><div class="inline-flex items-center font-medium text-xs py-1 bg-badge-tenant backdrop-blur-sm px-1 border-0 relative after:absolute after:right-[-3px] after:top-1/2 after:-translate-y-1/2 after:w-px after:h-3/4 after:bg-gray-200 last:after:hidden rounded-noneblock md:hidden"><svg class="mr-1.5 h-3.5 w-3.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 3.75A2.75 2.75 0 018.75 1h2.5A2.75 2.75 0 0114 3.75v.443c.572.055 1.14.122 1.706.2C17.053 4.582 18 5.75 18 7.07v3.469c0 1.126-.694 2.191-1.83 2.54-1.952.599-4.024.921-6.17.921s-4.219-.322-6.17-.921C2.694 12.73 2 11.665 2 10.539V7.07c0-1.321.947-2.489 2.294-2.676A41.047 41.047 0 016 4.193V3.75zm6.5 0v.325a41.622 41.622 0 00-5 0V3.75c0-.69.56-1.25 1.25-1.25h2.5c.69 0 1.25.56 1.25 1.25zM10 10a1 1 0 00-1 1v.01a1 1 0 001 1h.01a1 1 0 001-1V11a1 1 0 00-1-1H10z" clip-rule="evenodd"></path><path d="M3 15.055v-.684c.126.053.255.1.39.142 2.092.642 4.313.987 6.61.987 2.297 0 4.518-.345 6.61-.987.135-.041.264-.089.39-.142v.684c0 1.347-.985 2.53-2.363 2.686a41.454 41.454 0 01-9.274 0C3.985 17.585 3 16.402 3 15.055z"></path></svg><span class="font-medium text-gray-600">Viva Fresh Store</span></div><span role="link" class="inline-flex items-center font-medium text-xs py-1 bg-badge-tenant backdrop-blur-sm px-1 border-0 relative after:absolute after:right-[-3px] after:top-1/2 after:-translate-y-1/2 after:w-px after:h-3/4 after:bg-gray-200 last:after:hidden rounded-none cursor-pointer transition-colors hover:opacity-90 md:after:block after:hidden" data-badge-link="true" aria-label="Filter by location Gjilan"><svg class="mr-1.5 h-3.5 w-3.5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clip-rule="evenodd"></path></svg><span class="font-medium text-gray-600">Gjilan</span></span><span role="link" class="inline-flex items-center font-medium text-xs py-1 bg-badge-tenant backdrop-blur-sm px-1 border-0 relative after:absolute after:right-[-3px] after:top-1/2 after:-translate-y-1/2 after:w-px after:h-3/4 after:bg-gray-200 last:after:hidden rounded-none cursor-pointer transition-colors hover:opacity-90 hidden md:inline-flex" data-badge-link="true" aria-label="Filter by category Shërbime te Klientëve"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" class="mr-1.5 h-3.5 w-3.5 text-gray-400" viewBox="0 0 24 24" fill="currentColor"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M11.172 2a3 3 0 0 1 2.121 .879l7.71 7.71a3.41 3.41 0 0 1 0 4.822l-5.592 5.592a3.41 3.41 0 0 1 -4.822 0l-7.71 -7.71a3 3 0 0 1 -.879 -2.121v-5.172a4 4 0 0 1 4 -4zm-3.672 3.5a2 2 0 0 0 -1.995 1.85l-.005 .15a2 2 0 1 0 2 -2"></path></svg><span class="font-medium text-gray-600">Shërbime te Klientëve</span></span></div><div class="flex flex-col items-end gap-1"><div class="inline-flex items-center font-medium rounded-full text-xs px-2.5 py-0.5 bg-badge-tenant backdrop-blur-sm border-0"><time class="text-gray-500 dark:text-gray-300"><span class="md:hidden">22 ditë</span><span class="hidden md:inline">22 ditë të mbetura</span></time></div></div></div></div></div></article></a>'
+    CITY = '<a class="text-gray-600 hover:text-gray-900 flex items-center" href="/pune/Gjilan">Gjilan<!-- --> (<!-- -->2<!-- -->)</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1990_tg", os.path.join(SCRIPTS, "telegrafi_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _c(self, slug):
+        return self.CARD.replace("sektoriste-0f1e3697cd0c4038847ff89141201224", slug)
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads(self):
+        mod = self._mod()
+        r = mod.cards(self.CARD, datetime.date(2026, 12, 9))[0]
+        self.assertEqual({k: r[k] for k in mod.KEEP}, {"source": "telegrafi_jobs", "country": "XK",
+                         "ledger_id": "telegrafi_jobs:sektoriste-0f1e3697cd0c4038847ff89141201224",
+                         "id": "sektoriste-0f1e3697cd0c4038847ff89141201224",
+                         "url": "https://jobs.telegrafi.com/companies/viva-fresh-store/jobs/sektoriste-0f1e3697cd0c4038847ff89141201224",
+                         "title": "Sektorist/e", "employer": "Viva Fresh Store", "place": "Gjilan",
+                         "category": "Shërbime te Klientëve", "closes": "2026-12-31"})
+
+    def test_the_city_lists_are_read_and_what_they_add_is_counted(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {B + "/jobs": self.CITY + self.CARD + self._c("b-2") + '<a href="/pune?category=x">c</a>',
+                 B + "/pune/Gjilan": self.CARD + self._c("c-3")}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + "/jobs", B + "/pune/Gjilan"])
+        self.assertEqual([r["id"] for r in recs], ["sektoriste-0f1e3697cd0c4038847ff89141201224", "b-2", "c-3"])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertIn("/jobs shows 2 position(s); 1 city list(s) read (0 unread), adding 1; **3 emitted** from 1 employer(s).", err)
+        self.assertEqual(code, 0)
+
+    def test_an_unread_city_list_is_partial_and_an_empty_jobs_page_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/jobs": self.CITY + self.CARD})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("/pune/Gjilan: HTTP 404", err)
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/jobs": "<html></html>"})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
