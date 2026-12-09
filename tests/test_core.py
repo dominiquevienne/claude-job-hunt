@@ -81808,5 +81808,84 @@ class TheMozambicanJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
         self.assertNotIn("353 of 567", sig)     # the Zimbabwe node's figure
 
 
+class VacancyMailNeverEmitsAnAdvertPastTheClosingDateItsCardStates(unittest.TestCase):
+    """#1913, measured LIVE 2026-12-09: `vacancymail.co.zw/jobs/`, ten `a.job-listing` cards a
+    page, a pager naming 51, each card with «Expires 18 Dec 2026». Footer items are read by
+    their ICON, never by position. Cards INVENTED on the live shape. Both directions."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1913_vm", os.path.join(SCRIPTS, "vacancymail.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: {"allowed": True}
+        return mod
+
+    @staticmethod
+    def _card(i, expires="Expires 18 Dec 2026", place="Harare", summary="Apply now."):
+        li = lambda icon, v: f'<li><i class="icon-material-outline-{icon}"></i> {v}</li>'
+        foot = (li("location-on", place) if place else "") + (li("access-time", expires) if expires else "") \
+            + li("business-center", "Full Time") + li("account-balance-wallet", "TBA") + li("access-time", "Posted 3 hours")
+        return (f'<a href="/jobs/role-{i}/" class="job-listing"><div class="job-listing-details">'
+                f'<div class="job-listing-description"><h3 class="job-listing-title">Role {i}</h3>'
+                f'<p class="job-listing-text">{summary}</p></div></div>'
+                f'<div class="job-listing-footer"><ul>{foot}</ul></div></a>')
+
+    def _page(self, cards, last=None):
+        pager = "".join(f'<a href="?page={k}">{k}</a>' for k in range(2, (last or 1) + 1))
+        return '<div class="listings-container">' + "".join(cards) + "</div>" + pager
+
+    def _run(self, mod, pages, today="2026-12-09"):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return pages.get(url, (404, ""))
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(max_pages=200, limit=None), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_every_page_the_pager_names_is_read_and_an_expired_card_is_not_emitted(self):
+        mod = self._mod()
+        L = "https://vacancymail.co.zw/jobs/"
+        pages = {L: (200, self._page([self._card(1), self._card(2, "Expires 08 Dec 2026")], last=2)),
+                 L + "?page=2": (200, self._page([self._card(3, "Expires 09 Dec 2026"), self._card(4, None)], last=2))}
+        code, rows, err, sent = self._run(mod, pages)
+        self.assertEqual((code, sent), (0, [L, L + "?page=2"]), err)
+        self.assertEqual([r["id"] for r in rows], ["role-1", "role-3", "role-4"])   # 2 closed yesterday; 3 closes today
+        self.assertEqual((rows[0]["closes"], rows[0]["place"], rows[0]["employment_type"], rows[0]["salary_as_written"]),
+                         ("2026-12-18", "Harare", "Full Time", "TBA"))
+        self.assertIsNone(rows[2]["closes"])
+        self.assertIn("1 past their closing date (not emitted), 1 without one (emitted)", err)
+
+    def test_a_card_without_a_place_shifts_no_other_field(self):
+        mod = self._mod()
+        r = mod.record("/jobs/role-7/", "role-7", self._card(7, place=None))
+        self.assertEqual((r["place"], r["employment_type"], r["salary_as_written"]), (None, "Full Time", "TBA"))
+
+    def test_the_expiry_is_parsed_and_a_wrong_shape_gives_none(self):
+        mod = self._mod()
+        self.assertEqual(mod.closes("Expires 3 Jan 2027"), "2027-01-03")
+        self.assertEqual(mod.closes("Expires 18 December 2026"), "2026-12-18")
+        for bad in ("Expires 31 Feb 2027", "Expires soon", "Posted 3 hours", "Expires 18 Foo 2026"):
+            self.assertIsNone(mod.closes(bad), bad)
+
+    def test_a_page_short_of_the_pager_is_partial_and_the_summary_is_scrubbed(self):
+        mod = self._mod()
+        L = "https://vacancymail.co.zw/jobs/"
+        pages = {L: (200, self._page([self._card(1, summary="Send CV to hr@example.co.zw or call 0772 123 456.")], last=3)),
+                 L + "?page=2": (503, "")}
+        code, rows, err, sent = self._run(mod, pages)
+        self.assertEqual((code, len(rows)), (6, 1))
+        self.assertIn("**2 page(s) of the pager not read.**", err)
+        s = rows[0]["summary"]
+        self.assertNotIn("hr@example.co.zw", s)
+        self.assertNotIn("0772 123 456", s)
+        self.assertEqual(rows[0]["withheld_fields"], ["e-mail", "telephone"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
