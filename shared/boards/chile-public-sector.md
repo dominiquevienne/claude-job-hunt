@@ -1,8 +1,9 @@
 # Chile — the public-sector portals: `www.trabajaenelestado.cl` has had an adapter since 2026-09-14 (#302), and why the other four still have none
 
-<!-- verified: 2026-09-03 -->
+<!-- verified: 2026-12-09 -->
 <!-- hosts: sence.gob.cl, www.trabajaenelestado.cl, www.practicasparachile.cl, directoresparachile.cl, adp.serviciocivil.cl, www.empleospublicos.cl -->
 <!-- countries: CL -->
+<!-- content: measured · **re-measured 2026-12-09 (level 6), guards before 20:51:49 UTC: `adp.serviciocivil.cl` still `Disallow: /` (host closed, read); `directoresparachile.cl` and `www.empleospublicos.cl` no longer serve their `Disallow: /` — robots.txt answers 403 (`no-rules-403`, an absence of rules under #283), and `/` answers our client nginx's default 403 (118 B, md5 bad2e8579dcd, ×2 each). In a tab: Directores para Chile is served, 81 open calls (its own card, `directoresparachile.md`, browser route); Empleos Públicos is served, «280 Convocatorias — Mostrando 12 de 280» on its home page (tab closed before 20:52:56 UTC), no route declared; `www.practicasparachile.cl` 200 ×2 (16 112 B, md5 0050a75ac2e6 identical; internships, never mixed); `sence.gob.cl` rules read, allowed** · 2026-12-09 -->
 
 Five Chilean portals were assessed for an adapter on 2026-09-03. **None of
 them yields one, and each fails for a different reason.**
@@ -138,4 +139,24 @@ the adapter emits them as data and never fetches them; the four other
 portals have no adapter, for the reasons above.
 
 **2026-11-03 — and the HEAD followed only today, fifty days after this section declared it history.** The first line of this card read, until then: « Chile — the public-sector portals, and why none of them has an adapter ». *The body was right the whole time — it names `trabajaenelestado.py`, it says the four other portals have no adapter, and the heading above says the title is history — so nothing here was ever measured wrong; only the TITLE was never carried.* **And it moved no ratio, which is why it survived: `country-boards.py` reads the `script:` FIELD and never the H1 (#1219 made that deliberate), so a stale head is INERT for the tooling and FIRST for the reader.** The direction is the expensive one of the three: it makes nobody refuse, it makes a session write an adapter that already ships.
+
+## 2026-12-09 — level 6: two «Disallow: /» are no longer served
+
+The guards were read before 20:51:49 UTC.
+- **`adp.serviciocivil.cl`** still reads `User-agent: * / Disallow: /`. It is closed, by a written rule.
+- **`directoresparachile.cl`** and **`www.empleospublicos.cl`** no longer serve the `Disallow: /` this
+  card recorded on 2026-09-03. Their robots.txt answers **403**, which is an absence of rules under #283
+  (`no-rules-403`, `certain: False`). Their `/` answers our client with **nginx's default 403** (118 B,
+  md5 bad2e8579dcd), identical twice on each host. That is the same body as Catho's and Empleate's,
+  and it is nginx's page, not a shared provider.
+- **In a real browser tab, one navigation each:**
+  - Directores para Chile was served: «Convocatorias Abiertas 81 resultados encontrados», 81 rows. It
+    now has its own card, `directoresparachile.md`, with a browser route.
+  - Empleos Públicos was served: «280 Convocatorias», «Mostrando 12 de 280 resultados disponibles».
+    No route is declared here. `trabajaenelestado.md` already emits 255 addresses on this host as data,
+    from the Servicio Civil's index. Whether the two lists are one corpus is **not established**, and
+    nothing is de-duplicated.
+- `www.practicasparachile.cl` answers 200 ×2 (16 112 B, md5 0050a75ac2e6). It lists internships,
+  which are never mixed with adverts.
+- `sence.gob.cl`: its rules were read and the path is allowed. It is still not a board.
 
