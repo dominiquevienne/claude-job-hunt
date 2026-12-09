@@ -83586,6 +83586,31 @@ class ElempleoWalksTheCoPagerItsHelperWritesAndReadsCrPageOneOnly(unittest.TestC
         self.assertNotIn("SAMPLE", err)
         self.assertEqual(code, 0)
 
+    def test_three_server_errors_in_a_row_stop_the_walk_and_the_rest_is_counted_unread(self):
+        # measured 2026-12-09 (CO `--full`, 19:58–20:44Z): pages 501–1 193 all answered 500 or 504 while
+        # the pager wrote them; a 404 between readable pages does not start the count
+        mod = self._mod()
+        L = mod.BASE + "/co/ofertas-empleo/"
+        u = lambda n: L if n == 1 else L[:-1] + f"/{n}"
+        weeks = self.CO.replace("\n                            Hoy\n", "\n                            Hace 2 semanas\n")
+        self.assertIn("Hace 2 semanas", weeks)
+        pages = {u(1): self._co("1", pages=10), u(3): "<div " + self.PAG + ">" + weeks.replace("1886808071", "3") + "</div>"}
+        codes = {u(2): 404, u(4): 500, u(5): 504, u(6): 500}
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (codes[url], "") if url in codes else ((200, pages[url]) if url in pages else (500, ""))
+        out, err = io.StringIO(), io.StringIO()
+        ns = argparse.Namespace(country="CO", max_pages=None, full=True, limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            mod.cmd_list(ns, get=get, today=self.TODAY)
+        err = err.getvalue()
+        self.assertEqual(sent, [u(n) for n in range(1, 7)])
+        self.assertIn("3 pages in a row answered a server error from page 4: pages 7–10 are NOT ASKED (4 page(s))", err)
+        self.assertIn("CO: 10 page(s) of 10, 8 unread;", err)
+        self.assertIn("1 with no readable date (emitted, `posted` null; 1 of them shown only in weeks", err)
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
     def test_cr_reads_page_one_only_because_its_pager_writes_no_address(self):
         mod = self._mod()
         L = mod.BASE + "/cr/ofertas-empleo/"

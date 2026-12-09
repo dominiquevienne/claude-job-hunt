@@ -52,6 +52,7 @@ HOST = "www.elempleo.com"
 BASE = f"https://{HOST}"
 LISTS = {"CO": "/co/ofertas-empleo/", "CR": "/cr/ofertas-empleo/"}
 PAGED = {"CO"}                # instances whose own pager helper writes page addresses
+WALL_AFTER = 3          # consecutive server errors that stop a walk (#2003: no page past 500 served)
 SAMPLE_PAGES = 5
 NEVER = ("/co/iniciar-sesion", "/cr/iniciar-sesion", "GetLoginUrlForOffer", "/hoja-de-vida", "/alertas")
 MONTHS = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "set": 9,
@@ -193,6 +194,7 @@ def walk(country, a, get, today):
     read = cards_co if country == "CO" else cards_cr
     seen, emitted, dup, missed, unread, undated, n, last = set(), 0, 0, 0, [], 0, 1, 1
     st = {}
+    failing, wall, weeks = 0, None, 0
     while n <= last:
         url = first if n == 1 else first.rstrip("/") + f"/{n}"
         code, page = get(url)
@@ -203,8 +205,17 @@ def walk(country, a, get, today):
                 return "partial"
             unread.append(url)
             note(f"{country}: {url}: HTTP {code}, no card — not read, named here")
+            failing = failing + 1 if code >= 500 else 0
+            if failing >= WALL_AFTER and n < last:
+                # measured 2026-12-09 (CO, `--full`): every page from 501 to 1 193 answered 500 or 504 while
+                # the pager wrote them all — the server serves no page past 500. Not asked any further.
+                wall = (n - WALL_AFTER + 1, n + 1, last)
+                note(f"{country}: {WALL_AFTER} pages in a row answered a server error from page {wall[0]}: pages "
+                     f"{wall[1]}–{last} are NOT ASKED ({last - n} page(s)), counted unread")
+                break
             n += 1
             continue
+        failing = 0
         if n == 1:
             st = state(page)
             total_pages = int(st.get("totalPages") or 1)
@@ -220,6 +231,7 @@ def walk(country, a, get, today):
             seen.add(c["id"])
             if c["posted"] is None:
                 undated += 1
+                weeks += bool(re.fullmatch(r"(?i)hace\s+\d+\s+semanas?", (c.get("posted_as_shown") or "").strip()))
             if a.limit and emitted >= a.limit:
                 continue
             rec = dict(c, source="elempleo", country=country, ledger_id=f"elempleo:{country.lower()}:{c['id']}")
@@ -233,10 +245,11 @@ def walk(country, a, get, today):
     else:
         scope = (f"page 1 of {tp} — the only page this instance's pager gives an ADDRESS to (its helper writes none; "
                  f"every click calls the search request, never asked)")
-    note(f"{country}: {scope}, {len(unread)} unread; {len(seen)} distinct ({dup} repeated, dropped), {missed} card(s) "
-         f"that do not read, {undated} with no readable date (emitted, `posted` null); **{emitted} emitted**; "
+    note(f"{country}: {scope}, {len(unread) + (wall[2] - wall[1] + 1 if wall else 0)} unread; {len(seen)} distinct ({dup} repeated, dropped), {missed} card(s) "
+         f"that do not read, {undated} with no readable date (emitted, `posted` null; {weeks} of them shown only in weeks, "
+         f"«Hace N semanas», a week is not a day); **{emitted} emitted**; "
          f"the page states `totalRecords` {tr}.")
-    if unread or missed:
+    if unread or missed or wall:
         return "partial"
     return "ok" if emitted else "empty"
 
