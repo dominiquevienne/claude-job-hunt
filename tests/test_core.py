@@ -79398,6 +79398,9 @@ class ZzzcgWalksEveryPageAndCountsWhatItsPagerHides(unittest.TestCase):
         recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1, posted=old)], last=1))}, age=94)
         self.assertEqual(len(recs), 0)
         self.assertNotIn("held an ad posted after", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._card(1, posted=""), self._card(2, posted=old)], last=1))})
+        self.assertEqual((code, [r["id"][-1] for r in recs], recs[0]["posted"]), (0, ["1"], None))
+        self.assertIn("**1 emitted** (posted at most 60 day(s) ago, 1 of them undated); older, counted and never emitted: 1.", err)
 
     def test_contacts_leave_title_and_employer(self):
         mod = self._mod()

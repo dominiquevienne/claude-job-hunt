@@ -174,7 +174,7 @@ def record(pid, classes, block):
          "url": link.group(1), "title": title, "employer": employer}
     for c in classes.split():
         tax, _, slug = c.partition("-")
-        if tax in TAXA and slug and TAXA[tax] not in r:
+        if tax in TAXA and slug:
             r[TAXA[tax]] = slug
     m = POSTED.fullmatch(lines.get(DATE) or "")
     r["posted"] = datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1))).isoformat() if m else None
