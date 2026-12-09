@@ -153,12 +153,10 @@ def scrub(s):
 
 
 def cards(body):
-    """The cards of a page: (post id, classes, block up to the next card or the pager)."""
+    """The cards of a page: (post id, classes, block up to the next card)."""
     body = body or ""
-    end = body.find('class="e-load-more-anchor"')
-    end = len(body) if end < 0 else end
-    marks = [m for m in CARD.finditer(body) if m.start() < end]
-    return [(m.group(1), m.group(2), body[m.end():(marks[k + 1].start() if k + 1 < len(marks) else end)])
+    marks = list(CARD.finditer(body))
+    return [(m.group(1), m.group(2), body[m.end():(marks[k + 1].start() if k + 1 < len(marks) else len(body))])
             for k, m in enumerate(marks)]
 
 

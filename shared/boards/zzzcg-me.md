@@ -47,9 +47,9 @@ them. The page's filters (municipality, category) are script buttons whose calls
 be composed — never done. The sitemaps stop in August.
 
 **What never leaves.** Each card carries a **street address** (`POLJE BB`) under a marker
-icon; the adapter reads each line by its icon and drops that one. The site's footer, which
-repeats the same icon list with the agency's own address and e-mail, sits after the pager
-anchor and is never read. Title and employer are scrubbed of telephones and e-mails all the
+icon; the adapter reads each line by its icon (building, calendar) and never reads that one.
+The site's footer lists the agency's own address and e-mail as plain list lines, without
+those icons, so no line of it is read. Title and employer are scrubbed of telephones and e-mails all the
 same (none on the run).
 
 **Fields.** `id` and `ledger_id` (`zzzcg:<ad number>`), `url`, `title`, `employer`,

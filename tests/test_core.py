@@ -79324,9 +79324,9 @@ class ZzzcgWalksEveryPageAndCountsWhatItsPagerHides(unittest.TestCase):
                 + cls._line("e-far-calendar-alt", posted) + '</ul></div></a></div>')
 
     NEXT = "https://www.zzzcg.me/srm/?e-page-740d986={}"
-    FOOTER = ('<footer><ul>' + '<li><span class="elementor-icon-list-text"><b>Adresa:</b> Bulevar revolucije br. 5</span></li>'
-              '<svg aria-hidden="true" class="e-font-icon-svg e-fas-map-marker-alt" viewBox="0 0 1 1"></svg> </span> '
-              '<span class="elementor-icon-list-text">FOOTER STREET 1</span></ul></footer>')
+    FOOTER = ('<footer><ul><li class="elementor-icon-list-item"><span class="elementor-icon-list-text"><b>Adresa:</b> '
+              'Bulevar revolucije br. 5</span></li><li class="elementor-icon-list-item"><span class="elementor-icon-list-text">'
+              '<b>E-mail:</b> FOOTER STREET 1</span></li></ul></footer>')
 
     @classmethod
     def _page(cls, cards, page=1, last=2, nxt=None):
