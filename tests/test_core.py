@@ -79819,5 +79819,99 @@ class DailyPostJobsReadsItsListAgainstTheStatedCount(unittest.TestCase):
         self.assertIsNone(mod.day("soon"))
 
 
+class VanuatuWokWalksItsPagesAndMarksItsTenders(unittest.TestCase):
+    """**`vanuatuwok.py`, 2026-12-09 (#1867).** A JobRoller board: «Featured Jobs» and «Latest
+    Jobs» on `/jobs`, then `/jobs/page/N/` while a page links the next. A featured ad seen twice
+    is read once; a call for quotations is marked `tender`, never passed off as a job."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_vanuatuwok", os.path.join(SCRIPTS, "vanuatuwok.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        mod.today = lambda: datetime.date(2026, 12, 9)
+        return mod
+
+    @staticmethod
+    def _li(slug, title="SHOP MANAGER", company="Au Bon Marché", place="Port Vila, Efate", featured=False,
+            kind="Full-Time", day="4 Dec", year="2026", left="11 days left"):
+        cl = "job job-featured job-featured" if featured else "job job-alt"
+        thumb = ("<div class='jr_fx_temp_thumb'><span class='jr_fx_job_listing_thumb jr_fx_paid'><img src=\"https://vanuatuwok.vu/app/uploads/company_logos/x.png\" /></span></div>"
+                 + (f"<input type='hidden' class='jr_fx_days_left_pid' value='{left}'>" if left else ""))
+        return (f'<li class="{cl}"> <dl> <dt>Type</dt> <dd class="type"><span class="ftype full-time">{kind}</span></dd> <dt>Job</dt> '
+                f'<dd class="title"> <strong><a href="https://vanuatuwok.vu/jobs/{slug}/">{title}{thumb}</a></strong> {company} </dd> '
+                f'<dt>Location</dt> <dd class="location"><strong>{place}</strong></dd> <dt>Date Posted</dt> '
+                f'<dd class="date"><strong>{day}</strong> <span class="year">{year}</span></dd> </dl> </li>')
+
+    @staticmethod
+    def _page(lis, nxt=None):
+        link = f'<a href="https://vanuatuwok.vu/jobs/page/{nxt}/">Next</a>' if nxt else ""
+        return '<html><ol class="jobs">' + "".join(lis) + "</ol>" + link + "</html>"
+
+    def _run(self, mod, pages, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    L, P2 = "https://vanuatuwok.vu/jobs", "https://vanuatuwok.vu/jobs/page/2/"
+
+    def test_two_pages_a_featured_ad_read_once_and_every_field(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {
+            self.L: (200, self._page([self._li("glazier", title="MANAGER &#8211; GLAZIER", featured=True), self._li("glazier"),
+                                      self._li("mechanic-10", title="MECHANIC", kind="Contract", day="27 Nov", left="1 days left")], nxt=2)),
+            self.P2: (200, self._page([self._li("rfq-x", title="REQUEST FOR QUOTATION (RFQ) FOR TECHNICAL ASSISTANCE", left=None)]))})
+        self.assertEqual((code, asked), (0, [self.L, self.P2]))
+        self.assertEqual([r["id"] for r in recs], ["glazier", "mechanic-10", "rfq-x"])
+        a, b, c = recs
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["place"], a["type"], a["posted"], a["closes"], a["featured"]),
+                         ("vanuatuwok:glazier", "https://vanuatuwok.vu/jobs/glazier/", "MANAGER – GLAZIER", "Au Bon Marché",
+                          "Port Vila, Efate", "Full-Time", "2026-12-04", "2026-12-20", True))
+        self.assertEqual((b["type"], b["posted"], b["closes"], b["featured"], "tender" in b), ("Contract", "2026-11-27", "2026-12-10", False, False))
+        self.assertEqual((c["tender"], c["closes"]), (True, None))
+        self.assertIn("2 page(s), 3 distinct ad(s) read, 1 of them a call for quotations or tenders, not a job; no page links a next one", err)
+        for s in ("company_logos", "days left", "jr_fx"):
+            self.assertNotIn(s, raw)
+
+    def test_a_featured_copy_after_its_plain_one_still_marks_it(self):
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._li("a"), self._li("a", featured=True)]))})
+        self.assertEqual([(r["id"], r["featured"]) for r in recs], [("a", True)])
+
+    def test_failures_rereads_unreadable_and_limit(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.L, self.L], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._li("a")], nxt=2)), self.P2: (503, "")})
+        self.assertEqual((code, [r["id"] for r in recs]), (mod.EXIT_PARTIAL, ["a"]))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._li("a"), self._li("b").replace('dd class="title"', 'dd class="x"')]))})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 card(s) unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._li("a"), self._li("b")]))}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct ad(s) read", err)
+
+    def test_contacts_leave_and_a_bad_date_is_none(self):
+        mod = self._mod()
+        for phone in ("555 1234", "+678 555 1234", "7123456"):
+            r = mod.record("job", self._li("a", title=f"CASHIER {phone} PORT VILA", company="Shop x@y.vu"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+        self.assertIsNone(mod.record("job", self._li("a", day="31 Feb"))["posted"])
+        self.assertIsNone(mod.record("job", self._li("a", day="4 Xyz"))["posted"])
+        self.assertNotIn("tender", mod.record("job", self._li("a", title="PROCUREMENT OFFICER")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
