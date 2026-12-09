@@ -34,7 +34,7 @@ scrubbed of e-mail addresses and Norwegian telephone numbers; `contacts_withheld
 `withheld_fields`) when a contact actually left the record; the application form (`/auth/`, refused in writing anyway) is never touched.**
 
 Other Academic Work fronts (`.se`, `.fi`, `.dk`, `.de`, `.ch`) are the same stack under another
-tenant; `BOARDS` is the shape, each with its own `adapter` issue first — only `no` is measured.
+tenant; `BOARDS` is the shape, each with its own `adapter` issue first — `no` (#370) and `se` (#1878, 2026-12-09) are measured.
 
 Measured 2026-09-14 03:4x UTC by the declared client, the guard on the exact path: robots.txt
 319 B; `/sitemap.xml` 159 rows / 40 job rows (lastmod 2026-05-08 … 2026-09-11);
@@ -60,6 +60,8 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARDS = {
     "no": {"host": "www.academicwork.no", "list": "/ledige-stillinger", "prefix": "/ledige-stillinger/j/", "key": "academicwork-no", "country": "NO", "lang": "nb"},
+    # #1878, 2026-12-09: the same stack, «399 lediga jobb» stated, 399 job rows in the sitemap.
+    "se": {"host": "www.academicwork.se", "list": "/lediga-jobb", "prefix": "/lediga-jobb/j/", "key": "academicwork-se", "country": "SE", "lang": "sv"},
 }
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -69,6 +71,8 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+47[\s ]?)?(?:\d{2}[\s ]?\d{2}[\s ]?\d{2}[\s ]?\d{2}|\d{3}[\s ]?\d{2}[\s ]?\d{3})(?!\d)")
 ROW_RE = re.compile(r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?", re.S)
 FLIGHT_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', re.S)
+# #1878: Swedish forms — +46 (0)8-123 45 67, 070-123 45 67, 08-12 34 56 — a leading 0 or +46, then 6 to 9 digits.
+PHONE_SE_RE = re.compile(r"(?<![\d+])(?:\+46[\s\u00a0]?(?:\(0\)[\s\u00a0]?)?|0)\d{1,3}[\s\u00a0-]?\d{2,3}(?:[\s\u00a0-]?\d{2}){1,2}(?!\d)")
 TOTAL_RE = re.compile(r'"totalItems":(\d+)')
 TREFF_RE = re.compile(r'"children":"(\d[\d ]*) treff"')
 
@@ -124,7 +128,8 @@ def request(url):
     if parts.netloc not in _PACES:
         _PACES[parts.netloc] = Pace(parts.netloc, own=2.0)   # no Crawl-delay written; 2 s is ours
     _PACES[parts.netloc].wait()
-    req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9", "Accept-Language": "nb"})
+    lang = next((b["lang"] for b in BOARDS.values() if parts.netloc in (b["host"], b["host"].removeprefix("www."))), "nb")
+    req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9", "Accept-Language": lang})
     try:
         with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
@@ -142,6 +147,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
+    s = PHONE_SE_RE.sub("[telephone withheld]", s)
     return PHONE_RE.sub("[telephone withheld]", s).strip() or None
 
 

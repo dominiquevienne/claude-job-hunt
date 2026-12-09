@@ -30987,7 +30987,7 @@ class ANordicAgencyWhoseListingStatesItsCountButPagesByAServerActionAndWhoseAdSh
         self.assertEqual(([r["id"] for r in rows], rows[0]["lastmod"], rows[2]["lastmod"]), (["TGU2N7", "QGJSIS", "UEV7UW"], "2026-09-07", None))
         self.assertIn("3 job row(s) in www.academicwork.no's sitemap (2 other rows set aside", err)
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [], host="www.academicwork.se")
+            self._run(mod, [], host="www.academicwork.fi")   # a front not measured yet (#1878 measured .se)
         self.assertEqual(cm.exception.code, 2)
         mod = self._mod()
         mod.gate = lambda url: {"allowed": True}
@@ -80282,6 +80282,383 @@ class QuebecEmploiEmitsTheListsAdvertsOpenByTheirOwnDeadline(unittest.TestCase):
         self.assertNotIn("contacts_withheld", recs[0])
         self.assertTrue(recs[1]["contacts_withheld"])
         self.assertNotIn("514", recs[1]["title"])
+
+
+class VdabReadsItsDeclaredSitemapAndNeverItsSearchApi(unittest.TestCase):
+    """**`vdab.py`, 2026-12-09 (#1873).** Flanders' public employment service: the rules refuse
+    `/api/vindeenjob/` and declare a vacancies sitemap; the newest files, their newest URLs, and
+    each ad's schema.org `JobPosting` — never its description."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_vdab", os.path.join(SCRIPTS, "vdab.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    B = "https://www.vdab.be"
+    I = B + "/sitemap/vindeenjob/vacatures/index.xml"
+
+    def _index(self, files):
+        return ('<?xml version="1.0"?><sitemapindex>' + "".join(
+            f"<sitemap><loc>{self.B}/sitemap/vindeenjob/vacatures/{n}</loc><lastmod>{d}</lastmod></sitemap>" for n, d in files)
+            + f"<sitemap><loc>{self.B}/sitemap/elders.xml</loc><lastmod>2099-01-01</lastmod></sitemap></sitemapindex>")
+
+    def _file(self, ads):
+        return ("<urlset>" + "".join(f"<url><loc>{self.B}/vindeenjob/vacatures/{i}/job-{i}</loc><lastmod>{d}T09:58:00.157+00:00</lastmod></url>"
+                                     for i, d in ads) + "</urlset>")
+
+    @staticmethod
+    def _ad(title="Magazijnier", org="Onsite Paulig", posted="2026-12-07T08:00:00Z", desc="Bel 0475 12 34 56 voor info"):
+        jp = {"@context": "https://schema.org/", "@type": "JobPosting", "title": title, "description": desc,
+              "hiringOrganization": {"@type": "Organization", "name": org},
+              "jobLocation": [{"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "ROESELARE",
+                                                             "postalCode": "8800", "addressCountry": "BE"}}],
+              "employmentType": ["FULL_TIME", "TEMPORARY"], "datePosted": posted}
+        return f'<html><script type="application/ld+json">{json.dumps(jp, ensure_ascii=False)}</script></html>'
+
+    def _run(self, mod, pages, files=1, ads=20, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(files=files, ads=ads, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def _ad_url(self, i):
+        return f"{self.B}/vindeenjob/vacatures/{i}/job-{i}"
+
+    def test_the_newest_file_its_newest_ads_and_never_the_api_or_a_description(self):
+        mod = self._mod()
+        F50, F49 = self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-1.xml", self.B + "/sitemap/vindeenjob/vacatures/index-2026-49-1.xml"
+        recs, raw, err, code, asked = self._run(mod, {
+            self.I: (200, self._index([("index-2026-49-1.xml", "2026-12-06"), ("index-2026-50-1.xml", "2026-12-09")])),
+            F50: (200, self._file([(1, "2026-12-05"), (2, "2026-12-07"), (3, "2026-12-06")])),
+            self._ad_url(2): (200, self._ad()), self._ad_url(3): (200, self._ad(title="Kok", org="Hotel")),
+            self._ad_url(1): (410, "")}, ads=3)
+        self.assertEqual((code, asked), (0, [self.I, F50, self._ad_url(2), self._ad_url(3), self._ad_url(1)]))
+        self.assertNotIn(F49, asked)
+        self.assertFalse([u for u in asked if "/api/" in u])
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["locality"], a["postcode"],
+                          a["employment_types"], a["posted"], a["listed"], a["country"]),
+                         ("vdab:2", self._ad_url(2), "Magazijnier", "Onsite Paulig", "ROESELARE", "8800",
+                          ["FULL_TIME", "TEMPORARY"], "2026-12-07", "2026-12-07", "BE"))
+        self.assertEqual([r["id"] for r in recs], ["2", "3"])
+        for s in ("description", "Bel 0475", "elders"):
+            self.assertNotIn(s, raw)
+        self.assertIn("1 of 2 sitemap file(s) read, 3 ad URL(s) in them; the newest 3 asked: 2 read, 1 gone (404/410)"
+                      " — a declared sample (--files 1, --ads 3).", err)
+
+    def test_two_files_merge_on_id_and_keep_the_newer_listing(self):
+        mod = self._mod()
+        F1, F2 = self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-2.xml", self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-1.xml"
+        recs, raw, err, code, asked = self._run(mod, {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09"), ("index-2026-50-2.xml", "2026-12-09")])),
+            F1: (200, self._file([(7, "2026-11-01")])), F2: (200, self._file([(7, "2026-12-08"), (8, "2026-12-01")])),
+            self._ad_url(7): (200, self._ad()), self._ad_url(8): (200, self._ad())}, files=2, ads=5)
+        self.assertEqual(code, 0)
+        self.assertEqual([(r["id"], r["listed"]) for r in recs], [("7", "2026-12-08"), ("8", "2026-12-01")])
+        self.assertIn("2 of 2 sitemap file(s) read, 2 ad URL(s) in them", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F2: (200, self._file([(7, "2026-12-08"), (8, "2026-12-01")])),
+            self._ad_url(7): (200, self._ad()), self._ad_url(8): (200, self._ad())}, ads=1)
+        self.assertEqual(([r["id"] for r in recs], asked[-1]), (["7"], self._ad_url(7)))  # --ads bounds what is ASKED, not only printed
+
+    def test_failures_and_the_reread_of_an_empty_index(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.I: (200, "<sitemapindex></sitemapindex>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.I, self.I], [mod.RETRY_WAIT]))
+        F = self.B + "/sitemap/vindeenjob/vacatures/index-2026-50-1.xml"
+        recs, raw, err, code, asked = self._run(self._mod(), {self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F: (503, "")})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+        self.assertIn("**file failed** — index-2026-50-1.xml: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F: (200, self._file([(1, "2026-12-07"), (2, "2026-12-06")])),
+            self._ad_url(1): (200, "<html>no posting</html>"), self._ad_url(2): (200, self._ad())})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**ad unreadable** — 1: no JobPosting", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {
+            self.I: (200, self._index([("index-2026-50-1.xml", "2026-12-09")])), F: (200, self._file([(1, "2026-12-07"), (2, "2026-12-06")])),
+            self._ad_url(1): (200, self._ad()), self._ad_url(2): (200, self._ad())}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 read, 0 gone", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("0475 12 34 56", "+32 475 12 34 56", "09/123.45.67"):
+            r = mod.record("1", "u", "2026-12-07", mod.posting(self._ad(title=f"Kok {phone}", org="Hotel hr@hotel.be")))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+        r = mod.record("1", "u", None, mod.posting(self._ad(title="Kok vanaf 2026-12-15")))
+        self.assertEqual((r["title"], r.get("withheld_fields")), ("Kok vanaf 2026-12-15", None))  # a date is not a telephone
+        r = mod.record("1", "u", None, {"@type": "JobPosting", "title": "Kok", "employmentType": "PART_TIME", "jobLocation": None})
+        self.assertEqual((r["employment_types"], r["locality"], r["posted"], r["listed"], r["employer"]), (["PART_TIME"], None, None, None, None))
+
+
+class ActirisReadsItsOwnPagesCallAndOnlyItsAllowList(unittest.TestCase):
+    """**`actiris.py`, 2026-12-09 (#1876).** Brussels' public employment service: the list is the
+    call the offers page makes (`POST /api/Offer/GetAllOffers`) with the bundle's default body,
+    only `page` changing; `total` is printed, never the denominator; the record is an allow-list."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_actiris", os.path.join(SCRIPTS, "actiris.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _offer(ref, title="After Sales Manager M/V/X", employer="None", created="2026-12-09T00:10:00+01:00", **extra):
+        o = {"reference": str(ref), "codeDomaineImt": "Q'1", "codeModeGestion": "", "codePostal": "1000",
+             "employer": employer, "regimeTravail": "FT", "titreFr": title, "titreNl": title, "typeContrat": "CDI",
+             "typeOffer": "Hrxml", "codePays": "BE", "communeFr": "Bruxelles", "communeNl": "Brussel",
+             "numeroEntreprise": "0729915991", "typeContratLibelle": "Contrat à durée indéterminée",
+             "dureeContrat": "", "dureeContratLibelle": "", "dateCreation": created, "dateModification": created}
+        o.update(extra)
+        return o
+
+    def _run(self, mod, answers, pages=2, limit=None):
+        asked = []
+
+        def post(page):
+            asked.append(mod.body(page))
+            return answers.get(page, (500, None))
+        mod.post = post
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=pages, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_body_is_the_pages_default_and_only_page_moves(self):
+        mod = self._mod()
+        b1, b3 = mod.body(1), mod.body(3)
+        self.assertEqual(b1["offreFilter"], b3["offreFilter"])
+        self.assertEqual((b1["pageOption"], b3["pageOption"]), ({"page": 1, "from": 0, "pageSize": 10}, {"page": 3, "from": 0, "pageSize": 10}))
+        f = b1["offreFilter"]
+        self.assertEqual((f["texte"], f["localisation"], f["keywordSearchType"], f["isOffreActiris"], f["isOfferPartner"],
+                          f["dateDerniereModification"], f["references"]), ("", "Tout", "Partout", False, False, None, []))
+
+    def test_pages_records_and_the_stated_total(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {
+            1: (200, {"total": 28660, "offers": [self._offer(6019356, title="Sales &amp; Marketing", employer="ACME"), self._offer(6019355)]}),
+            2: (200, {"total": 28661, "offers": [self._offer(6019355), self._offer(6019001, typeOffer="DirectOnline", titreNl="Verkoper")]})})
+        self.assertEqual((code, [b["pageOption"]["page"] for b in asked]), (0, [1, 2]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["title"], a["title_nl"], a["employer"], a["postcode"], a["locality"], a["contract"],
+                          a["regime"], a["duration"], a["offer_type"], a["posted"], a["modified"], a["country"]),
+                         ("actiris:6019356", "Sales & Marketing", None, "ACME", "1000", "Bruxelles", "Contrat à durée indéterminée",
+                          "FT", None, "Hrxml", "2026-12-09", "2026-12-09", "BE"))
+        self.assertEqual(a["url"], "https://www.actiris.brussels/fr/citoyens/detail-offre-d-emploi/?reference=6019356&type=Hrxml")
+        self.assertEqual([r["id"] for r in recs], ["6019356", "6019355", "6019001"])
+        self.assertEqual((recs[1]["employer"], recs[2]["title_nl"], recs[2]["url"][-18:]), (None, "Verkoper", "&type=DirectOnline"))
+        for s in ("numeroEntreprise", "0729915991", "codeDomaineImt", "codeModeGestion"):
+            self.assertNotIn(s, raw)
+        self.assertIn("2 page(s) of 10 read, 3 distinct offer(s) — a declared sample (--pages 2); the site states total 28660, never this run's denominator.", err)
+
+    def test_failures_reread_empty_and_limit(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {1: (200, {"error": "x"})})
+        self.assertEqual((code, len(asked), self.slept), (mod.EXIT_BROKEN, 2, [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {1: (200, {"total": 2, "offers": [self._offer(1)]}), 2: (503, None)})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {1: (200, {"total": 1, "offers": [self._offer(1), self._offer("abc"), "x"]}), 2: (200, {"total": 1, "offers": []})}, pages=3)
+        self.assertEqual((code, len(recs), len(asked)), (mod.EXIT_PARTIAL, 1, 2))
+        self.assertIn("**2 unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {1: (200, {"total": 9, "offers": [self._offer(1), self._offer(2)]})}, pages=1, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct offer(s)", err)
+
+    def test_contacts_leave_titles_and_employer(self):
+        mod = self._mod()
+        for phone in ("02 505 14 11", "+32 2 505 14 11", "0475/12.34.56"):
+            r = mod.record(self._offer(1, title=f"Vendeur {phone}", employer="Shop jobs@shop.be"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        r = mod.record(self._offer(1, title="Vendeur dès le 2026-12-15"))
+        self.assertEqual((r["title"], r.get("withheld_fields")), ("Vendeur dès le 2026-12-15", None))
+        r = mod.record(self._offer(1, titreFr="", title="x", titreNl="Verkoper"))
+        self.assertEqual((r["title"], r["title_nl"]), ("Verkoper", None))
+
+
+class AcademicWorkSwedenIsTheSameStackUnderItsOwnTenant(ANordicAgencyWhoseListingStatesItsCountButPagesByAServerActionAndWhoseAdShipsItsObjectInFlightData):
+    """**`academicwork.py --host se`, 2026-12-09 (#1878).** The Swedish front: «399 lediga jobb»
+    and `totalItems` 399 on `/lediga-jobb`, 399 `/lediga-jobb/j/<slug>/<ID6>` rows in the
+    sitemap, the same `advert` object with `owningCm`. One output shape for NO and SE (the
+    pilot, 2026-12-09); Swedish telephone numbers leave the texts too. The Norwegian cases are
+    inherited and must stay green under this class as well."""
+
+    SE_SITEMAP = ('<?xml version="1.0"?><urlset><url><loc>https://www.academicwork.se/foretag/tjanster/academyprogram</loc></url>'
+                  '<url><loc>https://www.academicwork.se/lediga-jobb/j/systemingenjor-till-var-kund-i-ostersund/TVSENW</loc><lastmod>2026-12-08</lastmod></url>'
+                  '<url><loc>https://www.academicwork.no/ledige-stillinger/j/elektronikkingenir-til-sonitor/TGU2N7</loc></url></urlset>')
+
+    def _se_listing(self, total):
+        return self._push(("33", '["$","span",null,{"children":"' + str(total) + ' lediga jobb"}],["$","$L4e",null,{"currentPage":1,"pageSize":10,"totalItems":' + str(total) + ',"setPage":"$h4f"}]'))
+
+    def test_the_swedish_front_its_count_rows_and_scrubbed_texts(self):
+        mod = self._mod()
+        ad = self._advert("TVSENW", "systemingenjor-till-var-kund-i-ostersund", "Systemingenjör till vår kund i Östersund")
+        ad.update(country="SE", language="sv")
+        ad["advertText"]["workTasks"]["text"] = "Frågor? Ring 070-123 45 67 eller +46 (0)8-123 45 67."
+        page = self._ad_page(ad, reqs="- Civilingenjör\n- Kontakt: 08-12 34 56 eller 0480-123 45, start 2026-12-15")
+        rows, err, asked, raw = self._run(mod, [(200, self._se_listing(399)), (200, self.SE_SITEMAP), (200, page)], host="se")
+        self.assertEqual(asked, ["https://www.academicwork.se/lediga-jobb", "https://www.academicwork.se/sitemap.xml",
+                                 "https://www.academicwork.se/lediga-jobb/j/systemingenjor-till-var-kund-i-ostersund/TVSENW"])
+        a = rows[0]
+        self.assertEqual((a["source"], a["country"], a["ledger_id"], a["title"]),
+                         ("academicwork-se", "SE", "academicwork-se:TVSENW", "Systemingenjör till vår kund i Östersund"))
+        self.assertEqual(a["tasks"], "Frågor? Ring [telephone withheld] eller [telephone withheld].")
+        self.assertEqual(a["requirements"], "- Civilingenjör\n- Kontakt: [telephone withheld] eller [telephone withheld], start 2026-12-15")
+        self.assertTrue(a["contacts_withheld"])
+        for secret in ("Nordmann", "academicwork.example", "owningCm", "123 45 67", "12 34 56"):
+            self.assertNotIn(secret, raw)
+        self.assertIn("the site states 399", err)
+        rows, err, asked, raw = self._run(mod, [(200, self.SE_SITEMAP)], cmd="sitemap", host="www.academicwork.se")
+        self.assertEqual([r["id"] for r in rows], ["TVSENW"])   # the Norwegian row in a Swedish sitemap is not a Swedish job
+
+    def test_each_front_asks_in_its_own_language(self):
+        mod = self._mod()
+        mod.gate = lambda url: {"allowed": True}
+        sent = []
+
+        class Pace:
+            def wait(self):
+                pass
+
+        class Resp:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return b"<html></html>"
+
+        class Gated:
+            @staticmethod
+            def urlopen(req, timeout=None):
+                sent.append(req.get_header("Accept-language"))
+                return Resp()
+        mod._gated = Gated
+        mod._PACES.update({"www.academicwork.se": Pace(), "www.academicwork.no": Pace()})
+        mod.request("https://www.academicwork.se/lediga-jobb")
+        mod.request("https://www.academicwork.no/ledige-stillinger")
+        self.assertEqual(sent, ["sv", "nb"])
+
+
+class PublicjobsWalksItsOleeoBoardByItsOwnNextLinks(unittest.TestCase):
+    """**`publicjobs_ie.py`, 2026-12-09 (#1879).** Ireland's public-service recruitment body:
+    board 3 of `publicjobs.tal.net`, server-rendered tiles, walked by the page's own «Next page»
+    link (`?start=N`) under the host's Crawl-delay; agent/ats/channel paths never asked."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_publicjobs_ie", os.path.join(SCRIPTS, "publicjobs_ie.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    OPP = "https://publicjobs.tal.net/vx/lang-en-GB/mobile-0/appcentre-1/brand-4/candidate/so/pm/1/pl/3/opp/"
+
+    def _tile(self, oid, title="Assistant Principal Officer", kind="publicjobs", org="Department of Finance", loc="Dublin",
+              posted="4 Dec 2026", closes="14 Jan 2027"):
+        def f(n, label, v):
+            return f'<div class="candidate-opp-field-{n}"><span class="candidate-opp-field-label">{label}:</span> {v}</div>'
+        return (f'<li class="col-md-6 opp-container" id="oppid-{oid}" data-oppid="{oid}"> <div class="opp_{oid} search_res">'
+                f'<h3 class="candidate-opp-field-2"> <a class="subject" href="{self.OPP}{oid}-Slug/en-GB"> {title} </a> </h3>'
+                + f(3, "Vacancy type", kind) + f(5, "Department/Organisation", org) + f(6, "Location", loc)
+                + f(7, "Advertising Date", posted) + f(8, "Closing Date", closes) + "</div> </li>")
+
+    def _page(self, tiles, nxt=None):
+        pager = f'<div class="paging"> <span class="next_links"> <a href="{nxt}">Next page</a> </span> </div>' if nxt else '<div class="paging"></div>'
+        return "<html><ul>" + "".join(tiles) + "</ul>" + pager + "</html>"
+
+    def _run(self, mod, pages, n=10, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), code, asked
+
+    def test_the_walk_follows_the_pages_own_next_link_to_the_end(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, err, code, asked = self._run(mod, {
+            L: (200, self._page([self._tile(11425, title="Príomhoifigeach Cúnta &amp; Eile", kind="State Boards", org="Údarás", loc="An Spidéal"),
+                                 self._tile(11124)], nxt="?start=50")),
+            L + "?start=50": (200, self._page([self._tile(11124), self._tile(9001, posted="19 Feb 2026", closes="31 May 2027")]))})
+        self.assertEqual((code, asked), (0, [L, L + "?start=50"]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["vacancy_type"], a["organisation"], a["location"], a["posted"], a["closes"], a["country"]),
+                         ("publicjobs-ie:11425", self.OPP + "11425-Slug/en-GB", "Príomhoifigeach Cúnta & Eile", "State Boards", "Údarás",
+                          "An Spidéal", "2026-12-04", "2027-01-14", "IE"))
+        self.assertEqual([r["id"] for r in recs], ["11425", "11124", "9001"])
+        self.assertEqual((recs[2]["posted"], recs[2]["closes"]), ("2026-02-19", "2027-05-31"))
+        self.assertIn("2 page(s) walked, 3 distinct vacancies — stopped on no next link — the end of the board. The board states no total.", err)
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1)], nxt="?start=50")),
+                                                         L + "?start=50": (200, self._page([self._tile(2)], nxt="?start=100"))}, n=2)
+        self.assertEqual((code, len(asked), len(recs)), (0, 2, 2))
+        self.assertIn("stopped on --pages 2", err)
+
+    def test_failures_loops_and_the_reread(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, err, code, asked = self._run(mod, {L: (200, "<html>maintenance</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [L, L], [mod.RETRY_WAIT]))
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1)], nxt="?start=50")), L + "?start=50": (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**walk broken**", err)
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1)], nxt="?start=50")),
+                                                         L + "?start=50": (200, self._page([self._tile(1)], nxt="?start=100"))})
+        self.assertEqual((code, len(asked)), (mod.EXIT_PARTIAL, 2))
+        self.assertIn("brought nothing new", err)
+        broken = '<li class="col-md-6 opp-container" id="oppid-5" data-oppid="5"><div>no link</div></li>'
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1), broken]))}, limit=None)
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 unreadable tile(s)**", err)
+        recs, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._tile(1), self._tile(2)]))}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct vacancies", err)
+
+    def test_the_refused_paths_are_never_asked(self):
+        mod = self._mod()
+        mod.robots_allowed = lambda host, path: {"allowed": True, "reason": "test"}   # offline: the script's own refusal is what is tested
+        self.assertTrue(mod.gate(mod.LIST)["allowed"])
+        for path in ("/vx/x/agent/1", "/vx/x/ats/1", "/vx/x/channel/1"):
+            with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+                mod.gate("https://publicjobs.tal.net" + path)
+            self.assertEqual(cm.exception.code, mod.EXIT_REFUSED, path)
+        self.assertEqual(mod.day("4 Dec 2026"), "2026-12-04")
+        self.assertIsNone(mod.day("soon"))
 
 
 if __name__ == "__main__":
