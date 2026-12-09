@@ -26,4 +26,13 @@ mode («PRESENCIAL»). The links are `btpvacantecww?<opaque token>`: a GeneXus s
 reused. The filter was not touched. **What the unfiltered list holds is not measured.** Removing the
 site's filter is an action for the pilot to decide.
 
+**⚠ A TRAP FOR ANY FUTURE MEASURE: the site sets a DEFAULT filter («Categoria contiene Salud»).** Any
+count read off `/btpvacantecww` is the count of that filter, not of the board. It was seen twice on
+2026-12-09, in two fresh tabs.
+
+**Second tab, 2026-12-09 (closed before 20:26Z):** the same click, the same «Salud» filter. The filter
+lives **only in a text field** (`vCATEGORIADESC1` = «Salud»). It has **no cross and no remove
+control**; the page offers only «Opciones» («Gestionar filtros», a menu) and «Agregar filtro». As the
+pilot ordered, nothing was typed, no field was emptied by hand, and the menu was not opened.
+
 **Never:** the GeneXus event by script, registration, the CV, sign-in.
