@@ -79716,5 +79716,108 @@ class WokIKikWalksItsNextJobsLinkAndNamesEachSource(unittest.TestCase):
         self.assertIn("**1 card(s) unreadable**", err)
 
 
+class DailyPostJobsReadsItsListAgainstTheStatedCount(unittest.TestCase):
+    """**`dailypostjobs.py`, 2026-12-09 (#1866).** The Daily Post's board: one page, «N
+    vacancies», one `job-card` per ad with its type, category, posting and closing dates as
+    attributes. Featured cards are read like the rest and marked."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_dailypostjobs", os.path.join(SCRIPTS, "dailypostjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    SVG = '<svg class="job-meta-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10"/></svg>'
+
+    @classmethod
+    def _card(cls, slug, title="Commis Chef", employer="Grand Hotel and Casino", place="Grand Hotel Vanuatu",
+              featured=False, typ="full-time", posted="2026-12-08T01:54:35", closing="2026-12-31"):
+        cl = "job-card is-featured has-logo" if featured else "job-card"
+        logo = '<div class="employer-logo"><img src="/dn-media/2026/12/logo-dpj-72.webp" alt=""></div>' if featured else ""
+        return (f'<article class="{cl}" data-listing-card data-search="x" data-type="{typ}" data-category="hospitality-tourism" '
+                f'data-posted="{posted}" data-closing="{closing}"> {logo}<div class="job-copy"> '
+                + ('<p class="featured-label">Featured</p> ' if featured else '')
+                + f'<h3 class="job-title"><a class="job-card-link" href="/vacancy/{slug}/">{title}</a></h3> '
+                f'<p class="employer">{employer}</p> <div class="job-meta"><span>{cls.SVG}{place}</span><span>{cls.SVG}Other</span>'
+                f'<span>{cls.SVG}Closes 31 Dec 2026</span></div> </div> <span class="job-details" aria-hidden="true">View details →</span> </article>')
+
+    @staticmethod
+    def _page(cards, stated):
+        return (f'<html><a href="/?category=other"></a><div class="tool-summary"><span aria-live="polite" data-result-count>{stated} vacancies</span></div>'
+                '<div class="job-list" data-listing-grid>' + "".join(cards) + '</div></html>')
+
+    def _run(self, mod, pages):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    P = "https://dailypostjobs.vu/"
+
+    def test_the_list_is_read_against_its_stated_count_with_every_attribute(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P: (200, self._page(
+            [self._card("commis-chef", featured=True), self._card("project-manager-tiler", title="Project Manager &amp; Tiler",
+                                                                 employer="Wongs Construction", place="Espiritu Santo",
+                                                                 typ="contract", posted="2026-12-07T21:24:08", closing="2026-12-18")], 2))})
+        self.assertEqual((code, asked), (0, [self.P]))
+        a, b = recs
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["place"], a["type"], a["category"],
+                          a["posted"], a["closes"], a["featured"], a["country"]),
+                         ("dailypostjobs:commis-chef", "https://dailypostjobs.vu/vacancy/commis-chef/", "Commis Chef",
+                          "Grand Hotel and Casino", "Grand Hotel Vanuatu", "full-time", "hospitality-tourism",
+                          "2026-12-08", "2026-12-31", True, "VU"))
+        self.assertEqual((b["title"], b["place"], b["type"], b["posted"], b["closes"], b["featured"]),
+                         ("Project Manager & Tiler", "Espiritu Santo", "contract", "2026-12-07", "2026-12-18", False))
+        self.assertIn("2 card(s), 2 distinct ad(s) read; the page states 2 — equal.", err)
+        for s in ("dn-media", "Featured", "View details", "Closes 31"):
+            self.assertNotIn(s, raw)
+
+    def test_short_over_unreadable_and_a_missing_count(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P: (200, self._page([self._card("a")], 3))})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("the page states 3 — **short by 2**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a"), self._card("b")], 1))})
+        self.assertEqual(code, 0)
+        self.assertIn("the page states 1 — **over by 1**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a"), self._card("b").replace("job-card-link", "x")], 2))})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 card(s) unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a")], 1).replace("data-result-count", "data-x"))})
+        self.assertIn("the page states no count", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([], 0))})
+        self.assertEqual((code, recs, asked), (0, [], [self.P]))
+        self.assertIn("the page states 0 — equal", err)
+
+    def test_errors_and_the_reread_of_an_empty_page(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.P, self.P], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (503, "")})
+        self.assertEqual(code, mod.EXIT_BROKEN)
+
+    def test_contacts_leave_title_and_employer_and_dates_are_days(self):
+        mod = self._mod()
+        for phone in ("555 1234", "+678 555 1234", "7123456"):
+            r = mod.record("", 'data-type="x"', self._card("a", title=f"Cashier {phone} Port Vila", employer="Shop x@y.vu"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+        r = mod.record("", 'data-posted="2026-12-08T01:54:35" data-closing=""', self._card("a"))
+        self.assertEqual((r["posted"], r["closes"], r["type"]), ("2026-12-08", None, None))
+        self.assertIsNone(mod.day("soon"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
