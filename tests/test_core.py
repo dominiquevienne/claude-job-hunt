@@ -82654,5 +82654,77 @@ class LiberiaHrJobsReadsTheNewestAdvertSitemapInItsWindow(unittest.TestCase):
         self.assertEqual(self._mod().WINDOW, 60)
 
 
+
+class WadhefaReadsItsWholeListInOneRequest(unittest.TestCase):
+    """#1900, measured LIVE 2026-12-09: `/jobfind.php` lists every open advert on one page (29
+    rows, no pager), each row a date added, a title, an employer or «بيانات مخفية», and a place.
+    `crawl-delay: 30`, so ONE request a run and no advert opened. Shapes INVENTED on those."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1900_wd", os.path.join(SCRIPTS, "wadhefa.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _row(i, date="01/12/2026", company='<a href="https://www.wadhefa.com/details/company/7/search/" class="tablelist">Acme</a>', link=None):
+        return (f'<tr bgcolor="#FFFFFF"> <td nowrap>&nbsp;<input type="checkbox" name="job_id[]" value="{i}" class="radio"></td> '
+                f'<td valign="center" nowrap>{date}</td> <td><img src="x.png" /><a href="https://www.wadhefa.com/details/job/{link or i}/search/" '
+                f'class="tablelist"><font>Job {i}</font></a></td> <td>{company}</td> <td>الرياض - منطقة الرياض</td> </tr>')
+
+    def _run(self, mod, page):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return 200, page
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None, max_age=60), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_every_row_is_read_in_one_request_with_its_four_cells(self):
+        mod = self._mod()
+        hidden = '[ <font color="979797"><b>بيانات مخفية</b></font> ]<span>يمكنك التقديم عبر وظيفة.كوم فقط</span>'
+        code, recs, err, sent = self._run(mod, "<table>" + self._row("2") + self._row("1", "10/10/2026", hidden) + "</table>")
+        self.assertEqual(sent, [mod.LIST])
+        self.assertEqual([(r["id"], r["posted"], r["employer"], r["location"], r["closes"]) for r in recs],
+                         [("2", "2026-12-01", "Acme", "الرياض - منطقة الرياض", None), ("1", "2026-10-10", None, "الرياض - منطقة الرياض", None)])
+        self.assertIn("1 emitted with the employer hidden", err)
+        self.assertEqual(code, 0)
+
+    def test_a_record_leaves_with_the_keep_keys_only(self):
+        mod = self._mod()
+        rows = mod.rows
+        mod.rows = lambda page: ([dict(r, contact="+966 5x", raw=page) for r in rows(page)[0]], 0)
+        code, recs, err, sent = self._run(mod, self._row("2"))
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+
+    def test_the_sixty_day_window_is_strict_and_says_what_it_set_aside(self):
+        """No closing date is written: the convention of the adapters without one applies —
+        `--max-age` 60 by default, a row 60 days old kept, 61 set aside, and counted."""
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._row("3", "10/10/2026") + self._row("2", "09/10/2026") + self._row("1", "15/09/2026"))
+        self.assertEqual([r["id"] for r in recs], ["3"])
+        self.assertIn("2 older set aside by the window", err)
+        self.assertEqual(code, 0)
+
+    def test_a_row_the_pattern_cannot_read_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, self._row("2") + self._row("1", link="9"))
+        self.assertEqual([r["id"] for r in recs], ["2"])
+        self.assertIn("1 unreadable", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_page_with_no_row_is_a_misreading_not_an_empty_board(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, "<html>changed</html>")
+        self.assertEqual((recs, code), ([], mod.EXIT_PARTIAL))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

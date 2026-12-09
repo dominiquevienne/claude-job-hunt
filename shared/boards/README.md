@@ -310,6 +310,7 @@ board being covered and a card naming it.
 | JobIvoire | `jobivoire.md` | **Shipped.** Côte d'Ivoire's generalist board. **227 of 3 884 sitemap entries are advertisements**, and the freshest was five weeks old when measured |
 | NEXT (jobs.gov.pk) | `jobs-gov-pk.md` | **Shipped.** Pakistan's federal job portal. **The same counter label carries different numbers on two pages** — read the data, never the counter |
 | Mihnati | `mihnati.md` | **Shipped.** Saudi Arabia. **Ten ads out of ten quote `PKR` on Saudi jobs** — a currency field that is not the country's |
+| Wadhefa | `wadhefa.md` | **Shipped 2026-12-09 (#1900).** Saudi Arabia (the Jordan page carried it). **The whole list on one page, 29 rows in ONE request, 24 inside the 60-day window** — `crawl-delay: 30`, so no advert is opened; the site writes no closing date, so `--max-age` 60 applies |
 | ONAPE (Chad) | `onape.md` | **Shipped.** Chad's public employment service. **30 advertisements, and its sitemap says 32** — one is listed three times. No key, no browser; the employer field is empty on every advertisement and is emitted as `null` |
 | Jobs In Cyprus (Cyprus) | `jobsincyprus.md` | **Measured 2026-12-09 (#1918, blocked on the owner): a CY+GR aggregator, 2 176 ads in its sitemap, `validThrough` made up at read time, «LinkedIn: allow_no_ai» in its config.** | — |
 | Kariera (Cyprus) | `kariera-cy.md` | **Shipped 2026-12-09 (#1905): its own job list walked to its end — 118 ads against «234» stated.** | `kariera_cy.py` |
