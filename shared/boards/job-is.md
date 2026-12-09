@@ -1,10 +1,11 @@
 # Board measurement — Job.is (`www.job.is`, Iceland): **the root and the rules file both answer 429 «Vercel Security Checkpoint» ×2**; nothing read; a challenge is consigned, never defeated (borne 2); no adapter yet
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.job.is, job.is -->
 <!-- script: none -->
 <!-- countries: IS -->
+<!-- content: indeterminate · **re-measured 2026-12-09 (level 5, one read): the guard read no rules (`no-rules-429`); `https://www.job.is/` 429, 25 201 B, md5 348be1a9cf1b, «Vercel Security Checkpoint» at 19:04:25 UTC — the same checkpoint as the 429 ×2 of 2026-12-08. A challenge to the client is the Q40 class (pilot, 2026-12-09): listed in the Q40 inventory, no route and no tab while Q40 is open** · 2026-12-09 -->
 <!-- content: indeterminate · **`https://www.job.is/` 429 ×2 (25 117 B, md5 moving, `server: cloudflare` in front of Vercel), «Vercel Security Checkpoint … verifying your browser»; `/robots.txt` the same 429 (`certain: False`)** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 
