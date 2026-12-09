@@ -79792,7 +79792,7 @@ class DailyPostJobsReadsItsListAgainstTheStatedCount(unittest.TestCase):
         recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a"), self._card("b")], 1))})
         self.assertEqual(code, 0)
         self.assertIn("the page states 1 — **over by 1**", err)
-        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a"), self._card("b").replace("job-card-link", "x")], 2))})
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a"), self._card("b").replace("job-card-link", "x")], 1))})
         self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
         self.assertIn("**1 card(s) unreadable**", err)
         recs, raw, err, code, asked = self._run(self._mod(), {self.P: (200, self._page([self._card("a")], 1).replace("data-result-count", "data-x"))})

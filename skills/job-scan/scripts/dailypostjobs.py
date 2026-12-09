@@ -54,7 +54,7 @@ CARD = re.compile(r'<article class="job-card([^"]*)" data-listing-card([^>]*)>')
 ATTR = re.compile(r'data-(type|category|posted|closing)="([^"]*)"')
 LINK = re.compile(r'<a class="job-card-link" href="(/vacancy/([^"/]+)/)">(.*?)</a>', re.S)
 EMPLOYER = re.compile(r'<p class="employer">(.*?)</p>', re.S)
-PLACE = re.compile(r'<div class="job-meta"><span>(?:<svg.*?</svg>)?(.*?)</span>', re.S)
+PLACE = re.compile(r'<span>(?:<svg.*?</svg>)?(.*?)</span>', re.S)  # the card's first span is its meta line's
 STATED = re.compile(r'data-result-count>\s*(\d+)\s+vacanc(?:y|ies)\s*<')
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
