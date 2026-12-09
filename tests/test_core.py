@@ -83216,5 +83216,65 @@ class PrakseLvWalksItsListPagesAndKeepsBothOfItsTypes(unittest.TestCase):
         self.assertIn("/vacancies/2: HTTP 404", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
 
+
+class JobInRwandaReadsTheJobsTabAndNamesTheOthersByTheirOwnCounts(unittest.TestCase):
+    """#1981, measured LIVE 2026-12-09: `/jobs/all` holds 98 cards badged «Job»; tenders,
+    consultancies and training calls sit in other tabs under the same `/job/` path. `BAR`, `JOB`
+    and `TENDER` are VERBATIM from `/jobs/all` and `/jobs/tender` (17:1xZ, Claude-User)."""
+
+    BAR = '<a class="nav-link px-1 text-primary nav-link--jobs-featured" href="/jobs/featured">Featured\n            <span class="badge rounded-pill bg-dark">193</span></a>\n                  </li>\n                                      <li class="nav-item">\n                                                  <a class="nav-link px-1 text-primary nav-link--jobs-all" href="/jobs/all">Jobs\n            <span class="badge rounded-pill bg-dark">98</span></a>\n                  </li>\n                                      <li class="nav-item">\n                                                  <a class="nav-link px-1 text-primary nav-link--jobs-tender" href="/jobs/tender">Tenders\n            <span class="badge rounded-pill bg-dark">76</span></a>\n                  </li>\n                                      <li class="nav-item">\n                                                  <a class="nav-link px-1 text-primary nav-link--jobs-consultancy" href="/jobs/consultancy">Consultancy\n            <span class="badge rounded-pill bg-dark">10</span></a>\n                  </li>\n                                                      <li class="nav-item">\n                                                  <a class="nav-link px-1 text-primary nav-link--jobs-public-adverts" href="/jobs/public-adverts">Public\n            <span class="badge rounded-pill bg-dark">3</span></a>\n                  </li>\n                                      <li class="nav-item">\n                                                  <a class="nav-link px-1 text-primary nav-link--jobs-others" href="/jobs/others">Others\n            <span class="badge rounded-pill bg-dark">9</span></a>'
+    JOB = '<article data-history-node-id="33732" role="article" lang="zxx" class="node node--type-job node--view-mode-teaser clearfix m-0 border-0 pb-2">\n      <div class="clearfix">\n    <div class="card shadow-sm border-success">\n      <div class="row g-0">\n        <div class="col-2 d-flex justify-content-center p-2">\n                                <a href="/job/farm-manager-6" class="d-flex justify-content-center">\n              <img src="/sites/default/files/styles/jobs_list_logo/public/employer_logos/logo_392153213.png?itok=BqqbCqI2" class="img-fluid rounded align-self-center" alt="...">\n            </a>\n                  </div>\n        <div class="col-10">\n          <div class="card-body p-2">\n            <a href="/job/farm-manager-6"><h5 class="card-title">\n\n<!-- THEME DEBUG -->\n<!-- THEME HOOK: \'field\' -->\n<!-- FILE NAME SUGGESTIONS:\n   * field--node--title--job.html.twig\n   x field--node--title.html.twig\n   * field--node--job.html.twig\n   * field--title.html.twig\n   * field--string.html.twig\n   * field.html.twig\n-->\n<!-- BEGIN OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/field--node--title.html.twig\' -->\n<span class="field field--name-title field--type-string field--label-hidden">Farm Manager</span>\n\n<!-- END OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/field--node--title.html.twig\' -->\n\n</h5></a>\n            <p class="card-text">\n              <a href="/employer/hr-management-services-ltd-hrms-ltd">HR Management Services Ltd (HRMS Ltd)</a>  | <i class="fas fa-map-marker-alt"></i> kigali   |\n              Published on 09-12-2026 |\n              Deadline \n\n<!-- THEME DEBUG -->\n<!-- THEME HOOK: \'time\' -->\n<!-- BEGIN OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/time.html.twig\' -->\n<time datetime="2026-12-16T23:59:59Z" class="datetime">16-12-2026</time>\n\n<!-- END OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/time.html.twig\' -->\n\n<br/>\n                              Senior (5+ years of experience)<br/>\n                            <span class="badge badge-primary">Job</span>\n            </p>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n</article>'
+    TENDER = '<article data-history-node-id="33642" role="article" lang="zxx" class="node node--type-job node--view-mode-teaser clearfix m-0 border-0 pb-2">\n      <div class="clearfix">\n    <div class="card shadow-sm border-success">\n      <div class="row g-0">\n        <div class="col-2 d-flex justify-content-center p-2">\n                                <a href="/job/call-proposals-digital-content-creation-services-rwanda" class="d-flex justify-content-center">\n              <img src="/sites/default/files/styles/jobs_list_logo/public/employer_logos/logo_399899648.png?itok=AkK2DYE5" class="img-fluid rounded align-self-center" alt="...">\n            </a>\n                  </div>\n        <div class="col-10">\n          <div class="card-body p-2">\n            <a href="/job/call-proposals-digital-content-creation-services-rwanda"><h5 class="card-title">\n\n<!-- THEME DEBUG -->\n<!-- THEME HOOK: \'field\' -->\n<!-- FILE NAME SUGGESTIONS:\n   * field--node--title--job.html.twig\n   x field--node--title.html.twig\n   * field--node--job.html.twig\n   * field--title.html.twig\n   * field--string.html.twig\n   * field.html.twig\n-->\n<!-- BEGIN OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/field--node--title.html.twig\' -->\n<span class="field field--name-title field--type-string field--label-hidden">Call for Proposals for Digital Content Creation Services – Rwanda</span>\n\n<!-- END OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/field--node--title.html.twig\' -->\n\n</h5></a>\n            <p class="card-text">\n              <a href="/employer/kilimo-trust">Kilimo Trust</a>  | <i class="fas fa-map-marker-alt"></i> Kigali   |\n              Published on 02-12-2026 |\n              Deadline \n\n<!-- THEME DEBUG -->\n<!-- THEME HOOK: \'time\' -->\n<!-- BEGIN OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/time.html.twig\' -->\n<time datetime="2026-12-16T23:59:59Z" class="datetime">16-12-2026</time>\n\n<!-- END OUTPUT from \'themes/contrib/bootstrap_barrio/templates/field/time.html.twig\' -->\n\n<br/>\n                              Not specified<br/>\n                            <span class="badge badge-light">Tender</span>\n            </p>\n          </div>\n        </div>\n      </div>\n    </div>\n  </div>\n</article>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1981_jr", os.path.join(SCRIPTS, "jobinrwanda.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, page):
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=lambda url: (200, page), today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue()
+
+    def test_the_real_job_card_reads_as_the_page_shows_it(self):
+        mod = self._mod()
+        r = {k: v for k, v in mod.cards(self.JOB)[0].items() if k in mod.KEEP}
+        self.assertEqual(r, {"source": "jobinrwanda", "country": "RW", "ledger_id": "jobinrwanda:33732", "id": "33732",
+                             "url": "https://www.jobinrwanda.com/job/farm-manager-6", "title": "Farm Manager",
+                             "employer": "HR Management Services Ltd (HRMS Ltd)", "location": "kigali",
+                             "level": "Senior (5+ years of experience)", "posted": "2026-12-09", "closes": "2026-12-16"})
+
+    def test_the_tab_bar_is_read_as_the_site_writes_it(self):
+        self.assertEqual(self._mod().tabs(self.BAR), {"featured": ("Featured", 193), "all": ("Jobs", 98), "tender": ("Tenders", 76),
+                                                      "consultancy": ("Consultancy", 10), "public-adverts": ("Public", 3), "others": ("Others", 9)})
+
+    def test_a_tender_on_the_jobs_tab_is_set_aside_by_its_badge_and_counted(self):
+        mod = self._mod()
+        code, recs, err = self._run(mod, self.BAR + self.JOB + self.TENDER)
+        self.assertEqual([r["id"] for r in recs], ["33732"])
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertIn("2 card(s) read, the tab states 98 — 96 short; set aside by their own badge: Tender 1;", err)
+        self.assertIn("Not read — the site's other tabs, by their own counts: Tenders 76, Consultancy 10, Public 3, Others 9.", err)
+
+    def test_a_job_past_its_deadline_is_not_emitted(self):
+        mod = self._mod()
+        old = self.JOB.replace('datetime="2026-12-16', 'datetime="2026-12-01')
+        code, recs, err = self._run(mod, self.BAR + old)
+        self.assertEqual((recs, code), ([], mod.EXIT_BROKEN))
+        self.assertIn("1 past their deadline (not emitted)", err)
+
+    def test_a_page_without_cards_or_its_tab_is_a_misreading(self):
+        mod = self._mod()
+        for page in ("<html></html>", self.JOB):
+            code, recs, err = self._run(mod, page)
+            self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
