@@ -21,6 +21,12 @@ MEASURED 2026-09-03 — six tenants, and `7` upward answer `500`:
       5     www.chefs.ge     38 345          160
       6     www.bankers.ge   38 185            0
 
+**And one tenant beyond them (#1854, 2026-12-09): `21` is HR.am, Armenia** — named by
+`hr.am`'s own `robots.txt` (110 B, `Allow: /`, its sitemap on `api.p.hr.ge/…/tenant/21`);
+`www.hr.am/jobs/today` stated `"totalCount":54` on one page, `?p=2` a 404. «7 upward answer
+500» was measured on 7 upward from 6, not on every number: 21 answers. Its records carry
+`country: AM`; the others `GE`.
+
 **Three corrections to what this repository recorded, all in the same
 direction — the sitemap is not the ad count:**
 
@@ -103,7 +109,20 @@ TENANTS = {
     4: ("www.doctor.ge", 64),
     5: ("www.chefs.ge", 160),
     6: ("www.bankers.ge", 0),
+    21: ("www.hr.am", 54),  # Armenia, #1854 — `"totalCount":54` on 2026-12-09
 }
+COUNTRY = {21: "AM"}  # every other tenant is Georgian
+# www.hr.am answers `/jobs/today` and 404s on ANY `?p=` (`?p=1` and `?p=2`, 2026-12-09 00:11:42
+# and 00:12:55Z): its whole list is that one page. The Georgian tenants keep `?p=N`.
+ONE_PAGE = {21}
+
+
+def country_of(n):
+    return COUNTRY.get(n, "GE")
+
+
+def bare(host):
+    return re.sub(r"^www\.", "", host or "")
 
 ANN_RE = re.compile(r"/announcement/(\d+)")
 
@@ -191,8 +210,8 @@ def tenant_of(n):
     n = int(n)
     if n not in TENANTS:
         die(f"tenant {n} is not one this platform serves. Known: "
-            f"{', '.join(str(k) for k in sorted(TENANTS))} — and 7 upward "
-            f"answer 500. Run `tenants` to re-read them.")
+            f"{', '.join(str(k) for k in sorted(TENANTS))} — 7 upward answered "
+            f"500 on 2026-09-03, but 21 (HR.am) answers. Run `tenants` to re-read them.")
     return n
 
 
@@ -270,8 +289,8 @@ def cmd_search(a):
     check_robots(host)
     seen, links, page = set(), 0, 1
     while True:
-        code, raw, hdrs = get(f"https://{host}/jobs/today?p={page}",
-                              timeout=60)
+        url = f"https://{host}/jobs/today" if n in ONE_PAGE else f"https://{host}/jobs/today?p={page}"
+        code, raw, hdrs = get(url, timeout=60)
         if code != 200:
             note(f"page {page}: HTTP {code} — stopping.")
             break
@@ -289,13 +308,15 @@ def cmd_search(a):
                 "id": ident,
                 "ledger_id": f"hr.ge:{n}:{ident}",
                 "url": f"https://{host}/announcement/{ident}",
-                "tenant": n, "host": host, "page": page,
+                "tenant": n, "host": host, "page": page, "country": country_of(n),
             }, ensure_ascii=False))
         seen |= ids
         if a.limit and len(seen) >= a.limit:
             break
         if a.pages and page >= a.pages:
             break
+        if n in ONE_PAGE:
+            break  # the brand has no second page — see ONE_PAGE
         page += 1
         time.sleep(a.delay)
     if not seen:
@@ -326,6 +347,7 @@ def card(ann, tenant, host):
     out["ledger_id"] = f"hr.ge:{tenant}:{ident}"
     out["url"] = f"https://{host}/announcement/{ident}"
     out["tenant"] = tenant
+    out["country"] = country_of(tenant)
     # Values, not keys: `showSalary` is false and both bounds are null on the
     # measured ad, so a "salary field present" count would report 100%.
     out["salary_stated"] = bool(out.get("salaryFrom") or out.get("salaryTo"))
@@ -344,7 +366,7 @@ def cmd_ad(a):
             die(f"{a.url}: no `/announcement/<id>` in it.")
         ident = m.group(1)
         netloc = urllib.parse.urlsplit(a.url).netloc
-        n = next((k for k, v in TENANTS.items() if v[0] == netloc), a.tenant)
+        n = next((k for k, v in TENANTS.items() if bare(v[0]) == bare(netloc)), a.tenant)
     else:
         ident, n = a.id, a.tenant
     if not ident:
