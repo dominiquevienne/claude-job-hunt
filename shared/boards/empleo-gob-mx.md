@@ -6,7 +6,7 @@
 <!-- script: none -->
 <!-- countries: MX -->
 <!-- route: browser · 150 · 2026-12-09 -->
-<!-- content: measured · **«Ofertas de empleo actuales 62,638» on `/PortalDigital`; a declared tab sample of 150 = 3 entities × 50 cards (Ciudad de México 1,521, Jalisco 716, Nuevo León 241 «empleos»), read by the site's own clicks in 8 actions, 2026-12-09 ~20:05 UTC; the page's own candidate search is never read** · 2026-12-09 -->
+<!-- content: measured · **«Ofertas de empleo actuales 62,638» on `/PortalDigital`; a declared tab sample of 150 = 3 entities × 50 cards (Ciudad de México 1,521, Jalisco 716, Nuevo León 241 «empleos»), read by the site's own clicks in 8 actions, 2026-12-09, tab closed before 20:05:54 UTC; the page's own candidate search is never read** · 2026-12-09 -->
 <!-- content: indeterminate · **served, but empty without its scripts: `/PortalDigital` 200, 10 663 B, md5 725c13ab8aab (19:52:04Z), «Portal del Empleo», an Angular shell with no offer in the HTML. `robots.txt` answers the same 200 HTML shell, so no rules were read (an absence of rules, `certain: False`). The site's own bundle (`main-es2015.567219167c3b4d1395de.js`, 200, 12 759 643 B, 19:52:29Z, read once, read-only) sets `urlService: "/api"` and searches with `this.http.post` on `/api/Login/busquedaSinSesion` and `/api/Login/busqueda/empleos`, detail on `/api/Login/detalleOfertaEmpleo`. Two interceptors: Angular's XSRF one (a cookie token copied into a header on every relative POST) and a JWT one (`Authorization` once signed in). **Never called by us; token class — to the pilot before any route**** · 2026-12-09 -->
 <!-- witness: the portal's own «Ofertas de empleo actuales 62,638» and each entity's «N empleos» (CDMX 1,521, Jalisco 716, Nuevo León 241) · 2026-12-09 -->
 
@@ -32,7 +32,7 @@ count. No sign-in was asked for, and no challenge appeared. **No offer list is r
 click on an entity or a form search.** Nothing more was clicked.
 
 **Third tab, 2026-12-09 (pilot's (a): «list», then ONE real click on «Ciudad de México», no input;
-closed before 20:05Z):** the page routed itself to **`/vacantes/ciudad-de-mexico`**, «Empleos - Vacantes
+closed before 20:02:11Z):** the page routed itself to **`/vacantes/ciudad-de-mexico`**, «Empleos - Vacantes
 en Ciudad de México». It shows **«1,521 empleos»**, **50 cards a page**, each «Publicado el 9 / 8 de
 diciembre de 2026» with a «Ver oferta» link to `/puesto-de-trabajo/vacante/<id>-<SLUG>` (not opened).
 Its pager reads 1…10, «...31», «Siguiente» (31 × 50 ≥ 1 521; not clicked). No sign-in was asked for and
@@ -63,7 +63,7 @@ any borrowed header or token.
 6. **At most 10 actions in all**, entity clicks and «Siguiente» included.
 7. Run line: «emitted E of N empleos of <entity>, national total 62,638».
 
-**Sample of 2026-12-09, 8 actions, tab closed before 20:07Z:** «list», Ciudad de México, back, «list»,
+**Sample of 2026-12-09, 8 actions, tab closed before 20:05:54Z:** «list», Ciudad de México, back, «list»,
 Jalisco, back, «list», Nuevo León.
 
 | Entity (site's click) | Route the page wrote | «N empleos» | Cards read (distinct ids) | Dates shown |
