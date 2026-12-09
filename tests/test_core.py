@@ -79103,5 +79103,80 @@ class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
         self.assertIn("the page states no count", err)
 
 
+class HrGeReadsHrAmAsItsTenant21(unittest.TestCase):
+    """**`hrge.py`, 2026-12-09 (#1854).** HR.am (Armenia) is tenant 21 of the HR.ge platform —
+    named by its own `robots.txt`. Its records carry `country: AM`, the Georgian ones `GE`, and a
+    URL written without `www.` still finds its tenant instead of falling to tenant 1."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_hrge21", os.path.join(SCRIPTS, "hrge.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.check_robots = lambda host: None
+        mod.time.sleep = lambda s: None
+        return mod
+
+    def _out(self, fn, ns):
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                fn(ns)
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), code
+
+    def test_tenant_21_is_hr_am_and_its_records_are_armenian(self):
+        mod = self._mod()
+        self.assertEqual((mod.tenant_of(21), mod.TENANTS[21][0]), (21, "www.hr.am"))
+        ann = {"announcementId": 505767, "title": "Marketing Manager", "customerName": "World of gold",
+               "contactEmail": "x@y.am", "contactMobilePhoneNumber": "+374 99 123456"}
+        r = mod.card(ann, 21, "www.hr.am")
+        self.assertEqual((r["country"], r["ledger_id"], r["url"]), ("AM", "hr.ge:21:505767", "https://www.hr.am/announcement/505767"))
+        self.assertNotIn("x@y.am", json.dumps(r))
+        self.assertEqual(mod.card(ann, 1, "www.hr.ge")["country"], "GE")
+
+    def test_the_search_of_tenant_21_walks_hr_am(self):
+        mod = self._mod()
+        asked = []
+        page = '<a href="/announcement/505767">a</a><a href="/announcement/505001">b</a>'
+
+        def get(url, timeout=90, as_json=False):
+            asked.append(url)
+            return (404, b"", {}) if "?" in url else (200, page.encode(), {})  # www.hr.am 404s on any ?p=
+        mod.get = get
+        recs, err, code = self._out(mod.cmd_search, argparse.Namespace(tenant=21, pages=None, limit=None, delay=0))
+        self.assertEqual(asked, ["https://www.hr.am/jobs/today"])
+        self.assertEqual(sorted((r["id"], r["country"], r["host"]) for r in recs),
+                         [("505001", "AM", "www.hr.am"), ("505767", "AM", "www.hr.am")])
+
+    def test_a_georgian_tenant_still_walks_its_pages(self):
+        mod = self._mod()
+        asked = []
+
+        def get(url, timeout=90, as_json=False):
+            asked.append(url)
+            return (200, b'<a href="/announcement/7">x</a>', {}) if url.endswith("p=1") else (200, b"", {})
+        mod.get = get
+        recs, err, code = self._out(mod.cmd_search, argparse.Namespace(tenant=1, pages=None, limit=None, delay=0))
+        self.assertEqual(asked, ["https://www.hr.ge/jobs/today?p=1", "https://www.hr.ge/jobs/today?p=2"])
+        self.assertEqual(recs[0]["country"], "GE")
+
+    def test_a_url_without_www_finds_its_tenant(self):
+        mod = self._mod()
+        asked = []
+
+        def get(url, timeout=90, as_json=False):
+            asked.append(url)
+            return 200, {"data": {"announcement": {"announcementId": 5, "title": "t"}}}, {}
+        mod.get = get
+        for url in ("https://hr.am/announcement/5", "https://www.hr.am/announcement/5"):
+            asked.clear()
+            recs, err, code = self._out(mod.cmd_ad, argparse.Namespace(url=url, id=None, tenant=1, with_text=False))
+            self.assertEqual((asked, recs[0]["country"]), (["https://api.p.hr.ge/public-portal/tenant/21/api/v3/announcement/5"], "AM"), url)
+        asked.clear()
+        recs, err, code = self._out(mod.cmd_ad, argparse.Namespace(url="https://hr.ge/announcement/5", id=None, tenant=4, with_text=False))
+        self.assertEqual((asked[0].split("/tenant/")[1].split("/")[0], recs[0]["country"]), ("1", "GE"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

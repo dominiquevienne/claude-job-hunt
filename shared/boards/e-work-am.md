@@ -1,0 +1,17 @@
+# Board measurement — e-work.am (Armenia): the Unified Social Service's national employment platform — **the host resolves and answers nothing: the rules file and the root both time out**; no list read; no adapter
+
+<!-- verified: 2026-12-09 -->
+
+<!-- hosts: e-work.am -->
+<!-- script: none -->
+<!-- countries: AM -->
+<!-- content: indeterminate · **1 host: `e-work.am` resolves (83.139.47.154) and `/robots.txt` and `/` both time out with no HTTP status, one attempt each, 2026-12-09 00:08:15–00:10:52 UTC** — no page read, no count; the address from government and press reports, none composed · 2026-12-09 -->
+<!-- witness: none — the host answered nothing · 2026-12-09 -->
+
+**Measured 2026-12-09, first in the order for Armenia's second-adapter level; issue #1854.**
+The rules file could not be read (a timeout): since #283 an absence of rules, `certain:
+False`; no `Crawl-delay` could be read. The root timed out the same way. **A timeout is
+not a refusal and not a closure**: it says the host did not answer our client from where
+it runs, on one night. It was not retried in a loop; a later re-measure — or a tab —
+says whether it answers. Until then Armenia is read by `jobam.py` and `hrge.py --tenant 21`
+(`hr-am.md`).
