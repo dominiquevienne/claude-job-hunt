@@ -1,10 +1,11 @@
-# Board measurement — Jobfind.gr (`www.jobfind.gr`, Greece): a national job board — server-rendered category lists with a `?pageid=N` pager, «Marketing (257)» on one; no challenge; adapter to build (#1972)
+# Board adapter — Jobfind.gr (`www.jobfind.gr`, Greece): shipped as `jobfind_gr.py` — every category list the search page links, each with its own `?pageid=N`, deduplicated by uuid: **10 169 emitted next to the categories' 11 795, 1 608 repeats counted**
 
 <!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.jobfind.gr -->
-<!-- script: none -->
+<!-- script: jobfind_gr.py -->
 <!-- countries: GR -->
+<!-- content: measured · **`jobfind_gr.py list`, 2026-12-09 18:12:23–18:24:04Z, exit 0: 24 category lists linked, stating 11 795 in sum; 349 pages read, 0 unread; 11 777 card appearances (18 short of the sum: the lists moved during the walk), 1 608 of them an advert already met in another category; 10 169 emitted, posted 2026-06-09 → 2026-12-09.** · 2026-12-09 -->
 <!-- content: measured · **`/JobAds/Marketing/all/GR/Theseis_Ergasias` (200, 276 494 B, 2026-12-09 15:24:40 UTC, Claude-User, no challenge marker): «(257)», 35 adverts `/JobAd/View/GR/Theseis_Ergasias/<uuid>/`, pager `?pageid=2…8`; the search page links ~20 such category lists; `*` group allows all of them, ClaudeBot under `*` too** · 2026-12-09 -->
 <!-- witness: the per-category counts the lists state, e.g. 257 for Marketing — their sum overcounts adverts filed under several categories · 2026-12-09 -->
 
@@ -18,3 +19,22 @@ the category lists, `?pageid=2` and the adverts. Each was checked by `allowed()`
 
 **Also measured for GR the same day:** `www.xe.gr` (Χρυσή Ευκαιρία) names `Claude-User` and refuses
 `/`. That is bound 1, so nothing was fetched.
+
+## Shipped 2026-12-09 (#1972): `jobfind_gr.py`
+
+**The route:** the search page `/JobAdsSearch/GR/Theseis_Ergasias`, then every category list it
+links (24, each with its count in its label; the links are single-quoted). Each list is walked
+with the `?pageid=N` it writes, up to the highest page named; a page with no card ends the walk
+early. **The area, country and language lists** the same page links (`/JobAds/all/<area>/…`,
+`?cnt=`, `?lng=`) are other cuts of the same adverts, and are not walked.
+
+**An advert is filed under one or more categories.** Records are deduplicated by uuid, and the
+run line prints the emitted count next to the SUM of the stated category counts, with the repeats
+counted: on 2026-12-09, **10 169 emitted, 1 608 repeats, against a sum of 11 795**.
+
+**The record** comes from the card: uuid, title, place as shown, employment type, posted day,
+category, URL. **The card's company field was blank on all 10 169 cards** on the day; `employer`
+is emitted as null rather than guessed. The place field sometimes carries a venue before the town
+(«SUPER PARADISE BEACH CLUB | ΜΥΚΟΝΟΣ») and is emitted as shown. Adverts abroad sit in the same
+lists; their place says so and `country` stays `GR`. No deadline is written on the card.
+
