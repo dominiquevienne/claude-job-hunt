@@ -17,7 +17,8 @@ post can cover several posts and countries. `countries: BF` is the measured adve
 **Measured 2026-12-09, level 5 for Burkina Faso.** See `content:`. Tenders, scholarships and
 internships are other sections of the site. **They are never mixed with job offers.**
 
-**Route (to the pilot before any issue):** the data address is the listing's own HTML pager, so
+**Route (validated by the pilot, 2026-12-09; #2058):** `/feed/` also answered 429 (162 B, md5
+7f44c7691673, 19:34:23Z), so it is browser only. the data address is the listing's own HTML pager, so
 the route is browser only (our client gets 429). Posts carry their date in the title. The pager's depth
 (3769) is an archive: anything past its deadline is counted apart, never emitted. A post for N
 positions is one row with N as a field.
