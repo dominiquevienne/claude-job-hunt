@@ -80078,5 +80078,211 @@ class MohrssReadsItsPagesThroughItsOwnFormAndNeverItsContacts(unittest.TestCase)
         self.assertIn("1 page(s), 2 distinct ad(s) read", err)
 
 
+class QuebecEmploiEmitsTheListsAdvertsOpenByTheirOwnDeadline(unittest.TestCase):
+    """#1868: `quebecemploi.py` walks the list's own pager, reads each card's «Date limite
+    d'inscription», emits only those today or later in Québec, tells the employer from the city
+    by their icon, and holds the distinct count against «N postes actuellement offerts»."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1868_qe", os.path.join(SCRIPTS, "quebecemploi.py"))
+        m = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, SCRIPTS)
+        spec.loader.exec_module(m)
+        return m
+
+    ICON = {"employer": "M370.33-524.33Q326 1z", "place": "M480-168q129.33-11 1z", "deadline": "M186.67-80q-27 0-4 1z"}
+
+    def _card(self, n, title, employer="Arbo-design inc.", place="Oka", deadline="25 décembre 2026"):
+        uid = "%08x-2d9b-444f-83a6-6fe0d0d15f2b" % int(n)
+        fields = [(k, v) for k, v in (("employer", employer), ("place", place),
+                                     ("deadline", "Date limite d&#x27;inscription : " + deadline if deadline else None)) if v]
+        ps = "".join('<div class="flex items-center gap-4"><svg viewBox="0 0 1 1"><path d="%s"></path></svg>'
+                     '<p class="text-default text-base">%s</p></div>' % (self.ICON[k], v) for k, v in fields)
+        return ('<li><div class="card card--default rounded-none!" data-slot="card"><div class="card__content"><h2>'
+                '<a class="text-primary" href="/%s-x-oka/visualisation-de-l-offre">%s – %s</a></h2>'
+                '<div class="space-y-2">%s</div></div></div></li>' % (uid, n, title, ps))
+
+    def _page(self, cards, stated=None):
+        head = "<p>%d postes actuellement offerts. Postes 1 à 10</p>" % stated if stated is not None else ""
+        return "<html>" + head + "<ul>" + "".join(cards) + "</ul></html>"
+
+    def _run(self, m, pages, today="2026-12-09", max_pages=None, full=True):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        out, err = io.StringIO(), io.StringIO()
+        rc = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=None, max_pages=max_pages, full=full), get, today=today)
+            except SystemExit as e:
+                rc = e.code
+        return rc, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    @staticmethod
+    def _path(n):
+        return "/%08x-2d9b-444f-83a6-6fe0d0d15f2b-x-oka/visualisation-de-l-offre" % int(n)
+
+    def _sitemap(self, m, numbers):
+        return "<urlset>" + "".join("<url><loc>%s%s</loc></url>" % (m.BASE, self._path(n)) for n in numbers) + "</urlset>"
+
+    @staticmethod
+    def _advert(n, title, valid="2026-12-20T00:00:00.000Z"):
+        ld = {"@context": "https://schema.org", "@type": "JobPosting", "title": title, "validThrough": valid,
+              "identifier": {"@type": "PropertyValue", "name": "Québec emploi", "value": str(n)},
+              "hiringOrganization": {"@type": "Organization", "name": "Ferme Tremblay"},
+              "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Lévis"}}}
+        return '<html><script type="application/ld+json">%s</script></html>' % json.dumps(ld, ensure_ascii=False)
+
+    def _site(self, m, stated=12, sitemap_extra=()):
+        p1 = self._page([self._card(100 + i, "Poste %d" % i) for i in range(10)], stated)
+        p2 = self._page([self._card(200, "Hier", deadline="8 décembre 2026"),
+                         self._card(201, "Aujourd'hui", deadline="9 décembre 2026")], stated)
+        numbers = [100 + i for i in range(10)] + [200, 201] + [n for n, _t, _v in sitemap_extra]
+        site = {m.BASE + "/": (200, p1), m.BASE + "/?page=2": (200, p2),
+                m.BASE + "/sitemap.xml": (200, self._sitemap(m, numbers))}
+        for n, t, v in sitemap_extra:
+            site[m.BASE + self._path(n)] = (200, self._advert(n, t, v))
+        return site
+
+    def test_the_pager_is_walked_to_the_stated_count_and_a_past_deadline_is_not_emitted(self):
+        m = self._m()
+        rc, recs, err, asked = self._run(m, self._site(m))
+        self.assertIsNone(rc, err)
+        self.assertEqual(asked, [m.BASE + "/", m.BASE + "/?page=2", m.BASE + "/sitemap.xml"])
+        self.assertEqual(len(recs), 11)
+        self.assertNotIn("Hier", [r["title"] for r in recs])
+        self.assertIn(("Aujourd'hui", "2026-12-09"), [(r["title"], r["closes"]) for r in recs])
+        self.assertIn("12 distinct read against «12 postes actuellement offerts»: 12 on 2 of 2 list page(s)", err)
+
+    def test_what_the_moving_list_never_showed_is_read_on_its_own_page_from_the_sitemap(self):
+        m = self._m()
+        site = self._site(m, stated=14, sitemap_extra=((300, "Absent de la liste", "2026-12-20T00:00:00.000Z"),
+                                                       (301, "Absent et échu", "2026-12-08T00:00:00.000Z")))
+        rc, recs, err, asked = self._run(m, site)
+        self.assertIsNone(rc, err)
+        got = {r["title"]: r for r in recs}
+        self.assertIn("Absent de la liste", got)
+        self.assertEqual((got["Absent de la liste"]["id"], got["Absent de la liste"]["closes"],
+                          got["Absent de la liste"]["employer"], got["Absent de la liste"]["location"]),
+                         ("300", "2026-12-20", "Ferme Tremblay", "Lévis, QC"))
+        self.assertNotIn("Absent et échu", got)
+        self.assertEqual([u for u in asked if "visualisation" in u], [m.BASE + self._path(300), m.BASE + self._path(301)])
+        self.assertIn("2 more on their own page from the sitemap's 14", err)
+
+    def test_an_advert_the_sitemap_still_lists_but_the_board_withdrew_is_gone_not_a_failure(self):
+        m = self._m()
+        # the board no longer counts what it withdrew: 12 stated, 13 in the stale sitemap
+        site = self._site(m, stated=12, sitemap_extra=((302, "Retirée", "2026-12-20T00:00:00.000Z"),))
+        site[m.BASE + self._path(302)] = (404, "")
+        rc, recs, err, _ = self._run(m, site)
+        self.assertIsNone(rc, err)
+        self.assertNotIn("Retirée", [r["title"] for r in recs])
+        self.assertIn("1 of its adverts withdrawn since: 404", err)
+        site[m.BASE + self._path(302)] = (503, "")
+        rc, _, _, _ = self._run(m, site)
+        self.assertEqual(rc, m.EXIT_PARTIAL, "anything else than a withdrawal is a failure to read")
+
+    def test_the_employer_and_the_city_are_told_apart_by_their_icon_not_their_order(self):
+        m = self._m()
+        c = m.cards_of(self._page([self._card(300, "Sans employeur", employer=None, place="Gatineau")]))[0]
+        self.assertEqual((c["employer"], c["place"]), (None, "Gatineau"))
+        c = m.cards_of(self._page([self._card(301, "Complet")]))[0]
+        self.assertEqual((c["number"], c["employer"], c["place"], c["closes"]), ("301", "Arbo-design inc.", "Oka", "2026-12-25"))
+
+    def test_a_card_without_a_readable_deadline_is_not_emitted(self):
+        m = self._m()
+        site = self._site(m, stated=11)
+        site[m.BASE + "/?page=2"] = (200, self._page([self._card(202, "Sans date", deadline=None)], 11))
+        rc, recs, err, _ = self._run(m, site)
+        self.assertNotIn("Sans date", [r["title"] for r in recs])
+        self.assertIn("1 without a readable deadline", err)
+
+    def test_an_advert_the_moving_list_shows_twice_is_emitted_once(self):
+        m = self._m()
+        site = self._site(m, stated=11)
+        site[m.BASE + "/?page=2"] = (200, self._page([self._card(100, "Poste 0"), self._card(201, "Autre")], 11))
+        rc, recs, err, _ = self._run(m, site)
+        self.assertEqual([r["id"] for r in recs].count("100"), 1)
+        self.assertEqual(len(recs), 11)
+        self.assertIn("11 distinct read", err)
+
+    def test_fewer_than_99_percent_of_the_stated_count_is_partial_but_a_bounded_sweep_is_not(self):
+        m = self._m()
+        rc, _, err, _ = self._run(m, self._site(m, stated=20))
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertIn("fewer than 99 %", err)
+        site = self._site(m, stated=5816)
+        rc, recs, err, asked = self._run(m, site, max_pages=1, full=False)
+        self.assertIsNone(rc, err)
+        self.assertEqual(asked, [m.BASE + "/"], "a sample reads neither the sitemap nor any advert page")
+        self.assertIn("a SAMPLE of the list (1 page(s))", err)
+
+    def test_the_default_is_a_declared_sample_of_twenty_pages_and_the_whole_board_is_asked_for(self):
+        m = self._m()
+        site = {m.BASE + "/": (200, self._page([self._card(1000 + i, "P%d" % i) for i in range(10)], 5816))}
+        for n in range(2, 60):
+            site[m.BASE + "/?page=%d" % n] = (200, self._page([self._card(n * 100 + i, "P") for i in range(10)], 5816))
+        rc, recs, err, asked = self._run(m, site, full=False)
+        self.assertIsNone(rc, err)
+        self.assertEqual(len(asked), 20)
+        self.assertNotIn(m.BASE + "/sitemap.xml", asked)
+        self.assertIn("a SAMPLE of the list (20 page(s)), not the whole board: `--full`", err)
+        _rc, _recs, err, asked = self._run(m, site, full=True)
+        self.assertIn(m.BASE + "/sitemap.xml", asked)
+        self.assertNotIn("SAMPLE", err)
+
+    def test_a_failed_page_or_a_missing_count_is_partial(self):
+        m = self._m()
+        site = self._site(m)
+        site[m.BASE + "/sitemap.xml"] = (503, "")
+        rc, _, err, _ = self._run(m, site)
+        self.assertEqual(rc, m.EXIT_PARTIAL, "the list reached the count by chance; the completion was never made")
+        self.assertIn("sitemap", err)
+        site = self._site(m)
+        site[m.BASE + "/?page=2"] = (503, "")
+        rc, _, err, _ = self._run(m, site)
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        site = self._site(m)
+        site[m.BASE + "/"] = (200, self._page([self._card(1, "x")]))
+        rc, recs, _, _ = self._run(m, site)
+        self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
+
+    def test_today_is_quebecs_day_with_daylight_saving(self):
+        m = self._m()
+        u = datetime.timezone.utc
+        self.assertEqual(m.quebec_today(datetime.datetime(2026, 12, 10, 4, 59, tzinfo=u)), "2026-12-09")   # EST
+        self.assertEqual(m.quebec_today(datetime.datetime(2026, 12, 10, 5, 0, tzinfo=u)), "2026-12-10")
+        self.assertEqual(m.quebec_today(datetime.datetime(2026, 7, 1, 3, 59, tzinfo=u)), "2026-06-30")     # EDT
+        self.assertEqual(m.quebec_today(datetime.datetime(2026, 7, 1, 4, 0, tzinfo=u)), "2026-07-01")
+
+    def test_a_numbered_company_is_a_name_and_a_number_is_still_withheld(self):
+        """The first full run (2026-12-09) withheld 204 of 4 966 adverts through the shared body,
+        none a telephone. Only the North American plan's shapes are numbers here."""
+        m = self._m()
+        for t in ("9479-7438 Québec inc.", "92479880 Québec inc", "CNP 85101 - 9057-0565 Québec inc",
+                  "1234567 Canada inc.", "0789123 B.C. ltd.", "ACVSAD-20261008 brigadier",
+                  "Saison estivale 2027 - 7174", "classe 5 - 7126", "CNP 70010 - 5989", "91963058 inc"):
+            with self.subTest(kept=t):
+                self.assertEqual(m.scrub(t), t)
+        for t in ("Poste 514-555-1234", "(514) 555-1234", "514 555 1234", "5145551234", "+1 514 555 1234",
+                  "1-800-555-1234", "Poste 555-1234", "514.555.1234", "Tél. : 418 555-0199 poste 22",
+                  "Info 514-555-1234 Québec", "Info 555-1234 Canada", "tel 4567"):
+            with self.subTest(text=t):
+                out = m.scrub(t)
+                self.assertIn("[telephone withheld]", out)
+                self.assertFalse(re.search(r"\d{3}", out.replace("poste 22", "")), out)
+        site = self._site(m, stated=10)
+        site[m.BASE + "/"] = (200, self._page([self._card(400, "Cuisinier", employer="9479-7438 québec inc.")]
+                                              + [self._card(401 + i, "Poste 514-555-12%02d" % i) for i in range(9)], 10))
+        rc, recs, err, _ = self._run(m, site)
+        self.assertEqual(recs[0]["employer"], "9479-7438 québec inc.")
+        self.assertNotIn("contacts_withheld", recs[0])
+        self.assertTrue(recs[1]["contacts_withheld"])
+        self.assertNotIn("514", recs[1]["title"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
