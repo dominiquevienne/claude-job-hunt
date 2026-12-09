@@ -6,6 +6,7 @@
 <!-- script: none -->
 <!-- countries: MX -->
 <!-- route: browser · 150 · 2026-12-09 -->
+<!-- content: measured · **«Ofertas de empleo actuales 62,638» on `/PortalDigital`; a declared tab sample of 150 = 3 entities × 50 cards (Ciudad de México 1,521, Jalisco 716, Nuevo León 241 «empleos»), read by the site's own clicks in 8 actions, 2026-12-09 ~20:05 UTC; the page's own candidate search is never read** · 2026-12-09 -->
 <!-- content: indeterminate · **served, but empty without its scripts: `/PortalDigital` 200, 10 663 B, md5 725c13ab8aab (19:52:04Z), «Portal del Empleo», an Angular shell with no offer in the HTML. `robots.txt` answers the same 200 HTML shell, so no rules were read (an absence of rules, `certain: False`). The site's own bundle (`main-es2015.567219167c3b4d1395de.js`, 200, 12 759 643 B, 19:52:29Z, read once, read-only) sets `urlService: "/api"` and searches with `this.http.post` on `/api/Login/busquedaSinSesion` and `/api/Login/busqueda/empleos`, detail on `/api/Login/detalleOfertaEmpleo`. Two interceptors: Angular's XSRF one (a cookie token copied into a header on every relative POST) and a JWT one (`Authorization` once signed in). **Never called by us; token class — to the pilot before any route**** · 2026-12-09 -->
 <!-- witness: the portal's own «Ofertas de empleo actuales 62,638» and each entity's «N empleos» (CDMX 1,521, Jalisco 716, Nuevo León 241) · 2026-12-09 -->
 
