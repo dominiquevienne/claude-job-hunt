@@ -82222,5 +82222,96 @@ class UradpraceWithholdsAContactNameWrittenInTheProseOfItsDescription(unittest.T
                 self.assertNotIn("contacts_withheld", r); self.assertIsNone(r["withheld_fields"])
 
 
+
+class FedGroupReadsItsOwnListAndNeverTheCardsExcerpt(unittest.TestCase):
+    """#1113, measured LIVE 2026-12-09: the host the country page named (`www.fedgroup.fr`) is
+    NXDOMAIN; the group's site is `www.fed-group.fr`, whose `/offres` states «1220 résultats»,
+    twelve cards a page, paged by `/offres?page=N`. The card's excerpt names the recruiter in
+    prose, so it never leaves; nor does an advert's description. Shapes INVENTED on those."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1113_fed", os.path.join(SCRIPTS, "fedgroup.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _card(oid, title, brand="fed-finance", badges=("CDI", "TOULOUSE", "09 décembre 2026"), salary="36 000 € - 39 000 €"):
+        b = "".join(f"<div class='badge'> <svg/> {x} </div>" for x in badges)
+        if salary:
+            b += f"<div class='badge bg-green' style='x'> {salary} </div>"
+        return (f"<a class='d-flex justify-content-between offer-list-item' href='/{brand}/offres/poste-jo-{oid}' target='_blank'>"
+                f"<div class='offer-list-item-content'><div class='x'><h2> {title} </h2></div><div class='offer-list-item-badges'>{b}</div>"
+                f"<p class='offer-list-item-description'> Je m&#39;appelle Paul DURAND, recruteur {oid}. </p></div></a>")
+
+    @staticmethod
+    def _page(cards, total, last):
+        links = "".join(f'<a href="/offres?page={n}">{n}</a>' for n in range(2, last + 1))
+        return (f"<span class='offers-results-count'> <strong> {total} résultats </strong> </span>"
+                f"<turbo-frame id='offers'>{''.join(cards)}</turbo-frame>{links}")
+
+    def _run(self, mod, pages, total, limit=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            n = int(url.rsplit("=", 1)[-1]) if "?page=" in url else 1
+            return 200, self._page(pages[n - 1], total, len(pages))
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=limit), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_list_is_walked_to_its_stated_total_without_ever_sending_page_one_or_a_filter(self):
+        mod = self._mod()
+        pages = [[self._card("01", "A"), self._card("02", "B", "fed-construction", ("CDD", "Nanterre", "1 décembre 2026"), None)],
+                 [self._card("03", "C")]]
+        code, recs, err, sent = self._run(mod, pages, 3)
+        self.assertEqual(sent, ["https://www.fed-group.fr/offres", "https://www.fed-group.fr/offres?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["01", "02", "03"])
+        self.assertEqual((recs[1]["brand"], recs[1]["contract"], recs[1]["location"], recs[1]["posted"], recs[1]["salary_text"]),
+                         ("fed-construction", "CDD", "Nanterre", "2026-12-01", None))
+        self.assertEqual(recs[0]["salary_text"], "36 000 € - 39 000 €")
+        self.assertEqual(code, 0)
+
+    def test_a_path_without_a_jo_number_is_read_and_keyed_by_its_slug(self):
+        mod = self._mod()
+        bare = self._card("01", "A").replace("/fed-finance/offres/poste-jo-01", "/fed-construction/offres/responsable-irve-h-f")
+        code, recs, err, sent = self._run(mod, [[bare, self._card("02", "B")]], 2)
+        self.assertEqual([r["id"] for r in recs], ["responsable-irve-h-f", "02"])
+        self.assertEqual(recs[0]["ledger_id"], "fedgroup:responsable-irve-h-f")
+        self.assertEqual(code, 0)
+
+    def test_the_excerpt_that_names_the_recruiter_never_leaves(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, [[self._card("01", "A")]], 1)
+        blob = json.dumps(recs, ensure_ascii=False)
+        for leak in ("DURAND", "appelle", "recruteur"):
+            self.assertNotIn(leak, blob)
+
+    def test_a_short_walk_and_a_card_read_twice_are_partial_and_named(self):
+        mod = self._mod()
+        pages = [[self._card("01", "A"), self._card("02", "B")], [self._card("02", "B")]]
+        code, recs, err, sent = self._run(mod, pages, 4)
+        self.assertEqual([r["id"] for r in recs], ["01", "02"])
+        self.assertIn("1 read twice", err); self.assertIn("2 fewer than the list states", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_ad_reads_the_dates_and_never_the_description(self):
+        mod = self._mod()
+        page = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"JobPosting","title":"Comptable",'
+                '"datePosted":"2026-12-09T12:17:01+01:00","validThrough":"2027-01-08T12:17:02+01:00","employmentType":"FULL_TIME",'
+                '"description":"Je m\'appelle Paul DURAND","jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"TOULOUSE"}}}</script>')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="https://www.fed-group.fr/fed-finance/offres/poste-jo-0221879"), get=lambda u: (200, page))
+        r = json.loads(out.getvalue())
+        self.assertEqual((r["posted"], r["closes"], r["location"], r["id"]), ("2026-12-09", "2027-01-08", "TOULOUSE", "0221879"))
+        self.assertNotIn("DURAND", out.getvalue())
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
