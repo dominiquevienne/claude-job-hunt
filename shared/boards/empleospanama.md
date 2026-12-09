@@ -5,8 +5,9 @@
 <!-- hosts: empleospanama.gob.pa -->
 <!-- script: none -->
 <!-- countries: PA -->
+<!-- content: measured · **«Registros: 698» on `/btpvacantecww` once the site's own default filter («Categoria contiene Salud», 9) is cleared by its «Opciones → Limpiar filtros»; «Página 1 de 24», about 30 a page; read in a tab, 2026-12-09 ~20:30 UTC** · 2026-12-09 -->
 <!-- content: indeterminate · **`robots.txt` 404 (0 B, 20:18:42Z): no rules, an absence that is certain. `/` 200, 134 250 B, md5 08e74306594c (20:18:44Z), «Bienvenidos al portal de empleado de Panamá», a GeneXus (DVelop / WorkWithPlus) page with no offer and no offer link in the HTML; «Todas las Oportunidades de Empleo» is an `<input type="button" data-gx-evt="5">` whose event posts the page's `GXState` (93 855 B) — the library's own protocol, the Lavoro per te class: never called by script. No tab opened yet** · 2026-12-09 -->
-<!-- witness: none — no list was read · 2026-12-09 -->
+<!-- witness: the list's own «Registros: 698», unfiltered (and «Registros: 9» under the default «Salud» filter) · 2026-12-09 -->
 
 **What it is:** Panama's public job portal, run by the labour ministry (Mitradel). The press says
 Mitradel announces its vacancies there every week (TVN, Telemetro, La Prensa, read through search
@@ -34,5 +35,15 @@ count read off `/btpvacantecww` is the count of that filter, not of the board. I
 lives **only in a text field** (`vCATEGORIADESC1` = «Salud»). It has **no cross and no remove
 control**; the page offers only «Opciones» («Gestionar filtros», a menu) and «Agregar filtro». As the
 pilot ordered, nothing was typed, no field was emptied by hand, and the menu was not opened.
+
+**Third and last tab, 2026-12-09 (pilot's yes, closed before 20:31Z):** the same click, then «Opciones»
+(«Gestionar filtros»), whose menu offers «Limpiar filtros» and «Guardar filtro como…». **One click on
+«Limpiar filtros»**: the «Filtrando por» notice disappeared and the list read **«Página 1 de 24, Registros:
+698»**, about 30 cards a page (29 with a «PRESENCIAL…» mode counted on page 1; 24 × 30 ≥ 698), with a
+pager «Ant 1 2 3 4 5 Sig» (not clicked). No sign-in was asked for and no challenge appeared. No offer
+was opened.
+
+**So the recipe's order is: «Todas las Oportunidades de Empleo», then «Opciones» → «Limpiar filtros»,
+then read «Registros: N». Without the second step, every count is the «Salud» filter's.**
 
 **Never:** the GeneXus event by script, registration, the CV, sign-in.
