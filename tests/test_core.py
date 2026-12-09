@@ -11276,6 +11276,15 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         self.assertEqual([r["section"] for r in rows], ["eswatini/en"])
         self.assertIn("1 distinct offer(s) read, the list states 2 — 1 short.", err)
 
+    def test_the_mauritania_section_is_the_address_the_root_links(self):
+        """2026-12-09: the portal's root links `https://africarrieres.com/mauritania/en`."""
+        B = "https://africarrieres.com/mauritania/en/emplois"
+        rows, err, seen = self._run({B: '<p>1 jobs found</p><a href="%s/directeur-general-agf-west-africa">x</a>' % B,
+                                     B + "/directeur-general-agf-west-africa": self._offer("Directeur Général", "2099-12-25")}, country="MR")
+        self.assertEqual(seen[0], B)
+        self.assertEqual([r["section"] for r in rows], ["mauritania/en"])
+        self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
+
 
 class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
     """**`professionnallink.py`, 2026-12-07 (#1573).** A page per country, newest first, ten a
