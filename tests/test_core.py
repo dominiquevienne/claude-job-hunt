@@ -82993,5 +82993,89 @@ class EthiojobsWalksItsPagerAndNeverReadsTheToken(unittest.TestCase):
         self.assertIn("/jobs?page=2: HTTP 404", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
 
+
+class CareerJunctionWalksItsPagerFromTheCardsAndStatesNoTotal(unittest.TestCase):
+    """#1976, measured LIVE 2026-12-09: `/jobs/results` is server-rendered, 25 cards a page,
+    pager `?page=N` (22 named on page 1), no total stated. `REAL` is the first card of page 1,
+    VERBATIM (15:36Z/16:44Z, `fetch-body.py`, Claude-User) except the signed logo URL, which
+    is replaced by `logo.png`."""
+
+    REAL = '<div class="module job-result  ">\n                            <div class="module-content">\n                                <div class="job-result-toggle" style="display: block;">\n                                    <span class="not-for-me" style="display:none;">Not for me</span>\n                                </div>\n                                <div class="job-result-logo-title">\n                                        <div class="job-result-logo">\n                                            <a href="/companies/26455/sinakho-staffshop-pty-ltd"><img alt="Sinakho Staffshop (Pty) Ltd jobs" src="logo.png" onerror="smallLogoNotFound(this)"></a>\n                                        </div>\n                                    <div class="job-result-title">\n\n                                        <h2>\n                                            <a jobId="2647685"  href="/warehouse-operator-forklift-drivers-ref-24835-job-2647685.aspx" onclick="clickHandler(\'/warehouse-operator-forklift-drivers-ref-24835-job-2647685.aspx\',\'1\', \'1\', \'2647685\')" ;>Warehouse Operator (Forklift Drivers) [REF: 24835]</a>\n                                            <span id="viewed-label-2647685" class="viewed-label" style="visibility:hidden"></span>\n                                        </h2>\n                                            <h3>\n                                                <a href="/companies/26455/sinakho-staffshop-pty-ltd">Sinakho Staffshop (Pty) Ltd</a>\n                                            </h3>\n                                    </div>\n                                </div>\n                                <div class="job-result-overview cjun-serp" style="display: ">\n                                    <ul class="job-overview">\n                                        <li class="salary">Undisclosed</li>\n                                        <li class="position">Permanent Intermediate position</li>\n                                        <li class="location">\n                                                <a href="/jobs/midrand">Midrand</a>\n                                        </li>\n                                        <li class="updated-time">Posted 09 Dec 2026</li>\n                                            <li class="expires">Expires in 26 days</li>\n                                        <li class="cjun-job-ref">Job 2647685 - Ref 24835</li>\n                                    </ul>\n                                </div>\n                                <div class="job-result-cta" style="display: ">\n                                    <a class="save-job " style="cursor: pointer; color: #cad466;" jobId="2647685">\n                                        <i class="far fa-star"></i>\n                                        Save This Job\n                                    </a>\n                                    <a class="show-more btnLoaderTrigger" jobId="2647685" href="/warehouse-operator-forklift-drivers-ref-24835-job-2647685.aspx" onclick="clickHandler(\'/warehouse-operator-forklift-drivers-ref-24835-job-2647685.aspx\',\'1\', \'1\', \'2647685\')">Show More</a>\n                                </div>\n                            </div>\n                        </div>\n                        '
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1976_cj", os.path.join(SCRIPTS, "careerjunction.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _card(self, jid, title="Clerk", expires="Expires in 3 days"):
+        return self.REAL.replace("2647685", jid).replace("Warehouse Operator (Forklift Drivers) [REF: 24835]", title) \
+                        .replace("Expires in 26 days", expires)
+
+    @staticmethod
+    def _page(cards, pager=(2,)):
+        nav = "".join(f'<a href="https://www.careerjunction.co.za/jobs/results?page={n}">{n}</a>' for n in pager)
+        nav += '<a rel="nofollow" href="https://www.careerjunction.co.za/jobs/results?PerPage=100">100</a>'
+        return "<html>" + nav + "".join(cards) + "</html>"
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=kw.get("limit"), pages=kw.get("pages")), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_as_the_page_shows_it(self):
+        mod = self._mod()
+        recs = [{k: r[k] for k in mod.KEEP} for r in mod.cards(self.REAL, datetime.date(2026, 12, 9))]
+        self.assertEqual(recs, [{"source": "careerjunction", "country": "ZA", "ledger_id": "careerjunction:2647685",
+                                 "id": "2647685", "url": "https://www.careerjunction.co.za/warehouse-operator-forklift-drivers-ref-24835-job-2647685.aspx",
+                                 "title": "Warehouse Operator (Forklift Drivers) [REF: 24835]", "employer": "Sinakho Staffshop (Pty) Ltd",
+                                 "salary_as_shown": "Undisclosed", "position": "Permanent Intermediate position", "location": "Midrand",
+                                 "posted": "2026-12-09", "closes": "2027-01-04"}])
+
+    def test_the_walk_follows_the_pager_as_far_as_the_pages_name_and_says_no_total(self):
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("1"), self._card("2")], pager=(2,)),
+                 L + "?page=2": self._page([self._card("3"), self._card("2"), self._card("9", expires="Job expired on 2024/05/07"),
+                                            self._card("8", expires="Expires soon")], pager=(1, 3)),
+                 L + "?page=3": self._page([self._card("4")], pager=(2,))}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "8", "4"])
+        self.assertEqual(recs[0]["closes"], "2026-12-12")
+        self.assertIsNone(recs[3]["closes"])
+        self.assertFalse([u for u in sent if "PerPage" in u])
+        self.assertIn("3 page(s) read of the 3 the pager names, 0 unread; 6 distinct (1 repeated on a later page), 1 expired "
+                      "(not emitted); **5 emitted**, against the pager's 3 × 25 = 75 at most — the site states no total. "
+                      "1 card(s) whose expiry does not read (no `closes`): «Expires soon» ×1.", err)
+        self.assertEqual(code, 0)
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1")], pager=(1,))})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+
+    def test_a_page_without_the_pager_or_cards_is_a_misreading(self):
+        mod = self._mod()
+        for page in ("<html>nothing</html>", self._page([self._card("1")], pager=())):
+            code, recs, err, sent = self._run(mod, {mod.LIST: page})
+            self.assertEqual((code, recs, sent), (mod.EXIT_PARTIAL, [], [mod.LIST]))
+
+    def test_an_unread_page_is_named_and_the_run_is_partial(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1")], pager=(2,))})
+        self.assertIn("?page=2: HTTP 404", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
