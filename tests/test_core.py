@@ -81112,5 +81112,102 @@ class TheTunisianJobSearchNodeIsTheSameRouteWithItsOwnFlag(unittest.TestCase):
         self.assertNotEqual(code, 0)
 
 
+class CamhrReadsItsClientsJobListNeverTheContactObject(unittest.TestCase):
+    """**`camhr.py`, 2026-12-09 (#1887).** CamHR: the public `GET /v1.0.0/jobs?page=&size=` its
+    own client calls; each ad carries a `contact` object (name, e-mail, telephone, fax,
+    `imPassword`), an address, age, sex and marital status — none of which reaches a record."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_camhr", os.path.join(SCRIPTS, "camhr.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _lab(v):
+        return {"name": "X", "code": "X_1", "value": 1, "label": v}
+
+    def _ad(self, aid, title="Digital Marketing Manager", company="OCH AUTO Service.Co.,Ltd.", **extra):
+        a = {"id": aid, "title": title, "employer": {"employerId": "1", "company": company, "logo": "l.png"},
+             "categoryId": self._lab("Marketing"), "industrialId": self._lab("Automotive"), "jobLevelId": self._lab("Entry Level"),
+             "termId": self._lab("Full Time"), "salaryId": self._lab("Negotiable "), "hirelings": 2, "isurgent": True,
+             "locations": [{"locationId": self._lab("Phnom Penh")}, {"locationId": self._lab("Takeo")}],
+             "firstPubdate": "2026-12-08T00:00:00.000+0700", "expdate": "2027-01-06T23:00:00.000+0700",
+             "address": "#821,ST2004", "ageFrom": 25, "ageTo": 35, "sex": self._lab("Male/Female"), "marital": self._lab("Single"),
+             "contact": {"name": "mike", "email": "mike@och.example", "telephone": "012 345 678", "fax": "023 999 888", "imPassword": "pw-secret"}}
+        a.update(extra)
+        return a
+
+    @staticmethod
+    def _page(ads, total="1071", last=108):
+        return json.dumps({"data": {"page": 1, "size": 10, "totalCount": total, "totalPage": last, "result": ads}})
+
+    def _run(self, mod, pages, n=3, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (500, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_pages_the_allow_list_and_never_the_contact(self):
+        mod = self._mod()
+        P = lambda n: mod.API.format(n, 10)
+        recs, raw, err, code, asked = self._run(mod, {
+            P(1): (200, self._page([self._ad("10675730"), self._ad(10675188, hirelings=0, isurgent=False, firstPubdate=None, jobLevelId={})])),
+            P(2): (200, self._page([self._ad("10675188"), self._ad("10675770")], total="1080")),
+            P(3): (200, self._page([], total="1090"))})   # the count moves between pages: page 1's is printed
+        self.assertEqual((code, asked), (0, [P(1), P(2), P(3)]))
+        self.assertEqual(P(2), "https://api.camhr.com/v1.0.0/jobs?page=2&size=10")
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["category"], a["industry"], a["level"], a["term"], a["salary"],
+                          a["locations"], a["vacancies"], a["urgent"], a["published"], a["expires"], a["country"]),
+                         ("camhr:10675730", "https://www.camhr.com/a/job/10675730", "Digital Marketing Manager", "OCH AUTO Service.Co.,Ltd.", "Marketing",
+                          "Automotive", "Entry Level", "Full Time", "Negotiable", ["Phnom Penh", "Takeo"], 2, True, "2026-12-08", "2027-01-06", "KH"))
+        b = recs[1]
+        self.assertEqual((b["id"], b["vacancies"], b["urgent"], b["published"], b["level"]), ("10675188", None, False, None, None))
+        self.assertEqual([r["id"] for r in recs], ["10675730", "10675188", "10675770"])
+        for s in ("mike", "012 345 678", "023 999 888", "pw-secret", "#821", "Male/Female", "Single", "ageFrom", "contact", "address"):
+            self.assertNotIn(s, raw)
+        self.assertIn("3 page(s) read, 3 distinct ad(s) — a declared sample (--pages 3); the board states totalCount 1071, never this run's denominator.", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad("1")], last=1))})
+        self.assertEqual((code, asked), (0, [P(1)]))
+
+    def test_failures_the_reread_and_limit(self):
+        mod = self._mod()
+        P = lambda n: mod.API.format(n, 10)
+        recs, raw, err, code, asked = self._run(mod, {P(1): (200, '{"message":"Please login first"}')})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [P(1), P(1)], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad("1")])), P(2): (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad("1"), self._ad("x2"), self._ad("3", title=" "), "x", self._ad(True)])), P(2): (200, self._page([]))})
+        self.assertEqual((code, len(recs), len(asked)), (mod.EXIT_PARTIAL, 1, 2))
+        self.assertIn("**4 unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad("1"), self._ad("2")]))}, n=1, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct ad(s)", err)
+
+    def test_contacts_leave_title_and_employer_and_the_language_is_the_clients(self):
+        mod = self._mod()
+        self.assertEqual(mod.LANG, "en-US")
+        for phone in ("012 345 678", "+855 12 345 678", "023-999-888"):
+            r = mod.record(self._ad("1", title=f"Sales call {phone}", company="Firm hr@firm.com.kh"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        self.assertEqual([mod.record(self._ad("1", isurgent=v))["urgent"] for v in ("true", 1, None, True)], [False, False, False, True])
+        r = mod.record(self._ad("1", title="Sales from 2026-12-15", locations="Phnom Penh"))
+        self.assertEqual((r["title"], r.get("withheld_fields"), r["locations"]), ("Sales from 2026-12-15", None, None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
