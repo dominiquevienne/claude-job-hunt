@@ -82175,5 +82175,52 @@ class GoAfricasMaliInstanceReadsOnlyItsOwnCountrysAdverts(unittest.TestCase):
         self.assertTrue(all("/ml/emploi" in u for u in asked), asked)
 
 
+class UradpraceWithholdsAContactNameWrittenInTheProseOfItsDescription(unittest.TestCase):
+    """**#1644, 2026-12-09.** The register's `upresnujiciInformace` names the contact person
+    in prose on 2 562 of 31 543 descriptions (live, 12:02:52–12:03:20Z): after «Kontakt» or
+    «Kontaktní osoba» and a colon, a dash or a line break, often behind an academic title.
+    The name leaves, the title and the lead-in stay, and the record declares `contact:name`
+    even when the structured contact block was EMPTY — the declaration is read off the mark
+    (`contacts_withheld` stays for what reaches a person, as `_withheld` classifies it).
+    The other direction: «kontakt» in ordinary prose, a department after the colon, a bare
+    capitalised pair with no lead-in, are left exactly as they were."""
+
+    def _record(self, text):
+        cls = TheWholeRegisterIsOneOpenDataFileAndThePortalsOwnSearchIsNeverSent()
+        mod = cls._mod()
+        it = cls._item(1, "Doplňovači zboží", "CzIsco/93340")
+        it["upresnujiciInformace"] = {"cs": text}; it["pozadovanaJazykovaZnalost"] = []
+        it["prvniKontaktSeZamestnavatelem"] = {"komuSeHlasit": {"email": None, "telefon": None, "jmeno": None, "prijmeni": None},
+                                              "kdeSeHlasit": {"email": None, "telefon": None}}
+        it["mistoVykonuPrace"] = {"typMistaVykonuPrace": {"id": "TypMistaVykonuPrace/obec"}, "obec": {"id": "Obec/554782"}, "pracoviste": None}
+        return mod, mod.record(it, {"name": {}, "okres_of_obec": {}, "kraj_of_okres": {}})
+
+    def test_the_name_after_each_measured_lead_in_leaves_and_is_declared(self):
+        for text, kept in (
+            ("Práce na směny. Kontakt: Ing. Jana Nováková, tel.: 777 888 999", "Kontakt: Ing. "),
+            ("KONTAKTNÍ OSOBA - paní Marie Dvořáková Telefon 1", "KONTAKTNÍ OSOBA - paní "),
+            ("Kontaktní osoba Petr Malý Novotný, e-mail", "Kontaktní osoba "),
+            ("Zájemci se hlásí. Kontakt\nKarel Veselý, 8:00", "Kontakt\n"),
+        ):
+            with self.subTest(text=text):
+                mod, r = self._record(text)
+                d = r["description"]
+                self.assertIn(kept + mod.NAME_MARK, d)
+                for w in ("Nováková", "Dvořáková", "Malý", "Novotný", "Veselý"):
+                    self.assertNotIn(w, d)
+                self.assertIn("contact:name", r["withheld_fields"])
+                # a name alone reaches no one (`_withheld.kinds`): the flag follows the telephone only
+                self.assertEqual(r.get("contacts_withheld", False), "777" in text)
+        self.assertIn("Telefon", self._record("KONTAKTNÍ OSOBA - paní Marie Dvořáková Telefon 1")[1]["description"])
+
+    def test_prose_a_department_and_a_pair_without_lead_in_are_left_as_they_were(self):
+        for text in ("Nabízíme osobní kontakt se zákazníky.", "Kontakt: Personální oddělení",
+                     "Pracoviště Jan Novák a syn, Brno", "Kontakt Jan Novák"):
+            with self.subTest(text=text):
+                mod, r = self._record(text)
+                self.assertEqual(r["description"], text)
+                self.assertNotIn("contacts_withheld", r); self.assertIsNone(r["withheld_fields"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

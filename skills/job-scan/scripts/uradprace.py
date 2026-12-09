@@ -67,7 +67,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, taken, withheld_a_contact
+from _withheld import MARKERS as _MARKERS, present, taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "data.mpsv.cz"
@@ -137,6 +137,35 @@ def request(url):
 
 def th(n):
     return f"{n:,}".replace(",", " ")
+
+
+# #1644 (owner's decision of 08.12, Q15; pilot's of 09.12): a contact name written in the PROSE
+# of a description leaves it too, declared `contact:name`, per adapter on its measured shape.
+# Measured live 2026-12-09 12:02:52–12:03:20Z on the whole register (39 198 emitted, 31 543
+# descriptions of 40+ characters; names never printed, masked shapes only):
+# - 2 401 descriptions name a person after `Kontakt` / `KONTAKT` / `kontakt` / `Kontaktní osoba`
+#   (any case) and a colon or dash;
+# - 2 295 of the 2 402 names are followed within 80 characters by a telephone or an e-mail;
+# - 241 carry an academic title (Ing., Mgr., Bc.…), kept, and so is «pan»/«paní»;
+# - «Telefon», «Tel», «Email» glued after the name are not part of it.
+# - the lead-in may also be «Kontaktní osoba» without a colon, or «Kontakt» closed by a line break
+#   (a heading): 46 of the 83 left after the first pattern; «Dr.»/«M.» with no lead-in are not taken.
+# A bare «kontakt» in prose («osobní kontakt», «kontakt e-mailem») takes no capitalised pair and
+# is left alone; the name's words are joined by spaces only, never across a line break.
+_UP, _LO = "A-ZÀ-ÖØ-ÞĀ-ſ", "a-zß-öø-ÿā-ſ"
+_CAP = rf"[{_UP}][{_LO}'’\-]+"
+_STOP = r"(?:Telefon|Tel|Email|E-mail|Mobil)\b"
+_TITLE = r"(?:(?:Ing|Mgr|Bc|JUDr|PhDr|MUDr|RNDr|Dr|doc|prof|MBA|DiS|[Pp]an[íi]?)\.?(?:[ \t]*et)?[ \t]+)*"
+_LEAD = (r"(?:(?:Kontaktní osoba|kontaktní osoba|KONTAKTNÍ OSOBA)(?:[ \t]*[:\-–])?[ \t]*\n?"   # the noun: colon optional
+         r"|(?:Kontakt|KONTAKT|kontakt)(?:[ \t]*[:\-–][ \t]*\n?|[ \t]*\n))")                  # the word: a colon or a line break
+NAME_RE = re.compile(rf"(?<!\w)({_LEAD}[ \t]*{_TITLE})({_CAP}(?:[ \t]+(?!{_STOP}){_CAP}){{1,2}})")
+NAME_MARK = "[name withheld]"
+MARKERS = _MARKERS + (("contact:name", NAME_MARK),)
+
+
+def names(s):
+    """`s` with the contact name after its lead-in replaced by NAME_MARK (#1644)."""
+    return NAME_RE.sub(lambda m: m.group(1) + NAME_MARK, s) if s else s
 
 
 def scrub(s):
@@ -273,14 +302,14 @@ def record(it, codes):
         "agency_placement": bool(it.get("souhlasAgenturyUzivatel")),
         "publication": tail(it.get("zverejnovat")),
         "up_office": tail(it.get("kontaktniPracoviste")),
-        "description": scrub((it.get("upresnujiciInformace") or {}).get("cs")),
+        "description": names(scrub((it.get("upresnujiciInformace") or {}).get("cs"))),
         # `prvniKontaktSeZamestnavatelem` — the contact person's name, e-mail, telephone and where to report — is never read
         "language": "cs",
     }
     r.update(place(None if anonymous else it.get("mistoVykonuPrace"), codes))
     # #1321 : the declaration was a CONSTANT `True`; it is now DERIVED from what the SOURCE
     # filled (the contact person, where to report, the establishment's e-mail and telephone) and from the marks `scrub` wrote, through the one point.
-    r["withheld_fields"] = sorted(set(taken(r)) | set(present(it, {"contact:name": [("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "jmeno"), ("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "prijmeni")], "contact:e-mail": [("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "email"), ("prvniKontaktSeZamestnavatelem", "kdeSeHlasit", "email")], "contact:telephone": [("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "telefon"), ("prvniKontaktSeZamestnavatelem", "kdeSeHlasit", "telefon")], "establishment:e-mail": [("mistoVykonuPrace", "pracoviste", "email")], "establishment:telephone": [("mistoVykonuPrace", "pracoviste", "telefon")]}))) or None
+    r["withheld_fields"] = sorted(set(taken(r, MARKERS)) | set(present(it, {"contact:name": [("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "jmeno"), ("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "prijmeni")], "contact:e-mail": [("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "email"), ("prvniKontaktSeZamestnavatelem", "kdeSeHlasit", "email")], "contact:telephone": [("prvniKontaktSeZamestnavatelem", "komuSeHlasit", "telefon"), ("prvniKontaktSeZamestnavatelem", "kdeSeHlasit", "telefon")], "establishment:e-mail": [("mistoVykonuPrace", "pracoviste", "email")], "establishment:telephone": [("mistoVykonuPrace", "pracoviste", "telefon")]}))) or None
     if withheld_a_contact(r["withheld_fields"] or ()):
         r["contacts_withheld"] = True
     return r
