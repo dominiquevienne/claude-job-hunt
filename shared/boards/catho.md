@@ -6,7 +6,8 @@
 <!-- script: none -->
 <!-- countries: BR -->
 <!-- content: indeterminate · refused at the transport, not by the rules — `robots.txt` read (200, 1 325 B, 21:06:25Z): `*` permits `/vagas/…` and refuses `/buscar/vagas/` among 30 paths; a named group lets GPTBot, ChatGPT-User, Claude-Web, anthropic-ai, Googlebot… `Allow: /`. Then **403, 118 B, `server: nginx`, md5 `bad2e8579dcdb79399aac2064216a37d`** on `/vagas/recepcionista/` twice (21:07:51Z, 21:08:14Z) and on `/` (21:08:17Z): the same body to the byte · 2026-12-08 -->
-<!-- witness: none read — no page came past the refusal · 2026-12-08 -->
+<!-- witness: none read — the «6.209 resultados» the tab DISPLAYS is not read whole and is not a denominator (pilot, 2026-12-08) · 2026-12-08 -->
+<!-- route: browser · 20 · 2026-12-08 — the ANONYMOUS share only: 20 cards read on page 1 of `/vagas/recepcionista/` in the tab (21:41–21:42Z), no interstitial; the page shows «Muito mais vagas!» / «Cadastre-se agora para visualizar todas as oportunidades e se candidatar.» and its pager stops at page 142. No login, ever -->
 
 **The refusal is at the transport, not in the rules.** The rules permit `/vagas/…` to
 everyone, and name AI clients only to allow them. The refusal is one 118-byte nginx body,
@@ -22,5 +23,11 @@ identical on three requests and two paths.
   oportunidades»: **part of the list is reserved for registered users.** The tab also posts to
   `api-collector.catho.com.br/offer/search` and `/offer/detail`, which looks like analytics. Not
   sent by us.
-- **No adapter yet:** a browser-route adapter would read only what an anonymous visitor sees.
-  Whether each advert states a deadline has not been read.
+- **Second reading, 21:41–21:42Z (pilot's order: a `route: browser` card, no adapter):** page 1
+  holds **20 cards** (ids 39554158 … 39606958), each with a title, an employer (or «Empresa
+  Confidencial»), a city, a number of posts and a salary, and **a publication date («Publicada
+  Hoje», «Atualizada Ontem»), never a deadline**. The pager runs to **page 142**, about 2 840 cards
+  at 20 a page against the 6 209 displayed: that fits the banner, verbatim «Muito mais vagas!
+  Cadastre-se agora para visualizar todas as oportunidades e se candidatar.»
+- **What this card declares:** only the anonymous share is read. 6 209 is displayed, not read,
+  and is no denominator. **No login, ever.** No adapter.

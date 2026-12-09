@@ -77918,5 +77918,137 @@ class JobsGovtNzWalksItsOwnPagerFormAgainstTheStatedTotal(unittest.TestCase):
         self.assertEqual((len(recs), code), (4, 0))
         self.assertIn("**1 page(s) brought fewer than 2 rows before the total** — page (rows): 2 (1).", err)
 
+class EmpregosEmitsWhatTheBoardFlagsActiveAndNeverCallsItADeadline(unittest.TestCase):
+    """#1835: `empregos.py` reads one search's Nuxt payload at `www.empregos.com.br/vagas/<term>`;
+    an advert is emitted only when the board flags it `active: true`, declared as
+    `open_by: board-active-flag` with no `closes` — the board states no closing date."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1835_empregos", os.path.join(SCRIPTS, "empregos.py"))
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _payload(ads):
+        """A devalue-shaped payload: every value is an index into the flat list."""
+        d = [["ShallowReactive", 1], {"data": 2}, []]
+        for a in ads:
+            o = {}
+            for k, v in a.items():
+                d.append(v if not isinstance(v, (dict, list)) else None)
+                o[k] = len(d) - 1
+                if isinstance(v, dict):
+                    sub = {}
+                    for kk, vv in v.items():
+                        d.append(vv)
+                        sub[kk] = len(d) - 1
+                    d[o[k]] = sub
+                if isinstance(v, list):
+                    items = []
+                    for it in v:
+                        sub = {}
+                        for kk, vv in it.items():
+                            d.append(vv)
+                            sub[kk] = len(d) - 1
+                        d.append(sub)
+                        items.append(len(d) - 1)
+                    d[o[k]] = items
+            d.append(o)
+            d[2].append(len(d) - 1)
+        return json.dumps(d, ensure_ascii=False)
+
+    @staticmethod
+    def _ad(rid, title="Ajudante Geral", active=True, company="Conceito Prime RH"):
+        return {"referenceId": rid, "title": title, "active": active, "status": 100,
+                "createdAt": "2026-12-06T23:02:08.513", "company": {"name": company},
+                "location": [{"city": "São Paulo", "stateAbbreviation": "SP"}],
+                "salary": {"format": "R$ 1.600,00"}}
+
+    def _page(self, ads, links=None, total="52.620", nxt=None):
+        links = [a["referenceId"] for a in ads] if links is None else links
+        return ("<html><head><title>%s vagas de emprego para Ajudante Geral em todo o Brasil</title>" % total +
+                ('<link rel="next" href="https://www.empregos.com.br/vagas/ajudante-geral/%d">' % nxt if nxt else "") +
+                "</head><body>" + "".join('<a href="/vaga/%d/ajudante-geral-em-sao-paulo-sp">x</a>' % r for r in links) +
+                '<script type="application/json" id="__NUXT_DATA__" data-ssr="true">' + self._payload(ads) +
+                "</script></body></html>")
+
+    def _run(self, m, pages, npages=1, limit=None, q="ajudante geral"):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        out, err = io.StringIO(), io.StringIO()
+        rc = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(q=q, pages=npages, limit=limit), get)
+            except SystemExit as e:
+                rc = e.code
+        return rc, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    L1 = "https://www.empregos.com.br/vagas/ajudante-geral"
+
+    def test_an_advert_is_read_whole_and_declares_how_it_is_open(self):
+        m = self._m()
+        rc, recs, err, asked = self._run(m, {self.L1: (200, self._page([self._ad(12078012)]))})
+        self.assertIsNone(rc)
+        self.assertEqual(asked, [self.L1])
+        self.assertEqual(recs, [{
+            "source": "empregos", "country": "BR", "ledger_id": "empregos:12078012", "id": "12078012",
+            "url": "https://www.empregos.com.br/vaga/12078012/ajudante-geral-em-sao-paulo-sp",
+            "title": "Ajudante Geral", "employer": "Conceito Prime RH", "location": "São Paulo / SP",
+            "salary": "R$ 1.600,00", "posted": "2026-12-06", "open_by": "board-active-flag"}])
+        self.assertNotIn("closes", recs[0])
+        self.assertIn("states 52620 vagas", err)
+
+    def test_an_advert_the_board_does_not_flag_active_is_never_emitted(self):
+        m = self._m()
+        page = self._page([self._ad(1, active=False), self._ad(2, active=None), self._ad(3)])
+        rc, recs, err, _ = self._run(m, {self.L1: (200, page)})
+        self.assertIsNone(rc)
+        self.assertEqual([r["id"] for r in recs], ["3"])
+        self.assertIn("2 not flagged active", err)
+
+    def test_an_advert_whose_address_the_list_does_not_carry_is_unreadable_not_built(self):
+        m = self._m()
+        rc, recs, err, _ = self._run(m, {self.L1: (200, self._page([self._ad(1), self._ad(2)], links=[2]))})
+        self.assertEqual((rc, [r["id"] for r in recs]), (m.EXIT_PARTIAL, ["2"]))
+        self.assertIn("1 unreadable", err)
+
+    def test_a_number_in_the_title_is_withheld_and_declared(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, {self.L1: (200, self._page([self._ad(1, title="Ajudante (11) 98765-4321")]))})
+        self.assertIsNone(rc)
+        self.assertEqual(recs[0]["title"], "Ajudante [telephone withheld]")
+        self.assertEqual((recs[0]["contacts_withheld"], recs[0]["withheld_fields"]), (True, ["telephone"]))
+
+    def test_the_boards_own_next_link_is_followed_up_to_pages_and_an_advert_seen_twice_is_read_once(self):
+        m = self._m()
+        pages = {self.L1: (200, self._page([self._ad(1)], nxt=2)),
+                 self.L1 + "/2": (200, self._page([self._ad(1), self._ad(2)], nxt=3)),
+                 self.L1 + "/3": (200, self._page([self._ad(3)]))}
+        rc, recs, _, asked = self._run(m, pages, npages=2)
+        self.assertIsNone(rc)
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        self.assertEqual(asked, [self.L1, self.L1 + "/2"])
+
+    def test_a_page_without_the_payload_is_a_misreading_not_an_empty_search(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, {self.L1: (200, "<html><title>Manutenção</title></html>")})
+        self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
+
+    def test_a_stated_total_with_no_advert_is_a_misreading(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, {self.L1: (200, self._page([]))})
+        self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
+
+    def test_a_search_that_does_not_answer_is_broken_not_empty(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, {self.L1: (503, "")})
+        self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
