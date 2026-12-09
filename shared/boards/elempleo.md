@@ -1,11 +1,11 @@
-# Board measurement — elempleo.com (`www.elempleo.com`, Colombia): «23754 ofertas de empleo»; the pager's own links `/co/ofertas-empleo/N` are server-rendered, 20 a page, 1 188 pages; adapter to build (#2003)
+# Board adapter — elempleo.com (`www.elempleo.com`, Colombia and Costa Rica): shipped as `elempleo.py` — **CO: the pages its own pager helper writes, `/co/ofertas-empleo/N`, a 5-page sample by default and `--full` for the 1 193; CR: page 1 only, because its pager writes no address; repeats dropped and counted**
 
 <!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.elempleo.com -->
-<!-- script: none -->
-<!-- countries: CO -->
-<!-- content: measured · **`/co/ofertas-empleo/` (200, 731 460 B, 16:30:26 UTC) and `/co/ofertas-empleo/2` (200, 730 797 B, 16:34:53 UTC), plain GETs by `fetch-body.py` as Claude-User with no other header: 20 adverts each, server-rendered, `pageIndex` 2, `pageResultSize` 20, `totalPages` 1188, `totalRecords` 23749; page 2's address is a link the page itself writes in its rendered pager; 11 of page 2's 20 were already on page 1 read 4 min earlier — cause not established** · 2026-12-09 -->
+<!-- script: elempleo.py -->
+<!-- countries: CO CR -->
+<!-- content: measured · **`elempleo.py list --country CO,CR`, 2026-12-09 19:58:32–19:58:43Z, exit 0: CO 5 pages of 1 193 (a sample), 77 distinct, 23 repeated and dropped, 77 emitted, `totalRecords` 23 846; CR page 1 of 9, 50 emitted, `totalRecords` 445.** Earlier (ab, #2003): **`/co/ofertas-empleo/` (200, 731 460 B, 16:30:26 UTC) and `/co/ofertas-empleo/2` (200, 730 797 B, 16:34:53 UTC), plain GETs by `fetch-body.py` as Claude-User with no other header: 20 adverts each, server-rendered, `pageIndex` 2, `pageResultSize` 20, `totalPages` 1188, `totalRecords` 23749; page 2's address is a link the page itself writes in its rendered pager; 11 of page 2's 20 were already on page 1 read 4 min earlier — cause not established** · 2026-12-09 -->
 <!-- witness: the board's own «23754 ofertas de empleo» (tab, 16:33 UTC) and `totalRecords` 23749 (page 2, 16:34 UTC) · 2026-12-09 -->
 
 **What it is:** named in search results as Colombia's largest job search engine, a member of the
@@ -33,3 +33,27 @@ cause is not established. **The adapter dedupes by id and prints emitted against
 **Constraints:** a full walk is ~1 188 pages, so sample by default and walk them all only under
 `--full`. Never `/co/iniciar-sesion`, `GetLoginUrlForOffer`, the alert form (its reCAPTCHA is the
 form's, never touched), or CV pages.
+
+## Shipped 2026-12-09 — `elempleo.py` (#2003)
+
+**CO, the route read in the page's own script.** The page carries its state in `data-pagination`
+(`pageIndex`, `pageResultSize`, `totalPages`, `totalRecords`). It renders its pager client-side with
+the Handlebars helper `newPage`, defined in its own `ResultJobOffers.min.js`. The helper takes the
+list's path, drops a trailing `/N`, appends `/<N>` clamped to [1, `totalPages`], and returns the bare
+path for page 1. **So `/co/ofertas-empleo/N` is exactly what the pager writes.** The default reads a
+declared sample of 5 pages; `--full` reads every page up to `totalPages` (about 40 min at 2 s).
+
+**CR is another front end, and its pager writes no address.** Its `ResultJobOffers.min.js` (other
+paths, 15 scripts against CO's 26) registers no `newPage`, and every pager click calls the search
+request, which is never asked. So **only CR's page 1 is read**: 50 of 445 on 2026-12-09, and the run
+line says so.
+
+**Never asked:** sign-in, `GetLoginUrlForOffer`, the alert form and its reCAPTCHA, CV pages, and the
+search request with its anti-forgery token. The sign-in, `GetLoginUrlForOffer` and alert addresses are
+refused in `gate()` before any request.
+
+**The record** comes from the visible card: title, employer, place, salary, contract and modality
+(CO), and the posting date as shown («Hoy», «Publicado 9 Dic 2026»). It never uses the
+`data-ga4-offerdata` analytics. Each CO card is rendered twice (the card and a hover copy), and is
+read once. The list moves while it is read: in the 5-page sample, 23 cards came back on a later page;
+they are dropped and counted. No close date is written, so a listed advert is taken as open.
