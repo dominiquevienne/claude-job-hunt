@@ -57,5 +57,5 @@ follow the page's own pager links until none is offered; stop at the first check
 click through.
 
 **Measured:** the first list the root links («work from home», stating «80 משרות»), pages 1–3:
-**79 distinct JobIDs of 80 stated**. The count is that list's, not the board's: the root's
+**79 distinct JobIDs of 80 stated**. **The gap of 1 is not explained**: no duplicate was counted twice (the ids are a set), and whether one advert is stated but not linked, or linked under a form our selector missed, was not established. The count is that list's, not the board's: the root's
 35 730 and the sitemaps' 35 766 are not reached by one list, and no list is composed.
