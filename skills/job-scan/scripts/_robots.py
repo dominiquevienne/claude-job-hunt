@@ -1925,7 +1925,10 @@ def _match_len(pattern, path):
     """
     if pattern == "":
         return -1
-    rx = re.escape(pattern).replace(r"\*", ".*")
+    # #1842: a RUN of `*` matches exactly what one `*` does, and n `.*` in a row backtrack
+    # exponentially on a path that does not match. Trade Me writes 110 to 150 in a row:
+    # `allowed()` ran 9 min 44 s on its file. Collapse the run first; the verdict is the same.
+    rx = re.escape(re.sub(r"\*+", "*", pattern)).replace(r"\*", ".*")
     if rx.endswith(r"\$"):
         rx = rx[:-2] + "$"
     m = re.match(rx, path)
