@@ -81669,5 +81669,102 @@ class KarieraReadsItsOwnJobListNeverACv(unittest.TestCase):
         self.assertEqual((r["title"], r.get("withheld_fields"), r["posted"]), ("Driver from 2026-12-15", None, None))
 
 
+
+class WorkiMnAsksOnlyForItsAllowListNeverADescription(unittest.TestCase):
+    """**`worki_mn.py`, 2026-12-09 (#1908).** Worki (Mongolia): the `jobFilter` GraphQL query its
+    own client POSTs, always with `searchType: "ALL"` (without it the resolver answers 500). The
+    query names only the allow-list; contacts glued into a title or employer are withheld."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_worki_mn", os.path.join(SCRIPTS, "worki_mn.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _ad(aid, name="Оффис менежер", **extra):
+        a = {"id": aid, "name": name, "positionType": "FULL_TIME", "positionLevel": "MIDDLE", "expiryDate": "2027-01-03 17:21:10",
+             "addressNames": ["Улаанбаатар", " Баянзүрх ", ""], "salary": {"min": 2500000, "max": 3000000, "option": None, "negotiate": False},
+             "company": {"id": "69565208706971", "slug": "mtn", "name": "Ноёнкапитал"}, "description": "Call 99112233"}
+        a.update(extra)
+        return a
+
+    @staticmethod
+    def _page(ads, total=43, last=False):
+        return json.dumps({"data": {"jobFilter": {"totalElements": total, "totalPages": 3, "number": 0, "numberOfElements": len(ads),
+                                                  "last": last, "content": ads}}})
+
+    def _run(self, mod, pages, n=4, limit=None):
+        asked = []
+
+        def post(url, payload):
+            asked.append((url, payload["variables"]["page"], payload["variables"]["searchType"], payload["variables"]["size"]))
+            return pages.get(payload["variables"]["page"], (500, ""))
+        mod.post = post
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_pages_the_allow_list_and_stops_on_last(self):
+        mod = self._mod()
+        for f in ("description", "responsibility", "benefits", "requirement", "applicant", "cv"):
+            self.assertNotIn(f, mod.QUERY)
+        self.assertEqual(mod.payload(2)["variables"], {"page": 2, "size": 20, "searchType": "ALL"})
+        recs, raw, err, code, asked = self._run(mod, {
+            0: (200, self._page([self._ad("85141927133773"), self._ad(84940828660897, salary={"min": None, "max": None, "negotiate": True},
+                                                                       expiryDate="soon", company=None, addressNames="x")])),
+            1: (200, self._page([self._ad("85141927133773"), self._ad("1")], total=44)),
+            2: (200, self._page([self._ad("2")], total=45, last=True)),
+            3: (200, self._page([self._ad("3")], total=46))})
+        self.assertEqual((code, [x[1] for x in asked]), (0, [0, 1, 2]))
+        self.assertEqual({(x[0], x[2], x[3]) for x in asked}, {("https://graphql.worki.mn/graphql", "ALL", 20)})
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["position_type"], a["position_level"], a["places"],
+                          a["salary_min"], a["salary_max"], a["salary_currency"], a["salary_negotiable"], a["expires"], a["country"]),
+                         ("worki:85141927133773", "https://worki.mn/job/85141927133773", "Оффис менежер", "Ноёнкапитал", "FULL_TIME", "MIDDLE",
+                          ["Улаанбаатар", "Баянзүрх"], 2500000, 3000000, "MNT", False, "2027-01-03", "MN"))
+        b = recs[1]
+        self.assertEqual((b["id"], b["employer"], b["salary_min"], b["salary_max"], b["salary_currency"], b["salary_negotiable"], b["expires"], b["places"]),
+                         ("84940828660897", None, None, None, None, True, None, None))
+        self.assertEqual([r["id"] for r in recs], ["85141927133773", "84940828660897", "1", "2"])
+        for s in ("description", "99112233", "69565208706971", "mtn"):
+            self.assertNotIn(s, raw)
+        self.assertIn("3 page(s) read, 4 distinct ad(s) (--pages 4); the board states 43 ads, never this run's denominator.", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {0: (200, self._page([self._ad("9")])), 1: (200, self._page([]))})
+        self.assertEqual((code, [x[1] for x in asked], len(recs)), (0, [0, 1], 1))
+
+    def test_failures_the_reread_unreadable_contacts_and_limit(self):
+        mod = self._mod()
+        err500 = json.dumps({"errors": [{"message": "500: Internal Server Error"}], "data": {"jobFilter": None}})
+        recs, raw, err, code, asked = self._run(mod, {0: (200, err500)})
+        self.assertEqual((code, [x[1] for x in asked], self.slept), (mod.EXIT_BROKEN, [0, 0], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {0: (200, self._page([self._ad("1")])), 1: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 1: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {0: (200, self._page([self._ad("1"), self._ad("2", name=" "), self._ad(True),
+                                                                                      self._ad("x3")], last=True))})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**3 unreadable**", err)
+        self.assertNotIn("page failed", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {0: (200, self._page([
+            self._ad("1", name="Нягтлан 9911 2233 hr@acme.mn", company={"name": "Acme +976 7011-2233"}),
+            self._ad("2", name="Ажилтан 2026-12-01", salary={"negotiate": "yes"}), self._ad("3")], last=True))}, limit=2)
+        self.assertEqual((code, len(recs)), (0, 2))
+        self.assertEqual(recs[0]["title"], "Нягтлан [telephone withheld] [e-mail withheld]")
+        self.assertEqual(recs[0]["employer"], "Acme [telephone withheld]")
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["e-mail", "telephone"], True))
+        self.assertEqual(recs[1]["title"], "Ажилтан 2026-12-01")
+        self.assertFalse(recs[1]["salary_negotiable"])
+        self.assertEqual(self._mod().record(self._ad("4", salary={"min": None, "max": 900000}))["salary_currency"], "MNT")
+        self.assertNotIn("withheld_fields", recs[1])
+        self.assertIn("2 printed under --limit", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
