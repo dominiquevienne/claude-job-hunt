@@ -116,6 +116,9 @@ NEXT_RE = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 LD_RE = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d", seven=True)
+# On the two NANP fronts (PR, DO) a local number is SEVEN digits, «456-1234», which the
+# nine-digit floor below lets through: there the plan's own shapes are withheld as well (#1870).
+NANP_RE = _withheld.phone(_withheld.NANP)
 CONTACT_KEYS = ("EmailEmpresa", "TelefonoEmpresa", "NombreContactoEmpresa", "EmailContactoEmpresa", "DireccionEmpresa", "PaginaWebEmpresa")
 FLAGS = (("PermiteTeletrabajo", "remote"), ("PermiteTrabajoHibrido", "hybrid"), ("PermiteHorarioFlexible", "flexible_hours"),
          ("EsPasantia", "internship"), ("PrimerEmpleo", "first_job"), ("PermiteDiscapacidad", "disability_welcome"))
@@ -225,9 +228,11 @@ def ad_urls(body):
     return out
 
 
-def redact(s):
+def redact(s, country=None):
     """Addresses and phone numbers in the prose are contacts — withheld. A phone is nine digits or more (a date has eight, a salary rarely nine)."""
     s = EMAIL_RE.sub("[e-mail withheld]", s or "")
+    if country in _withheld.NANP_COUNTRIES:     # first, so «(787) 456-1234» goes whole
+        s = NANP_RE.sub("[phone withheld]", s)
     return PHONE_RE.sub(lambda m: "[phone withheld]" if sum(c.isdigit() for c in m.group(0)) >= 9 else m.group(0), s)
 
 
@@ -242,25 +247,25 @@ def record(o, host, country, urls=None):
     r = {
         "source": "buscojobs", "country": country, "host": host, "ledger_id": f"buscojobs:{host}:{ident}", "id": ident,
         "url": (urls or {}).get(ident) or o.get("UrlOferta") or f"https://{host}/oferta-ID-{ident}",
-        "title": redact(o.get("CargoVacante") or "").strip() or None,
-        "employer": redact(emp) if emp else None, "confidential": conf or None,
+        "title": redact(o.get("CargoVacante") or "", country).strip() or None,
+        "employer": redact(emp, country) if emp else None, "confidential": conf or None,
         "city": name(o.get("Ciudad")), "region": name(o.get("Departamento")),
         "posted": o.get("FechaInicio") or None, "source_feed": o.get("Fuente") or None,
         "flags": [label for key, label in FLAGS if o.get(key) in (1, True)],
-        "summary": redact(o.get("Descripcion") or "").strip() or None,
+        "summary": redact(o.get("Descripcion") or "", country).strip() or None,
     }
     if "NroPuestosVacantes" in o:   # the ad payload
         sd, sh = o.get("SueldoDesde") or 0, o.get("SueldoHasta") or 0
         r.update({
             "positions": o.get("NroPuestosVacantes") or None, "valid_through": o.get("FechaFin") or None,
             "occupation": name(o.get("Cargo")), "contract": o.get("TipoContrato") or None,
-            "schedule": name(o.get("JornadaLaboral")), "hours": redact(o.get("Horario") or "").strip() or None,
+            "schedule": name(o.get("JornadaLaboral")), "hours": redact(o.get("Horario") or "", country).strip() or None,
             "seniority": name(o.get("NivelJerarquico")),
             # the payload names no unit for `SueldoDesde`/`SueldoHasta`; the figure travels with its unit declared unknown, never guessed from the front
             "salary_min": sd or None, "salary_max": sh or None, "salary_currency": None,
             "languages": [name(x) for x in o.get("Idiomas") or [] if name(x)],
             "skills": [name(x) for x in o.get("Conocimientos") or [] if name(x)],
-            "description": redact(o.get("DescripcionMarkdown") or o.get("Descripcion") or "").strip() or None,
+            "description": redact(o.get("DescripcionMarkdown") or o.get("Descripcion") or "", country).strip() or None,
             "status": o.get("EstadoNombre") or None,
         })
         r.pop("summary", None)

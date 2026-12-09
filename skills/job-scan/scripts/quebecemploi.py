@@ -106,8 +106,7 @@ MONTHS = {"janvier": 1, "février": 2, "fevrier": 2, "mars": 3, "avril": 4, "mai
 # companies («9479-7438 Québec inc», «92479880 Québec inc», «1234567 Canada inc»), a job code
 # and a reference («CNP 70010 - 5989»), a reference and a date («ACVSAD-20261008»). This body
 # takes the plan's shapes only. The alternation is grouped: `phone()` bounds the whole body.
-PHONE_RE = _withheld.phone(r"(?:(?:\+?1[\s.\-]?)?(?:\(\d{3}\)\s?|\d{3}[\s.\-]?)\d{3}[\s.\-]?\d{4}"
-                           r"|\d{3}[\s.\-]\d{4})")
+PHONE_RE = _withheld.phone(_withheld.NANP)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 WITHHELD_MARKERS = (("e-mail", "[e-mail withheld]"), ("telephone", "[telephone withheld]"))
 
