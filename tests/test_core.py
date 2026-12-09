@@ -41490,7 +41490,7 @@ class ACellThatLeadsWithItsMethodRendersNoWitness(unittest.TestCase):
     # reads (#1036) — LEADS WITH A FIGURE. *A declared set is corrected when
     # the object changes; that is what the exact equality in both directions
     # is for, and it fired on the right side.*
-    SANS_COMPTE = ("calisma-gov-ct-tr", "founditgulf", "myanmarjob-gov")
+    SANS_COMPTE = ("calisma-gov-ct-tr", "founditgulf")
 
     HEAD = 200
 

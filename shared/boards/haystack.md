@@ -1,10 +1,11 @@
 # Board measurement — Haystack (`web.haystackapp.io`, United Kingdom): a UK tech job board — **on 2026-12-08 every path of both its hosts answers CloudFront «Request blocked» (403, 919 B), the rules file included**; nothing of the board read; consigned, not defeated; no adapter
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: web.haystackapp.io, eu.haystackapp.io -->
 <!-- script: none -->
 <!-- countries: GB -->
+<!-- content: indeterminate · **re-checked 2026-12-09 (level 6): `https://web.haystackapp.io/roles` 403 ×2, 919 B, md5 520c1e8e12ea / b57807d3122c (moving), 21:10:06Z, CloudFront's «Request blocked»; robots.txt still unread (`no-rules-403`). No tab: the body is not stable, so bound 0 is not established** · 2026-12-09 -->
 <!-- content: indeterminate · **`https://web.haystackapp.io/robots.txt`, `/roles` and `https://eu.haystackapp.io/` answer HTTP 403 ×2, 919 B each, md5 moving (938a58ae5854 / 063e82fb4775, 249bd20e08b4 / 987c98938bdf, 7d51deb130f6 / 91569649b8e5) — CloudFront's «ERROR: The request could not be satisfied — Request blocked», under the declared identity, 02:32 UTC; the rules file could not be read (absence of rules, `certain: False`). On 2026-09-25 a role page had answered 200 (241 826 B) to the same client** · 2026-12-08 -->
 <!-- witness: none — nothing was served · 2026-12-08 -->
 

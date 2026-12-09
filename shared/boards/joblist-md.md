@@ -1,10 +1,11 @@
 # Board measurement — Joblist.md («joblist.md», Moldova): **«Platforma nu este disponibilă — Efectuăm lucrări de îmbunătățire, toate anunțurile le puteți găsi pe 999.md»**: the operator's own notice says the platform is down for improvements and sends readers to «999.md»; nothing to read today; no adapter yet
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: joblist.md, www.joblist.md -->
 <!-- script: none -->
 <!-- countries: MD -->
+<!-- content: indeterminate · **re-checked 2026-12-09 (level 6): `https://joblist.md/` 200 ×2 (4 288 B, md5 8d7ec887bf39 identical, the same md5 as on 2026-12-07), 21:10:05Z, «Joblist.md - Platforma nu este disponibilă» — still in maintenance** · 2026-12-09 -->
 <!-- content: indeterminate · **`https://joblist.md/` 200 ×2 (4 288 B, md5 8d7ec887bf39 identical), nginx, «Joblist.md - Platforma nu este disponibilă», body «Efectuăm lucrări de îmbunătățire, toate anunțurile le puteți găsi pe 999.md». `/robots.txt` answers the same notice (`certain: False`)** · 2026-12-07 -->
 <!-- witness: the operator's notice · 2026-12-07 -->
 **Found by the Moldova search of #1380 (a country never searched) — the
