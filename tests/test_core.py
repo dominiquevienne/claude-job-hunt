@@ -79605,5 +79605,114 @@ class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
         self.assertEqual(seen[0]["User-agent"], mod.UA)
 
 
+class WokIKikWalksItsNextJobsLinkAndNamesEachSource(unittest.TestCase):
+    """**`wokikik.py`, 2026-12-09 (#1864).** Wok i Kik aggregates Vanuatu's boards on a server-
+    rendered page of `job-card` articles, soonest closing first, with a «Next jobs» link while
+    more remain. Each card names its source board; the closing `datetime` is read in
+    Pacific/Efate. No total is stated: the witness is the walk to the last page."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_wokikik", os.path.join(SCRIPTS, "wokikik.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _card(h, title="Legal Advisor", org="Vanuatu National Provident Fund", href="https://www.linkps.com/post/legal-advisor",
+              stamp="2026-12-09T12:59:59.999Z", source="LinkPS"):
+        src = f'<small class="job-card__source" aria-hidden="true">Open {source} ↗</small>' if source else ""
+        return (f'<article class="job-card" data-publication-id="job_{h}"> <a class="job-card__link" href="{href}" target="_blank" '
+                f'rel="noopener noreferrer" aria-label="x"> <img class="job-card__logo" src="/assets/approved/logo_{h}" alt="x logo"> '
+                f'<div class="job-card__content"> <h2 class="job-card__title">{title}</h2> <span class="job-card__organisation">{org}</span> '
+                f'<span class="job-card__closing-line"><time class="job-card__closing" datetime="{stamp}">9 Dec 2026</time></span> '
+                f'{src} </div> </a> </article>')
+
+    @staticmethod
+    def _page(cards, nxt=None):
+        tail = f'<nav><a class="feed-next" href="/?page={nxt}">Next jobs</a></nav>' if nxt else ""
+        return ('<html><a href="/jobs-index/"></a><main id="main-content" class="job-feed">' + "".join(cards) + '</main>' + tail
+                + '<a href="mailto:wokikik@gmail.com"></a></html>')
+
+    def _run(self, mod, pages, n=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, pages=n))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    P1, P2 = "https://wokikik.com/", "https://wokikik.com/?page=2"
+
+    def test_the_walk_follows_next_jobs_to_the_last_page_and_names_each_source(self):
+        mod = self._mod()
+        own = self._card("bb", title="Aide Comptable", org="Pacific Islands Energy", href="/jobs/job_bb", source=None,
+                         stamp="2026-12-10T12:59:59.999Z")
+        dp = self._card("cc", title="Cargo Officers", href="https://dailypostjobs.vu/vacancy/cargo-officers/", source="DP",
+                        stamp="2026-12-12T02:32:05.066Z")
+        recs, raw, err, code, asked = self._run(mod, {self.P1: (200, self._page([self._card("aa"), own], nxt=2)),
+                                                     self.P2: (200, self._page([dp]))})
+        self.assertEqual((code, asked), (0, [self.P1, self.P2]))
+        self.assertEqual([(r["id"], r["via"], r["closes"]) for r in recs],
+                         [("job_aa", "LinkPS", "2026-12-09"), ("job_bb", "wokikik", "2026-12-10"), ("job_cc", "DP", "2026-12-12")])
+        r = recs[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["country"]),
+                         ("wokikik:job_aa", "https://www.linkps.com/post/legal-advisor", "Legal Advisor",
+                          "Vanuatu National Provident Fund", "VU"))
+        self.assertEqual(recs[1]["url"], "https://wokikik.com/jobs/job_bb")
+        self.assertIn("2 page(s), 3 card(s), 3 distinct ad(s) read; no «Next jobs» link remains — the site states no total; "
+                      "by source: DP 1, LinkPS 1, wokikik 1.", err)
+        for s in ("logo_", "jobs-index", "mailto"):
+            self.assertNotIn(s, raw)
+
+    def test_the_closing_stamp_is_read_in_efate(self):
+        mod = self._mod()
+        self.assertEqual(mod.closing_day("2026-12-09T12:59:59.999Z"), "2026-12-09")  # 23:59:59 in Port Vila
+        self.assertEqual(mod.closing_day("2026-12-09T13:00:00.000Z"), "2026-12-10")  # midnight there
+        self.assertIsNone(mod.closing_day("soon"))
+        self.assertIsNone(mod.closing_day("2026-12-09T12:00:00"))  # no zone, no day
+        self.assertIsNone(mod.record("job_x", "<p>no link</p>"))
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("555 1234", "+678 555 1234", "5551234", "+678 22 123 45"):
+            r = mod.record("job_x", self._card("x", title=f"Cashier, call {phone}", org="Shop x@y.vu"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+            self.assertTrue(r["contacts_withheld"])
+        r = mod.record("job_x", self._card("x", title="Cashier 2026-12-09"))
+        self.assertNotIn("withheld_fields", r)
+
+    def test_errors_a_stale_page_and_a_declared_sample(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.P1: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.P1, self.P1], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (503, "")})
+        self.assertEqual(code, mod.EXIT_BROKEN)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([self._card("aa")], nxt=2)), self.P2: (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        self.assertIn("the walk stopped early", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([self._card("aa")], nxt=2)),
+                                                              self.P2: (200, self._page([self._card("aa")], nxt=3))})
+        self.assertEqual((code, len(recs), asked), (mod.EXIT_PARTIAL, 1, [self.P1, self.P2]))
+        self.assertIn("page 2: nothing new", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([self._card("aa")], nxt=2)),
+                                                              self.P2: (200, self._page([self._card("bb")]))}, n=1)
+        self.assertEqual((code, len(recs), asked), (0, 1, [self.P1]))
+        self.assertIn("a SAMPLE: the walk stopped under --pages while a «Next jobs» link remained", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.P1: (200, self._page([self._card("aa"), self._card("bb").replace("<h2", "<h3")]))})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 card(s) unreadable**", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
