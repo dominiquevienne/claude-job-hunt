@@ -79474,7 +79474,7 @@ class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
                 f'<div class="total" style="display: none;">{total} вакансий</div>'
                 f'<div class="show_load_more" style="display: none;">{more}</div>')
 
-    def _run(self, mod, pages, n=None):
+    def _run(self, mod, pages, n=None, age=60):
         asked = []
 
         def get(url):
@@ -79484,7 +79484,7 @@ class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
         out, err, code = io.StringIO(), io.StringIO(), 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(limit=None, pages=n))
+                mod.cmd_list(argparse.Namespace(limit=None, pages=n, max_age=age))
             except SystemExit as e:
                 code = e.code
         return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
@@ -79503,7 +79503,7 @@ class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
                          ("employment_kg:4", "https://employment.kg/vacancies/4", "Финансовый аналитик", "A Plus Development",
                           "от 80000 сом до 90000 сом", "Бишкек", "полная занятость", "Опубликована 18 часов назад",
                           "2026-12-09", "KG"))
-        self.assertIn("2 page(s) of the list's call: 4 distinct ad(s) read; the list states 4 — equal.", err)
+        self.assertIn("2 page(s) of the list's call: 4 distinct ad(s) read; the list states 4 — equal. **4 emitted** (at most 60 day(s) old).", err)
         self.assertNotIn("placehold", raw)
         self.assertEqual(mod.CALL.format(1), P1)
 
@@ -79523,6 +79523,23 @@ class EmploymentKgReadsTheCallItsOwnScriptWrites(unittest.TestCase):
         r = mod.record("u", "7", self._card(7, employer=None, salary="<span>зарплата не указана</span>"))
         self.assertEqual((r["employer"], r["salary"]), (None, "зарплата не указана"))
         self.assertIsNone(mod.record("u", "7", "<p>no name block</p>"))
+
+    def test_the_window_judges_a_coarse_form_by_its_maximal_age(self):
+        P = self.C.format(1)
+        ages = {1: "Опубликована 60 дней назад", 2: "Опубликована 61 день назад", 3: "Опубликована неделю назад",
+                4: "Опубликована 7 недель назад", 5: "Опубликована 8 недель назад", 6: "Опубликована месяц назад",
+                7: "Опубликована 2 месяца назад", 8: "Обновлена год назад", 9: "Опубликована вчера", 10: "Обновлена 3 часа назад"}
+        body = ('<ul>' + "".join(self._card(i, age=ages[i]) for i in ages) + '</ul><div class="total">10 вакансий</div>'
+                '<div class="show_load_more">0</div>')
+        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)})
+        # at 60: 60 days in · 61 out · неделю ≤ 13 in · 7 недель ≤ 55 in · 8 недель ≤ 62 out · месяц ≤ 59 in · 2 месяца ≤ 89 out
+        self.assertEqual(sorted(int(r["id"]) for r in recs), [1, 3, 4, 6, 9, 10])
+        self.assertIn("10 distinct ad(s) read; the list states 10 — equal. **6 emitted** (at most 60 day(s) old, 1 of them with no age read)", err)
+        self.assertIn("**older, counted and never emitted: 1 dated, 1 «months», 1 «weeks», 1 «years» — 4 in all**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)}, age=729)
+        self.assertEqual(sorted(int(r["id"]) for r in recs), list(range(1, 11)))  # «год» ≤ 729 in
+        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)}, age=728)
+        self.assertIn("1 «years» — 1 in all", err)
 
     def test_contacts_leave_title_and_employer(self):
         mod = self._mod()

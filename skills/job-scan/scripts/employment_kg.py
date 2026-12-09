@@ -2,7 +2,7 @@
 """employment.kg (Kyrgyzstan) — the vacancy list, read from the call the site's own script makes,
 against the total the list states.
 
-  employment_kg.py list [--pages N] [--limit N]
+  employment_kg.py list [--max-age DAYS] [--pages N] [--limit N]
 
 THE RULES: `employment.kg/robots.txt` is «User-agent: * / Disallow:» (2026-12-09) — everything
 open, no `Crawl-delay`, no `Sitemap`.
@@ -24,6 +24,13 @@ THE RECORD: id, link, title and employer (scrubbed of contacts), `salary` as sho
 verbatim in `age_label`; minutes and hours date it today, «N дней» N days back — as `posted` or
 `updated` accordingly; weeks and months stay a label. The ad page, which shows the contact's
 TELEPHONE, is never opened.
+
+THE WINDOW (the pilot, 2026-12-09, as for PunaJuaj #1853 and the Montenegrin service #1858): only
+ads at most `--max-age` days old (60 by default) are EMITTED; the older are counted by form and
+printed, never emitted. A coarse form is judged by its MAXIMAL age — «неделю» 7 to 13 days,
+«N недели» 7N to 7N+6, «месяц» 30 to 59, «N месяцев» 30N to 30N+29, «год» likewise in 365s — so
+rounding never lets one past the window. A card whose age cannot be read is emitted, and
+counted. The walk and the witness are on the whole list, before the window.
 
 THE WITNESS: the distinct ads read against the hidden total — equal, short or over.
 
@@ -55,6 +62,9 @@ HOST = "employment.kg"
 BASE = "https://employment.kg"
 CALL = BASE + "/ajax/vacancies?query=&city_id=&scope_id=&busyness_id=&page={}"
 MAX_PAGES = 50
+MAX_AGE = 60
+UNIT = {"week": 7, "month": 30, "year": 365}  # days per unit of a coarse form
+COARSE = {"недел": "week", "месяц": "month", "год": "year", "лет": "year"}
 TZ = ZoneInfo("Asia/Bishkek")
 RETRY_WAIT = 10
 sleep = time.sleep
@@ -66,6 +76,7 @@ CITY = re.compile(r'<div class="maps">\s*<span>(.*?)</span>', re.S)
 KIND = re.compile(r'<div class="index-box">\s*<span>(.*?)</span>', re.S)
 AGE = re.compile(r"<p>\s*((Опубликована|Обновлена)\s+(.*?)\s+назад)\s*</p>", re.S)
 DAYS = re.compile(r"(\d+)\s+(?:день|дня|дней)")
+SPAN = re.compile(r"(?:(\d+)\s+)?(недел\w*|месяц\w*|год\w*|лет)")
 TODAY = re.compile(r"(?:\d+\s+)?(?:секунд\w*|минут\w*|час\w*)")
 TOTAL = re.compile(r'<div class="total"[^>]*>\s*(\d+)\s+ваканси')
 MORE = re.compile(r'<div class="show_load_more"[^>]*>\s*(\d+)\s*<')
@@ -170,6 +181,21 @@ def record(url, vid, block):
     return r
 
 
+def max_age(r):
+    """The ad's age in days at MOST — exact for a card dated to the day, the top of the span for a
+    coarse form («3 недели» 21 to 27 days → 27; «неделю», «месяц» count as 1) — or None when
+    the card carries no age the run can read."""
+    when = r.get("posted") or r.get("updated")
+    if when:
+        return (today() - datetime.date.fromisoformat(when)).days
+    m = AGE.search("<p>" + (r.get("age_label") or "") + "</p>")
+    span = SPAN.fullmatch(text(m.group(3))) if m else None
+    if not span:
+        return None
+    unit = next(v for k, v in COARSE.items() if span.group(2).startswith(k))
+    return (int(span.group(1) or 1) + 1) * UNIT[unit] - 1
+
+
 def cmd_list(a):
     rows, pages, failed, stated, stale = {}, 0, [], None, None
     last = min(a.pages, MAX_PAGES) if a.pages else MAX_PAGES
@@ -208,7 +234,18 @@ def cmd_list(a):
         flag = MORE.search(body)
         more = bool(flag) and flag.group(1) != "0"
     out = list(rows.values())
-    for r in out[:a.limit] if a.limit else out:
+    kept, older, undated = [], {}, 0
+    for r in out:
+        age = max_age(r)
+        if age is None:
+            undated += 1
+        elif age > a.max_age:
+            span = SPAN.search(r.get("age_label") or "") if not (r.get("posted") or r.get("updated")) else None
+            key = f"«{next(v for k, v in COARSE.items() if span.group(2).startswith(k))}s»" if span else "dated"
+            older[key] = older.get(key, 0) + 1
+            continue
+        kept.append(r)
+    for r in kept[:a.limit] if a.limit else kept:
         print(json.dumps(r, ensure_ascii=False))
     if stated is None:
         verdict = "the list states no total"
@@ -219,8 +256,12 @@ def cmd_list(a):
     else:
         verdict = f"the list states {stated} — **{'short' if len(out) < stated else 'over'} by {abs(stated - len(out))}**"
     note(f"{pages} page(s) of the list's call: {len(out)} distinct ad(s) read; {verdict}"
-         + (f"; page {stale} brought nothing new" if stale else "")
-         + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
+         + (f"; page {stale} brought nothing new" if stale else "") + ". "
+         + f"**{len(kept)} emitted** (at most {a.max_age} day(s) old"
+         + (f", {undated} of them with no age read" if undated else "") + ")"
+         + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         + ("; **older, counted and never emitted: " + ", ".join(f"{n} {k}" for k, n in sorted(older.items()))
+            + f" — {sum(older.values())} in all**" if older else "") + ".")
     if failed:
         note(f"**{len(failed)} page(s) failed** — " + "; ".join(failed) + f"; the {len(out)} read are printed.")
         sys.exit(EXIT_PARTIAL)
@@ -230,6 +271,7 @@ def main():
     p = argparse.ArgumentParser(description="employment.kg (Kyrgyzstan) — the vacancy list through the call the site's own script writes, against its stated total; no ad page, no telephone.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the whole list (or its first N pages)")
+    s_.add_argument("--max-age", type=int, default=MAX_AGE, help=f"emit only ads at most this many days old (default {MAX_AGE}); «N недели» counts as its maximal age, 7N+6 days")
     s_.add_argument("--pages", type=int, help="a declared sample: the first N pages only")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
