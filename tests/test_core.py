@@ -83592,5 +83592,101 @@ class JobsArabSudanHonoursTheSitesOwnNotValidMarkThenTheWindow(unittest.TestCase
         code, recs, err, sent = self._run(mod, {})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+class NearjobsOpensEachPostForItsClosingDateAndStopsWhereTheWindowEnds(unittest.TestCase):
+    """#2012. Specimens LIVE 2026-12-09 20:2xZ, VERBATIM: a `/jobs/` card and its page-2 link; from three
+    post pages, the title, the JSON-LD `datePublished` and the table holding «Closing Date» — one with a
+    date (2026-12-14), one with «Closing Date –» and nothing, one with an «Open Date» only."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    S = {'open': {'h1': '<h1 class="entry-title">Management Assistant &#8211; Ministry of Transport Job Vacancies</h1>', 'pub': '"datePublished":"2026-12-09T07:49:36+00:00"', 'frag': '<table style="width: 100%; border-collapse: collapse; font-family: sans-serif;"><tbody></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Ministry of Transport Job Vacancies &#8211; English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #0073aa; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/view-job-advertisement/?pdf_url=https://nearjobs.lk/dl/2026/12/Management%20Assistant%2C%20Office%20Assistant%20-%20Ministry%20of%20Transport%20Job%20Vacancies.pdf" target="_blank" rel="noopener">View</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/12/Management%20Assistant%2C%20Office%20Assistant%20-%20Ministry%20of%20Transport%20Job%20Vacancies.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download Application</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/12/Management%20Assistant%2C%20Office%20Assistant%20-%20Ministry%20of%20Transport%20Job%20Vacancies%20Application.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Closing Date</strong></td><td style="padding: 10px; text-align: center; color: red;"><span style="color: #ff0000;"><strong>2026-12-14</strong></span></td></tr><tr><td style="padding: 10px;"><strong>Source</strong></td><td style="padding: 10px; text-align: center;"><b><strong>uda.gov.lk (2026.12.04)</strong>\xa0</b></td></tr></tbody></table>'}, 'blank': {'h1': '<h1 class="entry-title">HR Internship &#8211; Siyapatha Finance Job Vacancies in Colombo</h1>', 'pub': '"datePublished":"2026-12-06T05:36:39+00:00"', 'frag': '<table style="width: 100%; border-collapse: collapse; font-family: sans-serif;"><tbody></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Siyapatha Finance Job Vacancies &#8211; English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #0073aa; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/view-job-advertisement/?pdf_url=https://nearjobs.lk/dl/2026/11/HR%20Internship%20-%20Siyapatha%20Finance%20Job%20Vacancies.pdf" target="_blank" rel="noopener">View</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/11/HR%20Internship%20-%20Siyapatha%20Finance%20Job%20Vacancies.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Apply Now</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #2ecc71; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://siyapatha.minthrm.com/ThirdParty/WebAdd/?id=85426da0f8dadcb8a601589b28915c6a" target="_blank" rel="noopener">Click Here</a></td></tr><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Closing Date</strong></td><td style="padding: 10px; text-align: center; color: red;"><span style="color: #ff0000;"><strong>&#8211;</strong></span></td></tr><tr><td style="padding: 10px;"><strong>Source</strong></td><td style="padding: 10px; text-align: center;"><b> siyapatha.lk (2026/12/06)</b></td></tr></tbody></table>'}, 'none': {'h1': '<h1 class="entry-title">SLBFE Israel Job Vacancies For Sri Lankans</h1>', 'pub': '"datePublished":"2026-12-03T08:10:13+00:00"', 'frag': '<table style="width: 100%; border-collapse: collapse; font-family: sans-serif;"><tbody></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>SLBFE Israel Job Vacancies For Sri Lankans &#8211; English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #0073aa; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/view-job-advertisement/?pdf_url=https://nearjobs.lk/dl/2026/12/Israel%20Job%20Vacancies%20For%20Sri%20Lankans.pdf" target="_blank" rel="noopener">View</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/12/Israel%20Job%20Vacancies%20For%20Sri%20Lankans.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Official Registration Portal\xa0</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #2ecc71; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://services.slbfe.lk/Israel/WebPortal_Home" target="_blank" rel="noopener">Click Here</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Main Bureau Website\xa0</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #2ecc71; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://www.slbfe.lk/" target="_blank" rel="noopener">Click Here</a></td></tr><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Open Date</strong></td><td style="padding: 10px; text-align: center; color: red;"><span style="color: #ff0000;"><strong>2026-12-04</strong></span></td></tr><tr><td style="padding: 10px;"><strong>Source</strong></td><td style="padding: 10px; text-align: center;"><b> slbfe.lk (2026/12/03)</b></td></tr></tbody></table>'}, 'card': '<div class="post-35565 post type-post status-publish format-standard has-post-thumbnail hentry category-company-job category-jobs category-jobs-by-city category-lyceum-international-school-job-vacancies category-teaching-job-vacancies category-wattala-job-vacancies"><figure class="post-featured-image mnp-post-image-wrap magazinenp-parts-item">\n<a title="Lyceum International School Part Time Teachers Job Vacancies in Wattala" href="https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/" class="mnp-post-image"\n           style="background-image: url(\'https://nearjobs.lk/wp-content/uploads/Lyceum-International-School-Part-Time-Teaching-Job-Vacancies-in-Wattala.jpg\');"></a></figure><header class="entry-header magazinenp-parts-item"><h2 class="entry-title"><a href="https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/" rel="bookmark">Lyceum International School Part Time Teachers Job Vacancies in Wattala</a></h2></header></div>', 'nav': '<a class="page-numbers" href="https://nearjobs.lk/jobs/page/2/">2</a>'}
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2012_nl", os.path.join(SCRIPTS, "nearjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _post(self, kind, published=None):
+        p = self.S[kind]
+        pub = p["pub"] if published is None else f'"datePublished":"{published}T08:00:00+00:00"'
+        return '<script type="application/ld+json">{' + pub + '}</script>' + p["h1"] + p["frag"]
+
+    def _card(self, pid, url):
+        return self.S["card"].replace("35565", pid).replace(
+            "https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/", url)
+
+    def _list(self, cards, named=()):
+        return "".join(cards) + "".join(self.S["nav"].replace("/page/2/", f"/page/{n}/").replace(">2<", f">{n}<") for n in named)
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(max_pages=kw.get("max_pages"), full=kw.get("full", False), days=30, limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_posts_read_their_three_closing_forms(self):
+        mod = self._mod()
+        self.assertEqual(mod.read_post(self._post("open")),
+                         ("Management Assistant – Ministry of Transport Job Vacancies", datetime.date(2026, 12, 9),
+                          "2026-12-14", "uda.gov.lk (2026.12.04)"))
+        self.assertEqual(mod.read_post(self._post("blank"))[2:], (None, "siyapatha.lk (2026/12/06)"))
+        self.assertEqual(mod.read_post(self._post("none"))[2:], (None, "slbfe.lk (2026/12/03)"))
+        self.assertEqual(mod.list_posts(self.S["card"]), [("35565",
+            "https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/")])
+        self.assertEqual(mod.a_date("14th December 2026"), datetime.date(2026, 12, 14))
+
+    def test_closed_old_and_set_aside_posts_are_counted_and_the_walk_stops_past_the_window(self):
+        mod = self._mod()
+        B = mod.BASE
+        u = lambda s: f"{B}/government-jobs/{s}/"
+        closed = self._post("open").replace("2026-12-14", "2026-12-01")
+        pages = {mod.FEED: "<rss><item><link>" + u("a") + "</link></item></rss>",
+                 mod.LIST: self._list([self._card("5", u("a")), self._card("4", u("b")), self._card("3", f"{B}/examination/x/")], named=(2, 3)),
+                 B + "/jobs/page/2/": self._list([self._card("2", u("c")), self._card("5", u("a"))], named=(3,)),
+                 B + "/jobs/page/3/": self._list([self._card("1", u("d"))]),
+                 u("a"): self._post("open"), u("b"): closed, u("c"): self._post("none", published="2026-10-01")}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertNotIn(B + "/examination/x/", sent)
+        self.assertNotIn(B + "/jobs/page/3/", sent)            # page 2 was wholly older than the window
+        self.assertEqual([(r["id"], r["closes"], r["section"]) for r in recs], [("5", "2026-12-14", "government-jobs")])
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertIn("4 distinct post(s); set aside: 1 examination/tools/news post(s), 1 published before the 30-day window, "
+                      "1 past their closing date", err)
+        self.assertIn("**1 emitted**, newest 2026-12-09.", err)
+        self.assertEqual(code, 0)
+
+    def test_the_sample_is_declared_and_a_missing_closing_date_is_emitted_and_counted(self):
+        mod = self._mod()
+        B = mod.BASE
+        u = lambda s: f"{B}/bank-job/{s}/"
+        pages = {mod.FEED: "", mod.LIST: self._list([self._card("9", u("x"))], named=(2,)),
+                 B + "/jobs/page/2/": self._list([self._card("8", u("y"))]), u("x"): self._post("blank"), u("y"): self._post("open")}
+        code, recs, err, sent = self._run(mod, pages, max_pages=1)
+        self.assertNotIn(B + "/jobs/page/2/", sent)
+        self.assertEqual([(r["id"], r["closes"]) for r in recs], [("9", None)])
+        self.assertIn("1 list page(s) of 2 — a SAMPLE", err)
+        self.assertIn("1 emitted without a readable closing date", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)               # the feed answered nothing: named
+
+    def test_the_never_sections_are_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2012_nl_g", os.path.join(SCRIPTS, "nearjobs.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/examination/x/", "/tools/y/"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
