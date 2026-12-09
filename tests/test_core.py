@@ -83405,7 +83405,29 @@ class VisiDarbiReadsASampleNamesItsSourcesAndDropsPastDeadlines(unittest.TestCas
         self.assertEqual(recs, [{"source": "visidarbi", "country": "LV", "ledger_id": "visidarbi:6b196de075295", "id": "6b196de075295",
                                  "url": "https://www.visidarbi.lv/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295",
                                  "title": "Pārdevējs-konsultants Ķekavā", "employer": "Drogas AS", "location": "Ķekavas novads",
-                                 "salary_as_shown": "no 5.7 / st. (bruto)", "added_as_shown": "pirms 1 stundas", "closes": "2026-12-14"}])
+                                 "salary_as_shown": "no 5.7 / st. (bruto)", "added_as_shown": "pirms 1 stundas", "closes": "2026-12-14",
+                                 "aggregated_from": None}])
+
+    # #1977, LIVE 2026-12-09 18:4xZ, page 300, VERBATIM (logo URL replaced): an AGGREGATED card — plain
+    # `class="item"`, an ABSOLUTE link, «avots: ss.com». The first adapter read neither the plain class nor
+    # the absolute link: a full walk found 157 adverts and 4 204 unread titles.
+    AGG = '<div class="item">\n        <a href="https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563" class="image" style="background-image: url(logo.png);" target="_blank"></a>\n\n        <div class="title">\n            <h3>\n                <a  href="https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563"  target="_blank">Produktu marķētājs</a>\n                \n                                            </h3>\n                                                                        <a href="#" class="vd-btn-2 medium save" data-title-save="Saglabāt"\n                           data-title-saved="Saglabāta" data-id="17767569">\n                            <span>Saglabāt</span>\n                        </a>\n                                                        </div>\n        <div class="details">\n            <ul>\n                                    <li class="location">\n                        <span>Cēsu novads</span>\n                    </li>\n                                    <li class="company">\n                        <span>SIA Cēsu gaļas kombināts</span>\n                    </li>\n                                    <li class="added">\n                        <span>pirms 4 dienām</span>\n                    </li>\n                            </ul>\n                            <span class="source">avots: ss.com</span>\n                    </div>\n            </div>'
+
+    def test_a_real_aggregated_card_reads_and_names_its_source(self):
+        mod = self._mod()
+        page = self._page([self.CARD, self.AGG], last=1)
+        recs = mod.cards(page, self.TODAY)
+        self.assertEqual([r["id"] for r in recs], ["6b196de075295", "6b1340cb5f563"])
+        r = recs[1]
+        self.assertEqual((r["url"], r["title"], r["aggregated_from"]),
+                         ("https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563", "Produktu marķētājs", "ss.com"))
+        self.assertIsNone(recs[0]["aggregated_from"])
+        self.assertNotIn("same_as", r)
+        code, out, err, sent = self._run(mod, {mod.LIST: page})
+        self.assertIn("0 card(s) without a readable title", err)
+        self.assertIn("Emitted by the source the card names: ", err)
+        self.assertIn("ss.com 1", err)
+        self.assertNotIn("The sample holds NO aggregated card", err)
 
     def test_the_sources_are_the_pages_own_and_sum_to_its_count(self):
         mod = self._mod()
@@ -83432,7 +83454,8 @@ class VisiDarbiReadsASampleNamesItsSourcesAndDropsPastDeadlines(unittest.TestCas
         self.assertIn("3 distinct (1 repeated on a later page), 1 past their deadline (not emitted)", err)
         self.assertIn("**2 emitted**, the page states 11499.", err)
         self.assertIn("attributes its 11499 to 9 source(s) (VisiDarbi.lv 157, NVA.gov.lv 3784", err)
-        self.assertIn("Neither a card nor an advert page names its source, so no record carries `same_as`", err)
+        self.assertIn("Emitted by the source the card names: none named (VisiDarbi's own or premium) 2. No source id is written, so no `same_as`", err)
+        self.assertIn("The sample holds NO aggregated card", err)
         code, recs, err, sent = self._run(mod, pages, full=True)
         self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
         self.assertEqual([r["id"] for r in recs], ["a1", "c3", "d4"])

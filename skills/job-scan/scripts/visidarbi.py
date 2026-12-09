@@ -21,14 +21,19 @@ THE COUNT AND ITS SOURCES
 The page states «Atrastas N vakances» (11 499 on 2026-12-09 16:5xZ) and its «Avots» filter
 attributes them to sources, with a count each: VisiDarbi.lv 157, NVA.gov.lv 3 784, SS.com
 3 659, CV.lv 1 804, Prakse.lv 1 737, and four smaller — summing exactly to the stated count.
-**Neither a card nor an advert page names its source** (four advert pages checked, 2026-12-09,
-one of them deep in the list: the application is a modal on VisiDarbi itself, and «CV.lv»
-appears only in the footer of the CV-Online group). So no record carries `same_as`, and the
-run line prints the page's own attribution. **Nothing is deduplicated across sources**: an advert another board also lists
+**An aggregated card names its source** — `<span class="source">avots: cv.lv</span>` — and the
+record carries it as `aggregated_from`; VisiDarbi's own and premium cards carry none (null).
+The source's own id is written nowhere (not on the card, not on the advert page, whose
+application is a modal on VisiDarbi itself), so **no `same_as`** is emitted. The run line prints
+the page's «Avots» attribution and the `aggregated_from` counts actually read. **Nothing is deduplicated across sources**: an advert another board also lists
 is emitted here as VisiDarbi shows it, and the run says so. Within a walk, an advert met twice
 (the premium cards repeat across pages) is emitted once and the repeats are counted.
 
 THE SAMPLE
+
+**The list shows VisiDarbi's own adverts first**: on 2026-12-09 the first 10 pages held 140 of its own
+157 and no aggregated card, which first appears deeper. A sample is therefore NOT representative of
+the stated count, and the run line says so whenever the sample holds no aggregated card.
 
 **The host asks a `Crawl-delay` of 10 s** (read by `_robots`, honoured by `_pace`; measured
 2026-12-09: the 10-page sample took 91 s), so 822 pages are about 2 h 20 min. The default reads
@@ -52,6 +57,7 @@ not emitted.** Only `KEEP` leaves (#75). The host's `Crawl-delay` (10 s) over ou
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import collections
 import datetime
 import html as htmlmod
 import json
@@ -74,8 +80,9 @@ SAMPLE_PAGES = 10
 STATED = re.compile(r'Atrastas\s*<i class="number">\s*([\d\s ]+)</i>\s*vakances')
 PAGE_LINK = re.compile(r'data-page="(\d+)"')
 LAST = re.compile(r'data-page="(\d+)"[^>]*>\s*Pēdējā')
-ITEM = re.compile(r'<div class="item [^"]*">(.*?)(?=<div class="item [^"]*">|</main>|\Z)', re.S)
-TITLE = re.compile(r'<h3>\s*<a\b[^>]*?href="(/darba-sludinajums/[^"/]+/([0-9a-z]+))"[^>]*>(.*?)</a>', re.S)
+ITEM = re.compile(r'<div class="item(?: [^"]*)?">(.*?)(?=<div class="item(?: [^"]*)?">|</main>|\Z)', re.S)
+TITLE = re.compile(r'<h3>\s*<a\b[^>]*?href="(?:https://www\.visidarbi\.lv)?(/darba-sludinajums/[^"/]+/([0-9a-z]+))"[^>]*>(.*?)</a>', re.S)
+CARD_SOURCE = re.compile(r'<span class="source">\s*avots:\s*([^<]+?)\s*</span>')
 LI = re.compile(r'<li class="(location|added|salary|company|duedate)">(.*?)</li>', re.S)
 SOURCES = re.compile(r'<div class="filter-category filter-\d+ filter-source">(.*?)</ul>', re.S)
 SOURCE = re.compile(r'title="([^"]+)">\s*<span>[^<]*</span>\s*<div class="pull-right">\s*<i class="badge">([\d\s ]+)</i>')
@@ -85,7 +92,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "location",
-        "salary_as_shown", "added_as_shown", "closes")
+        "salary_as_shown", "added_as_shown", "closes", "aggregated_from")
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
@@ -164,7 +171,8 @@ def cards(page, today, missed=None):
                     "url": BASE + t.group(1), "title": text(t.group(3)) or None,
                     "employer": li.get("company") or None, "location": li.get("location") or None,
                     "salary_as_shown": li.get("salary") or None, "added_as_shown": li.get("added") or None,
-                    "closes": d.isoformat() if d else None})
+                    "closes": d.isoformat() if d else None,
+                    "aggregated_from": text(CARD_SOURCE.search(block).group(1)) if CARD_SOURCE.search(block) else None})
     return out
 
 
@@ -188,6 +196,7 @@ def cmd_list(a, get=None, today=None):
     srcs = sources(page)
     walk = last if a.full else min(last, a.max_pages or SAMPLE_PAGES)
     seen, emitted, dup, expired, undated, unread, n, missed = set(), 0, 0, 0, 0, [], 1, []
+    by_source = collections.Counter()
     stop = False
     while True:
         for rec in cards(page, today, missed):
@@ -202,6 +211,7 @@ def cmd_list(a, get=None, today=None):
                 continue
             print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
             emitted += 1
+            by_source[rec["aggregated_from"] or "none named (VisiDarbi's own or premium)"] += 1
             if a.limit and emitted >= a.limit:
                 stop = True
                 break
@@ -220,8 +230,12 @@ def cmd_list(a, get=None, today=None):
          + f", {len(unread)} unread; {len(seen)} distinct ({dup} repeated on a later page), {expired} past their deadline "
          f"(not emitted), {undated} without a readable deadline, {len(missed)} card(s) without a readable title; **{emitted} emitted**, the page states {stated}.")
     note(f"An AGGREGATOR: the page's «Avots» filter attributes its {stated} to {len(srcs)} source(s) ({named}"
-         + ("" if total == stated else f"; they sum to {total}") + "). Neither a card nor an advert page names its source, so no record carries `same_as`; "
-         "nothing is deduplicated across sources.")
+         + ("" if total == stated else f"; they sum to {total}") + "). Emitted by the source the card names: "
+         + (", ".join(f"{k} {v}" for k, v in by_source.most_common()) or "none")
+         + ". No source id is written, so no `same_as`; nothing is deduplicated across sources.")
+    if not a.full and emitted and not (set(by_source) - {"none named (VisiDarbi's own or premium)"}):
+        note("The sample holds NO aggregated card: the list shows VisiDarbi's own adverts first (measured 2026-12-09: "
+             "the first 10 pages held only its own), so a sample is not representative of the stated count — `--full` is.")
     if not emitted:
         sys.exit(EXIT_BROKEN)
     if unread or missed:
