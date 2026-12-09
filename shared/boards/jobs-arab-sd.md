@@ -1,4 +1,4 @@
-# Board measurement — Jobs-Arab, Sudan section (`www.jobs-arab.com/sd/`, Sudan): 17 adverts on the first list page, the newest dated 2026-08-02; no challenge; adapter to build (#1973)
+# Board measurement — Jobs-Arab, Sudan section (`www.jobs-arab.com/sd/`, Sudan): **dormant** — 17 adverts on the first list page, the newest dated 2026-08-02; no challenge; adapter to build (#1973)
 
 <!-- verified: 2026-12-09 -->
 
@@ -11,9 +11,10 @@
 **What it is:** a multi-country Arabic job site. Each country has a `/<cc>/` section. Only the
 Sudan section (`/sd/`) was measured, so `countries:` says SD alone.
 
-**State of the board:** the newest advert on page 1 is dated 2026-08-02, four months before the
-measurement. The adapter reads each advert's own date and says what it emits. A zero of open
-adverts is the board's state, not a failure.
+**State of the board: dormant** (pilot, 2026-12-09, on the model of `kariyerkktc.md`). The newest
+advert on page 1 is dated 2026-08-02, four months before the measurement, so a 60-day window emits
+nothing today. The adapter says «0 open today» with that newest date. A zero is the board's
+state, not a failure.
 
 **Also searched for SD the same day:** `www.for9a.com/jobs/countries/sd` (200, 234 344 B) shows
 courses and opportunity categories, and no advert link of its own. It is not a route.
