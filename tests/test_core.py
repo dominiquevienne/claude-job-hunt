@@ -82082,5 +82082,77 @@ class EuresFiltersByTheHostsOwnCountryCodeAndNeverEmitsARecordOutsideIt(unittest
         self.assertEqual(code, 0, err)
 
 
+class AnpeMaliTakesTheDeadlineWrittenInTheAdvertBeforeThePlatformsExpiry(unittest.TestCase):
+    """#1928, measured LIVE 2026-12-09 10:58Z: 33 of 33 listed (= the job sitemap), and on 26
+    of them the deadline written in the description is EARLIER than `validThrough` («Date
+    limite de candidature : 31 décembre 2026» against 2027-01-08). Shapes INVENTED on those."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1928_anpe", os.path.join(SCRIPTS, "anpemali.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _ad(title, valid=None, body="", tail=""):
+        vt = f',"validThrough":"{valid}"' if valid else ""
+        return (f'<script type="application/ld+json">{{"@type":"JobPosting","title":"{title}",'
+                f'"datePosted":"2026-12-01T10:00:00+01:00","hiringOrganization":{{"@type":"Organization","name":"Org"}},'
+                f'"jobLocation":{{"@type":"Place","address":"Bamako"}}{vt}}}</script>'
+                f'<div class="job_description"><p>{body}</p></div><div class="job_application">x</div>{tail}')
+
+    def _run(self, mod, pages, ads, today="2026-12-09"):
+        sent = []
+        def get(url, form=None):
+            sent.append((url, dict(form) if form else None))
+            if url == mod.LIST:
+                n = form["page"]
+                links = "".join(f'<li class="job_listing"><a href="https://anpe-mali.org/poste/{s}/">x</a></li>' for s in pages[n - 1])
+                return 200, json.dumps({"found_jobs": True, "max_num_pages": len(pages), "html": links})
+            slug = url.rstrip("/").rsplit("/", 1)[-1]
+            return (200, ads[slug]) if slug in ads else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_jobs(argparse.Namespace(limit=None), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_text_deadline_wins_when_earlier_and_an_expired_advert_is_not_emitted(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        ads = {"a": self._ad("A", "2027-01-08T23:59:59+01:00", "Date limite de candidature : 31 décembre 2026"),
+               "b": self._ad("B", "2026-12-30T23:59:59+01:00", "Dossiers à déposer au plus tard le 8 décembre 2026"),
+               "c": self._ad("C", "2026-12-25T23:59:59+01:00", "Date limite : 29/12/2026"),
+               "d": self._ad("D")}
+        code, rows, err, sent = self._run(mod, [["a", "b"], ["c", "d"]], ads)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in rows], ["a", "c", "d"])          # b closed yesterday by its text
+        self.assertEqual((rows[0]["closes"], rows[0]["closes_in_text"], rows[0]["valid_through_ldjson"]),
+                         ("2026-12-31", "2026-12-31", "2027-01-08"))
+        self.assertEqual((rows[1]["closes"], rows[1]["closes_in_text"]), ("2026-12-25", "2026-12-29"))   # the field is earlier here
+        self.assertIsNone(rows[2]["closes"])
+        self.assertIn("1 past their closing date (not emitted), 1 without one (emitted)", err)
+        self.assertEqual([f["page"] for u, f in sent if u == mod.LIST], [1, 2])
+
+    def test_only_the_description_is_read_and_a_wrong_date_is_none(self):
+        mod = self._mod()
+        page = self._ad("X", None, "Poste à pourvoir", tail="<aside>Date limite : 1 janvier 2020</aside>")
+        self.assertIsNone(mod.written(page))
+        self.assertEqual(mod.written(self._ad("X", None, "Clôture le 1er mars 2027")), "2027-03-01")
+        self.assertIsNone(mod.written(self._ad("X", None, "Date limite : 31 février 2027")))
+
+    def test_a_short_page_before_the_last_is_a_gap(self):
+        mod = self._mod()
+        mod.PER_PAGE = 2
+        ads = {s: self._ad(s.upper(), "2027-01-08") for s in "abc"}
+        code, rows, err, sent = self._run(mod, [["a"], ["b", "c"]], ads)
+        self.assertEqual((code, len(rows)), (6, 3))
+        self.assertIn("page 1: 1 advert(s) of 2", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
