@@ -895,6 +895,7 @@ board being covered and a card naming it.
 | JobStreet Indonesia | `jobstreet-id.md` | **Measured 2026-12-08 (#1799): a Cloudflare challenge on its rules and in a tab — stopped at the interstitial, nothing read** | — |
 | MYFutureJobs (Malaysia) | `myfuturejobs.md` | **Measured 2026-12-08 (#1801): rules and root time out to our client; no tab opened, to be remeasured** | — |
 | JobStreet Malaysia | `jobstreet-my.md` | **Measured 2026-12-08 (#1802): a Cloudflare challenge on its rules — no tab, nothing read** | — |
+| JobStreet Philippines | `jobstreet-ph.md` | **Measured 2026-12-09: Cloudflare «Just a moment...» to our client (403 ×2) — Q40 class, no route while Q40 is open; ticket adapter #2070.** |
 | JobThai (Thailand) | `jobthai.md` | **Adapter `jobthai.py` SHIPPED 2026-12-08 (#1807): the one list page its server renders — 20 rows against the 47 616 its state gives, a declared sample (the API refuses everything)**; no advert page, no street | — |
 | SmartJob, smartjob.doe.go.th (Thailand) | `smartjob-th.md` | **Measured 2026-12-08 (#1806): the rules time out to our client; no tab opened, to be remeasured** | — |
 | Taiwan Jobs, 台灣就業通 (Taiwan) | `taiwanjobs.md` | **Adapter `taiwanjobs.py` SHIPPED 2026-12-08 (#1810): the public employment service's search, 1 000 rows read of the 1 000 it lets any search reach — a declared sample, the cap is the service's**; no advert page, no description, contacts scrubbed from the title | — |

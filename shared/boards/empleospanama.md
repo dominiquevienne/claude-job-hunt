@@ -36,7 +36,7 @@ lives **only in a text field** (`vCATEGORIADESC1` = «Salud»). It has **no cros
 control**; the page offers only «Opciones» («Gestionar filtros», a menu) and «Agregar filtro». As the
 pilot ordered, nothing was typed, no field was emptied by hand, and the menu was not opened.
 
-**Third and last tab, 2026-12-09 (pilot's yes, closed before 20:31Z):** the same click, then «Opciones»
+**Third and last tab, 2026-12-09 (pilot's yes, closed before 20:29:02Z):** the same click, then «Opciones»
 («Gestionar filtros»), whose menu offers «Limpiar filtros» and «Guardar filtro como…». **One click on
 «Limpiar filtros»**: the «Filtrando por» notice disappeared and the list read **«Página 1 de 24, Registros:
 698»**, about 30 cards a page (29 with a «PRESENCIAL…» mode counted on page 1; 24 × 30 ≥ 698), with a
