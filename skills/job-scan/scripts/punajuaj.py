@@ -22,9 +22,11 @@ the bookmark/share tools never leave.
 THE WINDOW (#1853, the pilot's decision of 2026-12-08): the list keeps ads «6 years ago» — 572
 of 664 were months or years old on the first run. Only ads at most `--max-age` days old (60 by
 default) are EMITTED; the older are counted by their form («weeks», «months», «years») and
-printed, never emitted. A coarse form is aged at its FLOOR — «N weeks» ≥ 7N days, «N months»
-≥ 30N, «N years» ≥ 365N — so that rounding never lets one pass the window. An ad with no date
-at all is emitted, and counted as undated.
+printed, never emitted. A coarse form is judged by its MAXIMAL age (the pilot's (b), same day):
+«N weeks» spans 7N to 7N+6 days, «N months» 30N to 30N+29, «N years» 365N to 365N+364 — it
+is emitted only when the whole span fits the window, so rounding never lets one past it
+(«1 month ago», ≤ 59 days, is emitted at 60; «2 months ago», 60 to 89, is not). An ad with no
+date at all is emitted, and counted as undated.
 
 THE WITNESS: the stated count against the distinct ads read — equal, short or over — on the
 whole walk, before the window. With `--pages N`, a declared sample of the first N pages.
@@ -56,7 +58,7 @@ HOST = "www.punajuaj.com"
 BASE = "https://www.punajuaj.com"
 MAX_PAGES = 80
 MAX_AGE = 60
-FLOOR = {"week": 7, "month": 30, "year": 365}  # days at least, per unit of a coarse form
+UNIT = {"week": 7, "month": 30, "year": 365}  # days per unit of a coarse form
 RETRY_WAIT = 10
 sleep = time.sleep
 today = lambda: datetime.datetime.now(datetime.timezone.utc).date()  # noqa: E731
@@ -169,12 +171,13 @@ def record(pid, block):
     return r
 
 
-def min_age(r):
-    """The ad's age in days at LEAST, or None when the card dates nothing."""
+def max_age(r):
+    """The ad's age in days at MOST — exact for a dated card, the top of the span for «N months
+    ago» (30N+29) — or None when the card dates nothing."""
     if r.get("posted"):
         return (today() - datetime.date.fromisoformat(r["posted"])).days
     m = COARSE.fullmatch(r.get("posted_label") or "")
-    return int(m.group(1)) * FLOOR[m.group(2)] if m else None
+    return (int(m.group(1)) + 1) * UNIT[m.group(2)] - 1 if m else None
 
 
 def cmd_list(a):
@@ -217,7 +220,7 @@ def cmd_list(a):
     out = list(rows.values())
     kept, older, undated = [], {}, 0
     for r in out:
-        age = min_age(r)
+        age = max_age(r)
         if age is None:
             undated += 1
         elif age > a.max_age:
@@ -252,7 +255,7 @@ def main():
     p = argparse.ArgumentParser(description="PunaJuaj (Albania) — every page of the board's list, against its stated count; no ad page, no description.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the whole list (or its first N pages)")
-    s_.add_argument("--max-age", type=int, default=MAX_AGE, help=f"emit only ads at most this many days old (default {MAX_AGE}); a coarse «N months ago» counts as at least 30N days")
+    s_.add_argument("--max-age", type=int, default=MAX_AGE, help=f"emit only ads at most this many days old (default {MAX_AGE}); a coarse «N months ago» counts as its maximal age, 30N+29 days")
     s_.add_argument("--pages", type=int, help="a declared sample: the first N pages only")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)

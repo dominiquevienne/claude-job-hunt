@@ -79036,20 +79036,22 @@ class PunaJuajWalksItsWholeListAgainstTheStatedCount(unittest.TestCase):
         for s in ("99", "logo.jpg", "abc"):
             self.assertNotIn(s, raw)
 
-    def test_the_window_emits_the_recent_counts_the_older_and_ages_a_coarse_form_at_its_floor(self):
+    def test_the_window_emits_a_coarse_form_only_when_its_maximal_age_fits(self):
         mod = self._mod()
         P = self.P1
-        ages = {1: "6 days ago", 2: "8 weeks ago", 3: "9 weeks ago", 4: "2 months ago", 5: "3 months ago",
-                6: "1 year ago", 7: "6 years ago", 8: "", 9: "70 days ago"}
-        body = "<html>Showing 1&ndash;9 of 9 jobs" + "".join(self._card(i, ago=ages[i]) for i in ages) + "</html>"
+        ages = {1: "6 days ago", 2: "7 weeks ago", 3: "8 weeks ago", 4: "1 month ago", 5: "2 months ago",
+                6: "1 year ago", 7: "6 years ago", 8: "", 9: "60 days ago", 10: "61 days ago"}
+        body = "<html>Showing 1&ndash;10 of 10 jobs" + "".join(self._card(i, ago=ages[i]) for i in ages) + "</html>"
         recs, raw, err, code, asked = self._run(mod, {P: (200, body)})
-        # 8 weeks = 56 ≤ 60 · 9 weeks ≥ 63 > 60 · 2 months ≥ 60 ≤ 60 · 3 months ≥ 90 · a year ≥ 365 · 70 days dated
-        self.assertEqual(sorted(r["id"] for r in recs), ["1", "2", "4", "8"])
-        self.assertIn("9 distinct ad(s) read; the page states 9 — equal. **4 emitted** (at most 60 day(s) old, 1 of them undated)", err)
+        # the frontier at 60: 7 weeks ≤ 55 in · 8 weeks ≤ 62 out · 1 month ≤ 59 in · 2 months ≤ 89 out · 60 days in · 61 out
+        self.assertEqual(sorted(int(r["id"]) for r in recs), [1, 2, 4, 8, 9])
+        self.assertIn("10 distinct ad(s) read; the page states 10 — equal. **5 emitted** (at most 60 day(s) old, 1 of them undated)", err)
         self.assertIn("**older, counted and never emitted: 1 dated, 1 «months», 1 «weeks», 2 «years» — 5 in all**", err)
-        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)}, age=400)
-        self.assertEqual(sorted(r["id"] for r in recs), ["1", "2", "3", "4", "5", "6", "8", "9"])
+        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)}, age=729)
+        self.assertEqual(sorted(int(r["id"]) for r in recs), [1, 2, 3, 4, 5, 6, 8, 9, 10])  # «1 year» ≤ 729 in, «6 years» out
         self.assertIn("1 «years» — 1 in all", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {P: (200, body)}, age=728)
+        self.assertIn("2 «years» — 2 in all", err)
 
     def test_hours_are_today_and_coarse_forms_stay_a_label(self):
         mod = self._mod()
