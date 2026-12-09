@@ -79961,5 +79961,122 @@ class NoAdapterNeedsATimeZoneDatabase(unittest.TestCase):
         self.assertEqual(zz.local(datetime.datetime(2026, 12, 1, 23, 0, tzinfo=U)), datetime.date(2026, 12, 2))
 
 
+class MohrssReadsItsPagesThroughItsOwnFormAndNeverItsContacts(unittest.TestCase):
+    """**`mohrss_cn.py`, 2026-12-09 (#1871).** China's public employment board: the rows are JSON
+    in a hidden field, about 90 fields each, among them the contact's name, mobile and street
+    address — the record is an allow-list. Page N is the page's own GET form with `pageNo` raised
+    (the pilot's decision (a)); «共 N条» is printed, never used as a denominator."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_mohrss_cn", os.path.join(SCRIPTS, "mohrss_cn.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _row(jid, title="警卫员", employer="长春北方华天酒店管理有限公司", posted="2026-12-08"):
+        return {"acb200": jid, "aca112": title, "aca111_": "安全保护服务人员", "aab004": employer, "aab302": "绿园区",
+                "area_": "长春市", "acb241": 2230, "acb242": 10000, "acb240": 2, "s_aae397": posted, "s_aae398": "2027-03-07",
+                "org_": "长春市就业服务局", "ace760": "https://96885.hrss.jl.gov.cn/app/home/jobdetail/1.shtml",
+                "aae004": "范巧思", "aae005": "13596117868", "aae006": "吉林省长春市绿园区春城街道旺达社区",
+                "acb202": "湖北省麻城经济开发区金桥大道338号", "aab301": None}
+
+    FORM = ('<form action="/cjobs/jobinfolist/listJobinfolist"  method="get" id="jobinfolistForm" >\n'
+            '<input type="hidden" id="pageNo" name="pageNo" value="{page}" />\n'
+            '<input type="hidden" id="totalcount" name="totalcount" value="{total}" />\n'
+            '<input name="textfield" id="textfield" type="text" value="" />\n'
+            '<input readonly="readonly" type="text" id="aab020_t" name = "aab020_t" value="" onclick =\'showSelects("aab020")\'>\n'
+            '<input type="hidden" id = "aab019_v" name="aab019" value = "">\n'
+            '<input type="button" name="go" value="搜索" />\n'
+            '<select name="s_aae397" id="s_aae397" > <option value="">请选择</option> <option value="7">近一周</option> </select>\n'
+            '<select name="s_acb241" id="s_acb241" > <option value="0">请选择</option> <option value="3" selected>2000-2999</option> </select>\n'
+            '</form>')
+
+    def _page(self, rows, page=1, total=122990, form=True):
+        import html
+        data = html.escape(json.dumps(rows, ensure_ascii=False), quote=True)
+        return (f'<html><input id="findjoblist" value="{data}" type="hidden"/>'
+                + (self.FORM.format(page=page, total=total) if form else "")
+                + f'<span class="left">当前第 {page} 页 /共 {total}条</span></html>')
+
+    L = "http://job.mohrss.gov.cn/cjobs/jobinfolist/listJobinfolist"
+
+    def _q(self, page, total=122990):
+        return (self.L + f"?pageNo={page}&totalcount={total}&textfield=&aab020_t=&aab019=&s_aae397=&s_acb241=3")
+
+    def _run(self, mod, pages, n=2, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_page_two_is_the_pages_own_form_and_the_record_is_an_allow_list(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {
+            self.L: (200, self._page([self._row(78515279), self._row(81867900, title="数据分析师")])),
+            self._q(2): (200, self._page([self._row(81867151, posted="2026-12-07")], page=2, total=122995))}, n=2)  # the count moves between pages: page 1's is the one printed
+        self.assertEqual((code, asked), (0, [self.L, self._q(2)]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["occupation"], a["employer"], a["district"], a["city"],
+                          a["pay_min"], a["pay_max"], a["pay_unit"], a["openings"], a["posted"], a["closes"], a["office"],
+                          a["source_page"], a["country"]),
+                         ("mohrss_cn:78515279", "http://job.mohrss.gov.cn/cjobs/jobinfolist/cb21/showgw?id=78515279", "警卫员",
+                          "安全保护服务人员", "长春北方华天酒店管理有限公司", "绿园区", "长春市", 2230, 10000, "CNY/month", 2,
+                          "2026-12-08", "2027-03-07", "长春市就业服务局",
+                          "https://96885.hrss.jl.gov.cn/app/home/jobdetail/1.shtml", "CN"))
+        self.assertEqual([r["id"] for r in recs], ["78515279", "81867900", "81867151"])
+        for s in ("范巧思", "13596117868", "旺达社区", "金桥大道", "aae00", "acb202"):
+            self.assertNotIn(s, raw)
+        self.assertIn("2 page(s), 3 distinct ad(s) read — a declared sample of --pages 2, newest first; "
+                      "the board states «共 122990条», never this run's denominator.", err)
+
+    def test_contacts_written_into_a_title_leave(self):
+        mod = self._mod()
+        for t in ("招聘保安 电话13596117868", "招聘保安 0710-3456789", "招聘保安 hr@x.cn"):
+            r = mod.record(self._row(1, title=t))
+            self.assertNotIn(t.split()[-1].replace("电话", ""), json.dumps(r, ensure_ascii=False), t)
+            self.assertTrue(r["contacts_withheld"])
+        r = mod.record(self._row(1, title="2026-12-08 招聘"))
+        self.assertEqual((r["title"], "withheld_fields" in r), ("2026-12-08 招聘", False))
+        r = mod.record(dict(self._row(1), acb241="None", acb240="", ace760="javascript:void(0)", s_aae398="None", area_="None"))
+        self.assertEqual((r["pay_min"], r["openings"], r["source_page"], r["closes"], r["city"]), (None, None, None, None, None))
+        self.assertIsNone(mod.record(self._row("gw_1")))
+
+    def test_failures_end_the_walk_and_say_so(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [self.L, self.L], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._row(1)])), self._q(2): (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 page(s) failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._row(1)])),
+                                                              self._q(2): (200, self._page([self._row(1)], page=2))})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("page 2: nothing new", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._row(1)], form=False))})
+        self.assertEqual((code, asked), (mod.EXIT_PARTIAL, [self.L]))
+        self.assertIn("page 1: no pager form to page 2", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {self.L: (200, self._page([self._row(1), self._row("x")]))}, n=1)
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 row(s) unreadable**", err)
+
+    def test_one_page_asks_for_no_second_and_limit_cuts_only_the_print(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L: (200, self._page([self._row(1), self._row(2)]))}, n=1, limit=1)
+        self.assertEqual((code, asked, len(recs)), (0, [self.L], 1))
+        self.assertIn("1 page(s), 2 distinct ad(s) read", err)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
