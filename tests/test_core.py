@@ -82386,6 +82386,13 @@ class BongThomReadsTheSitesOwnFeedAndEachAdvertsClosingDate(unittest.TestCase):
         for leak in ("sipar.example", "x@y.example", "012 345 678", "Norodom", "Send CV"):
             self.assertNotIn(leak, blob)
 
+    def test_a_record_leaves_with_the_keep_keys_only(self):
+        mod = self._mod()
+        advert = mod.advert
+        mod.advert = lambda page: dict(advert(page), contact="012 345 678", raw=page)
+        code, recs, err, sent = self._run(mod, self._feed("1"), {"1": self._ad("2026-12-21")})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+
     def test_an_unread_advert_is_named_and_the_run_is_partial(self):
         mod = self._mod()
         code, recs, err, sent = self._run(mod, self._feed("1", "2"), {"1": self._ad("2026-12-21")})
