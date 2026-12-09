@@ -83437,5 +83437,89 @@ class CareersSlWalksTheApiItsListSendsAndNeverEmitsTheSummary(unittest.TestCase)
         code, recs, err, sent = self._run(mod, {})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
 
+
+class KawaderReadsTheRootsAdvertsNeverJobSearchAndRepairsOnlyTheBadEscape(unittest.TestCase):
+    """#1971, measured LIVE 2026-12-09 (Claude-User, `fetch-body.py`): `CARD` is a root card and
+    `LD` the JSON-LD of `/en/bahrain/jobs/sales-executive-1100072798/`, both VERBATIM. `LD` writes
+    a backslash before an apostrophe (`K-Soft` + backslash + `'s`), an escape JSON does not have:
+    6 of the 9 adverts failed to read before the repair."""
+
+    CARD = '<article class="latest_jobs_box  job-card overflow-h">\n\t\t\t\n\t\t\t\t<div class="card-title">\n\t\t\t\t\t<div class="company-image margin_r_15">\n\t\t\t\t\t\t<img src="https://ksaimg0.b8cdn.com/images/icons/company-placeholder.png" alt="Confidential Company" class="overflow-h">\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class="job-card-top-info min-width-0">\n\t\t\t\t\t\t<h3 class="min-width-0 job-title font-24">\n\t\t\t\t\t\t\t<a href="/en/bahrain/jobs/sales-coordinator-1100091184/" title="Sales Coordinator" class="l">Sales Coordinator</a>\n\t\t\t\t\t\t</h3>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\n\t\t\t\t<div class="card-body">\n\t\t\t\t\t<div class="grid-10 job-card-top-info"><span class="text-snip">\n\t\t\t\t\t\t<i data-tooltip="Location" class="i-location2 vert_algn_mid margin_r_5 tooltip_down"></i>\n\t\t\t\t\t\t<span class="vert_algn_mid inline job-info-title">Bahrain</span></span>\n\t\t\t\t\t\t\t<span class="text-snip">\n\t\t\t\t\t\t\t<i data-tooltip="Company Name" class="i-agencies-nav-16 vert_algn_mid margin_r_5 tooltip_down"></i>\n\t\t\t\t\t\t\t<span class="vert_algn_mid inline job-info-title">Confidential Company</span>\n\t\t\t\t\t\t</span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<div class="row margin_bottom_15 flex-column">\n\t\t\t\t\t\t<span class="text-snip"><b class="margin_r_5 vert_algn_mid">Role:</b>\n\t\t\t\t\t\t\t<span title="Other" class="vert_algn_mid inline job-info-title">Other</span>\n\t\t\t\t\t\t</span>\n\t\t\t\t\t\t<span class="text-snip"><b class="margin_r_5 vert_algn_mid">Career Level:</b>\n\t\t\t\t\t\t\t<span title=" Director/Head" class="vert_algn_mid inline job-info-title">04 - Mid Career</span>\n\t\t\t\t\t\t</span>\n\t\t\t\t\t</div>\n\t\t\t\t\t<p class="job-desc-txt text-snip">We are looking for a Sales Coordinator to support our sales and engineering-commercial team.\nKey Responsibilities:\n\n- Handle and track customer enquiries, quotations, tenders and submittals.\n- Maintain CRM, sales pipeline and follow-up records.\n- Coordinate with customers, sales, engineering, production and factory teams.\n- Prepare and maintain sales, quotation, document and work-order records.\n- Follow up on quotations, orders, deliveries, payments and outstanding documents.\n- Support tender, procurement and project opportunity tracking.\n- Coordinate customer approvals, samples, QC documents and project documentation.\n- Prepare regular sales and opportunity reports.\n\nRequirements:\n\n- Experience in sales coordination, commercial administration or customer support.\n- HVAC, MEP, manufacturing or construction experience preferred.\n- Strong communication, coordination and follow-up skills.\n- Good knowledge of MS Office and CRM/document control.\n- Ability to work in a fast-paced team environment.\n- Good English communication skills; Arabic is an advantage.\n\n\nJob Type: Full-time\n\n\nWork Location: In person</p>\n\t\t\t\t</div>\n\t\t\t\t\n\n\n\t\t\t\t<div class="card-footer">\n\t\t\t\t\t<a href="/en/job-application/?jb_id=1100091184" class="btn view-jb-btn capitalize">View Job Details</a> \n\t\t\t\t\t<div class="footer-info">\n\t\t\t\t\t\t<span data-tooltip="10-Oct-2026<br/>" class="text-snip post-date tooltip_down vert_algn_mid"><i class="i-pending_outline vert_algn_mid margin_r_5"></i> <span class="vert_algn_mid inline job-info-title capitalize">10-Oct-2026</span></span>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\t</article>'
+    LD = '<script  type="application/ld+json">\n\t\t\t{\n\t\t\t\t"@context":"https://schema.org/",\n\t\t\t\t"@type":"JobPosting",\n\t\t\t\t"title":"Sales Executive",\n\t\t\t\t"description":"<p><p><b>Key Responsibilities:</b></p>\n<ul style=\\"margin-top: 0in;\\">\n<li style=\\"tab-stops: list .5in;\\">Identify and pursue new sales opportunities through networking, cold calling, and market research.</li>\n<li style=\\"tab-stops: list .5in;\\">Understand client needs and present suitable solutions and services from K-Soft\\\'s portfolio.</li>\n<li style=\\"tab-stops: list .5in;\\">Arrange business meetings with prospective clients.</li>\n<li style=\\"tab-stops: list .5in;\\">Promote the company&rsquo;s products/services, addressing or predicting clients&rsquo; objectives.</li>\n<li style=\\"tab-stops: list .5in;\\">Prepare and deliver compelling sales presentations and product demonstrations.</li>\n<li style=\\"tab-stops: list .5in;\\">Develop and maintain long-term relationships with clients and key stakeholders.</li>\n<li style=\\"tab-stops: list .5in;\\">Collaborate with the technical and pre-sales team to customize solutions for clients.</li>\n<li style=\\"tab-stops: list .5in;\\">Prepare and follow up on quotations, proposals, and contracts.</li>\n<li style=\\"tab-stops: list .5in;\\">Meet or exceed monthly and quarterly sales targets.</li>\n<li style=\\"tab-stops: list .5in;\\">Maintain accurate records of sales activities and client communications in the CRM system.</li>\n<li style=\\"tab-stops: list .5in;\\">Keep records of sales, revenue, invoices etc.</li>\n<li style=\\"tab-stops: list .5in;\\">Payment follow-up and ensure that payments are received as per the payment terms.</li>\n<li style=\\"tab-stops: list .5in;\\">Stay updated on industry trends, market activities, and competitor offerings.</li>\n</ul></p>",\n\t\t\t\t"identifier":{\n\t\t\t\t\t"@type":"PropertyValue",\n\t\t\t\t\t"name":"Ksoft Company WLL",\n\t\t\t\t\t"value":"1100072798_en"\n\t\t\t\t},\n\t\t\t\t"datePosted":"",\n\t\t\t\t"validThrough":"2044-11-10",\n\t\t\t\t\n\t\t\t\t"hiringOrganization":{\n\t\t\t\t\t"@type":"Organization",\n\t\t\t\t\t"name":"Ksoft Company WLL",\n\t\t\t\t\t"sameAs":"/en/company/ksoft-company-wll-1100009694/",\n\t\t\t\t\t"logo":"https://ksaimg0.b8cdn.com/images/icons/company-placeholder.png"\n\t\t\t\t},\n\t\t\t\t"jobLocation":{\n\t\t\t\t\t"@type":"Place",\n\t\t\t\t\t"address":{\n\t\t\t\t\t\t"@type":"PostalAddress",\n\t\t\t\t\t\t"addressLocality":"",\n\t\t\t\t\t\t"addressRegion":"",\n\t\t\t\t\t\t"addressCountry":"Bahrain"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t</script>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1971_kw", os.path.join(SCRIPTS, "kawader.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, pages, today=datetime.date(2026, 12, 9)):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_posting_reads_despite_its_bad_escape_and_its_description_never_leaves(self):
+        mod = self._mod()
+        self.assertIn("K-Soft\\'s", self.LD)
+        d = mod.posting(self.LD)
+        self.assertIsNotNone(d)
+        self.assertIn("K-Soft's", d["description"])
+        r = mod.record(d, "1100072798", "/en/bahrain/jobs/sales-executive-1100072798/")
+        self.assertEqual(r["title"], "Sales Executive")
+        self.assertEqual(r["closes"], "2044-11-10")
+        self.assertEqual(set(r), set(mod.KEEP))
+        self.assertNotIn("K-Soft", json.dumps(r))
+
+    def test_an_escaped_backslash_before_a_quote_is_left_alone(self):
+        mod = self._mod()
+        d = mod.posting('<script type="application/ld+json">{"@type": "JobPosting", "title": "a\\\\"}</script>')
+        self.assertEqual(d["title"], "a\\")
+        # an escaped backslash THEN an apostrophe is valid JSON and must stay as written
+        d = mod.posting(r"""<script type="application/ld+json">{"@type": "JobPosting", "title": "a\\'b"}</script>""")
+        self.assertEqual(d["title"], "a\\'b")
+
+    def test_the_roots_adverts_are_read_expired_dropped_and_no_same_as(self):
+        mod = self._mod()
+        B = mod.BASE
+        old = self.LD.replace('"validThrough":"2044-11-10"', '"validThrough":"2026-12-08"')
+        self.assertNotEqual(old, self.LD)
+        root = (self.CARD + self.CARD + self.CARD.replace("sales-coordinator-1100091184", "sales-executive-1100072798")
+                + self.CARD.replace("sales-coordinator-1100091184", "old-1") + '<a href="/en/bahrain/job-search/?q=x">search</a>')
+        pages = {B + "/": root, B + "/en/bahrain/jobs/sales-coordinator-1100091184/": self.LD,
+                 B + "/en/bahrain/jobs/sales-executive-1100072798/": self.LD, B + "/en/bahrain/jobs/old-1/": old}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual([r["id"] for r in recs], ["1100091184", "1100072798"])
+        self.assertFalse([u for u in sent if "job-search" in u])
+        self.assertFalse([r for r in recs if "same_as" in r])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertNotIn("K-Soft", json.dumps(recs))
+        self.assertIn("the root shows 3 advert(s) — what the operator chooses to show, no count to compare; 0 unread, "
+                      "1 past validThrough; **2 emitted**.", err)
+
+    def test_job_search_is_refused_before_the_rules_are_asked(self):
+        spec = importlib.util.spec_from_file_location("_t1971_kw2", os.path.join(SCRIPTS, "kawader.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.robots_allowed = lambda *a, **k: {"allowed": True, "reason": "stub"}
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+            mod.gate(mod.BASE + "/en/bahrain/job-search/")
+        self.assertEqual(e.exception.code, mod.EXIT_REFUSED)
+
+    def test_an_unread_advert_is_named(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/": self.CARD})
+        self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
+        self.assertIn("HTTP 404, no JobPosting — not read, named here", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
