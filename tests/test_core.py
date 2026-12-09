@@ -83521,5 +83521,76 @@ class KawaderReadsTheRootsAdvertsNeverJobSearchAndRepairsOnlyTheBadEscape(unitte
         self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
         self.assertIn("HTTP 404, no JobPosting — not read, named here", err)
 
+
+class JobsArabSudanHonoursTheSitesOwnNotValidMarkThenTheWindow(unittest.TestCase):
+    """#1973, measured LIVE 2026-12-09 18:1xZ (Claude-User, `fetch-body.py`): `VALID` (id 877) and
+    `NOTVALID` (id 863, `job--notvalid`) are two cards, `PAGER` the page's pager and `ITEMLIST` the
+    head of its JSON-LD list, all VERBATIM from `/sd/job-location/السودان/`."""
+
+    VALID = '<li class="job">\n            <div class="job-type">\n                <span class="badge egypt"><span class="jtype sudan">السودان</span></span>\n            </div>\n            <div class="job-details">\n                <h2 class="job-title">\n                    <a href="https://www.jobs-arab.com/sd/jobs/877/">مطلوب طبيب مختبر فى مركز طبي (بنقل النيل الأبيض)</a>\n                </h2>\n                                <p class="job-excerpt">- مطلوب طبيب مختبر للعمل بنقل النيل الأبيض (غرب صالحة بجوار العلقة - الحنيو). -...</p>\n            </div>\n            <div class="job-location"><strong>النيل الأبيض</strong></div>\n            <div class="job-date">\n<strong>2 ديسمبر</strong> <span class="year">2026</span>\n            </div>\n        </li>'
+    NOTVALID = '<li class="job job--notvalid">\n            <div class="job-type">\n                <span class="badge egypt"><span class="jtype sudan">السودان</span></span>\n            </div>\n            <div class="job-details">\n                <h2 class="job-title">\n                    <a href="https://www.jobs-arab.com/sd/jobs/863/">مطلوب مدير أمن وسلامة مهنية (HSE Engineer)</a>\n                </h2>\n                                <p class="job-excerpt">- فرصة وظيفية مميزة في الخرطوم. - السودان. - لشغل وظيفة مدير أمن وسلامة مهنية...</p>\n            </div>\n            <div class="job-location"><strong>الخرطوم</strong></div>\n            <div class="job-date">\n<strong>18 أكتوبر</strong> <span class="year">2026</span>\n            </div>\n        </li>'
+    PAGER = '<div class=\'wp-pagenavi\' role=\'navigation\'>\n<span aria-current=\'page\' class=\'current\'>1</span><a class="page larger" title="الصفحة 2" href="https://www.jobs-arab.com/sd/job-location/%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86/page/2/">2</a><a class="nextpostslink" rel="next" href="https://www.jobs-arab.com/sd/job-location/%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86/page/2/">»</a>\n</div>'
+    ITEMLIST = '"@type":"ItemList","@id":"https://www.jobs-arab.com/sd/job-location/%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86/#itemlist","mainEntityOfPage":{"@id":"https://www.jobs-arab.com/sd/job-location/%d8%a7%d9%84%d8%b3%d9%88%d8%af%d8%a7%d9%86/#webpage"},"itemListOrder":"https://schema.org/ItemListOrderDescending","numberOfItems":29'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1973_ja", os.path.join(SCRIPTS, "jobs_arab.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, pages, days=60, today=datetime.date(2026, 12, 9)):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(days=days, limit=None), get=get, today=today)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _old(self):
+        # an UNMARKED card posted before the window: the valid card, its date moved to 2 August
+        return self.VALID.replace("/sd/jobs/877/", "/sd/jobs/700/").replace("2 ديسمبر", "2 أغسطس")
+
+    def test_the_real_cards_read_and_the_excerpt_never_leaves(self):
+        mod = self._mod()
+        r = mod.cards(self.VALID)[0]
+        self.assertEqual({k: r[k] for k in mod.KEEP}, {"source": "jobs_arab", "country": "SD", "ledger_id": "jobs_arab:sd:877",
+                         "id": "877", "url": "https://www.jobs-arab.com/sd/jobs/877/",
+                         "title": "مطلوب طبيب مختبر فى مركز طبي (بنقل النيل الأبيض)", "place": "النيل الأبيض", "posted": "2026-12-02"})
+        self.assertFalse(r["_notvalid"])
+        n = mod.cards(self.NOTVALID)[0]
+        self.assertEqual((n["id"], n["posted"], n["_notvalid"]), ("863", "2026-10-18", True))
+
+    def test_the_sites_mark_then_the_window_each_named(self):
+        mod = self._mod()
+        B, L = mod.BASE, mod.LIST
+        pages = {B + L: self.ITEMLIST + self.VALID + self.NOTVALID + self.PAGER, B + L + "page/2/": self._old()}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + L, B + L + "page/2/"])
+        self.assertEqual([r["id"] for r in recs], ["877"])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertNotIn("مطلوب طبيب مختبر للعمل", json.dumps(recs, ensure_ascii=False))
+        self.assertIn("3 distinct card(s) on 2 page(s), the list states 29; **1 emitted**; 1 marked `job--notvalid` by the site "
+                      "itself, 1 unmarked but posted before 2026-10-10 (the 60-day window), 0 undated; newest posted 2026-12-02.", err)
+        self.assertEqual(code, 0)
+
+    def test_nothing_left_is_zero_open_today_with_the_newest_date(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + mod.LIST: self.NOTVALID + self._old()})
+        self.assertEqual((code, recs), (0, []))
+        self.assertIn("**0 open today**", err)
+        self.assertIn("newest posted 2026-08-02", err)
+
+    def test_an_unreadable_first_page_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {})
+        self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
