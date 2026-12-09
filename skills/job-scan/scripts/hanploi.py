@@ -27,6 +27,17 @@ as the icon's tooltip («Offre site recruteur», «Offre inclusiv+»). The recor
 `url` is `/offers/search/<id>`. No free text is carried, so no contact can be.
 
 No `Crawl-delay` exists to read; 2 s are ours.
+
+WHY A FULL RUN IS SHORT, AND WHY IT IS NOT OURS TO FIX
+
+Measured 2026-12-08 13:34:51–13:36:30Z, all 50 pages read once: 784 slots served, 729 distinct
+ids, 53 served more than once, so about 55 offers never served by any page. **Every repeat sits
+on a page boundary, and has the same date as its neighbours.** The server sorts by date only
+and pages by offset; offers sharing a date have no tie-breaker, so each page's query may order a
+tie differently and an offer can fall on both sides of a boundary while its neighbour falls on
+neither. Pages fetched twice came back identical, so it is not request-to-request noise. The form
+has no sort field and its selects serve only «all», so there is nothing to partition on without
+inventing values. The run exits 6, counts the repeats and names this cause (#1130).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -178,7 +189,10 @@ def cmd_jobs(a):
     short = (total or 0) - len(seen) if not a.limit else 0
     note(f"{pages} page(s) of {PAGE_SIZE} read; the list states {total}; {len(seen)} distinct, {emitted} emitted, "
          f"{repeated} repeated across pages, {bad} card(s) unreadable" + (f"; FAILED at {failed}" if failed else "")
-         + (f". **{short} fewer than the list states.**" if short > 0 else "."))
+         + (f". **{short} fewer than the list states.**" if short > 0 else ".")
+         + (" The repeats are the host's ordering (#1130): it sorts by date only and pages by offset, so offers "
+            "sharing a date can be served on both sides of a page boundary while a neighbour is served on neither."
+            if repeated and short > 0 else ""))
     if not emitted:
         sys.exit(EXIT_BROKEN)
     if failed or bad or short > 0:

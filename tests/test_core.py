@@ -73713,6 +73713,14 @@ class HanploiReadsThePlatformsResultsRouteAgainstItsTotalAndStopsOnAnIgnoredPage
         self.assertEqual((len(rows), len(asked), rc), (2, 2, 6))
         self.assertIn("pager is being ignored", err)
 
+    def test_a_tie_served_across_a_page_boundary_names_the_hosts_ordering(self):
+        rows, err, rc, asked = self._run([(200, self._page(4, ["1", "2"])), (200, self._page(4, ["2", "3"]))])
+        self.assertEqual(([r["id"] for r in rows], rc), (["1", "2", "3"], 6))
+        self.assertIn("1 repeated across pages", err); self.assertIn("1 fewer than the list states", err)
+        self.assertIn("sorts by date only and pages by offset", err)
+        rows, err, rc, asked = self._run([(200, self._page(4, ["1", "2"])), (200, self._page(4, ["3", "4"]))])
+        self.assertNotIn("sorts by date only", err)
+
     def test_a_server_error_mid_sweep_is_partial_and_short(self):
         rows, err, rc, asked = self._run([(200, self._page(4, ["1", "2"])), (500, "")])
         self.assertEqual((len(rows), rc), (2, 6))

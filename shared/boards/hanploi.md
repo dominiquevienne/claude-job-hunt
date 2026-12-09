@@ -38,5 +38,7 @@ racine                198 555 o   200, md5 937d7a1a3c3c
 
 **Run 2026-12-08, 01:51:31–01:53:08Z: 49 pages, 722 distinct of 776, 54 ids served again on a later page** — so 54 offers never appeared. The cause is not established (an unstable sort is the likely one, not a measured one); the run says so and exits 6, and a sweep that sees a page with nothing new stops rather than reading on. Each card: title, employer, place (694 of 722), date, and the kind of offer («Offre site recruteur» 721, «Offre inclusiv+» 1). No free text is carried.
 
+**Cause established 2026-12-08 13:34:51–13:36:30Z (#1130), all 50 pages read once:** 784 slots served, 729 distinct ids, 53 served more than once, so about 55 offers never served. **Every repeat sits on a page boundary and has the same date as its neighbours**, and pages fetched twice came back identical. The server sorts by date only and pages by offset; offers sharing a date have no tie-breaker, so an offer can fall on both sides of a boundary while its neighbour falls on neither. The form has no sort field and its selects serve only «all», so nothing can be partitioned without inventing values. **The shortfall is the host's ordering; the run exits 6 and, since 2026-12-09, names this cause in its message.**
+
 No `Crawl-delay` exists to read; 2 s are ours.
 
