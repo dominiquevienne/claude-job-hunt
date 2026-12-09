@@ -83594,8 +83594,9 @@ class ElempleoWalksTheCoPagerItsHelperWritesAndReadsCrPageOneOnly(unittest.TestC
         u = lambda n: L if n == 1 else L[:-1] + f"/{n}"
         weeks = self.CO.replace("\n                            Hoy\n", "\n                            Hace 2 semanas\n")
         self.assertIn("Hace 2 semanas", weeks)
-        pages = {u(1): self._co("1", pages=10), u(3): "<div " + self.PAG + ">" + weeks.replace("1886808071", "3") + "</div>"}
-        codes = {u(2): 404, u(4): 500, u(5): 504, u(6): 500}
+        pages = {u(1): self._co("1", pages=10), u(5): "<div " + self.PAG + ">" + weeks.replace("1886808071", "5") + "</div>"}
+        # a 404, two 500s, a readable page (the count starts again), then three in a row: the wall
+        codes = {u(2): 404, u(3): 500, u(4): 504, u(6): 500, u(7): 504, u(8): 500}
         sent = []
         def get(url):
             sent.append(url)
@@ -83605,8 +83606,8 @@ class ElempleoWalksTheCoPagerItsHelperWritesAndReadsCrPageOneOnly(unittest.TestC
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
             mod.cmd_list(ns, get=get, today=self.TODAY)
         err = err.getvalue()
-        self.assertEqual(sent, [u(n) for n in range(1, 7)])
-        self.assertIn("3 pages in a row answered a server error from page 4: pages 7–10 are NOT ASKED (4 page(s))", err)
+        self.assertEqual(sent, [u(n) for n in range(1, 9)])
+        self.assertIn("3 pages in a row answered a server error from page 6: pages 9–10 are NOT ASKED (2 page(s))", err)
         self.assertIn("CO: 10 page(s) of 10, 8 unread;", err)
         self.assertIn("1 with no readable date (emitted, `posted` null; 1 of them shown only in weeks", err)
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
