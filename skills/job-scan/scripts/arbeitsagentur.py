@@ -65,6 +65,30 @@ Usage:
   arbeitsagentur.py read --wo München --seit 3 --limit 20
 
 Output: one JSON object per line.
+
+A NAME IN THE DESCRIPTION LEAVES (#1934, owner's decision 2 of 2026-12-08,
+Q15): replaced by «[name withheld]» and declared `contact:name` in
+`withheld_fields`. A name alone reaches no one, so `_withheld` classes it
+«other» and `contacts_withheld` is not set. Measured LIVE on 2026-12-09
+20:58–20:59Z with `read --wo Berlin` and `read --wo München`, 100 ads each,
+200 descriptions, names never printed (masked shapes only). German writes
+every noun with a capital, so «a lead-in then capitalised words» also
+matches «Kontakt: Bitte senden Sie…». The shapes, and their bounds:
+  1. an honorific, `Frau`, `Herr` or `Herrn`, then one or two name words
+     («Frau ‹name› - Raum …», «Frau ‹first› ‹last›, ‹function›»);
+  2. a contact lead-in («Ansprechpartner(in)», «Ansprechperson»,
+     «Kontaktperson», «Kontakt», with or without «Ihr/Ihre/Dein/Deine/Unser»
+     and a colon), an optional department word («Recruiting», «HR»,
+     «Personal», or one capitalised «-ing» word), then EXACTLY TWO name
+     words. The function that follows («HR Business Partner», «‹…ing›
+     Consultant») stays.
+A name word is a capitalised word, possibly hyphenated, that is not in
+`STOP`, a list of common non-name words. On the 200 the rule took 25 names in
+25 adverts. «Kontakt: Bitte…» and «Kontakt: ‹verb› auch Sie» stay word for
+word. NOT taken (unmeasured, no lead-in): a name in running prose
+(«Gerne steht Ihnen ‹name› zur Verfügung» is taken only through its
+`Frau`/`Herr`). E-mail addresses and telephone numbers are a separate
+question (#1934 «seen on the way»), not this change.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -88,6 +112,7 @@ SPEC = "https://jobsuche.api.bund.dev/openapi.yaml"
 # Printed in the operator's own OpenAPI description, for third parties.
 API_KEY = "jobboerse-jobsuche"
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 # page=101 answers 400. 100 pages of 100 is the whole window.
 PAGE_SIZE = 100
@@ -187,6 +212,27 @@ def reachable(total, a, wanted):
         "Or pass --limit N with N <= 10000 to take the first N knowingly.")
 
 
+_U="A-ZÄÖÜ"; _L="a-zäöüß"
+_W=rf"[{_U}][{_L}]+(?:-[{_U}][{_L}]+)?"
+STOP={"Bitte","Bewerben","Bewerbung","Bewerbungen","Senden","Schicken","Sie","Wir","Ihr","Ihre","Unser","Unsere","Das","Der","Die",
+      "Team","Telefon","Tel","Mail","Gerne","Jetzt","Recruiting","Personal","Personalabteilung","Human","Resources","Abteilung",
+      "Zentrale","Herr","Herrn","Frau","Bereich","Niederlassung","Standort","Büro","Fragen","Infos","Informationen","Details","Mobil",
+      "Kontakt","Ansprechpartner","Ansprechpartnerin","Haben","Bei","Für","Mit","Zur","Zum","Und","Oder","Auch","Hier","Weitere"}
+NAME=rf"(?:(?!(?:{'|'.join(sorted(STOP))})\b){_W})"
+HON=re.compile(rf"(?<![{_U}{_L}])(Frau|Herrn?)\s+({NAME}(?:\s+{NAME})?)(?![{_L}])")
+ROLE=re.compile(rf"(?<![{_U}{_L}])((?:(?:Ihr|Ihre|Dein|Deine|Unser|Unsere)\s+)?(?:Ansprechpartner(?:in)?|Ansprechperson|Kontaktperson|Kontakt)\s*:?\s*(?:(?:Recruiting|HR|Personal|[{_U}][{_L}]+ing)\s+)?)({NAME}\s+{NAME})(?![{_L}])")
+NAME_MARK = "[name withheld]"
+MARKERS = (("contact:name", NAME_MARK),)
+
+
+def scrub_names(s):
+    """The text with each honorific- or lead-in-led name withheld, the lead-in kept (#1934)."""
+    if not s:
+        return s
+    s = HON.sub(lambda m: m.group(1) + " " + NAME_MARK, s)
+    return ROLE.sub(lambda m: m.group(1) + NAME_MARK, s)
+
+
 def text_of(s):
     if not isinstance(s, str):
         return None
@@ -261,7 +307,7 @@ def card(x, detail=None):
     out.update(p)
     if detail:
         out.update({
-            "description": text_of(detail.get("stellenangebotsBeschreibung")),
+            "description": scrub_names(text_of(detail.get("stellenangebotsBeschreibung"))),
             # Detail-only, and the reason to spend the request. German law
             # makes the employer declare this, so it is the publisher's own
             # statement rather than an inference from a name.
@@ -278,6 +324,11 @@ def card(x, detail=None):
         })
     else:
         out["detail_read"] = False
+    held = taken(out, MARKERS)
+    if held:
+        out["withheld_fields"] = held
+        if withheld_a_contact(held):
+            out["contacts_withheld"] = True
     return out
 
 
