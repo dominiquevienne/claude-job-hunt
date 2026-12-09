@@ -59,6 +59,9 @@ FIELD = lambda label: re.compile(rf"(?s)</span>{label}:\s*</strong>\s*<span clas
 EMPLOYER = re.compile(r'(?s)<a href="https://www\.bongthom\.com/company_detail/[^"]+" class="clearfix sub-title">\s*with\s+(.*?)</a>')
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+KEEP = ("source", "country", "ledger_id", "id", "url", "title", "posted", "closes", "employer", "location",
+        "category", "schedule", "salary_text")
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 # What a `jobs` run must produce to count as working — measured LIVE on 2026-12-09 (see the card).
@@ -163,7 +166,7 @@ def cmd_jobs(a, get=None, today=None):
             continue
         if not rec["closes"]:
             undated += 1
-        print(json.dumps(rec, ensure_ascii=False))
+        print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
         emitted += 1
     note(f"the feed carries {len(got)} item(s), {len(seen)} distinct, {bad} unreadable; {emitted} emitted, {closed} already "
          f"closed and not emitted, {undated} with no closing date written, {unread} advert page(s) unread. The feed states "
