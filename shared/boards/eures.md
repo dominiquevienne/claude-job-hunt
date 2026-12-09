@@ -1,10 +1,10 @@
 # Board measurement — EURES (`europa.eu/eures`, the European employment network): **a PUBLIC REST API that answers our declared client with no key and no account**, and the host DECLARES its own ceiling — `jvse.max.faj.search.results: 10000` against 1 940 004 vacancies stated; Spain is 28 499 and Switzerland 44 670 by the host's own facet; and the editorial host and the offers host ask for DIFFERENT rates, the offers one writing `Crawl-delay: 10`
 
-<!-- verified: 2026-10-07 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: europa.eu, eures.europa.eu -->
 <!-- script: eures.py -->
-<!-- countries: AT BE CH CZ DE ES FR NL NO PL SE SK -->
+<!-- countries: AT BE CH CZ DE ES FR LT NL NO PL SE SK -->
 <!-- route: http · 10000 · 2026-10-07 -->
 <!-- host-forms-basis: read — TWO hosts, and they do not ask for the same rate: `eures.europa.eu` serves 1 638 B (md5 598e6bf4d601, `state: read`, `certain: True`) which is DRUPAL'S STOCK FILE and writes NO `Crawl-delay`; `europa.eu`, where the offers and the API live, serves 4 930 B (`state: read`, `certain: True`) and writes `Crawl-delay: 10`, with none of its 129 `Disallow` touching `/eures/portal/` or `/eures/api/` · 2026-10-05 -->
 <!-- content: measured · **10 000 is what the ROUTE reaches per query and it is the host's DECLARED property, so that is the figure the `route:` line now carries — and this card's `route:` middle field held PROSE until today, which is the second instance of #1069's defect, found by touching the card rather than by searching for it.** *ADAPTER `eures.py` DELIVERED (#1014, the first USER-VOTED adapter of this repository — one 👍, which is the mechanism the owner imposed on 2026-09-13 when he required an issue per adapter before any code).* THE TOTALS RE-READ 2026-10-07, two days after this card measured them, and **they all moved**: `getNumberOfJobs` 2 603 942 → **2 633 317**, an unfiltered `numberRecords` 1 940 004 → **1 967 698**, the gap between the two endpoints 663 938 → 665 619. *So each is a reading with an hour and none is the size of this board; the adapter prints all three under their own names and calls none of them a size.* **AND THE 299 OF THE LOCATION FACET IS NOT RECOMPUTED AGAINST TODAY'S TOTAL**: it was measured on 2026-10-05 against that day's `numberRecords`, and pairing it with the 07.10 figure would present two numbers from two moments as one quantity. *On that dated pair it is 0,0154 %, so a 50-record sample expects 0,0077 of them and would need ~6 488 to hope for one — a negative there is indistinguishable from a true negative, and the adapter draws none.* **THE CEILING IS FETCHED AND AN UNREADABLE ONE STOPS THE WALK**: a limit we invented and a limit the host publishes print the same number today and only one of them follows the host when it changes, so `ceiling()` reads `jvse.max.faj.search.results` and exits 6 rather than substituting a figure of ours. **THE CADENCE IS THE OFFERS HOST'S OWN AND NOT THE OBVIOUS ONE'S**: `europa.eu` writes `Crawl-delay: 10` under `*` and the offers live there, `eures.europa.eu` serves Drupal's stock file and writes none — *re-verified today by handing the rules BODY to `delay_for`, which takes a body and not a host: given a hostname it parses «europa.eu» AS a rules file and returns None, a zero produced by the argument.* **AN ADVERT IS NOT A POST** — `numberOfPosts` summed 156 over the 50 of page one with a maximum of 12, so the ledger counts ADVERTS and the host's number travels beside each record under `posts`, declared rather than suffered. **AND THERE ARE NOW TWO READINGS OF THE ORDERING IN OPPOSITE DIRECTIONS**: `euresFlag` true on 42 of 50 on 05.10 against 83 844 of 1 940 004 in the host's own facet — a factor of twenty — and **FALSE on all three of the first three records on 07.10**. *The default ordering is not neutral and not even stable, so no page-one rate is a rate of this board.* **`_provenance.third_party()` IS DELIBERATELY NOT CALLED, AND THAT IS A DECISION**: exercised on both record shapes before being used, a field it finds FILLED returns under `third_party_withheld` and one the board never filled under `third_party_absent`, so the label is only true of fields an adapter inspects and does NOT pass on — this adapter passes both employer fields through. *And this board has no third-party contact field to withhold at all: no phone key, no e-mail key, and an `employer.website` filled on 0 of 50 — a present key is not a filled one, and that emptiness is the BOARD's and not ours.* THE ID: `OTk1NzM0IDE3` decodes to `995734 17`, a number and a second segment whose meaning is NOT established and is not guessed; **it is STABLE across page sizes 1, 3 and 5, measured** — *I first read it as changing with the page size, and the discrepancy was my own inspection script printing `ledger_id[:14]`.* *Three advertisements emitted against the host, all Italian and all from GI GROUP S.P.A., so an employer count is not an advertisement count here either. No contact value is reproduced; the description is SCRUBBED and `withheld_fields` is DERIVED and absent when nothing was withheld.* · 2026-10-07 -->
@@ -131,6 +131,12 @@ returned 400 because they carried criteria keys I had INVENTED — `sortSearch`,
 `locationCodes`. The minimal body worked where the richer one failed, and the fix was to read the
 response's own field names instead of guessing more.*
 
+**Corrected 2026-12-09 (#1849): `locationCodes` was NOT invented.** It is the portal's own key,
+read by ab in the search page's chunks (`addLocationsQueryParams(t, e.locationCodes)`,
+`LOCATION_CODES: "locationCodes"`). Sent **alone, as a lowercase array**, beside
+`{resultsPerPage, page}`, it answers: `{"locationCodes":["lt"]}` returns `numberRecords` 3 531.
+The 400 came from the body of three keys, not from this one.
+
 > **The ceiling is DECLARED, which is rare and worth saying plainly:
 > `jvse.max.faj.search.results: '10000'`.** *So «&nbsp;10 000 of 1 940 004 are reachable per
 > query&nbsp;» is the host's own statement, not a limit inferred from a pager — and the facets are
@@ -218,3 +224,31 @@ GET  …/public/statistics/getNumberOfJobs    200, {"numberOfJobs":2603942}
 GET  …/public/properties                    200, jvse.max.faj.search.results 10000
 POST …/public/jv-search/search              200, numberRecords 1 940 004, 32 countries faceted
 ```
+
+## Shipped 2026-12-09 — `eures.py list --country CC` (#1849), and Lithuania walked to its end
+
+**Why:** Lithuania's public employment service (Užimtumo tarnyba, `uzt-lt.md`) serves
+Cloudflare's challenge to our client and to a real tab alike. EURES carries the offers of the
+national public services, so it is the route to Lithuania's.
+
+**The option:**
+- It adds `"locationCodes": [cc, …]` to the body and nothing else. Without it, the body is
+  unchanged.
+- The code is checked first against the unfiltered `POSITION_LOCATION` facet (lowercase, as
+  the host writes it; `NS` «not specified» is not a country). An unknown code is refused, exit
+  2, and never sent.
+- **Country, never NUTS:** all of Lithuania's offers sit under `lt-NS`, and its ten NUTS-3
+  children count 0.
+- **A record whose `locationMap` names no requested country is a gap, never emitted.** If page
+  one has nothing but such records, the filter is taken as ignored and the walk stops.
+- The closing note sets the filtered `numberRecords` beside the facet's count, and calls the
+  walk COMPLETE only when emitted == filtered total ≤ the ceiling. Otherwise exit 6.
+
+**Live, 2026-12-09 10:30:26–10:42:28Z, `eures.py list --country lt`:**
+- the facet counted `lt` 3 531, and the filtered `numberRecords` was 3 531, so they agree;
+- **3 531 emitted over 71 pages of 50, 3 531 distinct `ledger_id`, COMPLETE, exit 0**;
+- every record names LT, and two also name another country (DE, DK);
+- 61 carried a contact in their description, which was scrubbed and declared.
+
+So **LT enters `countries:` on this exercised run.** The other 31 codes of the facet are reachable
+the same way, but they are not declared until each is run.

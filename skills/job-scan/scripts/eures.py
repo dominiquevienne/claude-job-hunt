@@ -2,7 +2,24 @@
 """EURES (`europa.eu`, the EU's own job mobility portal) — a PUBLIC REST API that answers the declared client, three of the host's own totals that DISAGREE, and a ceiling the host PUBLISHES rather than one we infer.
 
   eures.py totals
-  eures.py list [--page-size N] [--max N] [--no-notes]
+  eures.py list [--page-size N] [--max N] [--no-notes] [--country CC ...]
+
+`--country` (#1849, 2026-12-09): THE PORTAL'S OWN KEY, `locationCodes`, read by ab in the
+search page's chunks (`addLocationsQueryParams(t, e.locationCodes)`), sent ALONE as a
+lowercase array beside `{resultsPerPage, page}`. *The 400 of 2026-10-05 came from a body of
+three keys, two of them invented.* Measured 2026-12-09 10:28Z (ab) and 10:29Z (cd): the
+unfiltered `POSITION_LOCATION` facet has 32 codes, `lt` = 3 531, and `{"locationCodes":
+["lt"]}` answers `numberRecords` 3 531 — equal, and under the ceiling, so LT walks to its end.
+- The code is validated against the facet's own codes (lowercase, exactly) by one unfiltered
+  call before any filtered one: an unknown code is refused, exit 2, never sent. The facet's
+  `NS` («not specified») is not a country and is refused with the rest.
+- **Country, never NUTS**: all 3 531 sit under `lt-NS`, and the ten real NUTS-3 children
+  count 0 — a NUTS filter would read nothing everywhere real.
+- **Every emitted record's `locationMap` must name a requested country**; one that does not
+  is a gap, never emitted. *A filter the host silently ignored would return the 1.88 M, and
+  a filter that fails towards EVERYTHING looks like a success.*
+- The closing note sets the filtered `numberRecords` beside the facet's count. The walk is
+  COMPLETE only when emitted == filtered total ≤ ceiling; otherwise exit 6.
 
 THE FIRST USER-VOTED ADAPTER OF THIS REPOSITORY (#1014, one 👍).
 
@@ -388,14 +405,58 @@ def cmd_totals(a):
          f"property `{CEILING_KEY}` — not a number inferred from a pager.")
 
 
+def countries(asked):
+    """`--country lt --country lv` or `--country lt,lv` -> ['lt', 'lv'], order kept, no
+    duplicate. The case is the user's; validation decides whether it is the host's."""
+    out = []
+    for item in asked or []:
+        for c in item.split(","):
+            c = c.strip()
+            if c and c not in out:
+                out.append(c)
+    return out
+
+
+def facet_counts():
+    """The unfiltered `POSITION_LOCATION` facet: {code: count}, codes as the host writes
+    them (lowercase countries, and `NS`)."""
+    rep = as_json(SEARCH, {"resultsPerPage": 1, "page": 1}, what="search")
+    facets = rep.get("facets") if isinstance(rep, dict) else None
+    entries = ((facets or {}).get("POSITION_LOCATION") or {}).get("facetEntriesList") \
+        if isinstance(facets, dict) else None
+    if not isinstance(entries, list) or not entries:
+        die(f"{SEARCH}: no `POSITION_LOCATION` facet in the unfiltered answer, so a country "
+            f"code cannot be checked against the host's own list — the filtered walk is not "
+            f"sent on an unchecked code.", EXIT_PARTIAL)
+    return {e.get("code"): e.get("count") for e in entries if isinstance(e, dict)}
+
+
+def in_countries(jv, codes):
+    lm = jv.get("locationMap")
+    return isinstance(lm, dict) and any(isinstance(k, str) and k.strip().lower() in codes for k in lm)
+
+
 def cmd_list(a):
     cap = ceiling()
     per = max(1, min(a.page_size, 50))
     limite = min(a.max, cap) if a.max else cap
-    vus, page, total, gaps = 0, 1, None, 0
+    codes = countries(getattr(a, "country", None))
+    facet = None
+    if codes:
+        facet = facet_counts()
+        unknown = [c for c in codes if c not in facet or c != c.lower() or c == "ns"]
+        if unknown:
+            known = ", ".join(sorted(c for c in facet if isinstance(c, str) and c == c.lower() and c != "ns"))
+            die(f"--country {', '.join(unknown)}: not a country code of the host's own "
+                f"`POSITION_LOCATION` facet (lowercase, as the host writes them: {known}). "
+                f"**Refused rather than sent** — what the host answers to a code it does not "
+                f"know was never measured.", EXIT_BROKEN)
+    vus, page, total, gaps, outside = 0, 1, None, 0, 0
     while vus < limite:
         reste = limite - vus
         body = {"resultsPerPage": min(per, reste), "page": page}
+        if codes:
+            body["locationCodes"] = list(codes)
         rep = as_json(SEARCH, body, what="search")
         if total is None:
             total = rep.get("numberRecords")
@@ -408,17 +469,42 @@ def cmd_list(a):
             if not isinstance(jv, dict) or not held(jv.get("id")):
                 gaps += 1
                 continue
+            if codes and not in_countries(jv, codes):
+                outside += 1
+                continue
             print(json.dumps(record(jv), ensure_ascii=False))
             vus += 1
             if vus >= limite:
                 break
         page += 1
+        if codes and outside and not vus:
+            note(f"page 1: none of its records named a requested country in `locationMap` — "
+                 f"the filter looks IGNORED by the host, so the walk stops here rather than "
+                 f"read {th(total) if isinstance(total, int) else '?'} records it would not emit.")
+            break
+        if isinstance(total, int) and vus + gaps + outside >= total:
+            break
     fin = ("capped by the host's DECLARED ceiling" if vus >= cap else
            "capped by --max" if a.max and vus >= a.max else
+           "the walk reached the total the host states" if isinstance(total, int) and vus + gaps + outside >= total else
            "the walk ended on an empty page")
     note(f"{th(vus)} advertisement(s) emitted over {page - 1} page(s) of {per}; the host "
          f"states `numberRecords` {th(total) if total else '?'} and DECLARES a ceiling of "
          f"{th(cap)} per query — {fin}.")
+    if codes:
+        fc = sum(facet.get(c) or 0 for c in codes)
+        complete = isinstance(total, int) and total <= cap and vus == total
+        note(f"--country {','.join(codes)}: the filtered `numberRecords` is "
+             f"{th(total) if isinstance(total, int) else '?'} and the unfiltered "
+             f"`POSITION_LOCATION` facet counts {th(fc)} for the same code(s) — "
+             + ("they AGREE" if total == fc else f"they DIFFER by {th((total or 0) - fc)}")
+             + f"; {th(vus)} emitted, so the walk is "
+             + ("COMPLETE." if complete else "NOT complete.")
+             + (f" **{outside} record(s) named no requested country in `locationMap` and were "
+                f"NOT emitted** — the filter is not to be trusted on this run." if outside else ""))
+        partial = bool(outside) or (not complete and not a.max)
+    else:
+        partial = False
     note("**the ledger counts ADVERTISEMENTS, not posts**: `numberOfPosts` summed 156 over "
          "the 50 records of page one with a maximum of 12, so the two counts differ by about "
          "a factor of three. The host's own number travels in `posts` beside each record.")
@@ -435,9 +521,11 @@ def cmd_list(a):
              f"offers live there, while `eures.europa.eu` writes none; this walk paced at "
              f"{WRITTEN_DELAY:.0f} s. **Reading the obvious host would have run five times too "
              "fast, and a false cadence returns no error — it returns an interstitial later.**")
+    if partial:
+        sys.exit(EXIT_PARTIAL)
 
 
-def main():
+def main(argv=None):
     p = argparse.ArgumentParser(
         description="EURES — the EU portal's own public REST API: three of the host's "
                     "totals that disagree, and a ceiling the host declares.")
@@ -448,8 +536,10 @@ def main():
     l.add_argument("--page-size", type=int, default=50)
     l.add_argument("--max", type=int, help="stop after N advertisements")
     l.add_argument("--no-notes", action="store_true")
+    l.add_argument("--country", action="append", metavar="CC",
+                   help="the host's own country code, lowercase (lt, de, el…); repeatable or comma-separated (#1849)")
     l.set_defaults(fn=cmd_list)
-    a = p.parse_args()
+    a = p.parse_args(argv)
     a.fn(a)
 
 
