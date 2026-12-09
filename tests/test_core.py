@@ -81575,5 +81575,99 @@ class TheSudaneseJobSearchNodeListsUnderItsOwnPathAndAdvertsAreUnescapedOnce(uni
         self.assertEqual(rows[0]["country"], "SD")
 
 
+class KarieraReadsItsOwnJobListNeverACv(unittest.TestCase):
+    """**`kariera_cy.py`, 2026-12-09 (#1905).** Kariera (Cyprus): the WordPress / JobMonster list
+    `/jobs/` and `/jobs/page/N/`; each `article.noo_job` gives title, employer, type, places,
+    posted and closing dates; the stated «of N jobs» is a witness, never the denominator."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_kariera_cy", os.path.join(SCRIPTS, "kariera_cy.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _card(pid, slug="odigoi-fortigon", title="Οδηγοί Φορτηγών &amp; Trailers", company="Salamis Shipping Services Ltd",
+              places=("Cyprus",), closing="January 8, 2027", posted="2026-12-08T15:18:04+02:00"):
+        locs = "".join(f'<a href="https://kariera.com.cy/job-location/x/"><em>{p}</em></a>' for p in places)
+        return (f'<article class="loadmore-item noo_job style-1 post-{pid} type-noo_job status-publish" data-url="https://kariera.com.cy/jobs/{slug}/" data-marker="false">'
+                f'<h3 class="loop-item-title notranslate"> <a href="https://kariera.com.cy/jobs/{slug}/" title="x">{title}</a> </h3>'
+                f'<p class="content-meta"><span class="job-company" > <a href="https://kariera.com.cy/employers/s/"><span >{company}</span></a> </span>'
+                f'<span class="job-type"><a href="/job-type/full-time/"><i></i><span>Full Time</span></a></span>'
+                f'<span class="job-location" itemprop="jobLocation"> <i></i> {locs} </span>'
+                f'<span class="job-date"> <time class="entry-date" datetime="{posted}"> <i></i> <span class="job-date__closing"> {closing} </span> </time> </span>'
+                f'<span class="job-category"> <i></i> <a href="/job-category/drivers/" title="x"> Drivers</a> </span></p>'
+                f'<div class="job-description">Call 99 123456 or hr@salamis.com.cy</div></article>')
+
+    def _page(self, cards, stated=234):
+        return f'<html><span>Showing 1&ndash;10 of {stated} jobs</span>' + "".join(cards) + "</html>"
+
+    def _run(self, mod, pages, n=3, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (500, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_pages_the_record_and_the_end(self):
+        mod = self._mod()
+        L = mod.LIST
+        P2, P3 = L + "page/2/", L + "page/3/"
+        recs, raw, err, code, asked = self._run(mod, {
+            L: (200, self._page([self._card(102666), self._card(102600, slug="b", places=("Limassol", "Nicosia"), closing="soon", company="")])),
+            P2: (200, self._page([self._card(102600, slug="b"), self._card(102500, slug="c")], stated=240)),
+            P3: (404, "")}, n=5)
+        self.assertEqual((code, asked), (0, [L, P2, P3]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["job_type"], a["locations"], a["posted"], a["closes"], a["category"], a["country"]),
+                         ("kariera:102666", "https://kariera.com.cy/jobs/odigoi-fortigon/", "Οδηγοί Φορτηγών & Trailers", "Salamis Shipping Services Ltd",
+                          "Full Time", ["Cyprus"], "2026-12-08", "2027-01-08", "Drivers", "CY"))
+        self.assertEqual((recs[1]["locations"], recs[1]["closes"], recs[1]["employer"]), (["Limassol", "Nicosia"], None, None))
+        self.assertEqual([r["id"] for r in recs], ["102666", "102600", "102500"])
+        for s in ("99 123456", "@", "job-description", "Call"):
+            self.assertNotIn(s, raw)
+        self.assertIn("2 page(s) read, 3 distinct ad(s) — a declared sample (--pages 5); the board states 234 jobs, never this run's denominator.", err)
+
+    def test_failures_the_reread_and_limit(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, "<html>nothing</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [L, L], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._card(1)])), L + "page/2/": (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._card(1), self._card(2, slug="b", title=" ")])), L + "page/2/": (404, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**1 unreadable**", err)
+        self.assertNotIn("page failed", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._card(1)])), L + "page/2/": (200, "<html></html>")})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("**page failed** — page 2: no job card", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._card(1), self._card(2, slug="b")]))}, n=1, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct ad(s)", err)
+
+    def test_contacts_and_dates(self):
+        mod = self._mod()
+        for phone in ("99 123456", "+357 99 123456", "22-123456"):
+            r = mod.record("noo_job post-1", "https://kariera.com.cy/jobs/a/", self._card(1, title=f"Driver call {phone}", company="Firm hr@firm.com.cy"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        self.assertIsNone(mod.record("noo_job", "u", self._card(1)))
+        self.assertEqual([mod.iso(s) for s in ("January 8, 2027", "8 January 2027", "", None)], ["2027-01-08", None, None, None])
+        r = mod.record("noo_job post-1", "u", self._card(1, title="Driver from 2026-12-15", posted="yesterday"))
+        self.assertEqual((r["title"], r.get("withheld_fields"), r["posted"]), ("Driver from 2026-12-15", None, None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
