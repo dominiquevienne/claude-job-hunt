@@ -28,10 +28,10 @@ ClaudeBot because its group allows more. Under `*`, read rule by rule on the exa
 other `$`-allowed list pages the rules name), and nothing past it. «7,293» is the board's
 count, not ours to reach. There is no crawl-delay.
 
-**A defect of the guard, measured here:** on origin/main 94134e2d, `allowed('www.trademe.co.nz',
+**A question on the guard (the owner's Q41, #1965), measured here:** on origin/main 94134e2d, `allowed('www.trademe.co.nz',
 '/a/jobs/accounting?page=2')` returns **True** with `group: claudebot`. `identity()` shows
-`claude-user` refused under `*` by `/a/*page=`, yet picks the token `claudebot`. Reported to
-the pilot; no `?page=` URL was fetched.
+`claude-user` refused under `*` by `/a/*page=`, yet picks the token `claudebot`. Until Q41 is
+answered, the prudent form holds; no `?page=` URL was fetched.
 
 **The record**, per advert: the listing URL carries category, sub-category, region, district,
 work type and the listing id. The title, employer and salary are as rendered. Descriptions and
