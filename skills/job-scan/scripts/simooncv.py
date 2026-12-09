@@ -56,7 +56,7 @@ SITEMAP = f"{ROOT}/sitemap-offres.xml"
 PAYS = re.compile(r"^[a-z][a-z-]*$")
 # The country code of each slug EXERCISED live; any other slug is read, with `country: null`,
 # never a guessed code. Niger 2026-12-07 (#1571); Congo-Brazzaville 2026-12-08.
-ISO = {"niger": "NE", "congo-brazzaville": "CG"}
+ISO = {"niger": "NE", "congo-brazzaville": "CG", "gabon": "GA", "burkina-faso": "BF"}
 PUSH = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)')
 LOC = re.compile(r"<loc>\s*([^<\s]+)\s*</loc>")
 OFFER_LOC = re.compile(r"^https://simoon-cv\.com/emplois/offre/[^/?#]*-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$")
