@@ -82392,5 +82392,40 @@ class BongThomReadsTheSitesOwnFeedAndEachAdvertsClosingDate(unittest.TestCase):
         self.assertEqual([r["id"] for r in recs], ["1"])
         self.assertIn("HTTP 404", err); self.assertEqual(code, mod.EXIT_PARTIAL)
 
+
+class TaleezAdGuardsTheHostItReadsAndNeedsNoTenant(unittest.TestCase):
+    """2026-12-09 (#1934): `taleez.py ad <slug>` crashed on every call since 2026-09-02 — its
+    guard read `a.tenant`, which the `ad` subparser never defines. It now guards the host of
+    AD_URL, the page it actually reads."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t_taleez_ad", os.path.join(SCRIPTS, "taleez.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _run(self, mod, sweep):
+        asked = []
+        mod.robots_verdict = lambda host: (asked.append(host) or {"host": host, "sweep": sweep, "reason": "refused (test)."})
+        mod.fetch = lambda url, as_json=False: "<html></html>"
+        mod.ad_fields = lambda slug, page: {"title": "T"}
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_ad(argparse.Namespace(slug="1cpmqsf"))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, out.getvalue(), asked
+
+    def test_an_ad_is_read_with_the_slug_alone_and_the_platform_host_is_guarded(self):
+        code, out, asked = self._run(self._mod(), True)
+        self.assertEqual((code, asked), (0, ["taleez.com"]))
+        self.assertEqual(json.loads(out)["url"], "https://taleez.com/apply/1cpmqsf")
+
+    def test_a_refusal_of_that_host_stops_the_read(self):
+        code, out, asked = self._run(self._mod(), False)
+        self.assertEqual((code, out), (7, ""))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
