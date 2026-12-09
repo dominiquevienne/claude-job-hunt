@@ -80,3 +80,11 @@ declares.** *`countries:` carries GA alone, because GA is what was asked and
 what the Gabon page names; the index covering 137 countries is recorded here
 and claimed nowhere.* **A card that claimed 137 would add this host to 137
 denominators on the strength of one page's question.**
+
+## The walk's stop rule changed, 2026-12-09 (#1957)
+
+Until 2026-12-09 the walk stopped after 10 expired adverts in a row. Two full walks the same
+day showed that rule losing open adverts behind runs of expired ones (Guinea: 76 open, the old
+rule stopped at 14). **The walk now stops at the first list card whose «Posté le» is more than
+180 days old** (`--days N` widens it). Remeasured under it, `goafrica.py jobs --country ga`,
+17:06:52–17:07:04Z, exit 0: 0 open today — the first advert of the list (newest first), job-21039, posted 2026-07-14, closing None. A zero is the section's state, not a failure. The list states 24 résultats (every date); 1 list page(s), 5 advert page(s) read: 0 expired, 5 without a deadline (not emitted), 0 unreadable; stopped: the first card posted before 2026-06-12 (job-17919, 2026-03-18), a window of 180 days.

@@ -75470,8 +75470,9 @@ class HhMdIsWalkedOnItsCatalogueAgainstTheCountsItStates(unittest.TestCase):
 class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
     """#1572 (owner's Q14, pilot's ruling of 2026-12-08). The list counts every advert ever
     posted («776 résultats»), shows no deadline, and is ordered by POSTING date; each
-    advert's page carries `validThrough`. Only open adverts are emitted; the walk stops after
-    STOP_AFTER_EXPIRED expired in a row, not at the first one; zero open exits 0."""
+    advert's page carries `validThrough`. Only open adverts are emitted; the walk stops at the
+    first CARD posted more than WINDOW_DAYS ago (#1957, its «Posté le»), not at the first expired
+    advert; zero open exits 0. Card markup as measured on /gn/emploi, 2026-12-09."""
 
     TODAY = datetime.date(2026, 12, 8)
 
@@ -75482,9 +75483,13 @@ class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
         return m
 
     @staticmethod
-    def _list(ids, cc="ne", stated=None):
+    def _list(ids, cc="ne", stated=None, posted=None):
+        posted = posted or {}
         links = "".join(
             f'<a class="stretched-link" href="https://www.goafricaonline.com/{cc}/emploi/job-{i}-poste-{i}">P{i}</a>'
+            + (f' <!--[0--><div class="[grid-area:date]"><i class="tnp tnp-clock"></i> Posté le {posted.get(i, "1 déc. 2026")}</div>'
+               if posted.get(i, "") is not None else "")
+            +
             f'<a href="https://www.goafricaonline.com/{cc}/emploi/job-{i}-poste-{i}">again</a>' for i in ids)
         return f"<div>{stated if stated is not None else len(ids)} résultats</div>{links}"
 
@@ -75524,31 +75529,63 @@ class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
         self.assertNotIn("+227", json.dumps(out))
         self.assertEqual(out[0]["description_chars"], len("Appelez le +227 90 12 34 56"))
 
-    def test_the_walk_stops_after_the_declared_run_of_expired_adverts(self):
+    def test_open_adverts_behind_a_long_run_of_expired_ones_are_reached(self):
+        """Guinea, 2026-12-09: the old bound (10 expired in a row) stopped at 14 of 76 open."""
         m = self._m()
         ids = [str(100 - k) for k in range(25)]
         ads = {i: self._ad(i, "2026-05-01") for i in ids}
+        ads["76"] = self._ad("76", "2030-07-11")
         get, asked = self._site({"/ne/emploi": self._list(ids)}, ads)
         out, rep = m.walk("ne", get, self.TODAY)
-        self.assertEqual(out, [])
-        self.assertEqual(rep["read"], m.STOP_AFTER_EXPIRED)
-        self.assertEqual(len(asked), 1 + m.STOP_AFTER_EXPIRED)
-        self.assertIn("in a row", rep["stopped"])
+        self.assertEqual([r["id"] for r in out], ["76"])
+        self.assertEqual((rep["read"], rep["expired"]), (25, 24))
+
+    def test_the_walk_stops_at_the_first_card_older_than_the_window(self):
+        m = self._m()
+        ids = ["50", "49", "48", "47"]
+        posted = {"50": "3 déc. 2026", "49": "11 juin 2026", "48": "10 juin 2026", "47": "1 janv. 2025"}
+        ads = {i: self._ad(i, "2027-01-01") for i in ids}
+        get, asked = self._site({"/ne/emploi": self._list(ids, posted=posted)}, ads)
+        out, rep = m.walk("ne", get, self.TODAY)          # cut = 2026-06-11
+        self.assertEqual([r["id"] for r in out], ["50", "49"])
+        self.assertFalse([u for u in asked if "job-48-" in u or "job-47-" in u])
+        self.assertIn("before 2026-06-11 (job-48, 2026-06-10), a window of 180 days", rep["stopped"])
+        out, rep = m.walk("ne", get, self.TODAY, days=9999)
+        self.assertEqual([r["id"] for r in out], ["50", "49", "48", "47"])
+
+    def test_a_card_whose_date_does_not_read_is_read_not_a_stop(self):
+        m = self._m()
+        page = self._list(["9", "7", "8"], posted={"9": "3 décembre 2026", "7": None, "8": "1 janv. 2020"})
+        self.assertEqual(m.card_dates(page, "ne"), {"9": None, "7": None, "8": datetime.date(2020, 1, 1)})
+        get, asked = self._site({"/ne/emploi": page}, {"9": self._ad(9, "2027-01-01"), "7": self._ad(7, "2027-01-02")})
+        out, rep = m.walk("ne", get, self.TODAY)
+        self.assertEqual([r["id"] for r in out], ["9", "7"], "a card with no date never takes the next card's")
+        self.assertEqual(rep["undated_cards"], 2)
 
     def test_zero_open_says_so_and_exits_zero(self):
         m = self._m()
-        ids = [str(20149 - k) for k in range(m.STOP_AFTER_EXPIRED)]
-        get, _ = self._site({"/ne/emploi": self._list(ids, stated=776)},
-                            {i: self._ad(i, "2026-05-18") for i in ids})
+        # Niger, 2026-12-08: the newest card, job-20149, was posted 12 May 2026 — before the window.
+        ids = [str(20149 - k) for k in range(10)]
+        get, asked = self._site({"/ne/emploi": self._list(ids, stated=776, posted={i: "12 mai 2026" for i in ids})},
+                                {i: self._ad(i, "2026-05-18") for i in ids})
         m.fetch = get
         err, out = io.StringIO(), io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
-            m.cmd_jobs(argparse.Namespace(country="ne", limit=None))
+            m.cmd_jobs(argparse.Namespace(country="ne", limit=None, days=m.WINDOW_DAYS))
         self.assertEqual(out.getvalue(), "")
+        self.assertEqual(len(asked), 1)
         self.assertIn("0 open today", err.getvalue())
-        self.assertIn("job-20149", err.getvalue())
-        self.assertIn("closing 2026-05-18", err.getvalue())
+        self.assertIn("the newest card, job-20149, was posted 2026-05-12, before the window", err.getvalue())
         self.assertIn("776 résultats", err.getvalue())
+        # Inside the window, the advert's own deadline is named.
+        get, _ = self._site({"/ne/emploi": self._list(ids[:1], stated=1, posted={ids[0]: "1 déc. 2026"})},
+                            {ids[0]: self._ad(ids[0], "2026-12-05")})
+        m.fetch = get
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            m.cmd_jobs(argparse.Namespace(country="ne", limit=None, days=m.WINDOW_DAYS))
+        self.assertIn("0 open today", err.getvalue())
+        self.assertIn("closing 2026-12-05", err.getvalue())
 
     def test_a_list_without_its_stated_count_is_a_misreading(self):
         m = self._m()
@@ -82208,6 +82245,35 @@ class GoAfricasMaliInstanceReadsOnlyItsOwnCountrysAdverts(unittest.TestCase):
         self.assertEqual(sorted(r["id"] for r in out), ["30", "31"])
         self.assertEqual({r["country"] for r in out}, {"ML"})
         self.assertTrue(all("/ml/emploi" in u for u in asked), asked)
+
+    def test_the_six_instances_of_1957_1968_1987_read_their_own_list(self):
+        """2026-12-09: bj, bi, tg (#1957), cm, gn (#1968), bf (#1987), each measured on its own
+        `/<cc>/emploi` before it was declared."""
+        g = self._G()
+        m = g._m()
+        for cc, iso in (("bj", "BJ"), ("bi", "BI"), ("tg", "TG"), ("cm", "CM"), ("gn", "GN"), ("bf", "BF")):
+            with self.subTest(cc=cc):
+                get, asked = g._site({m.list_url(cc, 1): g._list([41], cc=cc, stated=1)}, {"41": g._ad(41, "2027-01-02")})
+                out, rep = m.walk(cc, get, datetime.date(2026, 12, 9))
+                self.assertEqual([(r["id"], r["country"]) for r in out], [("41", iso)])
+                self.assertTrue(all(f"/{cc}/emploi" in u for u in asked), asked)
+        self.assertNotIn("sn", m.COUNTRIES)
+
+    # The first card of each new instance's page 1, VERBATIM (`fetch-body.py`, Claude-User,
+    # 2026-12-09 17:09Z; gn 15:2xZ): its id, its own country path and its «Posté le».
+    REAL_FIRST_CARDS = json.loads('{"bj": "<a class=\\"font-bold text-20/[26.02px] text-gray-800 stretched-link hover:no-underline hover:text-link cursor-pointer [grid-area:title]\\" href=\\"https://www.goafricaonline.com/bj/emploi/job-23499-chef-d-atelier-responsable-technique\\" data-sveltekit-reload=\\"false\\">Chef d\'atelier/ Responsable technique</a> <!--[0--><div class=\\"flex gap-[8px] items-center text-gray-650 text-12/[16px] font-medium whitespace-nowrap [grid-area:date]\\"><i class=\\"tnp tnp-clock\\"></i> Posté le 3 déc. 2026</div>", "bi": "<a class=\\"font-bold text-20/[26.02px] text-gray-800 stretched-link hover:no-underline hover:text-link cursor-pointer [grid-area:title]\\" href=\\"https://www.goafricaonline.com/bi/emploi/job-21812-recrutement-oiipc-canada\\" data-sveltekit-reload=\\"false\\">RECRUTEMENT OIIPC CANADA</a> <!--[0--><div class=\\"flex gap-[8px] items-center text-gray-650 text-12/[16px] font-medium whitespace-nowrap [grid-area:date]\\"><i class=\\"tnp tnp-clock\\"></i> Posté le 20 août 2026</div>", "tg": "<a class=\\"font-bold text-20/[26.02px] text-gray-800 stretched-link hover:no-underline hover:text-link cursor-pointer [grid-area:title]\\" href=\\"https://www.goafricaonline.com/tg/emploi/job-23682-business-development-manager-hf\\" data-sveltekit-reload=\\"false\\">BUSINESS DEVELOPMENT MANAGER (H/F)</a> <!--[0--><div class=\\"flex gap-[8px] items-center text-gray-650 text-12/[16px] font-medium whitespace-nowrap [grid-area:date]\\"><i class=\\"tnp tnp-clock\\"></i> Posté le 9 déc. 2026</div>", "cm": "<a class=\\"font-bold text-20/[26.02px] text-gray-800 stretched-link hover:no-underline hover:text-link cursor-pointer [grid-area:title]\\" href=\\"https://www.goafricaonline.com/cm/emploi/job-23676-recherche-d-investisseurs\\" data-sveltekit-reload=\\"false\\">Recherche d’investisseurs </a> <!--[0--><div class=\\"flex gap-[8px] items-center text-gray-650 text-12/[16px] font-medium whitespace-nowrap [grid-area:date]\\"><i class=\\"tnp tnp-clock\\"></i> Posté le 9 déc. 2026</div>", "gn": "<a class=\\"font-bold text-20/[26.02px] text-gray-800 stretched-link hover:no-underline hover:text-link cursor-pointer [grid-area:title]\\" href=\\"https://www.goafricaonline.com/gn/emploi/job-23345-finance-manager-hf\\" data-sveltekit-reload=\\"false\\">Finance Manager H/F</a> <!--[0--><div class=\\"flex gap-[8px] items-center text-gray-650 text-12/[16px] font-medium whitespace-nowrap [grid-area:date]\\"><i class=\\"tnp tnp-clock\\"></i> Posté le 10 nov. 2026</div>", "bf": "<a class=\\"font-bold text-20/[26.02px] text-gray-800 stretched-link hover:no-underline hover:text-link cursor-pointer [grid-area:title]\\" href=\\"https://www.goafricaonline.com/bf/emploi/job-21191-formation-certifiante-montage-et-gestion-de-projets-de-developpement-a-ouagadougou-burkina-faso\\" data-sveltekit-reload=\\"false\\">Formation certifiante : Montage et Gestion de Projets de Développement à Ouagadougou, Burkina Faso </a> <!--[0--><div class=\\"flex gap-[8px] items-center text-gray-650 text-12/[16px] font-medium whitespace-nowrap [grid-area:date]\\"><i class=\\"tnp tnp-clock\\"></i> Posté le 22 oct. 2026</div>"}')
+
+    def test_a_real_first_card_of_each_instance_reads_its_id_and_its_date(self):
+        m = self._G()._m()
+        want = {"bj": ("23499", datetime.date(2026, 12, 3)), "bi": ("21812", datetime.date(2026, 8, 20)),
+                "tg": ("23682", datetime.date(2026, 12, 9)), "cm": ("23676", datetime.date(2026, 12, 9)),
+                "gn": ("23345", datetime.date(2026, 11, 10)), "bf": ("21191", datetime.date(2026, 10, 22))}
+        for cc, (jid, day) in want.items():
+            with self.subTest(cc=cc):
+                frag = self.REAL_FIRST_CARDS[cc]
+                self.assertEqual([i for i, _ in m.cards(frag, cc)], [jid])
+                self.assertEqual(m.card_dates(frag, cc), {jid: day})
+                self.assertEqual(m.cards(frag, "ne"), [])
 
 
 class UradpraceWithholdsAContactNameWrittenInTheProseOfItsDescription(unittest.TestCase):

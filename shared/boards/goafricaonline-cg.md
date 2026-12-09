@@ -9,5 +9,13 @@
 <!-- witness: «15 résultats» on `/cg/emploi`, and each advert's own JSON-LD `validThrough` · 2026-12-08 -->
 
 **The same adapter as Niger and Gabon (#1572):** it reads the adverts still open, newest
-first, and stops after 10 expired in a row. Congo's section was found in the site's own
+first, and stopped (until 2026-12-09, see below) after 10 expired in a row. Congo's section was found in the site's own
 menu of 21 country sections, read on `/cg/emploi`. It was not composed.
+
+## The walk's stop rule changed, 2026-12-09 (#1957)
+
+Until 2026-12-09 the walk stopped after 10 expired adverts in a row. Two full walks the same
+day showed that rule losing open adverts behind runs of expired ones (Guinea: 76 open, the old
+rule stopped at 14). **The walk now stops at the first list card whose «Posté le» is more than
+180 days old** (`--days N` widens it). Remeasured under it, `goafrica.py jobs --country cg`,
+17:07:04–17:07:12Z, exit 0: 0 open today — the first advert of the list (newest first), job-23125, posted 2026-10-28, closing 2026-11-30. A zero is the section's state, not a failure. The list states 15 résultats (every date); 1 list page(s), 3 advert page(s) read: 3 expired, 0 without a deadline (not emitted), 0 unreadable; stopped: the first card posted before 2026-06-12 (job-16477, 2026-02-09), a window of 180 days.
