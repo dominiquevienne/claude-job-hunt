@@ -80661,5 +80661,177 @@ class PublicjobsWalksItsOleeoBoardByItsOwnNextLinks(unittest.TestCase):
         self.assertIsNone(mod.day("soon"))
 
 
+class AjiraEmitsTheNoticesOpenByTheDeadlineTheyState(unittest.TestCase):
+    """#1880: `ajira.py` walks the archive's vacancy notices newest first, reads each PDF's
+    «Mwisho wa kutuma maombi … tarehe» or «Deadline for application is …», emits the notice while
+    that date is today or later in Tanzania, names what it could not read, and stops at the first
+    notice older than its window without fetching it."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1880_aj", os.path.join(SCRIPTS, "ajira.py"))
+        m = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, SCRIPTS)
+        spec.loader.exec_module(m)
+        return m
+
+    @staticmethod
+    def _pdf(lines):
+        """A one-page document whose WinAnsi text is `lines`, one run per line; [] gives no text layer."""
+        stream = b"\n".join(b"BT /F1 10 Tf 1 0 0 1 40 %d Tm (%s) Tj ET" % (800 - 20 * i, t.encode("latin-1"))
+                            for i, t in enumerate(lines)) or b"0 0 m 10 10 l S"
+        widths = b"[" + b" ".join(b"500" for _ in range(32, 123)) + b"]"
+        objs = {
+            1: b"<</Type/Catalog/Pages 2 0 R>>",
+            2: b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+            3: b"<</Type/Page/Parent 2 0 R/Resources<</Font<</F1 5 0 R>>>>/Contents 4 0 R>>",
+            4: b"<</Length %d>>\nstream\n%s\nendstream" % (len(stream), stream),
+            5: b"<</Type/Font/Subtype/TrueType/BaseFont/AAAAAA+Arial/Encoding/WinAnsiEncoding/FirstChar 32/LastChar 122/Widths 6 0 R>>",
+            6: widths,
+        }
+        out = b"%PDF-1.4\n"
+        for num in sorted(objs):
+            out += b"%d 0 obj\n%s\nendobj\n" % (num, objs[num])
+        return out + b"trailer<</Root 1 0 R>>\n%%EOF"
+
+    @staticmethod
+    def _item(n, title, published):
+        return {"id": "id-%d" % n, "title": title, "description": "", "category": "vacancies",
+                "published_at": published + "T09:00:00Z", "attachment_name": "x.pdf", "attachment_ext": "pdf",
+                "download_token": "tok-%d" % n}
+
+    def _site(self, m, pages, pdfs, total=None):
+        site = {}
+        n_items = sum(len(p) for p in pages)
+        for i, items in enumerate(pages, 1):
+            body = {"status": "success", "data": {"items": items, "limit": 10, "page": i,
+                                                  "total_items": total or n_items, "total_pages": len(pages)}}
+            site["%s/archive?page=%d&limit=10&category=vacancies" % (m.API, i)] = (200, json.dumps(body))
+        for n, raw in pdfs.items():
+            site["%s/vacancies/attachment/token/tok-%d/download" % (m.API, n)] = (200, raw)
+        return site
+
+    def _run(self, m, site, today="2026-12-09"):
+        asked = []
+
+        def get(url, binary=False):
+            asked.append(url)
+            return site.get(url, (404, b"" if binary else ""))
+        out, err = io.StringIO(), io.StringIO()
+        rc = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=None), get, today=today)
+            except SystemExit as e:
+                rc = e.code
+        return rc, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    SW = "10. Mwisho wa kutuma maombi ya kazi ni tarehe %s."
+
+    def test_an_open_notice_is_emitted_with_its_deadline_and_a_past_one_is_not(self):
+        m = self._m()
+        site = self._site(m, [[self._item(1, "TANGAZO LA NAFASI ZA KAZI HALMASHAURI YA WILAYA YA\nSUMBAWANGA", "2026-12-08"),
+                               self._item(2, "TANGAZO LA NAFASI ZA KAZI SHIRIKA LA POSTA", "2026-11-17")]],
+                          {1: self._pdf(["TANGAZO LA NAFASI ZA KAZI", self.SW % "18 Desemba, 2026"]),
+                           2: self._pdf(["Deadline for application is 30 November, 2026;"])}, total=1566)
+        rc, recs, err, _ = self._run(m, site)
+        self.assertIsNone(rc, err)
+        self.assertEqual(len(recs), 1)
+        r = recs[0]
+        self.assertEqual((r["closes"], r["published"], r["ledger_id"]), ("2026-12-18", "2026-12-08", "ajira:id-1"))
+        self.assertEqual(r["title"], "TANGAZO LA NAFASI ZA KAZI HALMASHAURI YA WILAYA YA SUMBAWANGA")
+        self.assertEqual(r["employer"], "HALMASHAURI YA WILAYA YA SUMBAWANGA")
+        self.assertEqual(r["url"], m.API + "/vacancies/attachment/token/tok-1/download")
+        self.assertIn("1 notice(s) emitted", err)
+        self.assertIn("2 notice(s) published since 2026-10-10 read, on 1 archive page(s) of «1566»", err)
+        self.assertIn("1 past their deadline", err)
+
+    def test_a_deadline_on_the_day_itself_is_still_open(self):
+        m = self._m()
+        site = self._site(m, [[self._item(1, "TANGAZO LA NAFASI ZA KAZI DIT", "2026-11-30")]],
+                          {1: self._pdf([self.SW % "9 Desemba, 2026"])})
+        _rc, recs, _err, _ = self._run(m, site)
+        self.assertEqual([r["closes"] for r in recs], ["2026-12-09"])
+        _rc, recs, _err, _ = self._run(m, site, today="2026-12-10")
+        self.assertEqual(recs, [])
+
+    def test_every_measured_form_of_the_deadline_sentence_reads_and_the_relative_one_does_not(self):
+        m = self._m()
+        d = datetime.date
+        for text, want in (
+                ("Mwisho wa kutuma maombi ya kazi ni tarehe 18 Desemba, 2026.", d(2026, 12, 18)),
+                ("Mwisho wa kutuma maombi ya kazi ni tarehe 20/09/2026 xii", d(2026, 9, 20)),
+                ("Deadline for application is 14th December, 2026", d(2026, 12, 14)),
+                ("Deadline for application is 03rd November, 2026", d(2026, 11, 3)),
+                ("Mwisho wakutuma maombi ya kazi nitarehe26 Novemb a,202 6", d(2026, 11, 26)),
+                ("Mwisho wakutuma maombi ya kazini tarehe 20 Novemba, 2026", d(2026, 11, 20)),
+                ("Mwisho wa kutuma maombi ni tarehe 19 November, 2026, xiii", d(2026, 11, 19)),
+                ("Mwisho wa kutuma maombi ni tarehe 24 Agosti, 2026", d(2026, 8, 24)),
+                ("Mwisho wa kutuma maombi ni tarehe 1 Machi, 2027", d(2027, 3, 1))):
+            self.assertEqual(m.deadlines(text), [want], text)
+        self.assertEqual(m.deadlines("the deadline for submitting applications is two weeks from the date of "
+                                     "advertisement 4"), [])
+        self.assertEqual(m.deadlines("Kumb.Na.SDC/L.40/19/81 08 Desemba, 2026 TANGAZO"), [], "a dated letterhead is no deadline")
+        self.assertEqual(m.deadlines("Mwisho wa kutuma maombi ni tarehe 20/09/2026 (tangazo la 8 Septemba, 2026)"),
+                         [d(2026, 9, 20)], "the first date after the cue is the deadline, whatever its form")
+
+    def test_a_notice_without_a_readable_deadline_or_text_is_named_and_not_emitted(self):
+        m = self._m()
+        site = self._site(m, [[self._item(1, "TANGAZO LA NAFASI ZA KAZI ZA MKATABA CHUO CHA ELIMU (CBE)", "2026-10-15"),
+                               self._item(2, "TANGAZO LA NAFASI ZA KUJITOLEA DART", "2026-11-21")]],
+                          {1: self._pdf(["the deadline for submitting applications is two weeks from the date of advertisement"]),
+                           2: self._pdf([])})
+        rc, recs, err, _ = self._run(m, site)
+        self.assertIsNone(rc, err)
+        self.assertEqual(recs, [])
+        self.assertIn("1 with no deadline we could read, NOT emitted: ['TANGAZO LA NAFASI ZA KAZI ZA MKATABA CHUO CHA ELIMU (CBE)']", err)
+        self.assertIn("1 PDF(s) with no text layer, NOT emitted: ['TANGAZO LA NAFASI ZA KUJITOLEA DART']", err)
+
+    def test_the_walk_stops_at_the_first_notice_older_than_its_window_without_fetching_it(self):
+        m = self._m()
+        p1 = [self._item(i, "TANGAZO LA NAFASI ZA KAZI A%d" % i, "2026-11-%02d" % (20 - i)) for i in range(10)]
+        p2 = [self._item(20, "TANGAZO LA NAFASI ZA KAZI NDANI", "2026-10-10"),
+              self._item(21, "TANGAZO LA NAFASI ZA KAZI NJE", "2026-10-09")]
+        p3 = [self._item(30, "TANGAZO LA NAFASI ZA KAZI ZAMANI", "2026-08-01")]
+        pdfs = {n: self._pdf([self.SW % "20 Desemba, 2026"]) for n in list(range(10)) + [20, 21, 30]}
+        rc, recs, err, asked = self._run(m, self._site(m, [p1, p2, p3], pdfs))
+        self.assertIsNone(rc, err)
+        self.assertEqual(len(recs), 11, "the notice published exactly 60 days ago is still read")
+        self.assertNotIn(m.API + "/vacancies/attachment/token/tok-21/download", asked)
+        self.assertNotIn(m.API + "/archive?page=3&limit=10&category=vacancies", asked)
+
+    def test_a_notice_that_fails_to_download_makes_the_run_partial(self):
+        m = self._m()
+        site = self._site(m, [[self._item(1, "TANGAZO LA NAFASI ZA KAZI A", "2026-12-01"),
+                               self._item(2, "TANGAZO LA NAFASI ZA KAZI B", "2026-12-01")]],
+                          {1: self._pdf([self.SW % "18 Desemba, 2026"])})
+        rc, recs, err, _ = self._run(m, site)
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertEqual(len(recs), 1)
+        self.assertIn("failed: [('TANGAZO LA NAFASI ZA KAZI B', 404)]", err)
+
+    def test_an_archive_that_is_not_its_json_is_broken_not_empty(self):
+        m = self._m()
+        url = m.API + "/archive?page=1&limit=10&category=vacancies"
+        rc, recs, err, _ = self._run(m, {url: (200, "<!DOCTYPE html><html><div id=__nuxt></div></html>")})
+        self.assertEqual(rc, m.EXIT_BROKEN)
+        self.assertIn("not the archive's JSON", err)
+
+    def test_today_is_tanzanias_day(self):
+        m = self._m()
+        utc = datetime.timezone.utc
+        self.assertEqual(m.tanzania_today(datetime.datetime(2026, 12, 9, 20, 59, tzinfo=utc)), "2026-12-09")
+        self.assertEqual(m.tanzania_today(datetime.datetime(2026, 12, 9, 21, 0, tzinfo=utc)), "2026-12-10")
+        self.assertEqual(m.tanzania_today(datetime.datetime(2026, 7, 9, 21, 0, tzinfo=utc)), "2026-07-10", "no daylight saving")
+
+    def test_a_contact_in_the_title_is_withheld_and_declared(self):
+        m = self._m()
+        site = self._site(m, [[self._item(1, "TANGAZO LA NAFASI ZA KAZI XYZ hr@xyz.go.tz", "2026-12-08")]],
+                          {1: self._pdf([self.SW % "18 Desemba, 2026"])})
+        _rc, recs, _err, _ = self._run(m, site)
+        self.assertNotIn("hr@xyz.go.tz", json.dumps(recs))
+        self.assertTrue(recs[0].get("contacts_withheld"))
+        self.assertIn("e-mail", recs[0]["withheld_fields"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
