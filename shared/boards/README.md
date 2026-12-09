@@ -808,7 +808,7 @@ board being covered and a card naming it.
 | rabota.kz (Kazakhstan) | `rabota-kz.md` | **Adapter `rabotakz.py` SHIPPED 2026-12-08 (#1830): the whole list through its numbered pages — 7 474 vacancies emitted + 420 index entries without a record = the 7 894 it states**; no vacancy page, no description, no CV | — |
 | NZ Government Jobs (New Zealand) | `jobs-govt-nz.md` | **Adapter `jobsgovtnz.py` SHIPPED 2026-12-08 (#1839): the public service's results and its own pager form — 1 366 read against the 1 366 stated**; no vacancy page | — |
 | Агенција за вработување (North Macedonia) | `av-gov-mk.md` | **Measured 2026-12-09 (#1855): the public employment service — 6 offers on page 1, «Страна 1 од 100»; the rest behind a DevExpress callback, not built** | — |
-| Apliciraj.mk (North Macedonia) | `apliciraj.md` | **Adapter `apliciraj.py` SHIPPED 2026-12-09 (#1856): the whole active list through the pager's own links — 28 ads on 2 pages, no count stated** | — |
+| Apliciraj.mk (North Macedonia) | `apliciraj.md` | **Adapter `apliciraj.py` SHIPPED 2026-12-09 (#1856): the whole active list through the pager's own links, plus its premium box — 31 ads (28 + 3) on 2 pages, no count stated** | — |
 | HR.am (Armenia) | `hr-am.md` | **Adapter `hrge.py --tenant 21` SHIPPED 2026-12-09 (#1854): tenant 21 of the HR.ge platform — 54 = «totalCount» 54 on one page** | — |
 | e-work.am (Armenia) | `e-work-am.md` | **Measured 2026-12-09 (#1854): the public employment platform — rules file and root time out; no list read** | — |
 | PunaJuaj (Albania) | `punajuaj.md` | **Adapter `punajuaj.py` SHIPPED 2026-12-08 (#1853): the whole list, 664 = 664 on 23 pages — most of it old: `--max-age 60` emits 131, 533 older counted and never emitted** | — |

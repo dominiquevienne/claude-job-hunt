@@ -9,8 +9,9 @@ THE RULES: `apliciraj.mk/robots.txt` withholds `/wp-json/` and `/?rest_route=` (
 
 THE PAGES: `/oglasi/` then `/oglasi/page/N/` — only when the page itself links page N (page 1
 linked page 2, page 2 linked no page 3: 18 + 10 = 28 ads on 2026-12-09). The cards are the
-`div.listing-box` of the section `oglasi-regular`; the sidebar's banner ads (`a.gofollow`)
-also point at `/oglas/` and are NEVER read. No count is stated. NOT the route: the
+`div.listing-box` of the section `oglasi-regular`, plus the «Премиум Огласи за работа» box of
+the right sidebar — real cards, NOT in the regular list (3 of 3), emitted once with `premium:
+true`. The sidebar's image banners (`a.gofollow`) also point at `/oglas/` and are NEVER read. No count is stated. NOT the route: the
 `oglas-sitemap.xml` the rules name (808 ad URLs, none of the 28 listed — an archive), and the
 location facet's `data-count` (a facet, not a count).
 
@@ -116,14 +117,27 @@ def scrub(s):
     return out, took
 
 
+def _blocks(region):
+    marks = list(CARD.finditer(region))
+    return [region[m.end():(marks[k + 1].start() if k + 1 < len(marks) else len(region))] for k, m in enumerate(marks)]
+
+
 def cards(body):
-    """The list's cards — the `oglasi-regular` section only, never the sidebar's banners."""
+    """The list's cards — the `oglasi-regular` section — never the sidebar's image banners."""
     sec = SECTION.search(body or "")
-    if not sec:
+    return _blocks(sec.group(1)) if sec else []
+
+
+def premium_cards(body):
+    """The «Премиум Огласи за работа» box of the right sidebar: real cards (a title in an `h3`),
+    NOT in the regular list (3 of 3 on 2026-12-09), repeated on every page. Its region runs
+    from `premium-box` to the page footer; the image banners there are not cards."""
+    body = body or ""
+    i = body.find('class="premium-box')
+    if i < 0:
         return []
-    inner = sec.group(1)
-    marks = list(CARD.finditer(inner))
-    return [inner[m.end():(marks[k + 1].start() if k + 1 < len(marks) else len(inner))] for k, m in enumerate(marks)]
+    k = body.find("<footer", i)
+    return _blocks(body[i:k if k > 0 else len(body)])
 
 
 def record(block):
@@ -131,7 +145,7 @@ def record(block):
     if not t:
         return None
     title, t1 = scrub(text(t.group(4)))
-    emp = re.search(r'<span class="name">(.*?)</span>', block, re.S)
+    emp = re.search(r'<div class="company-name">(.*?)</div>', block, re.S)  # a `span.name` in the list, bare in the premium box
     employer, t2 = scrub(text(emp.group(1)) if emp else None)
     took = t1 + t2
     places = [text(x) for x in re.findall(r'<span class="loc-name">(.*?)</span>', block, re.S)]
@@ -153,7 +167,7 @@ def record(block):
 
 
 def cmd_list(a):
-    rows, pages, failed, stale = {}, 0, [], 0
+    rows, pages, failed, stale, premium = {}, 0, [], 0, 0
     page, url = 1, LIST
     while url and page <= MAX_PAGES:
         code, body = get(url)
@@ -176,6 +190,12 @@ def cmd_list(a):
             if r and r["id"] not in rows:
                 rows[r["id"]] = r
                 new += 1
+        for block in premium_cards(body):
+            r = record(block)
+            if r and r["id"] not in rows:
+                r["premium"] = True
+                rows[r["id"]] = r
+                premium += 1
         if not new:
             stale = page
             break
@@ -187,6 +207,7 @@ def cmd_list(a):
         print(json.dumps(r, ensure_ascii=False))
     note(f"{pages} page(s) of «Огласи за работа», to the last the pager links: **{len(out)} distinct ad(s) emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         + (f", of which {premium} from the premium box, outside the list" if premium else "")
          + "; the page states no count" + (f"; page {stale} brought nothing new" if stale else "") + ".")
     if failed:
         note(f"**{len(failed)} page(s) failed** — " + "; ".join(failed) + f"; the {len(out)} read are printed.")

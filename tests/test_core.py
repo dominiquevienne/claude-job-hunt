@@ -79205,11 +79205,13 @@ class AplicirajWalksItsActiveListThroughThePagersOwnLinks(unittest.TestCase):
                 f'<div class="published-date icon-wrap"><img class="icon-sm" src="x.svg" />{ago}        </div></div></div>')
 
     @classmethod
-    def _page(cls, slugs, nxt=None):
-        banner = '<div class="sidebar"><a class="gofollow" href="https://apliciraj.mk/oglas/banner/baner-1/"><img src="b.jpg"/></a></div>'
+    def _page(cls, slugs, nxt=None, premium=()):
+        banner = ('<div class="sidebar right"><div class="premium-box box"><h2>Премиум Огласи за работа</h2>'
+                  + "".join(cls._card(p) for p in premium)
+                  + '<div class="premium-col scrollable"><a class="gofollow" href="https://apliciraj.mk/oglas/banner/baner-1/"><img src="b.jpg"/></a></div></div></div>')
         pager = f'<a href="https://apliciraj.mk/oglasi/page/{nxt}/">{nxt}</a>' if nxt else ""
         return (f"<html>{banner}<section class=\"oglasi-archive\"><section class=\"oglasi-regular\">"
-                + "".join(cls._card(s) for s in slugs) + f"</section>{pager}</section></html>")
+                + "".join(cls._card(s) for s in slugs) + f"</section>{pager}</section>{banner}<footer>f</footer></html>")
 
     def _run(self, mod, pages):
         asked = []
@@ -79244,6 +79246,18 @@ class AplicirajWalksItsActiveListThroughThePagersOwnLinks(unittest.TestCase):
         self.assertIn("2 page(s) of «Огласи за работа», to the last the pager links: **3 distinct ad(s) emitted**; the page states no count.", err)
         for s in ("banner", "logo.jpeg"):
             self.assertNotIn(s, raw)
+
+    def test_the_premium_box_is_read_once_and_marked_and_a_banner_never(self):
+        mod = self._mod()
+        recs, raw, err, code, asked = self._run(mod, {self.L1: (200, self._page(["a", "b"], nxt=2, premium=["p", "a"])),
+                                                     self.L2: (200, self._page(["c"], premium=["p", "a"]))})
+        self.assertEqual([(r["id"], r.get("premium")) for r in recs],
+                         [("firma/a", None), ("firma/b", None), ("firma/p", True), ("firma/c", None)])
+        self.assertIn("**4 distinct ad(s) emitted**, of which 1 from the premium box, outside the list; the page states no count.", err)
+        self.assertNotIn("banner", raw)
+        bare = self._card("p").replace('<span class="name">\nПЗУ Дилевски   </span>', "\nMagnum Transport   ")
+        self.assertNotEqual(bare, self._card("p"))
+        self.assertEqual(mod.record(bare)["employer"], "Magnum Transport")
 
     def test_another_date_form_stays_a_label_and_contacts_leave(self):
         mod = self._mod()
