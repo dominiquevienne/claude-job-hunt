@@ -80833,5 +80833,181 @@ class AjiraEmitsTheNoticesOpenByTheDeadlineTheyState(unittest.TestCase):
         self.assertIn("e-mail", recs[0]["withheld_fields"])
 
 
+class BestjobsReadsItsDeclaredSitemapNeverItsIpSortedList(unittest.TestCase):
+    """**`bestjobs_ro.py`, 2026-12-09 (#1883).** BestJobs Romania: the list is sorted by the
+    distance from the client's IP, so the declared jobs sitemap is the inventory, and each ad
+    is read from its page's `__NEXT_DATA__` `job` — never its description; the employer
+    withheld when the ad says it is confidential."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_bestjobs_ro", os.path.join(SCRIPTS, "bestjobs_ro.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    B = "https://www.bestjobs.eu/loc-de-munca/"
+
+    def _sitemap(self, slugs):
+        return "<urlset>" + "".join(f"<url><loc>{self.B}{s}</loc><lastmod>2026-12-08</lastmod></url>" for s in slugs) + \
+            "<url><loc>https://www.bestjobs.eu/locuri-de-munca-in-bucuresti</loc></url></urlset>"
+
+    @staticmethod
+    def _ad(jid, title="Corporate Marketing Specialist", employer="Regina Maria", confidential=False, expired=False, active=True, **extra):
+        job = {"jobId": jid, "title": title, "active": active, "state": "active", "expired": expired,
+               "employer": {"employerName": employer, "confidential": confidential, "description": "Despre noi: sunați 0721 123 456"},
+               "workplace": {"name": employer}, "description": "Sună la 0721 123 456 pentru detalii",
+               "locations": [{"name": "București", "tooltip": "București, România", "geoLocation": {"lat": 44.42, "lng": 26.10}}],
+               "employmentTypes": ["Full time"], "careerLevels": [{"name": "Middle (2-5 ani)", "slug": "m"}], "remote": False,
+               "partialRemote": True, "vacancies": 2, "estimatedSalary": "1340 - 1485 EUR/luna", "salaryConfidential": True}
+        job.update(extra)
+        return '<html><script id="__NEXT_DATA__" type="application/json">' + json.dumps({"props": {"pageProps": {"job": job}}}, ensure_ascii=False) + "</script></html>"
+
+    def _run(self, mod, pages, ads=20, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (404, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(ads=ads, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_the_sitemap_in_order_the_job_object_and_never_the_description(self):
+        mod = self._mod()
+        S = mod.SITEMAP
+        recs, raw, err, code, asked = self._run(mod, {
+            S: (200, self._sitemap(["a-1", "b-2", "a-1", "c-3", "d-4"])),
+            self.B + "a-1": (200, self._ad(1)), self.B + "b-2": (200, self._ad(2, employer="Secret SRL", confidential=True)),
+            self.B + "c-3": (200, self._ad(3, expired=True)), self.B + "d-4": (200, self._ad(4, active=False))}, ads=10)
+        self.assertEqual((code, asked), (0, [S, self.B + "a-1", self.B + "b-2", self.B + "c-3", self.B + "d-4"]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["workplace"], a["locations"], a["employment_types"],
+                          a["career_levels"], a["remote"], a["partial_remote"], a["vacancies"], a["estimated_salary"], a["salary_is_the_boards_estimate"], a["country"]),
+                         ("bestjobs-ro:1", self.B + "a-1", "Corporate Marketing Specialist", "Regina Maria", "Regina Maria", ["București, România"],
+                          ["Full time"], ["Middle (2-5 ani)"], False, True, 2, "1340 - 1485 EUR/luna", True, "RO"))
+        b = recs[1]
+        self.assertEqual((b["employer"], b["workplace"], b["employer_confidential"]), (None, None, True))
+        self.assertEqual([r["id"] for r in recs], ["1", "2"])
+        for s in ("Secret SRL", "description", "0721", "44.42", "geoLocation", "Despre"):
+            self.assertNotIn(s, raw)
+        self.assertIn("4 ad URL(s) in the sitemap; the first 4 asked: 2 read, 2 gone (404/410, expired or inactive) — a declared sample (--ads 10)", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {S: (200, self._sitemap(["a-1", "b-2"])), self.B + "a-1": (200, self._ad(1))}, ads=1)
+        self.assertEqual((code, len(asked), len(recs)), (0, 2, 1))
+
+    def test_failures_the_reread_and_limit(self):
+        mod = self._mod()
+        S = mod.SITEMAP
+        recs, raw, err, code, asked = self._run(mod, {S: (200, "<urlset></urlset>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [S, S], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {S: (200, self._sitemap(["a-1", "b-2", "c-3"])), self.B + "a-1": (200, "<html>no data</html>"),
+                                                              self.B + "b-2": (200, self._ad(2)), self.B + "c-3": (410, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**ad unreadable** — a-1: no `job` object", err)
+        self.assertIn("1 read, 1 gone", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {S: (200, self._sitemap(["a-1", "b-2"])), self.B + "a-1": (200, self._ad(1)), self.B + "b-2": (200, self._ad(2))}, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 read", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("0721 123 456", "+40 721 123 456", "021.312.34.56"):
+            r = mod.record("x", "u", mod.job_of(self._ad(1, title=f"Vânzător {phone}", employer="Firma hr@firma.ro")))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        r = mod.record("x", "u", mod.job_of(self._ad(1, title="Vânzător din 2026-12-15", employmentTypes="Full time", locations=[{"name": "Cluj"}])))
+        self.assertEqual((r["title"], r.get("withheld_fields"), r["employment_types"], r["locations"]), ("Vânzător din 2026-12-15", None, None, ["Cluj"]))
+
+
+class IkmanJobsNeverEmitsThePostersTelephoneNumbers(unittest.TestCase):
+    """**`ikman_jobs.py`, 2026-12-09 (#1885).** ikman.lk's Jobs category: the list page ships
+    `window.initialData` with 25 ads and the stated total; `isJobAd.apply_via` holds the
+    posters' mobile numbers — the record keeps the channels' names, never their values."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_ikman_jobs", os.path.join(SCRIPTS, "ikman_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        self.slept = []
+        mod.sleep = self.slept.append
+        return mod
+
+    @staticmethod
+    def _ad(aid, slug="all-round-cook-colombo", title="All-Round Cook", details="Torena Cafe", via=None, **extra):
+        a = {"id": aid, "slug": slug, "title": title, "details": details, "description": "Colombo, Cook",
+             "category": {"id": 1530, "name": "Cook"}, "location": "Colombo", "timeStamp": "1 hour", "isTopAd": False,
+             "isJobAd": {"apply_via": via if via is not None else {"phone_number": "0775308919", "phone_numbers": ["0775308919", "0712345678"]}, "version": 2}}
+        a.update(extra)
+        return a
+
+    @staticmethod
+    def _page(ads, total=10279):
+        d = {"serp": {"ads": {"data": {"ads": ads, "paginationData": {"total": total, "pageSize": 25, "activePage": 1}}}}}
+        return '<html><script type="text/javascript">\n      window.initialData = ' + json.dumps(d) + "\n</script></html>"
+
+    def _run(self, mod, pages, n=3, limit=None):
+        asked = []
+
+        def get(url):
+            asked.append(url)
+            return pages.get(url, (500, ""))
+        mod.get = get
+        out, err, code = io.StringIO(), io.StringIO(), 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(pages=n, limit=limit))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines()], out.getvalue(), err.getvalue(), code, asked
+
+    def test_pages_the_allow_list_and_never_a_number(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {
+            L: (200, self._page([self._ad("a1"), self._ad("a2", slug="driver-kandy", title="Driver", details="Private Poster",
+                                                          via={"dashboard": True, "phone_number": "0771112223"}, isTopAd=True)])),
+            L + "?page=2": (200, self._page([self._ad("a2", slug="driver-kandy"), self._ad("a3", slug="baker-galle", via={"dashboard": True})], total=10300)),
+            L + "?page=3": (200, self._page([], total=10301))})   # the count moves between pages: page 1's is the one printed
+        self.assertEqual((code, asked), (0, [L, L + "?page=2", L + "?page=3"]))
+        a = recs[0]
+        self.assertEqual((a["ledger_id"], a["url"], a["title"], a["employer"], a["category"], a["location"], a["age"], a["apply_channels"], a["top_ad"], a["country"]),
+                         ("ikman-jobs:a1", "https://ikman.lk/en/ad/all-round-cook-colombo", "All-Round Cook", "Torena Cafe", "Cook", "Colombo", "1 hour", ["phone"], False, "LK"))
+        self.assertEqual((recs[1]["employer"], recs[1]["apply_channels"], recs[1]["top_ad"], recs[2]["apply_channels"]), (None, ["dashboard", "phone"], True, ["dashboard"]))
+        self.assertEqual([r["id"] for r in recs], ["a1", "a2", "a3"])
+        for s in ("0775308919", "0712345678", "0771112223", "phone_number", "Colombo, Cook"):
+            self.assertNotIn(s, raw)
+        self.assertIn("3 page(s) read, 3 distinct job ad(s) — a declared sample (--pages 3); the site states total 10279, never this run's denominator.", err)
+
+    def test_failures_the_reread_and_limit(self):
+        mod = self._mod()
+        L = mod.LIST
+        recs, raw, err, code, asked = self._run(mod, {L: (200, "<html>no data</html>")})
+        self.assertEqual((code, asked, self.slept), (mod.EXIT_BROKEN, [L, L], [mod.RETRY_WAIT]))
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._ad("a1")])), L + "?page=2": (503, "")})
+        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+        self.assertIn("**page failed** — page 2: HTTP 503", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._ad("a1"), self._ad("a2", slug="Bad Slug"), "x"])), L + "?page=2": (200, self._page([]))})
+        self.assertEqual((code, len(recs), len(asked)), (mod.EXIT_PARTIAL, 1, 2))
+        self.assertIn("**2 unreadable**", err)
+        recs, raw, err, code, asked = self._run(self._mod(), {L: (200, self._page([self._ad("a1"), self._ad("a2", slug="b")]))}, n=1, limit=1)
+        self.assertEqual((code, len(recs)), (0, 1))
+        self.assertIn("2 distinct job ad(s)", err)
+
+    def test_contacts_leave_title_and_employer(self):
+        mod = self._mod()
+        for phone in ("077 530 8919", "+94 77 530 8919", "0775308919", "011-2345678"):
+            r = mod.record(self._ad("a1", title=f"Cook call {phone}", details="Cafe jobs@cafe.lk"))
+            self.assertNotIn(phone, json.dumps(r, ensure_ascii=False), phone)
+            self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
+        r = mod.record(self._ad("a1", title="Cook from 2026-12-15", via={}))
+        self.assertEqual((r["title"], r.get("withheld_fields"), r["apply_channels"]), ("Cook from 2026-12-15", None, None))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
