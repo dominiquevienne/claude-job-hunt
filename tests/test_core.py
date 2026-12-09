@@ -78126,5 +78126,141 @@ class ARunOfWildcardsInARobotsRuleIsOneWildcard(unittest.TestCase):
         self.assertLess(took, 1.0)
 
 
+class SineBhEmitsTheDaysSheetCheckedAgainstItsOwnTotals(unittest.TestCase):
+    """#1845: `sinebh.py` follows the SINE page's link to the day's PDF sheet, reads its rows by
+    column from positioned runs, checks each section against its «TOTAL DE VAGAS», and emits only
+    a sheet dated today or later — `open_by: daily-sheet`, no deadline."""
+
+    def _m(self):
+        spec = importlib.util.spec_from_file_location("_t1845_sinebh", os.path.join(SCRIPTS, "sinebh.py"))
+        m = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, SCRIPTS)
+        spec.loader.exec_module(m)
+        return m
+
+    # header centres: occupation 154, place 330, posts 400, experience 461, education 585, pay 745
+    HEADER = [(460.0, 128.0, "OCUPAÇÃO", 53.0), (465.3, 306.6, "LOCAL DE", 49.0), (465.3, 388.2, "Nº DE", 27.0),
+              (460.0, 430.2, "EXPERIÊNCIA", 61.0), (460.0, 548.8, "ESCOLARIDADE", 72.0),
+              (460.0, 709.4, "REMUNERAÇÃO", 72.0)]
+
+    @staticmethod
+    def _row(y, occ, place, posts, exp="6 meses", edu="Ensino Médio completo", pay="R$ 1.721,00"):
+        return [(y, 154.0 - len(occ) * 2, occ, len(occ) * 4.0), (y, 330.0 - len(place) * 2, place, len(place) * 4.0),
+                (y, 400.0 - len(posts) * 2.5, posts, len(posts) * 5.0), (y, 461.0 - 17, exp, 34.0),
+                (y, 585.0 - len(edu) * 2, edu, len(edu) * 4.0), (y, 745.0 - len(pay) * 2, pay, len(pay) * 4.0)]
+
+    def _sheet(self, date="09/12/2026", total1="12", total2="3"):
+        p1 = [(532.3, 374.5, "Data:", 30.0), (532.3, 408.1, date, 60.0), (486.7, 28.3, "COM EXPERIÊNCIA", 103.0)]
+        p1 += self.HEADER
+        p1 += self._row(441.8, "Açougueiro", "Diversas localidades", "10")
+        p1 += [(366.4, 308.7, "Santa Rita", 40.0)] + self._row(361.3, "Ajudante de padeiro*", "", "2") \
+            + [(356.1, 303.2, "(Barreiro)/BH", 52.0)]
+        p1 = [r for r in p1 if r[2]]
+        p1 += [(300.0, 28.3, "TOTAL DE VAGAS : %s" % total1, 120.0), (271.1, 28.3, "SEM EXPERIÊ NCIA", 103.0)]
+        p1 += [(250.0, 128.0, "OCUPAÇÃO", 53.0), (255.0, 388.2, "Nº DE", 27.0), (250.0, 548.8, "ESCOLARIDADE", 72.0),
+               (250.0, 709.4, "REMUNERAÇÃO", 72.0), (245.0, 304.4, "TRABALHO", 50.0), (245.0, 384.6, "VAGAS", 32.0)]
+        p1 += [r for r in self._row(230.0, "Auxiliar de limpeza (11) 98765-4321", "Barreiro/BH", "3") if r[2] != "6 meses"]
+        p1 += [(200.0, 28.3, "TOTAL DE VAGAS : %s" % total2, 120.0), (190.0, 128.0, "Informações Importantes", 120.0),
+               (185.0, 300.0, "SINE BH Resolve: Av. Santos Dumont, 363", 200.0)]
+        return [p1]
+
+    PAGE = '<a href="/sites/default/files/estrutura-de-governo/desenvolvimento/trabalho-e-emprego/divulgacao-da-planilha-09.12.2026.pdf">x</a>'
+    SHEET = "https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/desenvolvimento/trabalho-e-emprego/divulgacao-da-planilha-09.12.2026.pdf"
+
+    def _run(self, m, pages, today="2026-12-08", page=None, code=200):
+        asked = []
+
+        def get(url, binary=False):
+            asked.append(url)
+            return (code, b"%PDF") if binary else (code, self.PAGE if page is None else page)
+        m.runs_by_page = lambda raw: pages
+        out, err = io.StringIO(), io.StringIO()
+        rc = None
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                m.cmd_jobs(argparse.Namespace(limit=None), get, today=today)
+            except SystemExit as e:
+                rc = e.code
+        return rc, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), asked
+
+    def test_the_sheet_is_followed_from_the_page_and_read_by_column(self):
+        m = self._m()
+        rc, recs, err, asked = self._run(m, self._sheet(total1="12", total2="3"))
+        self.assertIsNone(rc, err)
+        self.assertEqual(asked, [m.PAGE, self.SHEET])
+        self.assertEqual([(r["title"], r["location"], r["posts"], r["section"]) for r in recs], [
+            ("Açougueiro", "Diversas localidades", 10, "COM EXPERIÊNCIA"),
+            ("Ajudante de padeiro*", "Santa Rita (Barreiro)/BH", 2, "COM EXPERIÊNCIA"),
+            ("Auxiliar de limpeza [telephone withheld]", "Barreiro/BH", 3, "SEM EXPERIÊNCIA")])
+        self.assertEqual({(r["open_by"], r["sheet_date"], r["url"]) for r in recs},
+                         {("daily-sheet", "2026-12-09", self.SHEET)})
+        self.assertNotIn("closes", recs[0])
+        self.assertEqual(recs[2]["contacts_withheld"], True)
+        self.assertIn("15 post(s) read against 15 stated", err)
+
+    def test_the_footer_after_the_last_total_joins_no_row(self):
+        m = self._m()
+        _, recs, _, _ = self._run(m, self._sheet())
+        self.assertFalse(any("Informações" in json.dumps(r, ensure_ascii=False) or "Santos Dumont" in json.dumps(r, ensure_ascii=False)
+                             for r in recs))
+
+    def test_today_is_belo_horizontes_day_not_utcs(self):
+        """The 09.12 sheet must still emit at 00:30Z on the 10th (21:30 on the 9th there), and
+        stop at 03:00Z — whatever the machine's own zone."""
+        m = self._m()
+        utc = datetime.timezone.utc
+        self.assertEqual(m.local_today(datetime.datetime(2026, 12, 8, 22, 24, tzinfo=utc)), "2026-12-08")
+        self.assertEqual(m.local_today(datetime.datetime(2026, 12, 10, 0, 30, tzinfo=utc)), "2026-12-09")
+        self.assertEqual(m.local_today(datetime.datetime(2026, 12, 10, 2, 59, tzinfo=utc)), "2026-12-09")
+        self.assertEqual(m.local_today(datetime.datetime(2026, 12, 10, 3, 0, tzinfo=utc)), "2026-12-10")
+        paris = datetime.timezone(datetime.timedelta(hours=1))
+        self.assertEqual(m.local_today(datetime.datetime(2026, 12, 10, 1, 30, tzinfo=paris)), "2026-12-09")
+        _, recs, _, _ = self._run(m, self._sheet(), today=m.local_today(datetime.datetime(2026, 12, 10, 0, 30, tzinfo=utc)))
+        self.assertEqual(len(recs), 3)
+
+    def test_a_footer_line_with_a_number_under_the_posts_column_is_not_a_row(self):
+        """After a section's «TOTAL DE VAGAS» nothing is read into it — the footer's addresses
+        («SINE Barreiro: Rua Barão de Coromandel, 982») can put a number under «Nº»."""
+        m = self._m()
+        sheet = self._sheet()
+        sheet[0] += [(170.0, 300.0, "Rua Barão de Coromandel,", 60.0), (170.0, 397.5, "982", 15.0)]
+        rc, recs, err, _ = self._run(m, sheet)
+        self.assertIsNone(rc, err)
+        self.assertEqual(len(recs), 3)
+        self.assertFalse(any("Coromandel" in json.dumps(r, ensure_ascii=False) for r in recs))
+
+    def test_a_section_whose_rows_do_not_add_up_to_its_total_makes_the_run_partial(self):
+        m = self._m()
+        rc, recs, err, _ = self._run(m, self._sheet(total1="13"))
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertIn("«COM EXPERIÊNCIA» read 12 vs stated 13", err)
+
+    def test_a_sheet_dated_before_today_emits_nothing_and_past_a_week_is_partial(self):
+        m = self._m()
+        rc, recs, err, _ = self._run(m, self._sheet(), today="2026-12-10")
+        self.assertEqual((rc, recs), (None, []))
+        self.assertIn("dated 2026-12-09, before today", err)
+        rc, recs, _, _ = self._run(m, self._sheet(), today="2026-12-17")
+        self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
+
+    def test_the_same_row_twice_in_one_sheet_keeps_two_ids_and_an_id_survives_the_day(self):
+        m = self._m()
+        sheet = self._sheet(total1="22")
+        sheet[0] += self._row(420.0, "Açougueiro", "Diversas localidades", "10")
+        _, recs, _, _ = self._run(m, sheet)
+        ids = [r["id"] for r in recs if r["title"] == "Açougueiro"]
+        self.assertEqual(len(ids), 2)
+        self.assertEqual(ids[1], ids[0] + "-2")
+        _, again, _, _ = self._run(m, self._sheet(date="10/12/2026"), today="2026-12-10")
+        self.assertEqual(again[0]["id"], ids[0])
+
+    def test_a_page_without_the_sheet_link_is_a_misreading_and_a_dead_page_is_broken(self):
+        m = self._m()
+        rc, recs, _, _ = self._run(m, self._sheet(), page="<html>Manutenção</html>")
+        self.assertEqual((rc, recs), (m.EXIT_PARTIAL, []))
+        rc, recs, _, _ = self._run(m, self._sheet(), code=503)
+        self.assertEqual((rc, recs), (m.EXIT_BROKEN, []))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
