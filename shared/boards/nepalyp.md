@@ -1,11 +1,11 @@
-# Board adapter — NepalYP Jobs (`www.nepalyp.com`, Nepal): shipped as `nepalyp.py` — **`/jobs/all` and its `rel="next"` pages, 40 emitted = «We found 40 job offers»; every one posted by one account, «Kantipurjob.com»; 30 of 40 a month old or more, and no close date is written**
+# Board adapter — NepalYP Jobs (`www.nepalyp.com`, Nepal): shipped as `nepalyp.py` — **`/jobs/all` and its `rel="next"` pages, 40 adverts = «We found 40 job offers», every one posted by one account, «Kantipurjob.com»; 10 emitted, 30 older than 60 days set aside, since no close date is written**
 
 <!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.nepalyp.com -->
 <!-- script: nepalyp.py -->
 <!-- countries: NP -->
-<!-- content: measured · **`nepalyp.py list`, 2026-12-09 21:09Z (run line read at 21:09:05Z), exit 0: 2 pages by rel="next", 0 unread; 40 distinct, 0 repeated, 0 unread cards; 30 shown as posted a month or more ago; by poster account: Kantipurjob.com 40 (1 account); 40 emitted, the page states «We found 40 job offers».** `posted` 2026-06-13 → 2026-12-04, null on 12 («N month(s) ago»). Earlier measurement (#2019, ab): `/jobs` 200, 21 206 B, 17:37:16Z; `/jobs/all` 200, 36 651 B, 17:38:08Z; Claude-User, no challenge · 2026-12-09 -->
+<!-- content: measured · **`nepalyp.py list`, 2026-12-09 21:13:42–21:13:45Z, exit 0: 2 pages by rel="next", 0 unread; 40 distinct, 0 repeated, 0 unread cards; 30 set aside as older than 60 days; by poster account, all read: Kantipurjob.com 40 (1 account); 10 emitted, the page states «We found 40 job offers».** Earlier measurement (#2019, ab): `/jobs` 200, 21 206 B, 17:37:16Z; `/jobs/all` 200, 36 651 B, 17:38:08Z; Claude-User, no challenge · 2026-12-09 -->
 <!-- witness: the board's own «We found 40 job offers» — equal · 2026-12-09 -->
 
 **What it is:** the jobs board of Nepal Yellow Pages, a business directory.
@@ -33,6 +33,8 @@ They are NepalYP adverts posted by that account. Their pages link no kantipurjob
 - «5 days ago» and «13 Jun, 2026» give `posted`.
 - «3 month(s) ago» is not a day, so `posted` stays null (12 of 40).
 
-The board writes no close date, in the list or (per ab) in the `JobPosting`. So a listed advert is taken
-as open and emitted. **30 of the 40 were shown as posted a month or more ago, back to 2026-06-13**, and the
-run line counts them.
+The board writes no close date, in the list or (per ab) in the `JobPosting`. So **only adverts at most
+60 days old are emitted by default**; `--max-age N` widens the cut. The older are set aside and counted,
+and the run line names the cut. «N month(s) ago» counts as its maximal age, 30N+29 days, so «1 month» is
+emitted and «2 months» is not (the rule `punajuaj.py` applies). On 2026-12-09, 30 of the 40 were set aside,
+the oldest from 2026-06-13. An advert with no readable age is emitted and counted.

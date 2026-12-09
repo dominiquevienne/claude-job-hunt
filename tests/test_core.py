@@ -83830,7 +83830,7 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
     def _page(self, cards, nxt=None):
         return self.HEAD + "".join(cards) + (self.NEXT.replace("/jobs/all/2", nxt) + "</a>" if nxt else "") + "</main>"
 
-    def _run(self, mod, pages):
+    def _run(self, mod, pages, max_age=60):
         sent = []
         def get(url):
             sent.append(url)
@@ -83839,7 +83839,7 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
         code = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(limit=None), get=get, today=self.TODAY)
+                mod.cmd_list(argparse.Namespace(limit=None, max_age=max_age), get=get, today=self.TODAY)
             except SystemExit as e:
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
@@ -83859,10 +83859,26 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
     def test_the_three_age_forms(self):
         mod = self._mod()
         T = self.TODAY
-        self.assertEqual(mod.posted("23 days ago", T), (datetime.date(2026, 11, 16), False))
-        self.assertEqual(mod.posted("3 month(s) ago", T), (None, True))
-        self.assertEqual(mod.posted("13 Jun, 2026", T), (datetime.date(2026, 6, 13), True))
-        self.assertEqual(mod.posted("whenever", T), (None, False))
+        self.assertEqual(mod.posted("23 days ago", T), (datetime.date(2026, 11, 16), 23))
+        self.assertEqual(mod.posted("1 month(s) ago", T), (None, 59))        # the top of the span, 30–59
+        self.assertEqual(mod.posted("2 month(s) ago", T), (None, 89))
+        self.assertEqual(mod.posted("13 Jun, 2026", T), (datetime.date(2026, 6, 13), 179))
+        self.assertEqual(mod.posted("whenever", T), (None, None))
+
+    def test_sixty_days_is_the_default_cut_strict_and_the_user_can_widen_it(self):
+        mod = self._mod()
+        page = self._page([self._card("1", "10 Oct, 2026"), self._card("2", "9 Oct, 2026"), self._card("3", "1 month(s) ago"),
+                           self._card("4", "2 month(s) ago"), self._card("5", "whenever")])
+        code, recs, err, sent = self._run(mod, {mod.LIST: page})            # 10 Oct is 60 days old, 9 Oct is 61
+        self.assertEqual([r["id"] for r in recs], ["1", "3", "5"])
+        self.assertIn("2 set aside as older than 60 days (`--max-age`; the board writes no close date), 1 emitted without "
+                      "a readable age", err)
+        self.assertEqual(code, 0)
+        code, recs, err, sent = self._run(mod, {mod.LIST: page}, max_age=200)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4", "5"])
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("4", "2 month(s) ago")])})
+        self.assertEqual((recs, code), ([], 0))
+        self.assertIn("0 open today: every advert read is older than 60 days", err)
 
     def test_the_walk_follows_rel_next_and_counts_posters_and_old_adverts(self):
         mod = self._mod()
@@ -83871,10 +83887,10 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
                  B + "/jobs/all/2": self._page([self._card("2"), self._card("3", "24 Jul, 2026", poster="Acme Pvt. Ltd.")])}
         code, recs, err, sent = self._run(mod, pages)
         self.assertEqual(sent, [mod.LIST, B + "/jobs/all/2"])
-        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("1", "2026-12-04"), ("2", None), ("3", "2026-07-24")])
+        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("1", "2026-12-04")])
         self.assertIn("2 page(s) read by rel=\"next\", 0 unread; 3 distinct (1 repeated)", err)
-        self.assertIn("2 shown as posted a month or more ago", err)
-        self.assertIn("by poster account: Kantipurjob.com 2, Acme Pvt. Ltd. 1 (2 account(s)); **3 emitted**, "
+        self.assertIn("2 set aside as older than 60 days", err)
+        self.assertIn("by poster account, all read: Kantipurjob.com 2, Acme Pvt. Ltd. 1 (2 account(s)); **1 emitted**, "
                       "the page states «We found 40 job offers».", err)
         self.assertEqual(code, 0)
 

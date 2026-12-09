@@ -2,7 +2,7 @@
 """NepalYP Jobs (`www.nepalyp.com`, Nepal), the jobs board of Nepal Yellow Pages: `/jobs/all` and
 each `rel="next"` page it writes, read from the list.
 
-  nepalyp.py list [--limit N]
+  nepalyp.py list [--max-age DAYS] [--limit N]
 
 THE RULES (#2019): both tokens fall under `*`, which allows `/jobs/all` and the adverts. Never asked:
 `/create-business-listing`, `/jobs/post-a-job`, sign-in — refused in `gate()` before any request.
@@ -16,10 +16,11 @@ THE RECORD comes from the card: title, the POSTER (the «JOB BY» account, `/com
 the age as shown («5 days ago»), the kind and hours as shown. **The excerpt is never emitted.** The
 run line prints the count per poster account: on 2026-12-09 one account, «Kantipurjob.com», posted
 most of the list. Those are NepalYP adverts posted by that account; their pages link no kantipurjob
-host, so **no `same_as`** is written. The board writes no close date: a listed advert is taken as
-open, and the run line counts those shown as posted a month or more ago. The age is shown three ways:
-«5 days ago» and «13 Jun, 2026» give `posted`; «3 month(s) ago» is not a day, so `posted` stays null
-(it still counts as a month or more). No advert page is opened: its application form (CV upload) is
+host, so **no `same_as`** is written. The board writes no close date, so **only adverts at most
+`--max-age` days old (60 by default) are emitted**; the older are set aside and counted, and the run
+line names the cut. The age is shown three ways: «5 days ago» and «13 Jun, 2026» give `posted`; «3
+month(s) ago» is not a day, so `posted` stays null and it counts as its maximal age (30N+29 days:
+«1 month» is emitted at 60, «2 months» is not). An advert with no readable age is emitted and counted. No advert page is opened: its application form (CV upload) is
 never touched, and its Cloudflare-obfuscated e-mails are never decoded.
 """
 
@@ -44,6 +45,7 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 HOST = "www.nepalyp.com"
 BASE = f"https://{HOST}"
 LIST = BASE + "/jobs/all"
+MAX_AGE = 60
 NEVER = ("/create-business-listing", "/jobs/post-a-job", "/login", "/signin", "/register", "/cdn-cgi/")
 CARD = re.compile(r'<div class="company"><div class="company_header">(.*?)(?=<div class="company"><div class="company_header">|'
                   r'<div class="pages_container|</main>|\Z)', re.S)
@@ -109,25 +111,28 @@ MONTHS = {m: i for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", 
 
 
 def posted(shown, today):
-    """(date or None, at least a month old?) — «N days ago» and «13 Jun, 2026» are exact; «N month(s) ago»
-    is not a day, so its date stays None while its age is known to be a month or more."""
+    """(date or None, age in days at MOST or None). «N days ago» and «13 Jun, 2026» are exact; a coarse
+    «N month(s)/year(s) ago» has no day and counts as its maximal age (30N+29, 365N+364), so rounding
+    never lets an advert past the cut — the rule `punajuaj.py` applies (#1853)."""
     s = (shown or "").strip().lower()
+    d = None
     if s in ("today", "just now"):
-        return today, False
-    m = re.fullmatch(r"(\d+)\s+(hour|day)\(?s?\)?\s+ago", s)
+        d = today
+    m = re.fullmatch(r"(\d+)\s+(minute|hour|day|month|year)\(?s?\)?\s+ago", s)
     if m:
-        d = today - datetime.timedelta(days=int(m.group(1)) if m.group(2) == "day" else 0)
-        return d, (today - d).days >= 30
-    if re.fullmatch(r"\d+\s+(?:month|year)\(?s?\)?\s+ago", s):
-        return None, True
+        n, unit = int(m.group(1)), m.group(2)
+        if unit == "month":
+            return None, 30 * n + 29
+        if unit == "year":
+            return None, 365 * n + 364
+        d = today - datetime.timedelta(days=n if unit == "day" else 0)
     m = re.fullmatch(r"(\d{1,2})\s+([a-z]{3})[a-z]*,?\s+(\d{4})", s)
     if m and m.group(2) in MONTHS:
         try:
             d = datetime.date(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1)))
         except ValueError:
-            return None, False
-        return d, (today - d).days >= 30
-    return None, False
+            d = None
+    return d, (today - d).days if d else None
 
 
 def cards(page):
@@ -153,7 +158,7 @@ def cmd_list(a, get=None, today=None):
     get = get or fetch
     today = today or datetime.date.today()
     seen, emitted, dup, missed, unread, count, pages = set(), 0, 0, 0, [], None, 0
-    posters, old = collections.Counter(), 0
+    posters, old, undated = collections.Counter(), 0, 0
     url, visited = LIST, set()
     while url and url not in visited:
         visited.add(url)
@@ -177,8 +182,11 @@ def cmd_list(a, get=None, today=None):
                 continue
             seen.add(c["id"])
             posters[c["poster"] or "(no poster named)"] += 1
-            d, aged = posted(c["posted_as_shown"], today)
-            old += aged
+            d, age = posted(c["posted_as_shown"], today)
+            if age is not None and age > a.max_age:
+                old += 1
+                continue
+            undated += age is None
             if a.limit and emitted >= a.limit:
                 continue
             rec = dict(c, source="nepalyp", country="NP", ledger_id=f"nepalyp:{c['id']}", posted=d.isoformat() if d else None)
@@ -188,10 +196,12 @@ def cmd_list(a, get=None, today=None):
         url = BASE + nxt.group(1) if nxt else None
     top = ", ".join(f"{p} {n}" for p, n in posters.most_common(5))
     note(f"{pages} page(s) read by rel=\"next\", {len(unread)} unread; {len(seen)} distinct ({dup} repeated), {missed} card(s) "
-         f"that do not read; {old} shown as posted a month or more ago (no close date is written; emitted, a listed advert is "
-         f"taken as open); by poster account: {top}{' …' if len(posters) > 5 else ''} ({len(posters)} account(s)); "
+         f"that do not read; {old} set aside as older than {a.max_age} days (`--max-age`; the board writes no close date), "
+         f"{undated} emitted without a readable age; by poster account, all read: {top}{' …' if len(posters) > 5 else ''} ({len(posters)} account(s)); "
          f"**{emitted} emitted**, the page states «We found {count} job offers».")
-    if not emitted:
+    if not emitted and old and not missed:
+        note(f"0 open today: every advert read is older than {a.max_age} days — the board's state, not a failure (#1398).")
+    elif not emitted:
         sys.exit(EXIT_BROKEN)
     if unread or missed:
         sys.exit(EXIT_PARTIAL)
@@ -201,6 +211,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="NepalYP Jobs: /jobs/all and each rel=next page it writes.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="walk /jobs/all by rel=next and emit every card")
+    s_.add_argument("--max-age", type=int, default=MAX_AGE,
+                    help=f"emit only adverts at most this many days old (default {MAX_AGE}); «N month(s) ago» counts as 30N+29")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args(argv)
