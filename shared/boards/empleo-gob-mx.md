@@ -23,11 +23,24 @@ served with no sign-in and no challenge. It shows «Ofertas de empleo actuales *
 call was made**, because nothing was clicked. The list sits behind that button or behind the «¿Qué?
 / ¿Dónde?» form. Neither was used: that is the pilot's decision.
 
-**Second tab, 2026-12-09 (pilot's (a), ONE real click on «list», no input; closed before 20:00Z):**
+**Second tab, 2026-12-09 (pilot's (a), ONE real click on «list», no input; closed before 19:59:03Z):**
 the button only unfolds the **32 federal entities** as `<a href="javascript:void(0)">` links. It makes
 **no API call** (none in the page's `performance` entries after the click) and adds no pager and no
 count. No sign-in was asked for, and no challenge appeared. **No offer list is reachable without one more
 click on an entity or a form search.** Nothing more was clicked.
+
+**Third tab, 2026-12-09 (pilot's (a): «list», then ONE real click on «Ciudad de México», no input;
+closed before 20:05Z):** the page routed itself to **`/vacantes/ciudad-de-mexico`**, «Empleos - Vacantes
+en Ciudad de México». It shows **«1,521 empleos»**, **50 cards a page**, each «Publicado el 9 / 8 de
+diciembre de 2026» with a «Ver oferta» link to `/puesto-de-trabajo/vacante/<id>-<SLUG>` (not opened).
+Its pager reads 1…10, «...31», «Siguiente» (31 × 50 ≥ 1 521; not clicked). No sign-in was asked for and
+no challenge appeared. No JSON-LD.
+
+The calls the page made itself: catalogues (`/api/Entidad/consulta`, `/api/Municipio/consultaPorEntidad`,
+…), **`/api/Login/busqueda/empleos`** (the list), **and `/api/Login/busqueda/candidatos`**. The page
+fires a candidate search on its own. **We never read, store or emit anything from it.** The list's data
+is the POST behind the XSRF interceptor, so the route can only be the tab, where the site makes its own
+calls.
 
 **Never:** sign-in, «Busco empleo» registration, the CURP calls, `/Persona/verCV`, candidate searches,
 any borrowed header or token.
