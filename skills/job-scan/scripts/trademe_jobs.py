@@ -59,6 +59,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.trademe.co.nz"
@@ -82,6 +83,12 @@ WORK_TYPE = {"FT": "full-time", "PT": "part-time", "CT": "contract-temp", "CS": 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "trademe-jobs", "host": "www.trademe.co.nz", "by": "terms", "clause": "§ 3.3",
+           "says": "No scraping: You may not use a robot, spider, scraper or other unauthorised automated means to access "
+                   "the Site or information featured on it for any purpose.",
+           "at": "https://help.trademe.co.nz/hc/en-us/articles/360007001532-Trade-Me-site-terms-and-conditions", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -98,6 +105,7 @@ def never_paged(url):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=AGENTS)
     if a["allowed"] is None:

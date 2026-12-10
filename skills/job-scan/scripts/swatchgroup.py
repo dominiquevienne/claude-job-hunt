@@ -41,6 +41,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.swatchgroup.com"
@@ -58,6 +59,14 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "swatchgroup", "host": "www.swatchgroup.com", "by": "terms", "clause": "§ 4.2",
+           "says": "Die Lizenz unterliegt den Nutzungsbedingungen und umfasst nicht die Verwendung von Daten-Mining, "
+                   "Robotern oder ähnlichen Tools zur Datenerfassung und –extraktion.",
+           "means": "the licence to use the site does not cover data mining, robots or similar tools to collect and extract "
+                   "data",
+           "at": "https://www.swatchgroup.com/de/nutzungsbedingungen", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -68,6 +77,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

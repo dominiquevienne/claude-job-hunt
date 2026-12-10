@@ -132,6 +132,14 @@ _LOOPBACK = {"127.0.0.1", "::1", "localhost", "0.0.0.0", ""}
 _current_test = ["<no test running>"]
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class NetworkCut(socket.gaierror):
     """Raised in place of any lookup or connection that would leave the machine."""
 
@@ -2808,19 +2816,14 @@ class FiveAdaptersThatSaidItUnderAPrivateKeyNowDeclareThroughTheSharedPoint(unit
         with self.assertRaises(ValueError):
             mod.withheld_rows({"謎の欄": "x"})
 
-    def test_cubisima_a_sweep_names_what_the_api_filled_and_ad_withholds_nothing(self):
+    def test_cubisima_names_what_the_page_printed_and_nothing_when_it_printed_none(self):
         mod = self._load("cubisima")
-        rec = {"Contacto": "Ana", "Correo": "ana@x.cu", "Telefono": "-", "Movil": "53000000", "WhatsApp": "", "Web": "", "DireccionContacto": "Calle 1"}
-        r = mod.row("1!2", rec, with_contact=False)
-        self.assertEqual(r["withheld_fields"], ["poster:address", "poster:e-mail", "poster:name", "poster:telephone"])
+        d = {"@type": "JobPosting", "title": "Cocinero", "description": "Cocina."}
+        r = mod.row("1!2", "https://www.cubisima.com/empleos/oferta/x-1", d, ["poster:telephone", "poster:name"])
+        self.assertEqual(r["withheld_fields"], ["poster:name", "poster:telephone"])
         self.assertIs(r["contacts_withheld"], True)
-        for k in ("Correo", "Movil", "DireccionContacto"):
-            self.assertNotIn(k, json.dumps(r["withheld_fields"]))
-        r = mod.row("1!2", {k: "-" for k in rec}, with_contact=False)
+        r = mod.row("1!2", "https://www.cubisima.com/empleos/oferta/x-1", d, [])
         self.assertIsNone(r["withheld_fields"])
-        self.assertNotIn("contacts_withheld", r)
-        r = mod.row("1!2", rec, with_contact=True)
-        self.assertEqual((r["email"], r["withheld_fields"]), ("ana@x.cu", None))
         self.assertNotIn("contacts_withheld", r)
 
 
@@ -11395,6 +11398,15 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
                                      B + "/directeur-general-agf-west-africa": self._offer("Directeur Général", "2099-12-25")}, country="MR")
         self.assertEqual(seen[0], B)
         self.assertEqual([r["section"] for r in rows], ["mauritania/en"])
+        self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
+
+    def test_the_mauritius_section_is_the_address_maurice_links(self):
+        """2026-12-10 (#2083): `https://africarrieres.com/maurice/en` links `/mauritius/en/emplois`. MU is not MR."""
+        B = "https://africarrieres.com/mauritius/en/emplois"
+        rows, err, seen = self._run({B: '<p>1 jobs found</p><a href="%s/agent-dinclusion-du-scholars-program">x</a>' % B,
+                                     B + "/agent-dinclusion-du-scholars-program": self._offer("Scholars Program Inclusion Agent", "2099-02-05")}, country="MU")
+        self.assertEqual(seen[0], B)
+        self.assertEqual([r["section"] for r in rows], ["mauritius/en"])
         self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
 
 
@@ -46668,6 +46680,7 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
             "_wlc", os.path.join(SCRIPTS, "worklinkcy.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today_utc = lambda: datetime.date(2025, 11, 17)     # the last day of the fixture's `validThrough`
         return mod
 
     B = "https://www.worklinkcy.com"
@@ -46736,6 +46749,16 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
             sys.stdout, sys.stderr = vrai_out, vrai_err
         lignes = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
         return rc, lignes, err.getvalue(), demandes
+
+    def test_an_advert_past_its_own_valid_through_is_counted_and_not_emitted(self):
+        mod = self._mod()
+        rc, lignes, err, _ = self._run(mod, self._pages())
+        self.assertEqual((rc, len(lignes)), (0, 3), "the last day itself is still open")
+        mod.today_utc = lambda: datetime.date(2025, 11, 18)
+        rc, lignes, err, _ = self._run(mod, self._pages())
+        self.assertEqual((rc, lignes), (0, []), err)
+        self.assertIn("3 closed by the advert's own date", err)
+        self.assertIn("0 open today among the 3 read", err)
 
     def _pages(self, enonce=3, clampe=True, **kw):
         """Pager: {staff, nail}. Flux: {barber, staff}. Union: 3, intersection 1."""
@@ -70966,7 +70989,7 @@ class FetchBodyTakesTheGuardAgainOnEveryRedirectTarget(unittest.TestCase):
         return srv.server_address[1], hits
 
     def _run(self, m, start, asked, refuse, out):
-        def allowed(host, path):
+        def allowed(host, path, agents=None):      # the real signature (#1965)
             asked.append((host, path))
             bad = refuse(host, path)
             return {"allowed": not bad, "reason": "test rule" if bad else "ok", "rule": "/private" if bad else None,
@@ -84136,7 +84159,7 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
         return ((self.HEAD if head else "") + '<div class="border-t-2 border-text">' + "".join(cards) + "</div>"
                 + "".join(self.NAV2.replace("pagina=2", f"pagina={n}") for n in nav))
 
-    def _run(self, mod, pages, country="AR"):
+    def _run(self, mod, pages, country="AR", max_age=60):
         sent = []
         def get(url):
             sent.append(url)
@@ -84145,7 +84168,7 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
         code = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(country=country, limit=None), get=get, today=self.TODAY)
+                mod.cmd_list(argparse.Namespace(country=country, limit=None, max_age=max_age), get=get, today=self.TODAY)
             except SystemExit as e:
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
@@ -84187,15 +84210,24 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
     def test_an_unknown_instance_is_refused_and_curriculum_is_never_asked(self):
         mod = self._mod()
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
-            mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None), get=lambda u: (200, ""), today=self.TODAY)
+            mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None, max_age=60), get=lambda u: (200, ""), today=self.TODAY)
         self.assertIn("unknown instance(s) ZZ", err.getvalue())
-        self.assertEqual(sorted(mod.INSTANCES), ["AR", "CR", "DO", "EC", "GT", "NI", "PE", "PY"])
+        self.assertEqual(sorted(mod.INSTANCES), ["AR", "BO", "CR", "DO", "EC", "GT", "NI", "PE", "PY", "SV"])
         spec = importlib.util.spec_from_file_location("_t1996_tt_g", os.path.join(SCRIPTS, "toptrabajos.py"))
         raw = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(raw)
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as cm:
             raw.gate(raw.BASE + "/curriculum")
         self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_an_advert_past_the_max_age_is_counted_and_not_emitted(self):
+        mod = self._mod()                                           # AR_OWN was posted on 24 nov, 15 days before TODAY
+        for country, max_age, n, old in (("SV", 15, 1, 0), ("BO", 14, 0, 1)):
+            cc = country.lower()
+            page = self._page([self.AR_OWN.replace("/ar/", f"/{cc}/"), self.MX_FEATURED], head=False)
+            code, recs, err, sent = self._run(mod, {f"{mod.BASE}/{cc}/empleos": page}, country=country, max_age=max_age)
+            self.assertEqual([r["country"] for r in recs], [country] * n)
+            self.assertIn(f"set aside: 1 of other instances (/mx/ 1), {old} posted more than {max_age} days ago, ", err)
 
     def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
         mod = self._mod()

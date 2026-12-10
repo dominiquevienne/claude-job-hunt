@@ -192,6 +192,19 @@ Then give the user the route that works right now, because there is one:
 and I'll score it and write the documents without any of this."* Never leave
 them at a dead end because a board is not configured.
 
+**Then the boards whose publisher refuses automated access in writing**, in one
+message (`shared/setup.md` 5j):
+
+```bash
+python3 "$S/_refusal.py"        # no request: the enabled boards refused in words, not answered yet
+```
+
+It prints nothing to ask about, or ONE text naming them all, each with its sentence, address
+and date. Give it whole, translated if the conversation is. The user names the boards they
+keep; never tick one for them, never advise. Write `terms_acknowledged: true` or `false` under
+each board they answered about. With no answer, or in a scan nobody attends, they stay off: no
+request, no tab, and the report names them. If it exits 1, say that the list is unknown.
+
 For each board that *is* enabled, read its adapter — `shared/boards/<board>.md`
 — **before the first browser call.** The adapter owns its config keys, the URL
 recipe, the card extraction, the description reading and the ad-URL rebuild;
@@ -220,7 +233,9 @@ this skill owns the scoring, the ledger and the reporting.
   host gone, access refused, route closed, structure changed, partial
   degradation, method stale, our own defect) and is handled as the next
   bullet says, whatever the class; 9 means the run did not happen here
-  (paced, or the browser's route). The class is a hypothesis, never a
+  (paced, or the browser's route, or «&nbsp;off&nbsp;»: the publisher refuses
+  automated access in writing and the user has not acknowledged it — the board was not
+  read, its zero is not a result, and the `disclaimers` of the report say it). The class is a hypothesis, never a
   reason to stay quiet.
   On every such exit it has ALREADY written the `board-request` report
   (`$JOB_HUNT_HOME/board-requests/<adapter>-broken-<date>.md`, or
@@ -797,8 +812,16 @@ python3 "$S/checked_run.py" disclaimers --since <when this scan started, UTC>
 names the site, the rule refused, the date that rule was read, whose address may
 be blocked, and how to stop. It reads the runs log, so it also covers a board
 that crossed a refusal and then failed. If it exits 1, say that the crossings of
-this scan are unknown. A board skipped because the key is absent is not here: it
-belongs to the «&nbsp;not done this run&nbsp;» block below, with the key to write.
+this scan are unknown.
+
+**The same command names the boards that were enabled and NOT read** because their
+publisher refuses automated access in words, in its terms of use or in a comment of
+its `robots.txt` (`shared/setup.md` 5j), and the user has not written
+`terms_acknowledged`. Such a board may have run for months before its sentence was
+found: the user must learn here that it stopped, why, and which line would have it
+read again. Never report it as a board that found nothing. A board skipped
+because a `Disallow` refuses its route and the key is absent belongs to the
+«&nbsp;not done this run&nbsp;» block below, with the key to write.
 
 **Then the accounting, per `shared/never-fail-silently.md`.** Give the counts as
 *n of m*, never as a bare total: searches run of searches planned, descriptions

@@ -77,6 +77,9 @@ PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().-]{5,}\d", not_after="$")
 DATE_RE = re.compile(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M))?\s*$")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
+# #2258: since 2026-12-10 the server refuses this client, and the list shows in an ordinary browser tab.
+TAB = ("; the rules allow this path, the server refused this client: not an empty board. The list shows in a browser tab, "
+       "https://www.clasificadosonline.com/Empleos/Listing.asp — the steps are in `shared/boards/clasificadosonline.md`")
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 _PACE = Pace(HOST, own=3.0)
@@ -213,7 +216,7 @@ def cmd_list(a):
         url = f"{BASE}/Empleos/Listing.asp?" + urllib.parse.urlencode({**q, "offset": page * PAGE_SIZE}).replace("%25", "%").replace("+", "+")
         code, body = request(url)
         if code != 200:
-            die(f"{url}: HTTP {code}", EXIT_PARTIAL)
+            die(f"{url}: HTTP {code}" + (TAB if code == 403 else ""), EXIT_PARTIAL)
         if site is None:
             st = stated_list(body)
             if not st:
@@ -257,7 +260,7 @@ def cmd_ad(a):
     if code == 404:
         die(f"{a.url}: HTTP 404 — the ad is gone.", EXIT_GONE)
     if code != 200:
-        die(f"{a.url}: HTTP {code}", EXIT_PARTIAL)
+        die(f"{a.url}: HTTP {code}" + (TAB if code == 403 else ""), EXIT_PARTIAL)
     meta = {}
     for k, v in META_RE.findall(body):
         meta.setdefault(k, v)

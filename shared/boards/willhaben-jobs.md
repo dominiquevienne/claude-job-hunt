@@ -7,6 +7,22 @@
 <!-- countries: AT -->
 <!-- content: measured · **`willhaben_jobs.py list`, 2026-12-09 20:03:53–20:05:16Z, exit 0: 41 pages 1 read (`/jobs/suche` and 40 facets of 40 written), 0 unread, 0 set aside; 743 distinct, 584 repeated across facets, 0 expired; sample 743 of `totalResults` 14 184.** Earlier (ab, #2004): **`/jobs/suche` (200, 484 197 B, 16:32:15 UTC, Claude-User, no challenge) carries a server-rendered `__NEXT_DATA__`: `totalResults` 14266, `adsPerPage` 30, 34 `entries`; `/jobs/suche?page=2&rows=30` REFUSED by `Disallow: /jobs/suche?*` under `*` (both tokens) — never fetched; pages 1 only: `/jobs/suche` and the 40 query-free paths the page links** · 2026-12-09 -->
 <!-- witness: the board's own «14.266 Jobs» and `totalResults` 14266 · 2026-12-09 -->
+<!-- terms: forbids-automation · comment in robots.txt · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in a comment of its `robots.txt`:
+
+> «It is expressively forbidden to use spiders, search robots or other automatic methods to access willhaben.at. Only if willhaben.at has given such access is allowed.»
+
+<https://www.willhaben.at/robots.txt>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.willhaben-jobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `willhaben_jobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **What it is:** the jobs vertical of willhaben, Austria's classifieds site, listed on the government's
 page of general job boards (`oesterreich.gv.at`).
