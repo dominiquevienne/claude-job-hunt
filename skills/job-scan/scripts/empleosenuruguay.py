@@ -45,6 +45,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.empleosenuruguay.com"
@@ -202,14 +203,17 @@ def cmd_list(a):
         if new == 0 or len(entries) < PER_PAGE or len(out) >= total:
             break
         start += PER_PAGE
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for r in out:
-        print(json.dumps(r, ensure_ascii=False))
+        if opened.keep(r["valid_through"], r["published"]):
+            print(json.dumps(r, ensure_ascii=False))
     n = len(out)
+    note(f"{th(opened.kept)} emitted of the {th(n)} read; {opened.said()}")
     if n < total and (a.pages is None or walked >= pages):
-        note(f"{th(n)} emitted from {walked} page(s) of {PER_PAGE}, the feed states {th(total)} — walked by request ({pages} page(s); the feed is an archive back to 2023), not a shortfall.")
+        note(f"{th(n)} read from {walked} page(s) of {PER_PAGE}, the feed states {th(total)} — walked by request ({pages} page(s); the feed is an archive back to 2023), not a shortfall.")
     else:
-        verdict = "equal" if n == total else (f"{th(total - n)} short" if n < total else f"{th(n - total)} more emitted")
-        note(f"{th(n)} emitted from {walked} page(s), the feed states {th(total)} — {verdict}.")
+        verdict = "equal" if n == total else (f"{th(total - n)} short" if n < total else f"{th(n - total)} more read")
+        note(f"{th(n)} read from {walked} page(s), the feed states {th(total)} — {verdict}.")
     note("bodies scrubbed; the employers' own application links never followed.")
 
 
@@ -232,6 +236,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     l_ = sub.add_parser("list", help="the feed, fifty a page, newest first — 2 pages unless --pages")
     l_.add_argument("--pages", type=int, help="pages of 50 to walk (the feed is an archive back to 2023)")
+    add_max_age(l_)
     l_.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad")
     ad.add_argument("--url", required=True)

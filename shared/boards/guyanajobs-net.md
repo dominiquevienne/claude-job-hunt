@@ -22,3 +22,9 @@ GET https://guyanajobs.net/   200 ×2 — see the content line
 ```
 
 The adapter's first line: `/job-listing/` (the plugin's list) and the WordPress REST `wp/v2/posts` with `X-WP-Total`; the flyers are images — what an ad carries as text is to be measured.
+
+## Repaired after the health check (2026-12-10)
+
+Two addresses of `post-sitemap.xml` are no vacancy: `/blog/`, the archive page, and
+`/post-jobs-in-guyana/`, the site's own offer to employers. They were emitted as flyers (#2233) and
+are now left out by name: 26 flyers and 2 plugin entries on 2026-12-10.

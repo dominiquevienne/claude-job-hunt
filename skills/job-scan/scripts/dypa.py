@@ -37,6 +37,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -194,7 +195,9 @@ def cmd_list(a):
             break
         page += 1
     out = sorted(rows.values(), key=lambda r: -int(r["id"]))
-    for r in out[:a.limit] if a.limit else out:
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    emitted = [r for r in out if opened.keep(r.get("closes"), r["posted"])]
+    for r in emitted[:a.limit] if a.limit else emitted:
         print(json.dumps(r, ensure_ascii=False))
     if stated is None:
         verdict = "the page states no count"
@@ -202,9 +205,10 @@ def cmd_list(a):
         verdict = f"the page states {stated} — equal"
     else:
         verdict = f"the page states {stated} — **{'short' if len(out) < stated else 'over'} by {abs(stated - len(out))}**"
-    note(f"{pages} page(s) of Hot Jobs: **{len(out)} distinct offer(s) emitted**"
+    note(f"{pages} page(s) of Hot Jobs: **{len(emitted)} emitted of {len(out)} distinct offer(s)**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "") + f"; {verdict}"
          + (f"; page {stale} brought nothing new" if stale else "") + ".")
+    note(opened.said())
     if failed:
         note(f"**{len(failed)} page(s) failed** — " + "; ".join(failed) + f"; the {len(out)} read are printed.")
         sys.exit(EXIT_PARTIAL)
@@ -215,6 +219,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="every offer of /hotjobs")
     s_.add_argument("--limit", type=int)
+    add_max_age(s_)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)

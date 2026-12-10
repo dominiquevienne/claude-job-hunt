@@ -55,7 +55,6 @@ Verified against the live site on 2026-09-07.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -69,6 +68,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://ejobsfiji.com"
@@ -255,8 +255,8 @@ def cmd_list(a):
                           "returned": len(rows), "ads": rows},
                          ensure_ascii=False, indent=1))
         return
-    today = datetime.date.today().isoformat()
     kept, broken, dropped, lax = [], [], 0, 0
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for row in rows:
         code, page = get(row["url"])
         if code != 200:
@@ -269,7 +269,7 @@ def cmd_list(a):
         if mode == "lax":
             lax += 1
         c = card(row, post, mode)
-        if a.live and c["valid_through"] and c["valid_through"] < today:
+        if not opened.keep(c["valid_through"], c["posted"]):
             dropped += 1
             continue
         if a.search and fold(a.search) not in fold(c["title"] or ""):
@@ -278,12 +278,13 @@ def cmd_list(a):
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{i} ({w})" for i, w in broken[:5]))
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "ejobsfiji", "country": "FJ",
                       "advertisements": len(ads), "read": len(rows),
                       "kept": len(kept), "unreadable": len(broken),
                       "filtered_out": dropped, "lax_json": lax, "ads": kept},
                      ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -319,10 +320,11 @@ def main():
                     help="the sitemap's `lastmod`, which is real here — six "
                          "distinct days over nine advertisements")
     li.add_argument("--live", action="store_true",
-                    help="drop advertisements whose `validThrough` has "
-                         "passed. Requires --fetch")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--search", help="match the title; needs --fetch")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by id")

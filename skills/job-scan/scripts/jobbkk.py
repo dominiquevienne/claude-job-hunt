@@ -41,6 +41,16 @@ THE PAYLOAD SENDS A SALARY THE EMPLOYER ASKED TO HIDE. `salary_not_show` is
 them either — `salary_withheld: true`, and no figure. Reading a field the
 operator sends is fair; publishing one it was asked to hide is not.
 
+SINCE 2026-12 THE PAGE PAST THE END LISTS NOTHING OF ITS OWN: its `data` is
+empty, its `suggest` holds 25 cards and its `total` is still the query's (144,
+page 7 of six, 2026-12-10). The sweep stops there; the comparison above stays.
+
+THE STORE WAS RENAMED BY 2026-12-10. Until then the payload said
+`"jobpost_list":[…],"jobpost_list_suggest":[…],"total":N`; it now says, under
+the same `"storeName":"jobListReducer"`, `"data":[…25…],"suggest":[…],"total":N,
+"currentPage":P`. Same records, same three parts. Four more records sit BEFORE
+the store (a random recommendation strip): they are not results and are not read.
+
 AND THE PAGE CARRIES A "NO RESULTS" MESSAGE WHILE SHOWING RESULTS. The Thai
 string *ขออภัยไม่พบตำแหน่งงานที่คุณค้นหา* — "sorry, no position found" — is in
 the served HTML of a page with 25 ads, in a hidden template. **Never decide
@@ -51,6 +61,7 @@ Everything here was verified against the live site on **2026-09-02**.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import json
 import re
 
@@ -71,6 +82,13 @@ LIST = "/jobs/lists/{page}/หางาน,{keyword},{province},{category}.html"
 AD = "/jobs/detail/{company}/{job}"
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+
+MAX_AGE = 60
+PAGE_SIZE = 25
+STORE = '"storeName":"jobListReducer"'
+REF = re.compile(r"\$(?:[0-9a-f]+|undefined)")
+# Next.js cuts the payload into several pushes, and nothing says a cut cannot fall inside a record.
+JOINT = re.compile(r'"\]\)</script><script[^>]*>self\.__next_f\.push\(\[1,"')
 
 ALL_PROVINCES = "ทุกจังหวัด"
 ALL_CATEGORIES = "ทั้งหมด"
@@ -170,64 +188,48 @@ def store(page_html):
     """`(results, suggestions, total)` — the three parts of the page's own
     `jobListReducer` store, which sit in this order in the flight payload:
 
-        "jobpost_list":[…],"jobpost_list_suggest":[…],"total":N,"search_result":…
+        "storeName":"jobListReducer",…{"data":[…],"suggest":[…],"total":N,"currentPage":P
 
     **#219: the two lists are not the same thing, and the adapter read them
     as one.** On a keyword that matches nothing the board answers
-    `jobpost_list: []`, `total: 0` — and fills `jobpost_list_suggest` with 25
-    recommendations, which `records()` emitted as results: 29 advertisements
-    for `zzzqqqxxx`, `engineer` and the empty keyword alike (2026-09-11).
-    *The filter had worked; the adapter emitted the padding.* `total` is the
-    board's own count for the query — 0 for the absurd word, 3 399 for
-    `engineer` — and it is the anchor this adapter prints beside its count.
+    `data: []`, `total: 0` — and fills `suggest` with 25 recommendations,
+    which were once emitted as results. *The filter had worked; the adapter
+    emitted the padding.* `total` is the board's own count for the query, and
+    it is the anchor this adapter prints beside its count.
 
-    Each part is `None` when its marker is not on the page — a shape change,
-    to be said rather than read as empty.
+    Anchored on the store's name, because four recommended records precede it
+    and `"total"` alone is written five times on the page — one of them,
+    104 938 on 2026-12-10, is the whole board's number of posts. All three are
+    `None` when the store is not on the page as described — a shape change, to
+    be said rather than read as empty.
     """
-    text = _unescape(page_html)
-    i = text.find('"jobpost_list":')
-    j = text.find('"jobpost_list_suggest":')
-    m = re.search(r'"total":(\d+),"search_result"', text)
-    if i < 0 or j < 0 or j < i:
+    text = _unescape(JOINT.sub("", page_html))
+    i = text.find(STORE)
+    m = re.compile(r'\{"data":(?=\[)').search(text, i) if i >= 0 else None
+    if not m:
         return None, None, None
-    end = m.start() if m else len(text)
-    return (records(text[i:j], raw=True), records(text[j:end], raw=True),
-            int(m.group(1)) if m else None)
+    results, at = _array(text, m.end())
+    m = re.compile(r',"suggest":(?=\[)').match(text, at) if results is not None else None
+    if not m:
+        return None, None, None
+    suggested, at = _array(text, m.end())
+    m = re.compile(r',"total":(\d+)').match(text, at) if suggested is not None else None
+    if not m:
+        return None, None, None
+    return results, suggested, int(m.group(1))
 
 
-def records(page_html, raw=False):
-    """Pull the card objects out of the Next.js flight payload.
-
-    The payload is JSON escaped inside a JavaScript string, so it is unescaped
-    once and then matched on `"jobpost_id":`. Brace-balanced rather than
-    regex-bounded, because the duties text contains braces. `raw=True` means
-    the text is already unescaped — `store()` passes its slices.
-    """
-    text = page_html if raw else _unescape(page_html)
-    out = []
-    for m in re.finditer(r'"jobpost_id"\s*:\s*\d+', text):
-        start = text.rfind("{", 0, m.start())
-        if start < 0:
-            continue
-        depth, i, n = 0, start, len(text)
-        while i < n:
-            c = text[i]
-            if c == '"':
-                i += 1
-                while i < n and text[i] != '"':
-                    i += 2 if text[i] == "\\" else 1
-            elif c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    break
-            i += 1
-        try:
-            out.append(json.loads(text[start:i + 1]))
-        except ValueError:
-            continue
-    return out
+def _array(text, at):
+    """The JSON array that starts at `at`, and where it ends."""
+    try:
+        rows, end = json.JSONDecoder(strict=False).raw_decode(text, at)
+    except ValueError:
+        return None, at
+    # A value that reads `$35` or `$undefined` points elsewhere in the payload:
+    # it is not the value, and its length is not the text's.
+    return [{k: None if isinstance(v, str) and REF.fullmatch(v) else v
+             for k, v in r.items()}
+            for r in rows if isinstance(r, dict) and r.get("jobpost_id")], end
 
 
 def card(r):
@@ -279,7 +281,8 @@ def card(r):
         "open_to_disability": bool(r.get("is_disability")),
         "online": bool(r.get("is_online")),
         # The duties block, which is also what the ad page's JSON-LD carries.
-        "duties_chars": len((r.get("detail") or "").strip()),
+        # `None` when the payload writes it as a reference, which is not followed.
+        "duties_chars": None if r.get("detail") is None else len(r["detail"].strip()),
     }
 
 
@@ -288,7 +291,14 @@ def list_path(a, page):
                        province=a.province, category=a.category)
 
 
-def cmd_search(a):
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
+def cmd_search(a, today=None):
+    today = today or utc_today()
+    cut = (today - datetime.timedelta(days=a.max_age)).isoformat()
+    old = again = 0
     seen, kept, previous, total, read = set(), 0, None, None, 0
     page = 1
     while True:
@@ -318,10 +328,11 @@ def cmd_search(a):
         previous = ids
         rows, suggested, stated = store(html)
         if rows is None:
-            die(f"page {page}: {len(ids)} ad links but the `jobpost_list` / "
-                f"`jobpost_list_suggest` markers are not in the payload. The "
-                f"Next.js store has moved — re-verify jobbkk.md before "
-                f"trusting anything from this board.")
+            die(f"page {page}: {len(ids)} ad links, and this reader did not "
+                f"find the `jobListReducer` store with its `data`, `suggest` "
+                f"and `total` in the payload. The Next.js store has moved — "
+                f"re-verify jobbkk.md before trusting anything from this "
+                f"board.", 6)
         if page == 1:
             total = stated
             if not rows:
@@ -333,32 +344,53 @@ def cmd_search(a):
                     note(f"board states 0 result(s) for keywords {a.keyword!r}"
                          f"{' in ' + a.province if a.province else ''} — the "
                          f"{len(suggested)} card(s) on the page are the "
-                         f"board's own suggestions (`jobpost_list_suggest`), "
+                         f"board's own suggestions (`suggest`), "
                          f"not results, and none is emitted. **A real zero, "
                          f"anchored on the board's count.**")
                     return
-                die(f"page 1: `jobpost_list` is empty while the board states "
+                die(f"page 1: the store's `data` is empty while the board states "
                     f"{stated!r} result(s) and the page carries "
                     f"{len(suggested)} suggestion card(s) in "
                     f"{len(html)} characters. **That is a reading fault, not "
                     f"a zero** — the results are somewhere this parser does "
                     f"not look.", 6)
+        elif not rows and page * PAGE_SIZE - PAGE_SIZE < (stated or 0):
+            # the board says this page has ads and serves none: skipped, said,
+            # and the walk goes on — it is bounded by the board's own count
+            note(f"page {page} lists no result while the board states "
+                 f"{stated}, {PAGE_SIZE} a page — skipped, its ads are "
+                 f"missing from this run.")
+            page += 1
+            if a.pages and page > a.pages:
+                break
+            time.sleep(a.delay)
+            continue
+        elif not rows:
+            note(f"page {page} lists no result of its own — its "
+                 f"{len(suggested)} card(s) are the board's suggestions, and "
+                 f"none is emitted. That is the end of the results.")
+            break
         for r in rows:
             c = card(r)
             if c["id"] in seen:
+                again += 1
                 continue
             seen.add(c["id"])
+            if c["refreshed"] and c["refreshed"] < cut:
+                old += 1
+                continue
             print(json.dumps(c, ensure_ascii=False))
             kept += 1
             if a.limit and kept >= a.limit:
                 note(f"{kept} emitted over {read} page(s), stopped at --limit; "
-                     f"board states {total}.")
+                     f"board states {total}. Set aside: {old} last refreshed "
+                     f"more than {a.max_age} days ago.")
                 return
         page += 1
         if a.pages and page > a.pages:
             break
         time.sleep(a.delay)
-    if kept == 0:
+    if kept == 0 and not old:
         note(zero_note("jobbkk", what=a.keyword, where=a.province))
     # **The anchor of #181, from the board's own store.** `total` is the
     # board's count for the query; `kept` is what its pages served. The two
@@ -369,7 +401,10 @@ def cmd_search(a):
               else "board states no total (marker not found)")
     short = (f" — {total - kept} short" if total is not None and kept < total
              else "")
-    note(f"{kept} emitted over {read} page(s) read, {anchor}{short}.")
+    note(f"{kept} emitted over {read} page(s) read, {anchor}{short}. "
+         f"Set aside: {old} last refreshed more than {a.max_age} days ago "
+         f"(the card carries no closing date); {again} met again on a later "
+         f"page.")
 
 
 def cmd_ad(a):
@@ -387,6 +422,9 @@ def cmd_ad(a):
         die(f"{a.id}: no JobPosting JSON-LD — {why.text} It was on 12 of 12 "
             f"ads on 2026-09-02, so re-verify jobbkk.md.",
             2 if why.our_fault else 3)
+    closes = (posting.get("validThrough") or "")[:10]
+    if closes and closes < utc_today().isoformat():
+        die(f"{a.id}: closed on {closes} by its own `validThrough` — not emitted.", 3)
     addr = (one(posting.get("jobLocation")).get("address") or {})
     print(json.dumps({
         "id": a.id,
@@ -427,6 +465,8 @@ def main():
     s.add_argument("--limit", type=int)
     s.add_argument("--pages", type=int)
     s.add_argument("--delay", type=float, default=1.5)
+    s.add_argument("--max-age", type=int, default=MAX_AGE, dest="max_age",
+                   help=f"days since the board's last refresh of the ad (default {MAX_AGE})")
     s.set_defaults(func=cmd_search)
 
     d = sub.add_parser("ad", help="read one ad by id")

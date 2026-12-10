@@ -57,6 +57,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _zero import empty_first_page
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "albaniajobs.al"
@@ -209,11 +210,14 @@ def cmd_list(a):
             "salary_unit": (meta.get("_job_salary_unit") or "").strip() or None,
             "excerpt": text((it.get("excerpt") or {}).get("rendered"))[:600],
         })
-    for r in out[:a.limit] if a.limit else out:
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    emitted = [r for r in out if opened.keep(None, r["posted"], closed=r["filled"])]
+    for r in emitted[:a.limit] if a.limit else emitted:
         print(json.dumps(r, ensure_ascii=False))
     note(f"{raw} listing(s) over {page} REST page(s); **{len(out)} distinct post id(s)**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "") + "."
          + ("" if names else " Term ids emitted, not names."))
+    note(f"{th(len(emitted))} emitted; {opened.said()} «Closed» here is the board's own «filled» mark.")
     if a.no_site_total:
         return
     code, xml = get(SITEMAP)
@@ -223,9 +227,9 @@ def cmd_list(a):
     listed = {u.strip() for u in sitemap_locs(xml) if "/job/" in u}
     n, m = len(out), len(listed)
     if n == m:
-        note(f"{th(n)} emitted, sitemap lists {th(m)} — equal.")
+        note(f"{th(n)} read, sitemap lists {th(m)} — equal.")
     else:
-        note(f"{th(n)} emitted, sitemap lists {th(m)} — {th(abs(m - n))} "
+        note(f"{th(n)} read, sitemap lists {th(m)} — {th(abs(m - n))} "
              + ("short" if m > n else "more in the collection than the sitemap lists")
              + "; two enumerations of one store, and they part.")
 
@@ -274,6 +278,7 @@ def main():
     s.add_argument("--limit", type=int)
     s.add_argument("--no-terms", action="store_true", help="skip the three taxonomy requests; emit term ids")
     s.add_argument("--no-site-total", action="store_true")
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     d = sub.add_parser("ad", help="one advertisement, from the page's JobPosting JSON-LD")
     d.add_argument("--url", required=True)

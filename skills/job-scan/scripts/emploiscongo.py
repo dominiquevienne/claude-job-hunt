@@ -96,6 +96,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.emploiscongo.com"
@@ -331,24 +332,24 @@ def cmd_list(a):
                          ensure_ascii=False, indent=1))
         return
     note(f"opening {len(rows)} page(s) at {_PACE.source()}.")
-    kept, broken = [], []
+    kept, broken, opened = [], [], Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for row in rows:
         rec, why = read_ad(row["url"])
         if rec is None:
             broken.append((row["slug"][:40], why))
             continue
-        kept.append(dict(row, **rec))
+        if opened.keep(rec.get("deadline"), row["lastmod"], closed=rec["state"] == "closed"):
+            kept.append(dict(row, **rec))
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{s} ({w})" for s, w in broken[:5]))
-    closed = sum(1 for k in kept if k["state"] == "closed")
-    note(f"{closed} of {len(kept)} carry the closed marker.")
+    note(f"{len(kept)} emitted of {len(rows)} page(s) read; {opened.said()}")
     print(json.dumps({"source": "emploiscongo", "country": "CD",
                       "advertisements": counts["emploi"], "read": len(rows),
                       "kept": len(kept), "unreadable": len(broken),
-                      "closed": closed, "ads": kept},
+                      "closed_not_emitted": opened.closed, "older_not_emitted": opened.old, "ads": kept},
                      ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not kept and len(broken) == len(rows):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -379,6 +380,7 @@ def main():
                          "dated 2026 or later, and 1 since 1 August**")
     li.add_argument("--search", help="match the slug; folds accents")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

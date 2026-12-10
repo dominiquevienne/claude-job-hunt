@@ -10694,6 +10694,7 @@ class GamjobsWalksItsListMarksTendersAndCountsTheUntitled(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("_gamjobs", os.path.join(SCRIPTS, "gamjobs.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today_utc = lambda: datetime.date(2026, 12, 7)      # the fixture's own day, never the day the suite runs
         return mod
 
     @staticmethod
@@ -10740,8 +10741,8 @@ class GamjobsWalksItsListMarksTendersAndCountsTheUntitled(unittest.TestCase):
     def test_a_tender_and_an_expired_card_are_named(self):
         rows, err = self._list([self._page([self._card(42868, "RFQ: Procurement Of Mobile Money Services"),
                                             self._card(40928, "Chief Mechanic", closes="03/07/2026")], 2)])
-        self.assertEqual([(r["kind"], r["expired"]) for r in rows], [("tender", False), ("job", True)])
-        self.assertIn("(1 tender(s), 1 past their own closing date, flagged `expired`)", err)
+        self.assertEqual(rows, [])
+        self.assertIn("1 tender(s) counted, not emitted; set aside, not emitted: 1 closed by the advert's own date", err)
 
     def test_a_stated_count_above_the_read_is_named_short(self):
         _, err = self._list([self._page([self._card(1, "A")], 4)])
@@ -10924,6 +10925,7 @@ class FinanceGovLsEmitsTheServedRowsAndNamesTheUnreadPages(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("_finance_gov_ls", os.path.join(SCRIPTS, "finance_gov_ls.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today_utc = lambda: datetime.date(2026, 12, 8)      # the fixture's own day, never the day the suite runs
         return mod
 
     @staticmethod
@@ -10944,17 +10946,22 @@ class FinanceGovLsEmitsTheServedRowsAndNamesTheUnreadPages(unittest.TestCase):
     def test_rows_are_emitted_expired_and_the_uploader_never_leaves(self):
         rows, err, out = self._run([
             self._row(40, "Senior Economist", "Apply by e-mail to hr@finance.gov.ls, tel +266 2231 0826", "01-12-2026", "31-12-2099"),
-            self._row(39, "Procurement Manager", "Procurement Manager", "06-11-2026", "04-12-2026"),
+            self._row(39, "Procurement Manager", "Procurement Manager", "06-11-2026", "14-12-2026"),
             self._row(36, "LPPA APPLICATION FOR EMPLOYMENT-FORM", "LPPA APPLICATION FOR EMPLOYMENT-FORM", "08-10-2026", "31-10-2026")])
         self.assertNotIn("motanyane", out)
         self.assertNotIn("hr@finance.gov.ls", out)
         self.assertNotIn("2231 0826", out)
         self.assertEqual([(r["id"], r["kind"], r["expired"], r["posted"], r["closes"]) for r in rows],
-                         [("40", "vacancy", False, "2026-12-01", "2099-12-31"), ("39", "vacancy", True, "2026-11-06", "2026-12-04"),
-                          ("36", "form", True, "2026-10-08", "2026-10-31")])
+                         [("40", "vacancy", False, "2026-12-01", "2099-12-31"), ("39", "vacancy", False, "2026-11-06", "2026-12-14")])
         self.assertEqual((rows[0]["withheld_fields"], rows[0]["contacts_withheld"]), (["email", "telephone"], True))
         self.assertIsNone(rows[1]["description"])
-        self.assertIn("3 row(s) served on the grid's first page, **all emitted** — 1 open, 2 past their own", err)
+        self.assertIn("3 row(s) served on the grid's first page, **2 emitted**: 2 vacancy.", err)
+
+    def test_a_row_past_its_closing_date_is_counted_and_never_emitted(self):
+        rows, err, _ = self._run([self._row(39, "Procurement Manager", "x", "06-11-2026", "04-12-2026"),
+                                  self._row(38, "Analyst", "x", "06-11-2026", "08-12-2026")], pager="1 of 1 pages (2 items)")
+        self.assertEqual([r["id"] for r in rows], ["38"])       # the last day itself is still open
+        self.assertIn("1 closed by the advert's own date", err)
 
     def test_the_pager_count_names_the_unread_rows(self):
         _, err, _ = self._run([self._row(39, "Procurement Manager", "x", "06-11-2026", "04-12-2026")])
@@ -12086,7 +12093,7 @@ class DczIsReadOnTheLatestDumpItPublishesWithoutItsContacts(unittest.TestCase):
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
+            mod.cmd_list(argparse.Namespace(limit=None))      # no age limit by default: the service titles the list «актуальних»
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         self.assertEqual([r["id"] for r in rows], ["1122403098", "1123429794"])
         self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["region"], rows[0]["salary"], rows[0]["centre"], rows[0]["posted"]),
@@ -12096,6 +12103,12 @@ class DczIsReadOnTheLatestDumpItPublishesWithoutItsContacts(unittest.TestCase):
         age = (datetime.datetime.now(datetime.timezone.utc).date() - datetime.date(2026, 11, 13)).days
         self.assertIn(f"the State Employment Service's dump of 2026-11-13 10:08, **{age} day(s) old**", err.getvalue())
         self.assertIn("3 <job> in the dump, 2 distinct ids — 1 repeated.", err.getvalue())
+        self.assertIn("2 of the 2 were registered more than 60 days ago", err.getvalue())
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_age=60))
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("0 open today among the 2 read, the newest posted 2024-03-05.", err.getvalue())
 
 
 class DjinniWalksItsUkrainianFilterToTheLastPageItLinks(unittest.TestCase):
@@ -12346,18 +12359,29 @@ class DieselIsWalkedToTheLastPageItStatesWithoutItsAuthors(unittest.TestCase):
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None))
+            mod.cmd_list(argparse.Namespace(limit=None, max_age=0))
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         self.assertEqual([r["id"] for r in rows], ["293253835", "33352729", "292833019"])
         self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["posted"], rows[0]["replies"], rows[0]["views"]),
                          ("https://diesel.elcat.kg/index.php?showtopic=293253835", "Курьер", "2025-08-15", 1, 14500))
         self.assertNotIn("Aliw", out.getvalue())
+        # the age is the last post's: an old topic answered yesterday is open, and a pinned one is the section's rules
+        mod.today_utc = lambda: datetime.date(2026, 12, 10)
+        up = self._row(1, "Сварщик", "15-08-2025").replace("</tr>", "<td><ul class='last_post ipsType_small'><li>09-12-2026, 12:00</li></ul></td></tr>")
+        pin = self._row(2, "Правила раздела", "01-12-2026").replace("<h4>", "<h4><span>Закреплено</span>")
+        pages = {mod.FIRST: "Страница 1 из 1" + up + pin + self._row(3, "Курьер", "15-08-2025") + self._row(4, "Повар", "07-12-2026")}
+        o2, e2 = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(o2), contextlib.redirect_stderr(e2):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual([json.loads(l)["id"] for l in o2.getvalue().splitlines()], ["1", "4"])
+        self.assertIn("1 pinned topic(s)", e2.getvalue())
+        self.assertIn("1 with no closing date and posted more than 60 days ago", e2.getvalue())
         self.assertEqual([mod.without_phones(x) for x in (
             "Требуется Сварщик 0555123456", "ПАРИКМАХЕР В 12 МИК .БИШКЕК 0 555 12 34 56", "зарплата 30000-50000 сом.",
             "график 5/2 с 9:00 до 18 00", "Пишите @expert_den", "Тел +996 555 123 456 писать в вотсап")],
             ["Требуется Сварщик [phone removed]", "ПАРИКМАХЕР В 12 МИК .БИШКЕК [phone removed]", "зарплата 30000-50000 сом.",
              "график 5/2 с 9:00 до 18 00", "Пишите [handle removed]", "Тел [phone removed] писать в вотсап"])
-        self.assertIn("2 of the 2 page(s) stated; **3 distinct topic(s) emitted**; 1 repeat(s) met", err.getvalue())
+        self.assertIn("2 of the 2 page(s) stated; **3 emitted of 3 distinct topic(s)**; 1 repeat(s) met", err.getvalue())
 
 
 class PacificIslandJobsIsReadWholeAndSaysHowManyAreInVanuatu(unittest.TestCase):
@@ -12653,7 +12677,7 @@ class KariyerKktcSaysZeroWithItsNewestDateAndNeverReadsTheMenu(unittest.TestCase
         rows, err, code = self._run(mod, {mod.FIRST: self._archive("Tüm 0 sonuçları gösteriliyor", []), mod.FEED: self.FEED})
         self.assertIsNone(code, err)
         self.assertEqual(rows, [])
-        self.assertIn("0 open today — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
+        self.assertIn("0 open today among the 3 read in its feed — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
 
 
 class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
@@ -19995,7 +20019,7 @@ class AnEmptyFirstPageIsIndeterminateNotAnExitZero(unittest.TestCase):
             # the case that opened #181
             "jobbkk": ("get", lambda *a, **k: self.SHELL, "cmd_search",
                        dict(keyword="x", province=None, category=None,
-                            limit=None, pages=2, delay=0)),
+                            limit=None, pages=2, delay=0, max_age=60)),
             "meteojob": ("fetch", lambda *a, **k: self.SHELL, "cmd_search",
                          dict(what="x", where="y")),
             "hellowork": ("fetch", lambda *a, **k: self.SHELL, "cmd_search",
@@ -20163,11 +20187,11 @@ class ABoardThatPadsAZeroWithSuggestionsIsReadOnItsOwnList(unittest.TestCase):
                     '\\"salary_start\\":\\"\\",\\"salary_end\\":\\"\\"}' % (i, i))
         links = "".join(f'<a href="/jobs/detail/9/{i}">x</a>'
                         for i in results + suggestions)
-        payload = ('self.__next_f.push([1,"\\"jobpost_list\\":['
+        payload = ('self.__next_f.push([1,"\\"storeName\\":\\"jobListReducer\\",{\\"data\\":['
                    + ",".join(rec(i) for i in results)
-                   + '],\\"jobpost_list_suggest\\":['
+                   + '],\\"suggest\\":['
                    + ",".join(rec(i) for i in suggestions)
-                   + '],\\"total\\":%s,\\"search_result\\":[]"])' % total)
+                   + '],\\"total\\":%s,\\"currentPage\\":1}"])' % total)
         return "<html>" + links + "<script>" + payload + "</script></html>"
 
     def _run(self, page):
@@ -20178,7 +20202,7 @@ class ABoardThatPadsAZeroWithSuggestionsIsReadOnItsOwnList(unittest.TestCase):
         spec.loader.exec_module(mod)
         mod.get = lambda path: page
         a = argparse.Namespace(keyword="x", province=None, category=None,
-                               limit=None, pages=1, delay=0)
+                               limit=None, pages=1, delay=0, max_age=60)
         out, err = io.StringIO(), io.StringIO()
         code = None
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -20680,7 +20704,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
         sr = {"hitcount": hitcount, "page_size": 20,
               "total_pages": pages if pages is not None else (hitcount + 19) // 20,
               "results": results}
-        stash = {"common": {}, "jobsearch/result_app": {"storeData": {"searchResponse": sr}}}
+        stash = {"common": {}, "jobsearch/result_app/list": {"storeData": {"searchResponse": sr}}}
         return ("<html><script>//<![CDATA[ var Stash = " + _j.dumps(stash)
                 + ";//]]></script>" + "x" * 3000 + "</html>")
 
@@ -20715,8 +20739,8 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
                  "apply_deadline": None, "is_archived": False, "home_workplace": False}
                 for i in range(20)]
         mod.get = lambda url: (200, self._page(rows, 8949))
-        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0)
-        code, out, err = self._run(mod, mod.cmd_search, a)
+        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0, max_age=60)
+        code, out, err = self._run(mod, lambda a: mod.cmd_search(a, today=datetime.date(2026, 9, 11)), a)
         self.assertIsNone(code, err)
         lines = [json.loads(l) for l in out.splitlines()]
         self.assertEqual(len(lines), 20)
@@ -20730,7 +20754,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
     def test_no_stash_json_is_a_reading_fault_not_an_empty_board(self):
         mod = self._mod()
         mod.get = lambda url: (200, "<html>" + "x" * 50000 + "</html>")
-        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0)
+        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0, max_age=60)
         code, out, err = self._run(mod, mod.cmd_search, a)
         self.assertEqual(code, 6, err)
         self.assertEqual(out, "")
@@ -20740,7 +20764,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
     def test_hitcount_zero_with_no_result_is_a_real_zero_said_aloud(self):
         mod = self._mod()
         mod.get = lambda url: (200, self._page([], 0, pages=0))
-        a = argparse.Namespace(q="zzqxjkwvv", area=None, with_text=False, limit=0)
+        a = argparse.Namespace(q="zzqxjkwvv", area=None, with_text=False, limit=0, max_age=60)
         code, out, err = self._run(mod, mod.cmd_search, a)
         self.assertIsNone(code, err)
         self.assertEqual(out, "")
@@ -20750,7 +20774,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
     def test_no_result_with_a_positive_hitcount_is_a_fault(self):
         mod = self._mod()
         mod.get = lambda url: (200, self._page([], 8949))
-        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0)
+        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0, max_age=60)
         code, out, err = self._run(mod, mod.cmd_search, a)
         self.assertEqual(code, 6, err)
         self.assertIn("the two disagree", err)
@@ -20842,7 +20866,7 @@ class ACumulativeCounterIsNotTheAnchorAndTheDeadlineIs(unittest.TestCase):
                            self._card("2", "Driver", "Monday, January 5 2015")])
         code, rows, err = self._run(mod, [page])
         self.assertIsNone(code, err)
-        self.assertEqual([r["deadline"] for r in rows], ["2099-10-08", "2015-01-05"])
+        self.assertEqual([r["deadline"] for r in rows], ["2099-10-08"])   # #2168: a closed card is counted, never emitted
         self.assertIn("live 1 · expired 1 · undated 0", err)
         code, rows, err = self._run(mod, [page], {"live": True})
         self.assertEqual([r["id"] for r in rows], ["1"])
@@ -21606,7 +21630,6 @@ class ASecondBranchOnAnotherPageIsComparedToTheUnit(unittest.TestCase):
         spec.loader.exec_module(mod)
         return mod
 
-    INDEX = "<sitemapindex><sitemap><loc>https://www.green-japan.com/sitemap/jobs.xml</loc></sitemap></sitemapindex>"
     JOBS = ("<urlset>" + "".join(f"<url><loc>https://www.green-japan.com/company/{c}/job/{i}</loc></url>"
                                  for c, i in ((2, 301424), (24, 256642), (2, 301424)))
             + "<url><loc>https://www.green-japan.com/company/9</loc></url></urlset>")
@@ -21616,7 +21639,7 @@ class ASecondBranchOnAnotherPageIsComparedToTheUnit(unittest.TestCase):
 
     def _sitemap(self, mod, search_html):
         import contextlib
-        served = iter([(200, self.INDEX), (200, self.JOBS), (200, search_html)])
+        served = iter([(200, self.JOBS), (200, search_html)])   # no index first: it answers 404 since 2026-12-10, see test_sante_lecteurs_b.py
         mod.get = lambda url: next(served)
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -21908,7 +21931,7 @@ class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCas
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None, no_terms=opts.get("no_terms", False), no_site_total=False))
+            mod.cmd_list(argparse.Namespace(limit=None, no_terms=opts.get("no_terms", False), no_site_total=False, max_age=opts.get("max_age", 0)))
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         return rows, err.getvalue()
 
@@ -21924,11 +21947,11 @@ class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCas
         self.assertEqual([r["id"] for r in rows], ["3248", "3227"])
         self.assertEqual((rows[0]["regions"], rows[0]["types"], rows[0]["posted"]), (["Tiranë"], ["Kohë e Plotë"], "2026-08-11T12:48:06Z"))
         self.assertIn("**2 distinct post id(s)**", err)
-        self.assertIn("2 emitted, sitemap lists 2 — equal.", err)
+        self.assertIn("2 read, sitemap lists 2 — equal.", err)
 
     def test_a_sitemap_longer_than_the_collection_is_named_short_with_the_gap(self):
         rows, err = self._list(self._mod(), self._served(self.items, self.urls + ["https://albaniajobs.al/job/13-x/", "https://albaniajobs.al/job/13-y/"]))
-        self.assertIn("2 emitted, sitemap lists 4 — 2 short", err)
+        self.assertIn("2 read, sitemap lists 4 — 2 short", err)
         self.assertNotIn("equal", err)
 
     def test_no_terms_emits_the_ids(self):
@@ -21952,6 +21975,14 @@ class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCas
         d = json.loads(out.getvalue())
         self.assertEqual((d["id"], d["ledger_id"], d["employer"], d["place"], d["remote"]), ("2993", "albaniajobs:2993", "Group Getaways", "Shqipëri", True))
         self.assertEqual(d["description"], "Remote")
+
+    def test_posts_stop_at_sixty_days_and_a_filled_one_is_closed(self):
+        for day, want in ((datetime.date(2026, 10, 10), 2), (datetime.date(2026, 10, 11), 0)):      # both posted 2026-08-11
+            mod = self._mod()
+            mod.today_utc = lambda day=day: day
+            rows, err = self._list(mod, self._served(self.items, self.urls), max_age=60)
+            self.assertEqual(len(rows), want, day)
+        self.assertIn("0 open today among the 2 read, the newest posted 2026-08-11.", err)
 
 
 class BolhaWalksToItsStatedLastPageBecauseTheCategoryWraps(unittest.TestCase):
@@ -24338,7 +24369,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
             asked.append(url)
             return fixtures[url]
         mod.request = fake
-        a = argparse.Namespace(pages=None, all=False, limit=0)
+        a = argparse.Namespace(pages=None, all=False, limit=0, max_age=60)
         for k, v in kw.items():
             setattr(a, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -24358,7 +24389,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
         self.assertEqual(code, 0, err)
         self.assertEqual(len(rows), 23)
         self.assertEqual(len({r["key"] for r in rows}), 23)
-        self.assertIn("23 emitted over 2 page(s), site states 23 — equal", err)
+        self.assertIn("23 read over 2 page(s), 0 set aside as older than 60 days, 23 emitted; site states 23 — equal", err)
         self.assertIn("banner «Más de 115 vacantes activas» — a hand-written floor, not compared", err)
         self.assertEqual(asked, ["https://www.hondutrabajos.com/", "https://www.hondutrabajos.com/?page=2"])
         self.assertEqual(rows[0]["employer"], "ACME 1")
@@ -24376,7 +24407,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
         code, rows, err, _ = self._run(mod, fx, all=True)
         self.assertEqual(code, 6, err)
         self.assertEqual(len(rows), 12)
-        self.assertIn("12 emitted over 2 page(s), site states 40 — 28 short", err)
+        self.assertIn("12 emitted; site states 40 — 28 short", err)
 
     def test_the_walk_stops_at_the_pagers_last_page_when_the_count_is_not_reached_and_says_how_short(self):
         """The pager is the list's own end; past it the site answers page 1 again on some boards — this one is not asked."""
@@ -24386,7 +24417,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
         code, rows, err, asked = self._run(mod, fx, all=True)
         self.assertEqual(code, 6, err)
         self.assertEqual(len(rows), 24)
-        self.assertIn("24 emitted over 2 page(s), site states 30 — 6 short", err)
+        self.assertIn("24 emitted; site states 30 — 6 short", err)
         self.assertEqual(len(asked), 2)   # page 3 is never requested
 
     def test_a_bounded_walk_says_so_and_is_not_compared(self):
@@ -28278,6 +28309,7 @@ class AWebflowRegisterWalkedPageByPageWhereWhatTheSiteHidesIsNotRead(unittest.Te
         spec = importlib.util.spec_from_file_location("_empleos_pr", os.path.join(SCRIPTS, "empleos_pr.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today = lambda: datetime.date(2026, 9, 13)   # the fixtures close on September 30, 2026; a closed call is set aside
         return mod
 
     def _item(self, slug, title, agency="Universidad de Puerto Rico  (UPR)", region="San Juan", num="UPR-SEA-26-01AE", closing="September 30, 2026", ctype="", smin="1300.00", piloto=False):
@@ -29780,6 +29812,7 @@ class AnOldGeneralistWhosePagerStatesThePagesAndWhoseTelephoneBlockIsMaskedAndNe
         spec = importlib.util.spec_from_file_location("_eleman", os.path.join(SCRIPTS, "eleman.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.utc_today = lambda: datetime.date(2026, 9, 14)   # the day of the fixtures
         return mod
 
     def _card(self, slug, ident, title, employer, place, benefits="Yemek", urgent=False, tel=True, sal=True, highlighted=False):
@@ -31290,129 +31323,6 @@ class AStaffingBoardWhoseListIsFilledByThePagesOwnServerActionReplayedWithItsOwn
         self.assertEqual(cm.exception.code, 2)
 
 
-class AStaffingBoardWhoseListIsThePagesOwnGraphQLQueryReplayedAndWhoseClientIsHiddenWhenTheSiteHidesIt(unittest.TestCase):
-    """**`eezy.py`, 2026-09-14 (#379).** Eezy's list is filled on the client by
-    the page's own GraphQL query (`elasticJobs`) to the group's API; the RSS
-    the rules name as the sitemap holds 10 ads among 328 facets. The adapter
-    reads the query text from the page's own `_app` script on every run,
-    sends the page's first call, then one call with `to` = the `available`
-    the answer states, and prints emitted against it. **The client's name is
-    withheld wherever `hideCustomer` is true — the site hides it, so does
-    the adapter; `recruitmentPerson` on the ad is never emitted; a line of
-    the text that carried a telephone or an e-mail is withheld whole, name
-    included.** Mutated (`-B`, detached copy): the query text hard-coded
-    instead of read → the list case reddens; the first page taken as the
-    whole list → the list case reddens; `available` not read → the list case
-    reddens; `hideCustomer` ignored → the list case reddens; the recruiter
-    emitted → the ad case reddens; the contact line kept → the ad case
-    reddens."""
-
-    QUERY = "\n  query(\n    $searchStringArr: [String!]\n    $locations: [String!]!\n    $from: Float\n    $to: Float\n  ) {\n    elasticJobs(\n      filter: { searchStringArr: $searchStringArr, locations: $locations, from: $from, to: $to }\n    ) {\n      pageResults {\n        available\n        from\n        to\n      }\n      jobs {\n        id\n        name\n        customer\n        hideCustomer\n        source\n        fieldOfWorks\n        workLocations {\n          name\n        }\n      }\n    }\n  }\n"
-    PAGE = '<html><head><script src="/_next/static/chunks/pages/_app-ea0f7574a6fd3991.js" defer=""></script></head><body></body></html>'
-
-    @classmethod
-    def _chunk(cls, query=None):
-        q = json.dumps(query if query is not None else cls.QUERY)[1:-1]
-        return 'function f(){var e=(0,r.Z)(["' + q + '"]);return f=function(){return e},e}function p(){var e=(0,r.Z)(["\\n  query { other { x } }\\n"]);return p=function(){return e},e}'
-
-    def _mod(self):
-        spec = importlib.util.spec_from_file_location("_eezy", os.path.join(SCRIPTS, "eezy.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-
-    @staticmethod
-    def _job(i, name, customer="Jyväskylän Aluetaksi Oy", hide=False, source="Core"):
-        return {"id": i, "name": name, "logo": None, "customer": customer, "customerDescription": "", "hideCustomer": hide, "source": source, "fieldOfWorks": ["Toimisto-, hallinto ja asiakaspalvelu"], "workLocations": [{"name": "Vaasa"}, {"name": "Pohjanmaa"}]}
-
-    @staticmethod
-    def _answer(jobs, available, to):
-        return json.dumps({"data": {"elasticJobs": {"pageResults": {"available": available, "from": 0, "to": to, "showingFallbackAdverts": False}, "jobs": jobs}}}, ensure_ascii=False)
-
-    @staticmethod
-    def _ad_page(ad):
-        d = {"props": {"pageProps": {"jobAdvert": ad, "_nextI18Next": {}}, "__N_SSP": True}, "page": "/tyopaikat/[jobAdvertId]"}
-        return '<html><body><script id="__NEXT_DATA__" type="application/json">' + json.dumps(d, ensure_ascii=False) + "</script></body></html>"
-
-    def _advert(self, i, hide=False, desc="<p>Megalattioille haetaan <strong>valutyöntekijää</strong>.</p><p>Lisätietoja antaa rekrytointikonsultti Saara Saalo-Secret p. 040 183 6260 tai saara.saalo@eezy.example.</p><p>Sijainti: Helsinki</p>"):
-        return {"__typename": "ElasticJobAdvert", "id": i, "name": "Valutyöntekijä", "source": "Personnel", "applyLink": "https://ats.talentadore.example/apply/valutyontekija/ZzJbKK", "description": desc, "descriptionPlain": "x",
-                "customer": "Megalattiat Oy", "customerDescription": "<p>Lattiat.</p>", "hideCustomer": hide, "logo": None, "endTime": "2026-09-27", "startTime": "2026-09-11T11:58:19+00:00", "worktitle": "Valutyöntekijä",
-                "fieldOfWorks": ["Talonrakennusala"], "typeOfWorkRelationship": "Toistaiseksi voimassa oleva työsuhde", "workRelationshipMode": None, "locationCity": "Helsinki", "locationAddress": None, "isDeleted": False,
-                "workLocations": [{"__typename": "workLocation", "name": "Helsinki"}], "recruitmentPerson": {"__typename": "RecruitmentPerson", "firstname": "Saara", "lastname": "Saalo-Secret", "photo": "https://x.example/p.jpg", "email": "saara.saalo@eezy.example", "phoneNumber": "0401836260"}}
-
-    def _run(self, mod, served, cmd="list", **kw):
-        import contextlib
-        asked = []
-        it = iter(served)
-
-        def request(url, data=None, headers=None):
-            asked.append((url, json.loads(data.decode("utf-8")) if data else None))
-            return next(it)
-        mod.request = request
-        ns = argparse.Namespace(limit=None) if cmd == "list" else argparse.Namespace()
-        for k, v in kw.items():
-            setattr(ns, k, v)
-        out, err = io.StringIO(), io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            {"list": mod.cmd_list, "ad": mod.cmd_ad}[cmd](ns)
-        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), asked, out.getvalue()
-
-    def test_the_pages_own_query_replayed_its_count_and_the_hidden_client(self):
-        import contextlib
-        mod = self._mod()
-        jobs = [self._job("bYZRVGfF5Oz4ANQGG3Y7Ig", "Asiakasneuvojia Vaasaan"), self._job("e_dzVYVh4bNvO83gy2YcWg", "Kokki Ouluun", customer="Hidden Oy", hide=True), self._job("BMJ55", "Valutyöntekijä", customer="Megalattiat Oy", source="Personnel")]
-        served = [(200, self.PAGE), (200, self._chunk()), (200, self._answer(jobs[:2], 3, 20)), (200, self._answer(jobs, 3, 3))]
-        rows, err, asked, raw = self._run(mod, served)
-        self.assertEqual([u for u, _ in asked], ["https://tyopaikat.eezy.fi/fi", "https://tyopaikat.eezy.fi/_next/static/chunks/pages/_app-ea0f7574a6fd3991.js", "https://api.eezy.fi/api", "https://api.eezy.fi/api"])
-        self.assertEqual(asked[2][1], {"query": self.QUERY, "variables": {"locations": [], "from": 0, "to": 20}})   # the page's first load, the query as the script carries it
-        self.assertEqual(asked[3][1]["variables"], {"locations": [], "from": 0, "to": 3})                            # then the whole list, to = available
-        self.assertEqual([r["id"] for r in rows], ["bYZRVGfF5Oz4ANQGG3Y7Ig", "e_dzVYVh4bNvO83gy2YcWg", "BMJ55"])
-        a = rows[0]
-        self.assertEqual((a["source"], a["country"], a["ledger_id"], a["url"], a["title"], a["company"], a["company_hidden"], a["agency"], a["fields"], a["places"], a["feed"], a["language"]),
-                         ("eezy", "FI", "eezy:bYZRVGfF5Oz4ANQGG3Y7Ig", "https://tyopaikat.eezy.fi/fi/tyopaikat/bYZRVGfF5Oz4ANQGG3Y7Ig", "Asiakasneuvojia Vaasaan", "Jyväskylän Aluetaksi Oy", False, "Eezy", ["Toimisto-, hallinto ja asiakaspalvelu"], ["Vaasa", "Pohjanmaa"], "Core", "fi"))
-        self.assertEqual((rows[1]["company"], rows[1]["company_hidden"]), (None, True))   # the site hides it; so does the adapter
-        self.assertNotIn("Hidden Oy", raw)
-        self.assertIn("3 emitted, the site states 3 (the page's own elasticJobs query, `available`) — equal.", err)
-        self.assertIn("withheld on 1 where the site hides it", err)
-        # another build carries another text: the query must come from the script, never from memory
-        q2 = self.QUERY.replace("hideCustomer\n", "hideCustomer\n        logo\n")
-        rows, err, asked, raw = self._run(mod, [(200, self.PAGE), (200, self._chunk(q2)), (200, self._answer(jobs, 3, 20))])
-        self.assertEqual(asked[2][1]["query"], q2)
-        self.assertEqual((len(asked), len(rows)), (3, 3))   # the first call already carried the whole list: no second call
-        rows, err, asked, raw = self._run(mod, [(200, self.PAGE), (200, self._chunk()), (200, self._answer(jobs, 40, 20))], limit=2)
-        self.assertEqual((len(asked), len(rows)), (3, 2))
-        self.assertIn("2 emitted of the 40 the site states", err)
-        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [(200, self.PAGE), (200, 'function f(){var e=(0,r.Z)(["\\n  query { other { x } }\\n"]);return e}')])
-        self.assertEqual(cm.exception.code, 6)   # the script no longer carries elasticJobs: a changed page, never an empty market
-        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [(200, self.PAGE), (200, self._chunk()), (200, json.dumps({"data": {"elasticJobs": {"pageResults": {"from": 0, "to": 20}, "jobs": []}}}))])
-        self.assertEqual(cm.exception.code, 6)   # no `available`: not an empty market
-
-    def test_the_ad_is_the_pages_own_object_with_the_recruiter_and_the_contact_line_withheld(self):
-        import contextlib
-        mod = self._mod()
-        rows, err, asked, raw = self._run(mod, [(200, self._ad_page(self._advert("BMJ55")))], cmd="ad", url="https://tyopaikat.eezy.fi/fi/tyopaikat/BMJ55")
-        self.assertEqual([u for u, _ in asked], ["https://tyopaikat.eezy.fi/fi/tyopaikat/BMJ55"])
-        a = rows[0]
-        self.assertEqual((a["id"], a["ledger_id"], a["title"], a["work_title"], a["company"], a["company_hidden"], a["company_text"], a["employment_type"], a["work_mode"], a["place"], a["places"], a["fields"], a["posted"], a["valid_through"], a["feed"], a["deleted"], a["apply_host"]),
-                         ("BMJ55", "eezy:BMJ55", "Valutyöntekijä", "Valutyöntekijä", "Megalattiat Oy", False, "Lattiat.", "Toistaiseksi voimassa oleva työsuhde", None, "Helsinki", ["Helsinki"], ["Talonrakennusala"], "2026-09-11", "2026-09-27", "Personnel", False, "ats.talentadore.example"))
-        self.assertEqual(a["description"], "Megalattioille haetaan valutyöntekijää .\n[contact withheld]\nSijainti: Helsinki")   # the line that carried the telephone and the e-mail goes whole, the name with it (the space before the period is `text()` closing the `<strong>`)
-        for secret in ("Saalo", "eezy.example", "040 183", "0401836260", "recruitmentPerson", "ZzJbKK"):
-            self.assertNotIn(secret, raw)
-        rows, err, asked, raw = self._run(mod, [(200, self._ad_page(self._advert("BMJ56", hide=True)))], cmd="ad", url="https://tyopaikat.eezy.fi/fi/tyopaikat/BMJ56")
-        self.assertEqual((rows[0]["company"], rows[0]["company_hidden"]), (None, True))
-        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [(404, "")], cmd="ad", url="https://tyopaikat.eezy.fi/fi/tyopaikat/BMJ55")
-        self.assertEqual(cm.exception.code, 3)
-        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [(200, "<html><body>no state</body></html>")], cmd="ad", url="https://tyopaikat.eezy.fi/fi/tyopaikat/BMJ55")
-        self.assertEqual(cm.exception.code, 6)
-        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
-            self._run(mod, [], cmd="ad", url="https://eezy.fi/tyopaikat/")
-        self.assertEqual(cm.exception.code, 2)
-
-
 class ASlovakBoardWhoseListingStatesItsCountAndPagesByPathAndWhoseAdIsCutBeforeItsContactPerson(unittest.TestCase):
     """**`worki.py`, 2026-09-14 (#344).** Worki's listing is server-rendered:
     the filter button states the count («Zobraziť 623 pracovných ponúk»),
@@ -32600,7 +32510,7 @@ class AUruguayanBloggerBlogWhoseFeedStatesItsTotalAndPagesByStartIndexAndWhosePo
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(pages=None) if cmd != "ad" else argparse.Namespace()
+        ns = argparse.Namespace(pages=None, max_age=0) if cmd != "ad" else argparse.Namespace()
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -32616,6 +32526,7 @@ class AUruguayanBloggerBlogWhoseFeedStatesItsTotalAndPagesByStartIndexAndWhosePo
         e2 = self._entry("843134", "operario-embalaje", "Aduanas Abre Llamado para 7 Administrativos – Bachillerato | $60.610", ["$60.610", "7 Vacantes", "Aduanas", "Montevideo"], self.JP + "<p>Operario/a de Embalaje para Trabajar en Zona Manga.</p>")
         e3 = self._entry("111111", "cajeros", "Cajeros/as para Aventura Shopping – 15 Vacantes", ["Cajero/a"], "<p>Se buscan cajeros.</p>")
         mod.PER_PAGE = 2
+        mod.today_utc = lambda: datetime.date(2026, 9, 20)
         rows, err, asked, raw = self._run(mod, [(200, self._feed([e1, e2])), (200, self._feed([e2, e3], start=3))], pages=2)
         self.assertEqual(asked, ["https://www.empleosenuruguay.com/feeds/posts/default?alt=json&start-index=1&max-results=2", "https://www.empleosenuruguay.com/feeds/posts/default?alt=json&start-index=3&max-results=2"])
         self.assertEqual([r["id"] for r in rows], ["962509", "843134", "111111"])   # the repeated post read once
@@ -32629,9 +32540,13 @@ class AUruguayanBloggerBlogWhoseFeedStatesItsTotalAndPagesByStartIndexAndWhosePo
         self.assertEqual(rows[2]["openings"], 15)
         for secret in ("rrhh@", "099 123 456", "2915 1234", "adsbygoogle", "@context", "Empresa empleadora"):
             self.assertNotIn(secret, raw)
-        self.assertIn("3 emitted from 2 page(s) of 2, the feed states 3 777 — walked by request (2 page(s); the feed is an archive back to 2023), not a shortfall.", err)
+        self.assertIn("3 read from 2 page(s) of 2, the feed states 3 777 — walked by request (2 page(s); the feed is an archive back to 2023), not a shortfall.", err)
+        mod.today_utc = lambda: datetime.date(2026, 9, 26)                     # the embedded JobPosting closed on the 25th
         rows, err, asked, raw = self._run(mod, [(200, self._feed([e1, e2], total=2))], pages=1)
-        self.assertIn("2 emitted from 1 page(s), the feed states 2 — equal.", err)
+        self.assertEqual([r["id"] for r in rows], ["962509"])
+        mod.today_utc = lambda: datetime.date(2026, 9, 20)
+        rows, err, asked, raw = self._run(mod, [(200, self._feed([e1, e2], total=2))], pages=1)
+        self.assertIn("2 read from 1 page(s), the feed states 2 — equal.", err)
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
             self._run(mod, [(200, json.dumps({"feed": {"entry": [e1]}}))])
         self.assertEqual(cm.exception.code, 6)   # no stated total: a changed shape, never an empty blog
@@ -37855,150 +37770,6 @@ class AnATSWhoseListPageCarriesEveryPublicationAsJSONWithItsAddressesAndApplicat
         self.assertEqual(cm.exception.code, 2)
 
 
-class ANationalJobBankWhosePagerIsBehindAWrittenRefusalAndWhoseCategoriesEachFitOnePage(unittest.TestCase):
-    """**`jobsgovgy.py`, 2026-09-21 (#314).** jobs.gov.gy: `POST /job_search.php action=search`
-    states «187 Jobs Found» and shows twenty `div.previewBox#<id>` cards; the
-    pager is a script under `/language/` — refused in writing, not read; the
-    «By Category» page lists 89 category forms with live counts, each search
-    below twenty, the union equal to the stated count. Both ways: the first
-    page then the categories (only when the stated count exceeds it, and
-    only the non-empty ones), the union compared to the stated count, a
-    repeated id once, a category beyond one page named as a shortfall,
-    `--no-categories`, `--category`, an empty result, a page without the
-    search (6), the advert's JobPosting and fields with the description
-    scrubbed, the home page for a gone id (3), bad addresses refused, another
-    host never sent (7)."""
-
-    def _mod(self):
-        spec = importlib.util.spec_from_file_location("_jobsgovgy", os.path.join(SCRIPTS, "jobsgovgy.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-
-    @staticmethod
-    def _card(jid, title, company="CROWN MINING SUPPLIES", place="Georgetown Guyana", kind="Full-time"):
-        return (f'<div class="previewBox border-topp" id="{jid}"><div class="media py-3 pl-4 pr-3"><div class="media-body"><div class="row"><div class="cold"><input type="checkbox" name="apply_job" value="x"></div>'
-                f'<div class="col-md-11 pl-2"><h5 class="mt-0 mb-2 text-dark">{title}</h5><span class="text-muted mobile-line-break"> {company} </span><span class="mx-1"> &#8226; </span><span class=" text-muted mobile-line-break"> {place} </span>'
-                f'<div><span class="text-muted"> {kind} </span><span class="mx-1"> &#8226; </span><span class="text-muted"> 220000 GYD </span><span class="mx-1"> &#8226; </span><span class="text-muted"> 3 years - 6 years </span></div>'
-                f'<div class="text-muted mt-1">The {title} role is dynamic. Call 592 555 1234 or rh@crown.example . . .</div>'
-                f'<div class="small mt-2 skill-tag"><form name="search" action="https://jobs.gov.gy/job_search.php" method="post"><input type="hidden" name="action" value="search"><input type="hidden" name="skillTag" value="Organization"><button>Organization</button></form></div>'
-                f'<span class="result-ends"><span class="text-muted" style="font-size:14px;"> Posted: 18th Sep, 2026 </span></span><span class="result-ends for-mobile"><span class="text-muted" style="font-size:14px;"> Ends : 01st Nov, 2026 </span></span></div></div></div></div></div>')
-
-    @classmethod
-    def _search(cls, cards, found):
-        return (f'<html><body><div class="card-header"><h1>Jobs</h1><div class="text-muted mt-2">{found} Jobs Found.</div></div><form name="page" action="https://jobs.gov.gy/job_search.php" method="post"><div id="page_contents">{"".join(cards)}'
-                f'<div class="card-footer card-footer-custom2 bg-white"><ul id=\'pagination-flickr\'><li class=\'active\'>1</li><li><a href=\'javascript:jobsearch_pagination(20,"","","","1");\'>2</a></li></ul></div></div></form></body></html>')
-
-    @staticmethod
-    def _by_industry(cats):
-        forms = "".join(f'<form name="search" action="https://jobs.gov.gy/job_search.php" method="post" class="form-signin"><input type="hidden" name="action" value="search"><input type="hidden" name="job_category[]" value="{cid}"><button type="submit" class="btn">{lab}{"&nbsp;(" + str(n) + ")" if n else ""}</button></form>' for cid, lab, n in cats)
-        return f"<html><body><h2>Industry</h2>{forms}</body></html>"
-
-    AD = ('<html><head><title>Assistant/Jobs.gov.gy</title><script type="application/ld+json">{"@context":"http://schema.org","@type":"JobPosting","baseSalary":{"@type":"MonetaryAmount","value":"220000"},"datePosted":"2026-09-18 ",'
-          '"description":"&lt;div&gt;&lt;p&gt;The Assistant role is a very dynamic position. Write to rh@crown.example or call 592 555 1234.&lt;/p&gt;&lt;/div&gt;","disambiguatingDescription":"The Assistant role is a very dynamic position.","employmentType":["Full-time"],'
-          '"hiringOrganization":{"@type":"Organization","name":"CROWN MINING SUPPLIES","logo":"https://jobs.gov.gy/logo/20260918144233crown_logo.jpg"},"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressCountry":"GY"}},"title":"Assistant"}</script></head>'
-          '<body><h4>Assistant</h4><div class="text-muted">CROWN MINING SUPPLIES</div><div class="text-muted"> Georgetown, Guyana </div><div class="row"><div class="col"><b>Experience</b></div><div class="col">3 years - 6 years</div></div>'
-          '<div class="row"><div class="col"><b>Job category</b></div><div class="col">Production/Operations</div></div><div class="row"><div class="col"><b>Salary</b></div><div class="col">220000 GYD</div></div>'
-          '<div class="row"><div class="col"><b>Apply before :</b></div><div class="col">Sun Nov 01, 2026</div></div><div class="row"><div class="col"><b>Job Type :</b></div><div class="col">Full-time</div></div><div class="row"><div class="col"><b>Posted Date</b></div><div class="col">Fri Sep 18, 2026</div></div>'
-          '<a href="https://jobs.gov.gy/apply_now.php?query_string=abc">Apply</a></body></html>')
-    HOME = '<html><head><title>Jobs.gov.gy</title></head><body><h2>NATIONAL JOB BANK</h2><div>Jobs Listed from all Across Guyana</div></body></html>'
-
-    def _run(self, mod, argv, answers):
-        sent = []
-        mod.gate = lambda url: {"allowed": True}
-        mod._PACE.wait = lambda: None
-
-        def request(url, data=None):
-            sent.append((url, dict(data) if data else None))
-            return answers(url, data)
-        mod.request = request
-        import contextlib
-        out, err = io.StringIO(), io.StringIO()
-        code = 0
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            try:
-                mod.main(argv)
-            except SystemExit as e:
-                code = e.code or 0
-        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
-        return code, rows, err.getvalue(), sent
-
-    def test_the_first_page_then_the_categories_and_the_union_against_the_stated_count(self):
-        mod = self._mod()
-        first = [self._card("2591", "Assistant"), self._card("2590", "General Clerk", "The Guyana Oil Company Limited", "East Berbice-Corentyne Guyana", kind="")]
-        cats = {"33": [self._card("2591", "Assistant"), self._card("2500", "Driver")], "1": [self._card("2400", "Accountant")], "7": []}
-
-        def answers(url, data):
-            if url.endswith("job_search_by_industry.php"):
-                return 200, self._by_industry([("33", "Drivers", 2), ("1", "Accountant", 1), ("7", "Auto Electricians", 0), ("9", "Cook", 1)])
-            if data and data.get("job_category[]"):
-                cid = data["job_category[]"]
-                return 200, self._search(cats.get(cid, []), len(cats.get(cid, [])))
-            return 200, self._search(first, 4)
-        code, rows, err, sent = self._run(mod, ["list"], answers)
-        self.assertEqual(code, 0, err)
-        self.assertEqual([r["id"] for r in rows], ["2591", "2590", "2500", "2400"])
-        self.assertEqual([(u.rsplit("/", 1)[1], d) for u, d in sent], [("job_search.php", {"action": "search"}), ("job_search_by_industry.php", None), ("job_search.php", {"action": "search", "job_category[]": "33"}), ("job_search.php", {"action": "search", "job_category[]": "1"})])
-        self.assertIn("4 emitted — the site states 4: equal", err)
-        r = rows[0]
-        self.assertEqual((r["ledger_id"], r["url"], r["title"], r["company"], r["place"], r["kind"], r["salary"], r["experience"], r["posted"], r["closes"], r["country"], r["contacts_withheld"]),
-                         ("jobsgovgy:2591", "https://jobs.gov.gy/2591/Assistant.html", "Assistant", "CROWN MINING SUPPLIES", "Georgetown Guyana", "Full-time", "220000 GYD", "3 years - 6 years", "18th Sep, 2026", "01st Nov, 2026", "GY", True))
-        self.assertIn("[telephone withheld]", r["teaser"])
-        # an empty job-type span (the site prints one) leaves the salary in its place — 2 of 20 on the first page, 2026-09-21
-        self.assertEqual((rows[1]["kind"], rows[1]["salary"], rows[1]["experience"]), (None, "220000 GYD", "3 years - 6 years"))
-        self.assertIn("[e-mail withheld]", r["teaser"])
-        self.assertNotIn("skillTag", json.dumps(rows))
-        # a category beyond one page is named; the union short of the stated count says so
-        cats["33"] = [self._card("2591", "Assistant")]
-        code, rows, err, sent = self._run(mod, ["list"], lambda url, data: (200, self._by_industry([("33", "Drivers", 25), ("1", "Accountant", 1)])) if url.endswith("industry.php") else ((200, self._search(cats["33"], 25)) if data and data.get("job_category[]") == "33" else ((200, self._search(cats["1"], 1)) if data and data.get("job_category[]") else (200, self._search(first, 30)))))
-        self.assertEqual((code, len(rows)), (0, 3), err)
-        self.assertIn("Drivers (33): 25 found, 1 shown", err)
-        self.assertIn("3 emitted — the site states 30: 27 short", err)
-        code, rows, err, sent = self._run(mod, ["list", "--no-categories"], answers)
-        self.assertEqual((code, len(rows), len(sent)), (0, 2, 1), err)
-        self.assertIn("2 emitted — the site states 4: 2 short (--no-categories", err)
-        code, rows, err, sent = self._run(mod, ["list", "--category", "1"], answers)
-        self.assertEqual((code, [r["id"] for r in rows]), (0, ["2591", "2590", "2400"]), err)
-        self.assertIn("emitted from 1 category — a filtered walk", err)
-        code, rows, err, sent = self._run(mod, ["list"], lambda url, data: (200, self._search([], 0)))
-        self.assertEqual((code, rows, len(sent)), (0, [], 1), err)
-        self.assertIn("0 emitted — the site states 0: equal", err)
-        code, rows, err, _ = self._run(mod, ["list"], lambda url, data: (200, self.HOME))
-        self.assertEqual((code, rows), (6, []), err)
-        code, rows, err, _ = self._run(mod, ["list"], lambda url, data: (403, ""))
-        self.assertEqual(code, 7, err)
-
-    def test_the_advert_reads_its_jobposting_and_fields_and_a_gone_id_is_the_home_page(self):
-        mod = self._mod()
-        code, rows, err, sent = self._run(mod, ["ad", "--url", "https://jobs.gov.gy/2591/Assistant.html"], lambda url, data: (200, self.AD))
-        self.assertEqual(code, 0, err)
-        self.assertEqual([u for u, _ in sent], ["https://jobs.gov.gy/2591/Assistant.html"])
-        r = rows[0]
-        self.assertEqual((r["id"], r["title"], r["company"], r["place"], r["posted"], r["posted_as_written"], r["closes"], r["employment_type"], r["salary"], r["experience"], r["category"]),
-                         ("2591", "Assistant", "CROWN MINING SUPPLIES", "Georgetown, Guyana", "2026-09-18", "Fri Sep 18, 2026", "Sun Nov 01, 2026", "Full-time", "220000 GYD", "3 years - 6 years", "Production/Operations"))
-        self.assertTrue(r["description"].startswith("The Assistant role is a very dynamic position."))
-        self.assertIn("[e-mail withheld]", r["description"])
-        self.assertIn("[telephone withheld]", r["description"])
-        dump = json.dumps(r)
-        for hidden in ("rh@crown", "592 555 1234", "crown_logo", "apply_now"):
-            self.assertNotIn(hidden, dump, hidden)
-        code, rows, err, _ = self._run(mod, ["ad", "--url", "https://jobs.gov.gy/563/Facilities-Support-Engineer.html"], lambda url, data: (200, self.HOME))
-        self.assertEqual((code, rows), (3, []), err)
-        self.assertIn("home page", err)
-        for bad in ("https://jobs.gov.gy/job_search.php", "https://jobs.gov.gy/2591/", "https://labour.gov.gy/2591/Assistant.html", "https://evil.example/2591/Assistant.html"):
-            code, rows, err, sent = self._run(mod, ["ad", "--url", bad], lambda url, data: (200, self.AD))
-            self.assertEqual((code, sent), (2, []), bad)
-        fresh = self._mod()
-
-        def gate_reached(url):  # the refusal comes BEFORE the gate: reaching it is the defect
-            raise AssertionError("the gate was consulted for " + url)
-        fresh.gate = gate_reached
-        fresh._PACE.wait = gate_reached
-        import contextlib
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
-            fresh.request("https://evil.example/job_search.php", {"action": "search"})
-        self.assertEqual(cm.exception.code, 7)
-
 class AnATSWhoseListIsATableNamedByItsCellsAndWhoseUnknownTenantIsTheVendorsLandingPage(unittest.TestCase):
     """**`refline.py`, 2026-09-21 (#483).** Refline: `apply.refline.ch/<six
     digits>/search.html?form.buttons.listAll=1` is one table whose cells are
@@ -40147,14 +39918,34 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
         return code, rows, err.getvalue(), sent
 
+    @staticmethod
+    def _site(*members):
+        """The index names its numbered members beside the companies' (2026-12-10, #2233); each answers one of `members`."""
+        base = "https://jobvision.ir/sitemap"
+        site = {f"{base}/jobposts-{n}.xml.gz": m for n, m in enumerate(members, 1)}
+        site[base + ".xml"] = "<sitemapindex>" + "".join(f"<sitemap><loc>{u}</loc></sitemap>" for u in [base + "/companies-1.xml.gz", *reversed(site)]) + "</sitemapindex>"
+        return lambda url: (200, site[url]) if url in site else (404, "")
+
+    def test_every_numbered_member_is_read_in_order_and_a_limit_stops_at_the_one_that_fills_it(self):
+        one, two = self._sitemap([self._url(1, "الف")]), self._sitemap([self._url(2, "ب")])
+        code, rows, err, sent = self._run(self._mod(), ["jobs"], self._site(one, two))
+        self.assertEqual((code, [r["id"] for r in rows]), (0, ["1", "2"]), err)
+        self.assertIn("2 of the 2 member(s)", err)
+        code, rows, err, sent = self._run(self._mod(), ["jobs", "--limit", "1"], self._site(one, two))
+        self.assertEqual(([r["id"] for r in rows], len(sent)), (["1"], 2))
+        self.assertIn("1 of the 2 member(s)", err)
+        code, rows, err, sent = self._run(self._mod(), ["jobs"], lambda url: (200, "<sitemapindex/>"))
+        self.assertEqual((code, rows), (6, []))
+        self.assertIn("a misreading, not an empty board", err)
+
     def test_the_sitemap_is_the_inventory_and_the_images_are_not_adverts(self):
         mod = self._mod()
         sm = self._sitemap([self._url(1468042, "استخدام-دستیار", "2026-08-19T12:31:22Z"),
                             self._url(1468079, "استخدام-بازرس", "2026-09-20T14:34:44Z"),
                             self._url(1468042, "استخدام-دستیار", "2026-08-19T12:31:22Z")])
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, sm))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(sm))
         self.assertEqual(code, 0, err)
-        self.assertEqual(sent, ["https://jobvision.ir/sitemap/jobposts.xml"])
+        self.assertEqual(sent, ["https://jobvision.ir/sitemap.xml", "https://jobvision.ir/sitemap/jobposts-1.xml.gz"])
         self.assertEqual([r["id"] for r in rows], ["1468042", "1468079"])   # the repeat once, the images never
         r = rows[1]
         self.assertEqual((r["ledger_id"], r["url"], r["slug"], r["title_from_slug"], r["lastmod"], r["country"], r.get("contacts_withheld"), r["withheld_fields"]),
@@ -40171,14 +39962,14 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         self.assertIn("the sitemap is the SOURCE, so its own count is not a witness of itself", err)
         self.assertIn("«56,781 آگهی»", err)
         # --since and --limit narrow the read AND say so
-        code, rows, err, sent = self._run(mod, ["jobs", "--since", "2026-09-01"], lambda url: (200, sm))
+        code, rows, err, sent = self._run(mod, ["jobs", "--since", "2026-09-01"], self._site(sm))
         self.assertEqual((code, [r["id"] for r in rows]), (0, ["1468079"]), err)
         self.assertIn("--since 2026-09-01", err)
-        code, rows, err, sent = self._run(mod, ["jobs", "--limit", "1"], lambda url: (200, sm))
+        code, rows, err, sent = self._run(mod, ["jobs", "--limit", "1"], self._site(sm))
         self.assertEqual((code, len(rows)), (0, 1), err)
         self.assertIn("--limit 1 — a bounded read, not the inventory", err)
         # a sitemap that carries no advert is not the inventory
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, self._sitemap(["<url><loc>https://jobvision.ir/jobs/category/accounting</loc></url>"])))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(self._sitemap(["<url><loc>https://jobvision.ir/jobs/category/accounting</loc></url>"])))
         self.assertEqual((code, rows), (6, []), err)
         self.assertIn("not the advert inventory", err)
         code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (404, ""))
@@ -40207,7 +39998,7 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         # of 56 095 slugs fold to nothing, so a slug-derived key would collapse 56 095 adverts into 2 233 keys and
         # the deduplication would DROP the rest with no symptom. Two Persian titles, one Latin, all three kept:
         sm3 = self._sitemap([self._url(11, "استخدام-حسابدار"), self._url(12, "استخدام-برنامه-نویس"), self._url(13, "senior-developer")])
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, sm3))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(sm3))
         self.assertEqual(code, 0, err)
         self.assertEqual([r["ledger_id"] for r in rows], ["jobvision:11", "jobvision:12", "jobvision:13"])
         self.assertEqual(len({r["ledger_id"] for r in rows}), 3, "a key that folds a non-Latin title collides and silently drops adverts")
@@ -40232,7 +40023,7 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         sm2 = self._sitemap([self._url(99, "استخدام-راننده-تماس-09123456789"),
                              self._url(98, "استخدام-منشی-hr@x.example"),
                              self._url(97, "استخدام-منشی-hr-at-x-example")])
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, sm2))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(sm2))
         self.assertEqual(code, 0, err)
         dump = json.dumps(rows, ensure_ascii=False)
         for hidden in ("09123456789", "hr@x.example"):
@@ -42066,6 +41857,7 @@ class AGovernmentPageWhoseMarkupIsItsOwnAndWhoseClosedPostsStay(unittest.TestCas
 
     def test_the_departments_markup_is_read_as_written(self):
         mod = self._mod()
+        mod.today_utc = lambda: datetime.date(2026, 7, 1)      # the fixture's own dates decide, never the day the suite runs
         rows, err, asked, raw = self._run(mod, (200, self._board()), country_code="ag")
         self.assertEqual(asked, ["https://ab.gov.ag/detail_template.php?page=media/vacancies"])
         self.assertEqual([r["id"] for r in rows],
@@ -42086,25 +41878,19 @@ class AGovernmentPageWhoseMarkupIsItsOwnAndWhoseClosedPostsStay(unittest.TestCas
         self.assertNotIn("acceptable_usage_policy", raw)             # the footer's list is not a vacancy
         self.assertIn("3 post(s) emitted (3 read); **the page states no count**", err)
         self.assertIn("1 post(s) state no deadline", err)
-        # the COUNT, not the sentence: «0 of the emitted post(s) state a deadline already past»
-        # satisfies a substring assertion just as well, and says the opposite.
-        # **ET LE COMPTE SE DERIVE DE LA FIXTURE CONTRE LA DATE DU JOUR, jamais ecrit
-        # en dur** : la fixture porte une echeance au `2026-10-03`, donc le litteral
-        # `1` est devenu FAUX le 2026-10-05 sans qu'aucun push n'ait eu lieu — c'est
-        # la bombe a retardement que §4 bis documente (v1.244.0 sortie sur un verdict
-        # `core` perime pour exactement cette raison), et c'est sa SECONDE occurrence
-        # apres #732. Le plancher garde le controle d'aller inerte si un jour la
-        # fixture ne porte plus aucune echeance passee.
-        aujourdhui = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
-        passees = sum(1 for r in rows if r.get("deadline") and r["deadline"] < aujourdhui)
-        self.assertGreaterEqual(passees, 1,
-                                "la fixture doit porter au moins une echeance passee, "
-                                "sinon ce controle ne verifie plus rien")
-        self.assertIn("%d of the emitted post(s) state a deadline already past" % passees, err)
+        self.assertIn("0 post(s) state a deadline already past on 2026-07-01", err)
         self.assertIn("country AG is the user's stamp", err)
+
+    def test_a_post_past_its_deadline_is_counted_and_never_emitted(self):
+        mod = self._mod()
+        mod.today_utc = lambda: datetime.date(2026, 10, 4)
+        rows, err, asked, raw = self._run(mod, (200, self._board()))
+        self.assertEqual([r["id"] for r in rows], ["tor-consultant-pdf"])
+        self.assertIn("2 post(s) state a deadline already past on 2026-10-04", err)
 
     def test_the_open_on_filter_says_it_is_ours(self):
         mod = self._mod()
+        mod.today_utc = lambda: datetime.date(2026, 7, 1)
         rows, err, asked, raw = self._run(mod, (200, self._board()), open_on="2026-09-22")
         self.assertEqual([r["id"] for r in rows],
                          ["ad-2026-meteorological-officer-iii-pdf", "tor-consultant-pdf"])
@@ -47174,7 +46960,7 @@ class AFeedThatCONTAINSThePagerAndAWithholdingThatMustNotEatAStandard(unittest.T
         vrai_out, vrai_err, rc = sys.stdout, sys.stderr, 0
         sys.stdout, sys.stderr = out, err
         try:
-            mod.main(list(argv))
+            mod.main(list(argv) + (["--max-age", "0"] if argv[0] == "jobs" and "--max-age" not in argv else []))
         except SystemExit as e:
             rc = e.code or 0
         finally:
@@ -47447,6 +47233,15 @@ class AFeedThatCONTAINSThePagerAndAWithholdingThatMustNotEatAStandard(unittest.T
         rc, lignes, err, _d = self._run(mod, self._pages(items=[]))
         self.assertEqual(rc, mod.EXIT_GONE)
         self.assertEqual(lignes, [])
+
+    def test_an_undated_notice_stops_at_sixty_days(self):
+        for day, want in ((datetime.date(2025, 3, 7), 3), (datetime.date(2025, 3, 8), 0)):          # all posted 2025-01-06
+            mod = self._mod()
+            mod.today_utc = lambda day=day: day
+            rc, rows, err, _ = self._run(mod, self._pages(), ("jobs", "--country-code", "CYN", "--feed-only", "--max-age", "60"))
+            self.assertEqual((len(rows), rc), (want, 0), err)
+        self.assertIn("0 open today among the 3 read, the newest posted 2025-01-06.", err)
+
 
 class ACommentedRowIsNotAFieldAndAnArchiveIsNotAnInventory(unittest.TestCase):
     '''**`kibriseleman.py`, 2026-10-02 (#721).** Northern Cyprus's «en büyük eleman
@@ -59092,6 +58887,11 @@ class TheHaitianDailyServesItsWholeHistoryAndItsRedactionMustNotEatAReference(
     2026» in lower case where 1 and 60 write «28 Septembre 2024», and the
     capitalised motif rendered **zero** on an advert carrying two.
 
+    **THE SITE WAS REBUILT (read 2026-12-10)**: the one-page list, its numbered adverts,
+    its commented heading and its template numbers are gone, and the cases that read them
+    with it. What stays here is what outlived the markup — the anchored redaction and the
+    prose date. The new pages' cases are in `tests/test_sante_lecteurs_b.py`.
+
     *The structures are the real pages'; the telephone- and e-mail-shaped values
     are INVENTED, and this repository is public. Nothing here touches the
     network: `request` is replaced throughout.*"""
@@ -59104,74 +58904,6 @@ class TheHaitianDailyServesItsWholeHistoryAndItsRedactionMustNotEatAReference(
     # INVENTED, in the two forms the board really uses: the dialling code, and a label
     NUMBERS = ("Tel : +50900000000 / +50911111111", "Téléphone : 0000-0000")
     BARE = re.compile(r"(?<![\w/])\(?\+?\(?\d[\d\s().\-/]{6,}\d(?!\w)")
-
-    LEGENDS = ("Description des responsabilités", "Profil recherché",
-               "Composition du dossier de candidature", "Autre remarque")
-
-    def _list(self, ids=(1, 2, 3)):
-        """The list as the page serves it: OLDEST FIRST, and the template's
-        number inside its HTML comment."""
-        cards = "".join(
-            '<div class="job-card">'
-            f'<a href="https://emploi.lenouvelliste.com/offre-emploi/{i}/poste-{i}">'
-            '<div class="card mb-3 p-3"><div class="card-body">'
-            f'<h6 class="mb-4"><strong>Poste numéro {i}</strong></h6>'
-            f'<div class="text-muted small mt-3">Employeur {i}</div>'
-            "</div></div></a></div>" for i in ids)
-        return ('<html><body><input id="search-input">'
-                "<!-- 44554 résultat(s) -->"
-                "<p>Plus de 4500 offres d'emploi vous attendent</p>"
-                "<div>OCCED'H 80 jobs</div><div>CEP 80 jobs</div>"
-                "<div>SOFALAM 80 jobs</div>"
-                f"{cards}</body></html>")
-
-    def _ad(self, blocks=None, tail="", lower_case_date=False):
-        """One advert: the container, four LIVE legends, a fifth inside a
-        comment, and an inline base64 payload."""
-        blocks = blocks or {}
-        body = ""
-        for name in self.LEGENDS:
-            inner = blocks.get(name, ".")       # the board's own way of leaving a section empty
-            body += f"<legend><strong> {name} </strong></legend><p>{inner}</p>"
-        date = "16 octobre 2026" if lower_case_date else "28 Septembre 2024"
-        body = body.replace(
-            "<p>.</p>", f"<p>Candidature au plus tard le {date}. {tail}</p>", 1)
-        return ("<html><head><title>Un poste</title></head><body>"
-                "<h3>Un poste de spécialiste</h3><p>Ministère de l'Exemple</p>"
-                '<div class="row"><div class="col-lg-8 job-post">'
-                '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/">'
-                f"{body}"
-                "<!-- <legend><strong> Lieu de dépôt des candidatures </strong>"
-                "</legend><p>une adresse</p> -->"
-                '</div><div class="col-lg-4">Créez une alerte emploi</div>'
-                "</div></body></html>")
-
-    def _run(self, mod, argv, body):
-        import io
-        import contextlib
-        real = mod.request
-        mod.request = lambda _u, _b=body: (200, _b)
-        out, err = io.StringIO(), io.StringIO()
-        try:
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                mod.main(argv)
-        finally:
-            mod.request = real
-        rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
-        return rows, err.getvalue()
-
-    def test_the_fixture_carries_the_shapes_this_class_judges(self):
-        """**A guard green on a fixture it emptied itself proves nothing.** Each
-        positive contingent is asserted before any verdict is read."""
-        lst, ad = self._list(), self._ad()
-        self.assertEqual(lst.count('class="job-card"'), 3)
-        self.assertEqual(lst.count("80 jobs"), 3,
-                         "the repeated tile is what proves the literal")
-        self.assertIn("<!-- 44554", lst)
-        self.assertEqual(ad.count("<legend>"), 5,
-                         "four live legends and one inside a comment")
-        self.assertEqual(ad.count('class="col-lg-8 job-post"'), 1)
-        self.assertIn("base64,", ad)
 
     def test_the_bare_motif_destroys_five_references_and_the_anchor_takes_none(self):
         """The contre-épreuve, on the same strings, with both motifs."""
@@ -59198,47 +58930,16 @@ class TheHaitianDailyServesItsWholeHistoryAndItsRedactionMustNotEatAReference(
             self.assertNotIn("0000", cleaned or "",
                              f"a digit of the number survived in {cleaned!r}")
 
-    def test_a_heading_inside_a_comment_is_not_a_live_block(self):
-        import emploilenouvelliste as m
-        rows, err = self._run(m, ["ad", "--url",
-                                  "https://emploi.lenouvelliste.com/offre-emploi/7/x"],
-                              self._ad())
-        self.assertEqual(len(rows), 1)
-        self.assertNotIn("lieu_de_d_p_t_des_candidatures", rows[0],
-                         "a heading that only exists inside an HTML comment was read "
-                         "as a block of the advert")
-        self.assertIn("4 live block(s)", err)
-        self.assertNotIn("Créez une alerte emploi", json.dumps(rows[0], ensure_ascii=False),
-                         "the aside leaked into the advert: the body is bounded by "
-                         "`col-lg-8 job-post`, and unbounded the last block swallowed it")
-
-    def test_a_bare_full_stop_is_emitted_as_null_and_never_as_content(self):
-        import emploilenouvelliste as m
-        rows, err = self._run(m, ["ad", "--url",
-                                  "https://emploi.lenouvelliste.com/offre-emploi/7/x"],
-                              self._ad())
-        vides = [k for k, v in rows[0].items()
-                 if k.startswith(("profil", "composition", "autre"))]
-        self.assertTrue(vides, "the empty sections are not in the record at all")
-        for k in vides:
-            self.assertIsNone(rows[0][k],
-                              f"{k} carries {rows[0][k]!r}: a bare full stop is how this "
-                              f"board leaves a section empty, and `if value` emits it")
-        self.assertIn("1 filled", err)
-
     def test_the_prose_deadline_is_read_in_either_case(self):
         """**The case was the whole defect.** Advert 118 writes «16 octobre 2026»
         in lower case; the capitalised motif rendered zero on it."""
         import emploilenouvelliste as m
-        for lower, attendu in ((False, "28 Septembre 2024"), (True, "16 octobre 2026")):
-            rows, _err = self._run(
-                m, ["ad", "--url", "https://emploi.lenouvelliste.com/offre-emploi/7/x"],
-                self._ad(lower_case_date=lower))
-            self.assertEqual(rows[0]["deadline_stated_in_prose"], attendu,
-                             "the month's case decided whether the date was seen")
-            self.assertEqual(rows[0]["deadline_basis"], "au plus tard",
-                             "the record must name the phrase the date was read from: "
-                             "it is prose-derived and the board declares no date field")
+        for attendu in ("28 Septembre 2024", "16 octobre 2026"):
+            self.assertEqual(
+                m.deadline_of(f"Candidature au plus tard le {attendu}."),
+                (attendu, "au plus tard"),
+                "the month's case decided whether the date was seen, or the phrase it was "
+                "read from is not named")
 
     def test_a_date_with_no_deadline_phrase_before_it_is_not_a_closing_date(self):
         import emploilenouvelliste as m
@@ -59246,56 +58947,6 @@ class TheHaitianDailyServesItsWholeHistoryAndItsRedactionMustNotEatAReference(
             m.deadline_of("Le projet a démarré le 3 Mars 2023 et porte sur deux ans."),
             (None, None),
             "a date with no deadline phrase within 120 characters became a closing date")
-
-    def test_the_list_is_emitted_newest_first(self):
-        """The page serves OLDEST first: without the sort `--limit` returns the
-        oldest adverts, all long closed, and the board reads as dead."""
-        import emploilenouvelliste as m
-        rows, err = self._run(m, ["jobs"], self._list((1, 2, 3)))
-        self.assertEqual([r["id"] for r in rows], ["3", "2", "1"])
-        self.assertEqual([r["list_position"] for r in rows], [3, 2, 1],
-                         "`list_position` must keep the board's own order")
-        src = (pathlib.Path(SCRIPTS) / "emploilenouvelliste.py").read_text(
-            encoding="utf-8")
-        self.assertIn("reverse=True", src)
-        self.assertIn("OLDEST first", err)
-
-    def test_no_template_number_is_ever_read_as_a_count(self):
-        """Three candidate witnesses, all false. The run must NAME them rather
-        than quietly not use them."""
-        import emploilenouvelliste as m
-        _rows, err = self._run(m, ["jobs"], self._list((1, 2, 3)))
-        self.assertIn("states NO count", err)
-        # **PLANCHER POSITIF, et il vient d'une mutation INERTE.** Vider
-        # `TEMPLATE_NUMBERS` rendait cette boucle vide, donc le test VERT — le fait de
-        # méthode «\u00a0un ensemble vide rend inerte toute prémisse\u00a0» commis dans
-        # la garde même. Et la constante était LUE NULLE PART dans l'adaptateur : la
-        # note retapait les trois littéraux, donc ce test éprouvait ses propres données.
-        self.assertGreaterEqual(
-            len(m.TEMPLATE_NUMBERS), 3,
-            f"only {len(m.TEMPLATE_NUMBERS)} template literal(s) declared; the board "
-            f"prints three, and an empty tuple makes the loop below vacuous")
-        for faux, ou in m.TEMPLATE_NUMBERS:
-            self.assertIn(faux, err,
-                          f"«{faux}» is not named in the run, so the next session has "
-                          f"nothing telling it this number is a template literal")
-            self.assertIn(ou.split("\u2014")[0].strip()[:24], err,
-                          f"the run does not say WHERE «{faux}» lives, so a reader "
-                          f"cannot check that it is a literal")
-
-    def test_the_contiguity_witness_certifies_by_presence_and_is_silent_by_absence(self):
-        """**A marker informs only in the direction it cannot be there by
-        accident.** Contiguous 1..N with N read cannot survive a parse that
-        dropped one; a gap admits a deleted advert just as well."""
-        import emploilenouvelliste as m
-        _rows, err = self._run(m, ["jobs"], self._list((1, 2, 3)))
-        self.assertIn("extraction is COMPLETE", err)
-        self.assertIn("OUR OWN", err, "the witness must say it is not the board's count")
-        _rows, trou = self._run(m, ["jobs"], self._list((1, 3)))
-        self.assertNotIn("COMPLETE", trou)
-        self.assertIn("does NOT say the parse failed", trou,
-                      "a gap was reported as a defect, when a deleted advert leaves "
-                      "the same gap and nothing here separates the two")
 
 
 class TheHaitianGeneralistStatesItsTotalAndEveryTrapOnItIsAClassThatLies(
@@ -68305,7 +67956,7 @@ class GcciReadsTheCategoryCollectionAndCountsAgainstTheCategorysOwnCount(unittes
         import gcci
         self.m = gcci
 
-    def _walk(self, stated):
+    def _walk(self, stated, max_age=0):
         from unittest import mock
         from email.message import Message
         hd = Message(); hd["X-WP-TotalPages"] = "1"
@@ -68316,7 +67967,7 @@ class GcciReadsTheCategoryCollectionAndCountsAgainstTheCategorysOwnCount(unittes
         with mock.patch.object(self.m, "get", side_effect=fake), \
                 mock.patch.object(self.m, "robots_verdict", return_value={"sweep": True}), \
                 mock.patch("sys.stdout", out), mock.patch("sys.stderr", io.StringIO()):
-            self.m.cmd_jobs(argparse.Namespace(limit=None, max_pages=10))
+            self.m.cmd_jobs(argparse.Namespace(limit=None, max_pages=10, max_age=max_age))
         return [json.loads(l) for l in out.getvalue().splitlines()]
 
     def test_a_post_maps_to_its_fields(self):
@@ -68364,6 +68015,12 @@ class GcciReadsTheCategoryCollectionAndCountsAgainstTheCategorysOwnCount(unittes
                 self.m.get(url)
             self.assertEqual(cm.exception.code, self.m.EXIT_REFUSED, url)
             self.assertEqual(sent, [], url)
+
+    def test_a_post_stops_at_sixty_days(self):
+        from unittest import mock
+        for day, want in ((datetime.date(2026, 1, 20), ["434934"]), (datetime.date(2026, 1, 21), [])):      # the newer one is of 2025-11-21
+            with mock.patch.object(self.m, "today_utc", lambda day=day: day):
+                self.assertEqual([r["id"] for r in self._walk(2, max_age=60)][:1], want, day)
 
 
 class AStructuredContactNoScrubMarksIsNamedWhenTheSourceFilledIt(unittest.TestCase):
@@ -69229,23 +68886,6 @@ class ERecruiterTalacomEezyAndNvbDeclareOnlyWhatLeftTheRecord(unittest.TestCase)
         code, rows, err, _ = h._run(m, ["ad", "--url", url], lambda u: (200, h.AD.replace(old, "Postulez en ligne.")))
         self.assertIsNone(rows[0]["withheld_fields"], "the protected address is never decoded, so it is not named")
         self.assertNotIn("contacts_withheld", rows[0])
-
-    def test_eezy_names_the_recruiter_the_ad_filled_and_what_the_scrub_took(self):
-        m = self._m("eezy")
-        ad = {"id": "7", "name": "Valutyöntekijä", "description": "<p>Valuja.</p>",
-              "recruitmentPerson": {"firstname": "Saara", "lastname": "Saalo", "email": "saara@eezy.example", "phoneNumber": "0401836260"}}
-        r = m.record(ad, "https://tyopaikat.eezy.fi/fi/tyopaikat/7")
-        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["recruiter:email", "recruiter:name", "recruiter:telephone"], True))
-        self.assertNotIn("Saalo", json.dumps(r, ensure_ascii=False))
-        r = m.record(dict(ad, recruitmentPerson={"firstname": "Saara", "email": "", "phoneNumber": None}), "u")
-        self.assertEqual(r["withheld_fields"], ["recruiter:name"])
-        self.assertNotIn("contacts_withheld", r, "a name identifies, it does not reach")
-        r = m.record(dict(ad, recruitmentPerson=None, description="<p>Lisätietoja p. 040 183 6260</p>"), "u")
-        self.assertEqual((r["withheld_fields"], r.get("contacts_withheld")), (["telephone"], True))
-        self.assertIn("[contact withheld]", r["description"], "the line still collapses; the name was read before it did")
-        r = m.record(dict(ad, recruitmentPerson=None), "u")
-        self.assertIsNone(r["withheld_fields"])
-        self.assertNotIn("contacts_withheld", r)
 
     def test_nvb_ad_names_the_organisation_address_only_when_the_posting_filled_it(self):
         m = self._m("nationalevacaturebank")
@@ -78714,6 +78354,7 @@ class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.T
         spec = importlib.util.spec_from_file_location("_careerone", os.path.join(SCRIPTS, "careerone.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today_utc = lambda: datetime.date(2026, 12, 8)      # the fixture's own day, never the day the suite runs
         self.slept = []
         mod.sleep = self.slept.append
         return mod
@@ -78769,7 +78410,7 @@ class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.T
         self.assertEqual((r["id"], r["title"], r["employer"], r["place"], r["state"], r["pay_min"], r["pay_max"], r["posted"], r["expires"]),
                          ("1000", "Chef", "Acme Pty Ltd", "Sydney NSW 2000", "NSW", 60000, 70000, "2026-12-01", "2026-12-31"))
         self.assertEqual(r["url"], "https://www.careerone.com.au/jobview/detail/00000000-0000-4000-8000-000000000000")
-        self.assertIn("**59 distinct job(s) emitted** — a SAMPLE: 20 × 3 = 60 expected on full pages; the site states 95602 over 3 page(s)", err)
+        self.assertIn("**59 emitted of 59 distinct job(s)** — a SAMPLE: 20 × 3 = 60 expected on full pages; the site states 95602 over 3 page(s)", err)
         self.assertIn("60 row(s) read, **1 repeated** from an earlier page (1 of them sponsored)", err)
 
     def test_the_apply_email_the_user_and_the_description_never_leave(self):
@@ -78831,6 +78472,13 @@ class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.T
         self.assertNotIn("0412", r["title"])
         self.assertNotIn("hr@x.com.au", r["employer"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+
+    def test_a_job_past_its_own_expiry_is_counted_and_never_emitted(self):
+        mod = self._mod()
+        mod.today_utc = lambda: datetime.date(2027, 1, 1)                     # they expire on 2026-12-31
+        recs, raw, err, code, asked = self._run(mod, self._site(mod), n=1)
+        self.assertEqual((recs, code), ([], 0))
+        self.assertIn("20 closed by the advert's own date", err)
 
 
 class MustakbilPkReadsThePakistaniItemsOfItsOwnFeedAsASample(unittest.TestCase):
@@ -78979,7 +78627,7 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.assertEqual((r["code"], r["title"], r["category"], r["place"], r["city"], r["posted"], r["url"]),
                          ("4.1", "ΘΕΣΕΙΣ ΕΡΓΑΣΙΑΣ ΣΤΗΝ ΕΤΑΙΡΕΙΑ X - ΗΛΕΚΤΡΟΛΟΓΟΣ", "ΤΕΧΝΙΚΑ ΕΠΑΓΓΕΛΜΑΤΑ", "ΑΤΤΙΚΗΣ", None,
                           "2026-10-27", "https://www.dypa.gov.gr/hotjobs#job-desc-4"))
-        self.assertIn("**4 distinct offer(s) emitted**; the page states 4 — equal.", err)
+        self.assertIn("**4 emitted of 4 distinct offer(s)**; the page states 4 — equal.", err)
         for s in ("1234567", "cv@x.gr", "sendcv"):
             self.assertNotIn(s, raw)
 
@@ -79041,6 +78689,17 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.assertNotIn("6912345678", r["title"])
         self.assertNotIn("hr@x.gr", r["title"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+
+    def test_an_offer_stops_at_sixty_days(self):
+        mod = self._mod()
+        L, real = mod.LIST, mod.today_utc()
+        pages = {L: (200, self._page([2, 1], total=2))}                        # «42 days ago»
+        mod.today_utc = lambda: real + datetime.timedelta(days=10)
+        self.assertEqual(len(self._run(mod, pages)[0]), 2)
+        mod.today_utc = lambda: real + datetime.timedelta(days=60)
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual((recs, code), ([], 0))
+        self.assertIn("0 open today among the 2 read", err)
 
 
 class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):
@@ -83744,7 +83403,7 @@ class JobsArabSudanHonoursTheSitesOwnNotValidMarkThenTheWindow(unittest.TestCase
         mod = self._mod()
         code, recs, err, sent = self._run(mod, {mod.BASE + mod.LIST: self.NOTVALID + self._old()})
         self.assertEqual((code, recs), (0, []))
-        self.assertIn("**0 open today**", err)
+        self.assertIn("0 open today among the 2 read", err)
         self.assertIn("newest posted 2026-08-02", err)
 
     def test_an_unreadable_first_page_is_a_misreading(self):
