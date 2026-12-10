@@ -5,9 +5,12 @@
 <!-- hosts: workinnonprofits.ca -->
 <!-- script: none -->
 <!-- countries: CA -->
+<!-- terms-read: forbids-automation · https://workinnonprofits.ca/terms · 2026-12-10 -->
 <!-- content: measured · **a real tab, 08:30:05 UTC: the search page's own button «find matching jobs» leads to `/jobs/list?page=1`, «216 matching jobs», 20 adverts and a numbered pager** · 2026-12-10 -->
 <!-- witness: the site's own 216, the same on the search page and on the list · 2026-12-10 -->
 <!-- route: browser · 216 · 2026-12-10 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:09Z: You agree not to: «use automated means, including spiders, robots, crawlers, data mining tools, or the like to download data from the Service - unless expressly permitted by WorkInNonProfits.ca». No script is shipped, and no request goes to this host (#2273).
 
 **What it is:** A Canadian non-profit board, in no card and no issue before.
 

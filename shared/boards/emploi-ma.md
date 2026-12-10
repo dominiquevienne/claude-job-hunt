@@ -5,9 +5,12 @@
 <!-- hosts: www.emploi.ma, emploi.ma -->
 <!-- script: none -->
 <!-- countries: MA -->
+<!-- terms-read: forbids-automation · https://www.emploi.ma/conditions-generales-utilisation · 2026-12-10 -->
 <!-- content: measured · **639 distinct advertisement addresses** over `/recherche-jobs-maroc?page=0…` (25 × 25 + 14; the next page empty), read from a connected browser tab, **against «644 Offres d'emploi trouvées» stated by the page — 5 short (a walk of a live board that posts as it is read; not a page missed: the walk started at zero)**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «644 Offres d'emploi trouvées», read on every page of the walk and printed beside the distinct count («639 emitted, site states 644 — 5 short») · 2026-09-13 -->
 <!-- route: browser · 639 · 2026-09-13 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:32Z: «ne pas recourir à l'utilisation de logiciels robot ou similaires». No script is shipped, and no request goes to this host (#2273).
 
 **Measured 2026-09-12 at 12:22:54Z UTC for #233, lot 6 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

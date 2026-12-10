@@ -5,7 +5,7 @@
 <!-- hosts: theugandanjobline.com, www.theugandanjobline.com -->
 <!-- script: ugandanjobline.py -->
 <!-- countries: UG -->
-<!-- terms-read: no-clause · https://theugandanjobline.com/terms · 2026-12-10 -->
+<!-- terms-read: personal-use · https://theugandanjobline.com/terms/ · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (1 743 B, Cloudflare's managed block naming `ClaudeBot`, `*` open bar nine operator paths; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/jobs-in-uganda` states «84,248 jobs» and pages to `/page/8425` (10 a page), 85 `post-sitemap` files say the same — the archive since the site began, never compared; the newest 3 pages read at 10:59 UTC carry 50 posts, 50 with a closing date, 50 closing on or after 2026-09-13; a `JobPosting` in the post page's JSON-LD `@graph`, the country as the name «Uganda» · 2026-09-13 -->
 <!-- witness: the card's own «Closes DD Mon» on every row, read into a date and counted — «50 still close on or after 2026-09-13» over 3 pages; the stated 84 248 is the archive and the adapter says so instead of comparing -->
 

@@ -5,9 +5,11 @@
 <!-- hosts: www.itewiki.fi -->
 <!-- script: none -->
 <!-- countries: FI -->
-<!-- terms-read: none-found · https://www.itewiki.fi/ · 2026-12-10 -->
+<!-- terms-read: none-found · https://www.itewiki.fi/yksityisyys-ja-tietosuoja · 2026-12-10 -->
 <!-- content: indeterminate · **the rules refuse `/list/` to everyone; the declared `write/sitemaps/jobs.xml` (200, 07:21:09 UTC) holds 2 502 addresses. No advert was opened, so how many are open is not known** · 2026-12-10 -->
 <!-- witness: none — 2 502 is the number of addresses, not of open jobs · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10 at 18:24Z: The site links a privacy page and a page about the service; no terms of use.
 
 **What it is:** A Finnish directory of IT companies with job adverts.
 

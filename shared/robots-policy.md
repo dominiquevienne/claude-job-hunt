@@ -2313,6 +2313,12 @@ the user's key** — the same shape as `api.smartrecruiters.com`, which
 `robots-policy.md` treats under its own question. **That is an arbitration for
 the user, not a fix**, and nothing here has been changed on the strength of it.
 
+## A list served by POST
+
+Our client may send the request the page sends for every visitor when it asks for no token, no key and no copied header, and `allowed()` opens the path.
+It may not when there is a challenge, an anti-bot script or a trap field on that form, nor when the host of the page challenges us, even if the API answers on another: the route is then the tab.
+Of the first answer, read the names of the fields only; if it carries account data, stop, keep no copy and store nothing.
+
 ## What this file does not license
 
 Not credentials, not paywalls, not consent walls, not anything a login guards,

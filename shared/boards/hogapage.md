@@ -9,6 +9,8 @@
 <!-- content: measured · **`hogapage.py list` (default sample), 2026-12-10 08:20:45–08:25:47Z, exit 0: the jobs sitemap names 4 978 adverts; 150 opened, 150 emitted (5 apprenticeships, counted apart; 146 in Germany, 4 in Switzerland), 0 past their closing date, 0 unread, 4 828 not opened.** Every one of the 150 states a closing date. One advert in Vienna was read by hand at 08:17:05Z: the board writes `AT` on it · 2026-12-10 -->
 <!-- witness: the sitemap's own 4 978 entries, 4 978 distinct ids; the site states no total on a page we may read · 2026-12-10 -->
 
+**The terms**, read on 2026-12-10 at 18:10Z: «Die Nutzung der Jobbörsen ist nur im Zusammenhang mit der Anbahnung eines konkret beabsichtigten Dienst- oder Arbeitsverhältnisses gestattet.» Any other purpose, such as acquiring data, is refused: reading for one person’s own search fits, building a database does not. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
+
 **What it is:** the German hospitality trade's job board, run by HOGAPAGE Media GmbH. It carries adverts in
 Austria and Switzerland too: `country` is the advert's own `addressCountry`, never «DE» by default.
 

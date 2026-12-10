@@ -5,10 +5,13 @@
 <!-- hosts: iefponline.iefp.pt -->
 <!-- script: none -->
 <!-- countries: PT -->
+<!-- terms-read: none-found · https://www.iefp.pt/politica-de-privacidade-de-dados-pessoais · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:12:04 UTC: the page's own button «Próximos» turns the page; pages 1 and 2 hold 10 offers each, none in common. 5056 is the total the page stated over HTTP at 07:22:14 UTC** · 2026-12-10 -->
 <!-- content: measured · **`/IEFP/pesquisas/search.do?cat=ofertaEmprego` (200, 07:22:14 UTC) states 5056 offers, 5041 in Portugal and 15 abroad, and carries 10 in its HTML; the next pages go through a form the page posts by script** · 2026-12-10 -->
 <!-- witness: the page's own 5056 · 2026-12-10 -->
 <!-- route: browser · 5056 · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10: The one legal link is a privacy page.
 
 **What it is:** Portugal's public employment service (Instituto do Emprego e Formação Profissional), linked from www.iefp.pt. Its rules path answers 404: no rules.
 
@@ -24,6 +27,16 @@
 
 **The recipe.** Open the list, read the offers, click «Próximos», or narrow it first with the page's own filters. No sign-in and no
 challenge were met. Over plain HTTP only the first 10 are reachable: the pager posts a form.
+
+## Why no script turns the pages
+
+Read on 2026-12-10, 20:20:19–20:20:52Z, with plain GETs only; the form was never sent.
+
+- The pager posts the whole search form, to an address that carries a `jsessionid` issued by the server.
+- **The form holds a trap field against robots** (`observacoes`, class `iefp-hp`, hidden from a person), and the page loads an
+  anti-bot script (`/TSPD/`). A publisher who sets a trap does not want the form sent by a program: it is not replayed.
+- In a tab, the page sends its own form on the click. That field is never filled in, and a challenge is a stop.
+- The same reading stated 5 065 offers, 10 of them in the HTML.
 
 **Ticket:** #2139 (adapter).
 

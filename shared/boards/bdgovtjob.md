@@ -5,8 +5,11 @@
 <!-- hosts: bdgovtjob.net -->
 <!-- script: none -->
 <!-- countries: BD -->
+<!-- terms-read: personal-use · https://bdgovtjob.net/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **`/category/all-jobs/` (200, 08:13:05 UTC) gives 12 notices and a pager to 129; `/page/2/` gives 12 others, none in common; the sitemap goes back to 2019 with 1 609 entries** · 2026-12-10 -->
 <!-- witness: the pager, 129 pages of 12, against 1 609 sitemap entries: both are archives, not open notices · 2026-12-10 -->
+
+**The terms**, read on 2026-12-10 at 18:09Z: «অনুমতি ছাড়া কনটেন্ট কপি, পুনঃপ্রকাশ বা বাণিজ্যিকভাবে ব্যবহার করা নিষিদ্ধ»: no copy, republication or commercial use without permission. The text adds that the facts of an official notice belong to the authority that issued it. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
 **What it is:** A private site that republishes public notices, in no card and no issue before.
 

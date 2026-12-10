@@ -11,6 +11,10 @@
 <!-- witness: the sitemap's own list of `/jobs/` entries — a count of pages named, not a count the site states; `talentlyft.py jobs` prints it beside the emitted number and says so · 2026-09-20 -->
 <!-- route: http · 21 · 2026-09-20 -->
 
+**The rules, read again on 2026-12-10 at 13:04:39Z** (`flyer-one-ventures.talentlyft.com/robots.txt`): `flyer-one-ventures.talentlyft.com/robots.txt` now holds two lines, `User-agent: *` / `Disallow: /`: the whole careers
+site is closed to every client, so `talentlyft.py` stops there with exit 7. The other tenant of this card, Secret Level, stays
+readable. Each tenant has its own file, and the script reads it before anything else. The group-less file described below is the state of 2026-09-20.
+
 **Issue #474 (opened under #406, the ATS families). Tenants found by the
 signature `<tenant>.talentlyft.com` in a search engine on 2026-09-20
 (Secret Level, Flyer One Ventures, Taleolithic, TalentLyft's own); two

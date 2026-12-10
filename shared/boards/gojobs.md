@@ -5,8 +5,12 @@
 <!-- hosts: www.gojobs.go.kr -->
 <!-- script: none -->
 <!-- countries: KR -->
+<!-- terms-read: none-found · https://www.gojobs.go.kr/ · 2026-12-10 -->
 <!-- content: measured · **`https://www.gojobs.go.kr/` 200 ×2 (283 B, md5 d6f5f6368276 identical), «나라일터», `document.location.href="/mainIndex.do"`; `/mainIndex.do` 200 (130 334 B), no count in the markup. Rules 69 B: one group, `User-agent : Googlebot`, `Disallow: /../../search/search.do` — no `*` group and no record for this project: `_robots.allowed` → open, certain** · 2026-12-07 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
+
+**No terms of use found**, 2026-12-10 at 18:32Z: In a tab, 98 links: none to terms (약관) or copyright (저작권).
+
 **Found by the Korea search of #1376 (a country never searched) — the hosts
 the country page already named first, then two searches — measured 2026-12-07
 06:18–06:32 UTC by the declared client, the guard on the exact path first,
