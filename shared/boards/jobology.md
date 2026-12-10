@@ -3,6 +3,7 @@
 <!-- hosts: www.clicandearth.fr, www.clicandpower.fr, www.clicandsea.fr, www.clicandsport.fr, www.clicandtour.fr, www.distrijob.fr, www.jobtransport.com, www.jobvitae.fr, www.supply-chain.fr -->
 <!-- script: jobology.py -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.distrijob.fr/conditions-dutilisation · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 13:23:16 UTC: `www.jobvitae.fr/emploi/infirmier.aspx` states «Infirmier : 3557 emplois trouvés» and displays at least 10 adverts with their dates, without a challenge; our client gets a Cloudflare challenge there, 403 (#2258). One site of the nine was opened** · 2026-12-10 -->
 <!-- witness: the page's own «Infirmier : 3557 emplois trouvés», read in the tab · 2026-12-10 -->
 <!-- route: browser · 10 · 2026-12-10 -->
@@ -226,3 +227,19 @@ own pagination, open the adverts the user wants. If a challenge shows one day, s
 
 - **Only `www.jobvitae.fr` was opened**, twice (13:19:54 and 13:23:16 UTC). Nothing is concluded about the eight other sites.
 - The 10 is a floor: the adverts counted from the links read, not the length of the page.
+
+## What the terms of use say
+
+Read on 2026-12-10 in a tab: one site of the nine in full, `www.distrijob.fr`. On the eight others, each at the address
+its home page links, only the date, the sentence below and the words for robots, scraping and automation were looked
+for. All nine give the same date, 24 February 2023, and the same sentence:
+
+> «La récupération systématique de données ou autre depuis ce site pour créer ou établir, directement ou indirectement, une collection, une compilation, une base de données ou un répertoire sans l’autorisation écrite de l’Editeur du Site est interdite.»
+
+In English: systematically retrieving data or anything else from this site to create or establish, directly or
+indirectly, a collection, a compilation, a database or a directory, without the publisher's written permission, is
+forbidden. Use is also limited to a personal and non-commercial one. No robot and no automatic means is named.
+
+**The reading applied** (`shared/reading-terms.md`): the clause restricts what is kept and published. One person's
+search, for their own use, stays open; building a collection of these adverts does not. **It can be disputed**:
+«récupération systématique» also describes a sweep.

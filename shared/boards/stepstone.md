@@ -452,3 +452,6 @@ In English: only for the individual job search of natural persons. § 4.3.5 name
 activity. **The reading applied:** the clause is about the use, and the use here is one person's own job search. `stepstone.py`
 does emit the full text of an advert it opens, to that person and to nobody else; nothing is published. **It can be
 disputed**: scraping is named.
+
+**The owner's confirmation is pending (Q50, 2026-12-10)**, because the sentence ties the prohibition to any use other
+than a person's own job search, which `shared/reading-terms.md` does not describe. The board stays in use meanwhile.

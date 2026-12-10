@@ -55,3 +55,6 @@ Read on 2026-12-10, at the address in this card's header: the paragraphs that fo
 The same terms give that purpose: «The Services under these Terms of Use are intended only for the individual job
 search by natural persons». **The reading applied:** the clause is about the use, and the use here is one person's own
 job search. Nothing is published again. **It can be disputed**: scraping is named.
+
+**The owner's confirmation is pending (Q50, 2026-12-10)**, because the sentence ties the prohibition to any use other
+than a person's own job search, which `shared/reading-terms.md` does not describe. The board stays in use meanwhile.

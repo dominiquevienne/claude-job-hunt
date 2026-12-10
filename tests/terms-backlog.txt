@@ -445,7 +445,6 @@ jobnet-il.md
 jobnet-mm.md
 jobnow-ng.md
 jobo.md
-jobology.md
 jobpaw.md
 jobpub.md
 jobrapide.md
