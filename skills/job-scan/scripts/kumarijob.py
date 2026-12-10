@@ -74,6 +74,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.kumarijob.com"
@@ -104,6 +105,11 @@ AD_PATH = re.compile(r"^/([^/]+)/(\d+)-([^/]+)/?$")
 RUN_CONTRACT = {"fields": ("url",), "sweep": ("list",)}
 
 
+REFUSED = {"board": "kumarijob", "host": "www.kumarijob.com", "by": "terms", "clause": "the list of what users must not do",
+           "says": "Scrape, harvest, copy, or extract data through unauthorized automated tools.",
+           "at": "https://www.kumarijob.com/terms-condition", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -114,6 +120,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

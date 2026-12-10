@@ -1,22 +1,39 @@
-# Board measurement — HOGAPAGE (`www.hogapage.de`, Germany): a hotel and restaurant board — **4 978 adverts in its declared jobs sitemap, plain HTTP**
+# Board adapter — HOGAPAGE (`www.hogapage.de`, Germany): shipped as `hogapage.py` — **a hotel and restaurant board read from its declared jobs sitemap; the newest 150 of 4 978 adverts opened by default, all 150 emitted**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.hogapage.de -->
-<!-- script: none -->
-<!-- countries: DE -->
-<!-- content: measured · **`/jobs/sitemap-jobs.xml`, declared (200, 07:26:50 UTC), holds 4 978 adverts, all dated between 2026-10-14 and 2026-12-10; the list page carries none in its HTML** · 2026-12-10 -->
-<!-- witness: the sitemap's 4 978; no total was seen on the site · 2026-12-10 -->
+<!-- script: hogapage.py -->
+<!-- countries: DE AT CH -->
+<!-- terms-read: personal-use · https://www.hogapage.de/%C3%BCber-uns/agb · 2026-12-10 -->
+<!-- content: measured · **`hogapage.py list` (default sample), 2026-12-10 08:20:45–08:25:47Z, exit 0: the jobs sitemap names 4 978 adverts; 150 opened, 150 emitted (5 apprenticeships, counted apart; 146 in Germany, 4 in Switzerland), 0 past their closing date, 0 unread, 4 828 not opened.** Every one of the 150 states a closing date. One advert in Vienna was read by hand at 08:17:05Z: the board writes `AT` on it · 2026-12-10 -->
+<!-- witness: the sitemap's own 4 978 entries, 4 978 distinct ids; the site states no total on a page we may read · 2026-12-10 -->
 
-**What it is:** The German hospitality trade's board.
+**What it is:** the German hospitality trade's job board, run by HOGAPAGE Media GmbH. It carries adverts in
+Austria and Switzerland too: `country` is the advert's own `addressCountry`, never «DE» by default.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**The rules:** `robots.txt` has one group, `*`. It refuses the search (`/jobs/suche*`), the employers' profiles,
+the print and PDF forms and the social login, and leaves the jobs sitemap and the adverts open. We present
+ourselves as Claude-User, 2 s between requests.
 
-**Traps:**
-- The list page is empty without its script: the sitemap is the walk.
-- `JobPosting` with `datePosted` and `validThrough` on the advert read.
-- Apprenticeships are mixed in: count them apart.
+**The route:** `/jobs/` holds no advert in its HTML, and the search is refused in writing. The jobs sitemap, which
+`robots.txt` declares, gives each advert's address and a `lastmod` day, nothing else. Each advert is opened once
+for its `JobPosting`. The whole board is close to three hours, so **the default is a declared sample of the
+newest 150**; `--max-adverts N` reads more or fewer and `--full` opens them all.
 
-**Ticket:** #2146 (adapter).
+**«Newest» is the day the advert was last touched, not posted.** In the sample, every `lastmod` was 2026-12-10,
+and 125 of the 150 were posted on 2026-11-27: one staffing agency (BUHL Personal) refreshes its adverts in bulk
+and held 132 of the 150. The sample says nothing of the board's make-up, and the row carries both dates
+(`posted`, `listed_on`).
 
-**Never:** an account, a CV or a job-seeker section, a contact.
+**Apprenticeships are counted apart, not left out.** `apprenticeship` is true when the advert writes
+«Auszubildender/Lehrling» among its `qualifications`. The title is not asked. The advertiser picks that label: an
+internship at Grindelwald carried it.
+
+**What is emitted:** an advert whose closing date is today or later. Where none is written, only one posted at
+most `--max-age` days ago (60 by default, strict); the others are counted. Title, employer, city, region (empty on
+135 of 150), postal code, branch, level, employment type, both dates. **The text of the advert is never emitted**:
+it can name a person, a number or an address. Nor are the street and the employer's site.
+
+**Not established:** how many of the 4 978 are past their date, and how many are apprenticeships: `--full` was not
+run.

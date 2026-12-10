@@ -5,6 +5,7 @@
 <!-- hosts: www.welcometothejungle.com -->
 <!-- script: wttj.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.welcometothejungle.com/fr/pages/terms · 2026-12-10 -->
 <!-- witness: SECOND READING, not conclusive. 88 913 on 2026-09-05 against 88 222 on 2026-09-02, +691. **42 637 entries carry a recent `lastmod`, so the net is 1.6 % of the movement** — weaker than turijobs at 12.3 % or platsbanken at 9 %. **And the argument closes on both branches**: if those dates are real the net is a sixtieth of the gross; if they are regeneration stamps the flow is not legible at all. What it does establish: 8 × 10 000 + 8 913 across nine `job-listings-*` children, union equal to the raw sum, and the index's fifteen other children are not advertisements · 2026-09-05 -->
 <!-- terms: forbids-automation · § 10 · 2026-12-10 -->
 

@@ -7,6 +7,24 @@
 <!-- countries: HR -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1445): `/poslovi/` titled «Search results (1/192)», `/poslovi/stranica/N/` the following pages, 15 cards each, page one also carrying the featured blocks. `posao_hr.py list` (17:40 UTC): 2866 cards over 192 pages, 2742 distinct ad ids — 192 pages walked, the title states 192, equal. No count of ads is stated anywhere. Rules: `/poslovi/*/` (the facets) refused, `/poslovi/stranica/*` re-allowed — the pages are open, the facets never asked. Cards carry title, employer, place, the expiry as written; no contact** · 2026-12-07 -->
 <!-- witness: the pages walked against the N the title «(n/N)» states, and the distinct ad ids read — a page count, not an ad count · 2026-12-07 -->
+<!-- terms: forbids-automation · article 10 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 10, and sets a penalty for it:
+
+> «All users (registered or unregistered) are prohibited from using automated means of data processing (so-called data or web scraping, which includes any data extraction system, such as spiders, robots, harvesting bots, crawlers and others) without the prior written approval of the Company for: (i) collecting any user job advertisements from the Website, and/or (ii) collecting any other content on the Website, and/or (iii) unauthorized downloading and/or publication of user advertisements from the Website on other websites. If any user violates this obligation, the Company is authorized to demand a contractual penalty in the amount of EUR 5,000 against that user, and regardless of this, the Company is authorized to claim the full amount of damages due to the termination of an existing contract or if a new contract has not been concluded due to the violation.»
+
+<https://www.posao.hr/terms-of-use/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+This is the publisher's own English text of its terms.
+
+**Off, and held.** The penalty is 5 000 euros against the user who breaks the clause, with damages on top. `posao_hr.py` sends nothing to
+this site, not even for `robots.txt`, and no tab is opened on it. The line `boards.posao-hr.terms_acknowledged: true` does not
+change that for now: the publisher sets a penalty of 5 000 euros against the user, and this plugin keeps the board off while its maintainer decides what to do about it. The scan report names the board as not read, with the clause. What follows was measured
+before the sentence was found (#2273).
+
 **Shipped 2026-12-07 for #1445.** Measured 17:25–17:40 UTC by the declared
 client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):
 

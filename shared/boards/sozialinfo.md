@@ -5,6 +5,7 @@
 <!-- hosts: www.sozialinfo.ch -->
 <!-- script: sozialinfo.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://www.sozialinfo.ch/ueber-uns/rechtliche-hinweise/ · 2026-12-10 -->
 <!-- overlap: job-room.md · 27 ads in common across 26 distinct employers; sozialinfo holds 720 read against a stated 729 (2026-09-02) and job-room's own size is not established · 2026-09-03 -->
 <!-- terms: forbids-automation · § 2 · 2026-12-10 -->
 

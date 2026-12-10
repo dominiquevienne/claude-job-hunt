@@ -5,8 +5,11 @@
 <!-- hosts: www.bongthom.com -->
 <!-- script: bongthom.py -->
 <!-- countries: KH -->
+<!-- terms-read: competing-use · https://www.bongthom.com/term_condition.html · 2026-12-10 -->
 <!-- content: measured · **`bongthom.py jobs` read the 257 items of `/rss.xml` and each advert page, 2026-12-09 13:29:02–13:37:39Z, exit 0: 257 emitted, every one with a «Closing Date» (2026-12-09 to 2027-01-07), none already closed.** The feed states no total, so the count is the feed's, not the site's inventory. `/` and `/job_list.html` are the same 6 035 B shell, and the client bundle names no list API. Rules (88 B) refuse `/switch_language/`, `/job_embed/`, `/*?print=true` only. · 2026-12-09 -->
 <!-- witness: the feed's own 257 `<item>`s, printed beside the count emitted — a statement of the feed, not of the site · 2026-12-09 -->
+
+**Terms of use**, read in a tab on 2026-12-10: «All users are prohibited in using screen scraping, data mining, robots or similar data gathering and extraction tools on the Site for establishing, maintaining, advancing or reproducing information contained on our Site on your own website or in any other publication, except with our prior written consent.» The ban is tied to reproducing the site's information on another website or in a publication. This plugin does neither: one person reads the adverts for their own search, and the same text allows copies for personal, non-commercial use. This reading can be disputed; the site stays on with the clause quoted.
 
 ## Shipped 2026-12-09 (#1888): the data address, read before any tab
 

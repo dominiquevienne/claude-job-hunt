@@ -7,6 +7,25 @@
 <!-- countries: MD -->
 <!-- content: measured · **2026-12-08 09:07:03Z: `delucru.py jobs` read page 1 of `/jobs` — 118 adverts, 0 unreadable, of the 14 430 the front states («Astăzi pe site»); every further page is `?page=N`, refused by the rules, and is not read. A DECLARED SAMPLE: the newest page (115 «Publicat azi», 3 «Ieri» at 09:06Z), 31 VIP.** Earlier, 2026-12-07: `/` 200 ×2, rules refusing every query string · 2026-12-08 -->
 <!-- witness: the front states «14 436 Locuri de muncă» · 2026-12-07 -->
+<!-- terms: forbids-automation · the section on the platform's security · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the section on the platform's security:
+
+> «să utilizeze roboți, crawlere, scripturi, instrumente automate sau alte mijloace tehnice pentru colectarea, copierea, indexarea sau extragerea datelor fără acordul scris al operatorului»
+
+In English: users are forbidden to use robots, crawlers, scripts, automated tools or other technical means to collect, copy, index or extract data without the operator's written agreement.
+
+<https://www.delucru.md/terms-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.delucru.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `delucru.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 **Found by the Moldova search of #1380 (a country never searched) — the
 hosts the country page already named first, then a search — measured
 2026-12-07 07:03–07:05 UTC by the declared client, the guard on the exact path

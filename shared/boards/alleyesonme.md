@@ -5,6 +5,7 @@
 <!-- hosts: alleyesonme.jobs, luxembourg.alleyesonme.jobs -->
 <!-- script: none -->
 <!-- countries: LU -->
+<!-- terms-read: personal-use · https://alleyesonme.jobs/terms-of-service · 2026-12-10 -->
 <!-- content: measured · **«more than 3,380 jobs» stated by `https://alleyesonme.jobs/en/jobs` in a real browser tab, 12:05:40–12:05:56 UTC — the document answered 200 itself (navigation type `navigate`, no redirect, no reload: no checkpoint ran), no checkpoint text in the page; 24 adverts a page `/en/jobs/<slug>`, pager by path `/en/jobs/page/N` up to 142. The declared client still gets 429 «Vercel Security Checkpoint» twice at 12:06:00Z (25 117 / 25 118 B, md5 moving)** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://luxembourg.alleyesonme.jobs/en` 200 ×2 (40 713 B, md5 2c167023306f identical), a Webflow site titled «Work in Luxembourg: Jobs, Municipalities & Resources» whose «Find a job» links lead to `https://alleyesonme.jobs/en/jobs`; that page answers 429 ×2 (25 123 / 25 118 B, `server: Vercel`, «Vercel Security Checkpoint … Enable JavaScript to continue»). `alleyesonme.jobs/robots.txt` (215 B) opens `/` and refuses facet paths (`*/contractType/`, `*/employment/`, …); its declared `/sitemap.xml` is served (200, 349 B, three members: pages, jobs, companies) and `/jobs/sitemap.xml` answers the same 429 checkpoint. The Luxembourg front's rules file answers 200 with 0 bytes (`certain: False`)** · 2026-12-07 -->
 <!-- witness: the list's own «more than 3,380 jobs» — a floor, not a count · 2026-12-08 -->

@@ -5,6 +5,7 @@
 <!-- hosts: www.meteojob.com -->
 <!-- script: meteojob.py -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.meteojob.com/conditions · 2026-12-10 -->
 **Re-verified 2026-09-02**: one search still returns **exactly 20 ads and no second page**, with the run stating that this is the ceiling rather than the market.
 
 A French generalist board, around 2 million visitors a month. It also **feeds
@@ -237,3 +238,16 @@ reachable against a self-declared `"total":1130`.
 not been tried on `jobeo.ch`.** *It should transpose, since the same
 `Allow: /jobs?*` permits filter parameters there, but «&nbsp;should&nbsp;» is
 not «&nbsp;was&nbsp;».*
+
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+No automated means is named for a reader. Copies are «strictement réservées à l'usage privé du copiste» (kept for the
+private use of whoever makes them). The site also does not allow:
+
+> «de réaliser des liens hypertextes profonds sur tout élément du Site autre que la page d'accueil, d'utiliser ou d'extraire en tout ou en partie les bases de données utilisées par le Site»
+
+In English: making deep links to anything but the home page, or using or extracting all or part of the site's
+databases. **The reading applied:** one person's own search reads public pages and keeps the link for that person. It
+publishes no link and takes out no database. **It can be disputed**: «en partie» sets no threshold.

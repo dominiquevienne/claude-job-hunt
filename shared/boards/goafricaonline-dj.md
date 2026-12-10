@@ -5,8 +5,28 @@
 <!-- hosts: www.goafricaonline.com, goafricaonline.com -->
 <!-- script: goafrica.py -->
 <!-- countries: DJ -->
+<!-- terms-read: forbids-automation · https://www.goafricaonline.com/page/cgu · 2026-12-10 -->
 <!-- content: measured · **2 résultats, 0 open today** — `goafrica.py jobs --country dj` at 17:11:25Z read the 2 advert pages: both expired; the newest, `job-21811`, posted 2026-08-20, closed 2026-09-19. A zero is the section's state, not a failure (#1398, as Gabon) · 2026-12-08 -->
 <!-- witness: «2 résultats» on `/dj/emploi`, and each advert's own JSON-LD `validThrough` · 2026-12-08 -->
+<!-- terms: forbids-automation · the paragraph on extracting data from the site · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on extracting data from the site:
+
+> «l’utilisation de systèmes automatisés ou de logiciels pour extraire des données du Site, en particulier le contenu et la CVthèque (« capture de données d’écran » / « screen scraping / web scraping» notamment), à quelques fins que ce soit, commerciales ou non, est strictement interdite»
+
+In English: using automated systems or software to extract data from the site, in particular its content and its CV database, for any purpose, commercial or not, is strictly forbidden.
+
+Scope: one publisher and one text for its twelve country sections (Benin, Burkina Faso, Burundi, Cameroon, Congo, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who hold a written licence.
+
+<https://www.goafricaonline.com/page/cgu>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.goafricaonline-dj.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `goafrica.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **The same adapter as Niger and Gabon (#1572).** Djibouti's section was found in the site's
 own menu of 21 country sections, read on `/cg/emploi`. It was not composed. Two adverts in

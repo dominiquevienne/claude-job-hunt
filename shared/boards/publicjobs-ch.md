@@ -5,6 +5,7 @@
 <!-- hosts: publicjobs.ch, www.publicjobs.ch -->
 <!-- script: publicjobs_ch.py -->
 <!-- countries: CH -->
+<!-- terms-read: no-clause · https://publicjobs.ch/ueber-uns/agbs · 2026-12-10 -->
 <!-- content: measured · **`publicjobs_ch.py list`, 2026-12-10 13:02 UTC, exit 0: 100 emitted from the 100 newest of 1 750 adverts; 0 closed, 0 gone, 0 unread** · 2026-12-10 -->
 <!-- witness: the site states 1 741 open jobs at 12:48 UTC, its sitemap held 1 750 at 12:51 UTC · 2026-12-10 -->
 

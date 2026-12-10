@@ -67,6 +67,7 @@ import urllib.request
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://ergodotisi.com"
@@ -92,6 +93,11 @@ OGTITLE = re.compile(
 RUN_CONTRACT = {"fields": ("url",), "sweep": ("list",)}
 
 
+REFUSED = {"board": "ergodotisi", "host": "ergodotisi.com", "by": "terms", "clause": "§ 5",
+           "says": "Use bots or automated systems to scrape or misuse Platform data",
+           "at": "https://ergodotisi.com/en-CY/terms-and-conditions", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -102,6 +108,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     """Per path, never per host — the distinction #156 made expensive."""
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))

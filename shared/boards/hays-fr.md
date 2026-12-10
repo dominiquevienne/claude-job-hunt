@@ -3,6 +3,7 @@
 <!-- hosts: www.hays.fr -->
 <!-- script: hays.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.hays.fr/legal/conditions-generales-utilisation/ · 2026-12-10 -->
 <!-- terms: forbids-automation · «Droits de propriété intellectuelle» · 2026-12-10 -->
 
 ## Refused in writing by the publisher

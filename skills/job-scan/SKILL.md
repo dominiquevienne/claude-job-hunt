@@ -242,6 +242,16 @@ this skill owns the scoring, the ledger and the reporting.
   `finding-…` for a route that changed) and printed its path on a `REPORT`
   line: take that file into `board-request` §3–4 — duplicate search, then
   comment or offer to file — instead of writing a second one.
+- **Before the first tab on ANY board, ask whether it may be opened** (#2315), and again for a board
+  whose script sends you to the browser:
+
+  ```bash
+  python3 "$S/checked_run.py" tab <card>        # no request; 0: open it. Any other exit: open no tab on that site
+  ```
+
+  9 means the publisher refuses automated access in writing and the user has not acknowledged it
+  (`shared/setup.md` 5j). A tab you drive is automation too. The answer is logged, so the
+  `disclaimers` of the report name the board.
 - **Every browser sweep checks its contract on its FIRST advert** (#1398 T6) —
   a browser route has no process for `checked_run.py run` to watch, so the
   session hands it what it saw, once per board and per sweep, right after
@@ -356,7 +366,7 @@ browser at all. `hiringcafe.md`, `job-room.md`, `france-travail.md`, `apec.md`,
 `meteojob.md`, `hellowork.md` and the ATS family (`workday.md`,
 `greenhouse.md`, `lever.md`, `ashby.md`, `workable.md`, `teamtailor.md`, `swissdevjobs.md`, `taleez.md`, `flatchr.md`, `digitalrecruiters.md`, `talentsoft.md`, `emploi-territorial.md`, `labonnealternance.md`, `jobology.md`, `batiactu.md`, `anefa.md`, `adecco.md`, `randstad-fr.md`, `crit.md`, `hays-fr.md`, `empleate.md`, `oposiciones.md`, `infoempleo.md`, `turijobs.md`, `arbeitsagentur.md`, `jobsireland.md`, `platsbanken.md`, `personio.md`, `recruitee.md`, `pinpoint.md`, `oraclecloud.md`, `stepstone.md`, `mycareersfuture.md`, `kalibrr.md`, `jobup.md`, `jobs-ch.md`, `jobbkk.md`, `adzuna.md`, `computrabajo.md`, `icims.md`, `vieclam24h.md`, `philjobnet.md`) are plain HTTP, and `jobstore.md` is plain HTTP for discovery but needs the browser to read an ad, and need no extension,
 no login and no Chrome. Only `linkedin.md`,
-`indeed.md`, `cadremploi.md`, `figaro-emploi.md`, `softy.md`, `mabumbe.md` (the tab fetches the REST collection, `mabumbe.py --from` reads the saved answers) and `wttj.md` (for reading; its discovery half is plain HTTP) need the user's own browser — and of those,
+`indeed.md`, `cadremploi.md`, `figaro-emploi.md`, `softy.md`, `mabumbe.md` (closed to us by name since 2026-12-10, so only under the user's `override_robots`; the tab fetches the REST collection, `mabumbe.py --from` reads the saved answers) and `wttj.md` (for reading; its discovery half is plain HTTP) need the user's own browser — and of those,
 only LinkedIn needs them logged in. Announcing requirements a board does not have costs the user a
 setup they did not need — and when the extension really is missing, HiringCafe
 is a sweep that still runs, not just a fallback to `cover-letter`.

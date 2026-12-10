@@ -74,6 +74,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.quebecemploi.gouv.qc.ca"
@@ -119,6 +120,17 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "quebec-emploi", "host": "www.quebecemploi.gouv.qc.ca", "by": "terms", "clause": "«Utilisation des services en ligne»",
+           "says": "Il est interdit d'avoir recours à des robots ou à tout autre procédé automatisé pour accéder au site "
+                   "Québec emploi ou pour y collecter, extraire, générer ou exploiter des données, notamment dans le but de "
+                   "diffuser des offres d'emploi sur un autre site ou par tout autre moyen, ou encore de créer "
+                   "automatiquement des profils candidats.",
+           "means": "it is forbidden to use robots or any other automated process to access the Québec emploi site, or to "
+                   "collect, extract, generate or use data on it, in particular to publish job adverts on another site or "
+                   "by any other means, or to create candidate profiles automatically",
+           "at": "https://www.quebecemploi.gouv.qc.ca/conditions-d-utilisation", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -129,6 +141,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

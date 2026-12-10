@@ -54,6 +54,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -86,6 +87,16 @@ def scrub(msg):
     return msg
 
 
+REFUSED = {"board": "ess-gov-si", "host": "www.ess.gov.si", "by": "terms", "clause": "«Splošni pogoji»",
+           "says": "Prepovedana je uporaba avtomatskih posegov, poizvedb ali drugih robotov, ki avtomatsko pridobivajo "
+                   "podatke s spletnih strani Zavoda, iz spletnih aplikacij, portalov ali programov Zavoda ali na drugačen "
+                   "način avtomatsko posegajo v spletne strani, aplikacije, portale ali programe ali komunicirajo z njimi.",
+           "means": "automated operations, queries or other robots that automatically obtain data from the Employment "
+                   "Service's web pages, web applications, portals or programs, or otherwise act on them or communicate "
+                   "with them automatically, are forbidden",
+           "at": "https://www.ess.gov.si/splosni-pogoji/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {scrub(msg)}", file=sys.stderr)
     sys.exit(code)
@@ -96,6 +107,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

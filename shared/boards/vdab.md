@@ -5,6 +5,7 @@
 <!-- hosts: www.vdab.be -->
 <!-- script: vdab.py -->
 <!-- countries: BE -->
+<!-- terms-read: no-clause · https://www.vdab.be/disclaimer · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`vdab.py list` (defaults `--files 1 --ads 20`) on 2026-12-09 06:15:09–06:15:51 UTC: 1 of 217 sitemap files read, 2 000 ad URLs in it, the newest 20 asked, 20 read, 0 gone, title, employer, locality, postcode, employment types, posted and listed all filled** — a declared sample; VDAB's own FAQ states «more than 200,000 vacancies», a figure this run does not measure · 2026-12-09 -->
 <!-- witness: the URLs counted in the files read, against the ads read, gone (404/410) and unreadable — printed by every run · 2026-12-09 -->

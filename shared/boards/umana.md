@@ -7,6 +7,26 @@
 <!-- countries: IT -->
 <!-- content: measured · **2026-12-08: `jobs-sitemap.xml` lists 1 149 advert addresses; `umana.py search --since 2026-12-07` read 79 of the 79 with that lastmod, every field filled, 01:03:49–01:06:33Z.** Earlier: read 2026-10-06 — the root answers 200 with 126 528 B and 6 415 characters of text outside any script, so it is served and not a shell; but of its 171 `href` NOT ONE sits under a vacancy path, the top segments being `per-le-imprese` and `per-le-persone`, so the enumerator of this board is elsewhere and remains to be found · 2026-10-06 -->
 <!-- witness: none measured — no board-stated total was read, and the absence of advert links is a statement about the ROOT and never about what the board publishes · 2026-10-06 -->
+<!-- terms: forbids-automation · «Condizioni d’uso del sito» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Condizioni d’uso del sito»:
+
+> «È altresì vietato il trasferimento, la copia, la riproduzione, la trasformazione, la pubblicazione, la distribuzione, la memorizzazione o l’estrazione con qualsiasi mezzo, anche automatico, lo sfruttamento economico di parte o di tutto il contenuto di questo Sito senza l’espresso consenso scritto di Umana.»
+
+In English: it is also forbidden to transfer, copy, reproduce, transform, publish, distribute, store or extract by any means, automatic ones included, or to exploit economically, part or all of the content of this site without the express written consent of Umana.
+
+<https://www.umana.it/condizioni-d-uso-del-sito/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The same text also forbids building a database that reproduces substantial parts of the site.
+
+**Off by default.** Until the user writes `boards.umana.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `umana.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## Measured 2026-10-06 — the root is served, and it is not the list
 

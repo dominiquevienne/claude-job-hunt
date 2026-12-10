@@ -5,6 +5,7 @@
 <!-- hosts: www.jobs.ge -->
 <!-- script: jobsge.py -->
 <!-- countries: GE -->
+<!-- terms-read: none-found · https://www.jobs.ge/ · 2026-12-10 -->
 Georgia's independent generalist, unrelated to the HR.ge platform. **No key, no
 cookie, no browser — and no pagination.**
 

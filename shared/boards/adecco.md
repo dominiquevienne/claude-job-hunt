@@ -4,6 +4,7 @@
 <!-- script: adecco.py -->
 <!-- 2026-09-14: the same platform for two more countries — Norway and Finland by `--host no|fi` (`adecco-no.md`, `adecco-fi.md`, #369, #380); and a correction: the description is now scrubbed of the consultant's e-mail and telephone it names (`contacts_withheld`), on this front too -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.adecco.com/fr-fr/conditions-generales · 2026-12-10 -->
 
 **13 293 French ads** — not the 20 000 the home page advertises. That number is
 marketing; this one is counted, from the country sitemap the site's own
@@ -167,3 +168,13 @@ board, everything else one code path; `fr` stays the default. **And a
 correction on this front: the description names the consultant with e-mail
 and telephone on some ads — it is now scrubbed, `contacts_withheld` on every
 record.**
+
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+> «Vous ne devez pas obtenir ou tenter d'obtenir le contenu par des moyens ou des procédures autres que ceux qui ont été mis à votre disposition par le site Web.»
+
+In English: you may not obtain the content, or try to, by means or procedures other than those the site has made
+available to you. No robot is named. **The reading applied:** the public pages, and the sitemap the site's
+`robots.txt` declares, are means the site offers. **It can be disputed**, and it would not cover an internal interface.

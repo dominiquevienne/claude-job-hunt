@@ -5,6 +5,7 @@
 <!-- hosts: www.actiris.brussels -->
 <!-- script: actiris.py -->
 <!-- countries: BE -->
+<!-- terms-read: no-clause · https://www.actiris.brussels/fr/citoyens/mentions-legales/ · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`actiris.py list` (default `--pages 5`) on 2026-12-09 06:26:36–06:26:45 UTC: 5 pages of 10, 50 distinct offers, all posted 2026-12-09, title, postcode, locality, contract, regime, offer type and dates filled on 50 of 50, employer on 0 of 50 (the answer sends the string «None»), against «total 28660»** — a declared sample; the stated total is printed, never the denominator · 2026-12-09 -->
 <!-- witness: the site's `total` printed beside the pages read — never this run's denominator · 2026-12-09 -->
