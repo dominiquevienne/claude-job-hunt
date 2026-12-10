@@ -1,14 +1,16 @@
-# Board measurement — work.ua (`www.work.ua`, Ukraine): one of the two largest Ukrainian boards — **the pages stand behind a Cloudflare challenge for our client AND for a real browser tab (bound 2); its declared vacancy sitemap is served to our client and lists 77332 vacancies `/jobs/<id>/`**; no adapter yet
+# Board measurement — work.ua (`www.work.ua`, Ukraine): one of the two largest Ukrainian boards — **a real tab of 2026-12-10 is served its lists without a visible challenge («87 000 вакансій в Україні»)**; our client gets a Cloudflare challenge on the pages, and only the declared sitemap (77332 vacancy ids on 2026-12-08)
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.work.ua, work.ua -->
 <!-- script: none -->
 <!-- countries: UA -->
+<!-- content: measured · **a real tab, 2026-12-10: 77332 ids were the sitemap's on 2026-12-08; the pages now display. `/jobs/` at 07:23:10 UTC, no challenge shown, title «87 000 вакансій в Україні»; `/jobs-remote/` at 07:25:24 UTC, «4 198 актуальних вакансій», 15 advert ids on page 1 and 15 on page 2 through its own pager (to page 300), none in common.** The tab of 2026-12-08 had met the challenge; whether a clearance kept by the browser explains the difference is not established · 2026-12-10 -->
 <!-- content: indeterminate · **re-checked 2026-12-09 (level 6), one read: `https://www.work.ua/` 403, 11 967 B, md5 6aca476d0342, Cloudflare's JavaScript challenge (`_cf_chl_opt`), 21:09:42Z; rules read, `/` and `/jobs/` allowed. No tab (bound 2: the tab of 2026-12-08 met the challenge). The 77332 vacancy ids of the declared sitemaps, read on 2026-12-08, were not re-read: the route is the Q40 question** · 2026-12-09 -->
 <!-- content: indeterminate · **77332 distinct vacancies `/jobs/<id>/` listed by the declared `sitemap_index.xml` → `export/google-maps/sitemap_ua_v1…v4.xml` (25 000 + 25 000 + 25 000 + 2 332), read by `bin/fetch-body.py`, 2026-12-08 12:53:02–12:53:34 UTC, 200 each, no challenge; lastmod 2026-11 for 25 330 and 2026-12 for 52 001. A real browser tab got the challenge itself on `/` at 12:52:40Z («Un instant…», 403): bound 2, nothing read there** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.work.ua/` 403 ×2 (11 967 / 11 966 B, md5 moving, `server: cloudflare`), a JavaScript challenge; `/robots.txt` 200 (4 663 B): `ClaudeBot` named with `Crawl-delay: 2` and its own `Allow` list, `Claude-User` not named, `*` open on `/`; `Sitemap: https://www.work.ua/sitemap_index.xml`. A 2026 press overview reports 66 309 new vacancies a week — reported, not measured** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
+<!-- route: browser · 87000 · 2026-12-10 -->
 
 ## A tab meets the challenge too (bound 2); the declared sitemap does not
 
@@ -57,3 +59,14 @@ GET https://www.work.ua/robots.txt    200
 ```
 
 A tab next — never a solver. The declared sitemap index is unread.
+
+## The tab of 2026-12-10: served without a visible challenge
+
+The owner answered Q40 on 2026-12-10 («40: oui»): when our client is challenged, the browser route is allowed if the tab displays **without a visible challenge**; if the tab shows one, stop and click nothing.
+
+**The recipe.** Open `/jobs/`, take a list the page links (a category, or `/jobs-remote/`), read the
+`/jobs/<id>/` links, follow its own pager. The pager stops at 300, so a large list is not walked whole:
+300 × 15 = 4 500 at most. A card marked «Гаряча» (hot) sits among the others. If the tab shows a
+challenge, stop: that happened on 2026-12-08.
+
+*The 87 000 is the site's title, not our count.*

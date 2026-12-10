@@ -1128,7 +1128,9 @@ def verdict(host, agents=None):
            "reason": None, "content_signal": None, "crawl_delay": None,
            "ignored": [], "sitemaps": [], "state": got["state"],
            "attempts": got.get("attempts"), "certain": True,
-           "status": got.get("status"), "bytes": got.get("bytes")}
+           "status": got.get("status"), "bytes": got.get("bytes"),
+           # The date a crossed refusal is announced with (Q39): the file's, not the run's.
+           "rules_read_at": got.get("read_at")}
     if got["state"] == "refused":
         # **A reply, not a silence.** `barbadosjobregister.gov.bb` answers 403
         # with "Request is Blocked by Firewall": a host that will not serve
@@ -2100,7 +2102,7 @@ def _allowed_by_rules(host, path, agents=None):
     # on, and how the file was obtained. The rest is evidence about the
     # verdict, and belongs to whoever is auditing the verdict.
     CARRY = ("crawl_delay", "sitemaps", "ignored", "content_signal", "state",
-             "group_conflict")
+             "group_conflict", "rules_read_at")
 
     def _carry(result):
         out = Partial(result, known=set(v))
@@ -2179,7 +2181,8 @@ def _allowed_by_rules(host, path, agents=None):
         # The short-circuit stays wherever there is nothing to match against:
         # a refusal, an unreadable file, a group with no `Allow` at all.
         if not (v["state"] == "read" and v.get("allow")):
-            out.update(allowed=False, kind="host-closed", rule="/")
+            out.update(allowed=False, kind="host-closed", rule="/",
+                       rules_read_at=v.get("rules_read_at"))
             out["reason"] = v["reason"]
             return out
     if v["state"] != "read":
@@ -2338,6 +2341,10 @@ def _allowed_by_rules(host, path, agents=None):
 
 _BANNERED = set()
 
+# The words every announcement of a crossed refusal opens with, here and in the two adapters
+# that print their own (`ats.py`, `hiringcafe.py`). `checked_run.py` finds them by it.
+CROSSED_MARK = "ROBOTS REFUSAL CROSSED"
+
 
 def board_key():
     """The config key an override is read under — `boards.<key>.override_robots`.
@@ -2375,7 +2382,13 @@ def allowed(host, path, agents=None, board=None):
     The guard flips a `False` only — an unreadable file (`None`) is not a
     refusal to cross, and a permission needs nothing. It names the refusal it
     crosses (`kind: override`, `overrode: <rule>`), and it says so on stderr
-    once per host and run, whatever the adapter prints.
+    once per host, RULE and run, whatever the adapter prints.
+
+    **And the sentence reaches the scan report, not only stderr** (owner,
+    2026-12-10, Q39: «le plugin doit offrir à l'utilisateur la possibilité de
+    passer outre mais doit lui afficher un disclaimer»): `checked_run.py` keeps
+    every line that carries `CROSSED_MARK`, and its `disclaimers` command gives
+    them to the report. An adapter has nothing to declare for that.
     """
     out = _allowed_by_rules(host, path, agents)
     if out.get("allowed") is not False:
@@ -2393,11 +2406,13 @@ def allowed(host, path, agents=None, board=None):
         return out
     rule = out.get("rule")
     out.update(allowed=True, kind="override", overrode=rule, override_where=where)
-    out["reason"] = (f"ROBOTS REFUSAL CROSSED — {out.get('host') or host} disallows {rule!r} to this agent "
-                     f"and this run is reading {path!r} anyway because you enabled {where}. "
+    read_at = out.get("rules_read_at")
+    dated = f"rules read {read_at}" if read_at else "the date the rules were read is unknown"
+    out["reason"] = (f"{CROSSED_MARK} — {out.get('host') or host} disallows {rule!r} to this agent "
+                     f"({dated}) and this run is reading {path!r} anyway because you enabled {where}. "
                      f"What it costs you: the address that gets blocked is yours, not this project's. "
                      f"To stop: remove boards.{key}.override_robots from config.yml. See shared/robots-policy.md")
-    tag = (key, out.get("host") or host)
+    tag = (key, out.get("host") or host, rule)
     if tag not in _BANNERED:
         _BANNERED.add(tag)
         import sys

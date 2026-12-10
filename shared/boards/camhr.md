@@ -30,8 +30,7 @@ Penh); `en-US` gives English. The adapter sends `en-US`.
 **What an ad carries — and what the adapter never reads.** id, title, employer {company},
 category / industry / level / term / salary as labelled codes, locations[], hirelings,
 isurgent, firstPubdate, expdate — and also `address`, `ageFrom`/`ageTo`, `sex`, `marital`, and
-a **`contact` object whose fields include `name`, `email`, `telephone`, `fax` and
-`imPassword`**. Their values were never read or printed; the raw answer is never kept.
+a **`contact` object, never read**. The raw answer is never kept.
 
 **The record — an allow-list:** id, url, title and employer (scrubbed of telephones and e-mail
 addresses), category, industry, level, term, salary (the board's label), locations,
