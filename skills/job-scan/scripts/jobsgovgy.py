@@ -1,54 +1,45 @@
 #!/usr/bin/env python3
-"""National Job Bank (`jobs.gov.gy`, Guyana's Ministry of Labour): the search its own «See all jobs» button submits states the count («187 Jobs Found») and shows twenty; its pager is a script the rules refuse to read, so the board is walked by the site's own categories — each below twenty — and the union compared to the stated count; the advert page carries a JobPosting. Issue #314.
+"""National Job Bank (`jobs.gov.gy`, Guyana's Ministry of Labour): the list and the adverts as the site's own public page reads them — a plain GET that answers JSON, with the count the site states beside it. Issue #314.
 
-  jobsgovgy.py list [--category ID …] [--no-categories]
-  jobsgovgy.py ad --url https://jobs.gov.gy/<id>/<slug>.html
+  jobsgovgy.py list [--search WORDS] [--category NAME] [--limit N] [--max-age DAYS]
+  jobsgovgy.py ad --url https://jobs.gov.gy/job?job=<JOB-YYYY-NNNNN>
 
-THE RULES (1 181 B, read 2026-09-21): `User-agent: *` refuses the
-application's own directories — `/language/`, `/jscript/`, `/css/`,
-`/uploads/`, `/resume/`… — and a few files; `/job_search.php`,
-`/job_search_by_industry.php`, `/<id>/<slug>.html` and `/rss/` are open.
-**The pager lives in `/language/english/jscript/page.js`** —
-`jobsearch_pagination(20, …)` on the list — **and `/language/` is refused
-in writing: the script is not read, its parameter is not guessed** (twelve
-plausible names were tried as form fields on 2026-09-21 and every one
-answered page 1). No Crawl-delay; 2 s between requests are ours, and the
-server itself answers a search in five to seven seconds.
+**THE SITE WAS REPLACED (read 2026-12-10).** The PHP job board this file was written for —
+`/job_search.php`, `/job_search_by_industry.php`, `/<id>/<slug>.html`, 187 jobs on 2026-09-21 — is
+gone: its search answers 404. In its place stands a Frappe application with other adverts'
+identifiers (`JOB-2026-02622`) and 92 active listings. **The ledger key is now that identifier**;
+a number kept from the old site names nothing on this one.
 
-THE ROUTE, MEASURED 2026-09-21 07:02–07:19 UTC, the declared client. The
-form the home page's «See all jobs» button submits — `POST
-/job_search.php`, `action=search`, nothing else — answers **«187 Jobs
-Found»** and twenty cards (`div.previewBox#<id>`: title, employer, region,
-type, salary in GYD, experience bracket, a teaser, «Posted: 18th Sep, 2026
-— Ends : 01st Nov, 2026»); the cards carry no link — the advert's address
-is `/<id>/<slug>.html`, the `<id>` being the box's, any slug served. The
-site's «By Category» page (`/job_search_by_industry.php`) lists 89
-categories with their live counts (57 non-empty, the largest 20 — Drivers),
-each a form `job_category[]=<id>` to the same search: **57 searches,
-187 distinct ids, equal to the stated 187** (a job carries several
-categories: the counts sum to 214). A category above twenty would be
-truncated by the pager this adapter cannot follow — its «Jobs Found»
-against its cards is checked on every search and any shortfall named.
-The RSS (`/rss/all_jobs.xml` 30 items, `/rss/<n>.xml` ten at most, 89
-feeds → 162 distinct) links `/<id>/<slug>.html` with ids of another
-numbering that answer the home page: not the route.
+THE ROUTE. `/job-bank` is drawn in the browser; what it shows comes from
 
-THE ADVERT (`/<id>/<slug>.html`, 200, ~35 KB): a `JobPosting` — `title`,
-`hiringOrganization.name` (and its logo), `datePosted`, `baseSalary.value`,
-`employmentType`, `jobLocation.address.addressCountry: GY`,
-`description` (HTML, entity-escaped inside the JSON) and
-`disambiguatingDescription` (text) — and the page's labelled fields:
-the location line («Georgetown, Guyana»), Experience, Job category,
-Salary («220000 GYD»), «Apply before», Job Type, Posted Date. **An id the
-site does not have answers 200 with the home page** — no JobPosting, exit 3.
+  GET /api/method/job_bank_website.portal.search_jobs?start=<n>&page_length=<k>
+  GET /api/method/job_bank_website.portal.get_public_job?job_posting=<id>
 
-WITHHELD: the description scrubbed of e-mail addresses and telephone
-numbers; the employer's logo never emitted; the application
-(`apply_now.php`, an account) never touched; `contacts_withheld` (with its witness `withheld_fields`) only when a marker says a contact was withheld (#1321). The country is GY on every row.
+the address its own public script calls, by GET, for a visitor who is not signed in: no key, no
+token, no cookie, no header of the site's — the script sends its CSRF token on the calls that
+write, and on none of these two. **`page_length` is capped at 50 by the server in silence** (100
+asked, 50 given, `page_length: 50` echoed), so the walk advances by what came back. `total` is the
+site's own count and is printed beside what was read.
+
+THE RULES (2026-12-10). `robots.txt` names and refuses `ClaudeBot`, among others; `*` is
+`Allow: /`, with `Content-Signal: search=yes, ai-train=no, use=reference`. The request goes out as
+`Claude-User`, which the file does not name; the guard is taken on the exact path by
+`_robots.allowed`. No Crawl-delay: 2 s between requests are ours.
+
+WHAT IS EMITTED. Every listing read carries `closes_on`: one past it, in Guyana's time, is set
+aside; one without it is emitted only within `--max-age` days of its publication (60). Both are
+counted. Salaries of 0 and 1 are what the site stores when the employer gave none: they are
+emitted as null.
+
+WITHHELD: e-mail addresses and telephone numbers in any text of a record; the employer's logo,
+banner and postal address never emitted; the application (an account) never touched;
+`contacts_withheld`, with its witness `withheld_fields`, only when a marker says a contact was
+withheld (#1321). The country is GY on every row.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -59,7 +50,6 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
-from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -68,24 +58,13 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD, HOST, COUNTRY = "jobsgovgy", "jobs.gov.gy", "GY"
 BASE = f"https://{HOST}"
-SEARCH = BASE + "/job_search.php"
-BY_INDUSTRY = BASE + "/job_search_by_industry.php"
+API = BASE + "/api/method/job_bank_website.portal."
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
-PAGE = 20
-
-FOUND_RE = re.compile(r"(\d[\d,]*)\s+Jobs Found")
-BOX_RE = re.compile(r'<div class="previewBox[^"]*" id="(?P<id>\d+)">(?P<body>.*?)(?=<div class="previewBox|<div class="card-footer)', re.S)
-H5_RE = re.compile(r"<h5[^>]*>(.*?)</h5>", re.S)
-SPAN_RE = re.compile(r'<span class="\s*text-muted[^"]*">(.*?)</span>', re.S)
-TEASER_RE = re.compile(r'<div class="text-muted mt-1">(.*?)</div>', re.S)
-POSTED_RE = re.compile(r"Posted:\s*([^<]+?)\s*</span>", re.S)
-ENDS_RE = re.compile(r"Ends\s*:\s*([^<]+?)\s*</span>", re.S)
-CAT_FORM_RE = re.compile(r'<form name="search"[^>]*>(.*?)</form>', re.S)
-CAT_ID_RE = re.compile(r'name="job_category\[\]" value="(\d+)"')
-CAT_COUNT_RE = re.compile(r"\((\d+)\)")
-DL_RE = re.compile(r"(Experience|Job category|Salary|Apply before|Job Type|Posted Date)\s*:?\s*</[^>]+>\s*(?:<[^>]+>\s*)*([^<]+)", re.S)
-LOC_RE = re.compile(r">\s*([^<>]{2,80}?,\s*Guyana)\s*<", re.S)
+PAGE = 50            # the server's own cap
+MAX_AGE = 60
+TZ_GY = datetime.timezone(datetime.timedelta(hours=-4))
+ID_RE = re.compile(r"^JOB-\d{4}-\d+$")
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{7,}\d", not_after="$€", seven=True)
 _PACE = Pace(HOST, own=2.0)
@@ -128,18 +107,14 @@ def gate(url):
     return a
 
 
-def request(url, data=None):
-    """(status, body) — this host only, the guard first, 2 s apart; `data` makes it the form POST the site's own buttons send."""
+def request(url):
+    """(status, body) — this host only, the guard first, 2 s apart."""
     parts = urllib.parse.urlsplit(url)
     if parts.netloc.lower() != HOST:
         die(f"{url}: not {HOST} — never sent", EXIT_REFUSED)
     gate(url)
     _PACE.wait()
-    headers = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en"}
-    body = urllib.parse.urlencode(data, doseq=True).encode("utf-8") if data is not None else None
-    if body is not None:
-        headers["Content-Type"] = "application/x-www-form-urlencoded"
-    req = urllib.request.Request(wire_url(url), data=body, headers=headers)
+    req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "application/json", "Accept-Language": "en"})
     try:
         with _gated.urlopen(req, timeout=90) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
@@ -147,6 +122,19 @@ def request(url, data=None):
         return e.code, ""
     except (urllib.error.URLError, OSError) as e:
         die(f"{url}: {type(e).__name__}: {e}")
+
+
+def message(url):
+    """The `message` of one answer of the site's public method; anything else stops the run and says what came."""
+    st, body = request(url)
+    status_of(st, url)
+    try:
+        m = json.loads(body).get("message")
+    except (ValueError, AttributeError):
+        m = None
+    if not isinstance(m, dict):
+        die(f"{url}: 200 without the JSON this reader knows ({len(body)} characters) — the method changed; not an empty board.", EXIT_PARTIAL)
+    return m
 
 
 def text(markup):
@@ -173,125 +161,107 @@ def status_of(st, url):
         die(f"{url}: HTTP {st}", EXIT_PARTIAL)
 
 
-def parse_search(body):
-    """(stated, cards) — stated None when the page prints no «Jobs Found»; cards [] on an empty result."""
-    m = FOUND_RE.search(body or "")
-    stated = int(m.group(1).replace(",", "")) if m else None
-    cards = []
-    for b in BOX_RE.finditer(body or ""):
-        seg = re.sub(r"<form.*?</form>", " ", b.group("body"), flags=re.S)   # the skill-tag forms and the apply form
-        h5 = H5_RE.search(seg)
-        spans = [text(x) for x in SPAN_RE.findall(seg)]   # positional — an empty span (no job type) stays None so the salary keeps its place
-        teaser = TEASER_RE.search(seg)
-        posted, ends = POSTED_RE.search(seg), ENDS_RE.search(seg)
-        cards.append({"id": b.group("id"), "title": text(h5.group(1)) if h5 else None,
-                      "company": spans[0] if len(spans) > 0 else None, "place": spans[1] if len(spans) > 1 else None,
-                      "kind": spans[2] if len(spans) > 2 else None, "salary": spans[3] if len(spans) > 3 else None, "experience": spans[4] if len(spans) > 4 else None,
-                      "teaser": text(teaser.group(1)) if teaser else None,
-                      "posted": text(posted.group(1)) if posted else None, "closes": text(ends.group(1)) if ends else None})
-    return stated, cards
+def instant(s):
+    """«2027-01-31 14:26:00[.ffffff]», Guyana's time → a datetime, or None."""
+    try:
+        return datetime.datetime.strptime((s or "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_GY)
+    except ValueError:
+        return None
 
 
-def parse_categories(body):
-    """[(id, label, count)] from the «By Category» page — the forms it carries, each with its live count in brackets."""
-    out = []
-    for f in CAT_FORM_RE.findall(body or ""):
-        cid = CAT_ID_RE.search(f)
-        if not cid:
-            continue
-        lab = " ".join(htmlmod.unescape(re.sub(r"<[^>]+>", " ", f)).split())
-        cnt = CAT_COUNT_RE.search(lab)
-        out.append((cid.group(1), CAT_COUNT_RE.sub("", lab).strip(), int(cnt.group(1)) if cnt else 0))
-    return out
+def now():
+    return datetime.datetime.now(TZ_GY)
 
 
-def row(c):
-    return _declared({"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{c['id']}", "id": c["id"], "url": f"{BASE}/{c['id']}/{re.sub(r'[^A-Za-z0-9]+', '-', c['title'] or 'job').strip('-') or 'job'}.html",
-            "title": c["title"], "company": c["company"], "place": c["place"], "kind": c["kind"], "salary": c["salary"], "experience": c["experience"],
-            "posted": c["posted"], "closes": c["closes"], "teaser": scrub(c["teaser"])})
+def amount(v):
+    """The stored salary, or None: 0 and 1 are the placeholders of a posting that states none."""
+    try:
+        return float(v) if float(v) > 1 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def row(j):
+    """The fields the list and the advert share."""
+    closes, posted = instant(j.get("closes_on")), instant(j.get("advertised_on"))
+    pay = amount(j.get("salary_amount")) or amount(j.get("salary"))
+    place = [p for p in (text(j.get("location")), text(j.get("area")), text(j.get("state"))) if p]
+    return {"source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{j['name']}", "id": j["name"],
+            "url": f"{BASE}/job?job={urllib.parse.quote(j['name'])}",
+            "title": scrub(text(j.get("title"))), "company": scrub(text(j.get("employer_name") or j.get("employer"))),
+            "place": scrub(", ".join(dict.fromkeys(place))), "kind": text(j.get("job_type")), "working_hours": scrub(text(j.get("working_hours"))),
+            "salary": pay, "salary_currency": (j.get("currency") or None) if pay else None,   # the period is not stated on the list nor on the advert
+            "industry": text(j.get("industry_category")), "category": "; ".join(c for c in (text(str(x)) for x in j.get("categories") or []) if c) or None,
+            "posted": posted.date().isoformat() if posted else None, "closes": closes.isoformat() if closes else None}
 
 
 def cmd_list(a):
-    st, body = request(SEARCH, {"action": "search"})
-    status_of(st, SEARCH)
-    stated, cards = parse_search(body)
-    if stated is None and not cards:
-        die(f"{SEARCH}: no «Jobs Found» and no card in the answer — not the search page, or the page changed shape.", EXIT_PARTIAL)
-    seen, out, shortfalls = set(), [], []
-    for c in cards:
-        if c["id"] not in seen:
-            seen.add(c["id"])
-            out.append(row(c))
-    if not a.no_categories and (stated is None or stated > len(out)):
-        st, body = request(BY_INDUSTRY)
-        status_of(st, BY_INDUSTRY)
-        cats = [(i, lab, n) for i, lab, n in parse_categories(body) if n > 0 and (not a.category or i in a.category)]
-        if not cats and not a.category:
-            die(f"{BY_INDUSTRY}: no category form on the page — the walk has no route.", EXIT_PARTIAL)
-        for cid, lab, n in cats:
-            st, body = request(SEARCH, {"action": "search", "job_category[]": cid})
-            status_of(st, SEARCH)
-            cstated, ccards = parse_search(body)
-            if cstated is not None and cstated > len(ccards):
-                shortfalls.append(f"{lab} ({cid}): {th(cstated)} found, {len(ccards)} shown")
-            for c in ccards:
-                if c["id"] not in seen:
-                    seen.add(c["id"])
-                    out.append(row(c))
-            if stated is not None and len(out) >= stated and not a.category:
-                break
-    for r in out:
+    picked = {k: v for k, v in (("search", a.search), ("category", a.category)) if v}
+    seen, out, closed, old, unnamed, total = set(), [], 0, 0, 0, None
+    start, cutoff = 0, now()
+    while True:
+        url = API + "search_jobs?" + urllib.parse.urlencode({**picked, "start": start, "page_length": PAGE})
+        m = message(url)
+        jobs = m.get("jobs")
+        if not isinstance(jobs, list) or not isinstance(m.get("total"), int):
+            die(f"{url}: the answer carries no `jobs` list or no `total` — the method changed; not an empty board.", EXIT_PARTIAL)
+        total = m["total"] if total is None else total
+        new = 0
+        for j in jobs:
+            if not j.get("name"):
+                unnamed += 1
+                continue
+            if j["name"] in seen:
+                continue
+            seen.add(j["name"])
+            new += 1
+            closes, posted = instant(j.get("closes_on")), instant(j.get("advertised_on"))
+            if closes and closes < cutoff:
+                closed += 1
+            elif not closes and a.max_age and posted and posted < cutoff - datetime.timedelta(days=a.max_age):
+                old += 1
+            else:
+                out.append(_declared({**row(j), "teaser": scrub(text(j.get("short_description")))}))
+        start += len(jobs)   # what came back, never what was asked for
+        if not new or start >= total or (a.limit and len(out) >= a.limit):
+            break
+    emitted = out[:a.limit] if a.limit else out
+    for r in emitted:
         print(json.dumps(r, ensure_ascii=False))
-    n = len(out)
-    if shortfalls:
-        note("categories beyond one page — the pager is a script the rules refuse (/language/): " + "; ".join(shortfalls) + ".")
-    if a.category:
-        note(f"{th(n)} emitted from {len(a.category)} categor{'y' if len(a.category) == 1 else 'ies'} — a filtered walk, not compared to the board's {th(stated) if stated is not None else '?'}.")
-    elif stated is None:
-        note(f"{th(n)} emitted — the page states no count.")
-    elif n == stated:
-        note(f"{th(n)} emitted — the site states {th(stated)}: equal.")
-    else:
-        note(f"{th(n)} emitted — the site states {th(stated)}: {th(abs(stated - n))} " + ("short" if stated > n else "more emitted than stated") + ("" if not a.no_categories else " (--no-categories: the first page only)") + ".")
+    read = len(seen)
+    gap = "equal" if read == total else f"{th(abs(total - read))} " + ("short" if total > read else "more read than stated")
+    if a.limit and (a.limit < len(out) or read < total):
+        gap = "walk bounded by request (--limit), not a shortfall"
+    note(f"{th(read)} read — the site states {th(total)}{' for this filter' if picked else ''}: {gap}; "
+         f"{th(closed)} set aside past their closing date, {th(old)} with no closing date and posted over {a.max_age} days ago"
+         + (f", {th(unnamed)} without an identifier" if unnamed else "") + f"; {th(len(emitted))} emitted.")
 
 
 def cmd_ad(a):
     parts = urllib.parse.urlsplit((a.url or "").strip())
-    m = re.fullmatch(r"/(\d+)/([^/]+)\.html", parts.path or "")
-    if parts.netloc.lower() != HOST or not m:
-        die(f"{a.url!r}: not a National Job Bank advert address (https://{HOST}/<id>/<slug>.html)")
-    jid = m.group(1)
-    url = f"{BASE}/{jid}/{m.group(2)}.html"
-    st, body = request(url)
-    status_of(st, url)
-    found = postings(body)
-    if not found:
-        die(f"{url}: no JobPosting in the page — the site answers its home page for an id it does not have: gone, or never an advert.", EXIT_GONE)
-    p = found[0]
-    org = one(p.get("hiringOrganization"))
-    fields = {k: text(v) for k, v in DL_RE.findall(body)}
-    loc = LOC_RE.search(body)
-    desc = htmlmod.unescape(label(p.get("description")) or "")
-    r = _declared({
-        "source": BOARD, "country": COUNTRY, "ledger_id": f"{BOARD}:{jid}", "id": jid, "url": url,
-        "title": label(p.get("title")), "company": label(org) if org else None,
-        "place": text(loc.group(1)) if loc else None,
-        "posted": (label(p.get("datePosted")) or "").strip() or None, "posted_as_written": fields.get("Posted Date"), "closes": fields.get("Apply before"),
-        "employment_type": label(p.get("employmentType")) or fields.get("Job Type"),
-        "salary": fields.get("Salary") or (label(one(p.get("baseSalary")), "value") if one(p.get("baseSalary")) else None),
-        "experience": fields.get("Experience"), "category": fields.get("Job category"),
-        "description": (scrub(text(desc)) or scrub(htmlmod.unescape(label(p.get("disambiguatingDescription")) or "")) or "")[:20000] or None,
-        
-    })
-    print(json.dumps(r, ensure_ascii=False))
+    jid = (urllib.parse.parse_qs(parts.query).get("job") or [""])[0]
+    if parts.netloc.lower() != HOST or parts.path != "/job" or not ID_RE.match(jid):
+        die(f"{a.url!r}: not a National Job Bank advert address (https://{HOST}/job?job=JOB-<year>-<number>; the /<id>/<slug>.html addresses were the old site's)")
+    url = API + "get_public_job?" + urllib.parse.urlencode({"job_posting": jid})
+    j = message(url)
+    if j.get("name") != jid:
+        die(f"{url}: the answer is not the advert asked for ({j.get('name')!r}).", EXIT_PARTIAL)
+    closes = instant(j.get("closes_on"))
+    print(json.dumps(_declared({
+        **row(j), "status": text(j.get("status")), "closed": bool(closes and closes < now()),
+        "skills": scrub(text(j.get("skills"))), "experience_min": text(str(j.get("min_experience") or "")), "experience_max": text(str(j.get("max_experience") or "")),
+        "description": (scrub(text(j.get("description"))) or "")[:20000] or None,
+    }), ensure_ascii=False))
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="National Job Bank (Guyana) — the site's own search and its categories walked to the stated count; the advert's JobPosting; no contact. Issue #314.")
+    p = argparse.ArgumentParser(description="National Job Bank (Guyana) — the list and the adverts as the site's public page reads them, beside the count the site states; closed adverts set aside and counted; no contact. Issue #314.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("list", help="the search the site's button submits, then each non-empty category, the union compared to «N Jobs Found»")
-    s.add_argument("--category", action="append", metavar="ID", help="walk this category only (repeatable)")
-    s.add_argument("--no-categories", action="store_true", help="the first twenty only")
+    s = sub.add_parser("list", help="the active listings, 50 a request, compared to the site's own total")
+    s.add_argument("--search", metavar="WORDS", help="the site's own search box")
+    s.add_argument("--category", metavar="NAME", help="one of the site's categories, as it writes it — «Drivers»")
+    s.add_argument("--limit", type=int, help="stop after N rows")
+    s.add_argument("--max-age", type=int, default=MAX_AGE, metavar="DAYS", help=f"a listing with no closing date is emitted only this many days after its publication (default {MAX_AGE}; 0 keeps all)")
     s.set_defaults(fn=cmd_list)
     d = sub.add_parser("ad", help="one advert by its address; description scrubbed")
     d.add_argument("--url", required=True)

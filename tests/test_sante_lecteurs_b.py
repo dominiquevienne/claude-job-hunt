@@ -348,5 +348,89 @@ class SepesOutagePageIsNotBlamedOnOurQuery(unittest.TestCase):
             self.assertNotIn("outage", err)
 
 
+class GuyanasJobBankIsReadThroughThePublicCallsItsNewPageMakes(unittest.TestCase):
+    """The PHP board is gone; the new page draws its list from a public GET that answers JSON. Mutants: the
+    walk advancing by what was asked instead of what came back (the server caps at 50 in silence); a
+    listing past `closes_on` emitted."""
+
+    API = "https://jobs.gov.gy/api/method/job_bank_website.portal."
+
+    @staticmethod
+    def job(n, closes="2027-01-31 14:26:00", posted="2026-12-09 14:27:26.107183", **kw):
+        return {"name": f"JOB-2026-{n:05d}", "title": "Inventory Clerk", "employer": "LEGACY-EMP-000", "employer_name": "Example Engineering (Guyana) Inc",
+                "employer_logo": "/files/logo-exemple.png", "employer_banner": None, "job_type": "Full-time", "working_hours": "",
+                "location": "East Bank Demerara", "area": "LAND OF CANAAN", "state": "Demerara-Mahaica", "country": "Guyana",
+                "salary": "0.0", "salary_amount": 0.0, "currency": "GYD", "industry_category": "Oil and Gas",
+                "short_description": "Description:\n\nReceive items. Write to hr@example.gy or call 592 555 1234.",
+                "advertised_on": posted, "closes_on": closes, "categories": ["Drivers"], **kw}
+
+    def url(self, start, **kw):
+        import urllib.parse
+        return self.API + "search_jobs?" + urllib.parse.urlencode({**kw, "start": start, "page_length": 50})
+
+    @staticmethod
+    def page(jobs, total):
+        return 200, json.dumps({"message": {"jobs": jobs, "total": total, "page_length": 50, "has_more": True}})
+
+    def mod(self):
+        m = load("jobsgovgy")
+        m.now = lambda: datetime.datetime(2026, 12, 10, 4, 24, tzinfo=m.TZ_GY)
+        return m
+
+    def test_the_walk_advances_by_what_came_back_and_closed_listings_are_set_aside(self):
+        served = {self.url(0): self.page([self.job(1), self.job(2, closes="2026-12-10 04:00:00"), self.job(3, closes="2026-12-10 12:00:00", salary_amount=130000.0)], 6),
+                  self.url(3): self.page([self.job(3), self.job(4, closes=None), self.job(5, closes=None, posted="2022-05-02 00:00:00")], 6),
+                  self.url(6): self.page([], 6)}
+        code, rows, err, asked = play(self.mod(), ["list"], served)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(asked, [self.url(0), self.url(3)])
+        self.assertEqual([r["id"] for r in rows], ["JOB-2026-00001", "JOB-2026-00003", "JOB-2026-00004"])
+        self.assertIn("5 read — the site states 6: 1 short; 1 set aside past their closing date, 1 with no closing date and posted over 60 days ago; 3 emitted", err)
+        r, dump = rows[0], json.dumps(rows)
+        self.assertEqual((r["ledger_id"], r["url"], r["company"], r["place"], r["salary"], r["salary_currency"], r["posted"], r["closes"], r["country"]),
+                         ("jobsgovgy:JOB-2026-00001", "https://jobs.gov.gy/job?job=JOB-2026-00001", "Example Engineering (Guyana) Inc",
+                          "East Bank Demerara, LAND OF CANAAN, Demerara-Mahaica", None, None, "2026-12-09", "2027-01-31T14:26:00-04:00", "GY"))
+        self.assertEqual((rows[1]["salary"], rows[1]["salary_currency"]), (130000.0, "GYD"))
+        for hidden in ("hr@example", "592 555", "logo-exemple"):
+            self.assertNotIn(hidden, dump)
+        self.assertEqual((r["contacts_withheld"], r["withheld_fields"]), (True, ["e-mail", "telephone"]))
+
+    def test_an_equal_count_a_filter_and_a_limit_each_say_what_they_are(self):
+        one = self.page([self.job(1), self.job(2)], 2)
+        code, rows, err, _ = play(self.mod(), ["list"], {self.url(0): one})
+        self.assertIn("2 read — the site states 2: equal", err)
+        code, rows, err, _ = play(self.mod(), ["list", "--category", "Drivers"], {self.url(0, category="Drivers"): one})
+        self.assertIn("the site states 2 for this filter: equal", err)
+        code, rows, err, _ = play(self.mod(), ["list", "--limit", "1"], {self.url(0): one})
+        self.assertEqual(len(rows), 1)
+        self.assertIn("walk bounded by request", err)
+        code, rows, err, _ = play(self.mod(), ["list"], {self.url(0): self.page([], 0)})
+        self.assertEqual((code, rows), (0, []), err)
+
+    def test_an_answer_of_another_shape_is_a_fault_and_a_missing_page_is_gone(self):
+        for answer, want in (((200, "<html>National Job Bank</html>"), 6), ((200, '{"message": {"jobs": null}}'), 6), ((404, ""), 3), ((403, ""), 7)):
+            code, rows, err, _ = play(self.mod(), ["list"], {self.url(0): answer})
+            self.assertEqual((code, rows), (want, []), err)
+
+    def test_the_advert_is_the_one_asked_for_scrubbed_and_without_the_postal_address(self):
+        api = self.API + "get_public_job?job_posting=JOB-2026-00001"
+        ad = self.job(1, description="Receive items.\n\nWrite to hr@example.gy.", company_address="Lot 0 Example Street", status="Active", min_experience="2")
+        code, rows, err, asked = play(self.mod(), ["ad", "--url", "https://jobs.gov.gy/job?job=JOB-2026-00001"], {api: (200, json.dumps({"message": ad}))})
+        self.assertEqual((code, asked), (0, [api]), err)
+        self.assertEqual((rows[0]["description"], rows[0]["closed"], rows[0]["experience_min"], rows[0]["status"]), ("Receive items.\nWrite to [e-mail withheld].", False, "2", "Active"))
+        self.assertNotIn("Example Street", json.dumps(rows))
+        code, _, err, _ = play(self.mod(), ["ad", "--url", "https://jobs.gov.gy/job?job=JOB-2026-00002"],
+                               {self.API + "get_public_job?job_posting=JOB-2026-00002": (200, json.dumps({"message": ad}))})
+        self.assertEqual(code, 6, "another advert was taken for the one asked")
+        for bad in ("https://jobs.gov.gy/2591/Assistant.html", "https://jobs.gov.gy/job?job=x", "https://evil.example/job?job=JOB-2026-00001"):
+            code, _, _, asked = play(self.mod(), ["ad", "--url", bad], {})
+            self.assertEqual((code, asked), (2, []), bad)
+
+    def test_another_host_is_never_asked(self):
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
+            load("jobsgovgy").request("https://labour.gov.gy/x")
+        self.assertEqual(cm.exception.code, 7)
+
+
 if __name__ == "__main__":
     unittest.main()
