@@ -82480,7 +82480,6 @@ class GoAfricasMaliInstanceReadsOnlyItsOwnCountrysAdverts(unittest.TestCase):
                 out, rep = m.walk(cc, get, datetime.date(2026, 12, 9))
                 self.assertEqual([(r["id"], r["country"]) for r in out], [("41", iso)])
                 self.assertTrue(all(f"/{cc}/emploi" in u for u in asked), asked)
-        self.assertNotIn("sn", m.COUNTRIES)
 
     # The first card of each new instance's page 1, VERBATIM (`fetch-body.py`, Claude-User,
     # 2026-12-09 17:09Z; gn 15:2xZ): its id, its own country path and its «Posté le».

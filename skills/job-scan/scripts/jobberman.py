@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Jobberman / BrighterMonday (ROAM Africa) — one file, three hosts: `www.jobberman.com` (Nigeria), `www.brightermonday.co.ke` (Kenya), `www.brightermonday.co.ug` (Uganda); the listings sitemap the rules declare, the listing's own «N Jobs Found» beside every walk, the ten pages the rules allow. Issue #390.
+"""Jobberman / BrighterMonday (ROAM Africa) — one file, four hosts: `www.jobberman.com` (Nigeria), `www.jobberman.com.gh` (Ghana, #2063), `www.brightermonday.co.ke` (Kenya), `www.brightermonday.co.ug` (Uganda); the listings sitemap the rules declare, the listing's own «N Jobs Found» beside every walk, the ten pages the rules allow. Issue #390.
 
   jobberman.py sitemap [--host www.brightermonday.co.ke] [--limit N] [--since YYYY-MM-DD]
   jobberman.py recent  [--host …] [--pages N] [--limit N]
@@ -53,11 +53,12 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOSTS = {
     "www.jobberman.com": ("jobberman", "NG", "NGN"),
+    "www.jobberman.com.gh": ("jobberman-gh", "GH", "GHS"),
     "www.brightermonday.co.ke": ("brightermonday-ke", "KE", "KES"),
     "www.brightermonday.co.ug": ("brightermonday-ug", "UG", "UGX"),
 }
 DEFAULT_HOST = "www.jobberman.com"
-AD_RE = re.compile(r"^https://(www\.(?:jobberman\.com|brightermonday\.co\.(?:ke|ug)))/listings/([a-z0-9][a-z0-9-]*?)-([a-z0-9]{6})/?$")
+AD_RE = re.compile(r"^https://(www\.(?:jobberman\.com(?:\.gh)?|brightermonday\.co\.(?:ke|ug)))/listings/([a-z0-9][a-z0-9-]*?)-([a-z0-9]{6})/?$")
 FOUND_RE = re.compile(r"(\d[\d,]*)\s*Jobs?\s+Found", re.I)
 CARD_RE = re.compile(r'aria-labelledby="job-(\d+)-title"(.*?)(?=aria-labelledby="job-\d+-title"|data-cy="pagination|</main>)', re.S)
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -359,7 +360,7 @@ def cmd_ad(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Jobberman / BrighterMonday (ROAM Africa) — three hosts, one file: the declared listings sitemap (27 category files, ids deduped), the listing's «N Jobs Found» beside every walk, the ten pages the rules allow, the advertisement page's own fields. Issue #390.")
+    p = argparse.ArgumentParser(description="Jobberman / BrighterMonday (ROAM Africa) — four hosts, one file: the declared listings sitemap (26 or 27 category files, ids deduped), the listing's «N Jobs Found» beside every walk, the ten pages the rules allow, the advertisement page's own fields. Issue #390.")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn, help_ in (("sitemap", cmd_sitemap, "every advertisement id with its lastmod and category file — 28 requests; the listing's «Jobs Found» beside the count"),
                             ("recent", cmd_recent, "the listing, 16 a page, pages 1–10 as the rules allow; the count beside it")):
