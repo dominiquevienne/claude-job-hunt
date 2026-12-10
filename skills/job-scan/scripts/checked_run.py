@@ -153,6 +153,16 @@ def records_of(stdout):
                 out.append(obj)
 
 
+# What an adapter writes when it READ adverts and none of them is open (`_open.Open.said()`). The number
+# read is in the sentence and is never 0: a broken adapter that only says «0 open today» stays a failure.
+ZERO_READ = re.compile(r"(?<!\d)0 open today among the [1-9]\d* read\b")
+
+
+def zero_said(count, stderr):
+    """A run that emitted nothing and says why: the board's state, not a broken adapter (#2166)."""
+    return count == 0 and ZERO_READ.search(stderr or "") is not None
+
+
 def verdict(returncode, stdout, stderr, contract, sweep):
     """`(class or None, records, empty_fields, verified)` for one finished run.
 
@@ -165,7 +175,7 @@ def verdict(returncode, stdout, stderr, contract, sweep):
         return None, count, empty, False
     kw = observed(returncode, stderr)
     if returncode == 0:
-        if not sweep:
+        if not sweep or zero_said(count, stderr):
             return None, count, empty, False
         classe = classify(records=count, empty_fields=empty, **kw)
         return classe, count, empty, classe is None
@@ -287,6 +297,10 @@ def run(script, args, log=None, now=None, out=None, err=None):
         what = ("fields " + ",".join(contract["fields"]) + " filled") if contract \
             else "count only, no RUN_CONTRACT declared yet"
         err.write(f"CONTRACT {adapter}: held — {count} record(s), {what}.\n")
+    elif sweep:
+        exit_code = 0
+        err.write(f"CONTRACT {adapter}: nothing open — the adapter says «{ZERO_READ.search(stderr).group(0)}». "
+                  f"Not a failure, and not counted as a verified run: no field was seen.\n")
     else:
         exit_code = 0
         err.write(f"CONTRACT {adapter}: not a sweep ({entry['command']}) — exit 0, "

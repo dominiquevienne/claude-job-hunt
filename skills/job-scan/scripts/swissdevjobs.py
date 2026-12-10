@@ -16,9 +16,13 @@ Two fields make this board worth more than its size:
   * latitude and longitude on 170 of 170 — so `--near` filters by real distance
     instead of guessing a commute from a place name.
 
+The list keeps postings for years and carries no closing date: one active since
+more than `--max-age` days (60; #2167) is counted and not emitted.
+`--posted-within-days`, when given, is the limit instead.
+
 Usage:
   swissdevjobs.py list [--search laravel] [--tech PHP] [--city Zurich]
-                       [--remote] [--posted-within-days 30] [--salary-min 120000]
+                       [--remote] [--max-age 60 | --posted-within-days 30] [--salary-min 120000]
                        [--seniority Senior] [--near 46.52,6.63 --radius-km 60]
                        [--with-description]
   swissdevjobs.py ad    --slug <jobUrl slug>
@@ -43,6 +47,7 @@ from _robots import allowed as robots_allowed, full_path
 from _locations import matches_city
 
 from _ua import UA, browser_fallback
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 API = "https://swissdevjobs.ch/api/jobsLight"
 SITE = "https://swissdevjobs.ch"
@@ -243,7 +248,8 @@ def keep(j, a):
     return True
 
 
-def cmd_list(a):
+def cmd_list(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     board = fetch_board()
     origin = None
     if a.near:
@@ -266,13 +272,16 @@ def cmd_list(a):
             dist = haversine(origin[0], origin[1], j["latitude"], j["longitude"])
             if a.radius_km and dist > a.radius_km:
                 continue
+        if not a.posted_within_days:   # the user's own limit, when given, was applied by `keep`
+            if not o.keep(None, j.get("activeFrom")):
+                continue
         kept.append((dist, j))
 
     if origin:
         kept.sort(key=lambda p: p[0])
 
-    print(f"[swissdevjobs] {len(kept)} of {len(board)} postings kept",
-          file=sys.stderr)
+    print(f"[swissdevjobs] {len(kept)} of {len(board)} postings kept"
+          + ("" if a.posted_within_days else "; " + o.said()), file=sys.stderr)
     if origin and a.radius_km:
         print(f"  within {a.radius_km} km of {a.near} — straight-line distance, "
               "not travel time", file=sys.stderr)
@@ -339,7 +348,8 @@ def main():
     li.add_argument("--seniority", help="Junior | Regular | Senior | Lead")
     li.add_argument("--salary-min", type=int,
                     help="keep ads whose top of range reaches this (CHF/year)")
-    li.add_argument("--posted-within-days", type=int)
+    li.add_argument("--posted-within-days", type=int, help="the age limit you want, in place of --max-age")
+    add_max_age(li)
     li.add_argument("--near", help="'lat,lon' to sort and filter by distance")
     li.add_argument("--radius-km", type=float)
     li.add_argument("--with-description", action="store_true",

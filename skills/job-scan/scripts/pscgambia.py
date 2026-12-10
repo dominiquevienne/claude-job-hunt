@@ -15,6 +15,9 @@ per-annum») and «no later than 31st December, 2026». **No total is stated**:
 the denominator is the announcements on the page, and one without a readable
 title makes the run PARTIAL.
 
+A notice past its «no later than» is never emitted (#2166): it is counted, the
+last day itself is still open, and one without a readable date is emitted.
+
 THE ADDRESS AND THE KEY
 
 Announcements have no address of their own; `url` is the page. The ledger key
@@ -42,6 +45,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import is_date, taken, withheld_a_contact
+from _open import Open, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "pscgov.gm"
@@ -170,7 +174,8 @@ def record(head, block):
     return rec
 
 
-def cmd_jobs(a):
+def cmd_jobs(a, today=None):
+    o = Open(today or today_utc())
     code, page = fetch(PAGE)
     if code != 200:
         die(f"{PAGE}: HTTP {code}.")
@@ -187,11 +192,16 @@ def cmd_jobs(a):
         if rec["id"] in seen:
             continue
         seen.add(rec["id"])
+        if not o.keep(rec["closes"]):
+            continue
         print(json.dumps(rec, ensure_ascii=False))
         emitted += 1
-    note(f"{len(blocks)} announcement(s) on the page; {emitted} emitted, {bad} without a readable «JOB TITLE». "
-         f"**No total is stated**: the denominator is the announcements the page carries.")
-    if not emitted:
+    note(("" if emitted or not o.closed else "**0 open today** — the Commission's state, not a failure. ")
+         + f"{len(blocks)} announcement(s) on the page; {emitted} emitted, {o.closed} set aside past their own closing date, "
+         f"{o.undated} emitted without a readable one, {bad} without a readable «JOB TITLE». "
+         f"**No total is stated**: the denominator is the announcements the page carries."
+         + (f" 0 open today among the {o.closed} read." if o.closed and not emitted else ""))
+    if not emitted and not o.closed:
         sys.exit(EXIT_BROKEN)
     if bad:
         sys.exit(EXIT_PARTIAL)

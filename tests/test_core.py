@@ -11003,6 +11003,7 @@ class PscVanuatuEmitsTheOpenNoticesAndSaysAZero(unittest.TestCase):
         rows, err = self._run([self._item("18th March 2026", "Advertisement - Office of the Public Service Commission", "/images/2026/Vacancy/Advert.pdf")])
         self.assertEqual(rows, [])
         self.assertIn("0 open today — the newest notice, «Advertisement - Office of the Public Service Commission», closed 2026-03-18", err)
+        self.assertRegex(err, r"0 open today among the [1-9]\d* read\b")
 
 
 class MojposaoCroatiaIsItsOwnPortalAndAnAnonymousEmployerIsSaid(unittest.TestCase):
@@ -11449,6 +11450,7 @@ class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
         rows, err, _ = self._run({B: self._card("wfp-1", "Management Services Associate", d(13), d(7))}, country="NE")
         self.assertEqual(rows, [])
         self.assertIn("0 open today — the newest card, «Management Services Associate»", err)
+        self.assertRegex(err, r"0 open today among the [1-9]\d* read\b")
 
     def test_the_cv_lists_are_refused_by_the_gate(self):
         mod = self._mod()
@@ -32347,7 +32349,7 @@ class ABolivianBoardOnAJobBoardEngineWhoseListIsTenCardsAPageWithItsCountAndWhos
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(pages=None) if cmd != "ad" else argparse.Namespace()
+        ns = argparse.Namespace(pages=None, max_age=0) if cmd != "ad" else argparse.Namespace()
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -39721,7 +39723,7 @@ class AGovernmentCategoryWhoseEntriesAreDocumentsAndWhoseEndIsAnEmptyPage(unitte
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(country_code=None, lang="en", max_pages=0)
+        ns = argparse.Namespace(country_code=None, lang="en", max_pages=0, max_age=0)   # the walk is under test, not the age (#2167)
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -40534,13 +40536,13 @@ class ANationalPortalWhosePortletStatesItsTotalAndPagesByAnUnderscoredToken(unit
             m = re.search(r"_cur=(\d+)", url)
             return pages[int(m.group(1)) if m else 1]
         mod.request = request
-        ns = argparse.Namespace(country_code=None, lang="en", closing_after=None, max_pages=0)
+        ns = argparse.Namespace(country_code=None, lang="en", closing_after="2000-01-01", max_pages=0)   # the walk is under test, not the date (#2166)
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                mod.cmd_jobs(ns)
+                mod.cmd_jobs(ns, today=datetime.date(2026, 9, 21))
         except SystemExit:
             sys.stderr.write(err.getvalue())
             raise
@@ -46848,10 +46850,10 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
 
     @classmethod
     def _liste(cls, slugs, enonce=3):
-        liens = "".join('<a href="/tr/jobs/%s">x</a>' % s for s in slugs)
+        liens = "".join('<a href="%s/jobs/%s">x</a>' % (cls.B, s) for s in slugs)
         compte = ('<span class="result-count">Showing 1 – %d of %d results</span>'
                   % (len(slugs), enonce)) if enonce else ""
-        pager = '<a href="?page=2">2</a><a href="?page=3">3</a>'
+        pager = '<a href="?page=2">2</a><a href="?page=3">3</a><form action="%s/jobs/apply">' % cls.B
         return "<html><body>" + liens + compte + pager + "</body></html>"
 
     @classmethod
@@ -46860,7 +46862,7 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         corps = ""
         for slug, date in items:
             corps += ("<item><title><![CDATA[%s]]></title>"
-                      "<link>%s/tr/jobs/%s</link><guid>%s/tr/jobs/%s</guid>"
+                      "<link>%s/jobs/%s</link><guid>%s/jobs/%s</guid>"
                       "<pubDate>%s</pubDate>"
                       "<description><![CDATA[Un texte.]]></description></item>"
                       % (slug.title(), cls.B, slug, cls.B, slug, date))
@@ -46914,13 +46916,13 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
     def _pages(self, enonce=3, clampe=True, **kw):
         """Pager: {staff, nail}. Flux: {barber, staff}. Union: 3, intersection 1."""
         p1 = self._liste(["staff", "nail"], enonce=enonce)
-        p = {self.B + "/tr/jobs": p1,
-             self.B + "/tr/jobs?page=2": p1 if clampe else self._liste(["autre"], enonce=enonce),
-             self.B + "/tr/feed/jobs": self._flux([
+        p = {self.B + "/jobs": p1,
+             self.B + "/jobs?page=2": p1 if clampe else self._liste(["autre"], enonce=enonce),
+             self.B + "/feed/jobs": self._flux([
                  ("barber", "Tue, 10 Mar 2026 13:47:50 +0200"),
                  ("staff", "Tue, 10 Mar 2026 10:00:00 +0200")])}
         for s in ("staff", "nail", "barber", "autre"):
-            p[self.B + "/tr/jobs/" + s] = self._advert(titre=s.title(), **kw)
+            p[self.B + "/jobs/" + s] = self._advert(titre=s.title(), **kw)
         return p
 
     def test_the_union_of_a_clamped_pager_and_a_feed_matches_the_stated_total(self):
@@ -46941,12 +46943,12 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         """**Et c'est la perte que l'union evite — muette autrement.**"""
         mod = self._mod()
         pages = self._pages()
-        pages[self.B + "/tr/feed/jobs"] = self._flux([])          # pager seul
+        pages[self.B + "/feed/jobs"] = self._flux([])          # pager seul
         rc, lignes, err, _d = self._run(mod, pages)
         self.assertEqual(rc, 0, err)
         self.assertNotIn("barber", {r["id"] for r in lignes})
         pages = self._pages()
-        pages[self.B + "/tr/jobs"] = self._liste([], enonce=3)    # flux seul
+        pages[self.B + "/jobs"] = self._liste([], enonce=3)    # flux seul
         rc, lignes, err, _d = self._run(mod, pages)
         self.assertEqual(rc, mod.EXIT_PARTIAL)                    # page 1 vide : pas un board vide
         self.assertIn("not an empty board", err)
@@ -46966,11 +46968,13 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.assertIn("THE PAGER IS CLAMPED", err)
         self.assertEqual(len([u for u in demandes if "page=2" in u]), 1)
-        # et s'il avance, le run DIT que la marche est devenue incomplete
-        rc, lignes, err, _d = self._run(mod, self._pages(clampe=False))
+        # et s'il avance, la marche le SUIT jusqu'au total annonce (#2163, 2026-12-10)
+        rc, lignes, err, demandes = self._run(mod, self._pages(clampe=False))
         self.assertEqual(rc, 0, err)
-        self.assertIn("pager ADVANCED", err)
-        self.assertIn("now incomplete", err)
+        self.assertIn("the pager advanced and was walked", err)
+        self.assertEqual({r["id"] for r in lignes}, {"staff", "nail", "autre", "barber"},
+                         "l'adresse `/jobs/apply` de chaque page n'est pas une annonce")
+        self.assertNotIn(self.B + "/jobs?page=3", demandes, "le total annonce est atteint")
 
     def test_a_currency_without_an_amount_is_carried_as_nothing_but_counted(self):
         """**Une monnaie sans valeur n'est pas un salaire&nbsp;: c'est un gabarit.**
@@ -62353,7 +62357,7 @@ class ABloggerFeedThatServesFewerEntriesThanAskedWithoutSayingSoAndWhoseLabelsAr
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(pages=None, kind=None) if cmd != "ad" else argparse.Namespace()
+        ns = argparse.Namespace(pages=None, kind=None, max_age=0) if cmd != "ad" else argparse.Namespace()
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -73223,7 +73227,7 @@ class PscGambiaCountsTheAnnouncementsNotTheAccordions(unittest.TestCase):
         rc = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_jobs(argparse.Namespace())
+                mod.cmd_jobs(argparse.Namespace(), today=datetime.date(2026, 12, 8))
             except SystemExit as e:
                 rc = e.code
         return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
@@ -74368,7 +74372,7 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         rc = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                getattr(mod, fn)(ns)
+                getattr(mod, fn)(ns, **({"today": datetime.date(2026, 12, 8)} if fn == "cmd_search" else {}))
             except SystemExit as e:
                 rc = e.code
         return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
@@ -74380,7 +74384,7 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         self.assertEqual([r["id"] for r in rows], ["1796213111252"])
 
     def test_search_skips_the_past_deadline_emits_the_undated_and_says_both(self):
-        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=False))
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=False, max_age=60))
         self.assertEqual(([r["id"] for r in rows], rc), (["1796213111252", "1697036663249"], 0), err)
         self.assertEqual([r["closes"] for r in rows], ["2099-12-16", None])
         self.assertIn("1 past their validThrough (skipped)", err)
@@ -74392,7 +74396,7 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         self.assertNotIn("rh@", json.dumps(rows))
 
     def test_with_expired_emits_the_past_deadline_flagged(self):
-        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=True))
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=True, max_age=60))
         self.assertEqual([(r["id"], r.get("expired")) for r in rows],
                          [("1796213111252", None), ("1697036663249", None), ("1600000000000", True)])
 
@@ -85093,6 +85097,7 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
         code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("4", "2 month(s) ago")])})
         self.assertEqual((recs, code), ([], 0))
         self.assertIn("0 open today: every advert read is older than 60 days", err)
+        self.assertRegex(err, r"0 open today among the [1-9]\d* read\b")
 
     def test_the_walk_follows_rel_next_and_counts_posters_and_old_adverts(self):
         mod = self._mod()
