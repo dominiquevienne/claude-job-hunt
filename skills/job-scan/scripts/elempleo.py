@@ -27,8 +27,9 @@ only page 1 is read (50 of 445 on 2026-12-09), declared on the run line.
 REPEATS: the list is sorted newest first and moves while it is read; a card met again on a later
 page (11 of 20 on page 2, ab, 16:34Z) is dropped and counted. The record comes from the visible card
 — title, employer, place, salary, contract and modality (CO), and the posting date as shown — never
-from the `data-ga4-offerdata` analytics. The board writes no close date, so a listed advert is
-taken as open. No advert page is opened.
+from the `data-ga4-offerdata` analytics. The board writes no close date, so an advert
+posted more than `--max-age` days ago (60 by default) is counted apart and not emitted; «Hace N semanas» is
+read as 7N days, its most recent reading. No advert page is opened.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -137,6 +138,17 @@ def posted(shown, today):
     return None
 
 
+def age_days(shown, today):
+    """Days since the advert was posted, by its most recent reading: «Hace 2 semanas» → 14. None when nothing reads."""
+    d = posted(shown, today)
+    if d is not None:
+        return (today - d).days
+    m = re.fullmatch(r"hace\s+(\d+)\s+(semana|mes)(?:e?s)?", (shown or "").strip().lower().replace("publicado", "").strip())
+    if not m:
+        return None
+    return 7 * int(m.group(1)) if m.group(2) == "semana" else 30 * int(m.group(1)) + 29
+
+
 def _labelled(seg, label):
     m = re.search(r'<div class="text-blue-petrol-dark">\s*([^<]*?)\s*</div>\s*<div class="small-text[^"]*">\s*'
                   + label + r'\s*</div>', seg)
@@ -194,7 +206,7 @@ def walk(country, a, get, today):
     read = cards_co if country == "CO" else cards_cr
     seen, emitted, dup, missed, unread, undated, n, last = set(), 0, 0, 0, [], 0, 1, 1
     st = {}
-    failing, wall, weeks = 0, None, 0
+    failing, wall, weeks, old = 0, None, 0, 0
     while n <= last:
         url = first if n == 1 else first.rstrip("/") + f"/{n}"
         code, page = get(url)
@@ -229,8 +241,12 @@ def walk(country, a, get, today):
                 dup += 1
                 continue
             seen.add(c["id"])
+            age = age_days(c["posted_as_shown"], today)
+            if age is not None and age > a.max_age:
+                old += 1
+                continue
             if c["posted"] is None:
-                undated += 1
+                undated += age is None
                 weeks += bool(re.fullmatch(r"(?i)hace\s+\d+\s+semanas?", (c.get("posted_as_shown") or "").strip()))
             if a.limit and emitted >= a.limit:
                 continue
@@ -246,8 +262,8 @@ def walk(country, a, get, today):
         scope = (f"page 1 of {tp} — the only page this instance's pager gives an ADDRESS to (its helper writes none; "
                  f"every click calls the search request, never asked)")
     note(f"{country}: {scope}, {len(unread) + (wall[2] - wall[1] + 1 if wall else 0)} unread; {len(seen)} distinct ({dup} repeated, dropped), {missed} card(s) "
-         f"that do not read, {undated} with no readable date (emitted, `posted` null; {weeks} of them shown only in weeks, "
-         f"«Hace N semanas», a week is not a day); **{emitted} emitted**; "
+         f"that do not read, {old} posted more than {a.max_age} days ago, set aside; {weeks} shown only in weeks (emitted, `posted` null: a week is "
+         f"not a day), {undated} with no readable age (emitted); **{emitted} emitted**; "
          f"the page states `totalRecords` {tr}.")
     if unread or missed or wall:
         return "partial"
@@ -275,6 +291,7 @@ def main(argv=None):
     s_.add_argument("--country", default="CO", help=f"one or more of {','.join(LISTS)}, comma-separated")
     s_.add_argument("--max-pages", type=int, help=f"CO sample size in pages (default {SAMPLE_PAGES})")
     s_.add_argument("--full", action="store_true", help="CO: read every page the pager writes")
+    s_.add_argument("--max-age", type=int, default=60, help="the board writes no close date: adverts posted more than N days ago are counted, not emitted (60)")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args(argv)
