@@ -15,8 +15,9 @@
 ## The list: the site's own, with the sitemap as fallback
 
 Issue #2196. `list` reads `https://api.merojob.com/api/v1/jobs/?page=1&page_size=50` and follows the
-pages the answer names. This is the request the site's own pages make, without a key or a
-session. Read on 2026-12-10, 08:34 UTC: 379 advertisements stated, newest first, the first
+pages the answer names. This is the address the site's own pages call. It needs no key, no
+session and no header of the site's: only an ordinary `Accept` that admits JSON, since a
+request for HTML gets a 406. Read on 2026-12-10, 08:34 UTC: 379 advertisements stated, newest first, the first
 one published two minutes earlier. That host's `robots.txt` answers 200 with comments and no
 rule.
 
