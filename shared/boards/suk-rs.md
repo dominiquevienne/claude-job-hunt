@@ -13,6 +13,8 @@
 
 **The terms**, read on 2026-12-10 at 19:01Z: No terms page; the footer puts the site under Creative Commons BY-NC-ND 3.0 (RS): no commercial use, no derivative work. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
+**The list’s source**, a tab, 2026-12-10 at 19:18Z: the table of `/konkursi/170` is filled by `/get-applications` on the same host, and the page also loads a reCAPTCHA and an anti-bot script (`/TSPD/`). Our client does not ask for that address: the tab is the only route, and it stops if a challenge shows.
+
 **What it is:** The Serbian government's human-resources service, which publishes civil-service competitions. In no card and no issue before.
 
 **Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.

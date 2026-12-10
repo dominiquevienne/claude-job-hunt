@@ -13,6 +13,8 @@
 
 **The terms**, read on 2026-12-10 at 18:10Z: «Unauthorized use or distribution of material contained herein may violate copyright»; published announcements may be reused in public communication with the source named. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
+**The list’s source**, 2026-12-10 at 19:18Z: the page `/en/open-jobs/` fills itself from `/api/jobs/?limit=&page=` on the same host, plain GET, no key. Our client gets 200: 1 218 jobs on 102 pages, 12 a page, and pages 1 and 2 share none. Fields: `title`, `employer` (name, city), `expireDate`, `externalUrl`. The adverts live on other sites (`externalUrl`), so this list repeats adverts of Jobly and Työmarkkinatori: name the source and never merge in silence.
+
 **What it is:** Business Finland's site to attract foreign workers, with an «Open jobs» section.
 
 **Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.

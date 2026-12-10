@@ -11,6 +11,8 @@
 
 **The terms**, read on 2026-12-10 at 18:22Z: No republication without the ministry’s written leave; copying unchanged is allowed for personal use: «يجوز نسخ المحتوى دون تغيير لغرض الاستخدام الشخصي». No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
+**`/job/gjob` needs an account**, a tab, 2026-12-10 at 19:16Z: the address redirects to `identity.mol.gov.om/login`, which answers «Request Rejected». Nothing was typed or clicked. No public list was found.
+
 **What it is:** The Omani labour ministry's vacancies, private and public sector, in no card and no issue before.
 
 **Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.

@@ -12,6 +12,8 @@
 
 **The terms**, read on 2026-12-10 at 18:30Z: «Tidak diperkenankan mereproduksi, memodifikasi, menyalin atau mendistribusikan atau menggunakan untuk tujuan komersial setiap materi atau Konten LokerID». No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
+**Page 2 and the dates**, a tab, 2026-12-10 at 19:18Z, no challenge shown: `/cari-lowongan-kerja` and `/cari-lowongan-kerja/page/2` each show 21 adverts. A card gives the employer, the post, the town, the contract, the pay when stated and a relative posting date («6 hari yang lalu»); no closing date and no total are shown.
+
 **What it is:** An Indonesian board, in no card and no issue before.
 
 **Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.
