@@ -20,7 +20,9 @@ read, and is never presented as the number of open adverts.
 
 THE CLOSING DATE: the advert's own text («Application Deadline: 20th December 2026») is believed
 first. When the text gives none, the page's `JobPosting.validThrough` is used, and `closes_from` says
-which. The two can differ: the Ikaya Restaurant advert says 8 December, its `validThrough` 31 December.
+which. The two can differ: the Ikaya Restaurant advert says 8 December, its `validThrough` 31 December;
+the Libra International School librarian's says 18 December, its `validThrough` 6 December. So an advert
+set aside by `validThrough` alone may still be open: the run names each of them.
 
 WHAT IS NOT BELIEVED: on 9 of 9 adverts read, whatever the employer, the `JobPosting` gives the same
 salary (479669 to 3426212 UGX) and the same address (KAMPALA). They are the site's defaults, and are
@@ -129,7 +131,7 @@ def scrub(s):
 DATE = (r"(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:of\s+)?([a-z]{3})[a-z]*\.?,?\s*(\d{4})"
         r"|([a-z]{3})[a-z]*\.?\s+(\d{1,2})\s*(?:st|nd|rd|th)?,?\s+(\d{4})"
         r"|(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})")
-LABEL = re.compile(r"(?i)\b(?:deadlines?|closing date|closes on|(?:not|no) later than|on or before)\b")
+LABEL = re.compile(r"(?i)\b(?:deadline|closing date|closes on|(?:not|no) later than|on or before)\b")
 
 
 def a_date(s):
@@ -261,8 +263,8 @@ def cmd_list(a, get=None, today=None):
     get = get or fetch
     today = today or datetime.date.today()
     cut = today - datetime.timedelta(days=a.max_age)
-    emitted = read = opened = missed = closed_text = closed_page = old = undated_kept = roundups = not_opened = 0
-    aside, seen, unread, other_employer, vague = {}, set(), [], [], []
+    emitted = read = opened = missed = closed_text = old = undated_kept = roundups = not_opened = 0
+    aside, seen, unread, other_employer, vague, closed_page = {}, set(), [], [], [], []
     stated, total, n, pages, stop = None, 1, 1, 0, None
     while stop is None:
         url = LIST if n == 1 else f"{BASE}/jobs/page/{n}/"
@@ -307,7 +309,7 @@ def cmd_list(a, get=None, today=None):
                 if ad["closes"]:
                     closed_text += 1
                 else:
-                    closed_page += 1
+                    closed_page.append(ad["id"])
                 continue
             if not closes:
                 if c["posted"] < cut:
@@ -331,7 +333,7 @@ def cmd_list(a, get=None, today=None):
         elif not a.full and n >= (a.max_pages or SAMPLE_PAGES):
             stop = "SAMPLE"
         n += 1
-    closed = closed_text + closed_page
+    closed = closed_text + len(closed_page)
     asides = " · ".join([f"{k} {v}" for k, v in sorted(aside.items())] + [f"round-up {roundups}"])
     scope = f"{pages} list page(s) of {total}"
     if stop == "SAMPLE":
@@ -339,13 +341,15 @@ def cmd_list(a, get=None, today=None):
     elif stop:
         scope += f", stopped because {stop}" if stop != "--limit reached" else ", stopped by --limit"
     note(f"{scope}; {read} row(s) read, {opened} opened: **emitted {emitted} · closed set aside {closed}** ({closed_text} by the "
-         f"advert's own text, {closed_page} by the page's validThrough alone) · no closing date and older than {a.max_age} days: "
+         f"advert's own text, {len(closed_page)} by the page's validThrough alone) · no closing date and older than {a.max_age} days: "
          f"{old} · set aside: {asides} · not read {len(unread)} · not opened under --limit {not_opened} · cards that do not read {missed}.")
     if stated is None:
         note("the list states no «Today: N Jobs» — no witness this run.")
     else:
         note(f"the site states «Today: {stated} Jobs»: the published archive, every age, not the open adverts. {read} of these {stated} "
              f"rows were read, " + ("equal." if read == stated else f"{stated - read} were not."))
+    if closed_page:
+        note(f"closed by validThrough alone, which can be earlier than the employer's date — some may still be open: {', '.join(closed_page)}.")
     if undated_kept:
         note(f"{undated_kept} emitted with no closing date anywhere, posted at most {a.max_age} days ago.")
     if vague:

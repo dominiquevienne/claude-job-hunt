@@ -199,6 +199,7 @@ class JobwebUgandaEmitsWhatIsOpenByItsOwnDateAndNamesTheArchiveCounter(unittest.
         self.assertEqual(recs, [])
         self.assertIn("(0 by the advert's own text, 1 by the page's validThrough alone)", err)
         self.assertIn("speak of a deadline with no date this reads (validThrough used instead): 158847", err)
+        self.assertIn("some may still be open: 158847.", err)
         pages[self.SLUG] = self.swap(ZOA, ("2026-12-06T00:00:00", "2026-12-18T00:00:00"))
         _, recs, _, _ = self.run_list(pages)
         self.assertEqual([(r["closes"], r["closes_from"], r["closes_as_written"], r["openings"], r["location"]) for r in recs],
@@ -214,6 +215,8 @@ class JobwebUgandaEmitsWhatIsOpenByItsOwnDateAndNamesTheArchiveCounter(unittest.
     def test_two_deadlines_keep_the_later_one(self):
         d = self.mod.deadline("Application Deadline: 5th December 2026 text Application deadline: 20 December 2026.")
         self.assertEqual(d, (datetime.date(2026, 12, 20), "20 December 2026", 2))
+        # «tight deadlines» is a skill, not a closing date
+        self.assertEqual(self.mod.deadline("Ability to manage multiple assignments and meet tight deadlines."), (None, None, 0))
 
     def test_dates_read_in_the_forms_the_adverts_write(self):
         D = lambda s: self.mod.a_date(s)[0]

@@ -5,7 +5,7 @@
 <!-- hosts: jobwebuganda.com -->
 <!-- script: jobwebuganda.py -->
 <!-- countries: UG -->
-<!-- content: measured · exploration 2026-12-10 07:20–07:31Z: 10 list pages of 61 and 10 adverts read; the live run of the script was still in progress when this line was written · 2026-12-10 -->
+<!-- content: measured · **`jobwebuganda.py list` (default sample), 2026-12-10 07:33:51–07:49:53Z, exit 0: 3 list pages of 61, 30 rows read and 30 adverts opened, 0 unread: 15 emitted, 15 closed set aside (7 by the advert's own text, 8 by `validThrough` alone), 0 of any other class; 576 of the 606 rows stated were not read.** Of the 15 emitted, 12 state their closing date in the text · 2026-12-10 -->
 <!-- witness: the site states «Today: 606 Jobs» on every page. Pages 1, 30 and 61 read the same number, page 30 holds adverts of June 2020 and page 61, the last, 4 adverts of March 2020: it counts the published archive, never the open adverts, so it is printed and not compared as equal · 2026-12-10 -->
 
 **What it is:** a WordPress job board for Uganda. It relays vacancies of companies, NGOs and public
@@ -25,8 +25,10 @@ more than an hour. An advert older than the cut whose own closing date is still 
 **The closing date:** the advert's own text comes first («Application Deadline: 20th December 2026»).
 When the text gives none, the page's `JobPosting.validThrough` is used, and `closes_from` says which of
 the two it is. They can differ: one Ikaya Restaurant advert says 8 December in its text and 31 December
-in `validThrough`. `validThrough` looks set by the site for a whole batch, so a date with
-`closes_from: validThrough` is weaker. When a text holds two deadlines, the later one is kept. An
+in `validThrough`. It is also wrong the other way: 4 of the 15 adverts emitted in the sample state 18 or
+22 December in their text while their `validThrough` is 6 or 12 December. So a date with
+`closes_from: validThrough` is weak, and **some of the 8 adverts set aside by `validThrough` alone may
+still be open**. Those 8 pages were read again: none writes a date. The run names their ids. When a text holds two deadlines, the later one is kept. An
 advert that closes today is still open.
 
 **Values of the site that are not believed:** on 9 of 9 adverts opened, for 9 different employers, the
