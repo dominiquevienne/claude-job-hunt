@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Helse- og sosialjobb (`helseogsosialjobb.no`, Norway): a health and social-care board on the CareerEye
-platform. Most of its adverts carry NAV's identifier (the public employment service) and are counted apart.
+platform. Most of its adverts carry NAV's identifier (the public employment service); each record says so.
 
-  helseogsosialjobb.py list [--with-nav] [--max-age DAYS] [--limit N]
+  helseogsosialjobb.py list [--without-nav] [--max-age DAYS] [--limit N]
 
 THE RULES (#2152): the group `*` refuses `/preview/` alone. Every URL is guarded with
 `agents=("claude-user",)`. 2 s between requests.
@@ -15,12 +15,13 @@ AN ADVERT PAGE HAS TWO FORMS. 133 of the 148 carry a `JobPosting` with an `ident
 `validThrough`. The other 15 carry none, and their «Om stillingen» block has no «Arbeidssted» and no
 «Søknadsfrist» either: they are read from that block, with no place and no closing date.
 
-NAV'S ADVERTS ARE COUNTED APART. The `JobPosting`'s `identifier` says where an advert comes from:
+NAV'S ADVERTS ARE EMITTED AND NAMED. The `JobPosting`'s `identifier` says where an advert comes from:
 `NAV-NO-<n>-<uuid>`, on 133 of 133 on 2026-12-10. NAV is a board of its own here (`arbeidsplassen.py`), which
-keys its rows by that same uuid: 131 of the 133 stood in NAV's own sitemap the same hour. Emitting both would
-count one vacancy twice. By default these are counted and not emitted; `--with-nav` emits them with `origin: "nav"` and `nav_uuid`, for someone who does
-not sweep NAV. `origin` is null on the 15: their page does not say where they come from, so they are emitted
-and it is NOT established that NAV does not hold them too.
+keys its rows by that same uuid: 131 of the 133 stood in NAV's own sitemap the same hour. These carry
+`origin: "nav"` and `nav_uuid`, so a sweep that also reads NAV can match the two rows. They are emitted by
+default because NAV's terms, read the same day, forbid robots: an advert must not be dropped on the belief that
+it is read elsewhere. `--without-nav` sets them aside, counted. `origin` is null on the 15: their page does not
+say where they come from, so it is NOT established that NAV does not hold them too.
 
 DATES. `validThrough` is the last day itself here («2027-01-03T00:00:00» where the page shows «Søknadsfrist
 2027-01-03»). An advert past it is counted, never emitted. Without one, an advert older than `--max-age` days
@@ -177,7 +178,7 @@ def cmd_list(a, get=None, today=None):
             continue
         if rec["origin"] == "nav":
             nav += 1
-            if not a.with_nav:
+            if a.without_nav:
                 continue
         undated += rec["closes"] is None
         unsaid += rec["origin"] is None
@@ -189,19 +190,19 @@ def cmd_list(a, get=None, today=None):
          + (f", {not_opened} not opened (--limit)" if not_opened else "") + f": **{emitted} emitted** ({undated} with no closing "
          f"date, {unsaid} whose page does not say where they come from), {closed} past their closing date, {old} with none and older "
          f"than {a.max_age} days (--max-age), set aside; {nav} open advert(s) carry NAV's identifier, "
-         + ("emitted with `origin: nav`." if a.with_nav else "set aside: `arbeidsplassen.py` reads them at NAV (--with-nav emits them here)."))
+         + ("set aside (--without-nav)." if a.without_nav else "emitted with `origin: nav` and `nav_uuid`: NAV's own board holds them too."))
     if unread:
         sys.exit(EXIT_PARTIAL)
     if not emitted:
-        note("nothing emitted: " + ("every open advert came from NAV, so this board adds no row to NAV's." if nav else "no open advert."))
+        note("nothing emitted: " + ("every open advert came from NAV, and --without-nav sets those aside." if nav else "no open advert."))
         sys.exit(EXIT_BROKEN)
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Helse- og sosialjobb: every advert of the jobs sitemap, opened once; NAV's counted apart.")
+    p = argparse.ArgumentParser(description="Helse- og sosialjobb: every advert of the jobs sitemap, opened once; NAV's are named.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the sitemap's adverts, 2 s apart (148 on 2026-12-10, about five minutes)")
-    s_.add_argument("--with-nav", action="store_true", help="emit the adverts NAV supplies too (default: counted apart)")
+    s_.add_argument("--without-nav", action="store_true", help="set aside, counted, the adverts NAV supplies (default: emitted with origin nav)")
     s_.add_argument("--max-age", type=int, default=60, help="days, for an advert with no closing date (default 60)")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)

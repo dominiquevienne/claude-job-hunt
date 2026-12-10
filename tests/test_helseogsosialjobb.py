@@ -32,7 +32,7 @@ def _run(mod, pages, today, **args):
     out, err, code = io.StringIO(), io.StringIO(), 0
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         try:
-            mod.cmd_list(argparse.Namespace(**dict({"with_nav": False, "max_age": 60, "limit": None}, **args)), get=get, today=today)
+            mod.cmd_list(argparse.Namespace(**dict({"without_nav": False, "max_age": 60, "limit": None}, **args)), get=get, today=today)
         except SystemExit as e:
             code = e.code or 0
     return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
@@ -85,23 +85,24 @@ class HelseOgSosialjobbCountsNavsAdvertsApart(unittest.TestCase):
         self.assertEqual(BARE_AD.count("2026-10-21"), 2)
         return BARE_AD.replace("2026-10-21", posted)
 
-    def test_navs_adverts_are_counted_and_not_emitted_unless_asked_for(self):
+    def test_navs_adverts_are_emitted_and_named_unless_set_aside(self):
         mod = _mod()
         own = NAV_AD.replace(NAV_ID, "CE-1234")
         pages = self._pages(mod, {"a1": NAV_AD, "a2": own, "a3": BARE_AD})
-        code, recs, err, sent = _run(mod, pages, TODAY)
+        code, recs, err, sent = _run(mod, pages, TODAY, without_nav=True)
         self.assertEqual(sent, [mod.SITEMAP, self.MAP] + [self._url(i) for i in ("a1", "a2", "a3")])
         self.assertEqual([(r["id"][-2:], r["origin"], r["nav_uuid"]) for r in recs], [("a2", "board", None), ("a3", None, None)])
         self.assertIn("names 3 advert(s), 3 read, 0 unread: **2 emitted** (1 with no closing date, 1 whose page does not say where", err)
-        self.assertIn("1 open advert(s) carry NAV's identifier, set aside: `arbeidsplassen.py`", err)
+        self.assertIn("1 open advert(s) carry NAV's identifier, set aside (--without-nav)", err)
         self.assertEqual(code, 0)
-        code, recs, err, _ = _run(mod, pages, TODAY, with_nav=True)
+        code, recs, err, _ = _run(mod, pages, TODAY)
         self.assertEqual(recs[0], {"source": "helseogsosialjobb", "country": "NO", "ledger_id": "helseogsosialjobb:0000000000a1",
                                    "id": "0000000000a1", "url": self._url("a1"), "title": "Audiograf", "employer": "Finnmarkssykehuset HF",
                                    "place": "Hammerfest", "places": ["Hammerfest"], "employment_type": "FULL_TIME", "posted": "2026-12-08",
                                    "closes": "2027-01-03", "origin": "nav", "nav_uuid": "31a5e044-9372-4fff-ae01-9a6caa9bad0f"})
         self.assertEqual(len(recs), 3)
-        self.assertIn("emitted with `origin: nav`", err)
+        self.assertIn("emitted with `origin: nav` and `nav_uuid`", err)
+        self.assertIn("**3 emitted**", err)
 
     def test_a_page_without_jobposting_is_read_from_its_own_block(self):
         mod = _mod()
@@ -109,7 +110,7 @@ class HelseOgSosialjobbCountsNavsAdvertsApart(unittest.TestCase):
         self.assertEqual((rec["title"], rec["employer"], rec["place"], rec["places"], rec["employment_type"], rec["posted"], rec["closes"]),
                          ("Intensivsykepleier i Dedicare - Fleksibel arbeidsgiver", "Dedicare", None, None, "FULL_TIME", "2026-10-21", None))
         counties = NAV_AD.replace('"addressLocality":"Hammerfest"', '"addressLocality":""').replace("Hammerfest (NO)", "Oslo (NO), Møre og Romsdal (NO)")
-        rec = _run(mod, self._pages(mod, {"a1": counties}), TODAY, with_nav=True)[1][0]
+        rec = _run(mod, self._pages(mod, {"a1": counties}), TODAY)[1][0]
         self.assertEqual((rec["place"], rec["places"]), ("Oslo", ["Oslo", "Møre og Romsdal"]))
 
     def test_the_closing_date_decides_and_without_one_the_age_does(self):
@@ -122,9 +123,9 @@ class HelseOgSosialjobbCountsNavsAdvertsApart(unittest.TestCase):
         self.assertEqual([r["id"][-1] for r in recs], ["1", "3", "6"])     # closes today; sixty days old; old but dated
         self.assertIn("2 past their closing date, 1 with none and older than 60 days (--max-age), set aside; 0 open advert(s) carry NAV", err)
 
-    def test_nothing_but_nav_is_said_and_is_not_a_success(self):
+    def test_nothing_but_nav_set_aside_is_said_and_is_not_a_success(self):
         mod = _mod()
-        code, recs, err, _ = _run(mod, self._pages(mod, {"a1": NAV_AD}), TODAY)
+        code, recs, err, _ = _run(mod, self._pages(mod, {"a1": NAV_AD}), TODAY, without_nav=True)
         self.assertEqual((code, recs), (mod.EXIT_BROKEN, []))
         self.assertIn("every open advert came from NAV", err)
 
