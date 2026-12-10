@@ -40,8 +40,8 @@ counted: the two read by hand have the employer «Unknown», for South Africa.
 
 **The record:** id, title, employer, country, town, employment type, posted, closes, `openings` (a number
 written in the title, never a multiplier), and the length of the description, never its text. An e-mail or a
-telephone in the title, the employer or the town is withheld. A person's name in a title would still go out;
-none was seen. The site fills the town badly at times («and quantity», «s»): it is emitted as written.
+telephone in the title, the employer or the town is withheld. A person's name in a title would still go out:
+the titles were not checked one by one. The site fills the town badly at times («and quantity», «s»): it is emitted as written.
 
 **Not established:** the count per country beyond the sample; whether the sitemap holds every open advert (of
 40 drawn from it at a regular step on 2026-12-10, 39 carried a `JobPosting`, 38 with a closing date still to
