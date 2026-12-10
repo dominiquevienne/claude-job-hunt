@@ -31,6 +31,11 @@ every job of the 2026-11-13 dump and is not kept. **`phone` (on 33 323
 jobs), `email` and the free-text `description` are never emitted** — they
 carry contacts. Requests go through `_gated` (#1607).
 
+NO AGE LIMIT HERE (#2169): a vacancy with no closing date stops at 60 days on
+the other boards. This public service states in writing that the list is the
+one of current vacancies at the dump's date, so all are emitted, and the run
+says how many are older than 60 days (27 545 of 33 324 on 2026-12-10).
+
 Measured for #1488 (opened under #1386), 2026-12-07 23:00–23:15 UTC.
 """
 
@@ -45,7 +50,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-from _open import Open, add_max_age, today_utc
+from _open import Open, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -54,6 +59,7 @@ from _ua import UA
 
 HOST = "data.gov.ua"
 DATASET = "https://data.gov.ua/dataset/0000000"
+TITLE = "Перелік актуальних вакансій станом на дату"      # the dataset's own title, read 2026-12-07
 DUMP_RE = re.compile(r'href="(https://data\.gov\.ua/dataset/[^"]*/download/dczvac(\d{14})[^"]*\.xml)"')
 JOB_RE = re.compile(r'<job id="(\d+)">(.*?)</job>', re.S)
 
@@ -157,7 +163,7 @@ def cmd_list(a):
         rows.append(j)
     if not rows:
         die(f"{url}: HTTP 200 and no `<job>` read — the dump changed shape.", EXIT_PARTIAL)
-    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 0))
     out = [r for r in rows if opened.keep(None, r["posted"])]
     for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
@@ -165,6 +171,11 @@ def cmd_list(a):
     note(f"the State Employment Service's dump of {when:%Y-%m-%d %H:%M}, **{age} day(s) old** — a snapshot, not the live list; "
          f"**{len(out)} emitted of {len(rows)} distinct vacanc(ies)**" + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
     note(opened.said())
+    aged = Open(today_utc())
+    for r in rows:
+        aged.keep(None, r["posted"])
+    note(f"{aged.old} of the {len(rows)} were registered more than {aged.max_age} days ago; the service titles its dataset «{TITLE}» "
+         "(list of CURRENT vacancies at a date), so no age limit applies by default — `posted` is on every row, `--max-age` sets one.")
     note(f"{raw} <job> in the dump, {len(rows)} distinct ids — " + ("equal." if raw == len(rows) else f"{raw - len(rows)} repeated."))
 
 
@@ -173,7 +184,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every vacancy in the latest published dump")
     s.add_argument("--limit", type=int)
-    add_max_age(s)
+    s.add_argument("--max-age", type=int, default=0, help="leave out the vacancies registered more than this many days ago (default 0: no limit, see #2169)")
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)
