@@ -5,6 +5,7 @@
 <!-- hosts: arbetsformedlingen.se, jobsearch.api.jobtechdev.se -->
 <!-- script: platsbanken.py -->
 <!-- countries: SE -->
+<!-- terms-read: no-clause · https://arbetsformedlingen.se/om-webbplatsen/juridisk-information · 2026-12-10 -->
 <!-- witness: obtained on the QUANTITY, inconclusive on the VALUE. A second reading gives 41 606 ads and 68 397 posts against this card's 39 865 and 67 109 — the pair maps onto the pair, so what is counted is settled. **The values are not corroborated**: this card measures about 2 400 ads posted in twelve hours, so the interval carried roughly 19 200 arrivals for a net of +1 741 — **the net is 9 % of the gross**, and a total moving by a tenth of the flow through it is compatible with almost any earlier count · 2026-09-05 -->
 
 **39 865 live ads offering 67 109 posts**, from Arbetsförmedlingen — Sweden's

@@ -5,6 +5,7 @@
 <!-- hosts: www.workinfinland.com -->
 <!-- script: none -->
 <!-- countries: FI -->
+<!-- terms-read: personal-use · https://www.workinfinland.com/en/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:12:42 UTC: `/en/open-jobs/` states 1195 open jobs, «Page 1 of 100»; pages 1 and 2 hold 12 adverts each, none in common. Their links go to tyomarkkinatori.fi (13), jobly.fi (7), thehub.fi (3) and one employer (1)** · 2026-12-10 -->
 <!-- content: indeterminate · **`/fi/open-jobs/…` (200, 2 114 097 B, 07:21:25 UTC) carries 0 adverts in its HTML; its sitemap (07:20:48 UTC) lists pages, not adverts** · 2026-12-10 -->
 <!-- witness: none — no advert was read · 2026-12-10 -->

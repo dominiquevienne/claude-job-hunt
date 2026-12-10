@@ -147,7 +147,6 @@ e-work-am.md
 ecyl.md
 edarabia-jobs.md
 editus-lu.md
-eezy.md
 eightfold.md
 ejob-mn.md
 ejobs-ro.md
@@ -240,7 +239,6 @@ gsz-by.md
 gulftalent.md
 gupy.md
 guyanaindex.md
-hagvangur.md
 halooglasi.md
 harri.md
 hays-es.md
@@ -275,7 +273,6 @@ infojobs-it.md
 infostud-rs.md
 infotep.md
 inrecruiting.md
-intellecta.md
 intermediair.md
 iranestekhdam.md
 irantalent.md
@@ -304,7 +301,6 @@ jobam.md
 jobandtalent.md
 jobbank-ca.md
 jobberman.md
-jobbnorge.md
 jobboom.md
 jobeo-ch.md
 jobfind-gr.md
@@ -320,7 +316,6 @@ jobly.md
 jobmada.md
 jobmali.md
 jobmatch-ps.md
-jobnet-dk.md
 jobnet-il.md
 jobo.md
 jobpaw.md
@@ -391,13 +386,11 @@ kibristailan.md
 kirkkorekry.md
 kitalulus.md
 kktcportal.md
-kode24.md
 kor-tj.md
 kosovajob.md
 kozszolgallas-hu.md
 kpss-digital.md
 kumarijob.md
-kuntarekry.md
 l-frii.md
 labour-gov-bb.md
 labour-gov-gy.md
@@ -429,7 +422,6 @@ makesense-jobs.md
 malawijob.md
 malt-fr.md
 manpower-fr.md
-manpower-no.md
 maukerja.md
 mbl-atvinna.md
 medienjobs-ch.md
@@ -479,7 +471,6 @@ nsz-rs.md
 occ-mx.md
 ofertapune.md
 oglasnik-hr.md
-oikotie-tyopaikat.md
 openjobmetis.md
 oposiciones.md
 optioncarriere-fr.md
@@ -500,7 +491,6 @@ pes-cy.md
 philjobnet.md
 pinpoint.md
 pivot.md
-platsbanken.md
 pngjobseek.md
 portaljob-madagascar.md
 portalpune.md
@@ -585,14 +575,12 @@ springprofessional-es.md
 sptojobslink.md
 ss-ge.md
 staff-am.md
-staffpoint.md
 startupjobs.md
 stluciabusinessonline.md
 subito.md
 successfactors.md
 sudancareers.md
 suk-rs.md
-suli.md
 superjob.md
 supremecourt-gy.md
 surinamevacatures.md
@@ -630,7 +618,6 @@ trenkwalder-sk.md
 trud-ua.md
 tuempleo-gt.md
 tumomopegas.md
-tvinna.md
 ukgpro.md
 umana.md
 umantis.md
@@ -644,7 +631,6 @@ uzjobs.md
 uzt-lt.md
 vacaturebank-sr.md
 vagaservisu.md
-valtiolle.md
 vanuatuwok.md
 varbi.md
 verangola.md
@@ -667,7 +653,6 @@ workable.md
 workday.md
 workforce-australia.md
 worki-mn.md
-workinfinland.md
 workinnonprofits.md
 worklinkcy.md
 worknet-ge.md
