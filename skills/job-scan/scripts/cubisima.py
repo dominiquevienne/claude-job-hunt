@@ -4,7 +4,7 @@
   cubisima.py places
   cubisima.py list --place la_habana [--limit 20]
   cubisima.py list --place la_habana --fetch --since 2026-09-01 [--limit 50]
-  cubisima.py ad --id '38600!2'
+  cubisima.py ad --url https://www.cubisima.com/empleos/oferta/<slug>-<id>
 
 **The listing is read page by page, to the total the page states (#1646).**
 Until 2026-12 one request returned every id: the page wrote the whole result
@@ -26,23 +26,24 @@ the site itself:**
     /empleos                         linked from the home page
     /empleos/por-provincias          linked from /empleos
     /empleos/ofertas/-/<place>       linked from /empleos/por-provincias
-    /empleos/empleo-api/<id>!<type>  the page's own click handler:
-                                     fetch(`…/empleos/empleo-api/${guid}`)
+    /empleos/oferta/<slug>-<id>      the link of each card
 
 **The `-` in the listing path is the site's own wildcard for «any
 category»**, taken from its own links and not invented. *`portaljob-madagascar`
 is the counter-case measured the same day: there the route was not declared
 anywhere, and guessing one would have been a probe.*
 
-THE CONTACT DETAILS ARE ON `ad` AND NEVER IN A SWEEP
+THE ADVERT IS READ ON ITS OWN PAGE, NEVER ON THE API (#2265)
 
-The API returns the poster's e-mail, mobile and WhatsApp number. **`ad` emits
-them — that is the advertisement a person is about to answer.** `list --fetch`
-does not, at any size.
+Until 2026-12 `ad` and `list --fetch` called `/empleos/empleo-api/<id>!<type>`. The site's rules now
+write `Disallow: /empleos/empleo-api/` for everyone (read 2026-12-10), so this module no longer
+builds that address. The advert's ordinary page is open and carries one `JobPosting`: title,
+employer, place, contract, text, date published and closing date.
 
-*The board publishes them either way; the difference is that one is a person
-reading one advertisement and the other is this project accumulating a contact
-list for a country.* **A field being available is not a reason to carry it.**
+THE CONTACT DETAILS NEVER LEAVE
+
+The page prints the poster's name, telephone, WhatsApp and e-mail. None is emitted, by `ad` or by a
+sweep; `withheld_fields` names what the page carried, and the address of the advert is in every row.
 
 WHAT THE LISTING CARD CARRIES WITHOUT ANY FURTHER REQUEST
 
@@ -50,15 +51,7 @@ WHAT THE LISTING CARD CARRIES WITHOUT ANY FURTHER REQUEST
 
 *The relative date is why `--since` requires `--fetch`*: «Hoy» and «Ayer»
 cannot be compared to a date, and turning them into one at read time would
-bake this run's clock into the row. `Fecha` from the API is a real timestamp —
-`2026-09-07 10:20:26.000`.
-
-NO STRUCTURED DATA, AND NONE NEEDED
-
-`ld+json` and `JobPosting` are absent from every page here. The API supersedes
-them: 43 fields, of which the ones this module emits are named below rather
-than passed through, because half are internal codes (`CodigoTipoEmpleo`,
-`IsConfirmed`, `Visible`) that mean nothing outside the site.
+bake this run's clock into the row. `datePosted` on the advert's page is a real date.
 
 Verified against the live site on 2026-09-07.
 """
@@ -74,8 +67,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _withheld
 from _decode import decode_body
-from _withheld import present, withheld_a_contact
+from _open import Open, add_max_age, today_utc
+from _withheld import taken, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -100,29 +95,15 @@ TOTAL = re.compile(r"<title>[^<]*?(\d[\d.,]*)\s+ofertas\b", re.S)
 PER_PAGE = 30
 PLACE_LINK = re.compile(r'/empleos/ofertas/-/([^"\']+)["\']')
 
-# **Emitted from the API, named one by one.** The record has 43 fields and
-# about half are internal codes that mean nothing outside this site.
-FIELDS = {
-    "title": "Titulo", "role": "Plaza", "employer": "CodigoEntidad",
-    "category": "Categoria", "province": "CodigoEmpleoProvincia",
-    "municipality": "CodigoEmpleoMunicipio", "contract": "CodigoTipoContrato",
-    "level": "CodigoNivel", "schedule": "Horario", "shift": "JornadaLaboral",
-    "salary_text": "SalarioText", "requirements": "Requisitos",
-    "details": "Detalles", "employer_activity": "ObjetoSocial",
-    "views": "Visitas",
-}
-# **Present in the response and deliberately not carried in a sweep.**
-CONTACT = {"contact_name": "Contacto", "email": "Correo", "phone": "Telefono",
-           "mobile": "Movil", "whatsapp": "WhatsApp", "web": "Web",
-           "address": "DireccionContacto"}
-# #1321: each of them as a witness CLASS under the poster's locus, never under the API's key.
-# A field added to CONTACT without a class here is a KeyError at import: it fails visibly.
-_CLASS = {"contact_name": "poster:name", "email": "poster:e-mail", "phone": "poster:telephone",
-          "mobile": "poster:telephone", "whatsapp": "poster:messaging",
-          "web": "poster:_company_website", "address": "poster:address"}
-HELD = {}
-for _n, _k in CONTACT.items():
-    HELD.setdefault(_CLASS[_n], []).append((_k,))
+LD = re.compile(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', re.S)
+AD_URL = re.compile(r"https://www\.cubisima\.com/empleos/oferta/[\w%.\-]*?(\d+)")
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = _withheld.phone(r"\+?\d[\d\s().\-]{6,}\d", not_after="$", seven=True)
+# What the page's contact block prints, as a witness CLASS (#1321). Read for its presence, never for its value.
+# The block alone: the site's own footer and share links carry the same marks on every page.
+BLOCK = re.compile(r'<ul class="c26-emp-clist">.*?</ul>(?:\s*<div class="c26-emp-contact-btns">.*?</div>)?', re.S)
+CONTACT = (("poster:name", re.compile(r"<li>(?:\s*<svg\b.*?</svg>)?\s*<span>[^<]+</span>", re.S)), ("poster:telephone", re.compile(r'href="tel:')),
+           ("poster:messaging", re.compile(r"wa\.me/\+?\d")), ("poster:e-mail", re.compile(r"__cf_email__|mailto:")))
 
 
 # #1398 T5 / #1646: what a `list` run must produce to count as working — measured LIVE on
@@ -159,7 +140,7 @@ def get(url):
     _PACE.wait()
     req = urllib.request.Request(wire_url(url), headers={
         "User-Agent": UA,
-        "Accept": "text/html,application/xhtml+xml,application/json;q=0.9",
+        "Accept": "text/html,application/xhtml+xml",
         "Accept-Language": "es-CU,es;q=0.9,en;q=0.8",
     })
     try:
@@ -265,46 +246,48 @@ def cards_of(page):
     return out
 
 
-def api(guid):
-    url = f"{BASE}/empleos/empleo-api/{urllib.parse.quote(guid, safe='!')}"
-    code, body = get(url)
-    # **This API answers an unknown id with 400 and an empty body**, not 404.
-    # Treated as gone rather than broken: the request was well formed and the
-    # advertisement is not there.
-    if code in (400, 404, 410):
-        return None, f"gone — HTTP {code}, empty body"
+def scrub(s):
+    s = MAIL_RE.sub("[e-mail withheld]", s or "")
+    return PHONE_RE.sub("[telephone withheld]", s).strip() or None
+
+
+def text(markup):
+    return "\n".join(x for x in (clean(l) for l in re.split(r"<br\s*/?>|</(?:p|li|ul|div)>", html_mod.unescape(markup or ""))) if x)
+
+
+def posting(url):
+    """(the page's `JobPosting`, the contact classes it prints), or (None, why)."""
+    code, page = get(url)
+    if code in (404, 410):
+        return None, f"gone — HTTP {code}"
     if code != 200:
         return None, f"HTTP {code}"
-    try:
-        d = json.loads(body)
-    except ValueError as e:
-        return None, f"unreadable JSON: {e}"
-    return (d.get("data") or d), None
+    for block in LD.findall(page):
+        try:
+            d = json.loads(block, strict=False)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("@type") == "JobPosting":
+            block = "".join(BLOCK.findall(page))
+            return d, [name for name, rx in CONTACT if rx.search(block)]
+    return None, "no JobPosting on the page"
 
 
-def row(guid, rec, with_contact):
+def row(guid, url, d, held):
+    place = d.get("jobLocation") if isinstance(d.get("jobLocation"), dict) else {}
+    where = place.get("address") if isinstance(place.get("address"), dict) else {}
+    org = d.get("hiringOrganization") if isinstance(d.get("hiringOrganization"), dict) else {}
     out = {"source": "cubisima", "id": guid,
-           "ledger_id": f"cubisima:{guid}", "countries": ["CU"]}
-    for name, key in FIELDS.items():
-        v = rec.get(key)
-        out[name] = v if v not in ("", "-", None) else None
-    # `2026-09-07 10:20:26.000` -> `2026-09-07`, or None. Never a slice of an
-    # unrecognised value.
-    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})\b", str(rec.get("Fecha") or ""))
-    out["posted"] = m.group(1) if m else None
-    if with_contact:
-        for name, key in CONTACT.items():
-            v = rec.get(key)
-            out[name] = v if v not in ("", "-", None) else None
-    else:
-        out["contact_withheld"] = ("this board publishes the poster's e-mail "
-                                   "and phone; `ad` emits them, a sweep does "
-                                   "not")
-    # #1321: the shared witness beside the private key — what THIS record's source filled
-    # and the sweep left out; `ad` leaves nothing out, so it names nothing.
-    held = [] if with_contact else present(rec, HELD)
-    out["withheld_fields"] = held or None
-    if withheld_a_contact(held):
+           "ledger_id": f"cubisima:{guid}", "countries": ["CU"], "url": url,
+           "title": scrub(clean(d.get("title"))), "employer": scrub(clean(org.get("name"))),
+           "category": clean(d.get("industry")) or None,
+           "province": clean(where.get("addressRegion")) or None, "municipality": clean(where.get("addressLocality")) or None,
+           "contract": clean(d.get("employmentType")) or None, "remote": d.get("jobLocationType") == "TELECOMMUTE",
+           "posted": (d.get("datePosted") or "")[:10] or None, "closes": (d.get("validThrough") or "")[:10] or None,
+           "details": scrub(text(d.get("description")))}
+    names = sorted(set(held) | set(taken(out)))
+    out["withheld_fields"] = names or None
+    if withheld_a_contact(names):
         out["contacts_withheld"] = True
     return out
 
@@ -320,8 +303,8 @@ def cmd_list(a):
     if a.since and not a.fetch:
         die("`--since` needs `--fetch`. The card carries a relative date "
             "(«Hoy», «Ayer»), and turning that into a date at read time would "
-            "bake this run's clock into the row. `Fecha` from the "
-            "advertisement API is a real timestamp.")
+            "bake this run's clock into the row. The date on the "
+            "advertisement's page is a real one.")
     if not a.fetch:
         rows = [dict({"source": "cubisima", "id": g,
                       "ledger_id": f"cubisima:{g}", "countries": ["CU"]},
@@ -336,21 +319,26 @@ def cmd_list(a):
                           "ads": rows}, ensure_ascii=False, indent=1))
         return
     todo = ids[: a.limit] if a.limit else ids
-    note(f"calling the advertisement API for {len(todo)} of {len(ids)} at "
-         f"{_PACE.source()}. **Contact details are withheld in this mode.**")
-    kept, broken, dropped = [], [], 0
+    note(f"reading the page of {len(todo)} advertisement(s) of {len(ids)} at "
+         f"{_PACE.source()}. **Contact details are withheld.**")
+    kept, broken, dropped, opened = [], [], 0, Open(today_utc(), a.max_age)
     for guid in todo:
-        rec, why = api(guid)
-        if rec is None:
-            broken.append((guid, why))
+        url = cards[guid]["url"]
+        d, held = posting(url) if url else (None, "its card carries no link")
+        if d is None:
+            broken.append((guid, held))
             continue
-        r = row(guid, rec, with_contact=False)
+        r = row(guid, url, d, held)
+        if not opened.keep(r["closes"], r["posted"]):
+            continue
         if a.since and (not r["posted"] or r["posted"] < a.since):
             dropped += 1
             continue
         if a.search and fold(a.search) not in fold(r["title"] or ""):
             continue
         kept.append(r)
+    read = len(todo) - len(broken)
+    note((f"0 open today among the {read} read" if read and not opened.kept else f"{len(kept)} kept of {read} read") + f"; {opened.said()}")
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{g} ({w})" for g, w in broken[:5]))
@@ -366,12 +354,15 @@ def cmd_list(a):
 
 
 def cmd_ad(a):
-    rec, why = api(a.id)
-    if rec is None:
-        die(f"{a.id}: {why}",
-            EXIT_GONE if (why or "").startswith("gone") else EXIT_BROKEN)
-    print(json.dumps(row(a.id, rec, with_contact=True),
-                     ensure_ascii=False, indent=1))
+    m = AD_URL.fullmatch(a.url)
+    if not m:
+        die(f"{a.url}: not an advertisement's address (https://www.cubisima.com/empleos/oferta/<slug>-<id>)")
+    d, held = posting(a.url)
+    if d is None:
+        die(f"{a.url}: {held}",
+            EXIT_GONE if held.startswith("gone") else EXIT_BROKEN)
+    # the page names the number, the list adds the type («40383!1»): without the list the type is unknown
+    print(json.dumps(row(m.group(1), a.url, d, held), ensure_ascii=False, indent=1))
 
 
 def main():
@@ -387,17 +378,18 @@ def main():
     li.add_argument("--place", required=True,
                     help="a slug from `places`, e.g. `la_habana`")
     li.add_argument("--fetch", action="store_true",
-                    help="call the advertisement API for each id. **Contact "
-                         "details are withheld in this mode**")
+                    help="read each advertisement's own page. **Contact "
+                         "details are withheld**")
     li.add_argument("--since", metavar="YYYY-MM-DD",
-                    help="the advertisement's own `Fecha`. Requires --fetch: "
+                    help="the advertisement's own date. Requires --fetch: "
                          "the card's date is relative")
     li.add_argument("--search", help="match the title; folds accents")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
-    ad = sub.add_parser("ad", help="one advertisement, contact included")
-    ad.add_argument("--id", required=True, help="e.g. `38600!2`")
+    ad = sub.add_parser("ad", help="one advertisement, from its own page")
+    ad.add_argument("--url", required=True, help="the `url` a `list` row gives")
     ad.set_defaults(func=cmd_ad)
 
     a = p.parse_args()

@@ -38,3 +38,9 @@ emits an allow-list: id, link (`/jobview/detail/<uuid>`, closed by the rules and
 opened), title, employer, place, state, category, job type, contract, pay (only when shown
 and not estimated), posted and expiry dates. Title and employer are scrubbed of e-mail
 addresses and telephone numbers; none was found on the run.
+
+## Only what is open is emitted
+
+*(#2168, #2169)* On 2026-12-10, 16 of the 97 distinct jobs of the five-page sample were emitted; 81 stated no closing
+date and had been posted more than 60 days earlier. An advert past its closing date is counted and
+never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

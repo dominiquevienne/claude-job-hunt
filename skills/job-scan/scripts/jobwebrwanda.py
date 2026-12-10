@@ -64,8 +64,8 @@ ten to eleven days after `datePosted`.
 
 *If that interval holds, nothing on this board is live.* **It is an inference
 from three, not a count**: liveness is per advertisement and costs one request
-each at thirty seconds. `--live` exists, requires `--fetch`, and is honest
-about what it just spent.
+each at thirty seconds. Under `--fetch` a closed one is counted and never
+emitted (#2168).
 
 *Rwanda's country page recorded «201 offres vivantes» on 2026-09-04. This
 module cannot reproduce that at a reasonable cost and does not contradict it —
@@ -86,7 +86,6 @@ Verified against the live site on 2026-09-08.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -100,6 +99,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://jobwebrwanda.com"
@@ -284,8 +284,8 @@ def cmd_list(a):
     note(f"opening {len(rows)} page(s) at {_PACE.source()} — **about "
          f"{mins:.0f} minute(s)**. The host asked for this delay; it is not "
          f"ours to shorten.")
-    today = datetime.date.today().isoformat()
-    kept, broken, dropped, lax, conflicts = [], [], 0, 0, 0
+    kept, broken, lax, conflicts = [], [], 0, 0
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for row in rows:
         code, page = get(row["url"])
         if code in (404, 410):
@@ -303,8 +303,7 @@ def cmd_list(a):
         c = card(row, post, mode)
         if c.get("date_conflict"):
             conflicts += 1
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            dropped += 1
+        if not opened.keep(c["valid_through"], c["posted_on_page"] or c["posted"]):
             continue
         kept.append(c)
     if conflicts:
@@ -316,17 +315,15 @@ def cmd_list(a):
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{s} ({w})" for s, w in broken[:5]))
-    if a.live:
-        note(f"{dropped} dropped as expired. **The newest advertisement on "
-             f"this board expired 2026-07-04**, so a small number here is the "
-             f"board's state and not a filter failing.")
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "jobwebrwanda", "country": "RW",
                       "advertisements": len(ads), "read": len(rows),
                       "kept": len(kept), "unreadable": len(broken),
-                      "expired_dropped": dropped if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "no_closing_date_too_old": opened.old,
                       "date_conflicts": conflicts, "lax_json": lax,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -368,11 +365,11 @@ def main():
                     help="the sitemap's `lastmod`, which equals `datePosted` "
                          "on 3 of 3 sampled — so this costs one request")
     li.add_argument("--live", action="store_true",
-                    help="drop advertisements whose `validThrough` has "
-                         "passed. Requires --fetch, and the newest here "
-                         "expired 2026-07-04")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--search", help="match the slug; folds accents")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

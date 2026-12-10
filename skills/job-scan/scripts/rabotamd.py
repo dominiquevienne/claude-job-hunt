@@ -48,6 +48,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import is_date, taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.rabota.md"
@@ -74,6 +75,19 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "rabota-md", "host": "www.rabota.md", "by": "terms", "clause": "the section on unauthorised automated collection, a)",
+           "says": "Fără acordul prealabil scris al furnizorului de servicii, se interzice: a) colectarea masivă sau "
+                   "sistematică automatizată a datelor de pe platforma Rabota.md prin intermediul boților, parserelor, "
+                   "scripturilor, crawlerelor, sistemelor de inteligență artificială și al altor mijloace software sau "
+                   "tehnice, cu încălcarea punctului 2.11 din prezentele Termeni și Condiții",
+           "means": "without the provider's prior written agreement, the mass or systematic automated collection of data "
+                   "from Rabota.md by bots, parsers, scripts, crawlers, artificial intelligence systems or other software "
+                   "or technical means, in breach of point 2.11 of these terms, is forbidden",
+           "note": "the clause names AI systems, and letter b) forbids feeding them with data collected this way",
+           "held": "its terms also forbid feeding AI systems with the data, and the owner has not settled that clause",
+           "at": "https://www.rabota.md/ro/rules", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -84,6 +98,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

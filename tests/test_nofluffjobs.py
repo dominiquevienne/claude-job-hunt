@@ -13,6 +13,14 @@ SCRIPTS = os.path.join(ROOT, "skills", "job-scan", "scripts")
 sys.path.insert(0, SCRIPTS)
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class NoFluffJobsReadsTheAdvertsServedOnPlAndOnTheCategoriesItLinks(unittest.TestCase):
     """#2048, measured LIVE 2026-12-10 (Claude-User). The adverts are the state's own objects, VERBATIM
     but for the `logo` block and, on REMOTE, the last 12 of 18 places. They name no person."""

@@ -23,3 +23,10 @@ GET https://gcci.gy/category/career-opportunities/   200 ×2 — see the content
 ```
 
 The adapter's first line: the WordPress REST `wp/v2/posts?categories=<id>` with `X-WP-Total`, the post as the ad.
+
+## Only what is open is emitted
+
+*(#2168, #2169)* On 2026-12-10 the 42 posts had all been published more than 60 days earlier, with no closing date:
+**none emitted**, the run says «0 open today» and dates the newest. An advert past its closing date
+is counted and never emitted; with no closing date, it stops 60 days after its posting
+(`--max-age`).

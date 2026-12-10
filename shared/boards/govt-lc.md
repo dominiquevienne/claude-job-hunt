@@ -1,16 +1,35 @@
 # Board measurement — Government of Saint Lucia web portal (`www.govt.lc`, Saint Lucia): its «Job Opportunities» (`/jobs`) — **14 public-sector vacancies inlined in the page and 14 stated by the portal itself on 2026-09-22**, after the HTTP 500 of 2026-09-18 that had the issue opened `blocked`; `govtlc.py` — the page's visible «No Vacancies to display. 0» is a template branch and never a count, and the coordinates every item carries are never emitted
 
-<!-- verified: 2026-09-22 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.govt.lc -->
 <!-- script: govtlc.py -->
 <!-- countries: LC -->
-<!-- content: measured · **14 inlined, 14 stated: they agree**; the HTTP 500 of 2026-09-18 keeps its own exit, never «no vacancy»; its visible «No Vacancies to display» is a template branch, never a count. Read by the declared client, 2026-09-22 09:0x–09:1x UTC, the guard on the exact path: `/jobs` 200 (438 854 B, md5 943c903b455f — a ViewState moves between reads, so the md5 is NOT a stable witness here and the COUNT is) initialises the page's own `new ResourceSummaryList('Resource', {"ResourceTypeNames":"jobs"…}, [ …items… ], 'm_summaries_container', {"TotalRecords":14})`, the items dated 2024-05-02 to 2026-09-18 (the portal keeps its existing vacancies listed). The items array is read by BALANCING brackets outside strings: a description carries «[see schedule]» and lone «]», and a read that stopped at the first one would cut the list in the middle. Each item: Title, Url (`/jobs/<slug>`), Date, LastUpdatedDate, ResourceSubTypeName, and **Latitude/Longitude — never emitted**. A notice (`/jobs/senior-crown-counsel-…` 200, 214 946 B) carries its title, «Published:» and the whole «Description:»; the postal address it tells an applicant to write to is withheld and named. Exercised: `jobs --country-code LC` → **14 emitted, «14 inlined, the portal states 14 — they agree» said**; `ad --url …` → «withheld: email, postal_address» · 2026-09-22 -->
+<!-- content: measured · **a real tab, 2026-12-10 12:52:41 UTC: `/jobs` displays 9 notices without a challenge; 4 are dated 2026-11-30, the others are of May 2025 or older, two of them contract-award notices. Our client gets a JavaScript challenge from the host's firewall (#2243)** · 2026-12-10 -->
+<!-- content-2026-12-10-client: indeterminate · `/jobs` answers HTTP 307 with no `Location` header, `Server: Sucuri/Cloudproxy`, and a page titled «You are being redirected...» whose script computes a cookie — a JavaScript challenge from the host's firewall (four reads, 08:06 to 08:20 UTC); `govtlc.py jobs` stops on it, exit 6, and says so; nothing was read of the list, so nothing is known of how many vacancies there are · 2026-12-10 -->
+<!-- content-2026-09-22: measured · **14 inlined, 14 stated: they agree**; the HTTP 500 of 2026-09-18 keeps its own exit, never «no vacancy»; its visible «No Vacancies to display» is a template branch, never a count. Read by the declared client, 2026-09-22 09:0x–09:1x UTC, the guard on the exact path: `/jobs` 200 (438 854 B, md5 943c903b455f — a ViewState moves between reads, so the md5 is NOT a stable witness here and the COUNT is) initialises the page's own `new ResourceSummaryList('Resource', {"ResourceTypeNames":"jobs"…}, [ …items… ], 'm_summaries_container', {"TotalRecords":14})`, the items dated 2024-05-02 to 2026-09-18 (the portal keeps its existing vacancies listed). The items array is read by BALANCING brackets outside strings: a description carries «[see schedule]» and lone «]», and a read that stopped at the first one would cut the list in the middle. Each item: Title, Url (`/jobs/<slug>`), Date, LastUpdatedDate, ResourceSubTypeName, and **Latitude/Longitude — never emitted**. A notice (`/jobs/senior-crown-counsel-…` 200, 214 946 B) carries its title, «Published:» and the whole «Description:»; the postal address it tells an applicant to write to is withheld and named. Exercised: `jobs --country-code LC` → **14 emitted, «14 inlined, the portal states 14 — they agree» said**; `ad --url …` → «withheld: email, postal_address» · 2026-09-22 -->
 <!-- content-2026-09-18: indeterminate · **`/vacancies` and `/jobs` answer 500 on two reads each (07:01:24–07:01:50 UTC; 11 182 B, md5 1482eca8b4d2 all four times — an ASP.NET error page «ExecuteReader requires an open and available Connection. The connection's current state is closed.»), the same 500 to curl; the root `/` answers 200 to curl (42 711 B) — the portal is up, its vacancy pages' database is not; nothing of the lists was read; `_robots.allowed('www.govt.lc', '/vacancies')` → open, `certain: False` (the rules file did not answer as one)** · 2026-09-18 -->
-<!-- witness: the page's own `TotalRecords`, printed beside the items read on every run · 2026-09-22 -->
-<!-- route: http · 14 · 2026-09-22 -->
+<!-- witness: the numbered list the tab displays, 9 rows; no total was read in the tab · 2026-12-10 -->
+<!-- witness-2026-09-22: the page's own `TotalRecords`, printed beside the items read on every run · 2026-09-22 -->
+<!-- route: browser · 4 · 2026-12-10 -->
+<!-- route-2026-09-22: http · 14 · lifted 2026-12-10, our client is challenged -->
 <!-- no `route:` line since 2026-09-21: the host answers and lists 14 — a script is due (#746 lifted from `blocked`), and until it exists the card is «measured, to build», not a route -->
 <!-- route-2026-09-19: none · non faisable — décision du propriétaire du 18.09.2026, #746 · lifted 2026-09-21 -->
+
+## The firewall answers our client with a challenge
+
+*Read 2026-12-10.*
+
+```
+GET https://www.govt.lc/jobs   307 — no Location; Server: Sucuri/Cloudproxy; 1 327 to 1 491 bytes; «You are being redirected...», «Javascript is required»
+```
+
+**It is not a redirect, so there was nothing for the reader to follow**: the page
+carries a script that computes a cookie and reloads. Computing that cookie would
+be working around the challenge, and the adapter does not. It stops (exit 6) and
+names what it met. On 2026-09-22 the same address served the list to the same
+client. *Not a closure: what the portal lists today is simply not known.* The
+page was not opened in a browser.
 
 **Found by the Saint Lucia search of #619 (a country never searched),
 measured 2026-09-18 07:01–07:06 UTC by the declared client, the guard on the
@@ -102,3 +121,14 @@ branch removed · coordinates not declared withheld · the postal-address scrub
 dropped · the e-mail scrub dropped · the 500's own exit removed · the
 Knockout note dropped · the notice's block not scoped · the host check
 dropped.
+
+## The tab of 2026-12-10
+
+Our client now meets a JavaScript challenge, and `govtlc.py` names it (#2243). Under Q40 (decided on 2026-12-10) the browser
+route is allowed when the tab displays without a visible challenge: it did, at first look.
+
+**The recipe.** Open `/jobs`, read the list with its «Published on» dates, open the notices the user wants. If a challenge shows
+one day, stop and click nothing.
+
+- **4 of 9 are recent.** Old notices stay on the list: set them aside and count them.
+- «Contract Award Notice» and «Invitation for Expression of Interest» are procurement, not jobs.

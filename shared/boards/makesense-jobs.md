@@ -19,6 +19,8 @@
 - Training adverts are inserted among the jobs; volunteering, civic service, internships and freelance work share the site: count them apart.
 - `JobPosting` gives `datePosted`, `validThrough` and the employer.
 
+**Stopped on 2026-12-10: the terms of use.** Read that day at `https://jobs.makesense.org/fr/p/conditions-generales`. The user undertakes not to «utiliser un robot, notamment d'exploration (spider)» to retrieve or index the content, without prior agreement. The same list forbids extracting the adverts. Our reading (`shared/reading-terms.md`): the clause names robots, so it binds the sweep itself. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
+
 **Ticket:** #2181 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.

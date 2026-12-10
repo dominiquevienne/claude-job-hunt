@@ -62,8 +62,8 @@ count, which it dates and splits between advertisements and other URLs.* Here th
 usable — but it is usable *because it was compared*, not because it is a date.
 
 **Expired advertisements stay in the file.** Of the ten oldest, five have a
-`validThrough` in the past. `--live` drops them; without it everything is
-returned and `valid_through` travels with each row.
+`validThrough` in the past. Since #2168 they are counted and never emitted,
+with or without `--live`.
 
 **The file is served oldest-first, and the adapter sorts newest-first.** Left as
 served, `--limit 4` returned the four oldest — all expired — so

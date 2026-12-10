@@ -86,6 +86,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.ekonomikibris.com"
@@ -386,6 +387,10 @@ def cmd_jobs(a):
     ordre = {r["id"]: n for n, r in enumerate(flux)}
     lignes.sort(key=lambda r: ordre.get(r["id"], 10 ** 6))
 
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    lignes = [r for r in lignes if opened.keep(None, r["posted"])]
+    note(opened.said())
+
     plafonne = a.max is not None and len(lignes) > a.max
     if plafonne:
         lignes = lignes[:a.max]
@@ -434,6 +439,7 @@ def main(argv=None):
                    help="cap the rows emitted; claims nothing about the board")
     p.add_argument("--feed-only", action="store_true",
                    help="read the feed alone and measure no relation")
+    add_max_age(p)
     a = ap.parse_args(argv)
     if a.cmd == "jobs":
         return cmd_jobs(a)

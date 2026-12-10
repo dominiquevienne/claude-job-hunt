@@ -94,7 +94,6 @@ Verified against the live site on 2026-09-07.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -108,6 +107,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.burundijobs.bi"
@@ -311,8 +311,8 @@ def cmd_list(a):
                                   for u, d in rows]},
                          ensure_ascii=False, indent=1))
         return
-    today = datetime.date.today().isoformat()
-    kept, broken, gone, expired, tenders = [], [], 0, 0, 0
+    kept, broken, gone, tenders = [], [], 0, 0
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     needle = fold(a.search) if a.search else None
     for u, d in rows:
         code, page = get(u)
@@ -331,8 +331,7 @@ def cmd_list(a):
             tenders += 1
             if a.jobs_only:
                 continue
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            expired += 1
+        if not opened.keep(c["valid_through"], c["posted"]):
             continue
         if needle and needle not in fold(c["title"] or ""):
             continue
@@ -341,8 +340,7 @@ def cmd_list(a):
          f"sitemap and no longer on the site.**")
     note(f"{tenders} title(s) read as a procurement notice. The test is "
          f"lexical and French; it is a count, not a verdict.")
-    if a.live:
-        note(f"{expired} dropped on a past `validThrough`.")
+    note(f"{len(kept)} emitted; {opened.said()}")
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{slug_of(u)} ({w})" for u, w in broken[:5]))
@@ -350,9 +348,10 @@ def cmd_list(a):
                       "sitemap_entries": raw, "asked": len(rows),
                       "gone": gone, "kept": len(kept),
                       "unreadable": len(broken), "tender_like": tenders,
-                      "expired_dropped": expired if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "no_closing_date_too_old": opened.old,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken or gone:
         sys.exit(EXIT_PARTIAL)
@@ -384,7 +383,8 @@ def main():
     li.add_argument("--limit", type=int)
     li.add_argument("--search", help="match the title; folds accents")
     li.add_argument("--live", action="store_true",
-                    help="drop ads whose `validThrough` has passed")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--jobs-only", action="store_true", dest="jobs_only",
                     help="drop titles that read as procurement notices. "
                          "**Lexical and French**: it will miss a notice "
@@ -394,6 +394,7 @@ def main():
     li.add_argument("--fetch", action="store_true",
                     help="open each page; without it the listing is the "
                          "sitemap alone, and the sitemap keeps dead entries")
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convocatorias del Gobierno de Puerto Rico (`www.empleos.pr.gov`) — the Registro Central de Convocatorias of the OATRH, the island's public-service job calls, through the Webflow pages the site serves; «Page N of M» printed beside every walk. Issue #441.
+"""Convocatorias del Gobierno de Puerto Rico (`www.empleos.pr.gov`) — the Registro Central de Convocatorias of the OATRH, the island's public-service job calls, through the Webflow pages the site serves; the walk follows the list's own «Next Page» link to its end, and a call past its printed closing date is set aside. Issue #441.
 
   empleos_pr.py list [--pages N] [--limit N]
   empleos_pr.py ad --url <https://www.empleos.pr.gov/convocatorias/<slug>>
@@ -8,8 +8,8 @@ THE ROUTE IS THE PAGE — a Webflow CMS site (Finsweet `cmsload` in pagination m
 `cmsfilter` for the sidebar); every page is a plain GET and the list is what the
 server renders, no API:
 
-  GET /                                   -> 12 convocatorias, the pager «Page 1 of 12» (`aria-label`), the next link `?205b2a0f_page=2`
-  GET /?205b2a0f_page=N                   -> page N, «Page N of 12»
+  GET /                                   -> the first convocatorias, the next link `?205b2a0f_page=2`
+  GET /?205b2a0f_page=N                   -> page N, and its next link while there is one
   GET /convocatorias/<slug>               -> one convocatoria
 
 The list's query key (`205b2a0f`) is read from the page's own «Next Page» link, never
@@ -18,6 +18,18 @@ assumed — a second collection on the same page (the agency select) has its own
 `w-condition-invisible` is what the site hides (the closing date when the call is
 «Hasta Nuevo Aviso», the maximum salary when none is set, a type that is not set) and
 this adapter does not read it as shown.
+
+**THE «Page N of M» LINE IS GONE (read 2026-12-10).** Until then the pager printed it and it
+was the witness. The site now prints twenty rows a page and a «Next Page» link, and states
+neither a total nor a number of pages: the walk ends where the list's own pager has no next
+link, and that end is the witness. A page that brings nothing new is a fault. Where the
+line is printed again it is read and checked, as before.
+
+**A CALL PAST ITS CLOSING DATE IS NOT EMITTED**; it is counted on the run line. «Hasta Nuevo
+Aviso» (until further notice) is the site's own wording for an open call, and the page gives
+no posting date to judge it by: those are emitted and counted apart. The minimum salary is
+now an ANNUAL figure on the rows read (`SalarioMinimoAnual`); the monthly one is read when
+the row fills it.
 
 Measured 2026-09-13 23:3x UTC by the declared client: «Page 1 of 12», 12 a page,
 page 2 «Page 2 of 12», page 12 «Page 12 of 12» with 12 rows — 144 in the register;
@@ -40,6 +52,7 @@ in the page footer are the office's, not a posting's, and they are dropped.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -58,7 +71,10 @@ HOST = "www.empleos.pr.gov"
 BASE = f"https://{HOST}"
 DETAIL_RE = re.compile(r"^https?://www\.empleos\.pr\.gov/convocatorias/([A-Za-z0-9._-]+)/?$")
 PAGE_RE = re.compile(r'aria-label="Page (\d+) of (\d+)"')
-NEXT_RE = re.compile(r'href="\?([0-9a-f]+)_page=(\d+)"[^>]*aria-label="Next Page"')
+NEXT_RE = re.compile(r'href="\?([0-9a-f]+)_page=(\d+)"[^>]*aria-label="Next Page"([^>]*)>')
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+DATE_RE = re.compile(r"^(%s)\s+(\d{1,2}),\s+(\d{4})$" % "|".join(MONTHS))
+TZ_PR = datetime.timezone(datetime.timedelta(hours=-4))   # Puerto Rico keeps UTC-4 all year
 ITEM_RE = re.compile(r'<div[^>]*role="listitem"[^>]*class="conv-collection-item[^"]*"[^>]*>(.*?)<div id="hiddein-fields"[^>]*>(.*?)</div>\s*</div>', re.S)
 INVISIBLE = "w-condition-invisible"
 
@@ -138,10 +154,37 @@ def stated(body):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-def next_key(body):
-    """The list's query key, read off the page's own «Next Page» link."""
-    m = NEXT_RE.search(body or "")
-    return m.group(1) if m else None
+def next_link(body):
+    """(key, page) of the LIST's own «Next Page» link, or None when the list has no next page.
+
+    The page carries a second collection (the agency select) with a pager and a key of its
+    own: on the register's last page it is the only «Next Page» left, so the link is looked
+    for between the last call and whatever collection comes after it — never on the whole page.
+    """
+    body = body or ""
+    at = body.rfind("conv-collection-item")
+    if at < 0:
+        return None
+    tail = body[at:]
+    first = tail.find("w-pagination-wrapper")
+    if first < 0 or "w-dyn-items" in tail[:first]:
+        return None
+    second = tail.find("w-pagination-wrapper", first + 1)
+    m = NEXT_RE.search(tail[first:second if second > 0 else len(tail)])
+    return (m.group(1), int(m.group(2))) if m and visible(m.group(3)) else None
+
+
+def closing_day(s):
+    """«December 22, 2026» → a date; «Hasta Nuevo Aviso», nothing, or another form → None."""
+    m = DATE_RE.match((s or "").strip())
+    try:
+        return datetime.date(int(m.group(3)), MONTHS.index(m.group(1)) + 1, int(m.group(2))) if m else None
+    except ValueError:
+        return None
+
+
+def today():
+    return datetime.datetime.now(TZ_PR).date()
 
 
 def money(s):
@@ -161,7 +204,8 @@ def rows(body):
         slug = link.group(2)
         closing = shown(card, "class", "item-data fecha-cierre")   # the date block when it is shown; the «Hasta Nuevo Aviso» block is shown instead when the date is not
         piloto = bool(re.search(r'con-item="plan-piloto"(?![^>]*%s)' % INVISIBLE, card))
-        smin = money(shown(hidden, "class", "salario-minimo"))
+        monthly = money(shown(hidden, "class", "salario-minimo"))
+        smin = monthly or money(shown(hidden, "class", "salariominimoanual"))
         out.append({
             "source": "empleos_pr", "country": "PR", "ledger_id": f"empleos_pr:{slug}", "id": slug,
             "url": f"{BASE}/convocatorias/{slug}",
@@ -173,7 +217,7 @@ def rows(body):
             "closing": closing,                                          # «September 30, 2026» as printed, or «Hasta Nuevo Aviso»
             "pilot_plan": piloto,
             "salary_min": smin, "salary_currency": "USD" if smin else None,
-            "salary_period": "MONTH" if smin else None, "salary_unit_stated": bool(smin),   # the detail's own label «Salario Mínimo Mensual»
+            "salary_period": ("MONTH" if monthly else "YEAR") if smin else None, "salary_unit_stated": bool(smin),   # the detail's own labels «Salario Mínimo Mensual» / «… Anual»
             "language": "es",
         })
     return out
@@ -183,45 +227,55 @@ def cmd_list(a):
     code, body = request(BASE + "/")
     if code != 200:
         die(f"{BASE}/: HTTP {code}", EXIT_PARTIAL)
+    if not rows(body):
+        die(f"{BASE}/: 200 ({len(body)} characters) without one convocatoria this reader knows — not read as an empty register.", EXIT_PARTIAL)
     s = stated(body)
-    if s is None:
-        if not rows(body):
-            note("no «Page N of M» pager and no convocatoria on the page — the register shows nothing.")
-            return
-        die(f"{BASE}/: convocatorias on the page and no «Page N of M» pager — the count line changed; a walk without it is not compared.", EXIT_PARTIAL)
-    pages_stated = s[1]
-    key = next_key(body)
-    out, seen, pageno = [], set(), 1
+    out, seen, closed, pageno, more = [], set(), 0, 1, None
     while True:
+        new = 0
         for r in rows(body):
             if r["id"] in seen:
                 continue
             seen.add(r["id"])
+            new += 1
+            day = closing_day(r["closing"])
+            if day and day < today():
+                closed += 1
+                continue
             out.append(r)
-        if pageno >= pages_stated:
+        if pageno > 1 and not new:
+            die(f"{BASE}/?{key}_page={pageno}: asked for page {pageno}, and every call on it was already read — the page did not turn.", EXIT_PARTIAL)
+        more = next_link(body)
+        if s and more is None and pageno < s[1]:
+            die(f"{BASE}/: page {pageno} of {s[1]} and no «Next Page» link to read the list's key from.", EXIT_PARTIAL)
+        if more is None:
             break
         if a.pages and pageno >= a.pages:
             break
         if a.limit and len(out) >= a.limit:
             break
-        if not key:
-            die(f"{BASE}/: page {pageno} of {pages_stated} and no «Next Page» link to read the list's key from.", EXIT_PARTIAL)
+        key, following = more
+        if following != pageno + 1:
+            die(f"{BASE}/: page {pageno} names page {following} as its next — the walk would skip or loop.", EXIT_PARTIAL)
         pageno += 1
         code, body = request(f"{BASE}/?{key}_page={pageno}")
         if code != 200:
             die(f"{BASE}/?{key}_page={pageno}: HTTP {code}", EXIT_PARTIAL)
         now = stated(body)
-        if now is None or now[0] != pageno:
+        if (s or now) and (now is None or now[0] != pageno):
             die(f"{BASE}/?{key}_page={pageno}: asked for page {pageno}, the pager says {now!r} — the page did not turn.", EXIT_PARTIAL)
     emitted = out[:a.limit] if a.limit else out
     for r in emitted:
         print(json.dumps(r, ensure_ascii=False))
     n = len(emitted)
-    bounded = (a.pages and pageno < pages_stated) or (a.limit and a.limit < len(out))
-    if bounded:
-        note(f"{th(n)} emitted over {pageno} of the {pages_stated} page(s) the site states — walked by request (--pages/--limit), not a shortfall.")
+    open_ended = sum(1 for r in emitted if closing_day(r["closing"]) is None)
+    aside = f"{th(len(seen))} read, {th(closed)} set aside past their closing date; {th(open_ended)} of the emitted carry no closing date («Hasta Nuevo Aviso») and the list gives no posting date to judge them by"
+    if more is not None or (a.limit and a.limit < len(out)):
+        of = f" of the {s[1]} page(s) the site states" if s else " page(s)"
+        note(f"{th(n)} emitted over {pageno}{of} — walked by request (--pages/--limit), not a shortfall. {aside}.")
     else:
-        note(f"{th(n)} emitted over {pageno} page(s), site states {pages_stated} page(s) — every page walked; the site states no total, the pages are the witness.")
+        states = f"site states {s[1]} page(s)" if s else "the site states no total and no number of pages"
+        note(f"{th(n)} emitted over {pageno} page(s), {states} — every page walked, to the one without a «Next Page» link. {aside}.")
 
 
 def section(body, heading):
@@ -261,7 +315,8 @@ def cmd_ad(a):
         "source": "empleos_pr", "country": "PR", "ledger_id": f"empleos_pr:{slug}", "id": slug, "url": a.url,
         "title": title,
         "employer": shown(body, "fs-cmsfilter-field", "entidad-gubernamental"),
-        "region": shown(body, "fs-cmsfilter-field", "region-pueblo"),
+        "region": shown(body, "fs-cmsfilter-field", "region-pueblo") or "; ".join(
+            t for t in (text(x) for x in re.findall(r'<div[^>]*class="item-label-multimun"[^>]*>(.*?)</div>', body, re.S)) if t) or None,   # a call for several municipalities lists them, and leaves the single field empty
         "call_number": shown(body, "fs-cmsfilter-field", "numero-convocatoria"),
         "call_type": shown(body, "fs-cmsfilter-field", "tipo-convocatoria"),
         "occupational_group": shown(body, "fs-cmsfilter-field", "grupo-ocupacional"),
@@ -280,9 +335,9 @@ def cmd_ad(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Convocatorias del Gobierno de Puerto Rico — the OATRH's central register, through the Webflow pages the site serves; «Page N of M» beside every walk; the State's agencies are the employers. Issue #441.")
+    p = argparse.ArgumentParser(description="Convocatorias del Gobierno de Puerto Rico — the OATRH's central register, through the Webflow pages the site serves; the walk followed to the last «Next Page» link; the State's agencies are the employers. Issue #441.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    l_ = sub.add_parser("list", help="the active convocatorias, 12 a page, 3 s apart, 20 pages unless told otherwise")
+    l_ = sub.add_parser("list", help="the active convocatorias, one page every 3 s, 20 pages unless told otherwise; those past their closing date set aside and counted")
     l_.add_argument("--pages", type=int, default=20)
     l_.add_argument("--limit", type=int)
     l_.set_defaults(fn=cmd_list)
