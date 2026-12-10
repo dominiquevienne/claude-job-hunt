@@ -1216,7 +1216,8 @@ the user's — for that board, in their own workspace, in their own name.*
 2. **That the key exists** — `boards.<board>.override_robots: true` — and
    what it does: the run reads the refused route anyway, says so on every
    run (the banner of `shared/robots-policy.md`, what is crossed before what
-   it costs), one request at a time, and stops on the first block.
+   it costs), repeats it in the report of every scan that crosses the
+   refusal, one request at a time, and stops on the first block.
 3. **That the user sets it in their own name** — the address that gets
    blocked is theirs; the act contradicts the site's rules file, and they
    answer for it. **The flow does not recommend it, does not pre-tick it,
