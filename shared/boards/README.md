@@ -512,7 +512,6 @@ board being covered and a card naming it.
 | Njuškalo (Croatia) | `njuskalo.md` | **Browser route 2026-12-08 (#1447): the declared client is sent to a ShieldSquare validator, a real browser tab is served `/posao` directly: «145 oglasa».** | — |
 | Oglasnik (Croatia) | `oglasnik-hr.md` | **Browser route 2026-12-08 (#1448): the declared client gets a Cloudflare challenge, a real browser tab is served `/ponuda-poslova` directly — «Prikazujemo 36 od 36».** | — |
 | PickJobs (Croatia) | `pickjobs.md` | **SHIPPED 2026-12-07 as `pickjobs.py` (#1449): the Croatian list through the XHR route its pager calls, to the `total_pages` it returns — 412 of 412 pages, 4087 distinct ads; the sitemap's 5 753 printed, not compared.** Croatian instance only. No contact. No key, no browser | `pickjobs.py` |
-| Student servis, Sveučilište u Zagrebu (Croatia) | `sczg-student-servis.md` | **Measured 2026-12-10: Student jobs of the University of Zagreb — 30 adverts on the list, 13 pages, plain HTTP for the first; no total; ticket adapter #2249.** |
 | Narodne novine, natječaji za radna mjesta (Croatia) | `narodne-novine-oglasi.md` | **Measured 2026-12-10: The official gazette's vacancies — 99 notices in the issue of 9 December 2026, as a PDF, plain HTTP; ticket adapter #2250.** |
 | CSZ, zapošljavanje u državnoj službi (Croatia) | `csz-hr.md` | **Measured 2026-12-10: The State civil service's recruitment portal — an application shell: 0 vacancies in the HTML read; ticket adapter #2251.** |
 | Studentski-poslovi.hr (Croatia) | `studentski-poslovi.md` | **Measured 2026-12-10: A student jobs board — «505 aktivnih oglasa» stated; its search is refused in writing, other lists are not; ticket adapter #2252.** |
@@ -1103,6 +1102,7 @@ board being covered and a card naming it.
 | Jora Australia | `jora-au.md` | **Measured 2026-12-08 (#1846): `Disallow: /` to `*`, closed in writing to every route** | — |
 | PNGworkForce.com (Papua New Guinea) | `pngworkforce.md` | **Adapter `pngworkforce.py` SHIPPED 2026-12-08 (#1844): the 150 latest and the 96 category pages, merged on the id — 212 vacancies; no total is stated, 149 of the 150 latest are in the categories**; no vacancy page, no redirect, no summary | — |
 | Department of Personnel Management (Papua New Guinea) | `dpm-pg.md` | **Measured 2026-12-08 (#1843): the public service publishes no vacancy online — one «Vacancy Gazette» entry, no file, no date; to be remeasured** | — |
+| Student servis, Sveučilište u Zagrebu (Croatia) | `sczg-student-servis.md` | **Shipped — #2249, student jobs of the University of Zagreb's student centre (a student's contract is required): 461 adverts stated and 461 read on 2026-12-10, 377 still open.** The whole public list in five requests; the contacts and the text are never asked for. Place and pay are as the employer typed them. Filters by category and word. No key, no browser, no login; 2 s between requests |
 | *your board here* | — | See *Writing an adapter* below |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
