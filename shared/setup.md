@@ -1309,6 +1309,7 @@ address and its date are on the card):
 | `letudiant-fr.md` | § 6 |
 | `lesjeudis.md` | § 6.3 |
 | `jooble-fr.md` | § 4 m) |
+| `roberthalf-fr.md` | § 5 (f) |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
