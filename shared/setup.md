@@ -1347,6 +1347,7 @@ address and its date are on the card):
 | `myjobsfiji.md` | the paragraph on intellectual property |
 | `jobvite.md` | the paragraph on proprietary rights |
 | `manpower-fr.md` | article 6.4 |
+| `buscojobs.md` | § 8 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

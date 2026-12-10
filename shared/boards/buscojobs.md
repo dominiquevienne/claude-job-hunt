@@ -9,6 +9,26 @@
 <!-- countries: VE UY PR PY BO NI DO EC GT PA AR CL CO ES BR PT HN SV CR MX PE -->
 <!-- content: measured · **every one of the 22 hosts read on 2026-09-13 (23:31–23:47 UTC) served its listing page with `__NEXT_DATA__` and a stated count; Paraguay walked to the count — 41 emitted over 3 pages, site states 41, equal; one ad read**; the counts per front are in the script's docstring (VE 6 262, UY 1 943, PR 8 901, …, ES 2 858 489, BR 1 556 164, MX 1 646 877); a burst of 21 fronts in 80 s was answered by an AWS WAF challenge on five of them, and 30 s spacing was served seven of seven five minutes later · 2026-09-13 -->
 <!-- witness: the payload's own `resultadosIniciales.count`, read on the first page of every walk and printed beside the emitted count — «N emitted over P page(s), site states N (CC) — equal», exit 6 on a gap; the default walk is bounded (`--pages 10`) and says so, `--all` walks to the count and is compared · 2026-09-13 -->
+<!-- terms: forbids-automation · § 8 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 8:
+
+> «Queda expresamente prohibido el uso de robots, spiders, scrapers, crawlers, scripts automatizados, o cualquier otro sistema, mecanismo o procedimiento automatizado para acceder, indexar, recopilar, extraer, descargar, almacenar o reproducir, total o parcialmente, los contenidos del Portal»
+
+In English: robots, spiders, scrapers, crawlers, automated scripts or any other automated system, mechanism or procedure to access, index, collect, extract, download, store or reproduce the contents of the portal, in whole or in part, are expressly forbidden.
+
+<https://ve.buscojobs.com/paginas/terminos>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: read on the Venezuelan site only; the other countries of this card are the same publisher's and go off with it.
+
+**Off by default.** Until the user writes `boards.buscojobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `buscojobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **One Next.js application — the same `buildId` `5d4757de…` on every front
 read — serving twenty-one national job boards under twenty-two hostnames,
