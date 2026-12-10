@@ -77,6 +77,32 @@ class TheTileCardGivesEachFieldFromItsOwnBlock(unittest.TestCase):
         r = json.loads(out.getvalue())
         self.assertEqual((r["country"], r["location"], r["salary_max"], r["salary_unit_stated"]), ("NG", "Lagos", 600000, False))
 
+    def test_ghana_is_the_fourth_host_and_reads_its_own_sitemap_and_listing(self):
+        """#2063. Mutated: the `HOSTS` entry removed, or `AD_RE` back to three hosts -> this case."""
+        mod = self._mod()
+        host, asked = "www.jobberman.com.gh", []
+        self.assertEqual(sorted(mod.HOSTS), ["www.brightermonday.co.ke", "www.brightermonday.co.ug", "www.jobberman.com", host])
+        child = f"https://{host}/sitemap-listings-admin-en.xml"
+
+        def get(url):
+            asked.append(url)
+            if url.endswith("index-en.xml"):
+                return 200, f"<sitemapindex><sitemap><loc>{child}</loc><lastmod>2026-12-09T16:00:00+00:00</lastmod></sitemap></sitemapindex>"
+            if url == child:
+                return 200, f"<urlset><url><loc>https://{host}/listings/senior-mechanic-mgxnxr</loc><lastmod>2026-12-09T11:00:00+00:00</lastmod></url></urlset>"
+            return 200, "<p>2,012 Jobs Found</p><main>" + self.NAIRA.replace("www.jobberman.com/", host + "/") + "</main>"
+        mod.get = get
+        for fn, ident in ((mod.cmd_sitemap, "mgxnxr"), (mod.cmd_recent, None)):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                fn(argparse.Namespace(host=host, pages=1, limit=None, since=None))
+            r = json.loads(out.getvalue())
+            self.assertEqual((r["country"], r["source"], r["ledger_id"]), ("GH", "jobberman-gh", "jobberman-gh:" + r["id"]))
+            self.assertIn("2 012", err.getvalue())
+            if ident:
+                self.assertEqual(r["id"], ident)
+        self.assertTrue(all(u.startswith(f"https://{host}/") for u in asked), asked)
+
 
 if __name__ == "__main__":
     unittest.main()

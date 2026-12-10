@@ -1,0 +1,21 @@
+# Board measurement — Kariyer Kapısı, kamu işe alım (`kariyerkapisi.gov.tr`, Turkey): the Presidency's public-recruitment portal — **the list page is served, 0 notices in its HTML**
+
+<!-- verified: 2026-12-10 -->
+
+<!-- hosts: kariyerkapisi.gov.tr -->
+<!-- script: none -->
+<!-- countries: TR -->
+<!-- content: indeterminate · **`/isealim` (200, 18 791 B, 07:19:45 UTC) carries 0 notices in its HTML: the list is filled by script. `/RSS/RssLinkiAl` is a form that builds feed addresses, not a feed** · 2026-12-10 -->
+<!-- witness: none — no notice was read · 2026-12-10 -->
+
+**What it is:** The Turkish State's recruitment portal (Human Resources Office of the Presidency).
+
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+
+**Traps:**
+- **An RSS builder exists.** What it produces was not asked: no address was composed.
+- The next measure is one real tab, without a sign-in; applications go through e-Devlet, never opened.
+
+**Ticket:** #2128 (adapter).
+
+**Never:** an account, a CV or a job-seeker section, a contact.
