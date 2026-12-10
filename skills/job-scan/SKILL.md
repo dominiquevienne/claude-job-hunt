@@ -245,6 +245,13 @@ this skill owns the scoring, the ledger and the reporting.
   the `board-request` report and prints its `REPORT` line, exactly as a
   script run does. LinkedIn's health check (`shared/boards/linkedin.md`) runs
   first; this line records its outcome.
+- **The list is older than the sweep** — the adapter exits `5`, which
+  `checked_run.py` classes `partial_degradation`. Keep the rows, and take the
+  fresh route its card gives. jobup has one: the same searches in the user's
+  Chrome (`shared/boards/jobup.md`, *When the list is stale*). Without Chrome,
+  **tell the user in the report** how old the list is, that the latest
+  advertisements of that board are missing, and that jobs.ch does not cover
+  them. This state of jobup is documented (#2102): do not file it again.
 - **Adapter present but the board fails anyway** — the search page loads and
   nothing extracts, a selector no longer matches, a login wall or consent gate
   appeared, the URL recipe 404s → **skip that board, keep sweeping the others,
@@ -402,8 +409,9 @@ published the answer on the same row. #136.
 
 ### Two brands, one platform: expand the id before you compare it
 
-**`jobup.ch` and `jobs.ch` are one platform under two names, and they publish
-the same posting under the same UUID.** One adapter serves both; the ledger id
+**`jobup.ch` and `jobs.ch` are one platform under two names, and a posting that
+is on both carries the same UUID.** Neither contains the other: 59.7 % of jobup's
+advertisements were on jobs.ch on 2026-12-10 (`shared/boards/jobup.md`). One adapter serves both; the ledger id
 is `<brand>:<uuid>`, so the *same advertisement* reaches step 3 as
 
 ```
