@@ -232,11 +232,13 @@ def cmd_list(a, get=None, today=None):
             no_country += not rec["country"]
             print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False), flush=True)
             emitted += 1
-        if stop or not more:
+        if stop:
             break
         if here != n:
-            bad_pages.append(n)
-            note(f"{url}: the pager marks page {here} — the walk is not where it thinks it is, and stops here.")
+            bad_pages.append(n + 1)
+            note(f"{url}: the pager marks page {here} — whether a page {n + 1} exists is not established; the walk stops here.")
+            break
+        if not more:
             break
         if a.pages and n >= a.pages:
             stop = f"--pages {a.pages}"
