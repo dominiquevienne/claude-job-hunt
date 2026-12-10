@@ -10,7 +10,7 @@ caller as not read.
 
 **The first silence, 403 or 429 stops the requests**: the host no longer answers or no longer wants us, and the rest of a
 list is a burden to it. `get` then answers `(0, "")` to every address without sending anything, so the caller emits what it has
-read, counts the rest as not read and ends on 6. (2026-12-10: a ministry fell silent, and the run went on for eleven minutes.)
+read, counts the rest as not read and ends on 6.
 
 `scrub` takes an e-mail or a telephone out of a string and leaves a marker, which `declare` reads back: a
 record says what left IT, never what the board carries in general.
