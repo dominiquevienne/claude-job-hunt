@@ -5,6 +5,7 @@
 <!-- hosts: www.infopraca.pl -->
 <!-- script: infopraca.py -->
 <!-- countries: PL DE NL AT BE CH NO DK FI IS SE FR AE GB LI CY -->
+<!-- terms-read: no-clause · https://www.infopraca.pl/regulamin · 2026-12-10 -->
 <!-- content: measured · **`infopraca.py list`, 2026-12-10 07:39:00–08:08:10Z, exit 0: 872 pages of 17 regions, 0 unread; 15 561 cards, 15 553 distinct adverts next to the 15 556 the site states; 15 537 emitted, 16 set aside as not updated since 2026-10-11, 781 repeats counted, 140 with no country established. Country of the emitted: PL 12 827, DE 1 373, NL 809, AT 152, BE 75, CH 66, NO 27, DK 22, FI 11, IS 10, SE 9, FR 8, AE 3, GB 3, LI 1, CY 1.** · 2026-12-10 -->
 <!-- content: measured · **the whole list without the region filter, 2026-12-10 07:18:39–07:37:14Z: 555 pages, 9 990 cards, 10 748 distinct adverts of the 15 544 stated on page 1; page 556, which the pager names, redirects to 555; the oldest update shown is 2026-11-26** · 2026-12-10 -->
 <!-- witness: «15544 oferty pracy» on `/praca`, 2026-12-10 07:16:18Z; the 17 counts of the region filter on the same page add up to 15 544 · 2026-12-10 -->
