@@ -39,6 +39,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.jobfind.gr"
@@ -62,6 +63,15 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "pla
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobfind-gr", "host": "www.jobfind.gr", "by": "terms", "clause": "§ 4.2 (ε)",
+           "says": "(ε) χρησιμοποιείτε bots, spiders, crawlers ή οποιοδήποτε παρεμφερές εργαλείο πρόγραμμα ή εφαρμογή, ή "
+                   "προβείτε σε οποιαδήποτε ενέργεια που ενδέχεται να υποβάλει ασυνήθιστο ή δυσανάλογο βάρος στα "
+                   "πληροφοριακά μας συστήματα",
+           "means": "the licence does not include the right to use bots, spiders, crawlers or any similar tool, program or "
+                   "application, or to do anything likely to put an unusual or disproportionate load on our systems",
+           "at": "https://www.jobfind.gr/content/GR/Oroi_Hrisis", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -72,6 +82,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:

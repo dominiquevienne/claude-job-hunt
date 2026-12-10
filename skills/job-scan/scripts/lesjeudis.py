@@ -53,6 +53,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _robots  # noqa: E402
 import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
 from _withheld import withheld_a_contact  # noqa: E402
@@ -105,6 +106,12 @@ ADDRESS = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "lesjeudis", "host": "www.lesjeudis.com", "by": "terms", "clause": "§ 6.3",
+           "says": "Ne pas utiliser un logiciel robot ou tout autre procédé automatisé de scraping",
+           "means": "do not use robot software or any other automated scraping process",
+           "at": "https://www.lesjeudis.com/cgu", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"[lesjeudis] {msg}", file=sys.stderr)
     sys.exit(code)
@@ -115,6 +122,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     v = _robots.allowed(parts.netloc, _robots.full_path(parts))
     if v.get("allowed") is False:

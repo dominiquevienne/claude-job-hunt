@@ -9,6 +9,24 @@
 <!-- countries: AE SA QA KW BH OM -->
 <!-- content: measured · **15 681 emitted over 628 pages of 25 and the site states «15,681 Jobs found» — equal**, the pager closing under the reader at 628 (page 629 carried no new row) — `gulftalent.py list` for the UAE edition, 15:01–15:22 UTC; the panel's cached `job_count` said 15 680, one apart, printed beside it and not corrected; the morning's tab had the pager at 627 × 25 · 2026-09-13 -->
 <!-- witness: the pager closing under the reader — «page M+1 answered 404, pager closes at M» printed at the end of every full walk — beside the page's two own figures, the visible «N Jobs found» and the panel's `job_count`, which differed by one on the day (15 681 / 15 680 at 14:57 UTC) and are both printed, neither corrected · 2026-09-13 -->
+<!-- terms: forbids-automation · «Terms» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Terms»:
+
+> «You agree not to develop, support or use software, devices, scripts, robots, or any other means or processes (including but not limited to crawlers, browser plugins and add-ons, or any other technology) to scrape content from GulfTalent, except as an internet search engine»
+
+<https://www.gulftalent.com/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names browser plugins and add-ons too.
+
+**Off by default.** Until the user writes `boards.gulftalent.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `gulftalent.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The Gulf's board, one country edition at a time — `/uae/jobs` and five
 siblings — read by the declared client, which the rules place under `*
