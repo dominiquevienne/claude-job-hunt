@@ -24,8 +24,9 @@ page with a later closing date is missed: the run line says so and counts the ca
 The default reads a declared sample of 5 pages: one request per advert, 2 767 adverts in 60 days that day.
 
 REPOSTS: those 2 767 adverts carry 1 350 distinct titles; the board reposts in bulk, mostly on Sundays, with a
-new id and a new date. So a recent date is not proof of a recent vacancy. And no card showed a closing date
-already past: an undated card can be one whose date has passed.
+new id and a new date. So a recent date is not proof of a recent vacancy. No card showed a board date
+already past, nor any board date on an advert older than 30 days: an advert with a board date seems to leave the
+list when it passes. The ones without stay for good, so the date in their text is what closes them.
 
 ARCHIVED: the board writes «(Archived Vacancy)» in the advert page's `<title>`. Such an advert is counted.
 Not emitted either, and counted: tenders and calls, sales of CVs, scholarships and awards.
