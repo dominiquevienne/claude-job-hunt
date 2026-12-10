@@ -54,6 +54,7 @@ class MotravaySetsAsideTheAdsPastTheirOwnPage(_Runs):
                 jp["validThrough"] = until + "T07:16:37.453456+00:00"
             return 200, f'<script type="application/ld+json">{json.dumps(jp)}</script>'
         mod.get = get
+        mod.robots_verdict = lambda host: {"sweep": True, "reason": ""}
         return self.run_cmd(mod.cmd_jobs, **dict({"limit": None, "details": True, "max_age": 60}, **ns))
 
     def test_past_is_counted_the_last_day_is_open_and_an_undated_one_is_emitted(self):
