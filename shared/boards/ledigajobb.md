@@ -64,6 +64,8 @@ shape, not a rate.
 own id and is emitted.
 
 **Never carried:** the advert's text, and the employer's phone and street address of its
-`JobPosting`; `withheld_fields` names them on an opened advert. Titles are emitted as written:
-two of the walk hold a phone number. The site has no section for tenders, grants or CVs;
+`JobPosting`; `withheld_fields` names them on an opened advert. A telephone or an e-mail written in a
+title is replaced and declared (`title:telephone`). **Adverts posted more than 60 days ago are emitted and
+counted in the run line:** 3 198 of the walk. Each advert has a closing day, but only on its own page; the three
+oldest, opened, were still open. The site has no section for tenders, grants or CVs;
 nothing is set aside as such.

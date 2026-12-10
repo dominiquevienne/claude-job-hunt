@@ -51,8 +51,14 @@ from _ldjson import postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _withheld
 from _withheld import filled, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# Sweden: 7 to 10 national digits after a 0, +46 or 0046
+PHONE_RE = _withheld.phone(r"(?:(?:\+|00)46[\s().\-/]*(?:\(0\))?|0)[1-9](?:[\s().\-/]{0,2}\d){6,9}")
+OLD = 60   # days; counted in the run line, never set aside: the closing day is on the advert, not on the card
 
 HOST = "ledigajobb.se"
 BASE = f"https://{HOST}"
@@ -135,6 +141,16 @@ def text(s):
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
+def scrub(s, field, took):
+    """`s` without its telephones and e-mails; what left is named in `took`. Two titles held one on 2026-12-10."""
+    for what, rx in (("e-mail", MAIL_RE), ("telephone", PHONE_RE)):
+        out = rx.sub(f"[{what} withheld]", s or "")
+        if out != (s or ""):
+            took.append(f"{field}:{what}")
+            s = out
+    return s or None
+
+
 def day(label, today):
     """«Idag», «Igår», «22 apr»: the latest such day that is not after `today`."""
     label = label.lower()
@@ -169,14 +185,17 @@ def cards(page, today):
         placed = [y for x, y in zip(hrefs, names) if y and x.startswith(("/lediga-jobb/", "/loc/", ABROAD))]
         countries = {country(x) for x in hrefs if x.startswith(("/lediga-jobb/", "/loc/lediga-jobb-", ABROAD))}
         posted = day(text(d.group(1)), today) if d else None
+        took = []
+        title, employer = scrub(text(BADGE.sub("", t.group(3))), "title", took), scrub(text(e.group(1)) if e else "", "employer", took)
         out.append({"source": "ledigajobb", "ledger_id": f"ledigajobb:{t.group(2)}", "id": t.group(2),
                     "country": countries.pop() if len(countries) == 1 else None,
-                    "url": wire_url(BASE + htmlmod.unescape(t.group(1))), "title": text(BADGE.sub("", t.group(3))) or None,
-                    "employer": (text(e.group(1)) if e else "") or None,
+                    "url": wire_url(BASE + htmlmod.unescape(t.group(1))), "title": title, "employer": employer,
                     "place": ", ".join(placed) or None,
                     "remote": "Distans" in names, "hours": (text(h.group(1)) if h else "") or None,
                     "sponsored": bool(e and ">Annons<" in e.group(2)),
-                    "posted": posted.isoformat() if posted else None, "_af": bool(AF_LOGO.search(block))})
+                    "posted": posted.isoformat() if posted else None, "_af": bool(AF_LOGO.search(block)), "withheld_fields": took or None})
+        if withheld_a_contact(took):
+            out[-1]["contacts_withheld"] = True
     return out
 
 
@@ -235,7 +254,8 @@ def cmd_list(a, get=None, today=None):
     today = today or datetime.date.today()
     seen, unread, ads_unread = set(), [], []
     n, last, stated, stopped = 1, 1, None, ""
-    count = dict.fromkeys(("emitted", "repeats", "closed", "opened", "same", "undated", "noyear", "noplace", "nocountry", "noemployer", "paid", "af"), 0)
+    count = dict.fromkeys(("emitted", "repeats", "closed", "opened", "same", "undated", "noyear", "noplace", "nocountry", "noemployer", "paid", "af", "old"), 0)
+    cut = (today - datetime.timedelta(days=OLD)).isoformat()
     previous = None
     while n <= last and not stopped:
         url = LIST if n == 1 else f"{LIST}/{n}"
@@ -282,12 +302,14 @@ def cmd_list(a, get=None, today=None):
                         continue
                     more["closes"] = more["closes"].isoformat() if more["closes"] else None
                     more["country"] = more["country"] or rec["country"]
+                    more["withheld_fields"] = (rec["withheld_fields"] or []) + (more["withheld_fields"] or []) or None
                     rec.update(more)
             count["same"] += bool(rec.get("same_as"))
             count["af"] += rec["_af"]
             count["paid"] += rec["sponsored"]
             count["noyear"] += bool(rec.get("_noyear") and not rec["posted"])
             count["undated"] += not rec["posted"]
+            count["old"] += bool(rec["posted"] and rec["posted"] < cut and not rec.get("closes"))
             count["noplace"] += not rec["place"]
             count["nocountry"] += not rec["country"]
             count["noemployer"] += not rec["employer"]
@@ -308,7 +330,7 @@ def report(a, c, stated, read, last, stopped, unread, ads_unread):
          f"{c['repeats']} repeat(s) of an id already seen{f'; stopped by {stopped}' if stopped else ''}. "
          f"The site states {stated if stated is not None else 'no total'}{UNIT if stated is not None else ''}.")
     note(f"of the emitted: {c['undated']} without a posted day ({c['noyear']} whose year the list does not establish), "
-         f"{c['noplace']} without a place, {c['nocountry']} without a country, {c['noemployer']} without an employer.")
+         f"{c['noplace']} without a place, {c['nocountry']} without a country, {c['noemployer']} without an employer; **{c['old']} posted more than {OLD} days ago whose closing day was not read** (--details reads it).")
     note(f"{c['opened']} advert(s) opened, {len(ads_unread)} unread: read {c['emitted']} · same_as {c['same']} (the advert's own "
          f"apply link) · {c['opened'] - c['closed'] - c['same']} opened without such a link · "
          f"{c['emitted'] - (c['opened'] - c['closed'])} not opened, whose `closes`, `positions` and `same_as` are null.")

@@ -106,6 +106,24 @@ Resemontör
         self.assertIn("1 repeat(s)", err)
         self.assertNotIn("stopped", err)
 
+    def test_a_contact_written_in_a_title_is_withheld_and_declared_with_what_the_advert_held(self):
+        for said, left in (("Chaufför 070-000 00 00", "Chaufför [telephone withheld]"), ("Chaufför +46 70 000 00 00", "Chaufför [telephone withheld]"),
+                           ("Chaufför x@example.se", "Chaufför [e-mail withheld]"), ("Säljare 50-100% 2026-2027", "Säljare 50-100% 2026-2027")):
+            with self.subTest(said):
+                card = self.FRESH.replace("\nBelysningsförvaltare\n", f"\n{said}\n")
+                self.assertIn(said, card)
+                _c, (r,), _e, _s = self._run({"/lediga-jobb": card})
+                self.assertEqual((r["title"], bool(r["contacts_withheld"])), (left, "withheld" in left))
+        card = self.FRESH.replace("\nBelysningsförvaltare\n", "\nChaufför 070-000 00 00\n")
+        _c, (r,), _e, _s = self._run({"/lediga-jobb": card, self.URL: self._ad()}, details=1)
+        self.assertEqual(r["withheld_fields"], ["title:telephone", "telephone", "address"])
+
+    def test_an_old_advert_is_emitted_and_counted_while_its_closing_day_is_unread(self):
+        cards = self._card("ce6804", "12 okt") + self._card("a2", "11 okt") + self._card("a3", "10 okt")
+        _c, recs, err, _s = self._run({"/lediga-jobb": cards})
+        self.assertEqual(len(recs), 3)
+        self.assertIn("**1 posted more than 60 days ago whose closing day was not read**", err)
+
     def test_a_stop_is_printed(self):
         pages = {"/lediga-jobb": self._card("a1") + self._card("a2") + self.PAGER.format(2), "/lediga-jobb/2": self._card("a3")}
         code, recs, err, sent = self._run(pages, pages=1)
