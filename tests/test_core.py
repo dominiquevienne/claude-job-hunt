@@ -12675,7 +12675,7 @@ class KariyerKktcSaysZeroWithItsNewestDateAndNeverReadsTheMenu(unittest.TestCase
         rows, err, code = self._run(mod, {mod.FIRST: self._archive("Tüm 0 sonuçları gösteriliyor", []), mod.FEED: self.FEED})
         self.assertIsNone(code, err)
         self.assertEqual(rows, [])
-        self.assertIn("0 open today — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
+        self.assertIn("0 open today among the 3 read in its feed — the archive states 0; the newest posting its feed knows is dated 2024-09-30 (3 in the feed). A zero is the board's state, not a failure.", err)
 
 
 class AngajatMdIsWalkedByOffsetAgainstTheRowCountItStates(unittest.TestCase):
@@ -39916,14 +39916,34 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
         return code, rows, err.getvalue(), sent
 
+    @staticmethod
+    def _site(*members):
+        """The index names its numbered members beside the companies' (2026-12-10, #2233); each answers one of `members`."""
+        base = "https://jobvision.ir/sitemap"
+        site = {f"{base}/jobposts-{n}.xml.gz": m for n, m in enumerate(members, 1)}
+        site[base + ".xml"] = "<sitemapindex>" + "".join(f"<sitemap><loc>{u}</loc></sitemap>" for u in [base + "/companies-1.xml.gz", *reversed(site)]) + "</sitemapindex>"
+        return lambda url: (200, site[url]) if url in site else (404, "")
+
+    def test_every_numbered_member_is_read_in_order_and_a_limit_stops_at_the_one_that_fills_it(self):
+        one, two = self._sitemap([self._url(1, "الف")]), self._sitemap([self._url(2, "ب")])
+        code, rows, err, sent = self._run(self._mod(), ["jobs"], self._site(one, two))
+        self.assertEqual((code, [r["id"] for r in rows]), (0, ["1", "2"]), err)
+        self.assertIn("2 of the 2 member(s)", err)
+        code, rows, err, sent = self._run(self._mod(), ["jobs", "--limit", "1"], self._site(one, two))
+        self.assertEqual(([r["id"] for r in rows], len(sent)), (["1"], 2))
+        self.assertIn("1 of the 2 member(s)", err)
+        code, rows, err, sent = self._run(self._mod(), ["jobs"], lambda url: (200, "<sitemapindex/>"))
+        self.assertEqual((code, rows), (6, []))
+        self.assertIn("a misreading, not an empty board", err)
+
     def test_the_sitemap_is_the_inventory_and_the_images_are_not_adverts(self):
         mod = self._mod()
         sm = self._sitemap([self._url(1468042, "استخدام-دستیار", "2026-08-19T12:31:22Z"),
                             self._url(1468079, "استخدام-بازرس", "2026-09-20T14:34:44Z"),
                             self._url(1468042, "استخدام-دستیار", "2026-08-19T12:31:22Z")])
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, sm))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(sm))
         self.assertEqual(code, 0, err)
-        self.assertEqual(sent, ["https://jobvision.ir/sitemap/jobposts.xml"])
+        self.assertEqual(sent, ["https://jobvision.ir/sitemap.xml", "https://jobvision.ir/sitemap/jobposts-1.xml.gz"])
         self.assertEqual([r["id"] for r in rows], ["1468042", "1468079"])   # the repeat once, the images never
         r = rows[1]
         self.assertEqual((r["ledger_id"], r["url"], r["slug"], r["title_from_slug"], r["lastmod"], r["country"], r.get("contacts_withheld"), r["withheld_fields"]),
@@ -39940,14 +39960,14 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         self.assertIn("the sitemap is the SOURCE, so its own count is not a witness of itself", err)
         self.assertIn("«56,781 آگهی»", err)
         # --since and --limit narrow the read AND say so
-        code, rows, err, sent = self._run(mod, ["jobs", "--since", "2026-09-01"], lambda url: (200, sm))
+        code, rows, err, sent = self._run(mod, ["jobs", "--since", "2026-09-01"], self._site(sm))
         self.assertEqual((code, [r["id"] for r in rows]), (0, ["1468079"]), err)
         self.assertIn("--since 2026-09-01", err)
-        code, rows, err, sent = self._run(mod, ["jobs", "--limit", "1"], lambda url: (200, sm))
+        code, rows, err, sent = self._run(mod, ["jobs", "--limit", "1"], self._site(sm))
         self.assertEqual((code, len(rows)), (0, 1), err)
         self.assertIn("--limit 1 — a bounded read, not the inventory", err)
         # a sitemap that carries no advert is not the inventory
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, self._sitemap(["<url><loc>https://jobvision.ir/jobs/category/accounting</loc></url>"])))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(self._sitemap(["<url><loc>https://jobvision.ir/jobs/category/accounting</loc></url>"])))
         self.assertEqual((code, rows), (6, []), err)
         self.assertIn("not the advert inventory", err)
         code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (404, ""))
@@ -39976,7 +39996,7 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         # of 56 095 slugs fold to nothing, so a slug-derived key would collapse 56 095 adverts into 2 233 keys and
         # the deduplication would DROP the rest with no symptom. Two Persian titles, one Latin, all three kept:
         sm3 = self._sitemap([self._url(11, "استخدام-حسابدار"), self._url(12, "استخدام-برنامه-نویس"), self._url(13, "senior-developer")])
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, sm3))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(sm3))
         self.assertEqual(code, 0, err)
         self.assertEqual([r["ledger_id"] for r in rows], ["jobvision:11", "jobvision:12", "jobvision:13"])
         self.assertEqual(len({r["ledger_id"] for r in rows}), 3, "a key that folds a non-Latin title collides and silently drops adverts")
@@ -40001,7 +40021,7 @@ class AnInventoryReadWhereTheRulesAllowItBecauseEveryQueryStringIsRefused(unitte
         sm2 = self._sitemap([self._url(99, "استخدام-راننده-تماس-09123456789"),
                              self._url(98, "استخدام-منشی-hr@x.example"),
                              self._url(97, "استخدام-منشی-hr-at-x-example")])
-        code, rows, err, sent = self._run(mod, ["jobs"], lambda url: (200, sm2))
+        code, rows, err, sent = self._run(mod, ["jobs"], self._site(sm2))
         self.assertEqual(code, 0, err)
         dump = json.dumps(rows, ensure_ascii=False)
         for hidden in ("09123456789", "hr@x.example"):
@@ -83379,7 +83399,7 @@ class JobsArabSudanHonoursTheSitesOwnNotValidMarkThenTheWindow(unittest.TestCase
         mod = self._mod()
         code, recs, err, sent = self._run(mod, {mod.BASE + mod.LIST: self.NOTVALID + self._old()})
         self.assertEqual((code, recs), (0, []))
-        self.assertIn("**0 open today**", err)
+        self.assertIn("0 open today among the 2 read", err)
         self.assertIn("newest posted 2026-08-02", err)
 
     def test_an_unreadable_first_page_is_a_misreading(self):

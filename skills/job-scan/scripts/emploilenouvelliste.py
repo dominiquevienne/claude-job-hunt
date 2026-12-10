@@ -341,7 +341,9 @@ def cmd_jobs(a):
          + f"; {th(aside['closed'])} set aside as closed (the site's «Clôturée», or a closing date past), "
          + f"{th(aside['old'])} with no closing date and published over {a.max_age} days ago"
          + (f", {th(aside['gone'])} whose page is gone" if aside["gone"] else "")
-         + f"; {th(emitted)} emitted.")
+         + f"; {th(emitted)} emitted."
+         # `checked_run.py` takes a zero for the board's state only with the number of adverts read beside it
+         + (f" 0 open today among the {aside['closed'] + aside['old']} read." if aside["closed"] + aside["old"] and not emitted else ""))
     if stamp:
         note(f"country {stamp} is the user's stamp — the adverts name a commune and a department, not a country.")
 

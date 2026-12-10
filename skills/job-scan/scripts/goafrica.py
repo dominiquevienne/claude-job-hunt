@@ -285,7 +285,9 @@ def cmd_jobs(a):
               f"closing {n['closes']}" if n else
               (f"no advert page read: the newest card, job-{rep['newest_card'][0]}, was posted "
                f"{rep['newest_card'][1]}, before the window" if rep["newest_card"] else "no advert page read"))
-    head = (f"0 open today — {newest}. A zero is the section's state, not a failure."
+    # `checked_run.py` takes a zero for the board's state only with the number of adverts read beside it
+    read = rep["read"] - rep["unreadable"]
+    head = (f"0 open today among the {read} read — {newest}. A zero is the section's state, not a failure."
             if not recs else f"{len(recs)} open advert(s) emitted, {rep['undated_open']} of them without a deadline; {newest}.")
     note(f"{head} The list states {rep['stated']} résultats (every date); {rep['pages']} list "
          f"page(s), {rep['read']} advert page(s) read: {rep['expired']} expired, {rep['undated']} "
