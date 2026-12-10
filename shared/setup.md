@@ -1359,6 +1359,7 @@ address and its date are on the card):
 | `nepalyp.md` | the list of what users must not do |
 | `guyanaindex.md` | the list of what users must not do |
 | `myanmarjoblink.md` | the paragraph on what users agree not to do |
+| `worklinkcy.md` | § 3 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
