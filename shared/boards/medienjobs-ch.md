@@ -17,6 +17,8 @@
 - Dates on the list are relative («vor 5 Stunden»); `JobPosting` gives `datePosted` and `validThrough`.
 - Internships and traineeships are separate types: count them apart.
 
+**Stopped on 2026-12-10: the terms of use.** Read that day at `https://medienjobs.ch/service/agb/`, point 5. Copying content for reuse, «von Hand oder durch Programme (Bots)», is not allowed without express permission, and the operator reserves the right to bill for it. Our reading (`shared/reading-terms.md`): the clause names programs, so it binds the sweep itself. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
+
 **Ticket:** #2202 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.
