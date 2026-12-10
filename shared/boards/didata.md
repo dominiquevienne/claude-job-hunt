@@ -190,3 +190,5 @@ hides.*
   `/fr/`, to establish that the locale paths are translations.
 - **No date exists**, so freshness on this board is unmeasurable from here.
   *A position can sit «Not available» indefinitely and nothing times out.*
+
+**Cache, 2026-12-10:** every page read was 41 to 46 h old. No missing advertisement was found, and the latest dates in the output were from October: no stale list established.

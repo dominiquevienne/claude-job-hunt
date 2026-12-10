@@ -4,6 +4,7 @@ Driven in a child process against a local server, through `_gated.urlopen`: the 
 printed when the process ends, and a stubbed opener would not prove the handler is wired.
 """
 
+import datetime
 import http.server
 import os
 import subprocess
@@ -16,6 +17,7 @@ SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, SCRIPTS)
 import _cache_age  # noqa: E402
 import checked_run  # noqa: E402
+import naydizdes  # noqa: E402
 
 OLD, YOUNG, MUTE, MISS = "377640", "41400", "mute", "miss"     # 104.9 h, 11.5 h
 
@@ -111,6 +113,46 @@ class TheAgeIsSaidForEveryAdapter(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("a.example", said[0])
         self.assertIn("1 of 1", said[0])
+
+
+class ARelativeDateCountsFromThePage(unittest.TestCase):
+    """naydizdes, #2197: «2 hours ago» on a page 88.5 h old."""
+
+    NOW = datetime.datetime(2026, 12, 10, 8, 29, tzinfo=datetime.timezone.utc)
+
+    def setUp(self):
+        kept = list(_cache_age._READS)
+        self.addCleanup(lambda: _cache_age._READS.__setitem__(slice(None), kept))
+        _cache_age.clear()
+
+    def dated(self, age, cached, text):
+        _cache_age._READS.append(("h.example", age, cached))
+        row = {"posted_relative": text, "posted": None}
+        return naydizdes.date_rows([row], _cache_age.produced(self.NOW))[0]
+
+    def test_an_old_page_moves_the_date_back_by_its_age(self):
+        r = self.dated(318526, True, "2 hours ago")
+        self.assertEqual(r["posted_estimated"], "2026-12-06")
+        self.assertEqual(r["posted_relative_as_of"], "2026-12-06T21:00+05:00")
+
+    def test_a_page_from_the_origin_counts_from_now(self):
+        self.assertEqual(self.dated(None, False, "2 days ago")["posted_estimated"], "2026-12-08")
+
+    def test_an_unknown_age_emits_no_date_at_all(self):
+        r = self.dated(None, True, "2 hours ago")
+        self.assertEqual((r["posted_relative"], r["posted_estimated"], r["posted_relative_as_of"]),
+                         (None, None, None))
+
+    def test_the_last_page_read_is_the_one_that_counts(self):
+        self.dated(318526, True, "2 hours ago")
+        self.assertEqual(self.dated(0, True, "yesterday")["posted_estimated"], "2026-12-09")
+
+    def test_an_estimate_is_never_given_as_the_date(self):
+        self.assertIsNone(self.dated(None, False, "2 days ago")["posted"])
+
+    def test_what_names_no_day_gives_none(self):
+        for text in ("last week", "2 weeks ago", "", None, "ago"):
+            self.assertIsNone(_cache_age.estimated_date(text, self.NOW), text)
 
 
 if __name__ == "__main__":

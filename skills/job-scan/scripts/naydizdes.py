@@ -57,8 +57,9 @@ and `imo` is the site's own channel (`call.imo.im/naydizdes`), not an advertiser
 TWO THINGS THE SORTED LISTING CANNOT TELL YOU. Page one shows July and August bulletins in
 October, so its order is not freshness; and the date is RELATIVE only — "1 hour ago",
 "yesterday", "2 days ago" — with no `datetime`, no `datePosted` and no `article:published`
-anywhere on the page. So `posted_relative` is carried AS READ and no absolute date is
-fabricated from it.
+anywhere on the page. So `posted` stays null. **The relative date counts from when the page
+was made, and the host serves pages 88 to 117 h old (#2197, 2026-12-10)**: each row carries
+`posted_relative_as_of`, and `posted_estimated` counts from it, good to about a day.
 
 AN ADVERT IS AN AGENCY BULLETIN. `Listed by: Agency`, and one advertiser (`infosta`) holds
 152 of the 345. On the ONE advert read in full the 15 `•` bullets are the DUTIES of a
@@ -86,6 +87,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -98,6 +100,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+import _cache_age
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.naydizdes.com"
@@ -266,6 +269,25 @@ def listing(body, where):
     return rows, rejected
 
 
+# Turkmenistan keeps UTC+5 all year.
+TZ = datetime.timezone(datetime.timedelta(hours=5))
+
+
+def date_rows(rows, made):
+    """Tie each relative date to the moment its page was made. #2197.
+
+    The host serves pages 88 to 117 h old, on which «2 hours ago» is days old. When the
+    page's age is unknown the relative date means nothing, so it is not emitted. `posted`
+    stays null: the estimate is good to about a day, and it is named as an estimate."""
+    local = made.astimezone(TZ) if made else None
+    for r in rows:
+        r["posted_estimated"] = _cache_age.estimated_date(r["posted_relative"], local)
+        r["posted_relative_as_of"] = local.isoformat(timespec="minutes") if local else None
+        if local is None:
+            r["posted_relative"] = None
+    return rows
+
+
 def breadcrumb(body):
     """The advert's own declared category, from its only JSON-LD block."""
     for blob in LD_RE.findall(body):
@@ -326,6 +348,7 @@ def advert(url):
         "host_gates_contacts": bool(gated),
     }
     # Bullets, because an advert here is an agency BULLETIN and may carry several openings.
+    date_rows([out], _cache_age.produced())
     if full:
         out["bullets"] = full.count("•")
     # DERIVED from what was actually present, and ABSENT when nothing was: we drop the
@@ -362,6 +385,7 @@ def cmd_list(a):
             heading, declared = section_count(body)
             last = max((int(x) for x in PAGER_RE.findall(body)), default=1)
         got, bad = listing(body, url)
+        date_rows(got, _cache_age.produced())
         rejected += len(bad)
         if not got:
             end = f"page {n} carried no advert this adapter would emit"
@@ -408,8 +432,8 @@ def cmd_list(a):
              "the field of activity and `Listed by` need `--details`, which costs one request "
              "per advert at 5 s apart. **`Listed by: Agency` and bullet lists mean a count of "
              "adverts is not a count of openings, and `Location` is the advertiser's field — one advert read in full put its post in Balkan while its field said Ashgabat.**")
-    note("no absolute date anywhere: `posted_relative` is carried AS READ and `posted` stays "
-         "null. **The listing's order is not freshness — page one shows July and August "
+    note("no absolute date anywhere: `posted` stays null, `posted_relative` counts from "
+         "`posted_relative_as_of` and `posted_estimated` is good to about a day. **The listing's order is not freshness — page one shows July and August "
          "bulletins in October.**")
 
 
