@@ -5,6 +5,10 @@
 <!-- hosts: swissdevjobs.ch -->
 <!-- script: swissdevjobs.py -->
 <!-- countries: CH -->
+**2026-12-10 (#2167) — a posting active for more than 60 days is no longer emitted** (`--max-age`),
+only counted: the list gives no closing date and holds postings of 2024. `--posted-within-days`,
+when given, is the limit instead. Live run 08:22:29Z: 185 postings, 61 older, 124 emitted.
+
 **Re-verified 2026-09-02**: **177 of 177 postings kept**, against 172 recorded earlier.
 
 Swiss tech and software roles. **A real multi-employer board**, unlike the

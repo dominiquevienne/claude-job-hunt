@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Government of Timor-Leste — the portal's «Recruitment» category (`timor-leste.gov.tl/?cat=44`): each entry is a dated document the government publishes (a PDF, sometimes an image) with its own summary; the category states no count, so the walk follows the pager until a page carries no entry, and prints what it read. Issue #685.
 
-  timorlestegov.py jobs [--lang en] [--country-code TL] [--max-pages N]     the category (1 request a page, 3 pages on 2026-09-21)
+  timorlestegov.py jobs [--lang en] [--country-code TL] [--max-pages N] [--max-age 60]     the category (1 request a page, 3 pages on 2026-09-21)
 
 WHAT IT IS. `timor-leste.gov.tl` is the Government of Timor-Leste's portal (WordPress, a theme of
 its own); its **Recruitment** category is where ministries, courts and state projects publish their
@@ -24,8 +24,9 @@ previous page's addresses ends it (exit 6).
 
 **What the category holds is what the government filed under it**: calls for applications for
 judges, consultants and project staff, and occasionally a tender or a contest. The adapter does
-not second-guess the ministry's filing — it emits the entries and says the category is the
-board's own.
+not second-guess the ministry's filing — it says the category is the board's own. **But the category
+is an archive without a closing date: an entry published more than `--max-age` days ago (60; #2167)
+is counted and not emitted.**
 
 **WITHHELD:** e-mail addresses and telephone numbers in the summaries («[e-mail withheld]» /
 «[telephone withheld]»), the editor's file-size string kept as read; `contacts_withheld` only when a
@@ -59,6 +60,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact, is_date
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "timor-leste.gov.tl"
@@ -189,7 +191,8 @@ def record(key, f, stamp):
     return _emis
 
 
-def cmd_jobs(a):
+def cmd_jobs(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     lang = (a.lang or "en").strip().lower()
     if not re.match(r"^[a-z]{2}$", lang):
         die(f"--lang {a.lang}: two letters (en, pt, tt)")
@@ -222,13 +225,17 @@ def cmd_jobs(a):
             rows.append(record(k, f, stamp))
         if a.max_pages and page >= a.max_pages:
             break
-    for r in rows:
+    live = [r for r in rows if o.keep(None, r["published"])]
+    for r in live:
         print(json.dumps(r, ensure_ascii=False))
+    if rows:
+        note((f"{th(len(live))} emitted" if live else "**0 open today** (the category is an archive, this is its state): 0 emitted")
+             + f" of {th(len(rows))} read; " + o.said())
     if not rows:
         note("0 entries — the category's first page carries none (200); not an error.")
     else:
         end = f"page {empty_at} carried none — the walk's end" if empty_at else f"stopped by --max-pages at page {page}"
-        note(f"{th(len(rows))} entries emitted over {th(page - (1 if empty_at else 0))} page(s); {end}. The category states no count: what it lists is the board.")
+        note(f"{th(len(rows))} entries {'read' if o.old else 'emitted'} over {th(page - (1 if empty_at else 0))} page(s); {end}. The category states no count: what it lists is the board.")
     if stamp:
         note(f"country {stamp} is the user's stamp — the category states no country.")
     note("the documents themselves are never downloaded; contacts in the summaries scrubbed.")
@@ -241,6 +248,7 @@ def main(argv=None):
     j.add_argument("--lang", default="en", help="the portal's language (en, pt, tt) — default en")
     j.add_argument("--country-code", dest="country_code", metavar="ISO2", help="STAMP a country on every record (the category states none)")
     j.add_argument("--max-pages", dest="max_pages", type=int, default=0, help="stop after N pages (0 = until a page carries no entry)")
+    add_max_age(j)
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args(argv)
     a.fn(a)

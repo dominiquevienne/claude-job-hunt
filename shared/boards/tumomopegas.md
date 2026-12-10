@@ -11,6 +11,10 @@
 <!-- witness: the list's own «37 Empleos», printed on the server and read by `tumomopegas.py list` beside the walk; 10 + 10 + 10 + 7 = 37 on the day, equal · 2026-09-16 -->
 <!-- route: http · 37 · 2026-09-16 -->
 
+**2026-12-10 (#2167) — an ad posted more than 60 days ago is no longer emitted** (`--max-age`), only
+counted: the board writes no closing date. The shortfall against the site's count is judged on the
+ads read. Live run 08:22:29Z, one page: 10 ads, 9 older, 1 emitted.
+
 **Issue #432 (opened under #411, Bolivia searched on 2026-09-13). Measured
 2026-09-16 06:15–06:17 UTC by the declared client, the guard on the exact
 path first, `bin/fetch-body.py`; the script exercised on the same minutes.**

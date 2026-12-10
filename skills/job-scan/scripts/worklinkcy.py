@@ -10,6 +10,11 @@ WHAT IT IS. A bilingual board (`/tr/`, `/en/`). Northern Cyprus's other named bo
 THE RULES. `www.worklinkcy.com` serves its rules file (`state: read`, `certain: True`) on `/`,
 `/tr/jobs` and `/tr/feed/jobs`, and writes **no Crawl-delay**; 2 s are ours.
 
+**2026-12-10 (#2163): THE SITE WAS REDONE, AND THE PAGER NOW ADVANCES.** The addresses lost their
+language (`/jobs/<slug>`, `/jobs?page=N`, `/feed/jobs`); pages 1 to 3 gave 12, 12 and 8 adverts, which
+are the 32 the page states. The walk follows the pages; the feed gives its dates. What follows is the
+reading of 2026-10-01.
+
 **THE PAGER IS CLAMPED, AND IT ADVERTISES PAGES IT WILL NOT SERVE.** *`?page=2`, `?page=3` and
 `?page=4` each return the SAME 12 slugs and the same «&nbsp;Showing 1 – 12 of 28 results&nbsp;».* The page
 renders pager links, which is what made the 2026-09-18 reading record «&nbsp;pager `?page=2`,
@@ -82,14 +87,15 @@ from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.worklinkcy.com"
-LISTE = "/tr/jobs"
-FLUX = "/tr/feed/jobs"
+LISTE = "/jobs"          # the language prefix left the addresses (2026-12-10, #2163)
+FLUX = "/feed/jobs"
+MAX_PAGES = 60
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d")
-SLUG_RE = re.compile(r"/(?:tr|en)/jobs/([a-z0-9][a-z0-9-]{2,})")
+SLUG_RE = re.compile(r"worklinkcy\.com(?:/(?:tr|en))?/jobs/(?!apply\b|create\b)([a-z0-9][a-z0-9-]{2,})")
 ENONCE_RE = re.compile(r"(\d+)\s*[–-]\s*(\d+)\s+of\s+(\d+)\s+results", re.I)
 LD_RE = re.compile(r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 ITEM_RE = re.compile(r"<item>(.*?)</item>", re.S)
@@ -247,10 +253,11 @@ def record(slug, ld, flux_date, origine, stamp):
 
 
 def du_pager(a):
-    """La page 1, et la PREUVE que le pager ne bouge pas.
+    """Les pages dans l'ordre, jusqu'au total annonce ou jusqu'a une page qui n'apporte rien.
 
-    On demande la page 2 une fois : si elle rend les memes identifiants, le pager est
-    verrouille et on s'arrete la — *un pager qu'on VOIT n'est pas un pager qui avance.*
+    Le pager etait VERROUILLE le 2026-10-01 (la page 2 rendait la page 1) ; il avance depuis
+    (2026-12-10 : 12, 12 puis 8 annonces, les 32 annoncees). Une page identique a la premiere
+    le dit toujours verrouille — *un pager qu'on VOIT n'est pas un pager qui avance.*
     """
     code, p1 = request(f"https://{HOST}{LISTE}")
     if code != 200:
@@ -261,13 +268,22 @@ def du_pager(a):
             f" this is not an empty board", EXIT_PARTIAL)
     m = ENONCE_RE.search(p1)
     enonce = int(m.group(3)) if m else None
-    verrou = None
-    if not a.no_clamp_check:
-        code, p2 = request(f"https://{HOST}{LISTE}?page=2")
-        if code == 200:
-            s2 = list(dict.fromkeys(SLUG_RE.findall(p2)))
-            verrou = bool(s2) and set(s2) == set(s1)
-    return s1, enonce, verrou
+    verrou, tous = None, list(s1)
+    for n in range(2, 2 if a.no_clamp_check else MAX_PAGES + 1):
+        if enonce is not None and len(tous) >= enonce:
+            break
+        code, body = request(f"https://{HOST}{LISTE}?page={n}")
+        if code != 200:
+            note(f"{LISTE}?page={n}: HTTP {code} — the walk stops there.")
+            break
+        page = list(dict.fromkeys(SLUG_RE.findall(body)))
+        if n == 2:
+            verrou = bool(page) and set(page) == set(s1)
+        neuf = [s for s in page if s not in tous]
+        if not neuf:
+            break
+        tous += neuf
+    return tous, enonce, verrou
 
 
 def du_flux():
@@ -322,8 +338,7 @@ def cmd_jobs(a):
              " A pager one can SEE is not a pager that advances, and only asking for page 2 and"
              " comparing the identifiers tells them apart.")
     elif verrou is False:
-        note("the pager ADVANCED this run (page 2 differs from page 1) — it was clamped on"
-             " 2026-10-01, so this walk is now incomplete: extend it to follow the pages.")
+        note("the pager advanced and was walked (it was clamped on 2026-10-01).")
     if enonce is None:
         note("the page states no total this run — it stated «of 28» on 2026-10-01, so the"
              " witness below is unavailable and the union is all we have.")

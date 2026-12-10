@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vaga Servisu TL (`www.vagaservisu.com`) — a Blogger blog whose posts are Timor-Leste's NGO, UN and government vacancies, mixed with scholarships and public notices: the Blogger feed `/feeds/posts/default?alt=json` on the blog's own host states its total («openSearch:totalResults» 1 551 on 2026-11-05), carries each post's title, dates, labels and body, and **serves fewer entries than asked without saying so**. Issue #687.
 
-  vagaservisu.py list [--pages N] [--kind vacancy|scholarship|other]   the feed's posts, newest first, the stated total beside them
+  vagaservisu.py list [--pages N] [--kind vacancy|scholarship|other] [--max-age 60]   the feed's posts, newest first, the stated total beside them
   vagaservisu.py ad --url <https://www.vagaservisu.com/<yyyy>/<mm>/<slug>.html>
 
 THE RULES. `/robots.txt` could not be read (`state: unrecognised`, `certain: False`) — an absence of
@@ -44,6 +44,10 @@ every post is emitted with a `kind` derived from its labels AND its title, the d
 beside the count, and `--kind` left to the caller. A board made poor by our own filter reads exactly
 like a board that is poor.
 
+**ONE THING IS SET ASIDE, AND COUNTED: the post older than `--max-age` days (60; #2167).** The feed is
+an archive and no closing date is a field of it, so a post of last spring left as open. The age is read
+on `published`, not on `updated`, which moves with any edit.
+
 THE POST. `ad --url` asks the feed for the one post by `path=`, one request, the same entry shape.
 **What an entry carries is the blog's own rewrite: no JobPosting JSON-LD anywhere (0 of the 25
 newest), so no structured employer — and 15 of those 25 bodies carry a recruiter's e-mail address
@@ -74,6 +78,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.vagaservisu.com"
@@ -228,7 +233,8 @@ def record(e):
     return r
 
 
-def cmd_list(a):
+def cmd_list(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     pages = a.pages if a.pages else 2
     out, seen, total, walked, served = [], set(), None, 0, []
     start = 1
@@ -256,14 +262,15 @@ def cmd_list(a):
         if new == 0 or len(out) >= total:
             break
         start += len(entries)      # **BY WHAT WAS RECEIVED, never by PER_PAGE -- see the docstring**
-    kept = [r for r in out if a.kind is None or r["kind"] == a.kind]
+    asked = [r for r in out if a.kind is None or r["kind"] == a.kind]
+    kept = [r for r in asked if o.keep(None, r["published"])]
     for r in kept:
         print(json.dumps(r, ensure_ascii=False))
     dist = {}
     for r in out:
         dist[r["kind"]] = dist.get(r["kind"], 0) + 1
     short = [n for n in served if n < PER_PAGE]
-    note(f"{th(len(kept))} emitted"
+    note(("**0 open today** — the blog's state, not a failure; " if o.old and not kept else "") + f"{th(len(kept))} emitted"
          + (f" of {th(len(out))} read (--kind {a.kind})" if a.kind else "")
          + f" from {walked} page(s) asked at {PER_PAGE}, served {served} -- the feed states {th(total)} posts, "
          + "which counts ALL POSTS and not vacancies.")
@@ -271,6 +278,7 @@ def cmd_list(a):
         note(f"{len(short)} page(s) served fewer entries than asked ({short}) -- walked by what was RECEIVED, so nothing was skipped; a short page is not the end of the feed.")
     note("kind is OURS, derived from the labels and the title, not a field of the board: "
          + ", ".join(f"{k} {v}" for k, v in sorted(dist.items())) + ".")
+    note(o.said())
     nw = sum(1 for r in out if r.get("contacts_withheld"))
     note(f"bodies read; a contact was removed from {nw} of {len(out)} -- `withheld_fields` names what was actually taken; the employers' own application routes never followed.")
 
@@ -297,6 +305,7 @@ def main():
     l_ = sub.add_parser("list", help="the feed, newest first -- 2 pages unless --pages (the feed is an archive)")
     l_.add_argument("--pages", type=int, help=f"pages asked at {PER_PAGE} to walk; the host serves fewer and the walk steps by what it received")
     l_.add_argument("--kind", choices=("vacancy", "scholarship", "other"), help="emit only this kind; the classification is OURS, and nothing is dropped without --kind")
+    add_max_age(l_)
     l_.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad")
     ad.add_argument("--url", required=True)

@@ -66,11 +66,11 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # Nigerian 0803 123 4567 / +234 803 123 4567, Kenyan 07xx xxx xxx / +254, South African 0xx xxx xxxx / +27, Ghanaian 0xx xxx xxxx / +233, UK 07xxx xxxxxx / +44
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+\d{1,3}[\s -]?)?\(?0?\d{2,4}\)?[\s -]?\d{3,4}[\s -]?\d{3,4}(?:[\s -]?\d{1,3})?(?!\d)")
-CARD_RE = re.compile(r'<li class="job-list-li">(.*?)<li id="job-date">([^<]*)</li>', re.S)
+CARD_RE = re.compile(r'<li class="job-list-li(?: [^"]*)?">(.*?)<li id="job-date">([^<]*)</li>', re.S)
 TITLE_RE = re.compile(r'<h2><a[^>]*href="(/jobs?/[^"]+)"[^>]*>(.*?)</a></h2>', re.S)
 EMPLOYER_RE = re.compile(r'href="/jobs-at/([^"]+)"[^>]*>\s*<img[^>]*\balt="([^"]*)"')
 DESC_RE = re.compile(r'<li class="job-desc">(.*?)</li>', re.S)
-NEXT_RE = re.compile(r"""href=['"]/jobs/page/(\d+)['"]""")
+NEXT_RE = re.compile(r"""href=['"]((?:/jobs)?/page/(\d+))['"]""")   # `/jobs/page/N`, or `/page/N` since 2026-12-10 (#2159)
 BLOCK_RE = re.compile(r'<h2[^>]*\bid="job(\d+)"[^>]*>(.*?)</h2>(.*?)(?=<h2[^>]*\bid="job\d+"|<h2[^>]*\bid="application-method"|$)', re.S)
 KEY_RE = re.compile(r'<span class="jkey-title">(.*?)</span>\s*<span class="jkey-info">(.*?)</span>', re.S)
 DETAILS_RE = re.compile(r'<div class="job-details">(.*?)</div>\s*(?:<p|<h2|<div|$)', re.S)
@@ -226,10 +226,10 @@ def cmd_list(a):
     days = a.days if a.days is not None else 30
     today = datetime.date.today()
     floor = (today - datetime.timedelta(days=days)).isoformat()
-    rows, seen, pageno, stopped = [], set(), 0, None
+    rows, seen, pageno, stopped, path = [], set(), 0, None, "/jobs"
     while True:
         pageno += 1
-        url = f"https://{host}/jobs" + (f"/page/{pageno}" if pageno > 1 else "")
+        url = f"https://{host}{path}"
         code, body = request(url)
         if code != 200:
             die(f"{url}: HTTP {code}" + (" — the list has moved" if code == 404 else ""), EXIT_GONE if code == 404 and pageno == 1 else EXIT_PARTIAL)
@@ -246,7 +246,7 @@ def cmd_list(a):
             rows.append(r)
         if stopped:
             break
-        nxt = {int(n) for n in NEXT_RE.findall(body)}
+        nxt = {int(n): p for p, n in NEXT_RE.findall(body)}
         if pageno + 1 not in nxt:
             stopped = "end"
             break
@@ -254,6 +254,7 @@ def cmd_list(a):
             break
         if a.limit and len(rows) >= a.limit:
             break
+        path = nxt[pageno + 1]
     emitted = rows[:a.limit] if a.limit else rows
     for r in emitted:
         print(json.dumps(r, ensure_ascii=False))
