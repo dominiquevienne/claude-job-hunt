@@ -21,16 +21,27 @@ Use:
     from _gated import urlopen          # urlopen's signature: (req, timeout=, context=)
     from _gated import gated_opener     # an opener, for modules that keep one
 
-**THE FIRST SILENCE, 403 OR 429 STOPS THE REQUESTS TO THAT HOST (#2327).** A host that refuses, or no longer answers, is not asked
-for the rest of a list. From then on, in this process, a request to the same host is not sent: the caller receives the same kind of
-failure it has just handled -- the same HTTP code, or a `URLError` -- and counts the page as not read, as it did before. Other hosts
-are not touched, nor is a 404, a 410 or a 5xx. `stopped(host)` says why; a script whose first 403 is an ordinary answer of a public
-interface, and not a refusal, calls `go_on(host)` with its reason in a comment.
+**A 403 OR A 429 STOPS THE REQUESTS TO THAT HOST, AND SO DOES A SILENCE (#2327).** A host that refuses, or no longer answers, is not
+asked for the rest of a list. From then on, in this process, a request to the same host is not sent: the caller receives the same kind
+of failure it has just handled -- the same HTTP code, or a `URLError` -- and counts the page as not read, as it did before. Other hosts
+are not touched, nor is a 404, a 410 or a 5xx.
+
+**A delay that runs out is not a refusal**: the same request is sent once more, 10 seconds later (or after the host's own
+`Crawl-delay` when that is longer). A second delay that runs out stops the host. A connection refused or cut stops it at once.
+
+**The run says it is partial.** When the process ends, one line per host still stopped, `PARTIAL RUN`, gives the page and how many requests
+were not sent; `checked_run.py` never calls such a run held or empty, and the scan report repeats the line.
+
+`stopped(host)` says why a host is stopped; a script whose first 403 is an ordinary answer of a public interface, and not a refusal, calls
+`go_on(host)` with its reason in a comment.
 """
 
+import atexit
 import io
+import re
 import socket
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -61,7 +72,11 @@ class RedirectRefused(SystemExit):
 
 
 STOPS = (403, 429)
+PARTIAL = "PARTIAL RUN"     # `checked_run.py` looks for it
+RETRY_WAIT = 10.0
 _STOPPED = {}       # host -> the HTTP code, or the text of the network failure
+_WHERE = {}         # host -> [the page it stopped on, how many requests were not sent after it]
+_sleep = time.sleep
 
 
 def stopped(host):
@@ -72,12 +87,42 @@ def stopped(host):
 def go_on(host):
     """Ask `host` again after a stop. The caller writes why beside the call."""
     _STOPPED.pop(host, None)
+    _WHERE.pop(host, None)
 
 
-def _stop(host, why):
-    _STOPPED[host] = why
-    said = f"HTTP {why}" if isinstance(why, int) else why
-    print(f"[stop] {host}: {said}. Nothing more is sent to this host in this run; what was not read is not read.", file=sys.stderr)
+def _page(url):
+    """The address without what could be a key: of the query, only short numbers keep their value."""
+    p = urllib.parse.urlsplit(url)
+    q = "&".join(f"{k}={v if re.fullmatch('[0-9]{1,5}', v) else '…'}" for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True))
+    return f"{p.scheme}://{p.netloc.rpartition('@')[2]}{p.path}" + (f"?{q}" if q else "")
+
+
+def _stop(req, why):
+    _STOPPED[req.host] = why
+    _WHERE[req.host] = [_page(req.full_url), 0]
+
+
+def partial():
+    """One sentence per host still stopped."""
+    return [f"{PARTIAL} — {host}: {f'HTTP {why}' if isinstance(why, int) else why} on {_WHERE[host][0]}. {_WHERE[host][1]} later request(s) to this host "
+            f"were not sent: what was not read is NOT READ, neither absent nor zero." for host, why in _STOPPED.items()]
+
+
+@atexit.register
+def _say_partial():
+    for line in partial():
+        print(line, file=sys.stderr)
+
+
+def _ran_out(e):
+    """A delay that ran out, as opposed to a connection refused, cut or never found."""
+    return isinstance(getattr(e, "reason", e), (TimeoutError, socket.timeout))
+
+
+def _wait(host):
+    """10 seconds, or the host's own `Crawl-delay`, read from what this process already holds: nothing is asked for it."""
+    body = (_robots._CACHE.get((host, _robots._FETCH)) or {}).get("body")
+    return max(RETRY_WAIT, (_robots.delay_for(body) if isinstance(body, str) else None) or 0.0)
 
 
 class StopAtRefusal(urllib.request.BaseHandler):
@@ -87,6 +132,8 @@ class StopAtRefusal(urllib.request.BaseHandler):
 
     def https_request(self, req):
         why = _STOPPED.get(req.host)
+        if why:
+            _WHERE[req.host][1] += 1
         if isinstance(why, int):
             raise urllib.error.HTTPError(req.full_url, why, "not sent: this host refused an earlier request of this run", {}, io.BytesIO(b""))
         if why:
@@ -95,20 +142,25 @@ class StopAtRefusal(urllib.request.BaseHandler):
 
     def https_response(self, req, response):
         if response.status in STOPS:
-            _stop(req.host, response.status)
+            _stop(req, response.status)
         return response
 
     http_request, http_response = https_request, https_response
 
 
 def _watched(base, name):
-    """`base` with its opening method noting a network failure before it goes on to the caller."""
+    """`base` with its opening method asking once more after a delay that ran out, and noting a failure before it goes on to the caller."""
     def opened(self, req):
-        try:
-            return getattr(base, name)(self, req)
-        except (urllib.error.URLError, OSError) as e:
-            _stop(req.host, f"no answer ({e})")
-            raise
+        for last in (False, True):
+            try:
+                return getattr(base, name)(self, req)
+            except (urllib.error.URLError, OSError) as e:
+                if last or not _ran_out(e):
+                    _stop(req, f"no answer, asked twice ({e})" if last else f"no answer ({e})")
+                    raise
+            wait = _wait(req.host)
+            print(f"[slow] {req.host}: no answer in the time allowed; asked once more in {wait:.0f} s.", file=sys.stderr)
+            _sleep(wait)
     return type("Watched" + base.__name__, (base,), {name: opened})
 
 
