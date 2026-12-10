@@ -116,6 +116,12 @@ CONTRACT = {"0": "sin especificar", "1": "laboral indiferente",
             "4": "mercantil", "5": "en prácticas",
             "6": "formación y aprendizaje"}
 
+# The page SEPE serves in place of EVERY path of the host when the application behind it does
+# not answer: HTTP 200, `<title>SEPE</title>`, «En este momento no ha sido posible procesar la
+# operación solicitada». Read on 2026-09-04 and again on 2026-12-10, on `/robots.txt`, the
+# front page and the Solr address alike. Both marks are asked for: the title alone is not it.
+SEPE_OUTAGE_RE = re.compile(r"<title>\s*SEPE\s*</title>.*?no ha sido posible procesar", re.S | re.I)
+
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 # `,` followed by exactly two digits at the end is the Spanish decimal comma;
@@ -227,6 +233,11 @@ def solr(fq, rows=ROWS, start=0, sort=None, **extra):
     try:
         data = json.loads(body)
     except ValueError:
+        if SEPE_OUTAGE_RE.search(body):
+            die("SEPE's own outage page was served instead of the index — HTTP 200, «En este "
+                "momento no ha sido posible procesar la operación solicitada». The service "
+                "behind the address did not answer; our query was not judged, nothing was "
+                f"read of the board, and this is not an empty board. Try again later.\n  {url}")
         # Trap 2. 200, `Content-type: application/json`, body `FAIL!`.
         die(f"the endpoint answered {body[:80]!r} — a 200 with an "
             "application/json content type and a body that is not JSON. "

@@ -317,5 +317,36 @@ class SaintLuciasFirewallChallengeIsNamedAndNotTakenForAMove(unittest.TestCase):
         self.assertNotIn("challenge", err)
 
 
+class SepesOutagePageIsNotBlamedOnOurQuery(unittest.TestCase):
+    """SEPE serves one page, with HTTP 200, in place of every address of the host when its service does not
+    answer; the old message said our filter was rejected. Mutants: the outage not recognised; the title
+    alone taken for it."""
+
+    PAGE = ("<html>\n            <head>\n                <title>SEPE</title>\n                <META NAME='Author' CONTENT='SEPE'>\n</head><body><div class='contenido3a'>"
+            "<p> En este momento no ha sido posible procesar la operaci&oacute;n solicitada. Por favor, int&eacute;ntelo de nuevo m&aacute;s tarde</p></div></body></html>")
+
+    def run_with(self, body):
+        m = load("empleate")
+        m.fetch = lambda url, retries=2: body
+        err = io.StringIO()
+        with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            m.solr(m.BASE_FQ)
+        return cm.exception.code, err.getvalue()
+
+    def test_the_outage_is_named(self):
+        code, err = self.run_with(self.PAGE)
+        self.assertEqual(code, 2)
+        self.assertIn("SEPE's own outage page", err)
+        self.assertIn("not an empty board", err)
+        self.assertNotIn("rejects an fq", err)
+
+    def test_a_rejected_filter_and_another_page_of_the_house_keep_the_old_message(self):
+        for body in ("FAIL!", "<html><head><title>SEPE</title></head><body>Aviso legal</body></html>"):
+            code, err = self.run_with(body)
+            self.assertEqual(code, 2)
+            self.assertIn("rejects an fq", err)
+            self.assertNotIn("outage", err)
+
+
 if __name__ == "__main__":
     unittest.main()
