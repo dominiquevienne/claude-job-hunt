@@ -186,6 +186,15 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
                 guard(f"https://{r['host']}/x-1")
             self.assertEqual((e.exception.code, reached), (7, []), stem)
 
+    def test_a_clause_of_one_site_does_not_stop_the_other_site_of_the_same_script(self):
+        m = load("founditgulf")
+        m.robots_allowed = lambda *a, **k: {"allowed": True, "reason": "the test's rule"}
+        m.gate("https://www.founditgulf.com/x-1")
+        self.assertEqual(self.asked, [], "the Gulf's terms carry no such clause: its board is not asked about")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            m.gate("https://www.foundit.com.ph/x-1")
+        self.assertEqual(e.exception.code, 7)
+
     def run_it(self, stem, argv):
         """`(exit, stderr, what was reached)`; nothing can leave: the rules, the transport and any child are cut."""
         m, reached, undo = load(stem), [], []
