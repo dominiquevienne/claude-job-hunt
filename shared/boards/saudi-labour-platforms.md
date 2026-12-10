@@ -1,6 +1,6 @@
 # Assessed, no adapter — Musaned and Ajeer (Saudi Arabia)
 
-<!-- verified: 2026-09-03 -->
+<!-- verified: 2026-12-10 -->
 <!-- hosts: musaned.com.sa, ajeer.qiwa.sa -->
 <!-- countries: SA -->
 
@@ -36,6 +36,13 @@ inferred it from a page. **Corrected 2026-09-03.**
 Ajeer exists so establishments can **lend or transfer** workers to one another;
 **the party who signs in is an employer, not a candidate.** That is what it is
 for, not what a page happened to show — and it is why there is no adapter.
+
+**Re-read 2026-12-10** (03:43:44 UTC, `bin/fetch-body.py`). The public page of services for
+individuals lists 11 services on two pages. The first page was read: its six services are permits and
+contracts (seasonal Hajj work, Saudi staff leasing, companions, security guards, labour disputes,
+premium-residency dependents), and none is a list of vacancies. The home page counts «published CVs»:
+those are people, and they were not looked for. The second page and the area behind sign-in were not read.
+*Musaned was not re-read, for the reason given above.*
 
 ## The rule this stops on
 
