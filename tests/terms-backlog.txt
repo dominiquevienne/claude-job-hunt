@@ -115,7 +115,6 @@ burundijobs.md
 buscojobs.md
 business-tm.md
 cadremploi.md
-caducee-net.md
 calisma-gov-ct-tr.md
 camhr.md
 careerbeacon.md
@@ -169,7 +168,6 @@ dailypostjobs.md
 daleel-madani.md
 dayforce.md
 dcz-gov-ua.md
-dealls.md
 deloglasnik.md
 delucru.md
 dev-bg.md
@@ -349,7 +347,6 @@ helseogsosialjobb.md
 hh-kg.md
 hh-md.md
 hh.md
-hiredly.md
 hirefromsyria.md
 hirelebanese.md
 hiringcafe.md
@@ -512,7 +509,6 @@ jobzambia.md
 join.md
 jora-au.md
 jordanjobs.md
-journal-des-palaces.md
 jumush-kg.md
 justjoinit.md
 jwennjob.md
