@@ -28275,6 +28275,7 @@ class AWebflowRegisterWalkedPageByPageWhereWhatTheSiteHidesIsNotRead(unittest.Te
         spec = importlib.util.spec_from_file_location("_empleos_pr", os.path.join(SCRIPTS, "empleos_pr.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today = lambda: datetime.date(2026, 9, 13)   # the fixtures close on September 30, 2026; a closed call is set aside
         return mod
 
     def _item(self, slug, title, agency="Universidad de Puerto Rico  (UPR)", region="San Juan", num="UPR-SEA-26-01AE", closing="September 30, 2026", ctype="", smin="1300.00", piloto=False):

@@ -1,13 +1,15 @@
 # Board adapter — Convocatorias del Gobierno de Puerto Rico (`www.empleos.pr.gov`, Puerto Rico): the OATRH's central register of public-service calls, walked page by page through the Webflow site it is — 12 pages stated, 144 emitted, the State's agencies as employers
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.empleos.pr.gov -->
 <!-- script: empleos_pr.py -->
 <!-- host-forms: www.empleos.pr.gov -->
 <!-- host-forms-basis: read — `empleos_pr.py:HOST`, a single literal; the page's own links are root-relative (`/convocatorias/<slug>`, `?<key>_page=N`) and the detail's canonical names `www.empleos.pr.gov` · 2026-09-13 -->
 <!-- countries: PR -->
+<!-- content: measured · 127 calls read over 7 pages (20 a page, 7 on the last), every page walked; 2 past their closing date set aside, **125 emitted**, 70 of them «Hasta Nuevo Aviso»; `empleos_pr.py list`, 08:21:07–08:21:25 UTC; the site no longer states a number of pages, nor a total · 2026-12-10 -->
 <!-- content: measured · **«Page 1 of 12» stated by the register's own pager, 144 emitted over the 12 pages, 12 a page — every page walked** — read by the declared client through plain GETs (`/`, `/?205b2a0f_page=N`), 23:30–23:31 UTC; page 2 answered «Page 2 of 12», page 12 «Page 12 of 12» with 12 rows; the site states no total, the pages are the witness; 79 of the 144 close «Hasta Nuevo Aviso», the rest on a printed date; the rules — `www.empleos.pr.gov` writes no robots.txt rule (an absence, `certain: False`), no Crawl-delay; **the entity is the employer** (UPR, the Departamento de la Familia, municipalities, the courts) and the OATRH's own footer address is dropped · 2026-09-13 -->
+<!-- witness: none stated by the site since 2026-12-10 — «Page N of M» is gone; the walk ends at the page whose own pager has no «Next Page» link, and a page that brings nothing new is a fault · 2026-12-10 -->
 <!-- witness: the pager's own «Page N of M» (`aria-label`), read on every page of every walk and printed beside the emitted count; a bounded walk says so and is never «short»; a page whose pager does not say the page asked is a fault, not a page · 2026-09-13 -->
 
 **Puerto Rico's public service — the Registro Central de Convocatorias of
@@ -17,6 +19,26 @@ external calls; the Departamento del Trabajo sends its own «Convocatorias»
 page here.** Issue #441, opened by the country search of #414. Measured
 2026-09-13 20:17 and 23:30–23:31 UTC by the declared client, the guard on
 the exact path first (no rule written, `certain: False`, open).
+
+## 2026-12-10 — the page count is gone, the pages are not
+
+The register now prints twenty rows a page and no «Page N of M». The adapter
+refused to walk without that line (exit 6). It now follows the list's own «Next
+Page» link until there is none — **looked for between the last call and the next
+collection, because on the register's last page the agency select's «Next Page»
+is the only one left**.
+
+```
+empleos_pr.py list        08:21:07–08:21:25 UTC
+125 emitted over 7 page(s), the site states no total and no number of pages — every page walked, to the one without a «Next Page» link.
+127 read, 2 set aside past their closing date; 70 of the emitted carry no closing date («Hasta Nuevo Aviso») and the list gives no posting date to judge them by.
+```
+
+- **A call past its closing date is set aside and counted** (Puerto Rico's day).
+- **The minimum salary is now annual on most rows**: 80 of 125 by the year, 45 by
+  the month; `salary_period` says which.
+- **A call for several municipalities** leaves the region empty and lists them on
+  its own page: `ad` gives them, joined.
 
 ## Rules and the pages
 

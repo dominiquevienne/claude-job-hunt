@@ -140,5 +140,61 @@ class HonduTrabajosReadsTheCardWhoseLinkNoLongerCarriesATitleAttribute(unittest.
         self.assertIn("states 5 377 active ads and carries no card this reader knows", err)
 
 
+class ThePuertoRicoRegisterIsWalkedToItsLastNextLinkNowThatNoPageCountIsPrinted(unittest.TestCase):
+    """«Page N of M» is gone from the pager. Mutants: the next link looked for on the whole page (the
+    agency select's pager answers on the last one); a call past its closing date emitted."""
+
+    KEY = "7a1b2c3d"          # not the live key: it is read, never assumed
+    ROOT = "https://www.empleos.pr.gov/"
+
+    @staticmethod
+    def item(slug, closing="December 22, 2026", annual="26500.00", monthly=""):
+        hide = " w-condition-invisible"
+        return (f'''<div id="w-node-x" role="listitem" class="conv-collection-item w-dyn-item"><div class="item-wrapper"><div class="line-block"><div class="item-label">Título del Puesto</div><div fs-list-field="titulo" fs-cmsfilter-field="titulo" con-item="titulo-puesto" class="item-title">Puesto {slug}</div></div>'''
+                '''<div class="line-block data-agency"><div class="item-label">Entidad o Municipio</div><div fs-list-field="agency-name" con-item="agency-name" class="item-data agency-name">Administración de Rehabilitación Vocacional (ARV)</div></div>'''
+                '''<div class="line-block data-agency w-condition-invisible"><div class="item-label">Región:</div><div fs-list-field="region-name" con-item="region-name" class="item-data agency-name w-dyn-bind-empty"></div></div>'''
+                f'''<div fs-list-field="closing-date" data-filter="closing-date" class="item-data fecha-cierre{'' if closing else hide}">{closing}</div><div class="item-data fecha-cierre{hide if closing else ''}">Hasta Nuevo Aviso</div></div>'''
+                f'''<div fs-list-field="external-internal" con-item="external-internal" class="item-data">Interna</div><a href="/convocatorias/{slug}" class="link-block-3 w-inline-block">Ver detalles</a></div>'''
+                f'''<div id="hiddein-fields" class="hiddein-fields"><div fs-list-field="salario" class="salario-minimo{'' if monthly else ' w-dyn-bind-empty'}">{monthly}</div><div fs-list-field="SalarioMinimoAnual" class="salariominimoanual">{annual}</div><div fs-list-field="closing-date" data-filter="closing-date" class="item-data fecha-cierre">2026-12-22</div></div></div></div>''')
+
+    def page(self, items, following=None):
+        nxt = f'<a href="?{self.KEY}_page={following}" aria-label="Next Page" class="w-pagination-next"><div class="w-inline-block">Next</div></a>' if following else ""
+        return ('<html><body><div role="list" class="conv-collection-list w-dyn-items">' + "".join(items)
+                + f'</div><div role="navigation" aria-label="List" class="w-pagination-wrapper"><a fs-list-element="page-button" href="#">1</a>{nxt}</div>'
+                  '<div role="list" class="w-dyn-items"><div role="listitem" class="agency-pr-item w-dyn-item">Junta de Calidad Ambiental (JCA)</div></div>'
+                  '<div role="navigation" aria-label="List" class="w-pagination-wrapper"><a href="?5c02fa81_page=2" aria-label="Next Page" class="w-pagination-next">Next</a></div></body></html>')
+
+    def mod(self):
+        m = load("empleos_pr")
+        m.today = lambda: datetime.date(2026, 12, 10)
+        return m
+
+    def test_the_walk_ends_at_the_page_without_a_next_link_of_the_lists_own(self):
+        served = {self.ROOT: (200, self.page([self.item("a"), self.item("b", closing="December 9, 2026"), self.item("c", closing="December 10, 2026")], 2)),
+                  self.ROOT + "?7a1b2c3d_page=2": (200, self.page([self.item("d", closing="", monthly="1300.00")]))}
+        code, rows, err, asked = play(self.mod(), ["list"], served)
+        self.assertEqual(code, 0, err)
+        self.assertEqual([r["id"] for r in rows], ["a", "c", "d"], "«b» closed the day before; «c» closes today and is open")
+        self.assertEqual(asked, [self.ROOT, self.ROOT + "?7a1b2c3d_page=2"])
+        self.assertEqual([(r["salary_min"], r["salary_period"]) for r in rows], [(26500.0, "YEAR"), (26500.0, "YEAR"), (1300.0, "MONTH")])
+        self.assertEqual(rows[2]["closing"], "Hasta Nuevo Aviso")
+        self.assertIn("3 emitted over 2 page(s), the site states no total and no number of pages — every page walked", err)
+        self.assertIn("4 read, 1 set aside past their closing date; 1 of the emitted carry no closing date", err)
+
+    def test_a_bounded_walk_says_so(self):
+        code, rows, err, _ = play(self.mod(), ["list", "--pages", "1"], {self.ROOT: (200, self.page([self.item("a")], 2))})
+        self.assertEqual((code, len(rows)), (0, 1), err)
+        self.assertIn("walked by request", err)
+
+    def test_a_page_that_repeats_itself_and_a_page_without_a_call_are_faults(self):
+        one = self.page([self.item("a")], 2)
+        code, _, err, _ = play(self.mod(), ["list"], {self.ROOT: (200, one), self.ROOT + "?7a1b2c3d_page=2": (200, one)})
+        self.assertEqual(code, 6)
+        self.assertIn("the page did not turn", err)
+        code, rows, err, _ = play(self.mod(), ["list"], {self.ROOT: (200, "<html><body>Convocatorias</body></html>")})
+        self.assertEqual((code, rows), (6, []))
+        self.assertIn("not read as an empty register", err)
+
+
 if __name__ == "__main__":
     unittest.main()
