@@ -33,6 +33,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -60,6 +61,13 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer", "place"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "mustakbil-pk", "host": "www.mustakbil.com", "by": "terms", "clause": "the list of what users must not do",
+           "says": "Scrape, crawl, harvest, mirror, frame, or otherwise extract content or data from the Services using any "
+                   "automated means, or attempt to bypass any access controls, rate limits, or technical protection "
+                   "measures.",
+           "at": "https://www.mustakbil.com/about/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -70,6 +78,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
