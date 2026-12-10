@@ -1293,6 +1293,7 @@ address and its date are on the card):
 | `willhaben-jobs.md` | comment in robots.txt |
 | `elempleo.md` | comment in robots.txt |
 | `trademe-jobs.md` | § 3.3 |
+| `infostud-rs.md` | «Smernice», the list of what is not allowed |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
