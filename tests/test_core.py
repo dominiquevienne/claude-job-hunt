@@ -70989,7 +70989,7 @@ class FetchBodyTakesTheGuardAgainOnEveryRedirectTarget(unittest.TestCase):
         return srv.server_address[1], hits
 
     def _run(self, m, start, asked, refuse, out):
-        def allowed(host, path):
+        def allowed(host, path, agents=None):      # the real signature (#1965)
             asked.append((host, path))
             bad = refuse(host, path)
             return {"allowed": not bad, "reason": "test rule" if bad else "ok", "rule": "/private" if bad else None,
