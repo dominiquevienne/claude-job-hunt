@@ -46,6 +46,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "trabajando.com.bo"
@@ -75,6 +76,14 @@ _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "trabajando-bo", "host": "trabajando.com.bo", "by": "terms", "clause": "§ 16",
+           "says": "Emplear robots, scrapers, crawlers o cualquier medio automatizado para extraer, copiar o recopilar de "
+                   "forma masiva Anuncios, perfiles, hojas de vida o datos de la Plataforma.",
+           "means": "users undertake not to use robots, scrapers, crawlers or any automated means to extract, copy or "
+                   "collect in bulk the platform's adverts, profiles, CVs or data",
+           "at": "https://trabajando.com.bo/terminos-y-condiciones", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -85,6 +94,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

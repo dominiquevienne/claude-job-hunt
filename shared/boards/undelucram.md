@@ -7,6 +7,24 @@
 <!-- countries: RO -->
 <!-- content: measured · rules read twice and certain (231 B, `ClaudeBot` named and refused, `*` open; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/ro/locuri-de-munca` states «1.468 rezultate» and pages to `?page=147` (10 a page, 147 × 10 = 1 470, a partial last page); the adapter walked the 147 pages at 1 s between 15:58:37 and 16:01:04 UTC and emitted 1 468 distinct ids — equal to the stated 1 468 — with a place, a work type, a date and an employer on every card; `JobPosting` in the advertisement's JSON-LD, whose `identifier.value` is the EMPLOYER's id, not the advertisement's · 2026-09-13 16:01 UTC -->
 <!-- witness: the listing's own «1.468 rezultate» (a Romanian thousands dot) and its closed pager (147 pages × 10) — printed apart by `undelucram.py list` as «n emitted, site states N — equal / k short» and «the pager closes at page P — P × 10 = M», and neither corrects the other -->
+<!-- terms: forbids-automation · § 4.10 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4.10:
+
+> «utilizați instrumente de extracție a datelor, roboți sau instrumente similare de colectare și de extracție de date»
+
+In English: it is forbidden to use data extraction tools, robots or similar tools to collect and extract data.
+
+<https://www.undelucram.ro/ro/termeni-si-conditii>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.undelucram.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `undelucram.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Shipped 2026-09-13 — the card of 2026-09-12 (a transport measurement for
 #233, lot 7, «measured, no adapter yet») is replaced by this one.** Every

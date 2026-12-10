@@ -7,6 +7,24 @@
 <!-- countries: AZ -->
 <!-- content: measured · live sitemap read in full, 8 of 8 sampled pages parsed on every field · 2026-09-04 -->
 <!-- witness: CONSERVATION — the strongest kind here, immune to both flow and question-mismatch. 591 + 27 399 = 588 + 27 402 across two readings of a closed partition: advertisements moving between live and expired preserve the total, and **any other cause breaks the sum**. It needs no knowledge of the flow, because it does not compare a net to one -->
+<!-- terms: forbids-automation · the list of forbidden content and conduct · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of forbidden content and conduct:
+
+> «Saytdakı məlumatların avtomatik vasitələrlə (bot, skript) toplanması.»
+
+In English: forbidden: collecting the information on the site by automatic means (bot, script).
+
+<https://www.hellojob.az/page/qaydalar>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.hellojob.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `hellojob.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The only board of the series that does the freshness work itself.**
 `/sitemap.xml` declares seven children, two of which are `vacancies.xml` and

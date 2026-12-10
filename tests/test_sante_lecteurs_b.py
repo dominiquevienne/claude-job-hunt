@@ -47,6 +47,14 @@ def play(mod, argv, answers, fetch="request"):
     return code, [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), asked
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class GreenJapanReadsTheJobFileTheRulesDeclareAndNotTheIndexThatIsGone(unittest.TestCase):
     """`/sitemap.xml` answers 404; `sitemap/jobs.xml` never moved. Mutants: the index asked again first;
     `--limit` reported as the number read."""

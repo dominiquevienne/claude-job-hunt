@@ -56,6 +56,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.cvbankas.lt"
@@ -76,6 +77,15 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "cvbankas", "host": "www.cvbankas.lt", "by": "terms", "clause": "the list of what users undertake",
+           "says": "nenaudoti automatizuotų priemonių, įskaitant interneto robotais (angl. bots ), duomenų nuskaitymo "
+                   "(angl. scraping ), indeksavimo ar bet kokio kito tipo kompiuterinėmis programomis, skirtomis kopijuoti, "
+                   "apdoroti, analizuoti, saugoti ar perkelti Svetainių turinį",
+           "means": "users undertake not to use automated means, bots, scraping, indexing or any other kind of computer "
+                   "program included, meant to copy, process, analyse, store or move the content of the sites",
+           "at": "https://www.cvbankas.lt/naudojimosi-taisykles.html", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -86,6 +96,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     path = full_path(parts)
     if parts.netloc == HOST and path.split("?")[0] in NEVER:
