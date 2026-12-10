@@ -11,14 +11,23 @@
 
 **What it is:** The vacancies page of Kazakhstan's civil-service agency, in no card and no issue before.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened for `www.gov.kz`.
 
 **Traps:**
 - **It is an archive**: the first notice of page 1 closed on 2026-07-03. Keep only those whose «Deadlines for accepting documents» are still open, and say how many.
 - **Internal competitions are mixed in**: they are for serving officials. Count them apart.
-- The page says that the contests now run on `eqyzmet.gov.kz`, whose list was not read.
+- The page says that the contests now run on `eqyzmet.gov.kz`: read the same evening, below.
 - Other agencies may have the same page on this host: not looked at.
 - **Terms:** no page of terms was found; the footer's «Terms and explanations» is a glossary (read on 2026-12-10).
+
+**The live portal, `eqyzmet.gov.kz`**, read in a tab on 2026-12-10 from 20:17Z to 20:18Z, no challenge and no sign-in:
+
+- **Rules:** none could be read. `/robots.txt` answers 200 with the page of the application (21 534 bytes), so nothing is refused and nothing is certain.
+- **Terms:** no link to any was found on the home page or the help page; the footer only says «Бүкіл құқықтар қорғалған» (all rights reserved).
+- **List:** `https://eqyzmet.gov.kz/#/main/vacancy/actual` announces 1 336 current vacancies and 82 232 in the archive. The first page shows 5: all published on 09.12.2026, all taking applications from 14.12 to 15.12.2026, all «Жалпы конкурс» (general competition).
+- **A card gives:** the post, its category, the body, the average pay, the requirements, the publication date, the window for applications.
+- **Short windows:** two days on the five read, and they open after the publication. Keep both dates.
+- **Where the rows come from:** a POST to `/api/vacancies/common` on the same host. It was not sent again by our client, and the fields of its answer were not looked at: read their names before any adapter stores them.
 
 **Ticket:** #2284 (adapter).
 
