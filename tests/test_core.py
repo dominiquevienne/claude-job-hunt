@@ -46851,7 +46851,7 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         liens = "".join('<a href="%s/jobs/%s">x</a>' % (cls.B, s) for s in slugs)
         compte = ('<span class="result-count">Showing 1 – %d of %d results</span>'
                   % (len(slugs), enonce)) if enonce else ""
-        pager = '<a href="?page=2">2</a><a href="?page=3">3</a>'
+        pager = '<a href="?page=2">2</a><a href="?page=3">3</a><form action="%s/jobs/apply">' % cls.B
         return "<html><body>" + liens + compte + pager + "</body></html>"
 
     @classmethod
@@ -46970,7 +46970,8 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         rc, lignes, err, demandes = self._run(mod, self._pages(clampe=False))
         self.assertEqual(rc, 0, err)
         self.assertIn("the pager advanced and was walked", err)
-        self.assertIn("autre", {r["id"] for r in lignes})
+        self.assertEqual({r["id"] for r in lignes}, {"staff", "nail", "autre", "barber"},
+                         "l'adresse `/jobs/apply` de chaque page n'est pas une annonce")
         self.assertNotIn(self.B + "/jobs?page=3", demandes, "le total annonce est atteint")
 
     def test_a_currency_without_an_amount_is_carried_as_nothing_but_counted(self):
