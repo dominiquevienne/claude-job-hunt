@@ -62,10 +62,16 @@ class LegejobberReadsTheDeadlineOfThePageAndCountsPremisesApart(unittest.TestCas
         self.assertEqual(sent[0], "https://www.legejobber.no/aktive-annonser/")
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent[1:]
 
+    def test_a_contact_typed_in_the_title_is_taken_out_and_said(self):
+        code, recs, err, _ = self._run({57624: self.JOB.replace('<div class="specialities">', '<div class="specialities">cv@text.invalid ')})
+        self.assertEqual((code, len(recs)), (0, 1), err)
+        self.assertNotIn("text.invalid", json.dumps(recs))
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["e-mail"], True))
+
     def test_a_job_leaves_with_the_deadline_of_the_page_and_without_its_contact(self):
         code, (r,), err, sent = self._run({57624: self.JOB})
         self.assertEqual((code, sent), (0, ["https://www.legejobber.no/Annonse/?wid=57624"]))
-        self.assertEqual(set(r), set(self._mod().KEEP))
+        self.assertEqual(set(r), set(self._mod().KEEP) | {"withheld_fields"})
         self.assertEqual((r["ledger_id"], r["title"], r["kind"], r["category"], r["employer"], r["workplace"], r["place"], r["postal_code"], r["region"]),
                          ("legejobber:57624", "Aker Brygge Legesenter", "job", "Allmennlege", "Aker Brygge Legesenter AS", "Aker Brygge Legesenter",
                           "OSLO", "0250", "Oslo"))

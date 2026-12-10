@@ -324,7 +324,7 @@ def cmd_ad(a):
     for m in re.finditer(r'<th scope="row">(.*?)</th>\s*<td[^>]*>(.*?)</td>', body, re.S):
         k = text(m.group(1)).replace("\n", " ")
         rows.setdefault(k, text(m.group(2)))
-    # **No contact leaves this adapter**: the detail page carries the employer's address, telephone, FAX,
+    # **No contact ROW leaves this adapter** (what the employer types in the text of the advert is left to the candidate, #1959): the detail page carries the employer's address, telephone, FAX,
     # the representative's name and the corporate number — every row whose label names one is dropped
     # before anything is printed, and the dropped labels are listed so the absence is visible.
     drop = ("所在地", "電話", "ＦＡＸ", "FAX", "メール", "担当者", "郵便番号", "法人番号", "代表者", "事業所番号")

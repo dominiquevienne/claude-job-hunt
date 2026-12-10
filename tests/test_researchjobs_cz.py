@@ -60,6 +60,13 @@ class ResearchJobsReadsItsSitemapAndCountsThesesAndInternshipsApart(unittest.Tes
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
 
+    def test_a_contact_typed_in_the_title_is_taken_out_and_said(self):
+        mod = self._mod()
+        code, recs, err, _ = self._run(mod, {"a": self.AD.replace("CEITEC MU", "CEITEC cv@text.invalid")})
+        self.assertEqual((code, len(recs)), (0, 1), err)
+        self.assertNotIn("text.invalid", json.dumps(recs))
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["e-mail"], True))
+
     def test_an_advert_is_one_row_under_its_own_id_and_its_text_never_leaves(self):
         mod = self._mod()
         code, recs, err, sent = self._run(mod, {"a": self.AD})
@@ -67,8 +74,8 @@ class ResearchJobsReadsItsSitemapAndCountsThesesAndInternshipsApart(unittest.Tes
         self.assertEqual(recs, [{"source": "researchjobs", "country": "CZ", "ledger_id": "researchjobs:25243", "id": "25243", "url": self._at("a"),
                                  "title": "(Un)Structural Biology of Wnt Signaling", "employer": "CEITEC MU", "region": "Jihomoravský kraj",
                                  "fields": ["E - Biovědy"], "employment_as_shown": "Plný úvazek", "kind": "doctoral",
-                                 "posted": "2026-11-30", "closes": "2027-02-28"}])
-        self.assertEqual(set(recs[0]), set(mod.KEEP))
+                                 "posted": "2026-11-30", "closes": "2027-02-28", "withheld_fields": []}])
+        self.assertEqual(set(recs[0]), set(mod.KEEP) | {"withheld_fields"})
         for leak in ("Vymy", "@", "601 234"):
             self.assertNotIn(leak, json.dumps(recs, ensure_ascii=False))
 
