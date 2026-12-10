@@ -5,9 +5,12 @@
 <!-- hosts: www.jobsbrunei.com -->
 <!-- script: none -->
 <!-- countries: BN -->
+<!-- terms-read: unreadable · https://www.jobsbrunei.com/ · 2026-12-10 -->
 <!-- content: indeterminate · **one tab `navigate` on `/` on 2026-12-10 at 07:26:28 UTC got Cloudflare's block page itself («Attention Required!», «Sorry, you have been blocked»): a block, not a challenge — no route, and nothing to click** · 2026-12-10 -->
 <!-- content: indeterminate · **`/home/` answers HTTP 403, 5 880 B, md5 b070a3482be6 / e8038975d2d1 — «Attention Required! | Cloudflare», «Please enable cookies» — under the declared identity, twice; the rules file could not be read (absence of rules, `certain: False`); nothing of the board was read** · 2026-09-18 -->
 <!-- witness: none — nothing was served · 2026-09-18 -->
+
+**The terms were not read**, 2026-12-10 at 18:53Z: 403 to our client; in a tab, «Attention Required! | Cloudflare». Read them before any script.
 
 **Found by the Brunei search of #611 (a country never searched), measured
 2026-09-18 06:37–06:39 UTC by the declared client, the guard on the exact path

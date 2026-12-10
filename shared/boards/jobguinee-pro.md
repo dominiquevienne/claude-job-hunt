@@ -9,6 +9,9 @@
 <!-- witness: the site's own «493 offres d'emploi disponibles en Guinée» and «Affichage de 1–20 sur 493 offres» on `/jobs`, read from a connected tab (no challenge, 2026-09-14 10:59–11:02 UTC); the home's category counts («42 offres», «15 offres» …); 20 cards a page, the pager a client control (no `?page=` address); nothing is served to the declared client (403, 25 B, the provider default) · 2026-09-14 -->
 <!-- route: browser · 493 · 2026-09-14 -->
 
+**The rules, read again on 2026-12-10 at 13:05:49Z** (`www.jobguinee-pro.com/robots.txt`): the file refuses everything to `ShapBot` alone; `ClaudeBot` is no longer named, and both of our names fall under `*`, which
+opens `/` and closes the administration, the personal areas, the sign-in pages and `/api/`. What is said below of `ClaudeBot` is the earlier state.
+
 **Measured 2026-09-12 at 10:55:06Z UTC for #233, lot 2 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared
 identity, the guard on the exact path first, by `bin/fetch-body.py

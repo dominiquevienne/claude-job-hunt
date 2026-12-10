@@ -5,12 +5,15 @@
 <!-- hosts: www.liberiawork.com, liberiawork.com -->
 <!-- script: none -->
 <!-- countries: LR -->
+<!-- terms-read: forbids-automation · https://www.liberiawork.com/terms-conditions-use · 2026-12-10 -->
 <!-- content: measured · **a connected tab, 2026-12-08 13:07:05Z (`/`) and 13:07:31Z (`/job-vacancies-search-liberia`), was served both pages directly — no interstitial**, while the five AfricaWork siblings tried the same minutes (`emploi.ma`, `ghanajob.com`, `namijob.com`, `southsudanjob.com`, `emploiburkina.com`) answered «Un instant…»; the list states **«72 Job ads found»**, 25 adverts on page 1 under `/job-vacancies-liberia/…-<id>`. `Crawl-delay: 10` honoured between the two pages. The declared client got a Cloudflare 403 the same morning (00:19Z, #1664) · 2026-12-08 -->
 <!-- witness: the page's own «72 Job ads found», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
 <!-- route: browser · 72 · 2026-12-08 -->
 <!-- content-2026-09-13: measured · **48 distinct advertisement addresses** over `/job-vacancies-search-liberia?page=0…` (25 + 23; the next page empty), read from a connected browser tab, **against «48 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness-2026-09-13: the page's own «48 Job ads found», read on every page of the walk and printed beside the distinct count («48 emitted, site states 48 — equal») · 2026-09-13 -->
 <!-- route-2026-09-13: browser · 48 · 2026-09-13 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:54Z: «Not to use bots or alike». No script is shipped, and no request goes to this host (#2273).
 
 **Measured 2026-09-12 at 12:22:49Z UTC for #233, lot 6 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

@@ -5,11 +5,14 @@
 <!-- hosts: africa-jobconnect.com -->
 <!-- script: none -->
 <!-- countries: CI SN ML -->
+<!-- terms-read: unreadable · https://africa-jobconnect.com/ · 2026-12-10 -->
 <!-- content: measured · **the rules file NAMES the data route, so the bundle was not where this was settled: `africa-jobconnect.com/robots.txt` (200, 3 012 B) declares `Host: https://jobconnect-africa.com` — a DIFFERENT name, the two words inverted, and `NXDOMAIN` on BOTH 1.1.1.1 and 8.8.8.8 — plus two sitemaps, one of them on `jrluzolgzjajckpcjywu.supabase.co`. Its `Disallow: /api/` to group `*` is READ and `certain`, so borne 1 closes THAT path to every route, and the data route is not there. PUBLIC ENUMERATOR, no credential at all: `https://jrluzolgzjajckpcjywu.supabase.co/functions/v1/sitemap` → 200, 240 195 B, md5 `e92eae754c33`, 1 184 `<loc>` ALL DISTINCT and ALL on the dead host — 565 `/jobs/<uuid>`, 483 `/jobs?<facette>`, 125 `/emploi/<ville|secteur|contrat|metier|diaspora>` and 11 sign-up or landing paths. CONTENT ROUTE, same host, rules `absent` and `certain` so open: `/rest/v1/jobs` → **401** «No API key found in request», `/functions/v1/search-jobs-web` → **401** `UNAUTHORIZED_NO_AUTH_HEADER`; the bundle (3 480 213 B) names 24 `.from()` tables and 24 edge functions, and `sitemap` is the only one deployed without JWT verification. The live site serves NO advert over HTTP: `/jobs/e6fbe0d9-…` returns the shell, 29-byte body, 0 `<a>`, 0 `JobPosting`, and a `title`/`og:` that are the SITE's, not the advert's** · 2026-11-07 -->
 <!-- witness: none established — the 565 ids are an enumerator, not a count of what the board serves, and the second enumerator that would check them is behind the 401 · 2026-11-07 -->
 
 <!-- content: measured · **the root and `/jobs` (200, 14 121 B, md5 41ed9d1cb76c identical on three reads) are the same React shell — `<div id="root">`, `/assets/index-BS0RXuXE.js`, `/registerSW.js`, a FAQ JSON-LD and meta tags claiming «+50 000 offres» and «+15 000 offres d'emploi en Afrique … 54 pays» — with 11 links in the head and none in the body; no card, no count in the markup, no JobPosting; `_robots.allowed('africa-jobconnect.com','/')` → open, certain. `countries:` by the page's own title («Emploi Sénégal, Côte d'Ivoire, Mali»), not by a measured ad** · 2026-09-20 -->
 <!-- witness: none — the numbers in the meta tags are claims, no list was read · 2026-09-20 -->
+
+**The terms were not read**, 2026-12-10: TLS error; nothing was bypassed. Read them before any script.
 
 **Named in the Atlas inventory of 2026-09-04 (#147), never carded; measured
 for #765 on 2026-09-20 12:23–12:25 UTC, and re-measured for #784 on

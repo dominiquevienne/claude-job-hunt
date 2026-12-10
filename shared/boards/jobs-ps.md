@@ -6,10 +6,13 @@
 <!-- script: none -->
 <!-- route: browser · 74 · 2026-12-09 -->
 <!-- countries: PS -->
+<!-- terms-read: unreadable · https://www.jobs.ps/ · 2026-12-10 -->
 <!-- content: measured · **one tab, 2026-12-09 10:15–10:20:13 UTC: the 111 rows of 2026 on `/locations/ramallah-jobs` pages 1–6, each ad page opened (`navigate`, 0 challenge): «آخر موعد للتقديم» read on 111 of 111 — 74 on or after 2026-12-09, 37 passed** — the open ads of ONE place, Ramallah-al-Bireh, not the country's · 2026-12-09 -->
 <!-- content: measured · **one tab, 2026-12-09 ~10:09–10:13:51 UTC: `/locations/ramallah-jobs` pages 1–29 every one read (`?page=N` as the pager writes it), 0 challenge, 0 widget; 579 rows, 579 distinct ids = 28 × 20 + 19, the pager's own last page 29; employer on 579; place cut with «...» on 11; dates: 111 without a year (2026, «9, Dec» back to «19, Jan»), 468 with one, 2015–2025; the oldest row «12, Sep, 2015» (id 23419); ad 66682 «12, May» states «آخر موعد للتقديم 24 - May - 2026» and is still listed** — one location's list, an archive, not the open inventory and not the board's · 2026-12-09 -->
 <!-- content: indeterminate · **our client: `https://www.jobs.ps/` 403 ×2 «Just a moment...» (5 440 / 5 435 B, md5 moving, Cloudflare) at 14:40–14:42 UTC; no count stated; the enumeration (`/categories`, `/locations`, #1772) not established — no route declared until it is** · 2026-12-08 -->
 <!-- witness: the list's own pager («الأخير» → `?page=29`) against rows read — 579 read on 29 pages of 29; never a count of open ads · 2026-12-09 -->
+
+**The terms were not read**, 2026-12-10 at 18:31Z: 403 to our client; in a tab, a Cloudflare challenge. Nothing was clicked. Read them before any script.
 
 ## The walk of 2026-12-09 (#1772) — what a browser recipe would read
 

@@ -5,9 +5,12 @@
 <!-- hosts: www.az.government.bg, az.government.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- terms-read: unreadable · https://www.az.government.bg/ · 2026-12-10 -->
 <!-- content: indeterminate · **2026-12-08 11:33–11:35 UTC, with the security level lowered to 1 for this host only (the owner's decision; DH 1 024 bits, DHE-RSA-AES256-GCM-SHA384, TLS 1.2, the certificate and the host name verified): rules 200 (266 B, `*` refuses `/apps/`, `/web/`, `/work/`…, no sitemap); `/bg/ejobs/` 200 (52 525 B), no list in it (its «Свободни работни места в момента: 4539» sits inside an HTML comment); `/bg/ejobs/view_trl/` 200 (1 592 510 B), the job-seekers' search form, GET `/bg/ejobs/search_trl/` — whose required field «Код за сигурност» is an image CAPTCHA (`/bg/pages/get_captcha/`). The form was never submitted** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.az.government.bg/`: `URLError [SSL: DH_KEY_TOO_SMALL] dh key too small` on two reads by the declared client (06:44 UTC); no rules read (`certain: False`). The same URL answers HTTP 200 to curl (LibreSSL), status only, no body kept — so the site is up and it is our TLS floor that refuses its key exchange** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
+
+**The terms**, 2026-12-10: not read. The list asks for an image CAPTCHA, measured on 2026-12-08, so the board has no route whatever its terms say; no page was opened for them.
 
 ## Measured 2026-12-08 (#1479) — the TLS floor lifted, and a CAPTCHA behind it
 
