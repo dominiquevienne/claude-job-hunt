@@ -22,7 +22,7 @@ HTML, 12 rows sorted by publication date, newest first (latest published
 
 **THE RECORD: one per row the page serves**, with `expired` when its own
 «Valid until Date» is past (all 12 on 2026-12-07 — the ministry had nothing
-open that day). Rows that are attachments rather than vacancies — an
+open that day); such a row is counted and, since #2168, never emitted. Rows that are attachments rather than vacancies — an
 application form, a job profile — are kept, marked `kind: form` or
 `kind: profile` by their title. There is no per-row address: `url` is the
 table's page and `ledger_id` the grid's row id.

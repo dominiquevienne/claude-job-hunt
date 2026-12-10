@@ -64,8 +64,8 @@ ten to eleven days after `datePosted`.
 
 *If that interval holds, nothing on this board is live.* **It is an inference
 from three, not a count**: liveness is per advertisement and costs one request
-each at thirty seconds. `--live` exists, requires `--fetch`, and is honest
-about what it just spent.
+each at thirty seconds. Under `--fetch` a closed one is counted and never
+emitted (#2168).
 
 *Rwanda's country page recorded «201 offres vivantes» on 2026-09-04. This
 module cannot reproduce that at a reasonable cost and does not contradict it —

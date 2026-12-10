@@ -34,3 +34,9 @@ host names. *A measurement, not an adapter.*
 _robots.allowed('gamjobs.com', '/')   open, certain
 GET https://www.gamjobs.com/          200 ×2 via gamjobs.com — 15 job links
 ```
+
+## Only what is open is emitted (#2168, #2169)
+
+On 2026-12-10, of 32 posts, 24 were emitted; 4 tenders, 2 closed adverts and 2 posts without a title
+were counted apart. An advert past its closing date is counted and never emitted; with no closing
+date, it stops 60 days after its posting (`--max-age`).

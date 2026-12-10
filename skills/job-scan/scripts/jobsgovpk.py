@@ -30,9 +30,9 @@ expired is not arithmetic. The browse page is the coherent one: 1 506 + 5 =
 plainly when they differ rather than choosing. A total quoted from a header
 nobody checked is how this repository has been wrong before.
 
-**So `--live` is the flag that matters, and it is not the default.** Returning
-1 511 rows without saying that 99.7% of them closed would be a count that is
-accurate and useless. Both numbers are printed on every run.
+**Only the live ones are emitted (#2168).** Returning 1 511 rows of which 99.7%
+are closed would be a count that is accurate and useless. Both numbers are
+printed on every run.
 
 READ FIELDS BY CLASS, NEVER BY POSITION. `portal-job-card__title`,
 `portal-job-card__org`, `portal-badge--type`, and the labelled facts

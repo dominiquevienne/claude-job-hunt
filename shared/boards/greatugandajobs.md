@@ -47,8 +47,8 @@ Posted: 1 Day Ago                                    ← relative on the card; d
 ```
 
 **Live versus expired is each card's deadline against today**, printed beside
-the count: `live 56 · expired 1 · undated 0`. `--live` emits only the live
-ones. *This is the adapter's own reading — a second branch of the same page,
+the count: `live 56 · expired 1 · undated 0`. Only the live ones
+are emitted, since #2168 (`--live` is kept and changes nothing). *This is the adapter's own reading — a second branch of the same page,
 not a second source — and the card says so rather than calling it a witness.*
 
 ## The listing is a live stream read through a window

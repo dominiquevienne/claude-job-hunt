@@ -35,3 +35,11 @@ GET https://www.dcz.gov.ua/              200 ×2
 ```
 
 The vacancy search route is the next measure.
+
+## Only what is open is emitted (#2168, #2169)
+
+**No age limit by default here, on the service's own words.** It titles the dataset «Перелік
+актуальних вакансій станом на дату», the list of current vacancies at a date (title read on
+2026-12-07). On 2026-12-10 the dump of 2026-11-13 gave 33 324 vacancies, all emitted, of which 27
+545 registered more than 60 days earlier; the run says both figures, `posted` is on every row and
+`--max-age 60` applies the limit of the other boards.

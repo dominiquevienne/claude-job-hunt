@@ -32,8 +32,8 @@ an ld+json block on another board — there it raised, here it just looks wrong.
 WHAT IT DOES NOT DO
 
 **It writes nothing to disk**, like every adapter here. And it does not treat a
-missing `validThrough` as expired: `--live` keeps what carries no end date,
-because *absent* is not *past*.
+missing `validThrough` as expired, because *absent* is not *past*: an advert
+with no end date is kept up to 60 days after its posting (`--max-age`, #2169).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)

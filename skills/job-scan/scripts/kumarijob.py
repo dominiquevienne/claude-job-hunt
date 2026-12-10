@@ -50,12 +50,13 @@ WHAT WAS MEASURED BEFORE THIS FILE EXISTED
 `jobLocation.address` is a **PostalAddress object** here — `streetAddress`,
 `addressLocality` — where the Zambian neighbour serves a plain string.
 `baseSalary` is absent on three of three. `validThrough` is present on three of
-three, which is rare enough that `--live` is worth having.
+three; one that is past is counted and never emitted (#2168).
 
 WHAT IT DOES NOT DO
 
 **It writes nothing to disk.** And it does not treat a missing `validThrough`
-as expired: *absent is not past.*
+as expired: *absent is not past* — such an advert is kept up to 60 days after
+its posting (`--max-age`, #2169).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)

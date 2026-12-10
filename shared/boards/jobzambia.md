@@ -40,3 +40,9 @@ not an exhaustive partition.
 **45 advertisements at 2026-09-05T11:48Z**, of which 26 carry a date in the last
 five weeks. *That is a stock with a date, not a rate: no second reading exists
 yet, so nothing here supports "per week".*
+
+## Only what is open is emitted (#2168, #2169)
+
+No advert here states a closing date, so the 60-day limit applies under `--fetch`. On 2026-12-10 the
+15 newest were all within it. An advert past its closing date is counted and never emitted; with no
+closing date, it stops 60 days after its posting (`--max-age`).

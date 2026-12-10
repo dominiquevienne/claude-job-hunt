@@ -92,3 +92,10 @@ nothing per listing: no `language` is emitted.**
   `anthropic-ai`, and nothing this adapter sends.
 - **No configuration.** A user with a URL from this host can hand it to
   `cover-letter`.
+
+## Only what is open is emitted (#2168, #2169)
+
+On 2026-12-10, of 123 posts read, 2 carried the board's own «filled» mark and 121 had been posted
+more than 60 days earlier with no closing date: **none emitted**, the run says «0 open today» and
+dates the newest. `--max-age 0` lifts the limit. An advert past its closing date is counted and
+never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

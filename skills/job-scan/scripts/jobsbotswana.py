@@ -39,8 +39,8 @@ freshness count taken from it would have been a count of one afternoon's
 rebuild. *Its count lives in `myjobsfiji.md`, dated; it is not copied here.*
 
 **Expired advertisements stay in the file.** Of the ten oldest, five have a
-`validThrough` in the past. `--live` filters on it; without the flag everything
-is returned and `valid_through` travels with each row.
+`validThrough` in the past. Since #2168 they are counted and never emitted,
+with or without `--live`.
 
 THE EMPLOYER IS USUALLY REAL AND SOMETIMES THE SITE
 

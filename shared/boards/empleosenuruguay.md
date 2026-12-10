@@ -73,3 +73,9 @@ two exit-6 cases, `/search` refused, the `path=` lookup). Mutation bench on
 a detached copy, `python3 -B`, 6 / 6 red: the total not read · the labels
 not searched · the JSON-LD kept in the prose · the body not scrubbed · the
 `path=` lookup replaced · the dedup dropped.
+
+## Only what is open is emitted (#2168, #2169)
+
+On 2026-12-10, of the 50 newest posts, 43 were emitted and 7 were past the `validThrough` of their
+own JobPosting. An advert past its closing date is counted and never emitted; with no closing date,
+it stops 60 days after its posting (`--max-age`).

@@ -139,3 +139,9 @@ reserve stands: a country of a hundred million people whose rank-1 board
 refuses, measured at a few hundred advertisements. *`www.tala-com.com` is a
 browser candidate — 403, 25 bytes, md5 `9ccabba2…` read twice, the fifth
 member of the vendor default — and not an HTTP target.*
+
+## Only what is open is emitted (#2168, #2169)
+
+On 2026-12-10 the 15 newest adverts were all closed, by the page's own marker or by date: none
+emitted, and the run says «0 open today». An advert past its closing date is counted and never
+emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

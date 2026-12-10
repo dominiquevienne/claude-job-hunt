@@ -12,7 +12,9 @@ advertisements were read on 2026-09-05 and none of the twelve carried a
 without effect.
 
 *A `--live` that never drops anything is indistinguishable from a board on
-which nothing expires.* The first reading of this board saw one advertisement
+which nothing expires.* **What does apply, since #2169, is the age:** under
+`--fetch` an advert posted more than 60 days ago is counted and not emitted
+(`--max-age`). The first reading of this board saw one advertisement
 without an end date; one observation would not have justified wiring a refusal,
 so twelve were read before this line was written.
 

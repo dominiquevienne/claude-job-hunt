@@ -35,8 +35,8 @@ the filter dropped — never a total it did not read.
 **The page keeps closed posts**, and that is the department's filing: on 2026-09-22 the page lists
 three, **one open** (2026-10-03) and two whose deadline passed (2026-07-06, 2026-03-31). *The
 reading of 2026-09-18 found two, both closed, and this issue was opened on that — «rien d'ouvert le
-18.09». A month with nothing open is not a page that publishes nothing.* They are emitted with
-their date and counted, never dropped in silence.
+18.09». A month with nothing open is not a page that publishes nothing.* They are counted
+on every run and, since #2168, never emitted.
 
 **The advertisement is the PDF**: it is NAMED, never downloaded. **WITHHELD:** e-mail addresses and
 telephone numbers in a title or a department name; `contacts_withheld` only when a marker says a contact was withheld (#1321).

@@ -21,7 +21,8 @@ THE RECORD, FROM THE CARD (`article.noo_job`): the post id (`post-<n>`),
 title, the employer and its board page, the job types, the places
 («Banjul», «The Gambia»), the category, the posting time (`<time datetime>`)
 and the closing date («24/12/2026»), with `expired` when the board still
-lists a card past its own closing date (Chief Mechanic, closed 2026-07-03).
+lists a card past its own closing date (Chief Mechanic, closed 2026-07-03). Such a
+card, and a tender, is counted and never emitted (#2168).
 **Tenders are on the same list** —
 «RFQ: …», «RFP: …» — and are marked `kind: tender` rather than mixed into
 the jobs unannounced (the finding of `appels-doffres` elsewhere: a tender is
