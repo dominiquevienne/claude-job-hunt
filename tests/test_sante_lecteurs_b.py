@@ -278,5 +278,44 @@ class TheHaitianDailyIsReadOnItsRebuiltSiteAndAClosedAdvertIsSetAside(unittest.T
                          ["2026-12-04", "2026-08-16", "2027-02-01", "2024-09-28", None, None, None])
 
 
+class SaintLuciasFirewallChallengeIsNamedAndNotTakenForAMove(unittest.TestCase):
+    """`/jobs` answers HTTP 307 with no `Location` and a script that computes a cookie: a challenge, which is
+    not worked around. Mutants: the challenge not recognised; the error's body dropped on the way."""
+
+    BODY = ("<html><title>You are being redirected...</title>\n<noscript>Javascript is required. Please enable javascript before you are allowed to see this page.</noscript>\n"
+            "<script>var s={},sucuri_cloudproxy_js='',S='AAAA';</script></html>")
+
+    def test_both_commands_stop_on_it_and_say_what_it_is(self):
+        for argv in (["jobs"], ["ad", "--url", "https://www.govt.lc/jobs/a-notice"]):
+            url = argv[-1] if argv[0] == "ad" else "https://www.govt.lc/jobs"
+            code, rows, err, asked = play(load("govtlc"), argv, {url: (307, "Sucuri/Cloudproxy\n" + self.BODY)})
+            self.assertEqual((code, rows, asked), (6, [], [url]))
+            self.assertIn("JavaScript challenge page", err)
+            self.assertIn("nothing about how many vacancies", err)
+
+    def test_the_body_of_an_error_reaches_the_reader(self):
+        import email.message
+        import urllib.error
+        m = load("govtlc")
+        m.gate = lambda url: {"allowed": True}
+        m._PACES[m.HOST] = type("P", (), {"wait": staticmethod(lambda: None)})
+        head = email.message.Message()
+        head["Server"], head["Content-Type"] = "Sucuri/Cloudproxy", "text/html"
+
+        def refuse(*_a, **_k):
+            raise urllib.error.HTTPError("https://www.govt.lc/jobs", 307, "Temporary Redirect", head, io.BytesIO(self.BODY.encode()))
+        m._gated = type("G", (), {"urlopen": staticmethod(refuse)})
+        code, body = m.request("https://www.govt.lc/jobs")
+        self.assertEqual(code, 307)
+        self.assertIn("sucuri_cloudproxy_js", body)
+        self.assertIn("Sucuri/Cloudproxy", body)
+
+    def test_another_error_is_not_called_a_challenge(self):
+        code, _, err, _ = play(load("govtlc"), ["jobs"], {"https://www.govt.lc/jobs": (502, "Sucuri\n<html>Bad gateway</html>")})
+        self.assertEqual(code, 6)
+        self.assertIn("HTTP 502", err)
+        self.assertNotIn("challenge", err)
+
+
 if __name__ == "__main__":
     unittest.main()
