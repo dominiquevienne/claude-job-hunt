@@ -5,6 +5,7 @@
 <!-- hosts: jobs.se -->
 <!-- script: jobs_se.py -->
 <!-- countries: SE -->
+<!-- terms-read: no-clause · https://jobs.se/villkor · 2026-12-10 -->
 <!-- content: measured · **`jobs_se.py list --limit 40 --details 40`, 2026-12-10 07:58:21–07:59:44Z, exit 0: 2 list pages of 825, 40 adverts opened, 0 unread: same_as Platsbanken 13, Varbi 1; LinkedIn 19, other 7; JSON-LD place «Vara» on 11; no deadline on 39.** · 2026-12-10 -->
 <!-- content: measured · **`jobs_se.py list`, 2026-12-10 12:58:04–13:25:39Z, exit 0: 825 pages of 825, 0 unread; 16497 read of 16497 stated; 3089 emitted, 13406 older than 60 days, 2 scholarships, 0 tenders, 0 misread** · 2026-12-10 -->
 <!-- witness: the list states its total, «16497 annonser» (2026-12-10 07:53Z) · 2026-12-10 -->
