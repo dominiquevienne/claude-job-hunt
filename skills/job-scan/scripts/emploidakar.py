@@ -11,12 +11,13 @@ WP Job Manager fills it by an AJAX call, which is never made. The board states n
 so the sitemap is the only count.
 
 WHAT IS EMITTED: an advert whose `validThrough` is today or later. With no `validThrough`, only one
-posted at most `--max-age` days ago (60 by default). Calls for tenders and scholarships, told by
-their title, are counted apart and never emitted. «Appel à candidatures» is how a job is advertised
+posted at most `--max-age` days ago (60 by default). Calls for tenders, scholarships and courses for
+sale («Formations et Certifications …»), told by their title, are counted apart and never emitted. «Appel à candidatures» is how a job is advertised
 here: it is kept.
 
 THE COUNTRY is read from the place the advert writes («Dakar, Sénégal»). When the place names
-another country, or none, `country` is null and the run says how many: SN is never stamped.
+another country, or neither Senegal nor Dakar («Sacré-Cœur 3»), `country` is null and the run says how
+many: SN is never stamped.
 
 «02 Prestataires …»: the number is in the title as written; it never multiplies a row. The text of
 the advert is counted (`description_chars`), never copied, and the employer's links are not carried.
@@ -55,6 +56,8 @@ MAX_AGE = 60
 TENDER = re.compile(r"\b(?:appels? d.offres?|avis d.appel|manifestations? d.interet|demande de (?:prix|cotation)s?|"
                     r"consultation de fournisseurs?|acquisition d)", re.I)
 GRANT = re.compile(r"^(?:\W*)(?:bourses?\b|scholarships?\b|concours de bourses?\b|programme de bourses?\b)", re.I)
+
+COURSE = re.compile(r"^\W*formations?\b", re.I)
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -110,9 +113,9 @@ def fold(s):
 
 
 def set_aside(title):
-    """«tender», «scholarship» or None, by the title alone."""
+    """«tender», «scholarship», «course» or None, by the title alone."""
     t = fold(title).replace("’", "'")
-    return "tender" if TENDER.search(t) else "scholarship" if GRANT.search(t) else None
+    return "tender" if TENDER.search(t) else "scholarship" if GRANT.search(t) else "course" if COURSE.search(t) else None
 
 
 def day(s):
@@ -136,7 +139,7 @@ def record(url, page):
     label = re.search(r'(?s)<li class="job-type [^"]*">(.*?)</li>', page)
     kind = jp.get("employmentType")
     return {"source": "emploidakar",
-            "country": "SN" if re.search(r"\bsenegal\W*$", fold(place or ""), re.I) else None,
+            "country": "SN" if re.search(r"\b(?:senegal|dakar)\W*$", fold(place or ""), re.I) else None,
             "ledger_id": f"emploidakar:{ident}", "id": ident, "url": url, "title": text(jp["title"]),
             "employer": text(one(jp.get("hiringOrganization")).get("name")) or None, "location": place,
             "contract": kind if isinstance(kind, list) else [kind] if kind else None,
@@ -188,10 +191,10 @@ def cmd_list(a, get=None, today=None):
         n["emitted"] += 1
     note(f"{len(urls)} in the sitemap (the board states no total of its own); **{n['emitted']} emitted**, {n['undated']} of them "
          f"without a closing date; {n['closed']} closed (`validThrough` past), {n['old']} without a closing date and older than "
-         f"{a.max_age} days (`--max-age`), {n['tender']} tender(s) and {n['scholarship']} scholarship(s) set aside by their title, "
+         f"{a.max_age} days (`--max-age`), {n['tender']} tender(s), {n['scholarship']} scholarship(s) and {n['course']} course(s) set aside by their title, "
          f"{n['gone']} gone (404/410), {len(unread)} not read" + (f", {n['over']} open beyond --limit" if n["over"] else "") + ".")
     if abroad:
-        note(f"{sum(abroad.values())} emitted whose place does not name Senegal (`country` null): "
+        note(f"{sum(abroad.values())} emitted whose place ends on neither Senegal nor Dakar (`country` null): "
              + "; ".join(f"{k} ({v})" for k, v in abroad.most_common(10)) + ".")
     if len(unread) == len(urls):
         sys.exit(EXIT_BROKEN)
