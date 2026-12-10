@@ -1389,7 +1389,7 @@ address and its date are on the card):
 | `worklinkcy.md` | § 3 |
 | `tumomopegas.md` | the paragraph before § 6 |
 | `ethiopiawork.md` | the list of what users undertake |
-| `999-md.md` | the rule on users' content; held until the rules are read in full |
+| `999-md.md` | the rule on users' content |
 | `jobbank-ca.md` | the terms for job seekers |
 | `jobtoday.md` | (iii) |
 | `jobandtalent.md` | the list on content users provide |
@@ -1407,6 +1407,7 @@ address and its date are on the card):
 | `dubizzle.md` | «Restrictions» |
 | `bumeran.md` | § 1.5.1 |
 | `superjob.md` | «Лицензиат не вправе» |
+| `mbl-atvinna.md` | the copyright notice |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

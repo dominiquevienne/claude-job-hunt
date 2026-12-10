@@ -62,6 +62,14 @@ class HogapageOpensTheNewestAdvertsOfItsSitemapAndLetsTheDateDecide(unittest.Tes
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
 
+    def test_a_contact_typed_in_the_title_is_taken_out_and_said(self):
+        mod = self._mod()
+        code, recs, err, _ = self._run(mod, [self.URL], {
+            self._at("13088-CRH"): self.AD.replace('"title" : "Auszubildende', '"title" : "cv@text.invalid Auszubildende')})
+        self.assertEqual((code, len(recs)), (0, 1), err)
+        self.assertNotIn("text.invalid", json.dumps(recs))
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["e-mail"], True))
+
     def test_an_advert_is_one_row_and_its_text_never_leaves(self):
         mod = self._mod()
         code, recs, err, sent = self._run(mod, [self.URL], {self._at("13088-CRH"): self.AD})
@@ -71,8 +79,8 @@ class HogapageOpensTheNewestAdvertsOfItsSitemapAndLetsTheDateDecide(unittest.Tes
                                  "employer": "SEVERIN´s Resort & Spa ÖSCHBERGHOF", "city": "Donaueschingen", "region": "Baden-Württemberg",
                                  "postal_code": "78166", "industry": "Hotellerie/Beherbergung", "qualifications": "Auszubildender/Lehrling",
                                  "apprenticeship": True, "employment_type": ["FULL_TIME"], "posted": "2026-10-13", "closes": "2027-01-10",
-                                 "listed_on": "2026-10-14"}])
-        self.assertEqual(set(recs[0]), set(mod.KEEP))
+                                 "listed_on": "2026-10-14", "withheld_fields": []}])
+        self.assertEqual(set(recs[0]), set(mod.KEEP) | {"withheld_fields"})
         for leak in ("Muster", "@", "5550123", "Golfplatz"):
             self.assertNotIn(leak, json.dumps(recs))
         self.assertIn("(1 apprenticeship(s), counted apart; by country {'DE': 1})", err)

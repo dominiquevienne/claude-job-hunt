@@ -7,6 +7,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -67,6 +68,14 @@ class JenPraceOpensItsOwnAdvertsAndKeepsTheSecondKindApart(unittest.TestCase):
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
 
+    def test_a_contact_typed_in_the_title_is_taken_out_and_said(self):
+        mod = self._mod()
+        own = re.sub(r'(<span class="offer-link[^"]*">)', r"\1cv@text.invalid ", self._own("fyaele"))
+        code, recs, err, _ = self._run(mod, {mod.LIST: self.HEAD + own, self._at("fyaele"): self.AD})
+        self.assertEqual((code, len(recs)), (0, 1), err)
+        self.assertNotIn("text.invalid", json.dumps(recs))
+        self.assertEqual((recs[0]["withheld_fields"], recs[0]["contacts_withheld"]), (["e-mail"], True))
+
     def test_an_own_advert_is_opened_and_one_row_carries_no_contact(self):
         mod = self._mod()
         code, recs, err, sent = self._run(mod, {mod.LIST: self.HEAD + self._own("fyaele"), self._at("fyaele"): self.AD})
@@ -76,8 +85,8 @@ class JenPraceOpensItsOwnAdvertsAndKeepsTheSecondKindApart(unittest.TestCase):
                                  "region": "Pardubický kraj", "postal_code": "53501", "salary_as_shown": "35 000 – 45 000 Kč",
                                  "employment_as_shown": "Plný úvazek", "suitable_for": ["cizince"], "posted": "2026-12-10",
                                  "posted_as_written": "dnešní", "closes": "2027-01-09", "closing_date_read": True,
-                                 "marked_not_important": False, "mentions_labour_office": False}])
-        self.assertEqual(set(recs[0]), set(mod.KEEP))
+                                 "marked_not_important": False, "mentions_labour_office": False, "withheld_fields": []}])
+        self.assertEqual(set(recs[0]), set(mod.KEEP) | {"withheld_fields"})
         for leak in ("Vymyšlená", "@", "601", "Urbanice 39"):
             self.assertNotIn(leak, json.dumps(recs, ensure_ascii=False))
         self.assertIn("the site states 25700 advert(s); 1 page(s) read, to the last: 1 distinct advert(s) (1 of the board's own, 0 marked", err)
