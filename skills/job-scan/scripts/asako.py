@@ -76,6 +76,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.asako.mg"
@@ -114,6 +115,15 @@ def _declared(r):
     return r
 
 
+REFUSED = {"board": "asako", "host": "www.asako.mg", "by": "terms",
+           "clause": "the list of what is forbidden",
+           "says": "Sont également interdits : l'accès au site ou à la CVthèque au moyen d'un robot, d'un script ou"
+                   " de tout autre outil automatisé",
+           "means": "also forbidden: access to the site or to the CV database by means of a robot, a script or any "
+                    "other automated tool",
+           "at": "https://www.asako.mg/conditions-utilisation", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -124,6 +134,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

@@ -62,6 +62,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "careers.mu"
@@ -99,6 +100,13 @@ _PACE = {}
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "careers-mu", "host": "careers.mu", "by": "terms",
+           "clause": "the list of what a user may not do",
+           "says": "Use automated means to crawl and/or scrape content from Careers.mu and to manually scrape "
+                   "content from Careers.mu",
+           "at": "https://careers.mu/terms-and-conditions/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -109,6 +117,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:
@@ -229,6 +238,7 @@ def dates():
 
 
 def cmd_jobs(a):
+    _refusal.stop(REFUSED)     # this command reads the rules file itself, before any gate()
     v = robots_verdict(HOST)
     if not v["sweep"]:
         die(f"{HOST}: {v['reason']}",

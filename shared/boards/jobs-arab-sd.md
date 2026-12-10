@@ -5,6 +5,7 @@
 <!-- hosts: www.jobs-arab.com -->
 <!-- script: jobs_arab.py -->
 <!-- countries: SD -->
+<!-- terms-read: none-found · https://www.jobs-arab.com/ · 2026-12-10 -->
 <!-- content: measured · **`jobs_arab.py list`, 2026-12-09 18:14:22–18:14:24Z, exit 0: 29 distinct cards on 2 pages, the list states 29; 22 marked `job--notvalid` by the site, 0 unmarked but past the 60-day window, 0 undated; 7 emitted; newest posted 2026-12-02.** · 2026-12-09 -->
 <!-- content: measured · **`/sd/job-location/السودان/` (200, 45 609 B, 2026-12-09 15:24:02 UTC, Claude-User, no challenge marker): 17 adverts `/sd/jobs/<n>/` (ids ~849–855), pager `/page/2/`; `/sd/jobs/855/` (200, 33 345 B) is dated 2026-08-02, no JSON-LD; `*` group allows list, pager and adverts** · 2026-12-09 -->
 <!-- witness: the list's own JSON-LD `ItemList.numberOfItems` (29 on 2026-12-09 18:14Z), equal to the distinct cards read · 2026-12-09 -->

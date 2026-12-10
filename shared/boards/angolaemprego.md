@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `angolaemprego.py:BASE`, a single literal; no tenant and no second host · 2026-09-07 -->
 <!-- script: angolaemprego.py -->
 <!-- countries: AO -->
+<!-- terms-read: none-found · https://angolaemprego.com/ · 2026-12-10 -->
 <!-- content: measured · 3 724 advertisements under `/vagas/` in a flat sitemap of 9 111 <loc>; `lastmod` on 3 724 of 3 724, busiest day 103 (2.8 %) · 2026-09-07 -->
 <!-- witness: none found — the site states no total, and the country page's 3 694 of 2026-09-04 is an earlier reading of this same file rather than a second source · 2026-09-07 -->
 

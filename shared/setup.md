@@ -1318,6 +1318,29 @@ address and its date are on the card):
 | `jobup.md` | article 7 |
 | `jobs-ch.md` | article 7 |
 | `job-room.md` | comment in robots.txt |
+| `angoemprego.md` | the list of what is forbidden on the site |
+| `asako.md` | the list of what is forbidden |
+| `careerjunction.md` | «Restrictions on Website usage» |
+| `careers-mu.md` | the list of what a user may not do |
+| `emploi-cf.md` | § 3 «Code de bonne conduite» |
+| `emploisburkina.md` | § 4.2 «Usages interdits» |
+| `goafricaonline-ne.md` | the paragraph on extracting data from the site |
+| `goafricaonline.md` | the paragraph on extracting data from the site |
+| `goafricaonline-cg.md` | the paragraph on extracting data from the site |
+| `goafricaonline-dj.md` | the paragraph on extracting data from the site |
+| `goafricaonline-ml.md` | the paragraph on extracting data from the site |
+| `goafricaonline-bj.md` | the paragraph on extracting data from the site |
+| `goafricaonline-bi.md` | the paragraph on extracting data from the site |
+| `goafricaonline-tg.md` | the paragraph on extracting data from the site |
+| `goafricaonline-cm.md` | the paragraph on extracting data from the site |
+| `goafricaonline-gn.md` | the paragraph on extracting data from the site |
+| `goafricaonline-bf.md` | the paragraph on extracting data from the site |
+| `goafricaonline-sn.md` | the paragraph on extracting data from the site |
+| `greatugandajobs.md` | the list of prohibited uses, (b) |
+| `jobsbotswana.md` | § 3 «Your account and conduct» |
+| `ntchito.md` | § 4.2.4 |
+| `seychellesyp.md` | the list under «You must not» |
+| `sociumjob.md` | article 5 «Propriété intellectuelle et intégrité du Site» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

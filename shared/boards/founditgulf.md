@@ -5,6 +5,7 @@
 <!-- hosts: www.founditgulf.com, founditgulf.com -->
 <!-- script: founditgulf.py -->
 <!-- countries: AE SA QA KW BH OM EG -->
+<!-- terms-read: no-clause · https://www.founditgulf.com/info/terms-of-use · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain — a hand-written group naming `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `Meta-ExternalAgent`, `Google-Extended` with `Allow: /` and `Disallow: /jobs/`, `/search/`; `Claude-User` is not named and falls under `*`; `identity()` answers `claude-user`, `verdict()` sweeps — and the transport answers 200: the sitemap index names 49 children, the 3 `active-jobs-sitemap<n>.xml.gz` hold 58 930 `<loc>`, 58 930 distinct ids, and `todays-jobs-sitemap.xml` 1 041, all among them; a `JobPosting` JSON-LD on 10 of 10 sampled, the country in each · 2026-09-12 11:42 UTC -->
 <!-- witness: today's sitemap against the active ones — «today's sitemap lists 1 041, 1 041 of them among the 58 930 active — consistent» on 2026-09-12 11:42 UTC, and the count of those NOT among them when they part; the root's «Over 800,000+ jobs» is printed as a slogan, never compared -->
 
