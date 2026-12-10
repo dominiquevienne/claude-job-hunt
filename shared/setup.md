@@ -1333,6 +1333,7 @@ address and its date are on the card):
 | `figaro-emploi.md` | article 4 |
 | `mustakbil-pk.md` | the list of what users must not do |
 | `delucru.md` | the section on the platform's security |
+| `careerone.md` | (j) |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
