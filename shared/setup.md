@@ -1354,6 +1354,7 @@ address and its date are on the card):
 | `emploi-collectivites.md` | «Web Scraping» |
 | `cadremploi.md` | article 4 |
 | `figaro-emploi.md` | article 4 |
+| `jobinrwanda.md` | «Job in Rwanda Content» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
