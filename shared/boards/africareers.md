@@ -4,7 +4,7 @@
 
 <!-- hosts: www.africareers.net, africareers.net -->
 <!-- script: africareers.py -->
-<!-- countries: UG, KE, RW, TZ -->
+<!-- countries: UG KE RW TZ -->
 <!-- content: measured · @@RUN · 2026-12-10 -->
 <!-- witness: each list's own «N active positions», printed beside the adverts it links; and the 1 914 adverts of `sitemap-jobs-1.xml` (1 000) and `sitemap-jobs-2.xml` (914), read 07:21Z · 2026-12-10 -->
 

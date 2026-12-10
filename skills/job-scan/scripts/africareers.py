@@ -80,7 +80,7 @@ CLASSES = (
     ("adult adverts", re.compile(r"(?i)\b(?:escort\s+girls?|call\s+girls?|erotic|adult\s+(?:models?|entertainment))\b")),
 )
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)   # Kenya writes 7-digit numbers (#1829)
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
