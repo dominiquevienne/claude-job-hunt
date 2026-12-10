@@ -5,6 +5,7 @@
 <!-- hosts: kpss.digital -->
 <!-- script: kpss_digital.py -->
 <!-- countries: TR -->
+<!-- terms-read: personal-use · https://kpss.digital/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **`kpss_digital.py list`, 2026-12-10 13:33:17–13:35:56Z, exit 0: 4 ready lists, 77 open or upcoming against the 77 the site lists, 75 emitted (66 open, 9 upcoming, 16 765 posts where a number is stated); set aside: 144 closed, 16 cancelled, 2 corrections.** Earlier measurement: 40 notice links in the home page's HTML, 07:22:01Z · 2026-12-10 -->
 <!-- witness: the site's own figures, 68 open and 9 upcoming, 77 listed — equal to the 77 read · 2026-12-10 -->
 

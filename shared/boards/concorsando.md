@@ -5,6 +5,7 @@
 <!-- hosts: www.concorsando.it -->
 <!-- script: concorsando.py -->
 <!-- countries: IT -->
+<!-- terms-read: no-clause · https://www.concorsando.it/blog/policy/ · 2026-12-10 -->
 <!-- content: measured · **`concorsando.py list`, 2026-12-10 13:33:17–13:35:07Z, exit 0: 54 cards, 0 repeats, 54 emitted, 0 closed, 1 not open for applications yet; official pages on www.inpa.gov.it 29, www.gazzettaufficiale.it 9, 16 on other hosts; 29 rows carry `same_as`.** Earlier measurement: 56 on the same page at 08:12:02Z · 2026-12-10 -->
 <!-- witness: none — the site states no total, and the page says it selects · 2026-12-10 -->
 

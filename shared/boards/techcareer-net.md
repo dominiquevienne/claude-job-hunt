@@ -5,6 +5,7 @@
 <!-- hosts: www.techcareer.net -->
 <!-- script: techcareer.py -->
 <!-- countries: TR -->
+<!-- terms-read: no-clause · https://www.techcareer.net/hizmet-sozlesmesi · 2026-12-10 -->
 <!-- content: measured · **`techcareer.py list`, 2026-12-10 13:33:17–13:37:23Z, exit 0: 6 pages of the 6 stated, 117 adverts, 0 repeats, 112 emitted, 5 closed by their own date, 13 with a hidden employer, 0 internships.** Earlier measurement: 116 stated at 07:21:59Z · 2026-12-10 -->
 <!-- witness: the site's own count, 117, equal to the adverts read over its 6 pages · 2026-12-10 -->
 
