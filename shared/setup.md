@@ -1322,6 +1322,7 @@ address and its date are on the card):
 | `quebec-emploi.md` | «Utilisation des services en ligne» |
 | `dou-jobs.md` | § 2.5 |
 | `hosco.md` | § 4 |
+| `emploitic.md` | the list of what is forbidden to users |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

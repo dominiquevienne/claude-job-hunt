@@ -7,6 +7,26 @@
 <!-- countries: DZ -->
 <!-- content: measured · 4 237 advertisements — every `<loc>` of `sitemap-jobs.xml`, and the adapter's output is SET-IDENTICAL to the raw file (0 in the sitemap and not returned, 0 returned and not in the sitemap); the tool's own partition sums to it, 890 under `/offres-d-emploi/` + 3 347 under `/entreprises/<company>/offres-d-emploi/` = 4 237 · 2026-09-08 -->
 <!-- witness: 4 237, and the adapter was RUN rather than read — both halves of the route, the listing and one advertisement, which returned company, title, region, employment_type and valid_through · 2026-09-08 -->
+<!-- terms: forbids-automation · the list of what is forbidden to users · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what is forbidden to users:
+
+> «Utiliser des procédés automatisés pour extraire ou collecter des données de la plateforme sans autorisation préalable»
+
+In English: it is forbidden to use automated processes to extract or collect data from the platform without prior authorisation.
+
+<https://emploitic.com/termes-et-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The sitemap its `robots.txt` declares is read by the same automated means: it is not the authorisation the clause asks for.
+
+**Off by default.** Until the user writes `boards.emploitic.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `emploitic.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 Algeria's largest private job board. **No key, no cookie, no browser.**
 

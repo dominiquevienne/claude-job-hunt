@@ -53,6 +53,7 @@ from _ldjson import label, one, postings, absent_reason
 from _robots import allowed as robots_allowed, full_path
 from _sitemap import count_says, locs as sitemap_locs
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://emploitic.com"
@@ -67,6 +68,14 @@ AD_PATH = re.compile(r"/offres-d-emploi/")
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "emploitic", "host": "emploitic.com", "by": "terms", "clause": "the list of what is forbidden to users",
+           "says": "Utiliser des procédés automatisés pour extraire ou collecter des données de la plateforme sans "
+                   "autorisation préalable",
+           "means": "it is forbidden to use automated processes to extract or collect data from the platform without prior "
+                   "authorisation",
+           "at": "https://emploitic.com/termes-et-conditions", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -77,6 +86,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     """Per path — the file refuses `/partenaires/` and nothing else."""
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
