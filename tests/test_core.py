@@ -83499,7 +83499,7 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         mod.gate = lambda url: None
         return mod
 
-    def _run(self, mod, pages):
+    def _run(self, mod, pages, today=datetime.date(2026, 12, 9)):
         sent = []
         def get(url):
             sent.append(url)
@@ -83508,7 +83508,7 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         code = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+                mod.cmd_list(argparse.Namespace(limit=None, max_age=60), get=get, today=today)
             except SystemExit as e:
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
@@ -83542,9 +83542,17 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         self.assertEqual([r["id"] for r in recs], ["45397", "45396", "45001", "45002", "44932"])
         self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
         self.assertIn("3 page(s) read, 0 unread; 5 distinct advert(s), newest id 45397, posted 2026-12-09 → 2026-12-09; "
-                      "1 titled as a consultancy (emitted, `kind`); set aside: 1 advert(s) pinned inside an HTML comment "
+                      "1 titled as a consultancy (emitted, `kind`); set aside: 0 posted more than 60 days ago, 1 advert(s) pinned inside an HTML comment "
                       "(not shown, not read), 1 job row(s) with fewer than 5 cells; **5 emitted**.", err)
         self.assertEqual(code, 0)
+
+    def test_an_advert_past_the_max_age_is_counted_and_not_emitted(self):
+        mod = self._mod()                                           # both rows were posted on 2026-12-09
+        pages = {mod.BASE + mod.FIRST: self.CONSULTANCY + self.JOB}
+        code, recs, err, sent = self._run(mod, pages, today=datetime.date(2027, 2, 7))
+        self.assertEqual((len(recs), "set aside: 0 posted more than 60 days ago" in err), (2, True))
+        code, recs, err, sent = self._run(mod, pages, today=datetime.date(2027, 2, 8))
+        self.assertEqual((len(recs), "set aside: 2 posted more than 60 days ago" in err), (0, True))
 
     def test_a_page_that_adds_nothing_ends_the_walk(self):
         mod = self._mod()
@@ -84196,7 +84204,7 @@ class ElempleoWalksTheCoPagerItsHelperWritesAndReadsCrPageOneOnly(unittest.TestC
             return (200, pages[url]) if url in pages else (404, "")
         out, err = io.StringIO(), io.StringIO()
         code = 0
-        ns = argparse.Namespace(country=country, max_pages=kw.get("max_pages"), full=kw.get("full", False), limit=None)
+        ns = argparse.Namespace(country=country, max_pages=kw.get("max_pages"), full=kw.get("full", False), limit=None, max_age=kw.get("max_age", 60))
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
                 mod.cmd_list(ns, get=get, today=self.TODAY)
@@ -84249,15 +84257,30 @@ class ElempleoWalksTheCoPagerItsHelperWritesAndReadsCrPageOneOnly(unittest.TestC
             sent.append(url)
             return (codes[url], "") if url in codes else ((200, pages[url]) if url in pages else (500, ""))
         out, err = io.StringIO(), io.StringIO()
-        ns = argparse.Namespace(country="CO", max_pages=None, full=True, limit=None)
+        ns = argparse.Namespace(country="CO", max_pages=None, full=True, limit=None, max_age=60)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
             mod.cmd_list(ns, get=get, today=self.TODAY)
         err = err.getvalue()
         self.assertEqual(sent, [u(n) for n in range(1, 9)])
         self.assertIn("3 pages in a row answered a server error from page 6: pages 9–10 are NOT ASKED (2 page(s))", err)
         self.assertIn("CO: 10 page(s) of 10, 8 unread;", err)
-        self.assertIn("1 with no readable date (emitted, `posted` null; 1 of them shown only in weeks", err)
+        self.assertIn("0 posted more than 60 days ago, set aside; 1 shown only in weeks (emitted, `posted` null: a week is not a day), 0 with no readable age (emitted)", err)
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+    def test_the_age_is_the_most_recent_reading_and_past_the_limit_it_is_set_aside(self):
+        mod = self._mod()
+        for shown, days in (("Hoy", 0), ("Hace 60 días", 60), ("Publicado 10 Oct 2026", 60), ("Hace 1 semana", 7), ("Hace 8 semanas", 56),
+                            ("Hace 9 semanas", 63), ("Hace 1 mes", 59), ("Hace 2 meses", 89), ("Reciente", None)):
+            self.assertEqual(mod.age_days(shown, self.TODAY), days, shown)
+        L = mod.BASE + "/co/ofertas-empleo/"
+        ages = ("Hace 8 semanas", "Hace 9 semanas", "Hace 60 días", "Hace 61 días", "Reciente")
+        page = "<div " + self.PAG.replace("1193", "1") + ">" + "".join(
+            self.CO.replace("1886808071", str(i)).replace("\n                            Hoy\n", f"\n                            {a}\n") for i, a in enumerate(ages, 1)) + "</div>"
+        code, recs, err, sent = self._run(mod, {L: page})
+        self.assertEqual([r["id"] for r in recs], ["1", "3", "5"])
+        self.assertIn("2 posted more than 60 days ago, set aside; 1 shown only in weeks", err)
+        self.assertIn("1 with no readable age (emitted); **3 emitted**", err)
+        self.assertEqual(len(self._run(mod, {L: page}, max_age=63)[1]), 5)
 
     def test_cr_reads_page_one_only_because_its_pager_writes_no_address(self):
         mod = self._mod()
@@ -84408,7 +84431,7 @@ class RecruitIrelandWalksTheWrittenPagerAndNeverEmitsTheExcerpt(unittest.TestCas
         code = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+                mod.cmd_list(argparse.Namespace(limit=None, max_age=60), get=get)
             except SystemExit as e:
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
@@ -84436,8 +84459,19 @@ class RecruitIrelandWalksTheWrittenPagerAndNeverEmitsTheExcerpt(unittest.TestCas
         self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
         self.assertIn("page=3: HTTP 429, no card — not read, named here", err)
         self.assertIn("4 page(s) read as the pager wrote them, 1 unread; 4 distinct (1 repeated)", err)
-        self.assertIn("the pages SHOW 4 distinct advert(s) (save links); **4 emitted**, the page states «321 jobs found».", err)
+        self.assertIn("the pages SHOW 4 distinct advert(s) (save links); 0 posted more than 60 days ago, set aside; 0 with no readable age (emitted); **4 emitted**, the page states «321 jobs found».", err)
         self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_an_old_advert_still_listed_is_counted_and_not_emitted(self):
+        # LIVE 2026-12-09: 97 of 308 cards were shown as 3 to 9 months old
+        mod = self._mod()
+        for shown, days in (("1 hour ago", 0), ("30 hours ago", 1), ("60 days ago", 60), ("4 weeks ago", 28), ("1 month ago", 59),
+                            ("2 months ago", 89), ("an hour ago", 0), ("Featured", None), (None, None)):
+            self.assertEqual(mod.age_days(shown), days, shown)
+        cards = [self._card(str(i)).replace("1 hour ago", a) for i, a in enumerate(("1 month ago", "2 months ago", "60 days ago", "61 days ago", "Featured"), 1)]
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page(cards)})
+        self.assertEqual([r["id"] for r in recs], ["1", "3", "5"])
+        self.assertIn("2 posted more than 60 days ago, set aside; 1 with no readable age (emitted); **3 emitted**", err)
 
     def test_account_and_employer_paths_are_refused_before_any_request(self):
         spec = importlib.util.spec_from_file_location("_t2011_ri_g", os.path.join(SCRIPTS, "recruitireland.py"))
