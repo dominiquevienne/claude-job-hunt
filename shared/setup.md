@@ -1350,6 +1350,7 @@ address and its date are on the card):
 | `buscojobs.md` | § 8 |
 | `trabajando-bo.md` | § 16 |
 | `undelucram.md` | § 4.10 |
+| `emploi-lenouvelliste.md` | § 7 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
