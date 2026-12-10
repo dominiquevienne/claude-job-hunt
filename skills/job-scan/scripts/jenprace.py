@@ -51,6 +51,7 @@ from _iso3 import alpha2
 from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _site import declare
 from _ua import UA
 from _withheld import phone
 import _gated  # #1607: redirects follow only where the rules allow the target
@@ -70,7 +71,7 @@ CET = datetime.timezone(datetime.timedelta(hours=1))       # the board's day, an
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop), beside what `declare` says left them.
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "place", "region", "postal_code", "salary_as_shown",
         "employment_as_shown", "suitable_for", "posted", "posted_as_written", "closes", "closing_date_read", "marked_not_important",
         "mentions_labour_office")
@@ -243,7 +244,7 @@ def cmd_list(a, get=None, today=None):
                 countries[rec["country"] or "none written"] += 1
             for k in ("posted", "closes"):
                 rec[k] = rec[k].isoformat() if rec[k] else None
-            print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
+            print(json.dumps(declare({k: rec.get(k) for k in KEEP}), ensure_ascii=False))
             n["emitted"] += 1
         nxt = NEXT.search(page)
         if not nxt or int(nxt.group(2)) != number + 1:

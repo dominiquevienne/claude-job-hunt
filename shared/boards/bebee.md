@@ -8,6 +8,11 @@
 <!-- content: measured · the sitemap index `robots.txt` declares moved from 3 407 children and 2 102 job files in the morning to 3 799 and 2 494 in the afternoon of the same day — **this index moves within a day**, so a single reading of it is a moment and not a size; the Swiss country held 9 numbered files carrying 432 533 addresses under `/ch/jobs/` (8 x 50 000 + 32 533) spanning 2026-03-27 to 2026-09-07, and its `delta-` files went from 4 to 10 across the same day · 2026-09-08 -->
 <!-- witness: none — nothing was fetched beyond the homepage and `robots.txt`, and the homepage carries no inventory to corroborate -->
 
+**The rules, read again on 2026-12-10 at 08:00:03Z** (`bebee.com/robots.txt`): one group names `ClaudeBot` and `Claude-User` together, opens `/*/jobs/` (and seven other sections)
+to both, and closes the rest with `Disallow: /`. So the job pages and the numbered job sitemaps are allowed without a query string,
+and `/sitemaps`, the index `list` starts from, is refused: `list` still ends with exit 7. The sentence below that the refusal «binds
+every route» is too wide for this file.
+
 **This is not a job board. It is a platform whose navigation names six
 products, and jobs are one of them.**
 
