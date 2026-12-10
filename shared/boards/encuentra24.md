@@ -1,10 +1,13 @@
 # Board adapter — Encuentra24 (twelve countries, one host)
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.encuentra24.com -->
 <!-- script: encuentra24.py -->
 <!-- countries: PA CR NI SV GT HN DO JM TT AW CW BQ -->
+<!-- content: measured · **a real tab, 2026-12-10 13:19:46 UTC: `/panama-es/empleos-ofertas-de-trabajos` lists 20 adverts and states «Mostrando 1 - 20 de más de 539 resultados», without a challenge; our client gets a 403 block page (#2258). Panama only: the eleven other countries were not opened** · 2026-12-10 -->
+<!-- witness: the page's own «Mostrando 1 - 20 de más de 539 resultados», beside 20 distinct advert links · 2026-12-10 -->
+<!-- route: browser · 20 · 2026-12-10 -->
 Central American and Caribbean classifieds with a real jobs section. **Not a
 country per domain: one host with a country-and-language prefix** —
 `/panama-es/`, `/costa-rica-en/` — so there is no host enumeration to do.
@@ -183,3 +186,14 @@ python3 $S ad --url "https://www.encuentra24.com/panama-es/empleos-ofertas-de-tr
 
 **Re-exercised 2026-09-08**: `prefixes` runs and states that these are the
 site's own path prefixes, *not a country list this adapter invented*.
+
+## The tab of 2026-12-10
+
+Our client gets a 403 since 2026-12-10 (#2258); the rules allow the path. Q40, decided on 2026-12-10, allows the browser
+route when a tab displays the list without a visible challenge, and it did at first look.
+
+**The recipe.** Open the country's jobs section, read the twenty cards, go on with the page's own pagination, open the adverts
+the user wants. If a challenge shows one day, stop and click nothing.
+
+- **Only Panama was opened.** The other countries sit on the same host and got the same 403; their tab is not measured.
+- The site says «más de 539»: a floor, not a total.

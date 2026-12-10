@@ -68,6 +68,14 @@ def run(*headers, site="jobup"):
     return code, out.getvalue(), err.getvalue()
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class TheBoundHoldsWhenPagesDifferInAge(unittest.TestCase):
 
     def test_the_youngest_page_bounds_the_output_in_either_order(self):

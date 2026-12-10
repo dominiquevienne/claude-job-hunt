@@ -156,6 +156,7 @@ def get_with_url(url):
     redirected to the portal's own error page, and a check that reads only the
     body sees a 200 of the right size and has to guess.
     """
+    gate_path(url)
     try:
         r = _gated.urlopen(
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)

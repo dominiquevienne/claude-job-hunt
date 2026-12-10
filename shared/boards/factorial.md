@@ -2,8 +2,8 @@
 
 <!-- verified: 2026-09-21 -->
 
-<!-- hosts: careers.factorialhr.com, kampaoh.factorial.es, vegenat.factorial.es, diaconia.factorial.es -->
-<!-- host-forms: {tenant}.factorial.es, {tenant}.factorialhr.com -->
+<!-- hosts: careers.factorialhr.com, careers.factorial.com, kampaoh.factorial.es, vegenat.factorial.es, diaconia.factorial.es -->
+<!-- host-forms: {tenant}.factorial.es, {tenant}.factorialhr.com, {tenant}.factorial.com -->
 <!-- host-forms-basis: read — `factorial.py:95` (`host_of`: `--tenant` is REQUIRED, a subdomain, a host or an address on it, resolved to `<tenant>.factorial.es` unless a host under one of the vendor's domains is given, `factorial.py:61`; the vendor's own subdomains refused, `factorial.py:62`; `request()` refuses any other host before the gate) · 2026-09-21 -->
 <!-- script: factorial.py -->
 <!-- countries: * -->
@@ -70,3 +70,15 @@ card regex broken · the spontaneous card kept · the street emitted · the
 scrub dropped in the ad · the stamp note dropped · another host's posting
 url kept · the vendor-host check dropped · the duplicate ids kept ·
 another host sent.
+
+## The jobs moved to another of the vendor's domains (2026-12-10)
+
+(#2266) Factorial's own page still answers on `careers.factorialhr.com`, but its cards now link to
+`careers.factorial.com`. The reader dropped them and said «0 positions». It now takes the same
+tenant under any of the vendor's domains, keeps the address the card gives, and leaves the
+ledger key on the host that was asked. If every card links elsewhere, the run stops. Read on
+2026-12-10 at 13:06Z: 34 positions. The card names its place (`location`) and no longer an
+office number.
+
+Vegenat and DIACONÍA have no opening, and their page no longer carries any job markup: it is
+recognised by its `factorial__` styles and gives 0 positions. Kampaoh's address now answers 404.

@@ -107,6 +107,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.subito.it"
@@ -154,6 +155,12 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "subito", "host": "www.subito.it", "by": "robots-comment", "clause": "comment in robots.txt",
+           "says": "It is expressively forbidden to use search robots or other automatic methods to access Subito.it. Only "
+                   "if Subito.it has given such permission can be accepted.",
+           "at": "https://www.subito.it/robots.txt", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -178,6 +185,7 @@ def refuse_seekers(url):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

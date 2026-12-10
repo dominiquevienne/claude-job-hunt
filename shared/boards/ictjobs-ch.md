@@ -16,6 +16,8 @@
 - **On page 2 the links carry `?pg=2`**: strip it before comparing.
 - No advert page was read here: the dates are established on its sister only.
 
+**Stopped on 2026-12-10: the terms of use.** Read that day at `https://ictjobs.ch/service/agb/`, point 5. Copying content for reuse, «von Hand oder durch Programme („Bots“)», is not allowed without express permission, and the operator reserves the right to bill for it. Our reading (`shared/reading-terms.md`): the clause names programs, so it binds the sweep itself. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
+
 **Ticket:** #2203 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.

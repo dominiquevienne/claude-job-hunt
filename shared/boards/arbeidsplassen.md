@@ -9,6 +9,28 @@
 <!-- countries: NO -->
 <!-- content: measured · **13 615 distinct advertisement uuids in the declared sitemap (`/stillinger/sitemap.xml`, every one with a `<lastmod>`) and «hits.total 13 620» stated by the search API the same minute — 5 apart, a live board between two reads**; `arbeidsplassen.py sitemap` 17:35 UTC; `search --q python --pages 1`: 58 emitted, site states 58 — equal; the API's `positioncount.sum` 27 406 is a headcount, printed and never compared; `from` is capped at 10 000 («Pagination depth exceeds maximum allowed window»); rules `*` open, everything, no Crawl-delay; a 429 after ~200 reads measured on 2026-08-31 by the country page · 2026-09-13 -->
 <!-- witness: the API's own `hits.total.value`, read on every walk and printed beside the emitted count («58 emitted over 1 page(s), site states 58 (q=python) — equal»), and beside the sitemap's distinct count («13 615 in the sitemap, the API states 13 620 — 5 more in the API»); the headcount named as such · 2026-09-13 -->
+<!-- terms: forbids-automation · «Vilkår og retningslinjer» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Vilkår og retningslinjer»:
+
+> «Bruk av automatiserte tjenester (roboter, spidere, indeksering m.m.) samt andre fremgangsmåter for systematisk eller regelmessig kopi av innholdet på arbeidsplassen.no er ikke tillatt uten eksplisitt skriftlig samtykke fra Nav.»
+
+In English: automated services (robots, spiders, indexing and so on) and other ways of copying the content of arbeidsplassen.no systematically or regularly are not allowed without the explicit written consent of Nav.
+
+<https://arbeidsplassen.nav.no/vilkar-og-retningslinjer>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the page is written for employers, the sentence covers the whole content of the site.
+
+**A way back exists**: Nav gives its adverts through a free official feed, with a personal token (#2307).
+
+**Off by default.** Until the user writes `boards.arbeidsplassen.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `arbeidsplassen.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Norway's public employment service — the country's largest inventory,
 half of it FINN.no's through the door the State opens — and the first

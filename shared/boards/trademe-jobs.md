@@ -7,6 +7,24 @@
 <!-- countries: NZ -->
 <!-- content: measured · **whole walk, 2026-12-09 15:44–21:46Z: 7 062 distinct open adverts read of 7 293 stated, posted 2026-11 to 2026-12, 758 dead links, ended by a reset connection. Default sample of 40 lists, 2026-12-10: 556 emitted of 7 406 stated, 3 lists unread (network).** First reading: **`/a/jobs` (200 ×2, 533 023 / 533 006 B, 2026-12-09 14:49:02–14:49:06 UTC, Claude-User): «We have 7,293 jobs across New Zealand», one list per category; `/a/jobs/accounting` (200, 761 301 B, 14:49:36Z): «Showing 44 results», 22 distinct `…/listing/<id>` on page 1, pager `?page=2` written by the page — **refused to us under `*` (`/a/*page=`), not fetched**; no challenge marker** · 2026-12-10 -->
 <!-- witness: the landing page's own «We have N jobs across New Zealand», printed beside the distinct adverts read · 2026-12-10 -->
+<!-- terms: forbids-automation · § 3.3 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3.3:
+
+> «No scraping: You may not use a robot, spider, scraper or other unauthorised automated means to access the Site or information featured on it for any purpose.»
+
+<https://help.trademe.co.nz/hc/en-us/articles/360007001532-Trade-Me-site-terms-and-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Read in a tab, since the help site answers 403 to our client; no challenge was shown.
+
+**Off by default.** Until the user writes `boards.trademe-jobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `trademe_jobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Measured 2026-12-09 for New Zealand's level 2; issue #1962.** MBIE's «Jobs Online»
 measures online job advertisements from four boards: Seek, Trade Me Jobs, Education Gazette
