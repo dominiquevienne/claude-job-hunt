@@ -1067,7 +1067,7 @@ board being covered and a card naming it.
 | ƏMAS, e-social.gov.az (Azerbaijan) | `esocial-az.md` | **Measured 2026-12-08 (#1818): the certificate fails verification to our client; no tab, to be remeasured** | — |
 | eJob.az (Azerbaijan) | `ejob-az.md` | **`ejobaz.py` (#2286, 2026-12-10): 1 987 adverts stated, the newest 3 pages by default, 63 of 63 emitted in the run made; its `validThrough` is a default and is not used.** |
 | JobSearch.az (Azerbaijan) | `jobsearch-az.md` | **Measured 2026-12-10: A general board — 30 adverts in the page, the rest loaded by script, plain HTTP; no total; ticket adapter #2287.** |
-| SmartJob.az (Azerbaijan) | `smartjob-az.md` | **Measured 2026-12-10: A general board — 775 adverts stated, 775 in its sitemap, `JobPosting` with both dates, plain HTTP; ticket adapter #2288.** |
+| SmartJob.az (Azerbaijan) | `smartjob-az.md` | **`smartjobaz.py` (#2288, 2026-12-10): 801 adverts in the sitemap, the 100 changed last opened by default, 60 of 60 emitted in the run made.** |
 | Busy.az (Azerbaijan) | `busy-az.md` | **Measured 2026-12-10: A general board — 1 432 adverts stated; its terms refuse automated collection; ticket adapter #2293.** |
 | Oson Ish, osonish.uz (Uzbekistan) | `osonish.md` | **Adapter `osonish.py` SHIPPED 2026-12-08 (#1823): the public employment service's national list and the 14 region lists its server renders — 296 distinct rows against the 14 957 the pages state, a declared sample (`/api/` is refused in writing)**; no advert page, no CV | — |
 | ish.mehnat.uz (Uzbekistan) | `ish-mehnat-uz.md` | **Measured 2026-12-08 (#1824): the ministry's older portal — rules and root time out to our client; indeterminate, to be remeasured** (its current platform is Oson Ish, `osonish.md`) | — |
