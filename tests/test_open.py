@@ -59,6 +59,15 @@ class AnAdvertIsEmittedOnlyWhileItMayBeOpen(unittest.TestCase):
         self.assertEqual(o.said(), "set aside, not emitted: 1 closed by the advert's own date or word, 1 with no closing date and "
                                    "posted more than 60 days ago (`--max-age`); 1 emitted with neither date.")
 
+    def test_nothing_open_is_said_only_when_adverts_were_read(self):
+        self.assertNotIn("0 open today", _open.Open(TODAY).said())          # nothing read: a silent zero stays a failure
+        for c, p in (("2026-01-01", None), (None, "2026-01-01")):
+            o = _open.Open(TODAY)
+            o.keep(c, p)
+            self.assertTrue(o.said().endswith(" 0 open today among the 1 read."), o.said())
+            o.keep("2027-01-01")
+            self.assertNotIn("0 open today", o.said())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -243,6 +243,7 @@ def cmd_jobs(a):
     if undated:
         note(f"{th(undated)} post(s) state no deadline; they are emitted with `deadline: null` rather than dropped.")
     note(f"{th(opened.closed)} post(s) state a deadline already past on {opened.today} (UTC) — the page keeps them, they are counted and not emitted (#2168).")
+    note(opened.said())
     note("the advertisement is the PDF the department publishes: NAMED, never downloaded.")
     if stamp:
         note(f"country {stamp} is the user's stamp — the page states no country.")

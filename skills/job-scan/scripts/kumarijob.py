@@ -91,6 +91,9 @@ LASTMOD = re.compile(r"<lastmod>\s*(?:<!\[CDATA\[)?(\d{4}-\d{2}-\d{2})", re.S)
 LDJSON = re.compile(
     r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
     re.S | re.I)
+IDENTIFIER = re.compile(r'"identifier"\s*:\s*\{[^{}]*\}\s*,')
+# from `"description":` to the quote that a comma, a line end and the next key follow
+DESCRIPTION = re.compile(r'"description"\s*:\s*".*?"\s*,(?=\s*"[A-Za-z@]+"\s*:\s*["{\[])', re.S)
 # /<employer>/<id>-<slug> — two segments, the first is the employer.
 AD_PATH = re.compile(r"^/([^/]+)/(\d+)-([^/]+)/?$")
 
@@ -220,7 +223,13 @@ def posting_on(page):
         try:
             data = json.loads(block, strict=False)
         except ValueError:
-            return None, "ld+json present and unparseable"
+            # since 2026-12 the description is written with raw double quotes (`<span style="…">`), which
+            # no JSON reader takes, and `identifier.value` never closes its quote; neither is emitted
+            # here, so those two are left out and the rest is read
+            try:
+                data = json.loads(IDENTIFIER.sub("", DESCRIPTION.sub("", block, count=1), count=1), strict=False)
+            except ValueError:
+                return None, "ld+json present and unparseable"
         for obj in (data if isinstance(data, list) else [data]):
             if isinstance(obj, dict) and obj.get("@type") == "JobPosting":
                 return obj, None

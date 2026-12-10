@@ -74,7 +74,10 @@ class Open:
         s = f"set aside, not emitted: {self.closed} closed by the advert's own date or word, "
         s += (f"{self.old} with no closing date and posted more than {self.max_age} days ago (`--max-age`)" if self.max_age
               else "none for its age (no age limit on this run)")
-        return s + (f"; {self.undated} emitted with neither date" if self.undated else "") + "."
+        s += (f"; {self.undated} emitted with neither date" if self.undated else "") + "."
+        # `checked_run.py` reads «0 open today»: adverts were read and none is open. Nothing read says nothing here.
+        read = self.closed + self.old
+        return s + (f" 0 open today among the {read} read." if read and not self.kept else "")
 
 
 def add_max_age(parser):
