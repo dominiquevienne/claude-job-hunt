@@ -22,6 +22,18 @@ def load(stem):
     return m
 
 
+THIRTEEN = ("africatalents", "angoemprego", "asako", "careerjunction", "careersmu", "emploisburkina", "goafrica", "greatugandajobs",
+            "jobinrwanda", "jobsbotswana", "ntchito", "seychellesyp", "sociumjob")
+
+
+class NoneOfTheThirteenLosesItsDeclaration(unittest.TestCase):
+    def test_each_script_still_states_the_refusal_it_was_given(self):
+        for stem in THIRTEEN:
+            with self.subTest(stem):
+                r = getattr(load(stem), "REFUSED", {})
+                self.assertEqual((r.get("by"), r.get("read")), ("terms", "2026-12-10"))
+
+
 class OneCardAnswersForItself(unittest.TestCase):
     def setUp(self):
         self.addCleanup(setattr, _refusal, "board_value", _refusal.board_value)

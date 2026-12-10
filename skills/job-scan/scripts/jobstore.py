@@ -68,8 +68,15 @@ COUNTRIES = ("my", "sg", "id", "ph", "hk", "au", "nz", "th", "vn", "us", "uk",
 # #55's fault repeated: it was fixed in four adapters by pasting, and
 # five kept the naive form until 2026-09-03.
 from _sitemap import locs as sitemap_locs
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 AD = re.compile(r"/(?P<cc>[a-z]{2})/job/(?P<id>l\d+)/(?P<slug>[^/\"?#]+)")
+
+
+REFUSED = {"board": "jobstore", "host": "www.jobstore.com", "by": "terms", "clause": "§ 4",
+           "says": "Access the Site using automated bots, scrapers, crawlers, or spiders without Jobstore's express written "
+                   "permission.",
+           "at": "https://www.jobstore.com/privacy-terms-centre/general-terms", "read": "2026-12-10"}
 
 
 def die(msg, code=2):
@@ -92,6 +99,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could

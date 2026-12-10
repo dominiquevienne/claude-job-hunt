@@ -85,7 +85,10 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
 
 
-REFUSED = {"board": "nationalevacaturebank", "host": "www.nationalevacaturebank.nl", "by": "terms", "clause": "the rules of conduct of DPG Media",
+REFUSED = {"board": "nationalevacaturebank", "host": "www.nationalevacaturebank.nl",
+           "boards": {"www.nationalevacaturebank.nl": "nationalevacaturebank", "nationalevacaturebank.nl": "nationalevacaturebank",
+                      "www.intermediair.nl": "intermediair", "intermediair.nl": "intermediair"},
+           "by": "terms", "clause": "the rules of conduct of DPG Media",
            "says": "Geen middelen gebruiken voor het zoeken of indexeren van (delen van) onze websites en apps, zoals o.m. "
                    "robots of spiders.",
            "means": "use no means to search or index our websites and apps, or parts of them, such as robots or spiders",
@@ -102,7 +105,7 @@ def note(msg):
 
 
 def gate(url):
-    _refusal.stop(REFUSED)
+    _refusal.stop(REFUSED, urllib.parse.urlsplit(url).netloc)
     if REFUSED_RE.search(url):
         die(f"{url}: a listing the rules refuse in writing (`Disallow: /vacature/zoeken?*`, `/vacatures/*?page=`) — not requested by any route.", EXIT_REFUSED)
     parts = urllib.parse.urlsplit(url)

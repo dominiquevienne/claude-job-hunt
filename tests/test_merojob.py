@@ -56,6 +56,14 @@ def slugs(d):
     return [a["id"].split(":")[1] for a in d["ads"]]
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class TheSitesOwnListIsRead(unittest.TestCase):
 
     def test_every_page_the_site_names_is_read_once(self):

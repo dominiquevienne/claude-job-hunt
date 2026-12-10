@@ -11,6 +11,24 @@
 <!-- content: measured · 190 advertisements inside a sitemap of 3 152 URLs; the other 2 962 are 2 790 company pages, 45 blog posts, 37 categories, 34 job-search pages, 23 cities, 14 states, 11 countries and 8 more · 2026-09-07 -->
 <!-- overlap: ejobsfiji.md · 6 shared advertisements, title match confirmed on the employer 6 of 6; 9 read on ejobsfiji and 190 on myjobsfiji, both from their own sitemaps · 2026-09-07 -->
 <!-- witness: none published by the site; 190 is the count of `/job/<id>/<slug>/` entries in its own sitemap, and Fiji's country page recorded 224 on 2026-09-04 · 2026-09-07 -->
+<!-- terms: forbids-automation · the paragraph on intellectual property · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on intellectual property:
+
+> «Unless expressly authorised in writing by MyJobsFiji, no person or entity may copy, reproduce, modify, republish, distribute, sell, license, scrape, extract, or commercially exploit any proprietary content, data, or materials from the Platform.»
+
+<https://myjobsfiji.com/terms-of-use/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the sentence covers the platform's proprietary content, and the same text leaves employers the rights in their adverts; the doubt is read prudently.
+
+**Off by default.** Until the user writes `boards.myjobsfiji.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `myjobsfiji.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Fiji's first adapter**, and the widest gap this repository has measured
 between a sitemap's length and a board's size.

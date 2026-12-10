@@ -41,6 +41,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.umana.it"
@@ -63,6 +64,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "umana", "host": "www.umana.it", "by": "terms", "clause": "«Condizioni d’uso del sito»",
+           "says": "È altresì vietato il trasferimento, la copia, la riproduzione, la trasformazione, la pubblicazione, la "
+                   "distribuzione, la memorizzazione o l’estrazione con qualsiasi mezzo, anche automatico, lo sfruttamento "
+                   "economico di parte o di tutto il contenuto di questo Sito senza l’espresso consenso scritto di Umana.",
+           "means": "it is also forbidden to transfer, copy, reproduce, transform, publish, distribute, store or extract by "
+                   "any means, automatic ones included, or to exploit economically, part or all of the content of this site "
+                   "without the express written consent of Umana",
+           "at": "https://www.umana.it/condizioni-d-uso-del-sito/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -73,6 +84,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

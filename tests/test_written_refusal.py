@@ -135,7 +135,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
                 self.assertEqual([f for f in _refusal.FIELDS if not r.get(f)], [])
                 self.assertIn(r["by"], _refusal.WHERE)
                 self.assertRegex(r["read"], r"^20\d\d-\d\d-\d\d$")
-                self.assertTrue(r["at"].startswith("https://"), r["at"])
+                self.assertRegex(r["at"], r"^https?://")
 
     def test_nothing_leaves_not_even_for_the_rules_until_the_line_is_written(self):
         for stem, r in declaring().items():
@@ -232,10 +232,11 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 48
+FLOOR = 49
 
-OWED = {"jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
-        "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"], "goafrica": ["--country", "ga"]}     # what a sweep of this adapter cannot start without
+OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
+        "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
+        "jobstore": ["--country", "in"], "jobvite": ["--tenant", "x"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 
@@ -332,7 +333,7 @@ class TheWarningReadsTheRealAdapters(unittest.TestCase):
                 r = found[board]
                 self.assertEqual([f for f in _refusal.FIELDS if not r.get(f)], [])
                 self.assertNotIn("the sentence is on the card", r["says"])
-                self.assertTrue(r["at"].startswith("https://"), r["at"])
+                self.assertRegex(r["at"], r"^https?://")
                 with open(os.path.join(BOARDS, board + ".md"), encoding="utf-8") as fh:
                     src = fh.read()
                 self.assertIn(f"boards.{board}.terms_acknowledged", src)

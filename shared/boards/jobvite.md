@@ -9,6 +9,24 @@
 <!-- countries: * -->
 <!-- content: measured · **`jobs.jobvite.com/nutanix`: 224 emitted over 5 pages of 50 by `jobvite.py list --tenant nutanix --all` (04:31–04:32 UTC), the site states «1-50 of 224» — equal; a location on 224 of 224, 51 of them «N Locations», California 36, India 28, Singapore 11; `/nutanix/jobs` («View All») shows 97 rows and states no count; one job read (Systems Sales Engineer, Req.Num. 32278, Sales, two locations, the description without its leading comment). `pragmaticplay` (ARRISE): 78 rows on `/jobs`. `zscaler`, recorded in this repository's notes, is no longer a tenant: HTTP 200 on `www.jobvite.com/support/job-seeker-support/?invalid=1`, exit 3** · 2026-09-14 -->
 <!-- witness: the site's own «A-B of N» in `jv-pagination-text` on the search page, read on the first page and printed beside the emitted count («N emitted over P page(s), site states N — equal», exit 6 on a gap); a tenant whose search page states no count is said so, not compared; the default walk is bounded (`--pages 10`) and says so, `--all` follows «Next» to the end · 2026-09-14 -->
+<!-- terms: forbids-automation · the paragraph on proprietary rights · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on proprietary rights:
+
+> «You may not copy, distribute, scrape, disassemble, reverse engineer or otherwise appropriate or create any derivative works from any of these materials.»
+
+<https://www.jobvite.com/terms-of-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the text defines its site as www.jobvite.com, while the adverts are on jobs.jobvite.com, whose footer links to it; the doubt is read prudently.
+
+**Off by default.** Until the user writes `boards.jobvite.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobvite.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **An ATS family read one employer at a time — the tenant named by the
 user, never guessed** (`--tenant`, the path segment of the employer's own

@@ -1289,35 +1289,6 @@ address and its date are on the card):
 | Card | Clause |
 | :-- | :-- |
 | `trabajopolis.md` | clause V.2 |
-| `subito.md` | comment in robots.txt |
-| `willhaben-jobs.md` | comment in robots.txt |
-| `elempleo.md` | comment in robots.txt |
-| `trademe-jobs.md` | § 3.3 |
-| `infostud-rs.md` | «Smernice», the list of what is not allowed |
-| `nofluffjobs.md` | § 2 (9) |
-| `talent-com-fr.md` | the list of prohibited uses |
-| `talent-com-sn.md` | the list of prohibited uses |
-| `duunitori.md` | «Sisällön käyttö» |
-| `arbeidsplassen.md` | «Vilkår og retningslinjer» |
-| `rabota-md.md` | the section on unauthorised automated collection, a) |
-| `jobfind-gr.md` | § 4.2 (ε) |
-| `gulftalent.md` | «Terms» |
-| `nationalevacaturebank.md` | the rules of conduct of DPG Media |
-| `hellowork.md` | § 9.2 |
-| `jobijoba-fr.md` | § 8.2 |
-| `wttj.md` | § 10 |
-| `letudiant-fr.md` | § 6 |
-| `lesjeudis.md` | § 6.3 |
-| `jooble-fr.md` | § 4 m) |
-| `roberthalf-fr.md` | § 5 (f) |
-| `sozialinfo.md` | § 2 |
-| `swatchgroup.md` | § 4.2 |
-| `swissdevjobs.md` | § 1.26 |
-| `hays-fr.md` | «Droits de propriété intellectuelle» |
-| `anefa.md` | § 6 |
-| `jobup.md` | article 7 |
-| `jobs-ch.md` | article 7 |
-| `job-room.md` | comment in robots.txt |
 | `angoemprego.md` | the list of what is forbidden on the site |
 | `asako.md` | the list of what is forbidden |
 | `careerjunction.md` | «Restrictions on Website usage» |
@@ -1341,6 +1312,37 @@ address and its date are on the card):
 | `ntchito.md` | § 4.2.4 |
 | `seychellesyp.md` | the list under «You must not» |
 | `sociumjob.md` | article 5 «Propriété intellectuelle et intégrité du Site» |
+| `jobinrwanda.md` | «Job in Rwanda Content» |
+| `subito.md` | comment in robots.txt |
+| `willhaben-jobs.md` | comment in robots.txt |
+| `elempleo.md` | comment in robots.txt |
+| `trademe-jobs.md` | § 3.3 |
+| `infostud-rs.md` | «Smernice», the list of what is not allowed |
+| `nofluffjobs.md` | § 2 (9) |
+| `talent-com-fr.md` | the list of prohibited uses |
+| `talent-com-sn.md` | the list of prohibited uses |
+| `duunitori.md` | «Sisällön käyttö» |
+| `arbeidsplassen.md` | «Vilkår og retningslinjer» |
+| `rabota-md.md` | the section on unauthorised automated collection, a) |
+| `jobfind-gr.md` | § 4.2 (ε) |
+| `gulftalent.md` | «Terms» |
+| `nationalevacaturebank.md` | the rules of conduct of DPG Media |
+| `intermediair.md` | the rules of conduct of DPG Media |
+| `hellowork.md` | § 9.2 |
+| `jobijoba-fr.md` | § 8.2 |
+| `wttj.md` | § 10 |
+| `letudiant-fr.md` | § 6 |
+| `lesjeudis.md` | § 6.3 |
+| `jooble-fr.md` | § 4 m) |
+| `roberthalf-fr.md` | § 5 (f) |
+| `sozialinfo.md` | § 2 |
+| `swatchgroup.md` | § 4.2 |
+| `swissdevjobs.md` | § 1.26 |
+| `hays-fr.md` | «Droits de propriété intellectuelle» |
+| `anefa.md` | § 6 |
+| `jobup.md` | article 7 |
+| `jobs-ch.md` | article 7 |
+| `job-room.md` | comment in robots.txt |
 | `ihararejobs.md` | «User Conduct» |
 | `quebec-emploi.md` | «Utilisation des services en ligne» |
 | `dou-jobs.md` | § 2.5 |
@@ -1354,7 +1356,21 @@ address and its date are on the card):
 | `emploi-collectivites.md` | «Web Scraping» |
 | `cadremploi.md` | article 4 |
 | `figaro-emploi.md` | article 4 |
-| `jobinrwanda.md` | «Job in Rwanda Content» |
+| `mustakbil-pk.md` | the list of what users must not do |
+| `delucru.md` | the section on the platform's security |
+| `careerone.md` | (j) |
+| `landing-jobs.md` | (vii) |
+| `jobstore.md` | § 4 |
+| `bestjobs-ro.md` | § 3 |
+| `seemehired.md` | § 2.5.2 |
+| `kumarijob.md` | the list of what users must not do |
+| `merojob.md` | the limits of the licence |
+| `ergodotisi.md` | § 5 |
+| `isgar.md` | § 6 |
+| `umana.md` | «Condizioni d’uso del sito» |
+| `myjobsfiji.md` | the paragraph on intellectual property |
+| `jobvite.md` | the paragraph on proprietary rights |
+| `manpower-fr.md` | article 6.4 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

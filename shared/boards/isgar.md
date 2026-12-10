@@ -11,6 +11,24 @@
 <!-- witness: measured — **l'hôte déclare `{page, limit, total, totalPages}` dans CHAQUE réponse** et notre extraction rend exactement le `limit` annoncé (18 sur la page 1, 16 sur la page 23, 0 sur la page 99), donc le compte émis se compare à un chiffre qui ne vient PAS de notre extraction&nbsp;: **406 puis 412 annonces sur 23 pages**, et `?page=2` est **0/18 commun** avec la page 1. *Le total a bougé de 406 à 412 en trois minutes&nbsp;: il porte son heure.* **ET LE SITEMAP DÉCLARÉ CONFIRME&nbsp;: 407 `<loc>` sous `/vacancies` pour 406 annonces plus la page d'index — un second témoin indépendant, le premier de cette grappe** · 2026-10-06 -->
 <!-- content: measured · **`/vacancies` (200, 688 838 / 689 842 B, md5 887e7dc2e037 / 6bb13dcb6d97 — a rendered element moves) is a Tailwind-built board titled «Türkmenistanda wakansiýalar — Aşgabatda, Maryda, Türkmenabatda …» with `/vacancies/<uuid>` ad links and a Russian mirror `/ru/vacancies`; no count stated, no JobPosting; `_robots.allowed('isgar.com.tm','/vacancies')` → open, certain; the pager and the ad not read** · 2026-09-17 -->
 <!-- witness: none — the page states no count · 2026-09-17 -->
+<!-- terms: forbids-automation · § 6 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 6:
+
+> «Maglumatlary awtomatik ýygnamak we hyzmatyň çäklendirmelerini aýlanyp geçmek.»
+
+In English: forbidden: collecting the data automatically and getting round the service's limits.
+
+<https://isgar.com.tm/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.isgar.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `isgar.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## Re-measured 2026-10-06 — the host declares its pager, and `?page=N` is honoured
 
