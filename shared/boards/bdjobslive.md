@@ -17,6 +17,8 @@
 - `JobPosting` gives `datePosted` and `validThrough`: judge what is open by it.
 - Internships have a page of their own (15): count them apart.
 
+**Stopped on 2026-12-10: the terms of use.** Read that day at `https://www.bdjobslive.com/cms/Terms-Conditions`. The user agrees not to «Use any automated means to access the site or collect data from the site». Our reading (`shared/reading-terms.md`): the clause names automated means, so it binds the sweep itself. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
+
 **Ticket:** #2176 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.
