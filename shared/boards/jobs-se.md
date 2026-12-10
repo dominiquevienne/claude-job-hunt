@@ -16,9 +16,9 @@ refuses `/api/`, `/profile`, `/*?q=`, `/*?ort=`, `/*?lan=`. The adapter asks for
 `/lediga-jobb`, its pager and `/jobb/<slug>`. Tenders live under `/upphandlingar`, never asked; a card
 linking one would be counted apart, never emitted.
 
-**The route:** `/lediga-jobb` shows 20 cards a page and names its last page. **The list is not strictly in
-date order** (its last page mixes days of 2025), so the walk goes to the last page instead of stopping on an
-old card.
+**The route:** `/lediga-jobb` shows 20 cards a page and names its last page. The walk reads to that
+page, about 27 minutes. The 16 497 cards came out newest first with no exception on 2026-12-10, but the site does not
+promise that order, so an old card never stops the walk; `--pages N` is the user's own stop, and the run says so.
 
 **From the card:** title, employer, place, employment, category, day of publication, URL. **The card has no
 deadline and no source.** The id is the 13 hex digits that end the address: the slug before them is written
@@ -26,6 +26,12 @@ in two spellings (`…administrator-75-…` on the card, `…administrat-r-75-�
 shown, and often only «Sverige».
 
 **The window:** adverts published more than 60 days ago are counted and not emitted (`--max-age`, `0` lifts it).
+**Most of the list is older than that:** on 2026-12-10, 3 089 of 16 497 were inside the window; 9 476 were published from
+2025-12 to 2026-03.
+
+**Empty or thin fields, over the 16 497:** employment is missing on 1 916 cards (12 %); the place is only «Sverige» on
+4 710 (29 %); 21 say «Distans» (remote) and get no country. All other fields are filled. 39 cards say «Vara» themselves, with
+its county: those may well be the town.
 
 **`--details N`** opens the first N adverts of the window, and adds:
 - `aggregated_from`, the host of the apply button. The link itself is never opened.
@@ -37,7 +43,12 @@ shown, and often only «Sverige».
 - `advert_place`, the place of the JSON-LD. **«Vara» is suspect**: on the 40, all 11 «Vara» sit on adverts whose
   card says only «Sverige». Counted, never corrected, never used to decide. `place` stays the card's.
 
-**Not carried:** the description, where recruiters' names and telephones are. A name can still slip through in a
-title or in the employer field, both emitted as written.
+**Not carried:** the description, where recruiters' names and telephones are. A telephone or e-mail in a
+title is withheld and declared, and removed from the address, which repeats the title (3 titles of 16 497 held a
+telephone; the site answers on the id that ends the address). A name can still slip through in a title, or as the
+employer when the employer is a person.
 
-**Sitemap:** the 25 declared `sitemap-content-N.xml` hold 17 180 advert addresses (2026-12-10 07:54Z), address and `lastmod` only.
+**Sitemap:** the 25 declared `sitemap-content-N.xml` hold 17 180 advert addresses (2026-12-10 07:54Z), address and `lastmod` only:
+no title, employer or place. Against the walk of the same morning, 687 of them were not on the list and 4 listed adverts were
+not in them. Six of the 687 were opened: all six still showed an apply button and no deadline, published from 2025-12-09 to
+2026-10-23. So the list does not show everything the site holds; why is not established, and the adapter does not read them.
