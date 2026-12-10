@@ -77,6 +77,7 @@ from _sitemap import count_says, locs as sitemap_locs
 from _zero import zero_note
 
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 EXIT_BROKEN, EXIT_PARTIAL, EXIT_REFUSED, EXIT_UNKNOWN = 2, 6, 7, 8
@@ -151,6 +152,16 @@ FACET_URL = re.compile(
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "bumeran", "host": "www.bumeran.com.ar", "by": "terms", "clause": "§ 1.5.1",
+           "says": "El uso o intento de uso de cualquier máquina, software, herramienta, agente u otro mecanismo para "
+                   "navegar o buscar en este Sitio Web que sean distintos a las herramientas de búsqueda provistos por "
+                   "BUMERAN en este Sitio Web.",
+           "means": "it is specifically forbidden to use, or try to use, any machine, software, tool, agent or other "
+                   "mechanism to browse or search this site other than the search tools BUMERAN provides on it",
+           "note": "read on the Argentine site only; the other countries of this card are read by the same script and go off with it",
+           "at": "https://www.bumeran.com.ar/terminos-y-condiciones", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -191,6 +202,7 @@ def host_of(site):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     """Ask on the exact URL, at the point every request passes. #176.
 
     **This module decided on `verdict(host)["sweep"]` and nothing else.**
@@ -234,6 +246,7 @@ def get(url, timeout=120):
 
 
 def check_robots(host):
+    _refusal.stop(REFUSED)       # before the rules file is read
     v = robots_verdict(host)
     if not v["sweep"]:
         die(f"{host}: {v['reason']}",

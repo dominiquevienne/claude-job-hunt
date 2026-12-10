@@ -5,6 +5,7 @@
 <!-- hosts: liberiahrjobs.com -->
 <!-- script: liberiahrjobs.py -->
 <!-- countries: LR -->
+<!-- terms-read: none-found · https://liberiahrjobs.com/ · 2026-12-10 -->
 <!-- content: measured · **`liberiahrjobs.py list` (default window 60 days), 2026-12-09 14:45:23–14:49:51Z, exit 0: `iwj_job-sitemap4.xml` 615 adverts, 132 within the window or without `lastmod`, 29 emitted (open), 103 past their `validThrough`, 0 without a JobPosting, 0 unread. A run over the WHOLE file (`--window 300`, 14:21:05–14:41:46Z) emitted the same 29 ids; the oldest open advert's `lastmod` was 16 days old, one had none.** ab's measurement of `/` (14:05:23Z: 29 open of 36) is kept below. · 2026-12-09 -->
 <!-- witness: none — the board states no open count · 2026-12-09 -->
 

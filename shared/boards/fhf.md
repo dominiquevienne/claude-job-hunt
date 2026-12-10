@@ -3,6 +3,7 @@
 <!-- hosts: emploi.fhf.fr -->
 <!-- script: fhf.py -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://emploi.fhf.fr/conditions-generales-dutilisation-du-site · 2026-12-10 -->
 
 France's **public hospitals and medico-social sector**, on the Fédération
 Hospitalière de France's own board. **No browser, no account, no key.**

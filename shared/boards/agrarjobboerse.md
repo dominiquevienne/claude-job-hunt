@@ -5,6 +5,7 @@
 <!-- hosts: www.agrarjobboerse.de -->
 <!-- script: none -->
 <!-- countries: DE -->
+<!-- terms-read: no-clause · https://www.agrarjobboerse.de/de-de/ueber-uns/nutzungsbedingungen/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:37:01 UTC: `/de-de/jobboerse/stellenangebote` displays 15 adverts, each with its place, trade and starting date; scrolling adds none and no pager was found. No total is stated** · 2026-12-10 -->
 <!-- content: indeterminate · **`/de-de/jobboerse/stellenangebote` (200, 07:23:41 UTC) and the home page's own filter (07:26:03 UTC) both say «Keine Ergebnisse gefunden», while `/` links 3 live adverts. The cause is not known** · 2026-12-10 -->
 <!-- witness: none — no total and no list were read · 2026-12-10 -->

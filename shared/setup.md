@@ -1289,6 +1289,30 @@ address and its date are on the card):
 | Card | Clause |
 | :-- | :-- |
 | `trabajopolis.md` | clause V.2 |
+| `angoemprego.md` | the list of what is forbidden on the site |
+| `asako.md` | the list of what is forbidden |
+| `careerjunction.md` | «Restrictions on Website usage» |
+| `careers-mu.md` | the list of what a user may not do |
+| `emploi-cf.md` | § 3 «Code de bonne conduite» |
+| `emploisburkina.md` | § 4.2 «Usages interdits» |
+| `goafricaonline-ne.md` | the paragraph on extracting data from the site |
+| `goafricaonline.md` | the paragraph on extracting data from the site |
+| `goafricaonline-cg.md` | the paragraph on extracting data from the site |
+| `goafricaonline-dj.md` | the paragraph on extracting data from the site |
+| `goafricaonline-ml.md` | the paragraph on extracting data from the site |
+| `goafricaonline-bj.md` | the paragraph on extracting data from the site |
+| `goafricaonline-bi.md` | the paragraph on extracting data from the site |
+| `goafricaonline-tg.md` | the paragraph on extracting data from the site |
+| `goafricaonline-cm.md` | the paragraph on extracting data from the site |
+| `goafricaonline-gn.md` | the paragraph on extracting data from the site |
+| `goafricaonline-bf.md` | the paragraph on extracting data from the site |
+| `goafricaonline-sn.md` | the paragraph on extracting data from the site |
+| `greatugandajobs.md` | the list of prohibited uses, (b) |
+| `jobsbotswana.md` | § 3 «Your account and conduct» |
+| `ntchito.md` | § 4.2.4 |
+| `seychellesyp.md` | the list under «You must not» |
+| `sociumjob.md` | article 5 «Propriété intellectuelle et intégrité du Site» |
+| `jobinrwanda.md` | «Job in Rwanda Content» |
 | `subito.md` | comment in robots.txt |
 | `willhaben-jobs.md` | comment in robots.txt |
 | `elempleo.md` | comment in robots.txt |
@@ -1300,6 +1324,9 @@ address and its date are on the card):
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
+| `cvmarket-lt.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
+| `cvmarket-lv.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
+| `cvkeskus.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
 | `jobfind-gr.md` | § 4.2 (ε) |
 | `gulftalent.md` | «Terms» |
 | `nationalevacaturebank.md` | the rules of conduct of DPG Media |
@@ -1325,7 +1352,7 @@ address and its date are on the card):
 | `hosco.md` | § 4 |
 | `emploitic.md` | the list of what is forbidden to users |
 | `jobberman.md` | § 22 |
-| `posao-hr.md` | article 10 |
+| `posao-hr.md` | article 10, with a penalty of 5 000 euros; held |
 | `ess-gov-si.md` | «Splošni pogoji» |
 | `karriere-at.md` | the terms for applicants |
 | `jobteaser-fr.md` | preamble of the members' terms |
@@ -1361,6 +1388,7 @@ address and its date are on the card):
 | `myanmarjoblink.md` | the paragraph on what users agree not to do |
 | `worklinkcy.md` | § 3 |
 | `tumomopegas.md` | the paragraph before § 6 |
+| `ethiopiawork.md` | the list of what users undertake |
 | `999-md.md` | the rule on users' content |
 | `jobbank-ca.md` | the terms for job seekers |
 | `jobtoday.md` | (iii) |
@@ -1371,6 +1399,15 @@ address and its date are on the card):
 | `hellojob.md` | the list of forbidden content and conduct |
 | `visidarbi.md` | the paragraph on the database, before § 2.6 |
 | `mellikar.md` | the rules on the questions page |
+| `xpressjobs.md` | «Prohibited Uses» |
+| `bossaz.md` | § 8.3 |
+| `pngjobseek.md` | § 2.6 |
+| `myjobs-ge.md` | article 19 |
+| `liepin.md` | § 4.4 |
+| `dubizzle.md` | «Restrictions» |
+| `bumeran.md` | § 1.5.1 |
+| `superjob.md` | «Лицензиат не вправе» |
+| `mbl-atvinna.md` | the copyright notice |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

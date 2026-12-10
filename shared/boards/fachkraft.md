@@ -4,6 +4,7 @@
 <!-- script: fachkraft.py -->
 <!-- verified: 2026-09-08 -->
 <!-- countries: CH -->
+<!-- terms-read: personal-use · https://www.fachkraft.ch/impressum/ · 2026-12-10 -->
 
 **Re-verified 2026-09-02**: **3 580 of 3 580 ads**, and the run still warns that keys are domain-scoped without `--with-ref` because the numeric id differs between domains.
 

@@ -5,6 +5,9 @@ Estonia, `--site ee`, #1852) — the list its server renders,
 
   cvmarket.py list [--pages N] [--limit N]
 
+HELD since 2026-12-10 (#2273): article 2.10 of the terms forbids automatic queries and sets 10 000 euros for each one. Nothing is
+sent, whatever `config.yml` says (`_refusal.py`). What follows describes the reading as it was.
+
 THE RULES: `*` opens `/darbo-skelbimai` and its `?start=N`.
 
 THE PAGE: each ad is an `<article data-component-jobId>`: title in its `h2`, employer in
@@ -36,6 +39,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _withheld  # #1812: the shared ASCII bounds on a telephone number
 from _withheld import is_date, withheld_a_contact
 
@@ -59,6 +63,33 @@ SITES = {
            "words": {"päev tagasi": 1},  # «a day ago», no number — 21 of 125 EE ads on 2026-12-08
            "utc": 2, "left": r">\s*(\d+)\s+päeva\s+jäänud\s*<"},  # «2 days left», 1 of 125
 }
+
+
+# #2273: one company, three sites, one article 2.10 — and a penalty for each query. Held: no line of the user opens it.
+REFUSED = {"board": "cvmarket-lt", "host": "www.cvmarket.lt", "by": "terms", "clause": "article 2.10",
+           "says": "Naudotojas įsipareigoja nenaudoti Internetinės svetainės per programinę įrangą ar prietaisus, "
+                   "leidžiančius atlikti automatinius tyrimus be žmonių dalyvavimo. Pažeidus šią sąlygą, CV Keskus OU "
+                   "filialas turi teisę reikalauti iš kiekvieno pažeidėjo sumokėti 10 000 eurų baudą už kiekvieną "
+                   "pažeidimą. Kiekvienas šios nuostatos sąlygas pažeidžiantis tyrimas laikomas atskiru (individualiu) "
+                   "pažeidimu.",
+           "means": "the user may not use the site with software or devices that make automatic queries without a person; "
+                    "for a breach the company may claim 10 000 euros from each offender for each violation, and every query "
+                    "that breaks this rule counts as a separate violation",
+           "boards": {"www.cvmarket.lt": "cvmarket-lt", "www.cvmarket.lv": "cvmarket-lv", "www.cvkeskus.ee": "cvkeskus"},
+           "words": {
+           "www.cvmarket.lv": {"at": "https://www.cvmarket.lv/agreements.php",
+                               "says": "Lietotājam nav atļauts izmantot Tīmekļa vietni ar tādu programmatūru vai ierīču palīdzību, kurās tiek "
+                                       "izmantoti automātiskie robotu vaicājumi. Ja Lietotājs neievēro šo noteikumu, CV Market ir tiesīgs "
+                                       "piedzīt no jebkura šī noteikumu pārkāpēja 10 000 eiro par katru pārkāpumu. Ikviens vaicājums, ar kuru "
+                                       "tiek pārkāpts šis noteikums, ir uzskatāms par atsevišķu (individuālu) pārkāpumu."},
+           "www.cvkeskus.ee": {"at": "https://www.cvkeskus.ee/agreements.php",
+                               "says": "Kasutajal on keelatud kasutada Veebikeskkonda tarkvara või vahendite abil, mis võimaldavad teha ilma "
+                                       "inimese sekkumiseta automaatseid päringuid. Käesoleva punkti rikkumisel on CV Keskusel õigus nõuda "
+                                       "igalt rikkujalt leppetrahvi 10 000 eurot iga rikkumise eest. Sealjuures loetakse eraldi rikkumiseks iga "
+                                       "päringut, mis rikub käesolevas punktis kokkulepitut."}},
+           "held": "the publisher sets a penalty for each violation, and this plugin keeps the board off while its maintainer "
+                   "decides what to do about it",
+           "at": "https://www.cvmarket.lt/agreements.php", "read": "2026-12-10"}
 
 
 def use(site):
@@ -112,6 +143,7 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED, parts.netloc)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

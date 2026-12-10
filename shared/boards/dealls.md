@@ -5,6 +5,7 @@
 <!-- hosts: dealls.com -->
 <!-- script: dealls.py -->
 <!-- countries: ID -->
+<!-- terms-read: personal-use · https://dealls.com/terms-and-condition · 2026-12-10 -->
 <!-- content: measured · **`dealls.py list`, 2026-12-10 13:33 UTC, exit 0: the 100 newest opened of 2 464 adverts, 99 emitted, 1 closed** · 2026-12-10 -->
 <!-- witness: the sitemap's 2 464; none of the 18 adverts of the home page was in it, so it is not complete · 2026-12-10 -->
 

@@ -6,6 +6,7 @@
 <!-- script: adzuna.py -->
 <!-- robots: keyed-api -->
 <!-- countries: CH FR DE AT BE NL IT ES PL GB US CA AU NZ IN SG ZA BR MX -->
+<!-- terms-read: personal-use · https://developer.adzuna.com/docs/terms_of_service · 2026-12-10 -->
 An aggregator with **one API for nineteen countries**, where the country is a
 path segment. One adapter reaches Switzerland, France, Germany, Austria,
 Belgium, the Netherlands, Italy, Spain, Poland, the United Kingdom, the United

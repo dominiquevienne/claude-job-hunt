@@ -5,6 +5,7 @@
 <!-- hosts: professionnallink.com -->
 <!-- script: professionnallink.py -->
 <!-- countries: BF NE -->
+<!-- terms-read: none-found · https://professionnallink.com/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1573): one page per country, `/emplois/emploi-<country>/`, ten cards a page, newest first, `?page=N`; each card carries title, employer, country, city, level, sector, «Limite» and «Publiée le». The page's «Offres disponibles» counts every period — 10178 for Burkina Faso, 484 for Niger — an archive count. `professionnallink.py list --country BF` (14:38 UTC): 91 cards published in the last 30 days over 10 pages, 89 open emitted, 2 closed. `--country NE`: 1 card in the window, 0 open — the newest, a World Food Programme post published 24-11-2026, closed 30-11-2026. The front's «41 Offres disponibles» is a third figure, not used. The «Demandes» (CVs) are never read; the adapter's own gate refuses their paths. Rules open (`/administration/`, `/parametre/`, `/affiliation/…` refused)** · 2026-12-07 -->
 <!-- witness: the open offers against the cards read in the window, each by its own «Limite» — BF 89 of 91, NE 0 of 1 on 2026-12-07 14:38 UTC; the stated archive count printed beside, uncompared · 2026-12-07 -->
 **Shipped 2026-12-07 for #1573.** Measured 13:58–14:40 UTC by the declared
