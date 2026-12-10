@@ -1,12 +1,12 @@
-# Board adapter — TopTrabajos (`www.toptrabajos.com`, eight instances: AR, CR, DO, EC, NI, PE, PY, GT): shipped as `toptrabajos.py` — **each instance's list and the pager it writes; the other instances' cards a list also shows are counted apart, and emitted + set aside equals the board's own count on all eight — 434 emitted**
+# Board adapter — TopTrabajos (`www.toptrabajos.com`, ten instances: AR, CR, DO, EC, NI, PE, PY, GT, SV, BO): shipped as `toptrabajos.py` — **each instance's list and the pager it writes; the other instances' cards a list also shows are counted apart, and emitted + set aside equals the board's own count on all ten — 628 emitted**
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.toptrabajos.com -->
 <!-- script: toptrabajos.py -->
-<!-- countries: AR CR DO EC NI PE PY GT -->
-<!-- content: measured · **`toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY`, 2026-12-09 19:47:10–19:48:02Z, exit 0 — emitted / set aside (other instances) / stated: AR 23 / 22 / 45; CR 8 / 23 / 31; DO 43 / 23 / 66; EC 13 / 23 / 36; NI 85 / 23 / 108; PE 126 / 23 / 149; PY 6 / 23 / 29; and `--country GT`, 19:51:16–19:51:30Z, exit 0: GT 130 / 22 / 152. 0 unread pages, 0 cards that do not read; 18 cards with no date (emitted, `posted` null); 434 emitted (304 + 130), 12 featured among the first 304, 4 «independiente».** Earlier measurements (#1996, ab): AR 16:10:11Z, CR/DO/EC 16:49:5xZ, NI 17:37:16Z, PE 17:39:42Z, PY 17:45:59Z; GT named by the pilote, its page 1 writing `?pagina=2 … 8`; all 200 as Claude-User, no challenge · 2026-12-09 -->
-<!-- witness: the board's own «N empleos encontrados» on each instance — met exactly by emitted + set aside · 2026-12-09 -->
+<!-- countries: AR CR DO EC NI PE PY GT SV BO -->
+<!-- content: measured · **`toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT,SV,BO`, 2026-12-10 07:33:04–07:34:39Z, exit 0 — emitted / set aside (other instances) / stated: AR 23 / 22 / 45; CR 7 / 23 / 30; DO 44 / 23 / 67; EC 14 / 23 / 37; NI 85 / 23 / 108; PE 126 / 23 / 149; PY 6 / 23 / 29; GT 130 / 22 / 152; SV 188 / 19 / 207; BO 5 / 23 / 28. 628 emitted; 0 unread pages, 0 cards that do not read, 0 posted more than 60 days ago; 27 cards with no date (emitted, `posted` null).** The day before, the first eight gave 434 (19:47:10–19:51:30Z) · 2026-12-10 -->
+<!-- witness: the board's own «N empleos encontrados» on each instance — met exactly by emitted + set aside, on all ten · 2026-12-10 -->
 
 **What it is:** a Latin American job board with one instance per country (`/<cc>/empleos`).
 Many visible titles are at-home gigs («… a domicilio independiente …»). They are emitted as the
@@ -22,8 +22,9 @@ empleos encontrados», shows 20 cards a page (`<div data-row="<id>">`), newest f
 
 **The other instances:** every list also shows about 23 adverts from other instances, mostly
 remote roles (`/ve/`, `/mx/`, `/sv/`, `/co/`, `/gt/`, `/ar/`). The walk keeps only its own
-instance's cards and counts the rest by instance. **On all eight, emitted + set aside equals the
+instance's cards and counts the rest by instance. **On all ten, emitted + set aside equals the
 board's count exactly.** ab saw no total on GT; the adapter reads it when the page prints one, and says so when it does not.
+**So the board's count is not a country's:** Bolivia's list states 28, and 5 of them are Bolivian.
 
 **The card's shape varies, so the adapter reads it from the «employer · place» span.** React
 writes that span as `name<!-- --> · <!-- -->place`, and that marker finds it:
@@ -35,5 +36,6 @@ A first version read the fields by position and missed 8 to 37 cards per instanc
 
 **The record:** title, employer, place, salary and contract as shown, and the posting date as
 shown («Hoy», «Ayer», «7 dic», «7 de dic»), read as `posted`. A month later than the current one
-belongs to last year. The board writes no close date, so a listed advert is taken as open. No
-advert page is opened.
+belongs to last year. The board writes no close date, so an advert posted more than
+`--max-age` days ago (60 by default) is counted apart and not emitted; on 2026-12-10 there were none, and
+the oldest dated advert of SV was 59 days old. An undated one is emitted and counted. No advert page is opened.
