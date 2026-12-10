@@ -1,10 +1,11 @@
-# Board measurement — Agencija za rad i zapošljavanje BiH (`arz.gov.ba`, Bosnia and Herzegovina): the State-level Labour and Employment Agency, served (243 KB) at `/bs`, rules open (45 B); the vacancy list is unmeasured; no adapter yet
+# Board measurement — Agencija za rad i zapošljavanje BiH (`arz.gov.ba`, Bosnia and Herzegovina): the State-level Labour and Employment Agency, served (243 KB) at `/bs`, rules open (45 B); no vacancy list on this host (2026-12-08); no adapter
 
 <!-- verified: 2026-12-08 -->
 
 <!-- hosts: arz.gov.ba, www.arz.gov.ba -->
 <!-- script: none -->
 <!-- countries: BA -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 10.12.2026, par OBJET et non par classe (§2 sexies), Q29 — the State agency publishes no vacancy on this host (measured 2026-12-08, #1507) · 2026-12-10 -->
 <!-- content: measured · **no vacancy list on this host (2026-12-08): its «Oglasi» menu leads to four pages — two bilateral programmes (Slovenia, Germany: agreements, procedure PDFs, a contact person), and «Zapošljavanje u Srbiji» and «Konkursi u Agenciji» served EMPTY; the vacancies are the entities' services' (#1508, #1509)** · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
@@ -46,3 +47,6 @@ country's vacancies are published by the two entities' services, Federalni
 zavod (#1508, `fzzz.md`) and Zavod RS (#1509, `zzzrs.md`). Nothing is declared
 closed: the host answers, and it is simply not a board.
 
+## The owner's decision: « sort du faisable »
+
+Decided by the owner on 2026-12-10 (Q29), relayed by the pilot, verbatim: « 24, 26, 28, 29, 37, 38, 43: je suis tes recommendations ». This host leaves the feasible — the State agency publishes no vacancy on this host (measured 2026-12-08, #1507). The decision bears on this OBJECT, not on a class; a later measurement that finds a vacancy list served here reopens it. The entities' services (`fzzz.md`, `zzzrs.md`) are not touched.

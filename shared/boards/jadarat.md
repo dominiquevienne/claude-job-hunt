@@ -1,0 +1,21 @@
+# Board measurement — Jadarat, جدارات (`jadarat.sa`, Saudi Arabia): the national employment platform — **blocked at the firewall, to the client and to the browser**
+
+<!-- verified: 2026-12-10 -->
+
+<!-- hosts: jadarat.sa -->
+<!-- script: none -->
+<!-- countries: SA -->
+<!-- content: indeterminate · **`https://jadarat.sa/` answers 403 on four reads (04:16:18 to 04:16:49 UTC, 5 970 B, Cloudflare «Sorry, you have been blocked»); the two bodies kept differ only by their per-request ids; one tab, one `navigate`, gave the same block page. No list was read** · 2026-12-10 -->
+<!-- witness: none — nothing but the block page was served · 2026-12-10 -->
+
+**What it is:** the national employment platform of the Ministry of Human Resources and the HRDF (Hadaf).
+A third-party guide names this address; no official page naming it was read.
+
+**A block, not a challenge:** there is nothing to solve, and nothing is worked around. robots.txt answers
+403 too, so no rules were read. Whether the host answers from inside Saudi Arabia is not established.
+
+**If it opens:** guides say applying needs the national identity sign-in (Nafath). Stop there.
+
+**Ticket:** #2093 (adapter, blocked). Re-read on 2026-12-16.
+
+**Never:** a sign-in, a proxy, anything that gets round the block.
