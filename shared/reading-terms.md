@@ -143,6 +143,7 @@ Every card carries the result in its header:
 | Result | It means |
 | :-- | :-- |
 | `forbids-automation` | a clause names robots, scraping or automatic means: quote it on the card, and ship no script |
+| `competing-use` | a clause names robots or crawlers, and its whole prohibition is tied to one purpose, reproducing the service or building a similar one: quote it entire on the card, with the reading applied. Without that purpose in the clause itself it is `forbids-automation` |
 | `personal-use` | copying is limited to personal use, and nothing names automation |
 | `no-clause` | terms were read and hold neither |
 | `none-found` | the site links no terms; the address is the page that was searched |

@@ -14,7 +14,7 @@ import _cards  # noqa: E402
 BOARDS = os.path.join(ROOT, "shared", "boards")
 BACKLOG = os.path.join(ROOT, "tests", "terms-backlog.txt")
 FROZEN = 1009                    # names on 2026-12-10; only ever lowered
-RESULTS = ("forbids-automation", "personal-use", "no-clause", "none-found", "unreadable")
+RESULTS = ("forbids-automation", "competing-use", "personal-use", "no-clause", "none-found", "unreadable")
 LINE = re.compile(r"(" + "|".join(RESULTS) + r") · (https?://\S+) · (20\d\d-\d\d-\d\d)")
 
 
@@ -88,6 +88,7 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
         self.assertIn("Withdraw it", complaint("a.md", card(forbids), {"a.md"}))
         self.assertIn("never read", complaint("a.md", card(unread), set()))
         self.assertIsNone(complaint("a.md", card("no-clause · https://a.example/terms · 2026-12-10"), set()))
+        self.assertIsNone(complaint("a.md", card("competing-use · https://a.example/terms · 2026-12-10"), set()))
         self.assertIsNone(complaint("a.md", card(forbids, more="<!-- terms: forbids-automation · clause 4 · 2026-12-10 -->\n"), set()))
         self.assertIsNone(complaint("a.md", card(forbids, more="<!-- route: none · non faisable · 2026-12-10 -->\n"), set()))
 
