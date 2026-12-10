@@ -118,7 +118,7 @@ def on_card(board, src):
     r = {"board": board, "host": (d.get("hosts") or board).split(",")[0].strip(),
          "by": "robots-comment" if "robots.txt" in m.group(1) else "terms", "clause": m.group(1), "read": m.group(2),
          "says": part(r"^> «(.*?)»$") or f"(the sentence is on the card, shared/boards/{board}.md)",
-         "at": part(r"^<(https://[^>\s]+)>, read ") or f"shared/boards/{board}.md"}
+         "at": part(r"^<(https?://[^>\s]+)>, read ") or f"shared/boards/{board}.md"}
     for key, motif in (("means", r"^In English: (.*?)\.$"), ("note", r"^Scope: (.*?)\.$"), ("held", r"^Held: (.*?)\.$")):
         if part(motif):
             r[key] = part(motif)
