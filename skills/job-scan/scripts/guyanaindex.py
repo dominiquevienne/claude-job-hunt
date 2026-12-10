@@ -201,6 +201,7 @@ def details(jp):
 
 
 def cmd_jobs(a):
+    _refusal.stop(REFUSED)       # before the rules file is read
     v = robots_verdict(HOST)
     if not v["sweep"]:
         die(f"{HOST}: {v['reason']}",
