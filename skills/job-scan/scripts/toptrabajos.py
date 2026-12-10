@@ -4,7 +4,7 @@
 also shows are counted apart, never emitted under the wrong country.
 
   toptrabajos.py list --country AR [--limit N]
-  toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT
+  toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT,SV,BO [--max-age 60]
 
 THE RULES (#1996): Claude-User falls under `*`, and ClaudeBot under its own group; both allow
 `/<cc>/empleos`. `/curriculum` is never asked. Every URL is guarded with `agents=("claude-user",)`.
@@ -26,8 +26,8 @@ place» span, because a card with a logo has no initials span, a featured one (�
 `featured`) adds an icon, and the date may be empty (then `posted` is null, emitted and counted) — («Hoy», «Ayer», «7 dic»,
 «7 de dic»), read as `posted` (a month later than this one is last year's). `independent` is true
 when the title says «independiente» — the board lists at-home gigs as adverts, and they are emitted
-as it shows them. No advert page is opened. The board writes no close date, so a listed advert is
-taken as open.
+as it shows them. No advert page is opened. The board writes no close date, so an
+advert posted more than `--max-age` days ago (60 by default) is counted apart and not emitted.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -51,7 +51,7 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 HOST = "www.toptrabajos.com"
 BASE = f"https://{HOST}"
 # Instances exercised (#1996); the slug is the board's own path segment.
-INSTANCES = {"AR": "ar", "CR": "cr", "DO": "do", "EC": "ec", "NI": "ni", "PE": "pe", "PY": "py", "GT": "gt"}
+INSTANCES = {"AR": "ar", "CR": "cr", "DO": "do", "EC": "ec", "NI": "ni", "PE": "pe", "PY": "py", "GT": "gt", "SV": "sv", "BO": "bo"}
 CARD = re.compile(r'<div data-row="([^"]+)"[^>]*>\s*<div[^>]*>\s*<a [^>]*?href="/([a-z]{2})/empleos/([^"/?#]+)"[^>]*>(.*?)</a>', re.S)
 MONTHS = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "set": 9,
           "oct": 10, "nov": 11, "dic": 12}
@@ -162,7 +162,7 @@ def pages_named(page):
 def walk(country, a, get, today):
     cc = INSTANCES[country]
     entry = f"{BASE}/{cc}/empleos"
-    seen, emitted, dup, missed, unread, undated = set(), 0, 0, 0, [], 0
+    seen, emitted, dup, missed, unread, undated, old = set(), 0, 0, 0, [], 0, 0
     others = collections.Counter()
     todo, done, count = [1], set(), None
     while todo:
@@ -194,6 +194,9 @@ def walk(country, a, get, today):
                 continue
             if c["posted"] is None:
                 undated += 1
+            elif (today - datetime.date.fromisoformat(c["posted"])).days > a.max_age:
+                old += 1
+                continue
             if a.limit and emitted >= a.limit:
                 continue
             rec = dict(c, source="toptrabajos", country=country, ledger_id=f"toptrabajos:{c['id']}")
@@ -202,9 +205,9 @@ def walk(country, a, get, today):
     aside = sum(others.values())
     note(f"{country}: {len(done)} page(s) read as the pager wrote them, {len(unread)} unread; {len(seen)} distinct card(s) "
          f"({dup} repeated); set aside: {aside} of other instances ({', '.join(f'/{k}/ {v}' for k, v in others.most_common()) or 'none'}), "
-         f"{missed} card(s) that do not read; {undated} with no readable date (emitted, `posted` null); "
+         f"{old} posted more than {a.max_age} days ago, {missed} card(s) that do not read; {undated} with no readable date (emitted, `posted` null); "
          f"**{emitted} emitted**; " + ("the board states no total" if count is None else f"the board states «{count} empleos encontrados»")
-         + ("" if count is None or count == emitted + aside + missed else f" (emitted + set aside = {emitted + aside + missed})") + ".")
+         + ("" if count is None or count == emitted + aside + missed + old else f" (emitted + set aside = {emitted + aside + missed + old})") + ".")
     if unread or missed:
         return "partial"
     return "ok" if emitted else "empty"
@@ -229,6 +232,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="walk /<cc>/empleos and every ?pagina=N it writes")
     s_.add_argument("--country", required=True, help=f"one or more of {','.join(INSTANCES)}, comma-separated")
+    s_.add_argument("--max-age", type=int, default=60, help="the board writes no close date: adverts posted more than N days ago are counted, not emitted (60)")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args(argv)

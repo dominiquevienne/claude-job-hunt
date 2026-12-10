@@ -5,6 +5,27 @@
 <!-- hosts: www.hellowork.com -->
 <!-- script: hellowork.py -->
 <!-- countries: FR -->
+<!-- terms: forbids-automation · § 9.2 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 9.2:
+
+> «l’utilisation de systèmes automatisés ou de logiciels pour extraire des données du Site, en particulier le Contenu et la CVthèque (« capture de données d’écran » / « screen scraping / web scraping» notamment), à quelques fins que ce soit, commerciales ou non, est strictement interdite, à moins que HELLOWORK n’ait conclu une convention de licence écrite…»
+
+In English: using automated systems or software to extract data from the site (screen scraping, web scraping), for any purpose, commercial or not, is strictly forbidden, unless HELLOWORK has signed a written licence.
+
+<https://www.hellowork-group.com/fr/legal/cgu-hellowork/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The same clause is in the terms of Jobijoba, of the same publisher (`jobijoba-fr.md`).
+
+**Off by default.** Until the user writes `boards.hellowork.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `hellowork.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 **Re-verified 2026-09-02**: `metier_developpeur` returned **20 cards**, and the script still says out loud that 20 is the cap and not the result count — pagination is a query string this site's `robots.txt` disallows.
 
 **Re-exercised 2026-12-07 06:32Z (#1462):** `search --metier developpeur` returned 20 cards. The

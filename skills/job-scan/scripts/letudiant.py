@@ -40,6 +40,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobs-stages.letudiant.fr"
@@ -57,6 +58,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "letudiant-fr", "host": "jobs-stages.letudiant.fr", "by": "terms", "clause": "§ 6",
+           "says": "Toute utilisation de logiciels ou de système automatisé permettant d’extraire et de copier les contenus "
+                   "et données du Site (code informatique, base de données etc.) est interdite. Sont à ce titre interdits "
+                   "tout « harvesting », « web scraping » ou « screen scraping » du Site et de ses données.",
+           "means": "any use of software or of an automated system to extract and copy the content and data of the site is "
+                   "forbidden, harvesting, web scraping and screen scraping included",
+           "note": "the publisher also opposes text and data mining",
+           "at": "https://www.letudiant.fr/corporate/article/conditions-generales-dutilisation-du-site-jobs-stages-letudiant-fr.html", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -67,6 +78,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

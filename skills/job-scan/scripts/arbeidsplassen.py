@@ -48,6 +48,7 @@ from _withheld import present, withheld_a_contact
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "arbeidsplassen.nav.no"
@@ -68,6 +69,17 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "arbeidsplassen", "host": "arbeidsplassen.nav.no", "by": "terms", "clause": "«Vilkår og retningslinjer»",
+           "says": "Bruk av automatiserte tjenester (roboter, spidere, indeksering m.m.) samt andre fremgangsmåter for "
+                   "systematisk eller regelmessig kopi av innholdet på arbeidsplassen.no er ikke tillatt uten eksplisitt "
+                   "skriftlig samtykke fra Nav.",
+           "means": "automated services (robots, spiders, indexing and so on) and other ways of copying the content of "
+                   "arbeidsplassen.no systematically or regularly are not allowed without the explicit written consent of "
+                   "Nav",
+           "note": "the page is written for employers, the sentence covers the whole content of the site",
+           "at": "https://arbeidsplassen.nav.no/vilkar-og-retningslinjer", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -78,6 +90,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

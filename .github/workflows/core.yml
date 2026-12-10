@@ -55,21 +55,6 @@ jobs:
         exclude:
           - os: ubuntu-latest
             python: "3.9"
-          # **TEMPORAIRE — macOS RETIRE de la matrice du 02.12.2026 au
-          # 09.12.2026 inclus. Decision du proprietaire du 02.12.2026,
-          # verbatim : « rends les tests facultatifs pendant une semaine ».**
-          # Mesure le 02.12 : depuis le 30.11 18:19Z des jobs macos-latest
-          # concluent `cancelled` avec ZERO etape (jamais demarres) -- sur
-          # `main` 04df820e les deux cellules, sur les PR #1388/#1389 la
-          # cellule 3.9 -- et le run entier conclut `failure`, ce qui bloque le
-          # portillon de release.yml. `continue-on-error` n'a PAS ete retenu :
-          # il porte sur un job qui ECHOUE, et rien de mesure ne dit qu'il
-          # rend `success` a un run dont un job n'a jamais obtenu de runner.
-          # Un job absent de la matrice, lui, ne peut pas etre annule.
-          # **Le README promet toujours macOS** (« Linux, macOS and Windows on
-          # every push ») : cette semaine, cette promesse n'est PAS verifiee.
-          # RETOUR ARRIERE le 09.12.2026 : supprimer ce bloc, rien d'autre.
-          - os: macos-latest
         include:
           - os: ubuntu-24.04
             python: "3.9"

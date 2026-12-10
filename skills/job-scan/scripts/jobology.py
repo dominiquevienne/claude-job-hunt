@@ -90,6 +90,11 @@ PAGE_RE = re.compile(r"/page[-/](\d+)(?:\.aspx)?")
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.S | re.I)
 
 
+# #2258: since 2026-12-10 the server refuses this client, and the list shows in an ordinary browser tab.
+TAB = ("; the rules allow this path, the server refused this client: not an empty board. The list shows in a browser tab, "
+       "https://www.jobvitae.fr/emploi/infirmier.aspx (the eight other sites were not opened) — the steps are in `shared/boards/jobology.md`")
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -152,7 +157,7 @@ def get(site, path, retries=2):
             with _gated.urlopen(req, timeout=45) as r:
                 return decode_body(r.read(), r.headers)[0]
         except urllib.error.HTTPError as e:
-            die(f"{site} returned HTTP {e.code} for {path}")
+            die(f"{site} returned HTTP {e.code} for {path}" + (TAB if e.code == 403 else ""))
         except Exception as e:  # noqa: BLE001 - network shape varies
             if attempt == retries:
                 die(f"could not reach {site}: {e}")

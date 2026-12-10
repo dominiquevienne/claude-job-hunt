@@ -2,10 +2,11 @@
 
 <!-- hosts: co.computrabajo.com, cl.computrabajo.com, pe.computrabajo.com, mx.computrabajo.com, ar.computrabajo.com, ec.computrabajo.com, ve.computrabajo.com, cr.computrabajo.com, pa.computrabajo.com, gt.computrabajo.com, bo.computrabajo.com, do.computrabajo.com, uy.computrabajo.com, sv.computrabajo.com, hn.computrabajo.com, ni.computrabajo.com, py.computrabajo.com, pr.computrabajo.com -->
 <!-- script: computrabajo.py -->
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-10 -->
 <!-- countries: CO CL PE MX AR EC VE PA CR GT HN NI SV DO BO PY UY PR -->
 <!-- countries-basis: read — the eighteen `hosts:` above end in `pr.computrabajo.com`, the body's own list reads `… py pr`, and `computrabajo.py:58` declares `pr`. **`US` stood here alone against all four, and the title says Latin America** · 2026-09-08 -->
-<!-- content: indeterminate · exercised on all four sole-route countries (`co`, `bo`, `py`, `uy`) and each exits 8 — `robots.txt` answers HTTP 202 with a 0-byte body, so the guard cannot be read and nothing was fetched. **An unknown, not a zero** · 2026-09-08 -->
+<!-- content: indeterminate · **403 in a real tab too, on `pe` at 13:19:20 UTC and on `co` at 13:19:30 UTC, 2026-12-10: a bare «403 Forbidden», the page our client gets on `co`, `mx`, `pe` and `ar` (#2258). No list was read** · 2026-12-10 -->
+<!-- content-2026-09-08: indeterminate · exercised on all four sole-route countries (`co`, `bo`, `py`, `uy`) and each exits 8 — `robots.txt` answers HTTP 202 with a 0-byte body, so the guard cannot be read and nothing was fetched. **An unknown, not a zero** · 2026-09-08 -->
 
 **Eighteen national sites, one adapter, and one rule file with no exception.**
 `co cl pe mx ar ec ve cr pa gt bo do uy sv hn ni py pr` — every one of them
@@ -348,3 +349,16 @@ this card documents, which is the correct behaviour: *it refuses rather than
 guessing.* **Nothing here says the board changed**; it says we cannot currently
 read what it permits. **Re-take the guard before concluding anything about this
 board.**
+
+## The tab of 2026-12-10: the same 403
+
+```
+/ofertas-de-trabajo/   our client   co mx pe ar   403, 118 bytes, «403 Forbidden»
+/ofertas-de-trabajo/   a real tab   pe co         403, the same bare page
+```
+
+**No route from this address today.** The refusal is not aimed at our client's name: a real browser on the same connection gets
+it too. No challenge is shown; there is nothing to click, and nothing was tried to get round it.
+
+*Not established:* whether the site refuses this address, this country or every visitor abroad, and whether it lasts. A user
+elsewhere may still be served: run `computrabajo.py` and read its exit code. A 403 is a refusal, never «no vacancy».

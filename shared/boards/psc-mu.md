@@ -1,26 +1,44 @@
-# Board measurement — Public Service Commission (`psc.govmu.org`, Mauritius): the notices for public-service posts — **187 notices for 2026 in plain HTML, 12 still open by their closing date, while «OPEN» appears 18 times**; no adapter yet (#2082)
+# Board adapter — Public Service Commission (`psc.govmu.org`, Mauritius): shipped as `psc_mu.py` — **public-service notices, open by their closing date and never by «OPEN»; the home page tells which are for serving officers only — 16 open, 175 closed, 191 read**
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: psc.govmu.org -->
-<!-- script: none -->
+<!-- script: psc_mu.py -->
 <!-- countries: MU -->
-<!-- content: measured · **«Advertisements Status 2026» on `/psc/?page_id=28` (200, 227 734 B, md5 6830f6309461, 21:26:07Z, `bin/fetch-body.py`): 374 dates, two per notice, so 187 notices; 12 close on or after 2026-12-09; «OPEN» appears 18 times, so the status outlives the date. Guard allowed, `certain: False` (robots.txt answers the site's own page, no rule read)** · 2026-12-09 -->
-<!-- witness: none — the page states no total; the notices are counted from their date pairs · 2026-12-09 -->
+<!-- terms-read: no-clause · https://psc.govmu.org/psc/wp-content/uploads/Disclaimer-note-final.docx.pdf · 2026-12-10 -->
+<!-- content: measured · **`psc_mu.py list`, 2026-12-10 07:33:51–07:34:43Z, exit 0, 13 requests: the status list holds 188 lines, the home page 16 notices, 3 of them not in the list; 16 open emitted + 175 closed = 191 read; 6 of the closed still say «OPEN»; 10 for the public, 6 for serving officers only; 0 page unread** · 2026-12-10 -->
+<!-- witness: none — the site states no total; the lines of the status list are counted, and each one is emitted, closed or named as unread · 2026-12-10 -->
 
-**What it is:** the Public Service Commission and Disciplined Forces Service Commission of Mauritius.
-Each notice gives the issue date, post, ministry or department, closing date and status.
+**What it is:** the Public Service Commission and Disciplined Forces Service Commission of Mauritius. It
+publishes the notices for posts in ministries, departments and the Rodrigues Regional Assembly.
 
-**Measured 2026-12-09, level 6:** the root (200 ×2, 210 130 B, md5 736ffaa8625e identical) links
-«Advertisement Status». «Vacancies Open to the General Public» (`?page_id=319`, 200 ×2, md5
-11fe68943ca0 identical) describes the procedure and **holds no list**.
+**The rules:** `robots.txt` answers with the site's own home page (same md5, 2026-12-10 07:28Z), so no rule
+can be read: allowed, not certain. We present ourselves as Claude-User. 2 s between requests.
 
-**A trap:** a notice is open by its closing date, never by its «OPEN» label. At least two notices that
-closed on 08 Dec 2026 still carried it. Closed notices are counted apart, never emitted.
+**The route: two pages, because neither is the whole board.**
+- «Advertisement Status» (`/psc/?page_id=28`) lists every notice of the year in the served HTML: issue date,
+  post, ministry, closing date, status, and the link of the notice (PDF). It does not say who may apply.
+- The home page (`/psc/`) lists the current notices under four headings: «Public Advertisements» and «For
+  Serving Officers Only», each «Online» and «Manual Application». On 2026-12-10 it had three notices the
+  status list did not have: Director, Health Services; Graphic Artist; Assistant Curator of Vacant Estates.
 
-**Repeated rows are kept.** The same post can appear twice with the same dates; whether that is one
-vacancy was not established.
+**The PDF joins them, never the title.** Two notices «Registration Officer / Senior Registration Officer»
+have the same dates: 2026_06420 is for the public, 2026_06429 for serving officers only. A «Manual» notice
+links a page of the site, which is opened once to read which PDF it shows. `serving_officers_only` is true,
+false, or null when the home page does not list the notice.
 
-**Ticket:** #2082 (adapter).
+**The date decides.** «OPEN» outlives the closing date: 6 of the 19 lines marked so had closed. A notice is
+open on its closing day, Mauritius time. The hour the home page adds, usually 15:00, stays in
+`closes_as_shown`; on the last day it has to be read.
 
-**Never:** the online application (a MauPass sign-in), results, names of candidates.
+**Repeated lines are kept.** Six pairs share post, ministry and dates; each line has its own PDF. The reverse
+exists too: one PDF (2026_00870) serves several specialist posts, so the post's title joins the ledger id there.
+
+**The record:** post, ministry, issue and closing dates, status as written, the notice's PDF as an address,
+its page when it has one, the heading it stands under. The PDF is not opened: the user reads it to apply.
+
+**Never:** the online application (a MauPass sign-in), results, names of candidates, the officer who
+published a page.
+
+**Not established:** what the status list shows in January. Its title names one year; if it starts again
+empty, the home page still gives the current notices and the run says that the list did not read.

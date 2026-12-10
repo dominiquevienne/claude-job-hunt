@@ -36,6 +36,11 @@ entry (`crossed`), whatever the run's outcome, and `disclaimers --since <start o
 prints them all, ready to paste. It exits 1 when the log cannot be read: a scan whose
 crossings are unknown must not report that there were none.
 
+**AND SO IS A BOARD THAT A WRITTEN REFUSAL KEPT FROM RUNNING** (#2273). An adapter whose publisher
+refuses in words (`_refusal.py`, `shared/setup.md` §5j) sends nothing and exits 7 until the user has
+written `terms_acknowledged`. That is a known state, not a failure: no class, no `board-request` report, exit 9, never a verified run. The sentence
+goes to the log entry (`stopped`), and `disclaimers` prints it in a block of its own.
+
 **THE INVARIANT, tested:** this launcher exits 0 **only** when the child exited 0 and the
 contract held. A child's non-zero exit is never turned into a zero — the one exception is 9
 (`EXIT_PACED`, `EXIT_NEEDS_BROWSER`), which says the run did NOT happen here (a crawl delay,
@@ -70,6 +75,7 @@ import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
 from _contract import CLASSES, DEFAULT_SWEEP, check, classify, code, declared, sweeps  # noqa: E402
 from _decode import decode_body  # noqa: E402
 from _failure_report import write as write_report  # noqa: E402
+from _refusal import CROSSED, EXIT_REFUSED, STOPPED  # noqa: E402
 from _robots import CROSSED_MARK  # noqa: E402
 
 EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
@@ -196,33 +202,51 @@ def crossed(stderr):
     out = []
     for line in (stderr or "").splitlines():
         line = line.strip()
-        if CROSSED_MARK in line and line not in out:
+        if (CROSSED_MARK in line or CROSSED in line) and line not in out:
             out.append(line)
     return out
 
 
-def disclaimers(log, since):
-    """`[(adapter, line, first run's date)]`: every refusal crossed by a run dated `since` or later."""
+def stopped(returncode, stderr):
+    """The sentence of a written refusal that kept the adapter from running, or None (`_refusal.py`)."""
+    if returncode != EXIT_REFUSED:
+        return None
+    return next((x.strip() for x in (stderr or "").splitlines() if STOPPED in x), None)
+
+
+def disclaimers(log, since, field="crossed"):
+    """`[(adapter, line, first run's date)]`: every refusal crossed by a run dated `since` or later;
+    with `field="stopped"`, every one that kept its board from being read."""
     seen, out = set(), []
     for e in entries(log):
         if (e.get("at") or "") < since:
             continue
-        for line in e.get("crossed") or []:
+        for line in e.get(field) or []:
             if (e.get("adapter"), line) not in seen:
                 seen.add((e.get("adapter"), line))
                 out.append((e.get("adapter"), line, e["at"]))
     return out
 
 
+def stopped_block(rows):
+    """The boards the user enabled that a written refusal kept from being read, or nothing."""
+    if not rows:
+        return ""
+    return "\n".join(["**Boards you enabled that were NOT read: their publisher refuses automated access in writing.** "
+                      "They found nothing because nothing was asked. Whether they are read is your decision; "
+                      "each line gives what to write."]
+                     + [f"- **{adapter}**, run of {at}: {line}" for adapter, line, at in rows])
+
+
 def disclaimer_block(rows, since):
     """What the scan report carries, as it stands: the act first, then each refusal in its own words."""
     if not rows:
         return f"No written refusal was crossed by a run since {since}."
-    lines = ["**Robots refusals crossed in this scan, because you enabled them.** The sites below "
+    lines = ["**Written refusals crossed or acknowledged in this scan, because you enabled them.** The sites below "
              "refuse this route in writing. The requests left from your address: if a site blocks "
              "someone, it blocks you."]
     for adapter, line, at in rows:
-        dated = "" if "rules read" in line or "date the rules were read" in line else \
+        dated = "" if CROSSED in line or "rules read" in line or "date the rules were read" in line else \
             " (This adapter's own announcement carries no date for the rules: its card has it.)"
         lines.append(f"- **{adapter}**, run of {at}: {line}{dated}")
     return "\n".join(lines)
@@ -277,6 +301,9 @@ def run(script, args, log=None, now=None, out=None, err=None):
              "contract": "declared" if contract else "undeclared",
              "verified": verified,
              "unverified": child.returncode == EXIT_UNVERIFIED}
+    kept_out = stopped(child.returncode, stderr)
+    if kept_out:
+        classe, entry["class"], entry["unverified"], entry["stopped"] = None, None, True, [kept_out]
     over = crossed(stderr)
     if over:
         entry["crossed"] = over
@@ -288,6 +315,10 @@ def run(script, args, log=None, now=None, out=None, err=None):
         err.write(f"CONTRACT {adapter}: {classe} (exit {exit_code}; the adapter exited "
                   f"{child.returncode}, {count} record(s)) — {action}. Decides: {decider}. "
                   f"Issue: {kind}. A class is a hypothesis, not a verdict.\n")
+    elif kept_out:
+        exit_code = EXIT_UNVERIFIED
+        err.write(f"CONTRACT {adapter}: off (exit 9) — the publisher refuses in writing and the user has not acknowledged it: "
+                  f"no request, no zero, no defect. The scan report must say so: `checked_run.py disclaimers`.\n")
     elif child.returncode == EXIT_UNVERIFIED:
         exit_code = EXIT_UNVERIFIED
         err.write(f"CONTRACT {adapter}: unverified (exit 9) — the run did not happen here; "
@@ -475,6 +506,9 @@ def main(argv=None):
                   f"not none.", file=sys.stderr)
             return 1
         print(disclaimer_block(disclaimers(log, a.since), a.since))
+        off = stopped_block(disclaimers(log, a.since, "stopped"))
+        if off:
+            print("\n" + off)
         return 0
     print(json.dumps(last_verified(log), ensure_ascii=False, indent=1, sort_keys=True))
     return 0
