@@ -780,6 +780,23 @@ releases earlier, and **nothing in the run said which code had produced it**.
 A board failure observed on stale code is not evidence about the board. Issue
 #78.
 
+**Then the written refusals this scan crossed** — the user enabled each one
+(`boards.<board>.override_robots: true`), and the owner's rule is that they are
+told on every run, in the report and not only on stderr (2026-12-10, Q39: «&nbsp;le
+plugin doit offrir à l'utilisateur la possibilité de passer outre mais doit lui
+afficher un disclaimer&nbsp;»):
+
+```bash
+python3 "$S/checked_run.py" disclaimers --since <when this scan started, UTC>
+```
+
+**Paste its output whole, translated if the report is, never summarised**: it
+names the site, the rule refused, the date that rule was read, whose address may
+be blocked, and how to stop. It reads the runs log, so it also covers a board
+that crossed a refusal and then failed. If it exits 1, say that the crossings of
+this scan are unknown. A board skipped because the key is absent is not here: it
+belongs to the «&nbsp;not done this run&nbsp;» block below, with the key to write.
+
 **Then the accounting, per `shared/never-fail-silently.md`.** Give the counts as
 *n of m*, never as a bare total: searches run of searches planned, descriptions
 read of ads shortlisted, boards swept of boards enabled. Close with the "not
