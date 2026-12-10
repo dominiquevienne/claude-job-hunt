@@ -66,7 +66,7 @@ class YoungCapitalReadsTheResultPagesAndTheSitemapDatesThem(unittest.TestCase):
     LD = {"@context": "http://schema.org", "@type": "JobPosting", "title": "Freelance kassamedewerkers gezocht in Emmen",
           "identifier": {"@type": "PropertyValue", "name": "YoungCapital", "value": "0"}, "description": "X",
           "employmentType": ["PART_TIME"], "datePosted": "2026-11-10T08:59:09+01:00",
-          "jobLocation": [{"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": "NL"}}],
+          "jobLocation": [{"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Emmen", "addressRegion": ["NL-DR"], "addressCountry": "NL"}}],
           "hiringOrganization": {"@type": "Organization", "name": "YoungCapital", "url": "https://www.youngcapital.nl"},
           "baseSalary": None, "directApply": False}
     DATA = ('        var jobOpeningData = {"vacancyId":975612,"msjid":null,"employer":7333,"clientName":"NLvoorelkaar",'
@@ -195,13 +195,19 @@ class YoungCapitalReadsTheResultPagesAndTheSitemapDatesThem(unittest.TestCase):
         code, recs, err, _ = self._run(mod, {"/vacatures": self._page(bare), path: "<p>x</p>"}, details=True)
         self.assertEqual((code, recs[0]["country"]), (mod.EXIT_PARTIAL, None))
 
-    def test_two_countries_on_one_advert_establish_none(self):
+    def test_the_country_is_the_region_code_never_the_default_addresscountry(self):
+        """`SOFIA` is the jobLocation of a live advert for a job in Sofia, verbatim: `addressCountry` says NL."""
         mod = self._mod()
-        place = lambda c: {"@type": "Place", "address": {"@type": "PostalAddress", "addressCountry": c}}
-        today = datetime.date(2026, 12, 10)
-        self.assertIsNone(mod.detail(self._ad(jobLocation=[place("NL"), place("BE")]), today)["country"])
-        self.assertEqual(mod.detail(self._ad(jobLocation=place("BG")), today)["country"], "BG")
-        self.assertIsNone(mod.detail(self._ad(jobLocation=[place("Nederland")]), today)["country"])
+        place = lambda region: {"@type": "Place", "address": {"@type": "PostalAddress", "addressRegion": region, "addressCountry": "NL"}}
+        sofia = [{"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Europa", "postalCode": None,
+                                                "addressRegion": None, "addressCountry": "NL"}}]
+        read = lambda where: mod.detail(self._ad(jobLocation=where), datetime.date(2026, 12, 10))["country"]
+        self.assertIsNone(read(sofia))
+        self.assertEqual(read([place(["NL-OV"]), place("NL-UT")]), "NL")
+        self.assertEqual(read(place("BE-VAN")), "BE")
+        self.assertIsNone(read([place(["NL-OV"]), place("BE-VAN")]))
+        self.assertIsNone(read([place(["NL-OV"]), place(None)]))
+        self.assertIsNone(read(None))
 
     def test_a_refusal_ends_the_run_at_once(self):
         mod = self._mod()

@@ -26,9 +26,10 @@ emits it. `lastmod` leaves as `updated`, never as the posting day. No deadline i
 **WHO EMPLOYS.** `employer` is the client the card names (`data-job-opening-item-brand`). The agency
 often names none: `employer` is then null, and counted. `agency` is always «YoungCapital».
 
-`--details` opens each emitted advert once and adds what only its JobPosting says: `country`, `posted`
-(null when it is the sliding date) and a client the card did not name. Without it `country` is null:
-the card does not establish it. The advert's page data names a recruiter: never emitted, declared in
+`--details` opens each emitted advert once and adds what only its JobPosting says: `posted` (null when
+it is the sliding date), a client the card did not name, and `country`, read from the region code of
+every place («NL-OV»). **`addressCountry` is not used: it says «NL» on adverts for jobs in Sofia.**
+Without `--details` `country` is null: the card does not establish it. The advert's page data names a recruiter: never emitted, declared in
 `withheld_fields`.
 """
 
@@ -71,6 +72,8 @@ HREF = re.compile(r'\shref="(/vacatures/(\d+)-[^"?#]*)"')
 ROW = lambda icon: re.compile(r'nyc-icon-' + icon + r'\b[^>]*>\s*</span>\s*<span>(.*?)</span>', re.S)
 PLACE, SALARY, HOURS = ROW("location"), ROW("euro-circle"), ROW("time")
 STATED = re.compile(r'"numberOfResults":(\d+),"pages":\{"numberOfPages":(\d+),"currentPage":(\d+)\}')
+# «NL-OV»: the region carries its country. `addressCountry` does not establish it: it says «NL» on jobs in Sofia.
+REGION = re.compile(r"\b([A-Z]{2})-[A-Z0-9]{1,3}\b")
 PAGE_DATA = re.compile(r"var jobOpeningData = (\{.*?\})\s*\n")
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
@@ -159,8 +162,10 @@ def detail(page, today):
     if not jp:
         return None
     places = jp.get("jobLocation") or []
-    countries = {label(one(one(p).get("address")).get("addressCountry")) for p in (places if isinstance(places, list) else [places])}
-    countries = {c for c in countries if c and re.fullmatch(r"[A-Z]{2}", c)}
+    countries = set()
+    for p in places if isinstance(places, list) else [places]:
+        codes = REGION.findall(label(one(one(p).get("address")).get("addressRegion")) or "")
+        countries |= set(codes) or {None}
     try:
         day = datetime.date.fromisoformat(str(jp.get("datePosted") or "")[:10])
     except ValueError:
