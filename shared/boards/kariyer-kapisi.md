@@ -10,11 +10,16 @@
 
 **What it is:** The Turkish State's recruitment portal (Human Resources Office of the Presidency).
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.
 
 **Traps:**
 - **An RSS builder exists.** What it produces was not asked: no address was composed.
 - The next measure is one real tab, without a sign-in; applications go through e-Devlet, never opened.
+
+## The tab, after the HTTP read
+
+`/isealim` displays without a sign-in or a challenge, and its table stays **empty** 8 s after loading (08:13 UTC): the heading
+«Aktif İlanlar», no row. Whether there was no notice that day or a filter must be chosen first is not established. No route.
 
 **Ticket:** #2128 (adapter).
 

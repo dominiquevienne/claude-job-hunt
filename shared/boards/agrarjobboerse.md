@@ -10,12 +10,17 @@
 
 **What it is:** The farming job exchange run by the Chamber of Agriculture of Lower Saxony.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.
 
 **Traps:**
 - **A zero that the home page contradicts is not a measure**: one real tab would say whether a search must be filled in first.
 - The advert read was in Switzerland, with a `JobPosting`.
 - People looking for work have their own section: never read.
+
+## The tab, after the HTTP read
+
+The list page displays in a real tab and shows **no advert either** (08:12:09 UTC). A place or a word may have to be given first.
+Not established, so no route.
 
 **Ticket:** #2147 (adapter).
 
