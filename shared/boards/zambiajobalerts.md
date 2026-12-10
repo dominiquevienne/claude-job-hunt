@@ -34,6 +34,8 @@ emitted. None was met among the adverts opened in the first 60 days; the mark wa
 cut (60 days by default) and none states a closing date still to come. It rests on the order, measured on
 2026-12-10 over 225 pages: 4 499 cards back to 2026-09-06, newest first, not one card newer than the one
 before it, no featured row. Page 1436 holds adverts of February 2025. At 60 days the stop is page 140.
+Exercised live with `--full --max-age 3`, 2026-12-10 07:39:54–07:44:45Z, exit 0: stopped at page 9; 180 listed,
+136 opened, 124 emitted, 0 archived, 12 closed by their own text, 41 undated and older than 3 days, 3 tenders.
 **What it can miss:** an advert older than the cut whose closing date is still to come and written only in its
 text. No card older than 30 days carried a board date, over those 225 pages. The run line repeats this and
 counts the cards out of order.
