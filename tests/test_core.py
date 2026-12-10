@@ -40534,13 +40534,13 @@ class ANationalPortalWhosePortletStatesItsTotalAndPagesByAnUnderscoredToken(unit
             m = re.search(r"_cur=(\d+)", url)
             return pages[int(m.group(1)) if m else 1]
         mod.request = request
-        ns = argparse.Namespace(country_code=None, lang="en", closing_after=None, max_pages=0)
+        ns = argparse.Namespace(country_code=None, lang="en", closing_after="2000-01-01", max_pages=0)   # the walk is under test, not the date (#2166)
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
         try:
             with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                mod.cmd_jobs(ns)
+                mod.cmd_jobs(ns, today=datetime.date(2026, 9, 21))
         except SystemExit:
             sys.stderr.write(err.getvalue())
             raise
@@ -73223,7 +73223,7 @@ class PscGambiaCountsTheAnnouncementsNotTheAccordions(unittest.TestCase):
         rc = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_jobs(argparse.Namespace())
+                mod.cmd_jobs(argparse.Namespace(), today=datetime.date(2026, 12, 8))
             except SystemExit as e:
                 rc = e.code
         return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc

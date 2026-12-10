@@ -55,10 +55,10 @@ identifier and **one address can carry two notices** (a call and its result
 both point at the same PDF).
 
 **The portal keeps closed notices**, and that is not a fault: 181 of the 182
-state a closing date already past, the oldest from 2018. They are emitted
-with their date and **counted in the run**; `--closing-after` filters on the
-date the entry itself states and says how many it dropped. *A board that
-silently dropped them would look smaller and cleaner than it is.*
+state a closing date already past, the oldest from 2018. **Since 2026-12-10
+(#2166) they are counted and not emitted**; `--closing-after` moves the limit
+on the date the entry itself states, and the run says how many it set aside.
+*A board that silently dropped them would look smaller and cleaner than it is.*
 
 **No document is downloaded** — a PDF under `/documents/`, a ministry's own
 site, or a `myanmarjob.gov.mm/job/view/<id>` page (the Labour Exchange

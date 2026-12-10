@@ -30,9 +30,10 @@ when the emitted count reaches the stated total, when a page carries no entry, o
 the addresses of the one before (exit 6) — and the run says which of the three happened.
 
 **The portal keeps closed notices.** Entries from 2018 sit beside entries closing in October 2026:
-that is the ministries' filing, not a fault, and the adapter does not silently drop them — it counts
-them («N of the 183 closed before today») and `--closing-after` filters ON THE DATE THE ENTRY STATES,
-saying how many it dropped.
+that is the ministries' filing, not a fault. **A closed notice is not emitted (#2166)**: past the date
+the entry states, it is counted and set aside, the closing day itself still open and an entry without
+a readable date emitted. `--closing-after` moves that limit, for who wants the older notices, and the
+run then says how many of the emitted are closed.
 
 **What an entry links to is the portal's business, not ours**: a PDF under `/documents/…`, a
 ministry's own site, or a `myanmarjob.gov.mm/job/view/<id>` page. **No document is ever downloaded**
@@ -59,7 +60,6 @@ import json
 import re
 import _withheld  # #1812: the phone pattern's bounds, shared
 import sys
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -69,6 +69,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact, is_date
+from _open import Open, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "myanmar.gov.mm"
@@ -225,13 +226,15 @@ def page_url(lang, instance, delta, cur):
     return root + "?" + urllib.parse.urlencode(q)
 
 
-def cmd_jobs(a):
+def cmd_jobs(a, today=None):
     lang = (a.lang or "en").strip().lower()
     if not re.match(r"^[a-z]{2}$", lang):
         die(f"--lang {a.lang}: two letters (en, my)")
     after = (a.closing_after or "").strip()
     if after and not re.match(r"^\d{4}-\d{2}-\d{2}$", after):
         die(f"--closing-after {a.closing_after}: a date, YYYY-MM-DD")
+    today = (today or today_utc()).isoformat()
+    o = Open(after or today)    # a closed notice is never emitted, unless the user moves the limit (#2166)
     stamp = a.country_code.upper() if a.country_code else None
     first = f"https://{HOST}/vacancies" if lang == "en" else f"https://{HOST}/{lang}/vacancies"
     code, body = request(first)
@@ -245,7 +248,7 @@ def cmd_jobs(a):
     m = re.search(DELTA_FMT % re.escape(instance), body)
     delta = int(m.group(1)) if m else 10
     said = stated(body)
-    rows, seen, page, ended, dropped, skipped = [], set(), 1, None, 0, 0
+    rows, seen, page, ended, skipped = [], set(), 1, None, 0
     while True:
         found, skip = entries_of(body)
         skipped += skip
@@ -261,10 +264,8 @@ def cmd_jobs(a):
                 continue
             seen.add(key)
             r = record(url, f, stamp)
-            if r["closing_date"] and re.match(r"^\d{4}-\d{2}-\d{2}$", r["closing_date"]) and after:
-                if r["closing_date"] < after:
-                    dropped += 1
-                    continue
+            if not o.keep(r["closing_date"]):
+                continue
             rows.append(r)
         if said is not None and len(seen) >= said:
             ended = f"the {th(said)} the portlet states were read"
@@ -278,7 +279,7 @@ def cmd_jobs(a):
             die(f"page {page}: HTTP {code} — the walk ended at {th(len(seen))}", EXIT_PARTIAL)
     for r in rows:
         print(json.dumps(r, ensure_ascii=False))
-    today = time.strftime("%Y-%m-%d", time.gmtime())
+    dropped = o.closed
     closed = sum(1 for r in rows if r["closing_date"] and re.match(r"^\d{4}-\d{2}-\d{2}$", r["closing_date"]) and r["closing_date"] < today)
     read = th(len(seen))
     if said is None:
@@ -287,10 +288,15 @@ def cmd_jobs(a):
         note(f"{read} entry(ies) read over {th(page)} page(s), the portlet states {th(said)} — {th(abs(said - len(seen)))} {'short' if said > len(seen) else 'more'}; {ended}.")
     else:
         note(f"{read} entry(ies) read over {th(page)} page(s), and the portlet states {th(said)} — they agree; {ended}.")
-    note(f"{th(len(rows))} emitted{f' ({th(dropped)} dropped by --closing-after, which filters on the date the ENTRY states)' if dropped else ''}"
+    aside = (f" ({th(dropped)} dropped by --closing-after, which filters on the date the ENTRY states)" if after
+             else f"; {th(dropped)} set aside, their own closing date before {today} (UTC)") if dropped else ""
+    note(f"{th(len(rows)) + ' emitted' if rows or not dropped else '**0 open today**'}{aside}"
+         f"{f'; {th(o.undated)} without a readable closing date, emitted' if o.undated else ''}"
          f"{f'; {th(skipped)} card(s) carried no address or no title and were counted, not passed over in silence' if skipped else ''}"
          "; the portlet's INSTANCE token was read from its own pager, never composed.")
-    note(f"the portal keeps closed notices: {th(closed)} of the emitted entries state a closing date before {today} (UTC) — the ministries' filing, not a fault, and never dropped in silence.")
+    note("the portal keeps closed notices — the ministries' filing, not a fault"
+         + (f": {th(closed)} of the emitted entries state a closing date before {today} (UTC), as --closing-after {after} asks." if after else
+            ", set aside and counted; --closing-after YYYY-MM-DD moves the limit."))
     note("no document is downloaded: a PDF, a ministry's site or a `myanmarjob.gov.mm` page is named as the portal publishes it.")
     if stamp:
         note(f"country {stamp} is the user's stamp — the portlet states no country.")
@@ -301,7 +307,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("jobs", help="the portlet's entries (1 request a page)")
     j.add_argument("--lang", default="en", help="the portal's language (en, my) — default en")
-    j.add_argument("--closing-after", dest="closing_after", metavar="YYYY-MM-DD", help="keep only the entries stating a closing date on or after this day (OUR filter)")
+    j.add_argument("--closing-after", dest="closing_after", metavar="YYYY-MM-DD", help="keep the entries stating a closing date on or after this day (default: today, so no closed notice)")
     j.add_argument("--country-code", dest="country_code", metavar="ISO2", help="STAMP a country on every record (the portlet states none)")
     j.add_argument("--max-pages", dest="max_pages", type=int, default=0, help="stop after N pages (0 = until the stated total is read)")
     j.set_defaults(fn=cmd_jobs)

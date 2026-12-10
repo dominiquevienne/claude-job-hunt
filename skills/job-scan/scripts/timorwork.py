@@ -34,6 +34,11 @@ assumed: the shortest slugs are `driver`, `accountant`, `ofisial-kampu`, and
 **no slug is a page name or carries a second segment**, so the shape is not
 hiding a category the way a path prefix can.
 
+**A CLOSED VACANCY IS NEVER EMITTED by `listing` (#2166).** The front keeps the
+past ones among its 30 cards (21 on 2026-12-10): they are counted and set
+aside, the closing day itself still open, and one whose deadline does not read
+is emitted with `expired: null`.
+
 The front page lists **30** vacancies under "Latest jobs", and **all 30 are in
 the sitemap** — difference empty. So the front NESTS, and the sitemap is a
 genuine superset rather than a second, partly disjoint view.
@@ -96,6 +101,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _zero import empty_first_page
+from _open import Open, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://timor.work"
@@ -411,24 +417,28 @@ def cmd_sitemap(a):
          "source for this figure.")
 
 
-def cmd_listing(a):
+def cmd_listing(a, today=None):
+    o = Open(today or today_utc())
     code, body = get(LISTING)
     if code != 200:
         die(f"{LISTING}: HTTP {code}", EXIT_PARTIAL)
-    rows, notes = parse_listing(body, today=datetime.date.today())
+    rows, notes = parse_listing(body, today=o.today)
     if not rows:
         die(empty_first_page("timorwork", body, "job-deadline", where=LISTING),
             EXIT_PARTIAL)
-    for r in (rows[:a.limit] if a.limit else rows):
+    live = [r for r in rows if o.keep(r["closes"])]
+    for r in (live[:a.limit] if a.limit else live):
         print(json.dumps(r, ensure_ascii=False))
     for n in notes:
         note(n)
     vivantes = sum(1 for r in rows if r["expired"] is False)
     inconnues = sum(1 for r in rows if r["expired"] is None)
-    note(f"{len(rows)} vacancy card(s) on the front; **{vivantes} with a deadline at "
-         f"or after today**, {sum(1 for r in rows if r['expired'] is True)} past, "
+    note(("" if live else "**0 open today** — the front's state, not a failure. ")
+         + f"{len(rows)} vacancy card(s) on the front; **{vivantes} with a deadline at "
+         f"or after today**, {o.closed} past and set aside, "
          f"{inconnues} whose deadline could not be read"
-         + (" — an unreadable deadline is NOT counted as live" if inconnues else "") + ".")
+         + (" — emitted, and NOT counted as live" if inconnues else "")
+         + (f"; {min(a.limit, len(live))} printed under --limit" if a.limit else "") + ".")
     note("The front states no count of its own, and it does not paginate: `?page=` "
          "and `/page/` both occur zero times. So this is the latest page and not the "
          "board — every one of these addresses is in the sitemap, which is the "
