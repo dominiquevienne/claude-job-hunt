@@ -158,9 +158,8 @@ def detail(page, today):
     jp = next(iter(postings(page)), None)
     if not jp:
         return None
-    countries = {label(one(p.get("address")).get("addressCountry")) for p in (jp.get("jobLocation") or [])
-                 if isinstance(p, dict)} if isinstance(jp.get("jobLocation"), list) else \
-                {label(one(one(jp.get("jobLocation")).get("address")).get("addressCountry"))}
+    places = jp.get("jobLocation") or []
+    countries = {label(one(one(p).get("address")).get("addressCountry")) for p in (places if isinstance(places, list) else [places])}
     countries = {c for c in countries if c and re.fullmatch(r"[A-Z]{2}", c)}
     try:
         day = datetime.date.fromisoformat(str(jp.get("datePosted") or "")[:10])
