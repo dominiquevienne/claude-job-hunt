@@ -316,7 +316,6 @@ govt-lc.md
 gowork-pl.md
 gozambiajobs.md
 gpc-ps.md
-gpl-gy.md
 gra-gy.md
 grafton-cz.md
 grafton-sk.md
@@ -810,7 +809,6 @@ sudancareers.md
 sudanjobsearch.md
 suli.md
 superjob.md
-supremecourt-gy.md
 surinamevacatures.md
 svgjobsonline.md
 taasuka.md
