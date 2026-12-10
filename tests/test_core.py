@@ -84093,5 +84093,136 @@ class NjoftimeReadsTheCountryFromTheForumsOwnPlaceListAndNeverTheSeekersForum(un
             mod.gate(mod.BASE + "/forums/kerkoj-vend-pune.35/")
         self.assertEqual(e.exception.code, mod.EXIT_REFUSED)
 
+
+class VisiDarbiReadsASampleNamesItsSourcesAndDropsPastDeadlines(unittest.TestCase):
+    """#1977, measured LIVE 2026-12-09: `/darba-sludinajumi/kur:latvija` states «Atrastas 11499
+    vakances», writes `data-page` up to «Pēdējā» 822, and its «Avots» filter attributes the
+    11 499 to 9 sources. `CARD` (one card with no `long-title` class) and `AVOTS` are VERBATIM
+    from page 1, fetched 16:5xZ by `fetch-body.py` as Claude-User."""
+
+    CARD = '<div class="item premium big-item">\n        <a href="/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295" class="image" style="background-image: url(https://www.visidarbi.lv/media/cache/vacancies_list/images/vacancies/logos/5ca305416f8f9.png);" target="_blank"></a>\n\n        <div class="title">\n            <h3>\n                <a  href="/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295"  target="_blank">Pārdevējs-konsultants Ķekavā</a>\n                \n                                            </h3>\n                                                                        <a href="#" class="vd-btn-2 medium save" data-title-save="Saglabāt"\n                           data-title-saved="Saglabāta" data-id="17807194">\n                            <span>Saglabāt</span>\n                        </a>\n                                                        </div>\n        <div class="details">\n            <ul>\n                                    <li class="location">\n                        <span>Ķekavas novads</span>\n                    </li>\n                                    <li class="added">\n                        <span>pirms 1 stundas</span>\n                    </li>\n                                    <li class="salary">\n                        <span>no 5.7 / st. <small>(bruto)</small></span>\n                    </li>\n                                    <li class="company">\n                        <span>Drogas AS</span>\n                    </li>\n                                    <li class="duedate">\n                        <span>Termiņš <b>14.12</b></span>\n                    </li>\n                            </ul>\n</div></div>'
+    AVOTS = '<div class="filter-category filter-6 filter-source">\n                            <span class="category-head">Avots</span>\n                            <ul class="list clearfix">\n                                                                                                            <li>\n                                            <a href="#" data-id="1"\n                                               title="VisiDarbi.lv">\n                                                <span>VisiDarbi.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">157</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="3"\n                                               title="NVA.gov.lv">\n                                                <span>NVA.gov.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">3784</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="4"\n                                               title="SS.com">\n                                                <span>SS.com</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">3659</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="2"\n                                               title="CV.lv">\n                                                <span>CV.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">1804</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="5"\n                                               title="Prakse.lv">\n                                                <span>Prakse.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">1737</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="29"\n                                               title="Izglitiba.riga.lv">\n                                                <span>Izglitiba.riga.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">174</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="19"\n                                               title="Rimi.lv">\n                                                <span>Rimi.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">151</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="18"\n                                               title="Maxima.lv">\n                                                <span>Maxima.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">32</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="13"\n                                               title="LikeIT.lv">\n                                                <span>LikeIT.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">1</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                </ul>'
+    TODAY = datetime.date(2026, 12, 9)
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1977_vd", os.path.join(SCRIPTS, "visidarbi.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        # the host's measured `Crawl-delay` (10 s), without asking the host for its rules
+        mod._PACE = types.SimpleNamespace(delay=10.0, source=lambda: "10s, asked for by www.visidarbi.lv", wait=lambda: 0.0)
+        return mod
+
+    def _card(self, cid, due="14.12"):
+        return self.CARD.replace("6b196de075295", cid).replace("<b>14.12</b>", f"<b>{due}</b>")
+
+    def _page(self, cards, last=3, stated=11499, pager=True):
+        nav = ('<a href="#" data-page="1">Pirmā</a><a href="#" data-page="2">2</a>'
+               f'<a href="#" data-page="{last}">Pēdējā</a>') if pager else ""
+        return (f'<h1>Atrastas <i class="number">{stated}</i> vakances</h1>' + self.AVOTS + nav
+                + '<main id="main-content">' + "".join(cards) + "</main>")
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(max_pages=kw.get("max_pages"), full=kw.get("full", False), limit=kw.get("limit"))
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_as_the_page_shows_it(self):
+        mod = self._mod()
+        recs = mod.cards(self.CARD, self.TODAY)
+        self.assertEqual(recs, [{"source": "visidarbi", "country": "LV", "ledger_id": "visidarbi:6b196de075295", "id": "6b196de075295",
+                                 "url": "https://www.visidarbi.lv/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295",
+                                 "title": "Pārdevējs-konsultants Ķekavā", "employer": "Drogas AS", "location": "Ķekavas novads",
+                                 "salary_as_shown": "no 5.7 / st. (bruto)", "added_as_shown": "pirms 1 stundas", "closes": "2026-12-14",
+                                 "aggregated_from": None}])
+
+    # #1977, LIVE 2026-12-09 18:4xZ, page 300, VERBATIM (logo URL replaced): an AGGREGATED card — plain
+    # `class="item"`, an ABSOLUTE link, «avots: ss.com». The first adapter read neither the plain class nor
+    # the absolute link: a full walk found 157 adverts and 4 204 unread titles.
+    AGG = '<div class="item">\n        <a href="https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563" class="image" style="background-image: url(logo.png);" target="_blank"></a>\n\n        <div class="title">\n            <h3>\n                <a  href="https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563"  target="_blank">Produktu marķētājs</a>\n                \n                                            </h3>\n                                                                        <a href="#" class="vd-btn-2 medium save" data-title-save="Saglabāt"\n                           data-title-saved="Saglabāta" data-id="17767569">\n                            <span>Saglabāt</span>\n                        </a>\n                                                        </div>\n        <div class="details">\n            <ul>\n                                    <li class="location">\n                        <span>Cēsu novads</span>\n                    </li>\n                                    <li class="company">\n                        <span>SIA Cēsu gaļas kombināts</span>\n                    </li>\n                                    <li class="added">\n                        <span>pirms 4 dienām</span>\n                    </li>\n                            </ul>\n                            <span class="source">avots: ss.com</span>\n                    </div>\n            </div>'
+
+    def test_a_real_aggregated_card_reads_and_names_its_source(self):
+        mod = self._mod()
+        page = self._page([self.CARD, self.AGG], last=1)
+        recs = mod.cards(page, self.TODAY)
+        self.assertEqual([r["id"] for r in recs], ["6b196de075295", "6b1340cb5f563"])
+        r = recs[1]
+        self.assertEqual((r["url"], r["title"], r["aggregated_from"]),
+                         ("https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563", "Produktu marķētājs", "ss.com"))
+        self.assertIsNone(recs[0]["aggregated_from"])
+        self.assertNotIn("same_as", r)
+        code, out, err, sent = self._run(mod, {mod.LIST: page})
+        self.assertIn("0 card(s) without a readable title", err)
+        self.assertIn("Emitted by the source the card names: ", err)
+        self.assertIn("ss.com 1", err)
+        self.assertNotIn("The sample holds NO aggregated card", err)
+
+    def test_the_sources_are_the_pages_own_and_sum_to_its_count(self):
+        mod = self._mod()
+        src = mod.sources(self.AVOTS)
+        self.assertEqual(src[0], ("VisiDarbi.lv", 157))
+        self.assertEqual(sum(n for _, n in src), 11499)
+
+    def test_a_deadline_without_a_year(self):
+        mod = self._mod()
+        self.assertEqual(mod.deadline("Termiņš 08.01", self.TODAY), datetime.date(2027, 1, 8))
+        self.assertEqual(mod.deadline("Termiņš 30.11", self.TODAY), datetime.date(2026, 11, 30))   # past: not emitted
+        self.assertIsNone(mod.deadline("Termiņš", self.TODAY))
+
+    def test_the_sample_is_declared_and_full_walks_to_the_last_page(self):
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("a1"), self._card("b2", "30.11")]),
+                 L + "?page=2": self._page([self._card("c3"), self._card("a1")]),
+                 L + "?page=3": self._page([self._card("d4", "08.01")])}
+        code, recs, err, sent = self._run(mod, pages, max_pages=2)
+        self.assertEqual(sent, [L, L + "?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "c3"])
+        self.assertIn("2 page(s) read of 3 — a SAMPLE (`--full` reads all 3, about 0 min at 10s, asked for by www.visidarbi.lv)", err)
+        self.assertIn("3 distinct (1 repeated on a later page), 1 past their deadline (not emitted)", err)
+        self.assertIn("**2 emitted**, the page states 11499.", err)
+        self.assertIn("attributes its 11499 to 9 source(s) (VisiDarbi.lv 157, NVA.gov.lv 3784", err)
+        self.assertIn("Emitted by the source the card names: none named (VisiDarbi's own or premium) 2. No source id is written, so no `same_as`", err)
+        self.assertIn("The sample holds NO aggregated card", err)
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "c3", "d4"])
+        self.assertNotIn("SAMPLE", err)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+
+    def test_a_pager_the_page_no_longer_writes_is_not_composed(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("a1")], pager=False)})
+        self.assertEqual((code, recs, sent), (mod.EXIT_PARTIAL, [], [mod.LIST]))
+
+    def test_a_list_page_that_renders_empty_is_named_and_the_walk_goes_on(self):
+        # measured 2026-12-09: page 403 answered 200 with the site's shell and no card, twice; 404 held 12
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("a1")]), L + "?page=2": "<html><title>Darbs</title></html>",
+                 L + "?page=3": self._page([self._card("d4", "08.01")])}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "d4"])
+        self.assertIn("?page=2: HTTP 200, no card — not read, named here", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_card_whose_title_does_not_read_is_counted_not_silent(self):
+        mod = self._mod()
+        broken = self._card("z9").replace("<h3>", "<h4>")
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("a1"), broken], last=1)})
+        self.assertIn("1 card(s) without a readable title", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
