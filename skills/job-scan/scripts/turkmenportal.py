@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TURKMENPORTAL (`turkmenportal.com`) — a Turkmen portal whose job board is one page of twelve notices, and where the LOCALE in the path does not multiply the board: it FILTERS it.
 
-  turkmenportal.py list [--limit N] [--locale ru|en|tm|tr]
+  turkmenportal.py list [--limit N] [--locale ru|en|tm|tr] [--max-age 60]
 
 THE «VITRINE» AND THE «CATEGORY» ARE THE SAME PATH, AND THE VARIABLE IS THE LOCALE.
 
@@ -138,7 +138,8 @@ THE DATE THAT DECIDES IS NOT THE DATE OF THE MEASUREMENT. The most recent of the
 the section has received nothing for over four years while the portal publishes (its other
 blocks carry 2026 items). **This is a MEASURE and not a verdict.** *The host answers 200,
 nothing is missing from it, and the decision of what we give up reaching belongs to the
-owner (§2 sexies). The adapter emits what the object holds.*
+owner (§2 sexies).* **Since #2167 a notice posted more than `--max-age` days ago (60) is not
+emitted but counted: the section writes no closing date, and a notice of 2022 is not an open job.**
 
 AND THE BODY'S LENGTH IS STABLE WHILE ITS DIGEST IS NOT: 395 033 bytes on 2026-10-24 and
 again on 2026-10-25, `md5 bc47517345df` then `bf76c3d16911`. *A fixed-width rendered element
@@ -167,6 +168,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import empty_first_page
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "turkmenportal.com"
@@ -386,7 +388,8 @@ def record(ad, locale=READ_LOCALE):
     return out
 
 
-def cmd_list(a):
+def cmd_list(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     loc = a.locale or READ_LOCALE
     url = LIST.format(locale=loc)
     code, body = get(url)
@@ -402,11 +405,15 @@ def cmd_list(a):
         die(empty_first_page("turkmenportal", "", "advertisement", where=url), EXIT_PARTIAL)
 
     out = [record(x, loc) for x in rows]
+    read = len(out)
+    out = [r for r in out if o.keep(None, r["posted"])]
     for r in (out[:a.limit] if a.limit else out):
         print(json.dumps(r, ensure_ascii=False))
+    note((f"{min(a.limit or len(out), len(out))} emitted" if out else "**0 open today** (the section's state, not a failure): 0 emitted")
+         + f" of {read} read; " + o.said())
 
     fill = locale_fill(rows)
-    note(f"{len(out)} advertisement(s) of category {CAT} from `/{loc}/`, in ONE request: "
+    note(f"{read} advertisement(s) of category {CAT} from `/{loc}/`, in ONE request: "
          f"the section declares `pageCount` 0 and states no count — its only `total` is the "
          f"i18n label, so no count is read by the name of its key.")
     note(f"alias fill on the {len(rows)} item(s) read: "
@@ -419,7 +426,7 @@ def cmd_list(a):
          f"thing that answers it, and it costs one request per locale.* This is the mirror of "
          f"`yora`, where four locales carry the SAME paths and the remedy is to dedup on the id.")
     hidden = sum(1 for r in out if r.get("withheld_fields"))
-    note(f"{hidden} of {len(out)} record(s) name a withheld field ({', '.join(CONTACT_FIELDS)}); "
+    note(f"{hidden} of the {len(out)} record(s) kept name a withheld field ({', '.join(CONTACT_FIELDS)}); "
          "the rest held none and say nothing. **`address` is dropped although it is a location: "
          "street and locality travel in one free-form string on this host and no structured "
          "locality field exists, so a declared loss is preferred to an emitted street.**")
@@ -470,6 +477,7 @@ def main():
     s.add_argument("--limit", type=int)
     s.add_argument("--locale", choices=LOCALES,
                    help=f"which locale's listing to read (default {READ_LOCALE}, the maximal one)")
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     c = sub.add_parser("check-locales",
                        help="count each locale's listing — the only answer to «is my count "

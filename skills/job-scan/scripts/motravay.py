@@ -17,6 +17,11 @@ walked: it would emit 107 pages the list no longer shows. The count printed
 beside ours is the list's own «N results» — the host's count, not our
 extraction.
 
+**A CLOSED AD IS NEVER EMITTED (#2166).** The list keeps ads past the «Valid
+until» of their own page: on 2026-12-10 all 8 were. Each ad's `validThrough` is
+read; past it, the ad is counted and set aside, its last day still open. With
+`--no-details` no date is read, and the run says so.
+
 **EACH FIELD IS READ BY ITS ICON, NEVER BY ITS POSITION.** The card's meta
 spans carry a `lucide-map-pin` (place), a `lucide-briefcase` (category) and,
 when present, a `lucide-banknote` (salary, 1 card of 8); the contract type is
@@ -58,6 +63,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "motravay.mu"
@@ -191,7 +197,8 @@ def posting(body):
     return None
 
 
-def cmd_jobs(a):
+def cmd_jobs(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     v = robots_verdict(HOST)
     if not v["sweep"]:
         die(f"{HOST}: {v['reason']}",
@@ -211,16 +218,20 @@ def cmd_jobs(a):
         for r in todo:
             st, ad = get(r["url"])
             jp = posting(ad) if st == 200 else None
+            r["valid_through_stated"] = (jp or {}).get("validThrough") or None
             org = (jp or {}).get("hiringOrganization") or {}
             name = org.get("name") if isinstance(org, dict) else None
             if not name:
                 misses += 1
                 continue
             r["company"] = name
-            r["valid_through_stated"] = jp.get("validThrough") or None
-    for r in todo:
+    live = [r for r in todo if o.keep(r.get("valid_through_stated"), r["posted"])]
+    for r in live:
         print(json.dumps(r, ensure_ascii=False))
-    note(f"{len(rows)} card(s) emitted from one page, {LIST}"
+    note((f"{len(live)} emitted" if live else "**0 open today** (the board's state, not a failure): 0 emitted")
+         + f" of {len(todo)} card(s) read" + (f" ({len(rows)} on the page, --limit {a.limit})" if a.limit else "")
+         + f" from one page, {LIST}; " + o.said()[:-1]
+         + ("" if a.details else "; no «Valid until» read (--no-details), so a closed ad may be among them")
          + (f"; {misses} ad(s) named no employer, `company` stays null" if misses else "")
          + ". "
          + (f"The page itself states {stated} result(s), a count our extraction "
@@ -264,7 +275,8 @@ def main():
     s = sub.add_parser("jobs", help="every card of the live list")
     s.add_argument("--limit", type=int)
     s.add_argument("--no-details", dest="details", action="store_false",
-                   help="skip the ad pages: no employer, one request in all")
+                   help="skip the ad pages: no employer and no closing date, one request in all")
+    add_max_age(s)
     s.set_defaults(func=cmd_jobs)
     s = sub.add_parser("ad", help="one ad's JobPosting, contacts taken out")
     s.add_argument("url", help="the ad's URL or its /jobs/<CODE>/<slug> path")
