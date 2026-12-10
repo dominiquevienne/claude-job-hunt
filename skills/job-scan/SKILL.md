@@ -252,6 +252,9 @@ this skill owns the scoring, the ledger and the reporting.
   **tell the user in the report** how old the list is, that the latest
   advertisements of that board are missing, and that jobs.ch does not cover
   them. This state of jobup is documented (#2102): do not file it again.
+- **A `[cache age]` line on stderr** — any adapter prints it, exit code unchanged,
+  when a page it read came from a cache more than 24 h old. Give the board's
+  name and the oldest age in the report: its latest advertisements may be missing.
 - **Adapter present but the board fails anyway** — the search page loads and
   nothing extracts, a selector no longer matches, a login wall or consent gate
   appeared, the URL recipe 404s → **skip that board, keep sweeping the others,

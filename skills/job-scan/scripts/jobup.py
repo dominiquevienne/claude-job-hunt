@@ -141,6 +141,7 @@ SITES = {
 }
 from _ua import UA
 from _withheld import present, withheld_a_contact
+import _cache_age
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 DEFAULT_SITE = "jobup"
@@ -781,6 +782,7 @@ def cmd_search(a):
     # Meme famille que `traj_muette` et `_prov` dans `garde.sh` : des enonces sur
     # l INSTRUMENT, exemptes du silence precisement parce qu ils ne pretendent
     # pas trancher.
+    _cache_age.clear()          # said here, page by page: the shared line would repeat it
     lus = [(p, a) for p, a, _h in fraicheur if a is not None and a > 0]
     vieux = [(p, a) for p, a in lus if a > MAX_BODY_AGE]
     muets = [p for p, a, h in fraicheur if a is None and h]
