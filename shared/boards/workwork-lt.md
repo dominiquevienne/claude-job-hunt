@@ -5,6 +5,7 @@
 <!-- hosts: workwork.lt -->
 <!-- script: none -->
 <!-- countries: LT -->
+<!-- terms-read: forbids-automation · https://workwork.lt/terms-of-service · 2026-12-10 -->
 <!-- content: measured · **51 adverts linked from the home page (200, 08:39:31 UTC); no list was read. The terms, read afterwards, refuse automated access** · 2026-12-10 -->
 <!-- witness: none: no total was read · 2026-12-10 -->
 

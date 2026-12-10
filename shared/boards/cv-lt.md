@@ -5,6 +5,7 @@
 <!-- hosts: www.cv.lt -->
 <!-- script: none -->
 <!-- countries: LT -->
+<!-- terms-read: no-clause · https://www.cv.lt/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **`/jobs` (200, 08:40:49 UTC) states «Rastų skelbimų skaičius: 1260» and gives 25; `?start=25` gives 25 others, none in common; the last page, `?start=1250`, gives 10 — so 1 260. The declared sitemap holds 1 269 addresses (08:42:54 UTC)** · 2026-12-10 -->
 <!-- witness: the site's own 1 260; 50 full pages and a last one of 10 agree with it · 2026-12-10 -->
 

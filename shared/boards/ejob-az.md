@@ -5,6 +5,7 @@
 <!-- hosts: ejob.az -->
 <!-- script: none -->
 <!-- countries: AZ -->
+<!-- terms-read: none-found · https://ejob.az/ · 2026-12-10 -->
 <!-- content: measured · **`/is-elanlari/page-2/` (200, 08:42:19 UTC) states «Cəmi : 1990 nəticə» and gives 33 distinct adverts, 4 of them also on page 1; the last page is 67** · 2026-12-10 -->
 <!-- witness: the site's own 1 990; 67 pages of 30 is at most 2 010, which agrees · 2026-12-10 -->
 

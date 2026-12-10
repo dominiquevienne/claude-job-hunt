@@ -5,6 +5,7 @@
 <!-- hosts: www.kandideeri.ee -->
 <!-- script: none -->
 <!-- countries: EE -->
+<!-- terms-read: no-clause · https://www.kandideeri.ee/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **`/jobs/` (200, 08:38:57 UTC) states «106 töökohta leitud» and gives 20 adverts; its sitemap (200, 08:39:36 UTC) holds 89 distinct adverts** · 2026-12-10 -->
 <!-- witness: the site's own 106; the sitemap, at 89, does not agree with it · 2026-12-10 -->
 

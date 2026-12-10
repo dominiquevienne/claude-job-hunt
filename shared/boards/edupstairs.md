@@ -5,6 +5,7 @@
 <!-- hosts: www.edupstairs.org -->
 <!-- script: none -->
 <!-- countries: ZA -->
+<!-- terms-read: none-found · https://www.edupstairs.org/teaching-posts/ · 2026-12-10 -->
 <!-- content: measured · **`/teaching-posts/` (200, 08:38:46 UTC) gives 16 posts and `?sa_tp_page=2` (200, 08:38:53 UTC) 16 others, none in common; the pager goes to 5** · 2026-12-10 -->
 <!-- witness: none: no total is stated, 5 pages of 16 is at most 80 · 2026-12-10 -->
 

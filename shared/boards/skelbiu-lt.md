@@ -5,6 +5,7 @@
 <!-- hosts: m.skelbiu.lt -->
 <!-- script: none -->
 <!-- countries: LT -->
+<!-- terms-read: forbids-automation · https://m.skelbiu.lt/taisykles/bendrosios-salygos · 2026-12-10 -->
 <!-- content: measured · **63 adverts stated in the farming section (200, 08:39:33 UTC), the only one read. The terms, read afterwards, refuse automated means** · 2026-12-10 -->
 <!-- witness: the section's own 63 adverts · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: lakarkarriar.se -->
 <!-- script: none -->
 <!-- countries: SE -->
+<!-- terms-read: none-found · https://lakarkarriar.se/ · 2026-12-10 -->
 <!-- content: measured · **the declared sitemap of notices (200, 08:41:02 UTC) holds 37 addresses; the home page (200, 08:38:09 UTC) counts them by specialty and shows only a few** · 2026-12-10 -->
 <!-- witness: none: no total is stated, and the 37 of the sitemap were not opened one by one · 2026-12-10 -->
 

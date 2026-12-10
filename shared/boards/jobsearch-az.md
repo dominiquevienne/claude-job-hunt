@@ -5,6 +5,7 @@
 <!-- hosts: jobsearch.az -->
 <!-- script: none -->
 <!-- countries: AZ -->
+<!-- terms-read: none-found · https://jobsearch.az/ · 2026-12-10 -->
 <!-- content: measured · **`/vacancies` (200, 08:41:44 UTC) gives 30 distinct adverts in the HTML; no page 2 is written there and no total is stated** · 2026-12-10 -->
 <!-- witness: none: no total is stated · 2026-12-10 -->
 

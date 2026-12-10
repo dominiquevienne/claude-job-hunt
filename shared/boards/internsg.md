@@ -5,6 +5,7 @@
 <!-- hosts: www.internsg.com -->
 <!-- script: none -->
 <!-- countries: SG -->
+<!-- terms-read: no-clause · https://www.internsg.com/internsg-terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **`/jobs/` (200, 13:34:31 UTC) states «Showing 1–20 of 2,400+ jobs» and gives 20 adverts; the pager goes to 47, at most 940** · 2026-12-10 -->
 <!-- witness: the site's own «2,400+», which 47 pages of 20 do not reach · 2026-12-10 -->
 

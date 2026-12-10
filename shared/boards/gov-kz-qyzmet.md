@@ -5,6 +5,7 @@
 <!-- hosts: www.gov.kz -->
 <!-- script: none -->
 <!-- countries: KZ -->
+<!-- terms-read: none-found · https://www.gov.kz/org/qyzmet/vacancies/1?lang=en · 2026-12-10 -->
 <!-- content: measured · **`/org/qyzmet/vacancies/1?lang=en` (200, 08:42:16 UTC) gives 10 notices and page 2 gives 10 others, none in common; the pager goes to 278; page 273 is of April 2025** · 2026-12-10 -->
 <!-- witness: the page's own «Published vacancies: 60», which its 278 pages do not explain · 2026-12-10 -->
 

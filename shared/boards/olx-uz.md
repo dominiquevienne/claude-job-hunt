@@ -5,6 +5,7 @@
 <!-- hosts: www.olx.uz -->
 <!-- script: none -->
 <!-- countries: UZ -->
+<!-- terms-read: forbids-automation · https://help.olx.uz/olxuzhelp/s/article/%D0%BF%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0-%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%D0%B0-olxuz-V14 · 2026-12-10 -->
 <!-- content: measured · **52 adverts on `/rabota/` (200, 08:41:15 UTC), 52 on page 2, 1 in common; «более 1 000 объявлений» is all the list says, and the pager stops at 25. The terms, read afterwards, refuse automated access** · 2026-12-10 -->
 <!-- witness: the list's own «более 1 000»: a floor · 2026-12-10 -->
 

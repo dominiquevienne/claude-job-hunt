@@ -5,6 +5,7 @@
 <!-- hosts: ish-bor.uz -->
 <!-- script: none -->
 <!-- countries: UZ -->
+<!-- terms-read: no-clause · https://ish-bor.uz/foydalanish-shartlari · 2026-12-10 -->
 <!-- content: measured · **`/ishlar` (200, 08:41:14 UTC) gives 12 adverts and `?page=2` 12 others, none in common; the pager goes to 231; the sitemap holds 2 764 distinct adverts (08:42:19 UTC)** · 2026-12-10 -->
 <!-- witness: none stated; 231 pages of 12 is at most 2 772, and the sitemap's 2 764 agrees · 2026-12-10 -->
 

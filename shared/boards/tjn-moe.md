@@ -5,6 +5,7 @@
 <!-- hosts: tjn.moe.edu.tw -->
 <!-- script: none -->
 <!-- countries: TW -->
+<!-- terms-read: no-clause · https://tjn.moe.edu.tw/EduJin/Front/Declare?uid=2 · 2026-12-10 -->
 <!-- content: measured · **`/EduJin/Opening/Index` (200, 08:43:33 UTC) states «第 1 - 20 筆，共 457 筆» and gives 20 notices, each with its date and its closing date** · 2026-12-10 -->
 <!-- witness: the ministry's own 457 notices · 2026-12-10 -->
 

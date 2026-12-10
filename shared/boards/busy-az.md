@@ -5,6 +5,7 @@
 <!-- hosts: busy.az -->
 <!-- script: none -->
 <!-- countries: AZ -->
+<!-- terms-read: forbids-automation · https://busy.az/terms-and-conditions · 2026-12-10 -->
 <!-- content: measured · **1 432 adverts stated in the title of `/vacancies` (200, 08:41:14 UTC) and 1 432 addresses in the live sitemap. The terms, read afterwards, refuse automated collection** · 2026-12-10 -->
 <!-- witness: the site's own 1 432, and its sitemap's 1 432 · 2026-12-10 -->
 

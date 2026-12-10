@@ -5,6 +5,7 @@
 <!-- hosts: www.dirba.lt -->
 <!-- script: none -->
 <!-- countries: LT -->
+<!-- terms-read: forbids-automation · https://www.dirba.lt/naudojimosi-taisykles · 2026-12-10 -->
 <!-- content: measured · **`/siulo-darba` (200, 08:40:47 UTC) gives 60 adverts, page 2 gives 60 others, the last page, 17, gives 40: about 1 000. The terms, read afterwards, refuse automated use** · 2026-12-10 -->
 <!-- witness: none: no total is stated · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: www.cake.me -->
 <!-- script: none -->
 <!-- countries: TW -->
+<!-- terms-read: forbids-automation · https://www.cake.me/terms-of-service · 2026-12-10 -->
 <!-- content: indeterminate · **1 page was read, the home page (200, 08:41:21 UTC), and no list. The terms, read afterwards, refuse automated tools** · 2026-12-10 -->
 <!-- witness: none: no list was read · 2026-12-10 -->
 

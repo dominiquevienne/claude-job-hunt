@@ -5,6 +5,7 @@
 <!-- hosts: www.phdmatch.org.tw -->
 <!-- script: none -->
 <!-- countries: TW -->
+<!-- terms-read: none-found · https://www.phdmatch.org.tw/ · 2026-12-10 -->
 <!-- content: measured · **the home page (200, 08:43:41 UTC) states 1,885 posts; `/JobList` (200, 13:34:33 UTC) gives 10 and says 189 pages** · 2026-12-10 -->
 <!-- witness: the site's own 1 885; 189 pages of 10 agree with it · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: narodne-novine.nn.hr -->
 <!-- script: none -->
 <!-- countries: HR -->
+<!-- terms-read: none-found · https://narodne-novine.nn.hr/ · 2026-12-10 -->
 <!-- content: measured · **the home page (200, 08:39:51 UTC) links each issue; issue 142 (08:42:17 UTC) puts «Natječaji za radna mjesta» on pages 4 to 58, where 99 distinct notice numbers were counted, some of them cancellations** · 2026-12-10 -->
 <!-- witness: none: the count is ours, on one issue · 2026-12-10 -->
 
@@ -17,6 +18,7 @@
 - The PDF is in columns, with no field: employer, post and closing date come from the text.
 - Cancellations and corrections are in the same section: count them apart.
 - One notice can open several posts.
+- **Terms:** only instructions for use are linked; no terms were found (2026-12-10).
 
 **Ticket:** #2250 (adapter).
 

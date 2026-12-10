@@ -5,6 +5,7 @@
 <!-- hosts: smartjob.az -->
 <!-- script: none -->
 <!-- countries: AZ -->
+<!-- terms-read: no-clause · https://smartjob.az/istifade-sertleri · 2026-12-10 -->
 <!-- content: measured · **`/vakansiyalar` (200, 08:41:14 UTC) states 775 and gives 20; the declared sitemap of adverts (200, 08:43:34 UTC) holds 775 addresses** · 2026-12-10 -->
 <!-- witness: the site's own 775, and its sitemap's 775: they agree · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: devnetjobsindia.org -->
 <!-- script: none -->
 <!-- countries: IN -->
+<!-- terms-read: personal-use · https://devnetjobsindia.org/Termsofuse.aspx · 2026-12-10 -->
 <!-- content: measured · **`/highlighted_jobs.aspx` (200, 08:40:54 UTC) gives 398 distinct adverts; the declared sitemap (200, 08:44:21 UTC) holds 684, those 398 included** · 2026-12-10 -->
 <!-- witness: none stated; the list and the sitemap overlap in full (398 of 398) · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: facultyhub.in -->
 <!-- script: none -->
 <!-- countries: IN -->
+<!-- terms-read: forbids-automation · https://facultyhub.in/terms · 2026-12-10 -->
 <!-- content: measured · **20 openings stated on the home page (200, 08:41:01 UTC); no list was read. The terms, read afterwards, refuse automated collection** · 2026-12-10 -->
 <!-- witness: the home page's own «20 openings» · 2026-12-10 -->
 

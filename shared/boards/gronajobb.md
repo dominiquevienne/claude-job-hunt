@@ -5,6 +5,7 @@
 <!-- hosts: www.gronajobb.se -->
 <!-- script: none -->
 <!-- countries: SE -->
+<!-- terms-read: none-found · https://www.gronajobb.se/ · 2026-12-10 -->
 <!-- content: measured · **`/jobb/` (200, 08:40:15 UTC) states «Din sökning gav 166 annonser» and gives 10 adverts; its own «more» link, `?…&take=20`, gives 20 (08:41:36 UTC), the first 10 included** · 2026-12-10 -->
 <!-- witness: the site's own 166 adverts, the same on three pages read · 2026-12-10 -->
 
