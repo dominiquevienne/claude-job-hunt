@@ -187,15 +187,16 @@ def cards(page, today):
         posted = day(text(d.group(1)), today) if d else None
         took = []
         title, employer = scrub(text(BADGE.sub("", t.group(3))), "title", took), scrub(text(e.group(1)) if e else "", "employer", took)
-        out.append({"source": "ledigajobb", "ledger_id": f"ledigajobb:{t.group(2)}", "id": t.group(2),
-                    "country": countries.pop() if len(countries) == 1 else None,
-                    "url": wire_url(BASE + htmlmod.unescape(t.group(1))), "title": title, "employer": employer,
-                    "place": ", ".join(placed) or None,
-                    "remote": "Distans" in names, "hours": (text(h.group(1)) if h else "") or None,
-                    "sponsored": bool(e and ">Annons<" in e.group(2)),
-                    "posted": posted.isoformat() if posted else None, "_af": bool(AF_LOGO.search(block)), "withheld_fields": took or None})
+        rec = {"source": "ledigajobb", "ledger_id": f"ledigajobb:{t.group(2)}", "id": t.group(2),
+               "country": countries.pop() if len(countries) == 1 else None,
+               "url": wire_url(BASE + htmlmod.unescape(t.group(1))), "title": title, "employer": employer,
+               "place": ", ".join(placed) or None,
+               "remote": "Distans" in names, "hours": (text(h.group(1)) if h else "") or None,
+               "sponsored": bool(e and ">Annons<" in e.group(2)),
+               "posted": posted.isoformat() if posted else None, "_af": bool(AF_LOGO.search(block)), "withheld_fields": took or None}
         if withheld_a_contact(took):
-            out[-1]["contacts_withheld"] = True
+            rec["contacts_withheld"] = True
+        out.append(rec)
     return out
 
 
