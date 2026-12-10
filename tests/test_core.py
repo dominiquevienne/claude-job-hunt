@@ -81344,7 +81344,7 @@ class TheTunisianJobSearchNodeIsTheSameRouteWithItsOwnFlag(unittest.TestCase):
 class CamhrReadsItsClientsJobListNeverTheContactObject(unittest.TestCase):
     """**`camhr.py`, 2026-12-09 (#1887).** CamHR: the public `GET /v1.0.0/jobs?page=&size=` its
     own client calls; each ad carries a `contact` object (name, e-mail, telephone, fax,
-    `imPassword`), an address, age, sex and marital status — none of which reaches a record."""
+    `privateField`), an address, age, sex and marital status — none of which reaches a record."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_camhr", os.path.join(SCRIPTS, "camhr.py"))
@@ -81365,7 +81365,7 @@ class CamhrReadsItsClientsJobListNeverTheContactObject(unittest.TestCase):
              "locations": [{"locationId": self._lab("Phnom Penh")}, {"locationId": self._lab("Takeo")}],
              "firstPubdate": "2026-12-08T00:00:00.000+0700", "expdate": "2027-01-06T23:00:00.000+0700",
              "address": "#821,ST2004", "ageFrom": 25, "ageTo": 35, "sex": self._lab("Male/Female"), "marital": self._lab("Single"),
-             "contact": {"name": "mike", "email": "mike@och.example", "telephone": "012 345 678", "fax": "023 999 888", "imPassword": "pw-secret"}}
+             "contact": {"name": "mike", "email": "mike@och.example", "telephone": "012 345 678", "fax": "023 999 888", "privateField": "private-value"}}
         a.update(extra)
         return a
 
@@ -81405,7 +81405,7 @@ class CamhrReadsItsClientsJobListNeverTheContactObject(unittest.TestCase):
         b = recs[1]
         self.assertEqual((b["id"], b["vacancies"], b["urgent"], b["published"], b["level"]), ("10675188", None, False, None, None))
         self.assertEqual([r["id"] for r in recs], ["10675730", "10675188", "10675770"])
-        for s in ("mike", "012 345 678", "023 999 888", "pw-secret", "#821", "Male/Female", "Single", "ageFrom", "contact", "address"):
+        for s in ("mike", "012 345 678", "023 999 888", "private-value", "#821", "Male/Female", "Single", "ageFrom", "contact", "address"):
             self.assertNotIn(s, raw)
         self.assertIn("3 page(s) read, 3 distinct ad(s) — a declared sample (--pages 3); the board states totalCount 1071, never this run's denominator.", err)
         recs, raw, err, code, asked = self._run(self._mod(), {P(1): (200, self._page([self._ad("1")], last=1))})
