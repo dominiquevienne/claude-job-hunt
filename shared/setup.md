@@ -1352,6 +1352,7 @@ address and its date are on the card):
 | `undelucram.md` | § 4.10 |
 | `emploi-lenouvelliste.md` | § 7 |
 | `harri.md` | § 7 |
+| `foundit-ph.md` | the list of what users must not do |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
