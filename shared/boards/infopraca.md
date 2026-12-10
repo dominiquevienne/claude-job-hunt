@@ -4,7 +4,7 @@
 
 <!-- hosts: www.infopraca.pl -->
 <!-- script: infopraca.py -->
-<!-- countries: PL, DE, NL, AT, BE, CH, NO, DK, FI, IS, SE, FR, GB, LI, CY -->
+<!-- countries: PL DE NL AT BE CH NO DK FI IS SE FR GB LI CY -->
 <!-- content: measured · **`infopraca.py list`, the walk by region was still running when this card was first written; the next line is the walk it replaces** · 2026-12-10 -->
 <!-- content: measured · **the whole list without the region filter, 2026-12-10 07:18:39–07:37:14Z: 555 pages, 9 990 cards, 10 748 distinct adverts of the 15 544 stated on page 1; page 556, which the pager names, redirects to 555; the oldest update shown is 2026-11-26** · 2026-12-10 -->
 <!-- witness: «15544 oferty pracy» on `/praca`, 2026-12-10 07:16:18Z; the 17 counts of the region filter on the same page add up to 15 544 · 2026-12-10 -->
