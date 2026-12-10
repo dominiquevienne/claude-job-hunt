@@ -85,7 +85,7 @@ class LentoReadsTheOffersSectionAloneToTheEndOfItsPager(unittest.TestCase):
             "title": "Elektryk Przemysłowy Austria 3000 € netto - weekend w domu !", "employer": None, "place": "Szczecin",
             "category": "praca-za-granica", "employment": "Pełny etat, Umowa o pracę",
             "salary": "od 14398 zł do 16671 zł /mies. brutto", "posted": "2026-12-09", "doubtful": False,
-            "withheld_fields": ["employer:name"], "contacts_withheld": False}])
+            "withheld_fields": ["employer:name"], "contacts_withheld": None}])
         self.assertEqual(code, 0)
         self.assertNotIn("Przykładowa", err)
 

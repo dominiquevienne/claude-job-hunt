@@ -279,13 +279,16 @@ def cards(page, today):
             took.append("url:telephone")
         day = DAY.search(row)
         d = posted(text(day.group(1)), today) if day else None
-        out.append({"source": "lento", "country": country(raw, category), "ledger_id": f"lento:{i.group(1)}", "id": i.group(1),
-                    "url": url, "listed_at": htmlmod.unescape(filed.group(1)) if filed and not url else None, "title": title,
-                    "employer": employer, "place": re.sub(r"\(\s+|\s+(?=\))", lambda m: m.group(0).strip(), g(PLACE) or "") or None, "category": category,
-                    "employment": ", ".join(text(x) for x in TAG.findall(row)) or None, "salary": g(SALARY) or None,
-                    "posted": d.isoformat() if d else None, "doubtful": bool(DOUBTFUL.search(raw)),
-                    "withheld_fields": sorted(set(took)), "contacts_withheld": withheld_a_contact(took),
-                    "_why": "adult" if ADULT.search(raw) else "seeking" if SEEKING.search(raw) else "tender" if TENDER.search(raw) else None})
+        r = {"source": "lento", "country": country(raw, category), "ledger_id": f"lento:{i.group(1)}", "id": i.group(1),
+             "url": url, "listed_at": htmlmod.unescape(filed.group(1)) if filed and not url else None, "title": title,
+             "employer": employer, "place": re.sub(r"\(\s+|\s+(?=\))", lambda m: m.group(0).strip(), g(PLACE) or "") or None, "category": category,
+             "employment": ", ".join(text(x) for x in TAG.findall(row)) or None, "salary": g(SALARY) or None,
+             "posted": d.isoformat() if d else None, "doubtful": bool(DOUBTFUL.search(raw)),
+             "withheld_fields": sorted(set(took)),
+             "_why": "adult" if ADULT.search(raw) else "seeking" if SEEKING.search(raw) else "tender" if TENDER.search(raw) else None}
+        if withheld_a_contact(took):
+            r["contacts_withheld"] = True
+        out.append(r)
     return out, misread
 
 
