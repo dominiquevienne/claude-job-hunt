@@ -7,6 +7,29 @@
 <!-- countries: BG -->
 <!-- content: measured · `/search.php` 200, 69 610 B, 2026-12-10 07:36:14Z, Claude-User, windows-1251: 20 cards, all 20 read with title, employer and both dates, none expired; its pager names 39 pages. `?page=41` 200, 42 075 B, 07:36:17Z: past the end, no card. **`?page=42` 429 at 07:36:19Z, and 429 on the six list reads that followed, up to 07:51:27Z.** Two adverts 200 at 07:38Z. Earlier (#2040): `?page=41` 200 with 20 adverts, 2026-12-09 18:35:46Z · 2026-12-10 -->
 <!-- witness: none — the site states no total; the pager names 39 pages of 20 cards, so at most 780 · 2026-12-10 -->
+<!-- terms: forbids-automation · the paragraph on the use of the site · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on the use of the site:
+
+> «Неразрешен опит за сваляне/качване на информация или промяна на информация от страницата на rabota.bg ще се счита за злоупотреба и е абсолютно забранено.»
+
+In English: any unauthorised attempt to download or upload information, or to change information from the page of rabota.bg, will be treated as abuse and is absolutely forbidden.
+
+<https://www.rabota.bg/terms.php>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names no robot: it forbids downloading information without permission, and the doubt is read prudently.
+
+The sentence before it also forbids copying the site, or using it for any commercial purpose, without the express consent of
+Investor.BG. The page also refers to the group's general terms (`ibg.bg/id-157/`), which were not read.
+
+**Off by default.** Until the user writes `boards.rabota-bg.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `rabota_bg.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **What it is:** a Bulgarian job board run by Investor.bg's group (`ibg.bg`). Server-rendered, in
 windows-1251.

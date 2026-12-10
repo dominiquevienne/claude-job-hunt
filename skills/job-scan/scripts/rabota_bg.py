@@ -53,6 +53,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.rabota.bg"
@@ -88,6 +89,15 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "add
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "rabota-bg", "host": "www.rabota.bg", "by": "terms", "clause": "the paragraph on the use of the site",
+           "says": "Неразрешен опит за сваляне/качване на информация или промяна на информация от страницата на rabota.bg "
+                   "ще се счита за злоупотреба и е абсолютно забранено.",
+           "means": "any unauthorised attempt to download or upload information, or to change information from the page of "
+                   "rabota.bg, will be treated as abuse and is absolutely forbidden",
+           "note": "the clause names no robot: it forbids downloading information without permission, and the doubt is read prudently",
+           "at": "https://www.rabota.bg/terms.php", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -98,6 +108,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:

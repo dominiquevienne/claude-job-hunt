@@ -1103,7 +1103,7 @@ board being covered and a card naming it.
 | PNGworkForce.com (Papua New Guinea) | `pngworkforce.md` | **Adapter `pngworkforce.py` SHIPPED 2026-12-08 (#1844): the 150 latest and the 96 category pages, merged on the id — 212 vacancies; no total is stated, 149 of the 150 latest are in the categories**; no vacancy page, no redirect, no summary | — |
 | Department of Personnel Management (Papua New Guinea) | `dpm-pg.md` | **Measured 2026-12-08 (#1843): the public service publishes no vacancy online — one «Vacancy Gazette» entry, no file, no date; to be remeasured** | — |
 | *your board here* | — | See *Writing an adapter* below |
-| Rabota.bg (Bulgaria) | `rabota-bg.md` | **Written as `rabota_bg.py` (#2040): list, pager and adverts; no full walk has been run, the host answers HTTP 429 from the third list read on.** | `rabota_bg.py` |
+| Rabota.bg (Bulgaria) | `rabota-bg.md` | **Off since 2026-12-10: refused in writing by the publisher, until the user writes `boards.rabota-bg.terms_acknowledged: true` (#2273).** **Written as `rabota_bg.py` (#2040): list, pager and adverts; no full walk has been run, the host answers HTTP 429 from the third list read on.** | `rabota_bg.py` |
 
 **Three rows above rest on a HiringCafe measurement that can no longer be
 taken.** *`job-room` («&nbsp;the Swiss SMEs and foundations HiringCafe
