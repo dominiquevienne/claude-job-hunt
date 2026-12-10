@@ -1,22 +1,23 @@
-# Board measurement — Hiredly (`my.hiredly.com`, Malaysia): a private board — **6 793 adverts in its sitemap, plain HTTP; its list page is empty in the HTML**
+# Board adapter — Hiredly (`my.hiredly.com`, Malaysia): a private board — **6 813 adverts in its sitemap; a run opens 100**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: my.hiredly.com -->
-<!-- script: none -->
-<!-- countries: MY -->
-<!-- content: measured · **`sitemap-jobs.xml` (200, 08:14:00 UTC) holds 6 793 adverts; the home page's HTML carries none; one advert read carries a `JobPosting` with `datePosted` 2026-12-10 and `validThrough` 2027-01-10** · 2026-12-10 -->
-<!-- witness: the sitemap's 6 793; no total was read on the site · 2026-12-10 -->
+<!-- script: hiredly.py -->
+<!-- countries: MY SG -->
+<!-- content: measured · **`hiredly.py list`, 2026-12-10 13:44 UTC, exit 0: 100 opened of 6 813 adverts, 100 emitted, 26 of them internships** · 2026-12-10 -->
+<!-- witness: the sitemap's 6 813; no total was read on the site · 2026-12-10 -->
 
-**What it is:** A Malaysian board. Issue #67 cites it in passing; it had no card.
+**What it is:** A Malaysian board. Issue #67 cites it in passing; it had no card. Issue #2173.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**The route.** `sitemap-jobs.xml`, then the `JobPosting` of each advert: posting and closing dates, pay, town. The list page is empty in the HTML.
 
-**Traps:**
-- **The sitemap's `lastmod` is the time it was generated**: it dates no advert.
-- Up to 1 665 addresses contain «intern»: internships, to count apart on the advert, not on the address.
-- `jobLocationType` holds a street address: do not read it as remote work.
+**Closed adverts stay in the sitemap**, and its `lastmod` is only the time it was made. Two of seven adverts read across it had closed. The closing date on the page decides.
 
-**Ticket:** #2173 (adapter).
+**Order.** The sitemap looks newest first, without saying so: its first 100 adverts were all posted on 2026-12-10, the last one read in June. It is read in its own order. `--query` opens only the adverts whose address carries the words (employer and title).
 
-**Never:** an account, a CV or a job-seeker section, a contact.
+**`jobLocationType` holds a town**, not «TELECOMMUTE»: it is not read. The country is the advert's: 6 of the 100 were in Singapore, and one named a region (Sabah) as its country, which is left empty.
+
+**Internships** are emitted with `training: true` and counted. **Never emitted:** the street, the text.
+
+**What the terms say.** Read on 2026-12-10 at `my.hiredly.com/terms-and-conditions`, in a tab. Section 3 allows viewing a copy for personal, non-commercial use and forbids reproducing or distributing the content. The only clause on automated devices is about the videos. Read as a clause on copying: the row carries facts about the job and its address, never a text.

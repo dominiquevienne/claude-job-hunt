@@ -1,7 +1,7 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
-Shared by `publicjobs_ch.py`, `zentraljob.py` and `sozjobs_ch.py`; `hospital_jobs_ch.py` uses
-its reader and its rules on rows.
+Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py` and `hiredly.py`;
+`hospital_jobs_ch.py`, `journal_palaces.py` and `caducee.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
 
@@ -49,7 +49,7 @@ PHONE = _withheld.phone(r"\+?\(?\d[\d\s()./-]{7,}\d")
 # are jobs, so neither «Ausbildung» nor «EFZ» decides alone.
 TRAINING = re.compile(r"(?i)\blehrstellen?\b|\blehre als\b|^(?:start|lehrbeginn|\W|\d)*lernende|\bausbildung\s+(?:zum|zur|als)\b"
                       r"|\bausbildungspl[aä]tz|\bpraktik(?:um|a)\b|\bpraktikums(?:stelle|platz)|\bpraktikant|\bvolontariat|\bvolont[äa]r"
-                      r"|\btrainee\b|\binternship\b|\bintern\b|\bstudienpl[aä]tz|\bstagiaire\b|\bapprenti")
+                      r"|\btrainee\b|\bstudienpl[aä]tz|\bstagiaire\b|\bstages?\b|\balternan(?:ce|t)|\bapprenti|\binternships?\b|\binterns?\b|\bmagang\b")
 
 
 def text(s):
@@ -87,6 +87,24 @@ def day(s):
         return datetime.date(*map(int, m.groups())) if m else None
     except ValueError:
         return None
+
+
+COUNTRIES = {"france": "FR", "suisse": "CH", "monaco": "MC", "belgique": "BE", "luxembourg": "LU", "canada": "CA",
+             "saint barthelemy": "BL", "polynesie francaise": "PF", "etats unis": "US", "senegal": "SN", "maroc": "MA",
+             "espagne": "ES", "italie": "IT", "allemagne": "DE", "royaume uni": "GB", "portugal": "PT"}
+
+
+def country_code(name):
+    """The ISO code of a country a French board writes out; as written when this short list lacks it."""
+    return COUNTRIES.get(fold(name), (name or "").strip() or None)
+
+
+def stated_country(name, default):
+    """The advert's country: the board's own when none is stated, `None` when the name is not one we know."""
+    if not (name or "").strip():
+        return default
+    name = name.strip()
+    return name.upper() if re.fullmatch(r"[A-Za-z]{2}", name) else COUNTRIES.get(fold(name))
 
 
 class Reader:
@@ -174,7 +192,7 @@ def facts(p, country):
     kinds = p.get("employmentType")
     posted, closes = day(p.get("datePosted")), day(p.get("validThrough"))
     return {
-        "country": label(addr.get("addressCountry")) or country,
+        "country": stated_country(label(addr.get("addressCountry")), country),
         "employer": text(label(org) or label(p.get("hiringOrganization")) or ""),
         "place": text(label(addr.get("addressLocality")) or ""),
         "postal_code": label(addr.get("postalCode")), "region": text(label(addr.get("addressRegion")) or "") or None,
@@ -201,14 +219,17 @@ def emit(row):
     print(json.dumps(finish(row), ensure_ascii=False))
 
 
-def walk(reader, adverts, row_of, queries=(), max_ads=None, max_age=MAX_AGE, limit=None, get=None, today=None):
-    """Open the adverts `[(id, url)]`, newest id first, and emit the open ones.
+def walk(reader, adverts, row_of, queries=(), max_ads=None, max_age=MAX_AGE, limit=None, get=None, today=None,
+         ordered=False, closed_text=None):
+    """Open the adverts `[(id, url)]`, newest id first unless they come `ordered`, and emit the open ones.
 
-    `row_of(posting, id, url)` is the adapter's own row.
+    `row_of(posting, id, url)` is the adapter's own row. `closed_text` is the sentence a page shows
+    once its advert is closed and its `JobPosting` gone.
     """
     get, today = get or reader.get, today or datetime.date.today()
     match = [(i, u) for i, u in adverts if wanted(u, queries)]
-    match.sort(key=lambda x: int(re.sub(r"\D", "", x[0]) or 0), reverse=True)
+    if not ordered:
+        match.sort(key=lambda x: int(re.sub(r"\D", "", x[0]) or 0), reverse=True)
     todo = match[:max_ads] if max_ads else match
     n = dict.fromkeys(("opened", "gone", "closed", "old", "unread", "undated", "training", "emitted"), 0)
     unread = []
@@ -221,6 +242,9 @@ def walk(reader, adverts, row_of, queries=(), max_ads=None, max_age=MAX_AGE, lim
             n["gone"] += 1
             continue
         found = posting(page) if code == 200 else None
+        if code == 200 and not found and closed_text and closed_text in text(page):
+            n["closed"] += 1
+            continue
         row = row_of(found, ident, url) if found else None
         if not row or not row["title"]:
             n["unread"] += 1
@@ -238,7 +262,7 @@ def walk(reader, adverts, row_of, queries=(), max_ads=None, max_age=MAX_AGE, lim
                 + (f", {len(match)} whose address carries the words asked for" if queries else "")
                 + f"; {n['opened']} opened, {len(match) - n['opened']} NOT opened"
                 + (" (the newest come first; `--max-ads` or `--full` opens more)" if len(match) > n["opened"] else "")
-                + f"; set aside: {n['gone']} gone (404 or 410), {n['closed']} past their closing date, {n['old']} without one "
+                + f"; set aside: {n['gone']} gone (404 or 410), {n['closed']} past their closing date{' or said closed by the page' if closed_text else ''}, {n['old']} without one "
                   f"and posted more than {max_age} days ago; {n['unread']} unread; **{n['emitted']} emitted**, "
                   f"{n['training']} of them apprenticeships or internships (`training`), {n['undated']} without a date.")
     if unread:

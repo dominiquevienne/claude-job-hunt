@@ -18,6 +18,8 @@
 - `JobPosting` gives `datePosted` and `validThrough`: judge what is open by it.
 - Internships are mixed in: count them apart.
 
+**Stopped on 2026-12-10: the terms of use.** Read that day at `https://nextjobz.com.bd/terms-of-use`, section 9. The user must not «Use automated scraping tools without written permission». Our reading (`shared/reading-terms.md`): the clause names automated means, so it binds the sweep itself. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
+
 **Ticket:** #2175 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.
