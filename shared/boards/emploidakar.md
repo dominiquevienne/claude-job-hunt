@@ -5,6 +5,7 @@
 <!-- hosts: www.emploidakar.com, emploidakar.com -->
 <!-- script: emploidakar.py -->
 <!-- countries: SN -->
+<!-- terms-read: personal-use · https://www.emploidakar.com/conditions-generales-dutilisation-cgu/ · 2026-12-10 -->
 <!-- content: measured · **`emploidakar.py list`, 2026-12-10 07:33:47–07:43:06Z, exit 0: 267 in the sitemap, 266 emitted; 0 closed, 0 without a closing date, 0 tenders, 0 scholarships, 1 course for sale set aside, 0 not read.** Closing dates 2026-12-10 → 2027-01-18, posted 2026-11-11 → 2026-12-09 · 2026-12-10 -->
 <!-- witness: none but the sitemap — the board states no total of its own; every one of its 267 addresses was read · 2026-12-10 -->
 

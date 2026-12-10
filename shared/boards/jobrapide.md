@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `jobrapide.py:BASE`, the single literal; no tenant and no second host · 2026-09-07 -->
 <!-- script: jobrapide.py -->
 <!-- countries: TD CM CG CI BJ BI MR ML SD SN -->
+<!-- terms-read: personal-use · https://www.jobrapide.org/condition-generale-dutilisation/ · 2026-12-10 -->
 <!-- countries-basis: 30 ad slugs from archive pages 1 / 3000 / 6181 of ~6 182 — 20 name a country, 10 name none; TD is 9 of the 20, a PLURALITY and not the whole · 2026-09-07 -->
 <!-- content: measured · homepage 236 373 o, 391 internal link OCCURRENCES — 143 `/region/`, 122 `/offres/`, 33 `/secteur/` — which are only 65 DISTINCT `/offres/` URLs; the paginated archive lives at `/recrutement/offres/<category>/page/N/` and announces 6 182 pages at 10-11 ads each, so of the order of 66 000 items, ESTIMATED and never counted; zero `JobPosting`, the `ld+json` is `@type: Article` · 2026-09-07 -->
 <!-- witness: the WordPress theme is `tchadcarriere` (`wp-theme-tchadcarriere`), a SECOND and independent witness for Chad — the country no longer rests on one count of mentions; six paths fetched in total · 2026-09-07 -->

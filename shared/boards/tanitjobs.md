@@ -5,6 +5,7 @@
 <!-- hosts: www.tanitjobs.com, tanitjobs.com -->
 <!-- script: tanitjobs.py -->
 <!-- countries: TN -->
+<!-- terms-read: personal-use · https://www.tanitjobs.com/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1787): `tanitjobs.py jobs` at 16:09:33–16:14:31Z read 148 pages of `/jobs/?page=N`, the list stating 2934 offres: 2 895 distinct, 2 895 emitted, 0 unreadable, exit 6 (39 short).** The sitemap names 2 767 adverts, of which 37 never appeared in the walk; walk ∪ sitemap = 2 932. The list shifts while it is paged, as #1130 Hanploi · 2026-12-08 -->
 <!-- witness: «N offres disponibles» (`<p class="sj-results-count">`), printed beside the distinct count; 20 `sj-job-card` a page after three featured cards · 2026-12-08 -->
 

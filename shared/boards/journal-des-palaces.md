@@ -5,6 +5,7 @@
 <!-- hosts: www.journaldespalaces.com -->
 <!-- script: journal_palaces.py -->
 <!-- countries: FR BL CH PF MC CA LU US SN -->
+<!-- terms-read: personal-use · https://www.journaldespalaces.com/mentions-legales-du-journal-des-palaces.html · 2026-12-10 -->
 <!-- content: measured · **`journal_palaces.py list`, 2026-12-10 13:08 UTC, exit 0: 2 086 distinct offers in the feed, 67 posted more than 60 days before and set aside, 2 019 emitted** · 2026-12-10 -->
 <!-- witness: the career page's own 2 167 · 2026-12-10 -->
 

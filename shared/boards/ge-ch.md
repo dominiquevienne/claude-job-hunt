@@ -7,6 +7,7 @@
 <!-- host-forms: www.ge.ch -->
 <!-- host-forms-basis: read — `gech.py:BASE`, a single literal; the apply link points at `ge.ch/sirhrecrutement/…`, which is never fetched · 2026-09-11 -->
 <!-- countries: CH -->
+<!-- terms-read: personal-use · https://www.ge.ch/c/footer-ge-cgu · 2026-12-10 -->
 <!-- content: measured · 82 advertisements, every one an `<article>` on the single list page `/offres-emploi-etat-geneve/liste-offres` (245 760 bytes, no pagination), each advertisement page carrying exactly one `JobPosting` in JSON-LD; 75 on 2026-09-09 (#203) · 2026-09-11 11:52 UTC -->
 <!-- witness: second route of the same operator — the RSS feed `/rss/offres-emploi-etat-geneve` lists 82 `<guid>`, the SAME 82 ids as the page, 2026-09-11 11:52 UTC. Immune to a broken `<article>` pattern (it is read by another pattern), NOT to a defect upstream of both nor to the flow. The page itself states no total · 2026-09-11 -->
 

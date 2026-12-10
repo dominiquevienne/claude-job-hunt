@@ -5,6 +5,7 @@
 <!-- hosts: www.finance.gov.ls -->
 <!-- script: finance_gov_ls.py -->
 <!-- countries: LS -->
+<!-- terms-read: none-found · https://www.finance.gov.ls/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1565): `https://www.finance.gov.ls/vacancies` is a Blazor Server page with a Syncfusion grid — row id, «Vacancy Title», «Short Description», the uploader's government e-mail, «Date Published», «Valid until Date», a «Download» button. The pager states «1 of 4 pages (37 items)»; the first page is served in the HTML, 12 rows, newest first. `finance_gov_ls.py list` (14:18 UTC): 12 rows emitted — 8 vacancies, 2 application forms, 2 job profiles — all 12 past their own «Valid until Date» (latest 04-12-2026, flagged `expired`). The other three pages are a Blazor interaction, not a URL: 25 rows not read. Each advert is a PDF behind a Blazor button: not read. The uploader's e-mail column is never emitted. No rules file (404, `absent`)** · 2026-12-07 -->
 <!-- witness: the pager's own «(37 items)» against the 12 rows served — «25 NOT READ» printed each run, 2026-12-07 14:18 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1565.** Measured 14:13–14:20 UTC by the declared

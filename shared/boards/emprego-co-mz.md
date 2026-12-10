@@ -5,6 +5,7 @@
 <!-- hosts: www.emprego.co.mz -->
 <!-- script: vagasmz.py -->
 <!-- countries: MZ -->
+<!-- terms-read: personal-use · https://www.emprego.co.mz/termos-e-condicoes/ · 2026-12-10 -->
 <!-- content: measured · **56 open adverts emitted of 214 modified in 60 days and read, 158 past their closing date and not emitted, 0 undated, 0 unreadable** — `vagasmz.py jobs --host emprego`, 2026-12-09 10:10:16–10:17:31Z; the job sitemaps are an archive back to 2013 (25 files), so the window bounds what is read and each advert's own date decides · 2026-12-09 -->
 <!-- witness: none — the site states no total; the job sitemaps list every advert since 2013, open or not · 2026-12-09 -->
 

@@ -180,6 +180,17 @@ def status_of(st, url):
         die(f"{url}: HTTP {st}", EXIT_PARTIAL)
 
 
+# The CDN's waiting page, served in HTTP 200 (read 2026-12-10, #2301). The name of what was met, never a way past it.
+CHALLENGE_RE = re.compile(r"(?i)checking your browser before accessing")
+
+
+def challenged(body, url):
+    if CHALLENGE_RE.search(body or ""):
+        die(f"{url}: the host's CDN served its browser check instead of the page. Our client stops here and tries nothing past it. "
+            "On 2026-12-10 a browser tab got the same check (`shared/boards/jobinja.md`), so there is no browser route to offer: "
+            "nothing to click, try the board again another day.", EXIT_REFUSED)
+
+
 def clean_url(u):
     """The address without the board's own tracking parameters (`_ref`, `_t`) — what is emitted is a link, not a trail."""
     p = urllib.parse.urlsplit(htmlmod.unescape(u))
@@ -235,6 +246,7 @@ def cmd_jobs(a):
             url = LISTING if page == 1 else f"{LISTING}?page={page}"
             st, body = request(url)
             status_of(st, url)
+            challenged(body, url)
             s, w, lp, cards = parse_listing(body)
             if page == 1:
                 stated, word, last = s, w, lp
@@ -279,6 +291,7 @@ def cmd_ad(a):
     url = clean_url(a.url)
     st, body = request(url)
     status_of(st, url)
+    challenged(body, url)
     found = postings(body)
     if not found:
         die(f"{url}: no JobPosting in the page — gone, or the page changed shape.", EXIT_PARTIAL)

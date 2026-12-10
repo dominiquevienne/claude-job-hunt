@@ -252,7 +252,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
 
 FLOOR = 73
 
-OWED = {"jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
+OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
         "jobstore": ["--country", "in"], "jobvite": ["--tenant", "x"],
         "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "jobtoday": ["--city", "madrid"],

@@ -3,6 +3,7 @@
 <!-- hosts: www.free-work.com -->
 <!-- script: freework.py -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.free-work.com/fr/terms · 2026-12-10 -->
 
 French **IT** roles, permanent and contract, on one public JSON API.
 **No browser, no account, no cookie.**

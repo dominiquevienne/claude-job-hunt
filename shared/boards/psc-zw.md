@@ -5,6 +5,7 @@
 <!-- hosts: erecruitment.psc.gov.zw -->
 <!-- script: psc_zw.py -->
 <!-- countries: ZW -->
+<!-- terms-read: no-clause · https://erecruitment.psc.gov.zw/terms-conditions · 2026-12-10 -->
 <!-- content: measured · **`psc_zw.py list`, 2026-12-10 07:21:44–07:21:56Z, exit 0: 1 list page, 5 vacancies listed, the list states 5, equal; 5 emitted, 2 of them «Government Employees Only»; 0 past their deadline, 0 not read.** Deadlines 2026-12-10 → 2027-01-13 · 2026-12-10 -->
 <!-- witness: the list's own «Showing 1 - 5 of 5» against the vacancies read — equal on 2026-12-10 · 2026-12-10 -->
 

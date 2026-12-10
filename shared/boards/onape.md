@@ -5,6 +5,7 @@
 <!-- hosts: onape.td -->
 <!-- script: onape.py -->
 <!-- countries: TD -->
+<!-- terms-read: none-found · https://onape.td/ · 2026-12-10 -->
 <!-- content: measured · every advertisement read, 30 of 30 yielded a JobPosting · 2026-09-04 -->
 <!-- witness: none found — /offres-demploi/ answers 404 and no counter was located -->
 <!-- hosts-source: named by the search result for Chad's public employment service · 2026-09-04 -->

@@ -5,6 +5,7 @@
 <!-- hosts: en.jobs.lu, www.jobs.lu -->
 <!-- script: jobs_lu.py -->
 <!-- countries: LU -->
+<!-- terms-read: competing-use · https://en.jobs.lu/TermsOfUse.html · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1425): `jobs_lu.py list` walks `Jobs.aspx` then `Jobs.aspx?Page=2` … `?Page=29` (40 a page, 9 on the last; page 30 is a 404) until no `NextPageUrl` — 1129 items, 1129 distinct ids, against the «Displaying 40 of 1129 Jobs» every page states, equal (full walk 10:39:28–10:39:57 UTC). The page form is honoured: page 2's 40 ids are not page 1's. Each item: id, title (cut at ~45 characters with «...» by the list itself, `title_truncated`), employer and its board page (2 «Not Disclosed» by their advertiser, emitted null), place, a date label («Today», «1 Day Ago», «02 Dec») and the date it resolves to. `ad` reads `ApplyForJob.aspx?Id=<n>` — no JSON-LD; its `dl` (location, payment, «Last updated», contract type, hours), the description and the related sectors; an expired id is a 404 «Job Expired». `/robots.txt` 404 (no rules, certain), `/sitemap.xml` 404** · 2026-12-07 -->
 <!-- witness: the board's own «Displaying n of N Jobs», read by `jobs_lu.py` on page one and printed beside the distinct ids — «1 129 emitted, the board states 1 129 — equal» on 2026-12-07 10:39 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1425 — Luxembourg's first adapter on a private board.**
@@ -42,3 +43,18 @@ GET https://en.jobs.lu/sitemap.xml    404
 sister site — as a StepStone host. Jobs.lu still serves the `.aspx` stack and a
 `jobsie` stylesheet; whether it shares the StepStone inventory is unmeasured, so
 it keeps its own card.
+
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+§ 5 forbids to:
+
+> «use scraping or similar techniques, to collect content to use it for another purpose, to publish it again or use it in a different way than what the Services are intended for»
+
+The same terms give that purpose: «The Services under these Terms of Use are intended only for the individual job
+search by natural persons». **The reading applied:** the clause is about the use, and the use here is one person's own
+job search. Nothing is published again. **It can be disputed**: scraping is named.
+
+**The owner's confirmation is pending (Q50, 2026-12-10)**, because the sentence ties the prohibition to any use other
+than a person's own job search, which `shared/reading-terms.md` does not describe. The board stays in use meanwhile.

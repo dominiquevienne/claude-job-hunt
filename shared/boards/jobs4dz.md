@@ -5,6 +5,7 @@
 <!-- hosts: www.jobs4dz.com -->
 <!-- script: jobs4dz.py -->
 <!-- countries: DZ -->
+<!-- terms-read: none-found · https://www.jobs4dz.com/ · 2026-12-10 -->
 <!-- content: measured · **`jobs4dz.py list`, 2026-12-09 19:27:03–19:27:38Z, exit 0: feed 12 items; 17 list pages read of 1 789 named, 0 unread; 204 distinct posts; set aside 1 result/list/convocation/roundup post, 21 older than the window, 0 with an unreadable date; 182 emitted (100 notices, 82 competitions), dated 2026-11-09 to 2026-12-09.** Earlier measurement (#1992): `/` 200, 189 085 B, 16:06:07Z, Claude-User, no challenge marker · 2026-12-09 -->
 <!-- witness: none — the blog states no total; the pager names 1 789 pages of every age · 2026-12-09 -->
 

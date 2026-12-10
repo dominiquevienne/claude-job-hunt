@@ -4,6 +4,7 @@
 
 <!-- hosts: softy.pro -->
 <!-- countries: FR -->
+<!-- terms-read: none-found · https://softy.pro/ · 2026-12-10 -->
 **This file is deliberately `UNDECLARED` in `bin/adapter-age.sh`, and that is a
 position rather than an oversight.** Softy's `robots.txt` bans every AI agent,
 naming Anthropic's twice, and this repository obeys it — so **there is no

@@ -39,6 +39,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.careerjunction.co.za"
@@ -61,6 +62,13 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "sal
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "careerjunction", "host": "www.careerjunction.co.za", "by": "terms",
+           "clause": "«Restrictions on Website usage»",
+           "says": "using any robot, spider, other automatic device or manual process to monitor or copy any part "
+                   "of the Website",
+           "at": "https://www.careerjunction.co.za/about/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -71,6 +79,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:
