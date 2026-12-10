@@ -124,6 +124,15 @@ class LentoReadsTheOffersSectionAloneToTheEndOfItsPager(unittest.TestCase):
         self.assertIsNone(recs[0]["url"])
         self.assertEqual(recs[0]["withheld_fields"], ["title:telephone", "url:telephone"])
         self.assertNotIn("600", json.dumps(recs))
+        # a slug whose digits are welding methods keeps its address
+        weld = moved(PHONE, 8, replace=[("Praca masażystka masażysta zarobki 9000/mc Tel. 500 600 700", "Spawacz metoda 141, 135,136 , 111"),
+                                        ("praca-masazystka-masazysta-zarobki-9000-mc", "spawacz-metoda-141-135-136-111")])
+        _, recs, _, _ = self._run([weld])
+        self.assertEqual((recs[0]["url"], recs[0]["withheld_fields"]),
+                         ("https://szczecin.lento.pl/spawacz-metoda-141-135-136-111,8.html", []))
+        number = moved(COMPANY, 9, replace=[("Tempus A Agencja Pracy Czasowej Sp.  z .o.o Sp.k.", "500600700")])
+        _, recs, _, _ = self._run([number])
+        self.assertEqual((recs[0]["employer"], recs[0]["withheld_fields"]), (None, ["employer:telephone"]))
 
     def test_scrub_takes_numbers_and_leaves_pay_and_dates(self):
         mod = self._mod()
@@ -237,6 +246,10 @@ class LentoReadsTheOffersSectionAloneToTheEndOfItsPager(unittest.TestCase):
         self.assertIsNone(c("Praca Niemcy Austria", "praca-za-granica"))
         self.assertIsNone(c("Kierowca C+E Niemcy", "transport-spedycja"))
         self.assertEqual(c("Kierowca C+E", "transport-spedycja"), "PL")
+        self.assertIsNone(c("Kierowca CE 3200-3350 € na rękę", "transport-spedycja"))
+        self.assertIsNone(c("Kierowca zagraniczny C+E", "transport-spedycja"))
+        self.assertIsNone(c("Tokarz- 2500 Euro netto", "biuro-administracja"))
+        self.assertEqual(c("Zostań trenerem w HR Euro Group", "edukacja"), "PL")
         self.assertEqual(c("Kucharz - Dania regionalne", "gastronomia-hotelarstwo"), "PL")
 
     def test_employer_labels_that_are_people(self):
