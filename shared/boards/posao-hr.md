@@ -7,6 +7,25 @@
 <!-- countries: HR -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1445): `/poslovi/` titled «Search results (1/192)», `/poslovi/stranica/N/` the following pages, 15 cards each, page one also carrying the featured blocks. `posao_hr.py list` (17:40 UTC): 2866 cards over 192 pages, 2742 distinct ad ids — 192 pages walked, the title states 192, equal. No count of ads is stated anywhere. Rules: `/poslovi/*/` (the facets) refused, `/poslovi/stranica/*` re-allowed — the pages are open, the facets never asked. Cards carry title, employer, place, the expiry as written; no contact** · 2026-12-07 -->
 <!-- witness: the pages walked against the N the title «(n/N)» states, and the distinct ad ids read — a page count, not an ad count · 2026-12-07 -->
+<!-- terms: forbids-automation · article 10 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 10:
+
+> «All users (registered or unregistered) are prohibited from using automated means of data processing (so-called data or web scraping, which includes any data extraction system, such as spiders, robots, harvesting bots, crawlers and others) without the prior written approval of the Company for: (i) collecting any user job advertisements from the Website»
+
+<https://www.posao.hr/terms-of-use/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The same text sets a contractual penalty of 5 000 EUR.
+
+**Off by default.** Until the user writes `boards.posao-hr.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `posao_hr.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 **Shipped 2026-12-07 for #1445.** Measured 17:25–17:40 UTC by the declared
 client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):
 
