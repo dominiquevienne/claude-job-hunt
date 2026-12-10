@@ -1,22 +1,23 @@
-# Board measurement — zentraljob.ch (`www.zentraljob.ch`, Switzerland): Central Switzerland's general board — **1 878 jobs stated, 1 877 in its sitemap, plain HTTP**
+# Board adapter — zentraljob.ch (`www.zentraljob.ch`, Switzerland): Central Switzerland's general board — **1 880 adverts in its sitemap; a run opens the 150 newest**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.zentraljob.ch -->
-<!-- script: none -->
+<!-- script: zentraljob.py -->
 <!-- countries: CH -->
-<!-- content: measured · **`/job/alle-jobs` (200, 08:14:56 UTC) states «1’878 Jobs» and carries 10; `sitemap-vacancies.xml` holds 1 877 distinct adverts** · 2026-12-10 -->
-<!-- witness: the site's 1 878 and the sitemap's 1 877 · 2026-12-10 -->
+<!-- content: measured · **`zentraljob.py list`, 2026-12-10 13:02 UTC, exit 0: 150 opened of 1 880, 131 emitted, 19 gone (410)** · 2026-12-10 -->
+<!-- witness: the site stated 1 878 jobs at 08:14 UTC, its sitemap held 1 880 at 12:48 UTC · 2026-12-10 -->
 
-**What it is:** A regional Swiss board of CH Media, in no card and no issue before.
+**What it is:** A regional Swiss board of CH Media, in no card and no issue before. Issue #2199.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**The route.** `sitemap-vacancies.xml`, then the `JobPosting` of each advert.
 
-**Traps:**
-- **The 10 adverts of the list page are not in the sitemap, and the two opened answer 410 (gone).** The cause was not established: walk the sitemap, whose adverts answer.
-- `JobPosting` gives `datePosted` and no `validThrough`: the age is said.
-- Apprenticeships and internships are mixed in: count them apart.
+**An advert can be listed and gone.** The ten adverts of the list page were absent from the sitemap, and the two opened answered 410. Among the 150 newest addresses of the sitemap, 19 answered 410 too. The cause is not established. So every advert is opened before it is emitted; a 404 or a 410 is counted as gone and never emitted.
 
-**Ticket:** #2199 (adapter).
+**Dates.** The posting date is always there, the closing date on 2 of 9 adverts sampled over the whole sitemap. Without one, an advert is kept 60 days. The sitemap's `lastmod` is not a date: 1 536 addresses of 1 880 carried the day it was read.
 
-**Never:** an account, a CV or a job-seeker section, a contact.
+**What a run costs.** A page weighs about 170 kB: a run opens the 150 newest and says how many it left. `--query`, repeatable, opens only the adverts whose address carries the words; `--max-ads N` and `--full` open more.
+
+**Apprenticeships and internships** are emitted with `training: true` and counted. **Never emitted:** the text.
+
+**What the terms say.** The conditions for job seekers are the operator's common text, read on 2026-12-10 at `www.ostjob.ch/nutzungsbedingungen`, which the site shows in a frame. Nothing about robots. Section 6 reserves intellectual property and forbids republishing it: that is about publication, and the row carries no advert text.
