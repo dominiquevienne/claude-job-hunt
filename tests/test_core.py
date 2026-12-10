@@ -44868,6 +44868,35 @@ class AFeedThatCountsForUsAndTwoPathsForOneAdvert(unittest.TestCase):
         self.assertEqual(rows[0]["salary"], "350000 - 450000 Kyats",
                          "l'enregistrement livre doit garder le salaire, pas seulement money()")
 
+    @staticmethod
+    def _rebuilt(place="Yangon", gender="Male/Female", employer="Synergy Plus Co., Ltd", work="Contract"):
+        """The advert page as read on 2026-12-10 (#2262), a similar advert's card included."""
+        pair = lambda k, v: f'<li class="el-item"><div class="el-title uk-margin-remove uk-text-bold">{k}:</div>\n <div class="el-content uk-panel uk-text-meta">{v}</div></li>' if v else ""
+        return (f'<h1 class="uk-h3">\n Cook \n</h1><div class="uk-panel uk-text-secondary uk-margin">{employer}</div>'
+                '<span class="uk-text-emphasis el-image" uk-icon="icon: location;"></span>\n </div> \n <div class="uk-width-expand">'
+                + (f'\n <h3 class="el-title uk-text-small">{place}</h3>' if place else "") + '</div>'
+                '<span class="el-image" uk-icon="icon: user;"></span></div><div class="uk-width-expand"><h3 class="el-title uk-text-small">5</h3></div>'
+                + pair("Gender", gender) + pair("Industry", "Construction") + pair("Work Type", work)
+                + '<h2>Similar</h2><div class="el-title">Site Engineer</div><div class="el-content">Another Co</div>')
+
+    def test_the_rebuilt_page_gives_the_same_fields_and_still_names_the_gender(self):
+        mod, p = self._mod(), "/find-jobs-in-myanmar/ad/engineer-technology/cook-63"
+        feed = (200, self._feed([("Cook", p, "Engineering", "d")]))
+        code, rows, err, _ = self._run(mod, feed, {p: (200, self._rebuilt())})
+        self.assertEqual(code, 0, err)
+        self.assertEqual([rows[0][k] for k in ("employer", "workplace", "industry", "work_type", "salary")],
+                         ["Synergy Plus Co., Ltd", "Yangon", "Construction", "Contract", None])
+        self.assertEqual(rows[0]["criteria_withheld"], ["gender"])
+        self.assertNotIn("Male", json.dumps(rows[0]))
+        code, rows, err, _ = self._run(mod, feed, {p: (200, self._rebuilt(place=None, gender=None))})
+        self.assertEqual((rows[0]["workplace"], rows[0]["criteria_withheld"]), (None, []))     # the next icon's «5» is not a place
+
+    def test_pages_this_reader_no_longer_knows_are_a_fault_not_rows_without_an_employer(self):
+        mod, p = self._mod(), "/find-jobs-in-myanmar/ad/engineer-technology/cook-63"
+        code, rows, err, _ = self._run(mod, (200, self._feed([("Cook", p, "Engineering", "d")])), {p: (200, "<h1>Cook</h1>")})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the page changed shape", err)
+
     def test_an_advert_printing_no_gender_declares_nothing(self):
         mod = self._mod()
         p = "/find-jobs-in-myanmar/ad/sale-51/x-1"
