@@ -7,6 +7,7 @@
 <!-- host-forms: gov.sr -->
 <!-- host-forms-basis: read — `govsr.py:HOST`, a single literal; every link on the site is `https://gov.sr/…` (no `www.`), the API's `link` field included · 2026-09-13 -->
 <!-- countries: SR -->
+<!-- terms-read: none-found · https://gov.sr/ · 2026-12-10 -->
 <!-- content: measured · **`X-WP-Total: 133` stated by the register's own REST route, 12 emitted over 2 pages of 6 — bounded by request at the `crawl-delay: 60` the host writes** — read by the declared client, 23:44–23:47 UTC (three requests, one a minute); page 1 dated 07/09/2026 back to 24/07/2026, page 2 to 29/05/2026; the whole register is 23 pages, twenty-three minutes, a choice and not the default; the rules `user-agent: *` / `disallow:` (nothing) / `crawl-delay: 60`; **the posting's own page is bare** — the title and the ministry, an empty content widget — and the deadline, the location, the summary and the terms-of-reference PDF live on the list card, which is what the adapter reads · 2026-09-13 -->
 <!-- witness: the register's own `X-WP-Total` header, asked once per walk (`/wp-json/wp/v2/vacature?per_page=1`) and printed beside the emitted count; a bounded walk says so and names the page count of the whole register; a 404 past the last page is the end, not a fault · 2026-09-13 -->
 

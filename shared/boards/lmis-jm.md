@@ -4,6 +4,7 @@
 <!-- hosts: lmis.gov.jm -->
 <!-- script: lmisjm.py -->
 <!-- countries: JM -->
+<!-- terms-read: none-found · https://lmis.gov.jm/ · 2026-12-10 -->
 
 Jamaica's Labour Market Information System. **No key, no cookie, no browser** —
 the page renders client-side and the endpoint behind it answers a plain POST.

@@ -5,6 +5,7 @@
 <!-- hosts: dominica.gov.dm, www.dominica.gov.dm -->
 <!-- script: govdominica.py -->
 <!-- countries: DM -->
+<!-- terms-read: no-clause · https://dominica.gov.dm/disclaimer · 2026-12-10 -->
 <!-- content: measured · **4 open vacancies emitted** — `govdominica.py jobs` on 2026-12-08 (after the 19:30:17Z measurement by `bin/fetch-body.py`) read the one list page `/vacancies` (rules certain, `Crawl-delay: 30`; one request a run): 4 rows, published 03–04.12.2026, `Expires` 15.01.2027 (2) and 18.01.2027 (2), 0 past, 0 unreadable; the RSS feed names the same 4 · 2026-12-08 -->
 <!-- witness: the table's own columns «Title · Published · Expires» (`categorylist_header_date_expires`), and on 2026-09-21 the portal's own «There are no vacancies to display… deadlines have all expired» · 2026-12-08 -->
 <!-- content-2026-09-21: measured · **2026-09-21: `dig @1.1.1.1` and `@8.8.8.8` answer NOERROR, 107.190.139.58, for `dominica.gov.dm` and `www.` (06:37 UTC); `/vacancies` 200 ×2 by the declared client (06:26:30, 06:27:01 UTC; 25 464 B, md5 moving between reads) — a Joomla category page titled «Vacancies - Government of Dominica Web Portal» whose body says «There are no vacancies to display at the moment because their respective deadlines have all expired. There are no articles in this category.»; `/vacancies?format=feed&type=rss` 200 ×2 (06:30:35, 06:31:06 UTC; 625 B) — a channel with `lastBuildDate` and no `<item>`; no JobPosting; rules read, `*` open on the path, `Crawl-delay: 30` — honoured by the two feed reads (31 s apart)** · 2026-09-21 -->

@@ -9,7 +9,6 @@
 51job.md
 58-com.md
 999-md.md
-ab-gov-ag.md
 aboutsvg.md
 academics-de.md
 academicwork-no.md
@@ -98,7 +97,6 @@ bikroy.md
 bizneo.md
 biznetwork.md
 blmis.md
-bne-cl.md
 bolha.md
 boliviatrabajo.md
 boljiposao.md
@@ -138,7 +136,6 @@ catho.md
 charityvillage.md
 chile-public-sector.md
 clasificadosonline.md
-clasipar.md
 cleaneye-job.md
 cliclavoro-it.md
 cliclavoroveneto-it.md
@@ -163,7 +160,6 @@ cvonline-lt.md
 cvvp-lv.md
 cyprusjobs.md
 cypruswork.md
-dadlijobs.md
 dailypostjobs.md
 daleel-madani.md
 dayforce.md
@@ -176,11 +172,8 @@ digitalrecruiters.md
 directoresparachile.md
 djinni.md
 dme-lk.md
-dom767.md
-dominica-gov-dm.md
 dominicavacancies.md
 dou-jobs.md
-dpi-gov-gy.md
 dpm-pg.md
 dreamjob-ma.md
 drhfpnc.md
@@ -210,8 +203,6 @@ empleate-ve.md
 empleate.md
 empleo-gob-mx.md
 empleoconecta.md
-empleos-hn.md
-empleos-pr.md
 empleosenuruguay.md
 empleospanama.md
 empleospublicos-cl.md
@@ -240,7 +231,6 @@ employmentvanuatu.md
 employtt.md
 emply.md
 emprego-co-mz.md
-empregos-com-br.md
 empregoxl.md
 empregoxunta.md
 en-japan.md
@@ -282,7 +272,6 @@ fuzu.md
 fzzz.md
 gallito.md
 gamjobs.md
-gcci.md
 get-in-it.md
 getmanfred.md
 ghanajob.md
@@ -313,7 +302,6 @@ gov-sz.md
 gov-vc.md
 governmentjobs-us.md
 govsomaliland.md
-govsr.md
 govt-lc.md
 gowork-pl.md
 gozambiajobs.md
@@ -442,7 +430,6 @@ jobnet-il.md
 jobnet-mm.md
 jobnow-ng.md
 jobo.md
-jobpaw.md
 jobpub.md
 jobrapide.md
 jobs-af.md
@@ -469,7 +456,6 @@ jobsdb-th.md
 jobsdz.md
 jobsearchmalawi.md
 jobsearchzm.md
-jobseekers-bs.md
 jobsforlebanon.md
 jobsgarden.md
 jobshq.md
@@ -511,7 +497,6 @@ jora-au.md
 jordanjobs.md
 jumush-kg.md
 justjoinit.md
-jwennjob.md
 kaarobar.md
 kalibrr.md
 karboom.md
@@ -574,7 +559,6 @@ liepin.md
 liguria-lavoro.md
 linkedin.md
 lmi-molsw-la.md
-lmis-jm.md
 lmis-mol-jo.md
 loker-id.md
 mabumbe.md
@@ -679,7 +663,6 @@ pef-ps.md
 pelprek.md
 pepe-iefp.md
 persmind.md
-perutrabajos.md
 pes-cy.md
 philjobnet.md
 pickjobs.md
@@ -775,12 +758,10 @@ simoon-cv-cg.md
 simoon-cv-ga.md
 simoon-cv.md
 simuweb-tl.md
-sine-bh.md
 sine-emprega-brasil.md
 sine-mg.md
 sistemanacionalempleo.md
 sjob-gl.md
-skilledguyanese.md
 skillingpakistan.md
 skywalker-gr.md
 sluzbyzamestnanosti.md
@@ -804,7 +785,6 @@ ssngoforum.md
 staff-am.md
 staffpoint.md
 startupjobs.md
-stluciabusinessonline.md
 storf-is.md
 subito.md
 successfactors.md
@@ -814,7 +794,6 @@ suk-rs.md
 suli.md
 superjob.md
 supremecourt-gy.md
-surinamevacatures.md
 svgjobsonline.md
 taasuka.md
 taiwanjobs.md
