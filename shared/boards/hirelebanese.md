@@ -5,6 +5,7 @@
 <!-- hosts: www.hirelebanese.com -->
 <!-- script: hirelebanese.py -->
 <!-- countries: LB -->
+<!-- terms-read: no-clause · https://www.hirelebanese.com/terms.aspx · 2026-12-10 -->
 <!-- route: http · 3232 · 2026-09-23 -->
 <!-- content: measured · **3 232 emitted against the stated «Job Posts 3201 - 3232 of 3232 Results Found», over 65 pages of 50 by a plain GET** (`searchresults.aspx?order=date&…&pg=N`; no POST and no ViewState — those belong to the search form at `/jobsearch.aspx`, not to the browse route). **Every page states its window, so the walk is checked at each page**: the first index must be the pager's own arithmetic, and the total must not move. **And the 41 location counts the site states are the 41 the rows give** — the facets sum to 3 232, the stated total, so they PARTITION the board and «Lebanon» (1 955) and «Lebanon - Beirut» (916) are siblings, not parent and child. 3 232 distinct ids, 750 employers, filed 2026-06-24 → 2026-09-23; 33 featured; Lebanon 1 955, Beirut 916, Tripoli 63, Bekaa 36, and non-Lebanese postings — Iraq 31, Congo 29. Browse page 200 ×2 (110 865 B, md5 25e3856878b4); results page 200 ×2 (39 583 B, md5 5dab6fb7a558). Exercised 2026-09-23: `jobs --country-code LB` → **3 232 emitted, they agree, 41 of 41 places agree** · 2026-09-23 -->
 <!-- witness: the page's own window «A - B of T» on EVERY page, and the site's own count per location, both checked against the rows on every unfiltered run · 2026-09-23 -->

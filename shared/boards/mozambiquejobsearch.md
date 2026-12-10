@@ -5,6 +5,7 @@
 <!-- hosts: mozambiquejobsearch.com -->
 <!-- script: eritreajobsearch.py -->
 <!-- countries: MZ -->
+<!-- terms-read: personal-use · https://mozambiquejobsearch.com/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **FABRICATION SUSPECTED** — a node of a 32-host network (`fabricated-network.md`): 350 of 424 titles at one template, salaries in SSP (South Sudanese pound) against a JobPosting in `MT`; consigned (#1917), not established. **`eritreajobsearch.py jobs --host mz` read 424 of the 424 the counter states, two pages of 384, 2026-12-09 09:48:16–09:48:19Z.** · 2026-12-09 -->
 <!-- witness: the site's own counter `.job-count-number` (424 on 2026-12-09) · 2026-12-09 -->
 

@@ -60,6 +60,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
 from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.greatugandajobs.com"
@@ -89,6 +90,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "greatugandajobs", "host": "www.greatugandajobs.com", "by": "terms",
+           "clause": "the list of prohibited uses, (b)",
+           "says": "using or attempting to use engines, manual or automated software, tools, devices, agents, "
+                   "scripts robots or other means, devices, mechanisms or processes (including, but not limited to,"
+                   " browsers, spiders, robots, avatars or intelligent agents) to navigate, search, access, "
+                   "\"scrape,\" \"crawl,\" or \"spider\" any web pages or any Services provided on the Sites",
+           "note": "it excepts the site's own search engine and ordinary web browsers",
+           "at": "https://www.greatugandajobs.com/terms-and-conditions", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -99,6 +110,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

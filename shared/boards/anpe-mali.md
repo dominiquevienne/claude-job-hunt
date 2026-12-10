@@ -5,6 +5,7 @@
 <!-- hosts: anpe-mali.org -->
 <!-- script: anpemali.py -->
 <!-- countries: ML -->
+<!-- terms-read: none-found · https://anpe-mali.org/ · 2026-12-10 -->
 <!-- content: measured · **33 adverts listed over 4 of 4 pages, equal to the 33 of its job sitemap; 33 emitted, 0 expired, 0 undated, 0 unreadable** — `anpemali.py jobs`, 2026-12-09 10:58:13–10:59:27Z; on **26 of 33 the deadline written in the advert is EARLIER than its `validThrough`** (e.g. 31.12.2026 against 08.01.2027), so the text is always read · 2026-12-09 -->
 <!-- witness: the job sitemap `wp-sitemap-posts-job_listing-1.xml` (33 entries on 2026-12-09) · 2026-12-09 -->
 

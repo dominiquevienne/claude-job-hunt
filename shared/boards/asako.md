@@ -7,9 +7,27 @@
 <!-- host-forms: www.asako.mg -->
 <!-- host-forms-basis: read — every sitemap row and every card link is on `www.asako.mg`; `asako.py` names the host as a literal and refuses an ad address on any other · 2026-09-14 -->
 <!-- countries: MG -->
+<!-- terms-read: forbids-automation · https://www.asako.mg/conditions-utilisation · 2026-12-10 -->
 <!-- content: measured · rules read and certain (1 877 B, md5 ba46383a2cc3 — the SAME md5 as 2026-09-14: `Claude-User` keeps its own group, `Allow: /`, no Crawl-delay) — and the transport answers 200 on Vercel at `/emploi` (353 739 B, byte-identical twice, REDESIGNED: no «offres disponibles» anywhere, the count three times otherwise and `totalCount: 479` in its RSC flight, and its 20 cards are now real `<a href="/annonces/...">` links where 2026-09-12 recorded ZERO), at `/emploi/page/2` (204 801 B, the OLD template with «479 offres disponibles» intact and `/page/3` behind a server link), at `/sitemap.xml` (31 202 B, 361 rows and NOT ONE advertisement) and at `/sitemap-jobs.xml` (72 329 B, 479 rows of which 478 ads, lastmod 2026-09-18 … 2026-11-01) · 2026-11-02 03:17 UTC -->
 <!-- witness: `totalCount: 479` in the RSC flight of `/emploi` AND of `/emploi/page/2`, the structural witness the redesign did not move, beside «479 offres disponibles» still served on page 2 — and the two enumerators AGREE, which was checked and not assumed: the 40 ad links of pages 1–2 are ALL in `/sitemap-jobs.xml` (0 outside) and its 479 rows match the 479 the page states, so the sitemap is a witness and not a second population; `/emploi/page/N` is a measured fallback route; a page with no witness at all still exits 6 · 2026-11-02 -->
 <!-- route: http · 478 · 2026-11-02 -->
+<!-- terms: forbids-automation · the list of what is forbidden · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what is forbidden:
+
+> «Sont également interdits : l'accès au site ou à la CVthèque au moyen d'un robot, d'un script ou de tout autre outil automatisé»
+
+In English: also forbidden: access to the site or to the CV database by means of a robot, a script or any other automated tool.
+
+<https://www.asako.mg/conditions-utilisation>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.asako.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `asako.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 ## 2026-11-04 18:03:59Z — the refused row is GONE, which is not «repaired» (#1245)
 

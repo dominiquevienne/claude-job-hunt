@@ -6,9 +6,27 @@
 <!-- hosts-source: named by the Burkina Faso country page, rank consigned, 2026-09-04; its sitemap is declared on the third-party host `afriqueemplois.com` and the guard was taken there separately · 2026-09-07 -->
 <!-- script: emploisburkina.py -->
 <!-- countries: BF -->
+<!-- terms-read: forbids-automation · https://emploisburkina.bf/conditions-utilisation · 2026-12-10 -->
 <!-- content: indeterminate · remeasured 2026-09-08 09:01-09:07 UTC at 10 s spacing: of the 24 URLs the network attributes to this host, **4 serve a real `JobPosting`**, **7 redirect to the site root** (271 550 bytes each, identical), and **13 could not be read at all** — the host stopped accepting connections after the 11th request and never resumed. So the live count is **between 4 and 17**, and no single number describes it · 2026-09-08 -->
 <!-- witness: the site's own «2305 offres» on the root and `numberOfItems: 2305` in its CollectionPage JSON-LD (a category page: «165 offres d'emploi dans la catégorie», `numberOfItems: 165`), read by the declared client on 2026-09-14 10:47–10:53 UTC at 3 s spacing, 200 on every page asked (7 requests, no connection refused today); the pages carry 3–4 cards each, the rest of the list behind `/api/load-more?page=N&category=…` — `/api/` is refused in writing — and the «EXCLUSIF» cards behind a subscription modal; the network's job sitemaps on `afriqueemplois.com` (`sitemap-jobs.xml`, `sitemap-jobs-BF.xml`) answer 500, twice · 2026-09-14 · **`emploisburkina.py list` on 2026-09-14 11:1x UTC: «22 emitted from 6 page(s) (66 exclusive card(s) set aside — behind a subscription, never opened), the site states 2 305 — 2 283 short» — the pilot's reading of 11:0x UTC: a score of open advertisements is not nothing, and what closes is the route (a refused `/api/`, a paid subscription, a 500 sitemap), not the board** -->
 <!-- route: http · 22 · 2026-09-14 -->
+<!-- terms: forbids-automation · § 4.2 «Usages interdits» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4.2 «Usages interdits»:
+
+> «Utiliser des systèmes automatisés pour accéder au Site»
+
+In English: it is strictly forbidden to use automated systems to access the site.
+
+<https://emploisburkina.bf/conditions-utilisation>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.emploisburkina.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `emploisburkina.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **Burkina Faso had no card in this repository.** This one records a
 measurement that **stopped**, and why.

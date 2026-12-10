@@ -75,6 +75,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import EXIT_INDETERMINATE, empty_first_page
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.seychellesyp.com"
@@ -133,6 +134,15 @@ _PACE = Pace(HOST, own=3.0)   # `Crawl-delay: 10` binds the NAMED crawlers, not 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "seychellesyp", "host": "www.seychellesyp.com", "by": "terms",
+           "clause": "the list under «You must not»",
+           "says": "access Seychelles Business Directory Website through any automated means (including, without "
+                   "limitation, through the use of scripts or webcrawlers)",
+           "note": "the same text permits automated access by or on behalf of internet search engines, and no "
+                   "other; it also asks every reader to use the normal web interface",
+           "at": "https://www.seychellesyp.com/terms-of-use", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -156,6 +166,7 @@ def refuse_if_written_off(url):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

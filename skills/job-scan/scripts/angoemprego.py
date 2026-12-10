@@ -97,6 +97,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://angoemprego.com"
@@ -122,6 +123,16 @@ LDJSON = re.compile(
 RUN_CONTRACT = {"fields": ("url",), "sweep": ("list",)}
 
 
+REFUSED = {"board": "angoemprego", "host": "angoemprego.com", "by": "terms",
+           "clause": "the list of what is forbidden on the site",
+           "says": "Acessar ou de outra forma interagir com o nosso website utilizando um robot (bot), spider ou "
+                   "outros meios automatizados, excepto para o propósito de pesquisa ou indexação de motores de "
+                   "busca.",
+           "means": "accessing or otherwise interacting with the site using a robot (bot), spider or other "
+                    "automated means, except for search-engine search or indexing",
+           "at": "https://angoemprego.com/termos-condicoes-e-privacidade/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -132,6 +143,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     # An unknown is not a refusal: `not None` is `True` for both.

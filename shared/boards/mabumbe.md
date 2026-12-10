@@ -9,6 +9,24 @@
 <!-- witness: none — nothing was served. The site's own «44 156» (2026-09-02, `shared/plausible-and-false.md`) is a WordPress archive counter with expired advertisements inside it, cited there and not re-read here · **browser, 2026-09-14 10:04 UTC: `/jobs/` served to a connected tab without the interstitial — «44,393 jobs found», WordPress posts 15 a page, `/jobs/page/2/ … /3415/`, the last carrying 14; the count is the archive's (posts since the site began — tenders, notices and results among them), not a count of live advertisements; the ad page carries a WebPage / BreadcrumbList / WebSite / Organization graph and no JobPosting** · **the bound, one page, 10:16 UTC: page 1 of `/jobs/` holds 15 posts, every title dated «September 2026» (the cards render no `<time>`; the month lives in the title), 13 of them vacancies (a job at a named employer, or a recruitment digest of a named body — TIRA 9 posts, NSI 13, councils 59), 1 a tender, 1 a digest of other posts; the archive's 44 393 is the site's counter, the live fraction is what a walk stopped at the first older month yields** -->
 <!-- route: browser · 619 · 2026-09-20 -->
 
+## Refused by name since 2026-12-10: no request, no tab
+
+Read on 2026-12-10 at 18:16:17Z, `mabumbe.com/robots.txt` (200, 3 259 B) names both of our tokens and closes the whole site to them:
+
+```
+User-agent: ClaudeBot
+Disallow: /
+
+# AI Agents
+User-agent: Claude-User
+Disallow: /
+```
+
+On 2026-09-20 neither was named and `*` applied. The rule binds every route, the browser tab included, so the route
+of the `route:` line, measured that day, is closed. Only the user can cross it, in their own name, with
+`boards.mabumbe.override_robots: true` (`shared/setup.md` 5h). Without that line the board is skipped, and the scan
+report says why. What follows was measured before the change.
+
 **Tanzania's first host on a card.** *The rules open and the transport serves a
 challenge — two different kinds of «no», and the second is the one that
 decides here.* Measured 2026-09-11, 13:19–13:21 UTC, every fetch through
