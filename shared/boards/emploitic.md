@@ -41,8 +41,7 @@ GET <ad url>           → one JobPosting, plus __NEXT_DATA__
 
 ## The sitemap is the route here, and it is declared
 
-**The operator names it in its own rules file**, which is the most explicit
-permission there is, and it is current to the minute: newest `lastmod`
+**The operator names it in its own rules file**, and it is current to the minute: newest `lastmod`
 **2026-09-03T20:37**, minutes before this was written.
 
 **Read `jobivoire.md` beside this.** Its board publishes a sitemap too and it
