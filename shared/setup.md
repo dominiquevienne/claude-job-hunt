@@ -1304,6 +1304,7 @@ address and its date are on the card):
 | `gulftalent.md` | «Terms» |
 | `nationalevacaturebank.md` | the rules of conduct of DPG Media |
 | `hellowork.md` | § 9.2 |
+| `jobijoba-fr.md` | § 8.2 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
