@@ -1065,7 +1065,7 @@ board being covered and a card naming it.
 | BD Govt Job (Bangladesh) | `bdgovtjob.md` | **`bdgovtjob.py` (#2177, 2026-12-10): 137 running notices on 12 pages, 136 emitted with their closing days; a secondary source, so the institution is named.** |
 | Boss.az (Azerbaijan) | `bossaz.md` | **Off since 2026-12-10: refused in writing by the publisher, until the user writes `boards.bossaz.terms_acknowledged: true` (#2273).** **Adapter `bossaz.py` SHIPPED 2026-12-08 (#1817): the 129 category pages its server renders, merged — 477 of the 528 its search states**; no vacancy page, no description, no contact | — |
 | ƏMAS, e-social.gov.az (Azerbaijan) | `esocial-az.md` | **Measured 2026-12-08 (#1818): the certificate fails verification to our client; no tab, to be remeasured** | — |
-| eJob.az (Azerbaijan) | `ejob-az.md` | **Measured 2026-12-10: A general board — 1 990 adverts stated, about 30 a page, 67 pages, plain HTTP; ticket adapter #2286.** |
+| eJob.az (Azerbaijan) | `ejob-az.md` | **`ejobaz.py` (#2286, 2026-12-10): 1 987 adverts stated, the newest 3 pages by default, 63 of 63 emitted in the run made; its `validThrough` is a default and is not used.** |
 | JobSearch.az (Azerbaijan) | `jobsearch-az.md` | **Measured 2026-12-10: A general board — 30 adverts in the page, the rest loaded by script, plain HTTP; no total; ticket adapter #2287.** |
 | SmartJob.az (Azerbaijan) | `smartjob-az.md` | **Measured 2026-12-10: A general board — 775 adverts stated, 775 in its sitemap, `JobPosting` with both dates, plain HTTP; ticket adapter #2288.** |
 | Busy.az (Azerbaijan) | `busy-az.md` | **Measured 2026-12-10: A general board — 1 432 adverts stated; its terms refuse automated collection; ticket adapter #2293.** |
