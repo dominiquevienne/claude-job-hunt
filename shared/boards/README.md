@@ -345,6 +345,13 @@ board being covered and a card naming it.
 | Mihnati | `mihnati.md` | **Shipped.** Saudi Arabia. **Ten ads out of ten quote `PKR` on Saudi jobs** — a currency field that is not the country's |
 | Wadhefa | `wadhefa.md` | **Shipped 2026-12-09 (#1900).** Saudi Arabia (the Jordan page carried it). **The whole list on one page, 29 rows in ONE request, 24 inside the 60-day window** — `crawl-delay: 30`, so no advert is opened; the site writes no closing date, so `--max-age` 60 applies |
 | Sabbar, صبّار (Saudi Arabia) | `sabbar.md` | **Measured 2026-12-10: plain HTTP, 13 354 distinct adverts in its declared sitemap; ticket adapter #2091.** |
+| Ministry of Health, Oman: notices (Oman) | `moh-oman.md` | **Measured 2026-12-10: The health ministry's notices — nothing newer than 18 August 2025, vacancies mixed with result lists: 0 open vacancies established; ticket adapter #2239.** |
+| Ministry of Labour, Oman: job service (Oman) | `mol-oman.md` | **Measured 2026-12-10: The labour ministry's job service — both job pages answer «Request Rejected» with a 200 code: 0 adverts read; ticket adapter #2240.** |
+| Edarabia, jobs (Kuwait, Oman) | `edarabia-jobs.md` | **Measured 2026-12-10: Teaching jobs by country — «446 Jobs in Kuwait» and «75 Jobs in Oman» stated, 25 reachable on each, plain HTTP; ticket adapter #2237.** |
+| Wazaeef Plus (Kuwait, Qatar, Oman) | `wazaeef-plus.md` | **Measured 2026-12-10: An Arabic board with country editions — 287 adverts stated for Kuwait, 239 for Oman, plain HTTP; ticket adapter #2236.** |
+| 1QatarJobs (Qatar) | `1qatarjobs.md` | **Measured 2026-12-10: A local free-posting board — 23 adverts a page, 22 pages back to 2023, plain HTTP; no total; ticket adapter #2235.** |
+| Qatar Living Jobs (Qatar) | `qatarliving-jobs.md` | **Measured 2026-12-10: The local community site's jobs section — 248 results stated, 253 adverts in its sitemap, plain HTTP; ticket adapter #2238.** |
+| 1KuwaitJobs (Kuwait) | `1kuwaitjobs.md` | **Measured 2026-12-10: A local free-posting board — 23 adverts a page, 206 pages back to 2018, plain HTTP; no total; ticket adapter #2234.** |
 | Ewdifh, أي وظيفة (Saudi Arabia) | `ewdifh.md` | **Measured 2026-12-10: plain HTTP, 20 notices a page, jobs mixed with admissions and courses; ticket adapter #2092.** |
 | Jadarat, جدارات (Saudi Arabia) | `jadarat.md` | **Measured 2026-12-10: the national platform answers a firewall block to the client and to the browser; ticket adapter+blocked #2093.** |
 | Persmind (Saudi Arabia) | `persmind.md` | **Measured 2026-12-10: its rules name `Claude-User` and close the host; only a user-set `override_robots` would reopen it; ticket adapter #2094.** |
