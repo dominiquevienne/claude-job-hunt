@@ -5,6 +5,7 @@
 <!-- hosts: www.alo.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 10.12.2026, par OBJET et non par classe (§2 sexies), Q43 — its list is refused in writing by `robots.txt`: sorting, ajax and search paging (measured 2026-12-09); `override_robots`, set by the user, stays possible · 2026-12-10 -->
 <!-- content: measured · **the bare category `/obiavi/rabota/rabota-v-stranata-predlaga/` (200, 133 023 B, 18:35:47 UTC) carries the filters, the per-region counts and «Покажи обяви 3397», and 0 advert links; its script `/load.js?nc=…&from=listing` (the page's `<base href>` is the root; 200, 206 300 B, 18:37:03 UTC, read in read-only mode) is jQuery + Bootstrap + the site's code, with no list call; the only list addresses the page writes are its sort links `?order_by=…`, refused by `Disallow: /*?order_by=*`** · 2026-12-09 -->
 <!-- witness: the board's own «3397 обяви» on the bare category page; nothing emitted · 2026-12-09 -->
 
@@ -30,5 +31,9 @@ read**.
 A `route: none` line was written here on 2026-12-09 on the pilot's decision. **Taking a host out of
 the feasible belongs to the owner, per object**, as for `editus-lu.md`, so the line is withdrawn, at the
 pilot's own request. Every measure above stands, and so do the written `Disallow` lines: only an
-`override_robots` set by the user would reopen the list. The host stays in the feasible denominator,
-without an adapter, until the owner decides.
+`override_robots` set by the user would reopen the list. The host stayed in the feasible denominator,
+without an adapter, until the owner decided on 2026-12-10 (below).
+
+## The owner's decision: « sort du faisable »
+
+Decided by the owner on 2026-12-10 (Q43), relayed by the pilot, verbatim: « 24, 26, 28, 29, 37, 38, 43: je suis tes recommendations ». This host leaves the feasible — its list is refused in writing by `robots.txt`: sorting, ajax and search paging (measured 2026-12-09); `override_robots`, set by the user, stays possible. The decision bears on this OBJECT, not on a class; `override_robots`, set by the user, stays possible, and would reopen the list for that user.

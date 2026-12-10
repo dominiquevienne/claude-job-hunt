@@ -1,65 +1,34 @@
-# Not a board — Wantedly (`www.wantedly.com`, Japan): a business social network, by its own description, and why no adapter is built
+# Board measurement — Wantedly (`www.wantedly.com`, Japan): `/projects` is a list of recruitment adverts — **«187,702件の募集», on plain HTTP**
 
-<!-- verified: 2026-09-12 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.wantedly.com -->
 <!-- script: none -->
 <!-- countries: JP -->
-<!-- witness: none — this card reads the host's own words about itself (title, meta description, rules file) and builds nothing; no listing was walked and no count is claimed · 2026-09-12 -->
+<!-- content: measured · **`/projects` (200, 03:10:59 UTC, `bin/fetch-body.py`) lists 10 adverts a page under «187,702件の募集を掲載中», with a written pager; sorted by recency, pages 1 and 2 are in descending date order and share 0 ids. The total counts adverts posted, not adverts proven open** · 2026-12-10 -->
+<!-- witness: the site's own total, which moves between pages: 187 702, then 189 370 and 191 376 on the recency sort · 2026-12-10 -->
 
-**Wantedly is not a job board, and it says so on its front page**: *«共感で
-つながるビジネスSNS»* — a business social network that connects on
-sympathy — *«450万人のユーザーと40,000社が利用»*, 4.5 million users and
-40 000 companies. Read 2026-09-12 15:26 UTC with the declared client, the
-guard on the exact path first. *In the Japan reserve since 2026-09-01 as
-«open, no AI agent named, volume not established»; this card establishes
-what it is instead of a volume.*
+**This card was wrong until 2026-12-10.** On 2026-09-12 it said «not a board», from the site's description of
+itself as a business social network, and said `/projects` had not been walked. Walked, it is a list of
+recruitment adverts, each with a post, a company and an employment type.
 
-## What the host says, and what its rules say
+**The list:** robots `User-agent: *`, no rule on `/projects`, its pager or its adverts. The site's
+«新着» button, pressed once in a tab, leads to `/projects?new=true&page=1&order=recent`; that address then
+answers plain HTTP.
 
-```
-robots.txt        200, 880 B — `User-Agent: *`, 28 Disallow lines, every one an account, message, edit or `.js` supplement path
-                  (/users/*/edit, /messages, /bookmarked_projects, /projects/*/show_supplement.js …); no agent named; Sitemap: /sitemaps/sitemap.xml.gz
-identity("/")     http, claude-user — nothing binds either token
-GET /             200, 31 443 B — <title>Wantedly（ウォンテッドリー）共感でつながるビジネスSNS</title>
-                  meta description: «Wantedlyは、450万人のユーザーと40,000社が利用するビジネスSNS。共感を軸にした新しい挑戦との出会いや、学びの発信など組織の枠を超えた「つながり」が広がっていきます。»
-                  links: /signin_or_signup, /user/auth/facebook, /user/auth/google, the app stores, /projects.xml (a feed), sg. and en-jp. editions
-```
+**An advert** carries a `JobPosting`: title, company, `datePosted`, employment type, country. The one read
+has no closing date, and the list holds adverts published in 2024. Sweep by recency with a declared
+window.
 
-*The rules are open and the transport answers 200 to the declared client —
-nothing here is a refusal.* **The reason there is no adapter is the
-object, not the door.**
+**Traps:**
+- The default sort is a recommendation and repeats ids from page to page.
+- Employment types are mixed: mid-career, new graduates, side jobs, freelance, part-time, internships.
+  Internships are counted apart.
+- **An advert names team members. They are never emitted.**
+- `/projects/*/show_supplement.js` is refused in writing. The GraphQL gateway is not used.
+- `/projects.xml`, linked in September, answered 404.
 
-## Why no adapter
+**Ticket:** #2095 (adapter).
 
-**The unit Wantedly publishes is a company's «project» — a story and an
-invitation to «visit» — inside a signed-in social graph, not a vacancy
-with a title, a contract and a deadline.** Its own description names
-users and companies, not jobs. What the plugin sweeps is a board: a list
-of advertisements a candidate reads without an account and applies to
-through the employer. Wantedly's surface for a candidate is a profile,
-follows, messages and «visits», which its rules keep behind sign-in
-(`/messages`, `/user/*`, `/bookmarked_projects`) — *reading them would be
-reading a person's own account, which is `linkedin-profile`'s shape, not
-`job-scan`'s.*
-
-**So `/projects/` was not walked, on purpose**, and this card records the
-decision with the site's own words as its evidence. *A count of projects
-would be a count of stories, and it would enter the Atlas as if it were
-vacancies.*
-
-## What would change this
-
-- Wantedly publishing vacancies as vacancies — a public listing with a
-  count, titles and employers, outside the signed-in graph; the
-  `/projects.xml` feed the front page links to is the first thing to read
-  on that day;
-- or a decision that the plugin reads recruiting social networks — a
-  doctrine question, not a measurement.
-
-## What this card does not establish
-
-- **Anything about `/projects/`, `/projects.xml` or the sitemap** — not
-  read, by the pilot's instruction and by the reasoning above.
-- **The English and Singapore editions** (`en-jp.`, `sg.`) — the same
-  product, not measured.
+**Never:** an account, messages, profiles, a person's name. The English and Singapore editions were not
+measured.
