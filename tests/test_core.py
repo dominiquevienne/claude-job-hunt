@@ -29778,6 +29778,7 @@ class AnOldGeneralistWhosePagerStatesThePagesAndWhoseTelephoneBlockIsMaskedAndNe
         spec = importlib.util.spec_from_file_location("_eleman", os.path.join(SCRIPTS, "eleman.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.utc_today = lambda: datetime.date(2026, 9, 14)   # the day of the fixtures
         return mod
 
     def _card(self, slug, ident, title, employer, place, benefits="Yemek", urgent=False, tel=True, sal=True, highlighted=False):
