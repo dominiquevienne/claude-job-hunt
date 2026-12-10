@@ -33,7 +33,8 @@ not emitted.
 
 COUNTRY — the place is the Polish town an advert is filed under, even for a job in Austria. So:
 the country the title names (one only, and never for transport, where it may be the route); else
-`PL` when the site files the advert outside «Praca za granicą»; else None, counted.
+`PL` when the site files the advert outside «Praca za granicą» and the title quotes no pay in euros
+or francs and, in transport, no international haul; else None, counted.
 
 ADULT CONTENT (pilot, 2026-12-09) — counted apart and never emitted when the title says so
 explicitly; a title that only may be (hostess, club, massage by a woman) is emitted with
@@ -109,12 +110,13 @@ COUNTRIES = {
     "CZ": r"Czechy|Czechach", "SK": r"Słowacja|Słowacji", "IS": r"Islandia|Islandii", "LU": r"Luksemburg|Luksemburgu",
     "GR": r"Grecja|Grecji", "PL": r"w\s+Polsce"}
 COUNTRIES = {k: re.compile(r"\b(?:" + v + r")(?!\w)", re.I) for k, v in COUNTRIES.items()}
+FOREIGN_PAY = re.compile(r"€|\d\s*(?:euro?|chf)\b|\beuro?\s+(?:netto|brutto)", re.I)
 
 # An employer field that is a person: no mark of an organisation, and a first name (or a surname's
 # ending) among at most three words. The label is free text, so this is a net, not a proof.
 ORG = re.compile(r"sp[\s.,ó]*(?:z|k|j)\b|spółk|s\.\s?[ac]\b|\bs\.?a\.?$|\bgmbh|\bltd|\bfundacj|\bstowarzysz|\bzakład|\busług|\bfirma"
                  r"|\bgrupa|\bgroup|\bagencj|\bprac(?:a|y|ownia)\b|\bpolska\b|\bpoland|\bszko[łl]|\bprzedszk|\bszpital|\bhotel|\bserwis"
-                 r"|\bservice|\btrans|\bbud\b|\bstudio|\bsklep|\bgosp|\bcentrum|\bsalon|\bp\.?h\.?|\bf\.?h\.?|\bapt\b|\bhr\b", re.I)
+                 r"|\bservice|\btrans|\bbud\b|\bbau\b|\bmed\b|\bstudio|\bsklep|\bgosp|\bcentrum|\bsalon|\bp\.?h\.?|\bf\.?h\.?|\bapt\b|\bhr\b", re.I)
 FIRST = frozenset("""adam adrian agata agnieszka aleksander aleksandra alicja alina amelia andrzej andrii andrij anastazja aneta
 angelika ania anita anna antoni arek arkadiusz artur asia barbara bartek bartłomiej bartosz basia beata bernadeta bernadetta bogdan
 bogumiła bogusław bogusława bożena cezary cecylia czesław damian daniel danuta darek dariusz dawid dominik dominika dorota edward edyta
@@ -127,7 +129,10 @@ michał michal mikołaj milena mirek mirosław miroslaw mirosława monika natali
 oskar patrycja patryk paulina paweł pawel piotr przemek przemysław radek radosław rafał rafal renata robert roman ryszard sandra
 sebastian sergiusz sławek slawek sławomir slawomir stanisław stefan sylwia szymon tadeusz tamara teresa tetiana tomasz tomek urszula
 viktor volodymyr waldemar wanda wiesław wiesława wiktor wiktoria wioletta violetta witold władysław włodzimierz wojciech wojtek zbigniew
-zbyszek zdzisław zenon zofia zuzanna zygmunt żaneta ivan klaudiusz sylwester luiza eugeniusz eugenia andrew""".split())
+zbyszek zdzisław zenon zofia zuzanna zygmunt żaneta ivan klaudiusz sylwester luiza eugeniusz eugenia
+ada aga ala andruś anka błażej brajan czarek diana dmytro eliza ernest eryk hieronim iweta izka janek jaga judyta julita karina
+korneliusz leon leonid lotar lukas mikolaj miłosz olha pavlo piotrek przemo sabina teodor tomas victoria victor viktoriia wincenty
+zinovii""".split())
 SURNAME = re.compile(r"(?:ski|ska|cki|cka|dzki|dzka|wicz|czyk)$", re.I)
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
@@ -232,10 +237,14 @@ def posted(shown, today):
 
 
 def country(title, category):
+    """ISO-2 only where the advert establishes it. A pay quoted in euros or francs, or a cross-border
+    haul, contradicts the Polish town as the place of work: None."""
     named = {c for c, rx in COUNTRIES.items() if rx.search(title or "")}
     if named and category != TRANSPORT:
         return named.pop() if len(named) == 1 else None
-    if named or not category or category == ABROAD:
+    if named or not category or category == ABROAD or FOREIGN_PAY.search(title or ""):
+        return None
+    if category == TRANSPORT and re.search(r"mi[eę]dzynarod|zagrani|europ", title or "", re.I):
         return None
     return "PL"
 
@@ -256,11 +265,16 @@ def cards(page, today):
         title, t1 = scrub(raw)
         employer, t2 = scrub(g(EMPLOYER))
         took = ["title:" + t for t in t1] + ["employer:" + t for t in t2]
+        if employer == "[telephone withheld]":
+            employer = None   # some put the number itself in the field
         if is_person(employer):
             employer = None
             took.append("employer:name")
         url = a.group(1) if a else None
-        if url and PHONE_RE.search(re.sub(r"[^a-z0-9]+", " ", url.rsplit("/", 1)[1].rsplit(",", 1)[0])):
+        # the slug is cut from the title: the title's own numbers are looked for, since a slug's bare
+        # digits also read «141-135-136-111» (welding methods) or «01-12-26-2100» (a date and a pay)
+        if url and any(re.sub(r"\D", "", m.group(0))[-9:] in re.sub(r"\D", "", url.rsplit("/", 1)[1].rsplit(",", 1)[0])
+                       for m in PHONE_RE.finditer(raw) if not is_date(m.group(0))):
             url = None
             took.append("url:telephone")
         day = DAY.search(row)
