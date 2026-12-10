@@ -83875,7 +83875,8 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         mod = self._mod()
         B = mod.BASE
         pages = {B + mod.FIRST: self.PAGER + self.PIN + self.CONSULTANCY + self.JOB,
-                 B + mod.PAGE.format(2): self.PAGER + self._row("45001") + self._row("45002"),
+                 B + mod.PAGE.format(2): self.PAGER + self._row("45001") + self._row("45002")
+                 + '<tr><td class="tdclass1"><a href="emploi-societe-45003_short.html">x</a></td><td>y</td></tr>',
                  B + mod.PAGE.format(3): self.PAGER + self._row("45002") + self._row("44932")}
         code, recs, err, sent = self._run(mod, pages)
         self.assertEqual(sent, [B + mod.FIRST, B + mod.PAGE.format(2), B + mod.PAGE.format(3)])
@@ -83883,7 +83884,8 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         self.assertEqual([r["id"] for r in recs], ["45397", "45396", "45001", "45002", "44932"])
         self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
         self.assertIn("3 page(s) read, 0 unread; 5 distinct advert(s), newest id 45397, posted 2026-12-09 → 2026-12-09; "
-                      "1 titled as a consultancy (emitted, `kind`); **5 emitted**.", err)
+                      "1 titled as a consultancy (emitted, `kind`); set aside: 1 advert(s) pinned inside an HTML comment "
+                      "(not shown, not read), 1 job row(s) with fewer than 5 cells; **5 emitted**.", err)
         self.assertEqual(code, 0)
 
     def test_a_page_that_adds_nothing_ends_the_walk(self):
