@@ -57,6 +57,7 @@ from _ldjson import absent_reason, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 from _ua import UA
 from _zero import empty_first_page
 
@@ -80,6 +81,13 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
 
 
+REFUSED = {"board": "landing-jobs", "host": "landing.jobs", "by": "terms", "clause": "(vii)",
+           "says": "Use, support or develop software, devices, scripts, robots or any other means or processes to access, "
+                   "monitor, scrape or copy the Platform, including profiles, contacts or other data, or create or "
+                   "otherwise drive inauthentic engagement",
+           "at": "http://landing.jobs/tos", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -90,6 +98,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
