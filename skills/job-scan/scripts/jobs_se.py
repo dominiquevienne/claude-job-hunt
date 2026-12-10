@@ -12,16 +12,16 @@ no search filter, and never the tenders' section `/upphandlingar`.
 THE ROUTE
 
 `/lediga-jobb` states «16497 annonser» (2026-12-10 07:53Z), shows 20 cards a page and writes its
-next page with `rel="next"` and its last page in the pager (825). **The list is not strictly in date
-order**: its last page mixes days of 2025, so the walk never stops on an old card; it reads to the
-last page the pages name. About 30 minutes at 2 s.
+last page in the pager (825). The walk reads to the last page the pages name, about 30 minutes at
+2 s. It came out newest first on 2026-12-10, with no exception in 16 497 cards; the site does not
+promise that order, so the walk never stops on an old card. `--pages N` is the user's own stop.
 
 THE WINDOW. The card gives the day the advert was published and no deadline, and more than half
 the list is months old. Adverts older than `--max-age` days (60) are counted and not emitted;
 `--max-age 0` emits them all.
 
 `--details N` opens the first N adverts the run would emit, 2 s each, and adds four fields. The whole
-board that way is hours, so **a plain `list` opens none, and its records then carry no `same_as`:
+board that way is about nine hours, so **a plain `list` opens none, and its records then carry no `same_as`:
 it is unread, not denied.**
 - `aggregated_from`: the host the advert's own apply button names. Jobs.se relays other sites;
   that link is never opened.
@@ -35,7 +35,10 @@ it is unread, not denied.**
   says «Vara»**, a municipality whose name is also the Swedish for «to be». Counted and printed,
   never corrected, never used to decide anything. `place` stays what the card shows.
 
-NEVER EMITTED: the description, which carries recruiters' names and telephones (#75).
+NEVER EMITTED: the description, which carries recruiters' names and telephones (#75). A telephone or
+an e-mail written in a title is withheld and declared (`contacts_withheld`), and taken out of the
+address too, which repeats the title: the site finds the advert by the 13 hex digits that end it.
+Scholarships, on a title that says «stipendium», are counted apart.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -46,6 +49,7 @@ import html as htmlmod
 import json
 import re
 import sys
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -55,6 +59,8 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _withheld
+from _withheld import is_date, taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobs.se"
@@ -73,6 +79,10 @@ META = re.compile(r'<div class="meta">(.*?)</div>', re.S)
 SPAN = re.compile(r"<span>(.*?)</span>", re.S)
 POSTED = re.compile(r'<span class="age">\s*(\d{4}-\d{2}-\d{2})\s*</span>')
 PAGER = re.compile(r'href="(?:https://jobs\.se)?/lediga-jobb\?page=(\d+)"')
+GRANT = re.compile(r"stipendi(?:um|er|et)\b", re.I)       # not «stipendiehandläggare», a post
+MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# neither the middle of «2026-03-30-2027-03-31» nor of «20 000 - 40 000»
+PHONE = _withheld.phone(r"(?<!\d-)(?:\+46|0046|0[1-9])[\d\s()/\-]{6,}\d")
 EMPTY = "Inga annonser matchar"
 APPLY = re.compile(r'<a class="btn[^"]*"[^>]*href="([^"]+)"[^>]*>\s*Ansök')
 AF = re.compile(r"https?://(?:www\.)?arbetsformedlingen\.se/platsbanken/annonser/(\d+)(?:[/?#].*)?")
@@ -81,10 +91,10 @@ VARBI = re.compile(r"https?://((?!www\.)[a-z0-9-]+\.varbi\.com)/(?:[^?#]*/)?jobI
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop). The last four
-# exist only on an advert `--details` opened, and `same_as` only where the link writes an id.
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop). The two
+# `withheld` keys exist only where a title held a contact. The last four exist only on an advert `--details` opened, and `same_as` only where the link writes an id.
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "place", "employment", "category", "posted",
-        "closes", "advert_place", "aggregated_from", "same_as")
+        "contacts_withheld", "withheld_fields", "closes", "advert_place", "aggregated_from", "same_as")
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
@@ -140,6 +150,11 @@ def day(s):
         return None
 
 
+def scrub(s):
+    s = MAIL.sub("[e-mail withheld]", s)
+    return PHONE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]", s)
+
+
 def country(place):
     """SE where the card says «Sverige» or a Swedish county («… län»); otherwise not established."""
     return "SE" if place and (place == "Sverige" or place.endswith(" län")) else None
@@ -162,12 +177,24 @@ def cards(page):
         spans = [text(s) for s in SPAN.findall(m.group(1))] if m else []
         place, rest = (spans[0] if spans else "") or None, [s for s in spans[1:] if s]
         posted = day(p.group(1)) if p else None
+        title, path = scrub(text(t.group(2))), t.group(1)
+        took = taken(title)
+        if took:                                           # the slug repeats the title: the id alone finds the advert
+            path = f"/jobb/{slug(title)}-{j.group(1)}"
         out.append({"source": "jobs_se", "country": country(place), "ledger_id": f"jobs_se:{j.group(1)}", "id": j.group(1),
-                    "url": BASE + t.group(1), "title": text(t.group(2)), "employer": (text(e.group(1)) if e else "") or None,
+                    "url": BASE + path, "title": title, "employer": (text(e.group(1)) if e else "") or None,
                     "place": place, "employment": next((s for s in rest if s in EMPLOYMENT), None),
                     "category": next((s for s in rest if s not in EMPLOYMENT), None),
                     "posted": posted.isoformat() if posted else None})
+        if withheld_a_contact(took):
+            out[-1].update(contacts_withheld=True, withheld_fields=took)
     return out, tenders, misread
+
+
+def slug(title):
+    """The title's words as the site's slugs write them, without what was withheld."""
+    s = unicodedata.normalize("NFKD", re.sub(r"\[[^\]]* withheld\]", " ", title).lower())
+    return re.sub(r"[^a-z0-9]+", "-", s.encode("ascii", "ignore").decode()).strip("-") or "annons"
 
 
 def same_as(link):
@@ -237,6 +264,9 @@ def cmd_list(a, get=None, today=None):
                 c["repeats"] += 1
                 continue
             seen.add(rec["id"])
+            if GRANT.search(rec["title"]):
+                c["grants"] += 1
+                continue
             if rec["posted"] is None:
                 c["undated"] += 1
             elif cut and day(rec["posted"]) < cut:
@@ -260,6 +290,7 @@ def cmd_list(a, get=None, today=None):
                     if rec["closes"] and day(rec["closes"]) < today:
                         c["closed"] += 1
                         continue
+            c["withheld"] += "contacts_withheld" in rec
             c["vara"] += is_vara(rec["place"])
             c["sverige"] += rec["place"] == "Sverige"
             c["no_country"] += rec["country"] is None
@@ -279,9 +310,9 @@ def cmd_list(a, get=None, today=None):
          + (f"; STOPPED by {stop}, the rest was not read" if stop else "")
          + f". Read {len(seen)} distinct adverts ({c['repeats']} repeats inside the walk); **{c['emitted']} emitted**; set aside: "
          + (f"{c['old']} published before {cut} (--max-age {a.max_age})" if cut else "none for age (--max-age 0)")
-         + f", {c['closed']} closed by their own deadline, {c['tenders']} tender(s), {c['misread']} card(s) misread. "
+         + f", {c['closed']} closed by their own deadline, {c['tenders']} tender(s), {c['grants']} scholarship(s), {c['misread']} card(s) misread. "
          f"Of the emitted: {c['undated']} undated, {c['no_country']} with no country established, {c['no_employer']} with no employer, "
-         f"{c['sverige']} whose place is only «Sverige», {c['vara']} whose card says «Vara».")
+         f"{c['sverige']} whose place is only «Sverige», {c['vara']} whose card says «Vara», {c['withheld']} with a contact withheld from the title.")
     if c["opened"] or c["unopened"]:
         top, times = next(((d, k) for d, k in closing.most_common() if d), (None, 0))
         note(f"a SAMPLE: the first {c['opened'] + c['unopened']} adverts in the window were opened, {c['unopened']} of them unread. "

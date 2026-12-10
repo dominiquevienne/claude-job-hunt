@@ -99,7 +99,7 @@ class JobsSeWalksTheListAndTakesASourceIdOnlyFromTheApplyLink(unittest.TestCase)
         self.assertEqual(code, 0)
         self.assertEqual([r.get("same_as") for r in recs], ["platsbanken:31818843", "varbi:stockholmsstad.varbi.com:907924", None])
         self.assertNotIn("same_as", recs[2])
-        self.assertEqual(tuple(recs[0]), mod.KEEP)
+        self.assertEqual(tuple(recs[0]), mod.KEEP[:11] + mod.KEEP[13:])
         self.assertEqual([r["aggregated_from"] for r in recs], ["arbetsformedlingen.se", "stockholmsstad.varbi.com", "linkedin.com"])
         self.assertEqual([r["closes"] for r in recs], [None, "2026-12-27", None])
         self.assertEqual((recs[2]["place"], recs[2]["advert_place"]), ("Sverige", "Vara, Västra Götalands län"))
@@ -204,7 +204,7 @@ class JobsSeWalksTheListAndTakesASourceIdOnlyFromTheApplyLink(unittest.TestCase)
         abroad = self.VARA.replace("</svg>Sverige", "</svg>Oslo")
         code, recs, err, _ = self._run(mod, {"/lediga-jobb": self._page(self.AF, tender, abroad)})
         self.assertEqual((code, [r["country"] for r in recs]), (0, ["SE", None]))
-        self.assertIn("1 tender(s), 0 card(s) misread", err)
+        self.assertIn("1 tender(s), 0 scholarship(s), 0 card(s) misread", err)
         self.assertIn("1 with no country established", err)
         changed = self.STAD.replace("<h3>", "<h4>")
         code, recs, err, _ = self._run(mod, {"/lediga-jobb": self._page(self.AF, changed)})
@@ -222,6 +222,30 @@ class JobsSeWalksTheListAndTakesASourceIdOnlyFromTheApplyLink(unittest.TestCase)
         _, recs, err, _ = self._run(mod, pages, limit=1)
         self.assertEqual(len(recs), 1)
         self.assertIn("STOPPED by --limit 1", err)
+
+    def test_a_contact_in_a_title_leaves_neither_by_the_title_nor_by_the_address_and_is_declared(self):
+        mod = self._mod()                        # the shape of a live title of 2026-12-10, with a synthetic number
+        tel = self.AF.replace("Handledare &quot;Solna&quot;", "Taxi förare Uber &amp; Bolt 0700000000").replace("handledare-solna-", "taxi-forare-uber-bolt-0700000000-")
+        dates = self.STAD.replace("(vikariat) 75-100%", "Uppdragsperiod 2026-03-30-2027-03-31")
+        pay = self.VARA.replace("Vittra Landborgen</a>", "(20 000 - 40 000:-/mån)</a>")
+        code, recs, err, _ = self._run(mod, {"/lediga-jobb": self._page(tel, dates, pay)})
+        self.assertEqual(code, 0)
+        self.assertEqual((recs[0]["title"], recs[0]["url"]), ("Taxi förare Uber & Bolt [telephone withheld]",
+                                                              "https://jobs.se/jobb/taxi-forare-uber-bolt-6b15081b8cce5"))
+        self.assertEqual((recs[0]["contacts_withheld"], recs[0]["withheld_fields"]), (True, ["telephone"]))
+        self.assertNotIn("0700000000", json.dumps(recs))
+        self.assertTrue(recs[1]["title"].endswith("2026-03-30-2027-03-31") and recs[2]["title"].endswith("(20 000 - 40 000:-/mån)"))
+        self.assertNotIn("contacts_withheld", recs[1])
+        self.assertIn("1 with a contact withheld from the title", err)
+        self.assertEqual(mod.scrub("Skriv till prov@example.se"), "Skriv till [e-mail withheld]")
+
+    def test_a_scholarship_is_counted_apart_and_the_officer_who_handles_them_is_a_post(self):
+        mod = self._mod()
+        grant = self.STAD.replace("Sjöstadsskolan söker en engagerad kurator (vikariat) 75-100%", "Stipendium för Utlandsstudier")   # a live title
+        post = self.VARA.replace("Vi söker lärare i matematik och NO för år 7-9 till Vittra Landborgen", "Stipendiehandläggare")
+        code, recs, err, _ = self._run(mod, {"/lediga-jobb": self._page(self.AF, grant, post)})
+        self.assertEqual((code, [r["title"] for r in recs]), (0, ['Handledare "Solna"', "Stipendiehandläggare"]))
+        self.assertIn("1 scholarship(s)", err)
 
     def test_the_gate_asks_the_rules_first_then_refuses_every_shape_but_the_three(self):
         mod = self._mod(gate=True)
