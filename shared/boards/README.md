@@ -897,7 +897,7 @@ board being covered and a card naming it.
 | Belmeta (Belarus) | `belmeta.md` | **Measured 2026-12-08: an aggregator, «95 387 вакансий»; `Disallow: /vacansii*` and a listing at `/вакансии/Беларусь` (Cyrillic), covered by the rule's intent — not read** | — |
 | ANOFM, mediere.anofm.ro (Romania) | `anofm-ro.md` | **Adapter `anofm.py` SHIPPED 2026-12-08 (#1785): the public employment service's vacancy API, 250 a page — 8 785 offers read = the API's total, 40 881 positions = the page's figure**; no advert page, no contact | — |
 | eJobs (Romania) | `ejobs-ro.md` | **Measured 2026-12-08 (#1786): 403 to our client, served to a tab — 400 adverts read on the 10 pages the rules allow, against «15874 Joburi»**; route browser | — |
-| Jobnet (Denmark) | `jobnet-dk.md` | **Measured 2026-12-08 (#1789): the public employment service's API answers 401 to our client and 200 with `X-CSRF: 1` — 21 376 adverts; whether to send the header is a question to the pilot** | — |
+| Jobnet (Denmark) | `jobnet-dk.md` | **Shipped 2026-12-10 (#1789), `jobnet_dk.py`: the public employment service — 20 486 emitted from 21 002 adverts read, the site states 21 002.** One list stops at 10 000 in silence, so it is cut by the site's own occupation facets. `--query` and `--region` read one search. The fixed header `X-CSRF: 1` is sent by the owner's ruling. | `jobnet_dk.py` |
 | Töötukassa (Estonia) | `tootukassa.md` | **Adapter `tootukassa.py` SHIPPED 2026-12-08 (#1791): the public employment service's job-offer sitemap — 1 394 offers, title from the address; the list's API is refused in writing**; no employer, no place | — |
 | CVVP, cvvp.nva.gov.lv (Latvia) | `cvvp-lv.md` | **Adapter `cvvp.py` SHIPPED 2026-12-08 (#1792): the State Employment Agency's vacancy view, walked to its end — 3 242 vacancies**; no street, no farm, no vacancy page | — |
 | VisiDarbi — an aggregator (Latvia) | `visidarbi.md` | **Measured 2026-12-09, adapter to build (#1977).** «11516 vakances», 17 adverts server-rendered, no pager in the HTML; find the data address first. |
@@ -2675,7 +2675,7 @@ none of them yielded a board. Recorded so nobody repeats the work.
 | :-- | :-- | :-- |
 | Portugal | IEFP | `netemprego.gov.pt` does not resolve (DNS); `iefponline.iefp.pt` answers 302, and its offers path a 404 |
 | Netherlands | UWV | `werk.nl` — every path redirects to `login.werk.nl`, Oracle Access Manager SSO |
-| Denmark | Jobnet / STAR | `job.jobnet.dk` redirects to `jobnet.dk`, which serves a **NemLog-in** error page — national identity |
+| Denmark | Jobnet / STAR | `job.jobnet.dk` redirects to `jobnet.dk`, which serves a **NemLog-in** error page — national identity. **Reopened: shipped 2026-12-10 as `jobnet_dk.py` (#1789), through the list address its public search page calls** |
 | United Kingdom | DWP *Find a job* | Serves a `/waf_failover/` page **as HTTP 200**, including on `/robots.txt` |
 | Poland | praca.gov.pl | `oferty.praca.gov.pl` serves a `/TSPD/` script and `bobcmn` — F5 Shape anti-bot |
 | Finland | Työmarkkinatori | `robots.txt`: **`Disallow: /api/`** and `Disallow: /*/api/`. Explicit, and obeyed |
