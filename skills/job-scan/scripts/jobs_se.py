@@ -29,7 +29,8 @@ it is unread, not denied.**
   `arbetsformedlingen.se/platsbanken/annonser/<id>`, `varbi:<tenant host>:<jobID>` for a Varbi
   tenant, the forms `platsbanken.py` and `varbi.py` write. Never from a title.
 - `closes`: the advert's `validThrough`. A passed one sets the advert aside. **The site writes one
-  same day, 2027-01-17, on many adverts of different employers**: the run prints the commonest day.
+  same day, 2027-01-17, on old adverts of different employers** (7 of 8 opened from 2025 and
+  2026-02, on 2026-12-10): a filler by its look, kept as written; the run prints the commonest day.
 - `advert_place`: the place the advert's JSON-LD gives. **Where the card says only «Sverige», it often
   says «Vara»**, a municipality whose name is also the Swedish for «to be». Counted and printed,
   never corrected, never used to decide anything. `place` stays what the card shows.
