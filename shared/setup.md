@@ -1352,7 +1352,7 @@ address and its date are on the card):
 | `hosco.md` | § 4 |
 | `emploitic.md` | the list of what is forbidden to users |
 | `jobberman.md` | § 22 |
-| `posao-hr.md` | article 10 |
+| `posao-hr.md` | article 10, with a penalty of 5 000 euros; held |
 | `ess-gov-si.md` | «Splošni pogoji» |
 | `karriere-at.md` | the terms for applicants |
 | `jobteaser-fr.md` | preamble of the members' terms |

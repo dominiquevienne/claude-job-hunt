@@ -149,6 +149,12 @@ Every card carries the result in its header:
 | `none-found` | the site links no terms; the address is the page that was searched |
 | `unreadable` | the terms exist and did not answer: read them in a tab before any script |
 
+**A clause that sets a sum of money for automated access** (a penalty for each query, a contractual penalty, a fine) closes the
+board completely: `"held"` in its script's `REFUSED`, so that the user's own line does not open it either. The sentence with its
+sum goes in `says`, word for word. Tell the pilot session the same day: whether the user may go past such a clause is a question
+put to the owner (Q51, 2026-12-10). Found so far: CV Keskus and both CV Market sites, 10 000 euros for each query; Posao.hr,
+5 000 euros. Search every text for it, in its own language.
+
 This is not `terms:`, which is written only for a board the owner allows with a disclaimer (`shared/setup.md` §5j).
 Cards older than the rule are listed in `tests/terms-backlog.txt`, which may only shrink. `tests/test_terms_read.py`
 fails a new card without the line, and a script behind a clause that forbids it.

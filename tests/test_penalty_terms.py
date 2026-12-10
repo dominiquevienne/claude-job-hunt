@@ -1,5 +1,6 @@
-"""CV Market's three sites set 10 000 euros for each automatic query (article 2.10, read 2026-12-10): `cvmarket.py`
-sends nothing to any of them, whatever the user wrote, and quotes the sentence of the site it was asked for (#2273)."""
+"""Four boards whose terms set a sum of money for automated access, read 2026-12-10 (#2273): CV Market's three sites,
+10 000 euros for each query, and Posao.hr, 5 000 euros. Nothing is sent to them, whatever the user wrote, and each is
+quoted in its own words, the sum included."""
 
 import contextlib
 import importlib.util
@@ -18,9 +19,11 @@ SITES = {"lt": ("cvmarket-lt", "www.cvmarket.lt", "automatinius tyrimus be žmon
          "ee": ("cvkeskus", "www.cvkeskus.ee", "automaatseid päringuid", "leppetrahvi 10 000 eurot iga rikkumise eest")}
 
 
-class ThreeSitesWithAPenaltyStayOff(unittest.TestCase):
+class _Held(unittest.TestCase):
+    SCRIPT = None
+
     def setUp(self):
-        spec = importlib.util.spec_from_file_location("_cvmarket_held", os.path.join(SCRIPTS, "cvmarket.py"))
+        spec = importlib.util.spec_from_file_location("_held_under_test", os.path.join(SCRIPTS, self.SCRIPT))
         self.mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.mod)
         self.reached = []
@@ -31,18 +34,22 @@ class ThreeSitesWithAPenaltyStayOff(unittest.TestCase):
             setattr(_refusal, name, value)
         self.addCleanup(setattr, sys, "argv", sys.argv)
 
-    def run_site(self, site):
-        sys.argv, err = ["cvmarket.py", "list", "--site", site], io.StringIO()
+    def run_list(self, *argv):
+        sys.argv, err = [self.SCRIPT, "list", *argv], io.StringIO()
         with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as e:
             self.mod.main()
         return e.exception.code, err.getvalue()
+
+
+class ThreeSitesWithAPenaltyStayOff(_Held):
+    SCRIPT = "cvmarket.py"
 
     def test_nothing_is_sent_to_any_of_the_three_whatever_the_user_wrote(self):
         self.assertEqual(sorted(self.mod.SITES), sorted(SITES), "a site was added: read its terms, then add it here")
         for self.line in (None, "true", "false"):
             for site, (board, host, _ban, _penalty) in SITES.items():
                 with self.subTest(site, line=self.line):
-                    code, err = self.run_site(site)
+                    code, err = self.run_list("--site", site)
                     self.assertEqual((code, self.reached), (7, []), err)
                     self.assertIn(f"[{board}] {_refusal.STOPPED} — {host} refuses", err)
                     self.assertIn("stays off whatever config.yml says", err)
@@ -51,7 +58,7 @@ class ThreeSitesWithAPenaltyStayOff(unittest.TestCase):
         self.line = None
         for site, (_board, host, ban, penalty) in SITES.items():
             with self.subTest(site):
-                _code, err = self.run_site(site)
+                _code, err = self.run_list("--site", site)
                 says = err.split("«")[1].split("»")[0]
                 self.assertIn(ban, says)
                 self.assertIn(penalty, says)
@@ -68,6 +75,19 @@ class ThreeSitesWithAPenaltyStayOff(unittest.TestCase):
         for board, host, _ban, _penalty in SITES.values():
             self.assertIn(f"`{board}` stays off whatever the answer", said)
             self.assertIn(f"https://{host}/agreements.php", said)
+
+
+class PosaoHrStaysOff(_Held):
+    SCRIPT = "posao_hr.py"
+
+    def test_nothing_is_sent_whatever_the_user_wrote_and_the_sum_is_said(self):
+        for self.line in (None, "true", "false"):
+            with self.subTest(self.line):
+                code, err = self.run_list()
+                self.assertEqual((code, self.reached), (7, []), err)
+                self.assertIn(f"[posao-hr] {_refusal.STOPPED} — www.posao.hr refuses", err)
+                self.assertIn("a contractual penalty in the amount of EUR 5,000 against that user", err.split("«")[1].split("»")[0])
+                self.assertIn("stays off whatever config.yml says", err)
 
 
 if __name__ == "__main__":
