@@ -46,6 +46,7 @@ from _decode import decode_body
 from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _site import declare
 from _ua import UA
 from _withheld import phone
 import _gated  # #1607: redirects follow only where the rules allow the target
@@ -66,7 +67,7 @@ CET = datetime.timezone(datetime.timedelta(hours=1))       # the board's day, an
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop), beside what `declare` says left them.
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "region", "fields", "employment_as_shown", "kind", "posted",
         "closes")
 
@@ -205,7 +206,7 @@ def cmd_list(a, get=None, today=None):
         n["no_close"] += rec["closes"] is None
         for k in ("posted", "closes"):
             rec[k] = rec[k].isoformat() if rec[k] else None
-        print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
+        print(json.dumps(declare({k: rec.get(k) for k in KEEP}), ensure_ascii=False))
         n["emitted"] += 1
     left = len(urls) - n["opened"]
     note(f"the sitemap names {len(urls)} advert(s), closed ones included: {n['opened']} opened"
