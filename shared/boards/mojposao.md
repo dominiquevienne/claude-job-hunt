@@ -5,6 +5,7 @@
 <!-- hosts: mojposao.hr, www.mojposao.hr, www.moj-posao.net -->
 <!-- script: mojposao.py -->
 <!-- countries: HR -->
+<!-- terms-read: no-clause · https://mojposao.hr/info/uvjeti-koristenja · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1446): `mojposao.py --portal hr` calls `https://www.mojposao.hr/api/proxy/jobs/search?page=N` with `x-app: mojposao.hr` (the header the front sends; the Bosnian instance is `mojposao-ba.md`). 15:25 UTC: `total: 1136` over 12 pages, 1 136 distinct ids emitted — equal — and the search page's own store (`__NUXT_DATA__`, `totalItems`) states 1 136 the same minute. Zagreb first among the places, Kaufland Hrvatska first among employers; 6 jobs carry `organization: "incognito"` — an employer kept anonymous, emitted with `employer_hidden`. The six `sitemap-job-*.xml` (259 531 addresses) are an archive and are not read. Rules 559 B: `Crawl-delay: 1`, a few `?source=` variants refused** · 2026-12-07 -->
 <!-- witness: the API's own `total` against the distinct ids emitted, and the search page's `totalItems` against the API — 1 136 = 1 136 = 1 136 on 2026-12-07 15:25 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1446.** Measured 15:22–15:30 UTC by the declared

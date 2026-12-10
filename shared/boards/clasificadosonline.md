@@ -7,6 +7,7 @@
 <!-- host-forms: www.clasificadosonline.com -->
 <!-- host-forms-basis: read — `clasificadosonline.py:HOST`, a single literal · 2026-09-14 -->
 <!-- countries: PR -->
+<!-- terms-read: no-clause · https://www.clasificadosonline.com/TermsofService.asp · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 13:19:39 UTC: `/Empleos/Listing.asp` displays «1 al 30 de 3000 empleos en Puerto Rico», without a challenge; our client gets a bare 403 on the same address (#2258)** · 2026-12-10 -->
 <!-- witness: the list's own «1 al 30 de 3000 empleos en Puerto Rico», read in the tab · 2026-12-10 -->
 <!-- route: browser · 30 · 2026-12-10 -->

@@ -7,6 +7,7 @@
 <!-- host-forms: ph.jobslin.com -->
 <!-- host-forms-basis: read — `jobslin.py` builds `<cc>.jobslin.com` from `--host` (ph by default); every link the listing writes is root-relative on the sub-host, and only `ph` was exercised on the day · 2026-09-14 -->
 <!-- countries: PH -->
+<!-- terms-read: no-clause · https://ph.jobslin.com/terms-conditions · 2026-12-10 -->
 <!-- content: measured · **«1 - 12 of 16,072 Job Vacancies» stated by `ph.jobslin.com/job-offers`, 36 emitted over 3 of 1 340 pages of 12 — bounded by request, at the `Crawl-delay: 2` the host writes** — read by the declared client through plain GETs, 00:10 UTC; page 2 «13 - 24 of 16,072», page 3 «25 - 36», every heading checked; 13 of the 36 are the operator's «Premium» placements, kept and flagged; 28 of the 36 print a monthly salary in ₱, one weekly, 7 none; the hub `www.jobslin.com` is a country chooser with 0 advertisements (21 sub-hosts — `my`, `sg`, `au`, `ke`, `gh` … — the same template by the operator's word, each to be measured before its card claims it); the rules — the Cloudflare managed block naming `ClaudeBot`, `*` open with a Content-Signal, reopened by the doctrine of 2026-09-07; **the ad is a JobPosting, no contact on either page on the day, the description scrubbed of e-mails all the same** · 2026-09-14 -->
 <!-- witness: the listing's own «a - b of N Job Vacancies», read on every page of every walk and printed beside the emitted count; a page whose heading does not start where asked is a fault, not a page; a bounded walk says so and is never «short» · 2026-09-14 -->
 

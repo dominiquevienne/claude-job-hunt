@@ -4,6 +4,7 @@
 <!-- hosts: employtt.gov.tt -->
 <!-- script: employtt.py -->
 <!-- countries: TT -->
+<!-- terms-read: personal-use · https://employtt.gov.tt/terms · 2026-12-10 -->
 
 The Ministry of Labour's national employment service. **No key, no cookie, no
 browser, no endpoint** — every advertisement is in the served HTML of one page.

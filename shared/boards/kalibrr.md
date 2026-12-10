@@ -5,6 +5,7 @@
 <!-- hosts: www.kalibrr.com -->
 <!-- script: kalibrr.py -->
 <!-- countries: ID PH -->
+<!-- terms-read: personal-use · https://www.kalibrr.com/terms · 2026-12-10 -->
 South-East Asia's private board, and **one adapter for two countries**:
 **1 116 Indonesian and 777 Philippine ads, measured 2026-09-08 09:39:32 UTC**.
 Public JSON, **no key, no cookie, no account, no browser** — *but see the access

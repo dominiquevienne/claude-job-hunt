@@ -7,6 +7,7 @@
 <!-- host-forms: www.net-empregos.com -->
 <!-- host-forms-basis: read — `netempregos.py:HOST`, a single literal; the apex `net-empregos.com` redirects its `robots.txt` to `www` and is never built · 2026-09-11 -->
 <!-- countries: PT -->
+<!-- terms-read: no-clause · https://www.net-empregos.com/politica-privacidade.asp · 2026-12-10 -->
 <!-- content: measured · 5 000 advertisement URLs in the declared `Sitemap.asp` (one per line, 5 000 distinct ids, md5 stable across two reads) and 1 000 `<item>` in the declared `rss.asp`, the 1 000 most recent with the employer on 1 000 of 1 000 — both are the feeds' own caps, not the board's size, which the site states nowhere read (`netempregos.py list` / `netempregos.py feed`) · 2026-09-11 -->
 <!-- witness: second route of the same operator — RSS ∩ Sitemap = 1 000 of 1 000: every RSS link is in the sitemap. That corroborates the feed's addresses, NOT a total; no second source states the board's size, and four of the seven declared feeds serve the home page · 2026-09-11 -->
 

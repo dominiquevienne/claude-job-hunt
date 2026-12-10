@@ -5,6 +5,7 @@
 <!-- hosts: topdev.vn, www.topdev.vn -->
 <!-- script: topdev.py -->
 <!-- countries: VN -->
+<!-- terms-read: no-clause · https://topdev.vn/term-of-services · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (2 190 B, Cloudflare's managed block naming `ClaudeBot`, `*` open bar eight operator paths; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/viec-lam/tim-kiem` states «Tuyển dụng 4942 việc làm lương cao [Update 13/9/2026]», `/sitemap-jobs.xml` is an index of 249 `en` and 249 `vi` pages of 20 `<loc>` (page 1 en = vi by id, page 249 has 20), every `<lastmod>` the day of the read; a `JobPosting` JSON-LD on the advertisement page with salary in VND, the country as `VN`, and `identifier.value` = the employer's id — the full `en` walk of 2026-09-13 10:36:08–10:44:31 UTC: 4 980 `<loc>` over the 249 pages, **4 525 distinct ids** (455 repeats across pages), «4 525 emitted, site states 4 942 — 417 short» · 2026-09-13 -->
 <!-- witness: the search page's own «Tuyển dụng N việc làm», dated by the site («[Update 13/9/2026]»), printed by the adapter beside its distinct count after a full walk — «4 525 emitted, site states 4 942 — 417 short» on 2026-09-13 10:44 UTC: two numbers, and the 417 is the result, not a defect; a bounded walk is a lower bound and is not compared -->
 

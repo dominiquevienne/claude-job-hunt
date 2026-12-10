@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `merorojgari.py:BASE` is a literal and the nine children are numbered from it, no host substituted · 2026-09-07 -->
 <!-- script: merorojgari.py -->
 <!-- countries: NP -->
+<!-- terms-read: no-clause · https://merorojgari.com/terms-and-conditions/ · 2026-12-10 -->
 <!-- content: measured · 583 advertisements counted in 3 of the 9 `job_listing-sitemap*.xml` (200 + 200 + 183), all 583 under `/job/`; on a sample spread across the files, 3 of 3 that carry a `JobPosting` are LIVE and 1 of 4 carries none · 2026-09-07 -->
 <!-- witness: none found — the site serves no total, and the index's nine files carry a `lastmod` that is EARLIER than the advertisements they list · 2026-09-07 -->
 

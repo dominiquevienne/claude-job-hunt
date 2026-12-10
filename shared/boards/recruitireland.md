@@ -5,6 +5,7 @@
 <!-- hosts: www.recruitireland.com -->
 <!-- script: recruitireland.py -->
 <!-- countries: IE -->
+<!-- terms-read: no-clause · https://www.recruitireland.com/legal · 2026-12-10 -->
 <!-- content: measured · **`recruitireland.py list`, 2026-12-10 07:59:07–08:01:19Z (one run after the other for the three boards of the 60-day cut), exit 0: 21 pages, 0 unread; 298 distinct, all that the pages show; 97 posted more than 60 days ago, set aside; 201 emitted; the page states «309 jobs found».** Before the cut: **`recruitireland.py list`, 2026-12-09 20:13:14–20:15:00Z, exit 0: 22 pages read as the pager wrote them, 0 unread; 308 distinct, 0 repeated, 0 unread cards; the pages show 308 distinct adverts (save links); 308 emitted; the page states «321 jobs found».** A first run at 2 s (20:09:40–20:10:23Z) drew HTTP 429 on pages 15 and 16. Earlier measurement (#2011, ab): `/search/jobs` 200, 312 354 B, 16:54:10Z, Claude-User, no challenge · 2026-12-10 -->
 <!-- witness: the board's own «321 jobs found» — 13 more than its pages show; «309» against 298 on 2026-12-10 · 2026-12-10 -->
 
