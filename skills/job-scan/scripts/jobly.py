@@ -87,7 +87,7 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\[email(?:\s| |&#160;)*prot
 # Finnish 044-7866005 · 040 123 4567 · +358 40 123 4567 — and Hungarian +36 1 808 8376 · 06 30 123 4567 · 06-30-123-4567 · 0630/1234567
 PHONE_RE = re.compile(r"(?<![\d+])(?:(?:\+36|06)[\s /-]?\(?\d{1,2}\)?[\s /-]?\d{3}[\s /-]?\d{3,4}|(?:\+358[\s ]?\(?0?\)?[\s ]?|0)\d{1,3}[\s -]?\)?\d{2,4}[\s -]?\d{2,4}(?:[\s -]?\d{1,3})?)(?!\d)")
 CARD_RE = re.compile(r'<article id="node-(\d+)"\s+about="(/[^"]+)"(.*?)</article>', re.S)
-TITLE_RE = re.compile(r'<h2 class="node__title">\s*<a[^>]*>(.*?)</a>', re.S)
+TITLE_RE = re.compile(r'<h2 class="node__title[^"]*">\s*<a[^>]*>(.*?)</a>', re.S)
 DATE_RE = re.compile(r'<span class="date">\s*(\d{2}\.\d{2}\.\d{4})')
 ORG_RE = re.compile(r'<span class="recruiter-company-profile-job-organization">(.*?)</span>', re.S)
 LOC_RE = re.compile(r'<div class="location">\s*<span>(.*?)</span>', re.S)

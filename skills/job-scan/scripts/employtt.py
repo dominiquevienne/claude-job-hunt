@@ -242,7 +242,8 @@ def field(block, cls):
                   r'\b[^"]*"[^>]*>(.*?)</', block, re.S)
     if not m:
         return None
-    value = unescape_fully(re.sub(r"<[^>]+>", " ", m.group(1)))
+    # the tags go twice: an employer reads «Ministry …&lt;br&gt;Immigration Division», a tag only once unescaped
+    value = re.sub(r"<[a-zA-Z/][^>]*>", " ", unescape_fully(re.sub(r"<[^>]+>", " ", m.group(1))))
     value = re.sub(r"\s+", " ", value).strip()
     return value or None
 

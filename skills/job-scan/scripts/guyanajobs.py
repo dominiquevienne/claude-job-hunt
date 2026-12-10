@@ -189,6 +189,8 @@ def entries(xml):
 
 
 # which member an address came from, mapped to what that member HOLDS
+# two addresses of the post member that are no vacancy: the archive page and the site's own offer to employers
+NOT_A_FLYER = re.compile(r"^https?://[^/]+/(?:blog|post-jobs-in-guyana)/?$")
 MEMBER_KIND = {"job_listing-sitemap.xml": "job", "post-sitemap.xml": "flyer"}
 
 
@@ -332,7 +334,7 @@ def cmd_sitemap(a):
                 continue
             if k == "job" and shape_of(u) != "job":
                 continue
-            if k == "flyer" and shape_of(u) != "flat":
+            if k == "flyer" and (shape_of(u) != "flat" or NOT_A_FLYER.match(u)):
                 continue
             gardes += 1
             slug = (JOB_RE.match(u) or FLYER_RE.match(u)).group(1)
