@@ -1317,6 +1317,7 @@ address and its date are on the card):
 | `anefa.md` | § 6 |
 | `jobup.md` | article 7 |
 | `jobs-ch.md` | article 7 |
+| `job-room.md` | comment in robots.txt |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
