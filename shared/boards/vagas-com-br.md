@@ -5,6 +5,7 @@
 <!-- hosts: www.vagas.com.br -->
 <!-- script: vagas.py -->
 <!-- countries: BR -->
+<!-- terms-read: no-clause · https://www.vagas.com.br/candidatos/termos-de-uso · 2026-12-10 -->
 <!-- content: measured · `/vagas-de-recepcionista` states «266» in its `<h1>`, 40 cards a page, `<link rel='next' href='?pagina=2'>`; page 2 brought 40 more, distinct; `/vagas-de-analista-de-sistemas-em-sao-paulo` states 67. Each advert page carries a JSON-LD `JobPosting` with `datePosted` and `validThrough` (e.g. 2026-08-18 → 2026-12-16). Live run 21:10:24–21:10:35Z: 5 of 5 emitted, each `validThrough` today or later (2026-12-09 to 2027-01-08) · 2026-12-08 -->
 <!-- witness: the search page's own `<h1>` total («67 vagas de emprego para analista de sistemas») · 2026-12-08 -->
 

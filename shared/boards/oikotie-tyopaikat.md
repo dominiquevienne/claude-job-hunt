@@ -5,6 +5,7 @@
 <!-- hosts: tyopaikat.oikotie.fi -->
 <!-- script: none -->
 <!-- countries: FI -->
+<!-- terms-read: personal-use · https://www.oikotie.fi/kayttoehdot/ · 2026-12-10 -->
 <!-- content: measured · **the board is closed, and the page says so**: `https://tyopaikat.oikotie.fi/` answers 200, 17 499 B, `md5 c48048a9e001` twice (02:01:0x UTC, the same to the byte as the country page's read of 2026-09-13 17:01) — a Vite SPA shell saved from `localhost:5173` whose rendered body reads «Oikotie Työpaikat on sulkeutunut. Suuret kiitokset kaikille työnhakijoille, yrityksille ja kumppaneille näistä upeista vuosista.» («Oikotie Työpaikat has closed. Many thanks to all job-seekers, companies and partners for these wonderful years»), then the group's property links (asunnot, toimitilat, Tori, Qasa …); the client bundle (175 107 B) names no data route; `/robots.txt` is a 301 to the same shell (an absence of rules since #283); `www.oikotie.fi/tyopaikat` is a 301 to `/404`; `www.oikotie.fi/` a 301 to `asunnot.oikotie.fi` — read by the declared client · 2026-09-14 -->
 <!-- witness: none — there is no list and no count; the measurement is the closure notice itself, read twice at the same fingerprint · 2026-09-14 -->
 <!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3 => exclure. Plus disponible ») — measured: the board no longer exists — its only page is a closure notice; there is nothing for a script or a browser to render (#404: a script that yields nothing does not count) · 2026-09-14 -->

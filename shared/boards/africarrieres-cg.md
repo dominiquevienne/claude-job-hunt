@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: CG -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --country CG` reads `https://africarrieres.com/congo/fr/emplois` (2026-12-09 16:33:35–16:34:15Z, exit 0): 39 distinct offers over 2 pages, the list states 39, equal, 39 emitted, 0 closed; every record's JobPosting writes `addressCountry` CG.** Valid through 2026-12-11 → 2027-02-05. · 2026-12-09 -->
 <!-- witness: the list's own «N» against the distinct offers read — equal on 2026-12-09 · 2026-12-09 -->
 

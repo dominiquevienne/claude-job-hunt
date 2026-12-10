@@ -5,6 +5,7 @@
 <!-- hosts: www.jobs.ge -->
 <!-- script: jobsge.py -->
 <!-- countries: GE -->
+<!-- terms-read: none-found · https://www.jobs.ge/ · 2026-12-10 -->
 
 **The rules, read again on 2026-12-10 at 18:16:37Z** (`www.jobs.ge/robots.txt`): the file now names `ClaudeBot`, with seven other crawlers, and refuses it everything. `Claude-User` is not named and falls
 under `*`, which closes `/admin/` and `/data/clients/` and asks `Crawl-delay: 5`; the script sends that name. The 54-byte file

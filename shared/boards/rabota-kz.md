@@ -5,6 +5,7 @@
 <!-- hosts: rabota.kz -->
 <!-- script: rabotakz.py -->
 <!-- countries: KZ -->
+<!-- terms-read: no-clause · https://rabota.kz/pages/terms · 2026-12-10 -->
 <!-- content: measured · **`rabotakz.py list` walked `/job/list?page=1..396` on 2026-12-08 20:43:22–21:00:43 UTC: 7 474 distinct vacancies emitted, no repeat, and 420 index entries carrying no record (`fromMongo: null`), counted and never emitted** — title, city, experience, `posted` and `updated` on all 7 474; employer on 7 462; pay floor on 6 477 (KZT 6 725, USD 87, RUB 33, EUR 23, none printed 606); expiry on 315; 63 cities, Алматы 3 818, Астана 1 692 · 2026-12-08 -->
 <!-- witness: the list state's own `count` (7 894), compared with the rows emitted plus the index entries that carry no record — 7 474 + 420 = 7 894, read in full; page 395 brought 14 rows and page 396 none, twice, ten seconds apart · 2026-12-08 -->
 

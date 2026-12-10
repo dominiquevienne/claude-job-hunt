@@ -5,6 +5,7 @@
 <!-- hosts: www.cypruswork.com, cypruswork.com -->
 <!-- script: cypruswork.py -->
 <!-- countries: CY -->
+<!-- terms-read: no-clause · https://www.cypruswork.com/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 13:19:52 UTC: `/jobs/` lists 20 adverts and states «1398 Jobs in Cyprus», without a challenge; our client gets Cloudflare's block page, 403 (#2258)** · 2026-12-10 -->
 <!-- witness: the listing's `<h1>1398 Jobs in Cyprus</h1>`, beside 20 distinct `/job/<id>` links · 2026-12-10 -->
 <!-- route: browser · 20 · 2026-12-10 -->

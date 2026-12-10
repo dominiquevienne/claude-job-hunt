@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: SN -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --section senegal/fr` reads `https://africarrieres.com/senegal/fr/emplois` (2026-12-10 07:20:46–07:23:18Z, exit 0): 143 distinct offers over 8 pages, the list states 143, equal, 143 emitted, 0 closed; every record's JobPosting writes `addressCountry` SN.** Valid through 2026-12-11 → 2027-02-06. · 2026-12-10 -->
 <!-- witness: the list's own count against the distinct offers read — equal on 2026-12-10 · 2026-12-10 -->
 

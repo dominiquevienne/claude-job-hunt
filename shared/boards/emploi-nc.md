@@ -5,6 +5,7 @@
 <!-- hosts: emploi.nc -->
 <!-- script: emploinc.py -->
 <!-- countries: NC -->
+<!-- terms-read: no-clause · https://emploi.nc/cgu · 2026-12-10 -->
 <!-- content: measured · **2026-12-08 09:16:27Z: `emploinc.py jobs` read 13 pages of `/offers/search` (`?page=N`, the application's own pager; rules `Allow: /`) — 123 offers against «123 résultats trouvés», 0 unreadable; 60 CDI, 49 CDD, 9 contrats aidés; 99 name their employer, 24 «Anonyme». Title, employer, commune, contract, publication, start and closing dates. The 2026-12-07 reading «no offer in the HTML» was of the home page; the search page renders its offers on the server.** · 2026-12-08 -->
 <!-- witness: «123 résultats trouvés. Page 1 sur 13» on `/offers/search` · 2026-12-08 -->
 **Found by the New Caledonia search of #1381 (a country never searched) — the

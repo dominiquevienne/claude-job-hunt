@@ -7,6 +7,7 @@
 <!-- host-forms: type.jp -->
 <!-- host-forms-basis: read — `typejp.py:BASE`, a single literal; addresses come from the sitemap as served · 2026-09-12 -->
 <!-- countries: JP -->
+<!-- terms-read: personal-use · https://type.jp/help/category_14.html · 2026-12-10 -->
 <!-- content: measured · 2 335 distinct advertisement ids in `sitemaps-job-detail.xml` (2 335 `<loc>`, every `<lastmod>` the one stamp `2026-09-12`), against **2 715 summed over the 11 category counts the home page states** («IT・Webエンジニア（1005件）» …) — an upper bound, since an advertisement may sit in several categories; `typejp.py sitemap` at 09:25 UTC · 2026-09-12 -->
 <!-- witness: second source on a related quantity — the home page's per-category counts, 2 715 summed over 11 categories, printed beside the sitemap's 2 335 and named as a sum with overlap (an upper bound), never as «the board states» · 2026-09-12 -->
 

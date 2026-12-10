@@ -5,6 +5,7 @@
 <!-- hosts: cvconnect.la -->
 <!-- script: cvconnect.py -->
 <!-- countries: LA -->
+<!-- terms-read: none-found · https://cvconnect.la/ · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`) on `/` and on `/search_jobs.php`, writes NO Crawl-delay (2 s are ours) and declares no sitemap; `/` and `/search_jobs.php` return the SAME body to the byte (26 044 B, md5 1fe44106c0c7); the page that carries its adverts stated 4 on 2026-09-26 — it stated 7 on 2026-09-17, so this count moves about 40 % a week and every figure here carries its date; pages 2 and 3 state «of all 1700 jobs» and carry nothing at all; ids 2519, 2548, 2552, 2565** · 2026-09-26 -->
 <!-- witness: 4 emitted against 4 stated by the page that CARRIES them; the «1700» of the empty pages is printed by the run and never used · 2026-09-26 -->

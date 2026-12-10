@@ -5,6 +5,7 @@
 <!-- hosts: jobs.govt.nz -->
 <!-- script: jobsgovtnz.py -->
 <!-- countries: NZ -->
+<!-- terms-read: no-clause · https://jobs.govt.nz/portal/copyright.html · 2026-12-10 -->
 <!-- content: measured · **`jobsgovtnz.py list` read the results and 68 further sets through the page's own form on 2026-12-08 21:38:53–21:44:58 UTC: 1 366 distinct vacancies, no repeat** — title, agency, place, contract, date listed and closing date on all 1 366; pay on 210 (the other rows print `<MIN_SAL_PA>` placeholders); 58 agencies, Health New Zealand – Te Whatu Ora first (Lakes 124, Southern 120, Auckland 109); 63 places, Auckland 296 · 2026-12-08 -->
 <!-- witness: the page's own «Results 1 to 20 of N», compared with the distinct rows read — 1 366 of 1 366, read in full (a first run at 21:30:35–21:36:44 read 1 364 of 1 364 with one repeat: the list moved by one row under the walk) · 2026-12-08 -->
 

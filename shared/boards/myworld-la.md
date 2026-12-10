@@ -5,6 +5,7 @@
 <!-- hosts: laos.myworld-careers.com -->
 <!-- script: myworldla.py -->
 <!-- countries: LA -->
+<!-- terms-read: no-clause · https://laos.myworld-careers.com/terms-and-conditions/ · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`), writes NO Crawl-delay (2 s are ours) and NAMES `https://laos.myworld-careers.com/sitemap.xml`, which answers 200, 37 086 B — 179 `<loc>`, every one with a `lastmod`, of which 44 adverts under `/jobs/`; `/jobs` answers 200, 25 137 B and carries NO advert link, which is why the sitemap is the route; each advert carries a `JobPosting` JSON-LD beside a second `WebSite` block, and its `baseSalary.currency` reads GBP on a salary the same object prints in LAK** · 2026-09-27 -->
 <!-- witness: 44 adverts named by the site's own sitemap against the emitted count; the walk's invariant is emitted + unreachable == named · 2026-09-27 -->

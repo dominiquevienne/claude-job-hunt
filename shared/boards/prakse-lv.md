@@ -5,6 +5,7 @@
 <!-- hosts: www.prakse.lv -->
 <!-- script: prakse_lv.py -->
 <!-- countries: LV -->
+<!-- terms-read: no-clause · https://www.prakse.lv/terms-conditions · 2026-12-10 -->
 <!-- content: measured · **`prakse_lv.py list`, 2026-12-09 17:00:49–17:01:03Z, exit 0: 7 pages (`/vacancy/list`, then `/vacancies/2…7`; the 7th added no new id), 0 unread, 129 distinct, the list states 129 — equal; 0 past their date; 129 emitted — by the board's own type, Internship 96, Work 33.** Each page holds 25 list cards, then a «Recommended vacancies» block of 10 that is cut off (ab's «33 adverts» counted the distinct ids of both). · 2026-12-09 -->
 <!-- witness: the board's own «129» · 2026-12-09 -->
 

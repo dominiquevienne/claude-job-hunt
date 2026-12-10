@@ -7,6 +7,7 @@
 <!-- host-forms: www.hondutrabajos.com -->
 <!-- host-forms-basis: read — `hondutrabajos.py:HOST`, a single literal · 2026-09-14 -->
 <!-- countries: HN -->
+<!-- terms-read: no-clause · https://www.hondutrabajos.com/terminos · 2026-12-10 -->
 <!-- content: measured · 120 read and 120 emitted over the first 10 pages by `hondutrabajos.py list` (08:21–08:22 UTC), none older than 60 days; the site states 5 380 and 449 pages; title, employer, department and contract on 120 of 120, modality on 116, experience on 98; the last page (449, read once) holds ads «hace 11 meses»; one ad read · 2026-12-10 -->
 <!-- content: measured · **3 989 emitted over 335 pages by `hondutrabajos.py list --all` (00:58–01:14 UTC, 17 minutes at 3 s), the site states 4 017 — 28 short, exit 6: a live list that moved under the walk (4 017 → 4 018 during it; page 2 read again 21 minutes later had shifted by exactly one ad; the same page read twice 4 s apart is identical in set and order; the last page holds 10 = 4 018 − 334 × 12, exactly); 3 989 distinct keys, an employer on every row, a modality on 3 272; one ad read** · 2026-09-14 -->
 <!-- witness: the list's own «+N ofertas laborales activas en Honduras» (2026-09-14: 4 017, and the pager's last page 335 × 12 agrees), read on the first page and printed beside the emitted count — «N emitted over P page(s), site states N — equal», exit 6 on a gap; the banner «Más de 115 vacantes activas» is a hand-written floor, printed and not compared; the default walk is bounded (`--pages 10`) and says so, `--all` walks to the count · 2026-09-14 -->

@@ -5,6 +5,7 @@
 <!-- hosts: www.jobthai.com -->
 <!-- script: jobthai.py -->
 <!-- countries: TH -->
+<!-- terms-read: no-clause · https://www.jobthai.com/th/terms-of-service-jobseeker · 2026-12-10 -->
 <!-- content: measured · **`jobthai.py list` read `/th/jobs` on 2026-12-08 17:18:36 UTC: 20 rows from the page's Apollo state, `total` 47 616** — title, employer, district and province, type, pay and date on all 20; a declared sample: `?page=2` is served page 1, and the next pages come from `api.jobthai.com`, `Disallow: /` · 2026-12-08 -->
 <!-- witness: the state's own `total` (47 616) printed beside the 20, compared with nothing; the `jobdetail` sitemap names 48 475 advert addresses (not read by the adapter) · 2026-12-08 -->
 

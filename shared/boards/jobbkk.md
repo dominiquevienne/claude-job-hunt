@@ -5,6 +5,7 @@
 <!-- hosts: www.jobbkk.com -->
 <!-- script: jobbkk.py -->
 <!-- countries: TH -->
+<!-- terms-read: no-clause · https://www.jobbkk.com/policy/term_condition_jobseeker · 2026-12-10 -->
 <!-- content: measured · the page's own `jobListReducer` store declares `total` per query — **33 732 for the empty keyword (08:21 UTC), 3 585 for `engineer`, 144 for `โปรแกรมเมอร์`, of which 144 emitted over 7 pages (`jobbkk.py search --keyword "โปรแกรมเมอร์"`, 2026-12-10 08:28:54–08:29:12 UTC)**; 25 a page · 2026-12-10 -->
 <!-- witness: second source on the same quantity — the board's `total` in its store, printed beside every count («144 emitted … board states 144»); 0 for a keyword that matches nothing, and the page then carries 25 `suggest` cards that are not results · 2026-12-10 -->
 Thailand's largest board by volume, and **the first Thai adapter here**. Plain

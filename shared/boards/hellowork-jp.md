@@ -7,6 +7,7 @@
 <!-- host-forms: www.hellowork.mhlw.go.jp -->
 <!-- host-forms-basis: read — `hellowork_jp.py:HOST`, a single literal; every address the site writes carries `www.` (the root's links, the detail addresses) · 2026-09-13 -->
 <!-- countries: JP -->
+<!-- terms-read: no-clause · https://www.hellowork.mhlw.go.jp/info/terms.html · 2026-12-10 -->
 <!-- content: measured · **«検索結果 1082197件» stated by the site for 一般 (general) with no filter, 30 cards a page** — read by the declared client through the form's own POST, 17:04 UTC; a Tokyo filter (`todohukenHidden=13`) states 102 981; Tokyo + «ｐｙｔｈｏｎ» states 33 and **`hellowork_jp.py search --pref 13 --word python` emitted 33 over 2 pages — equal** (17:14 UTC); no rules file (404 — an absence, a knowledge), no Crawl-delay, 3 s is the adapter's own; not `hellowork.com`, the French board of `hellowork.py` · 2026-09-13 -->
 <!-- witness: the page's own «検索結果 N件 中 a～b件», read on every page of every walk and printed beside the emitted count («33 emitted over 2 page(s), site states 33 — equal»); a bounded walk says so and is never «short»; the whole inventory is never walked (36 000 pages of 30) · 2026-09-13 -->
 

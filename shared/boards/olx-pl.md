@@ -5,9 +5,13 @@
 <!-- hosts: www.olx.pl, olx.pl -->
 <!-- script: none -->
 <!-- countries: PL -->
+<!-- terms-read: competing-use · https://pomoc.olx.pl/olxplhelp/s/article/aktualny-regulamin-V32-olx · 2026-12-10 -->
 <!-- content: measured · **a browser tab is served — `/praca/` 200, 52 advertisement links a page, the page states «Znaleźliśmy ponad 1000 ogłoszeń» (a floor, not a count) and its pager stops at 25 (page 26 redirects to page 1); the 40 top-level category links on the same page carry counts summing to 83 725 — a sum of categories, an upper bound, not the board's size**; the declared client gets a 403 (919 B, md5 moving) on the same path; tab 16:27 UTC · 2026-09-13 -->
 <!-- witness: the page's own «ponad 1000» and pager (25 × 52), read on the page and on page 25 and 26 by `fetch()`; the category counts are the site's own per-category figures, summed here — a bound · 2026-09-13 -->
 <!-- route: browser · 1000 · 2026-09-13 -->
+
+**Terms of use**, read on 2026-12-10: «Zabrania się jakiegokolwiek agregowania i przetwarzania danych oraz innych informacji dostępnych w Serwisie w celu ich dalszego udostępniania osobom trzecim w ramach innych serwisów internetowych jak i poza Internetem.» Aggregating is forbidden for passing the data on to third parties. This plugin passes nothing on: one person reads the adverts for their own search. The sentence before it forbids any use of the content without written consent, and names no automatic means. Read in a tab.
+
 **In the #222 candidate list from the Poland country page as a «403
 to the plain client, browser not measured».** *A measurement and not an
 adapter, and a short one: the guard closed the question at the rules

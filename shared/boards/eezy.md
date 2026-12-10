@@ -7,6 +7,7 @@
 <!-- host-forms: tyopaikat.eezy.fi -->
 <!-- host-forms-basis: read — every card links `https://tyopaikat.eezy.fi/tyopaikat/<id>/`; `eezy.py` names the host as a literal and refuses an ad address on any other · 2026-12-10 -->
 <!-- countries: FI -->
+<!-- terms-read: none-found · https://tyopaikat.eezy.fi/ · 2026-12-10 -->
 <!-- content: measured · **`/tyopaikat/` and `/tyopaikat/?page=N` carry 12 cards each in the HTML and state the number of results, «Suodata työpaikkoja (263)». `eezy.py list`, 2026-12-10 08:25:28–08:26:14 UTC: 262 emitted over 22 pages, 263 stated, 1 set aside — no closing date and posted on 2026-06-22.** The card: address, title, employer, field, places, working time, contract, closing date; no posting date. The ad carries a JSON-LD JobPosting and a «Yhteyshenkilö» block (name, e-mail, telephone) that is never emitted; the client withheld where the site writes «Eezy» or `confidential` in its place, 172 of 262 · 2026-12-10 -->
 <!-- witness: the listing's own number of results, printed beside every walk («262 emitted over 22 page(s); the listing states 263 — every one accounted for»); a page without that number, or with one and no card, exits 6 · 2026-12-10 -->
 

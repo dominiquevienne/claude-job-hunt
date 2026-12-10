@@ -7,6 +7,7 @@
 <!-- host-forms: vrabotuvanje.com.mk -->
 <!-- host-forms-basis: read — `vrabotuvanje.py:BASE`, a single literal, the apex; `www.` is named in `hosts:` because the sitemap index declares its children there and `ad --url` accepts it, but the script fetches the apex only (both forms serve the same rules, guard taken on both, 2026-09-12) · 2026-09-12 -->
 <!-- countries: MK -->
+<!-- terms-read: no-clause · https://vrabotuvanje.com.mk/info/%D1%83%D1%81%D0%BB%D0%BE%D0%B2%D0%B8-%D0%B7%D0%B0-%D0%BA%D0%BE%D1%80%D0%B8%D1%81%D1%82%D0%B5%D1%9A%D0%B5 · 2026-12-10 -->
 <!-- content: measured · 698 distinct advertisement ids over 7 pages of `/api/proxy/jobs/search` with `x-app: vrabotuvanje.com.mk`, **and the envelope states `total: 698` — equal**; all 698 `isActive`, published 2026-04-24 → 2026-09-11; `vrabotuvanje.py search` at 11:14 UTC · 2026-09-12 -->
 <!-- witness: the board's own `total` in the search envelope, printed beside the distinct count in the same run («698 emitted, board states 698 (x-app: vrabotuvanje.com.mk) — equal»; «k short» when they part) — and the negative control: the same URL WITHOUT the header states 2 006, in Croatian · 2026-09-12 -->
 

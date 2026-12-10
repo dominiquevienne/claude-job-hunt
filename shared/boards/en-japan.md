@@ -7,6 +7,7 @@
 <!-- host-forms: employment.en-japan.com -->
 <!-- host-forms-basis: read — `enjapan.py:BASE`, a single literal; the sitemap index and its job file address the same host · 2026-09-12 -->
 <!-- countries: JP -->
+<!-- terms-read: no-clause · https://employment.en-japan.com/info/membership/ · 2026-12-10 -->
 <!-- content: measured · 10 811 distinct advertisement ids in `sitemap_work_0001.xml.gz` (10 811 `/desc_<id>/`, `<lastmod>` on all, 2025-12-22 → 2026-09-11), **against «求人数 125248 件！ 2026年9月10日 更新» on the front page — 114 437 short, and both are printed: the file is the subset the site publishes to crawlers, the front page counts its whole store**; `enjapan.py sitemap` at 15:29 UTC · 2026-09-12 -->
 <!-- witness: the site's own «求人数 N 件» on the front page, read in the same run and printed beside the file's count — not as an equality to reach but as the other question; the file's `<lastmod>` are real dates (1 331 in September, 3 479 in August) · 2026-09-12 -->
 

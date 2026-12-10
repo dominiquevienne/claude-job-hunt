@@ -7,6 +7,7 @@
 <!-- host-forms: toptalent.co -->
 <!-- host-forms-basis: read — `toptalent.py:HOST`, a single literal; `www.` is accepted on an ad URL · 2026-09-14 -->
 <!-- countries: TR -->
+<!-- terms-read: no-clause · https://toptalent.co/sartlar-ve-kosullar · 2026-12-10 -->
 <!-- content: measured · **9 emitted over 1 page by `toptalent.py list --all` (03:05 UTC), the sitemap lists 9 ad pages — equal; the loader's page 2 answers six bytes, a page size of 50 or 100 the same nine; every card carries a title, an employer, a place and a «Son N Gün» badge; one ad read, its recruiter address withheld** · 2026-09-14 -->
 <!-- witness: the site states no count in words — its sitemap (`/sitemap.xml`, 3 145 URLs, the ad pages among them by their six-digit id) is read before every walk and its count printed beside the emitted count: «N emitted over P page(s), sitemap lists N — equal», exit 6 on a gap; a walk with `--q` is a search and is not compared; the default walk is bounded (`--pages 10`) and says so · 2026-09-14 -->
 

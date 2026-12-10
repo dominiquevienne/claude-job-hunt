@@ -5,6 +5,7 @@
 <!-- hosts: ikman.lk -->
 <!-- script: ikman_jobs.py -->
 <!-- countries: LK -->
+<!-- terms-read: no-clause · https://ikman.lk/en/terms · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`ikman_jobs.py list` (default `--pages 4`) on 2026-12-09 07:12:26–07:12:35 UTC: 4 pages, 103 distinct job ads against «total 10279»; title, category, location, age and application channels filled on 103 of 103, employer on 85 (18 «Private Poster»); channels: phone only 77, dashboard and phone 14, dashboard only 12; no telephone number in the output** — a declared sample; the stated total is printed, never the denominator · 2026-12-09 -->
 <!-- witness: the site's `paginationData.total` printed beside the pages read — never this run's denominator · 2026-12-09 -->

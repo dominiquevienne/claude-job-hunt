@@ -5,6 +5,7 @@
 <!-- hosts: nearjobs.lk -->
 <!-- script: nearjobs.py -->
 <!-- countries: LK -->
+<!-- terms-read: none-found · https://nearjobs.lk/ · 2026-12-10 -->
 <!-- content: measured · **`nearjobs.py list` (default sample), 2026-12-09 20:20:36–20:21:47Z, exit 0: feed 6 items; 5 list pages of 1 293, 0 unread; 30 distinct posts, none set aside, none closed, none outside the 30-day window; 2 emitted without a readable closing date; 30 emitted (government 13, company 9, bank 7, foreign 1), newest 2026-12-09.** Earlier measurement (#2012): `/` 200, 380 946 B, 16:53:57Z; `/government-jobs/` 200, 374 371 B, 16:54:10Z, Claude-User, no challenge · 2026-12-09 -->
 <!-- witness: none — the blog states no total; its pager names 1 293 pages of every age since 2021 · 2026-12-09 -->
 

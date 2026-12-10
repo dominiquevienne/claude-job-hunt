@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `cubisima.py:BASE`, a single literal. The apex `cubisima.com` appears in the site's own links and serves the same rules; only `www.` is fetched · 2026-09-07 -->
 <!-- script: cubisima.py -->
 <!-- countries: CU -->
+<!-- terms-read: no-clause · https://www.cubisima.com/terminos.html · 2026-12-10 -->
 <!-- content: measured · 779 advertisements for `Cualquier_municipio_%28La_Habana%29` read over 26 pages, against 779 stated in the page's own <title>; 6 068 ids came from one request on 2026-09-07, before the site dropped that array · 2026-12-07 -->
 <!-- witness: the total the listing page states in its <title> («… – 779 ofertas | …»), read on page 1; the sweep compares what it read to it · 2026-12-07 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: www.myworld.com.mm -->
 <!-- script: myworldmm.py -->
 <!-- countries: MM -->
+<!-- terms-read: no-clause · https://www.myworld.com.mm/terms-and-conditions · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`), writes NO Crawl-delay (2 s are ours) and NAMES `https://www.myworld.com.mm/sitemap.xml`, which answers 200, 166 099 B — 836 `<loc>`, every one carrying a `lastmod`, of which 219 under `/jobs/`; `/jobs` answers 200, 56 887 B and states no count and no pager, which is why the sitemap is the route; each advert carries a `JobPosting` JSON-LD whose `baseSalary` and `hiringOrganization` contradict the rendered page** · 2026-09-25 -->
 <!-- witness: 219 advert URLs named by the site's own sitemap, against the emitted count; the walk's invariant is emitted + unreachable == named · 2026-09-25 -->

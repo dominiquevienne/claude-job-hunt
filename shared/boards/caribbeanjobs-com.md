@@ -5,6 +5,7 @@
 <!-- hosts: www.caribbeanjobs.com -->
 <!-- script: caribbeanjobs.py -->
 <!-- countries: JM TT -->
+<!-- terms-read: no-clause · https://www.caribbeanjobs.com/about/terms · 2026-12-10 -->
 <!-- content: measured · **`caribbeanjobs.py list --country JM`, 2026-12-09 17:23:02–17:25:11Z, exit 0: 36 lists linked by `/Jamaica`, 64 pages read, 0 unread; 1 114 card appearances, 751 of them an advert already met in another list; 363 emitted. `--country TT`, 17:25:11–17:26:34Z, exit 0: 35 lists, 41 pages, 0 unread; 496 appearances, 322 repeats; 174 emitted. 6 adverts are in both countries' lists.** The site states no total. ab's measurement of 15:52Z is kept below. · 2026-12-09 -->
 <!-- witness: none — no total stated; the lists overlap across categories and regions · 2026-12-09 -->
 

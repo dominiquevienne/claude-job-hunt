@@ -5,6 +5,7 @@
 <!-- hosts: www.zaplata.bg, zaplata.bg -->
 <!-- script: zaplata.py -->
 <!-- countries: BG -->
+<!-- terms-read: no-clause · https://www.zaplata.bg/terms/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1483): the rules refuse `/search/` and `/printadvert/` to `*`; the category lists of `sitemaps/sitemap-categories.xml` (36 categories, 6 IT tags) are served whole, 20 cards a page, `?page=N`, each with its own `AggregateOffer.offerCount`. `zaplata.py list` (15:55–16:00 UTC): 42 lists over 158 pages, 1 643 distinct adverts; 41 lists yield exactly their own offerCount, `it` yields 43 of 70 (its `?page=4`, linked, answers 404 — named); the advert sitemap `sitemap-ads-1.xml` lists 1 642, 1 636 of them read. Cards carry title, employer, city, salary as written («от 1150 до 1250 € бруто»), age; no contact** · 2026-12-07 -->
 <!-- witness: each list's own offerCount against what it yielded, and the advert sitemap (1 642) against the distinct adverts read (1 643, 1 636 in common) — 2026-12-07 16:00 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1483.** Measured 15:40–16:00 UTC by the declared
