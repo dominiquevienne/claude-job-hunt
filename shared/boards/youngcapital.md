@@ -24,7 +24,8 @@ place, type, hours, pay and category.
 
 **The pager loses a few adverts.** Pages overlap: on 2026-12-10, 59 cards were met twice, and
 3 534 + 59 is exactly the 3 593 stated. The adverts pushed out by these repeats are read on no page.
-The run line counts them against the sitemap: 79, of which 16 changed in the last 60 days.
+The run line counts them against the sitemap: 79, of which 16 changed in the last 60 days. The share varies: a second walk (08:12:33Z) met 47 twice and
+emitted 2 793.
 
 **The date on an advert is false past 30 days.** `datePosted` and «Gepubliceerd op» then read «now
 minus 30 days». An advert last changed on 2024-09-27, fetched at 07:59:09Z, said

@@ -30,7 +30,7 @@ often names none: `employer` is then null, and counted. `agency` is always «You
 it is the sliding date), a client the card did not name, and `country`, read from the region code of
 every place («NL-OV»). **`addressCountry` is not used: it says «NL» on adverts for jobs in Sofia.**
 Without `--details` `country` is null: the card does not establish it. The advert's page data names a recruiter: never emitted, declared in
-`withheld_fields`.
+`withheld_fields` (a name reaches nobody, so it is not a `contacts_withheld`).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -49,7 +49,7 @@ from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, withheld_a_contact
+from _withheld import present
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.youngcapital.nl"
@@ -81,7 +81,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "agency", "place", "employment",
-        "hours", "salary", "category", "updated", "posted", "withheld_fields", "contacts_withheld")
+        "hours", "salary", "category", "updated", "posted", "withheld_fields")
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
@@ -149,8 +149,7 @@ def cards(page):
                     "url": BASE + href.group(1), "title": g(TITLE),
                     "employer": None if brand == AGENCY else brand, "agency": AGENCY, "place": g(PLACE),
                     "employment": g(EMPLOYMENT), "hours": g(HOURS), "salary": g(SALARY),
-                    "category": ", ".join(cats) or None, "posted": None, "withheld_fields": None,
-                    "contacts_withheld": None})
+                    "category": ", ".join(cats) or None, "posted": None, "withheld_fields": None})
     return out
 
 
@@ -180,8 +179,7 @@ def detail(page, today):
     names = present(data, {"recruiter:name": [("recruiterName",)]})
     return {"country": countries.pop() if len(countries) == 1 else None, "slides": slides,
             "posted": day.isoformat() if day and not slides else None,
-            "employer": None if who == AGENCY else who, "withheld_fields": names or None,
-            "contacts_withheld": withheld_a_contact(names) or None}
+            "employer": None if who == AGENCY else who, "withheld_fields": names or None}
 
 
 def cmd_list(a, get=None, today=None):
