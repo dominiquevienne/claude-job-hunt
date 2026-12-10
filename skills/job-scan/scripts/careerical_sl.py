@@ -95,7 +95,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _open import Open, today_utc
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://sierra.careerical.com"
@@ -362,7 +362,7 @@ def cmd_list(a):
                           "returned": len(rows), "ads": rows},
                          ensure_ascii=False, indent=1))
         return
-    kept, broken, opened, how_counts, conflicts = [], [], Open(today_utc()), {}, 0
+    kept, broken, opened, how_counts, conflicts = [], [], Open(today_utc(), max_age=getattr(a, "max_age", 60)), {}, 0
     for row in rows:
         code, page = get(row["url"])
         if code in (404, 410):
@@ -440,6 +440,7 @@ def main():
                          "that an older call still runs")
     li.add_argument("--search", help="match the slug; folds accents")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

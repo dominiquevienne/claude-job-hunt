@@ -33,8 +33,8 @@ _robots.allowed('www.finance.gov.ls', '/vacancies')   open — no rules file (40
 GET https://www.finance.gov.ls/vacancies              200 ×2 — 14 rows
 ```
 
-## Only what is open is emitted (#2168, #2169)
+## Only what is open is emitted
 
-On 2026-12-10 the 12 rows of the first page were all past their «Valid until Date»: none emitted,
+*(#2168, #2169)* On 2026-12-10 the 12 rows of the first page were all past their «Valid until Date»: none emitted,
 and the run says «0 open today». An advert past its closing date is counted and never emitted; with
 no closing date, it stops 60 days after its posting (`--max-age`).

@@ -140,9 +140,9 @@ three consecutive invocations returned nothing and the reason went with it.
 being discarded by the harness around it.* **A run that produces no output has
 already told you why, unless you threw it away.**
 
-## Only what is open is emitted (#2168, #2169)
+## Only what is open is emitted
 
-On 2026-12-10 the 15 newest adverts were all past their `validThrough` (the sitemap's latest entry
+*(#2168, #2169)* On 2026-12-10 the 15 newest adverts were all past their `validThrough` (the sitemap's latest entry
 is of 2026-06-24): none emitted, and the run says «0 open today». `--live` is kept for older calls
 and changes nothing. An advert past its closing date is counted and never emitted; with no closing
 date, it stops 60 days after its posting (`--max-age`).

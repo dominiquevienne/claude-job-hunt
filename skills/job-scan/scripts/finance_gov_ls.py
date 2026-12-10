@@ -55,7 +55,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import empty_first_page
-from _open import Open, today_utc
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607
 
 HOST = "www.finance.gov.ls"
@@ -200,7 +200,7 @@ def cmd_list(a):
             return
         die(f"{LIST}: HTTP 200 and no grid row" + (f" while the pager states {stated} items" if stated else "")
             + " — the page changed shape.", EXIT_PARTIAL)
-    opened = Open(today_utc())
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     out = [r for r in rows if opened.keep(r["closes"], r["posted"])]
     for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
@@ -227,6 +227,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every row the grid's first page serves")
     s.add_argument("--limit", type=int)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)

@@ -44,9 +44,9 @@ with its own `job-desc-<id>` anchor.
 The description, the CV form, the map's coordinates. The title is scrubbed of e-mail
 addresses and telephone numbers; none was found on the run.
 
-## Only what is open is emitted (#2168, #2169)
+## Only what is open is emitted
 
-No offer states a closing date, so the 60-day limit applies: on 2026-12-10, **8 of the 83 offers
+*(#2168, #2169)* No offer states a closing date, so the 60-day limit applies: on 2026-12-10, **8 of the 83 offers
 were emitted**. The service was considered for an exception, which needs its own written statement
 that the list is the one of open posts: none was found on the page (read at 08:15Z and 08:36Z). The
 five oldest, of June 2025, still show «Αποστολή Βιογραφικού» (send a CV), but the template prints

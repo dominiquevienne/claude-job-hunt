@@ -107,9 +107,9 @@ advertisement paths — `allowed=True`, `certain=True`, measured 2026-09-07.
 - **nothing about tenders here.** *1 of 145 on 2026-09-04 per the country page;
   not re-measured, and the adapter does not filter on it.*
 
-## Only what is open is emitted (#2168, #2169)
+## Only what is open is emitted
 
-Since December 2026 the JSON-LD is malformed on every advert read: raw double quotes inside
+*(#2168, #2169)* Since December 2026 the JSON-LD is malformed on every advert read: raw double quotes inside
 `description`, and an `identifier.value` whose quote never closes. Neither is emitted, so the reader
 leaves those two out and reads the rest: 15 of 15 on 2026-12-10, where the previous version read
 none (#2233). `--live` is kept for older calls and changes nothing. An advert past its closing date

@@ -149,8 +149,8 @@ here:** `jobsearchsl.com` is a blog, `www.sierraleonejob.com` refuses,
 `jobberman.com.sl` · `jobnet.com.sl` · `salonejob.com` do not resolve, and
 `jobs.sl` has an unverifiable TLS certificate and was not reached.
 
-## Only what is open is emitted (#2168, #2169)
+## Only what is open is emitted
 
-On 2026-12-10, 8 of the 15 read were open and 7 past their closing date, counted and not emitted.
+*(#2168, #2169)* On 2026-12-10, 8 of the 15 read were open and 7 past their closing date, counted and not emitted.
 `--live` is kept for older calls and changes nothing. An advert past its closing date is counted and
 never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

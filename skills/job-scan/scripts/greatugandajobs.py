@@ -59,7 +59,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
-from _open import Open, today_utc
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.greatugandajobs.com"
@@ -221,7 +221,7 @@ def cmd_list(a):
     live = [r for r in seen.values() if r["deadline"] and r["deadline"] >= today]
     expired = [r for r in seen.values() if r["deadline"] and r["deadline"] < today]
     undated = [r for r in seen.values() if not r["deadline"]]
-    opened = Open(today_utc())
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     out = [r for r in seen.values() if opened.keep(r["deadline"])]
     for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
@@ -305,6 +305,7 @@ def main():
     s.add_argument("--live", action="store_true", help="kept so that an older call still runs: since #2168 a card past its deadline is never emitted")
     s.add_argument("--limit", type=int)
     s.add_argument("--delay", type=float, default=2.0)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     d = sub.add_parser("ad", help="one advertisement — labelled fields and text, no JSON-LD here")
     d.add_argument("--url", required=True)

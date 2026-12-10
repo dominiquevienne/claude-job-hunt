@@ -12091,7 +12091,7 @@ class DczIsReadOnTheLatestDumpItPublishesWithoutItsContacts(unittest.TestCase):
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None, max_age=0))
+            mod.cmd_list(argparse.Namespace(limit=None))      # no age limit by default: the service titles the list «актуальних»
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         self.assertEqual([r["id"] for r in rows], ["1122403098", "1123429794"])
         self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["region"], rows[0]["salary"], rows[0]["centre"], rows[0]["posted"]),
@@ -12101,6 +12101,12 @@ class DczIsReadOnTheLatestDumpItPublishesWithoutItsContacts(unittest.TestCase):
         age = (datetime.datetime.now(datetime.timezone.utc).date() - datetime.date(2026, 11, 13)).days
         self.assertIn(f"the State Employment Service's dump of 2026-11-13 10:08, **{age} day(s) old**", err.getvalue())
         self.assertIn("3 <job> in the dump, 2 distinct ids — 1 repeated.", err.getvalue())
+        self.assertIn("2 of the 2 were registered more than 60 days ago", err.getvalue())
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(argparse.Namespace(limit=None, max_age=60))
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("0 open today among the 2 read, the newest posted 2024-03-05.", err.getvalue())
 
 
 class DjinniWalksItsUkrainianFilterToTheLastPageItLinks(unittest.TestCase):
@@ -12357,6 +12363,17 @@ class DieselIsWalkedToTheLastPageItStatesWithoutItsAuthors(unittest.TestCase):
         self.assertEqual((rows[0]["url"], rows[0]["title"], rows[0]["posted"], rows[0]["replies"], rows[0]["views"]),
                          ("https://diesel.elcat.kg/index.php?showtopic=293253835", "Курьер", "2025-08-15", 1, 14500))
         self.assertNotIn("Aliw", out.getvalue())
+        # the age is the last post's: an old topic answered yesterday is open, and a pinned one is the section's rules
+        mod.today_utc = lambda: datetime.date(2026, 12, 10)
+        up = self._row(1, "Сварщик", "15-08-2025").replace("</tr>", "<td><ul class='last_post ipsType_small'><li>09-12-2026, 12:00</li></ul></td></tr>")
+        pin = self._row(2, "Правила раздела", "01-12-2026").replace("<h4>", "<h4><span>Закреплено</span>")
+        pages = {mod.FIRST: "Страница 1 из 1" + up + pin + self._row(3, "Курьер", "15-08-2025") + self._row(4, "Повар", "07-12-2026")}
+        o2, e2 = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(o2), contextlib.redirect_stderr(e2):
+            mod.cmd_list(argparse.Namespace(limit=None))
+        self.assertEqual([json.loads(l)["id"] for l in o2.getvalue().splitlines()], ["1", "4"])
+        self.assertIn("1 pinned topic(s)", e2.getvalue())
+        self.assertIn("1 with no closing date and posted more than 60 days ago", e2.getvalue())
         self.assertEqual([mod.without_phones(x) for x in (
             "Требуется Сварщик 0555123456", "ПАРИКМАХЕР В 12 МИК .БИШКЕК 0 555 12 34 56", "зарплата 30000-50000 сом.",
             "график 5/2 с 9:00 до 18 00", "Пишите @expert_den", "Тел +996 555 123 456 писать в вотсап")],
@@ -21913,7 +21930,7 @@ class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCas
         mod.get = get
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(argparse.Namespace(limit=None, no_terms=opts.get("no_terms", False), no_site_total=False, max_age=0))
+            mod.cmd_list(argparse.Namespace(limit=None, no_terms=opts.get("no_terms", False), no_site_total=False, max_age=opts.get("max_age", 0)))
         rows = [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")]
         return rows, err.getvalue()
 
@@ -21957,6 +21974,14 @@ class ARestCollectionAndAJobSitemapAreTwoEnumerationsOfOneStore(unittest.TestCas
         d = json.loads(out.getvalue())
         self.assertEqual((d["id"], d["ledger_id"], d["employer"], d["place"], d["remote"]), ("2993", "albaniajobs:2993", "Group Getaways", "Shqipëri", True))
         self.assertEqual(d["description"], "Remote")
+
+    def test_posts_stop_at_sixty_days_and_a_filled_one_is_closed(self):
+        for day, want in ((datetime.date(2026, 10, 10), 2), (datetime.date(2026, 10, 11), 0)):      # both posted 2026-08-11
+            mod = self._mod()
+            mod.today_utc = lambda day=day: day
+            rows, err = self._list(mod, self._served(self.items, self.urls), max_age=60)
+            self.assertEqual(len(rows), want, day)
+        self.assertIn("0 open today among the 2 read, the newest posted 2026-08-11.", err)
 
 
 class BolhaWalksToItsStatedLastPageBecauseTheCategoryWraps(unittest.TestCase):
@@ -32636,6 +32661,10 @@ class AUruguayanBloggerBlogWhoseFeedStatesItsTotalAndPagesByStartIndexAndWhosePo
         for secret in ("rrhh@", "099 123 456", "2915 1234", "adsbygoogle", "@context", "Empresa empleadora"):
             self.assertNotIn(secret, raw)
         self.assertIn("3 read from 2 page(s) of 2, the feed states 3 777 — walked by request (2 page(s); the feed is an archive back to 2023), not a shortfall.", err)
+        mod.today_utc = lambda: datetime.date(2026, 9, 26)                     # the embedded JobPosting closed on the 25th
+        rows, err, asked, raw = self._run(mod, [(200, self._feed([e1, e2], total=2))], pages=1)
+        self.assertEqual([r["id"] for r in rows], ["962509"])
+        mod.today_utc = lambda: datetime.date(2026, 9, 20)
         rows, err, asked, raw = self._run(mod, [(200, self._feed([e1, e2], total=2))], pages=1)
         self.assertIn("2 read from 1 page(s), the feed states 2 — equal.", err)
         with self.assertRaises(SystemExit) as cm, contextlib.redirect_stderr(io.StringIO()):
@@ -47173,7 +47202,7 @@ class AFeedThatCONTAINSThePagerAndAWithholdingThatMustNotEatAStandard(unittest.T
         vrai_out, vrai_err, rc = sys.stdout, sys.stderr, 0
         sys.stdout, sys.stderr = out, err
         try:
-            mod.main(list(argv) + (["--max-age", "0"] if argv[0] == "jobs" else []))
+            mod.main(list(argv) + (["--max-age", "0"] if argv[0] == "jobs" and "--max-age" not in argv else []))
         except SystemExit as e:
             rc = e.code or 0
         finally:
@@ -47446,6 +47475,15 @@ class AFeedThatCONTAINSThePagerAndAWithholdingThatMustNotEatAStandard(unittest.T
         rc, lignes, err, _d = self._run(mod, self._pages(items=[]))
         self.assertEqual(rc, mod.EXIT_GONE)
         self.assertEqual(lignes, [])
+
+    def test_an_undated_notice_stops_at_sixty_days(self):
+        for day, want in ((datetime.date(2025, 3, 7), 3), (datetime.date(2025, 3, 8), 0)):          # all posted 2025-01-06
+            mod = self._mod()
+            mod.today_utc = lambda day=day: day
+            rc, rows, err, _ = self._run(mod, self._pages(), ("jobs", "--country-code", "CYN", "--feed-only", "--max-age", "60"))
+            self.assertEqual((len(rows), rc), (want, 0), err)
+        self.assertIn("0 open today among the 3 read, the newest posted 2025-01-06.", err)
+
 
 class ACommentedRowIsNotAFieldAndAnArchiveIsNotAnInventory(unittest.TestCase):
     '''**`kibriseleman.py`, 2026-10-02 (#721).** Northern Cyprus's «en büyük eleman
@@ -68304,7 +68342,7 @@ class GcciReadsTheCategoryCollectionAndCountsAgainstTheCategorysOwnCount(unittes
         import gcci
         self.m = gcci
 
-    def _walk(self, stated):
+    def _walk(self, stated, max_age=0):
         from unittest import mock
         from email.message import Message
         hd = Message(); hd["X-WP-TotalPages"] = "1"
@@ -68315,7 +68353,7 @@ class GcciReadsTheCategoryCollectionAndCountsAgainstTheCategorysOwnCount(unittes
         with mock.patch.object(self.m, "get", side_effect=fake), \
                 mock.patch.object(self.m, "robots_verdict", return_value={"sweep": True}), \
                 mock.patch("sys.stdout", out), mock.patch("sys.stderr", io.StringIO()):
-            self.m.cmd_jobs(argparse.Namespace(limit=None, max_pages=10, max_age=0))
+            self.m.cmd_jobs(argparse.Namespace(limit=None, max_pages=10, max_age=max_age))
         return [json.loads(l) for l in out.getvalue().splitlines()]
 
     def test_a_post_maps_to_its_fields(self):
@@ -68363,6 +68401,12 @@ class GcciReadsTheCategoryCollectionAndCountsAgainstTheCategorysOwnCount(unittes
                 self.m.get(url)
             self.assertEqual(cm.exception.code, self.m.EXIT_REFUSED, url)
             self.assertEqual(sent, [], url)
+
+    def test_a_post_stops_at_sixty_days(self):
+        from unittest import mock
+        for day, want in ((datetime.date(2026, 1, 20), ["434934"]), (datetime.date(2026, 1, 21), [])):      # the newer one is of 2025-11-21
+            with mock.patch.object(self.m, "today_utc", lambda day=day: day):
+                self.assertEqual([r["id"] for r in self._walk(2, max_age=60)][:1], want, day)
 
 
 class AStructuredContactNoScrubMarksIsNamedWhenTheSourceFilledIt(unittest.TestCase):
@@ -72117,7 +72161,7 @@ class PortalentoEmitsAnAdvertWhileItsOwnDeadlineHasNotPassed(unittest.TestCase):
 
     def _jobs(self, pages, include_closed=False):
         mod = self._mod()
-        mod.today_utc = lambda: datetime.date(2026, 12, 7)
+        mod.today_utc = lambda: "2026-12-07"
         def fake_get(url):
             return (200, self.SITEMAP) if url.endswith("sitemap_ofertas.xml") else pages[url.rsplit("/", 1)[1][0]]
         mod.get = fake_get
@@ -78832,6 +78876,13 @@ class CareerOneReadsADeclaredSampleOfItsNextDataAndNeverTheApplyEmail(unittest.T
         self.assertNotIn("hr@x.com.au", r["employer"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
 
+    def test_a_job_past_its_own_expiry_is_counted_and_never_emitted(self):
+        mod = self._mod()
+        mod.today_utc = lambda: datetime.date(2027, 1, 1)                     # they expire on 2026-12-31
+        recs, raw, err, code, asked = self._run(mod, self._site(mod), n=1)
+        self.assertEqual((recs, code), ([], 0))
+        self.assertIn("20 closed by the advert's own date", err)
+
 
 class MustakbilPkReadsThePakistaniItemsOfItsOwnFeedAsASample(unittest.TestCase):
     """**`mustakbilpk.py`, 2026-12-08 (#1847).** Mustakbil publishes an RSS feed of its 500 newest ads
@@ -79041,6 +79092,17 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.assertNotIn("6912345678", r["title"])
         self.assertNotIn("hr@x.gr", r["title"])
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
+
+    def test_an_offer_stops_at_sixty_days(self):
+        mod = self._mod()
+        L, real = mod.LIST, mod.today_utc()
+        pages = {L: (200, self._page([2, 1], total=2))}                        # «42 days ago»
+        mod.today_utc = lambda: real + datetime.timedelta(days=10)
+        self.assertEqual(len(self._run(mod, pages)[0]), 2)
+        mod.today_utc = lambda: real + datetime.timedelta(days=60)
+        recs, raw, err, code, asked = self._run(mod, pages)
+        self.assertEqual((recs, code), ([], 0))
+        self.assertIn("0 open today among the 2 read", err)
 
 
 class CvMarketReadsTheVisibleCardNeverItsMisalignedAnalytics(unittest.TestCase):

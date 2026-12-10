@@ -96,7 +96,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _open import Open, today_utc
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.emploiscongo.com"
@@ -332,7 +332,7 @@ def cmd_list(a):
                          ensure_ascii=False, indent=1))
         return
     note(f"opening {len(rows)} page(s) at {_PACE.source()}.")
-    kept, broken, opened = [], [], Open(today_utc())
+    kept, broken, opened = [], [], Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for row in rows:
         rec, why = read_ad(row["url"])
         if rec is None:
@@ -380,6 +380,7 @@ def main():
                          "dated 2026 or later, and 1 since 1 August**")
     li.add_argument("--search", help="match the slug; folds accents")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

@@ -41,7 +41,7 @@ not an exhaustive partition.
 five weeks. *That is a stock with a date, not a rate: no second reading exists
 yet, so nothing here supports "per week".*
 
-## Only what is open is emitted (#2168, #2169)
+## Only what is open is emitted
 
-No advert here states a closing date, so the 60-day limit applies under `--fetch`. On 2026-12-10 the 15 read were all within it. An advert past its closing date is counted and never emitted; with no
+*(#2168, #2169)* No advert here states a closing date, so the 60-day limit applies under `--fetch`. On 2026-12-10 the 15 read were all within it. An advert past its closing date is counted and never emitted; with no
 closing date, it stops 60 days after its posting (`--max-age`).

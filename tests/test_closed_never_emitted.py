@@ -1,5 +1,5 @@
 """#2168, #2169: an advert past its closing date is never emitted, and one without a closing date stops
-at 60 days. Thirteen adapters that open each advert's page, driven on the same five adverts: closed
+at 60 days. Twelve adapters that open each advert's page, driven on the same five adverts: closed
 yesterday, closing today, no closing date and 60 days old, the same at 61 days, closing far ahead and
 years old. No network: the enumeration, the page and the day are given. Before 2026-12-10 the first of
 the five left every one of them unless `--live` was typed."""
@@ -39,6 +39,7 @@ FAMILY = {
     "gozambiajobs": (lambda u: [x for x, _ in pairs(u)], 2, 2),
     "ejobsfiji": (lambda u: (rows(u, {}), 0), 2, 3), "jobwebrwanda": (lambda u: (rows(u, {}), 0), 2, 3),
     "ihararejobs": (lambda u: (rows(u, {}), {"loc": 5, "category": 0, "duplicate": 0}), 2, 3),
+    "careerical_sl": (lambda u: (rows(u, {}), {"a": 5}), 2, 2),
     "kumarijob": (lambda u: [(x, "acme", None) for x, _ in pairs(u)], 2, 2),
 }
 
@@ -67,7 +68,7 @@ class AnAdvertPastItsClosingDateIsNeverEmitted(unittest.TestCase):
             p = {"@type": "JobPosting", "title": state["slug"], "datePosted": posted, "hiringOrganization": {"name": "Acme"}}
             if closes:
                 p["validThrough"] = closes
-            return (p, None, "strict")[:n_posting]
+            return (p, "valid" if name == "careerical_sl" else None, "strict")[:n_posting]
 
         given = answer(url)
         if only:
@@ -75,6 +76,8 @@ class AnAdvertPastItsClosingDateIsNeverEmitted(unittest.TestCase):
             given = tuple([y for y in g if keep(y)] if isinstance(g, list) else g for g in given) if isinstance(given, tuple) else [y for y in given if keep(y)]
         out, err = io.StringIO(), io.StringIO()
         patches = {"entries": lambda: given, "get": get, "posting_on": posting_on, "today_utc": lambda: TODAY}
+        if hasattr(mod, "_PACE"):              # its `source()` reads the host's rules
+            patches["_PACE"] = mock.Mock()
         if name == "kumarijob":
             patches["parts_of"] = lambda u: ("acme", u.rsplit("/", 1)[-1], u)
         with mock.patch.multiple(mod, **patches), contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -104,6 +107,22 @@ class AnAdvertPastItsClosingDateIsNeverEmitted(unittest.TestCase):
                 got, err = self.run_one(name, only={"closed-yesterday"})
                 self.assertEqual(got, set())
                 self.assertIn("0 open today among the 1 read", err)
+
+    def test_emplois_congo_reads_the_page_s_marker_then_the_deadline_then_the_sitemap_s_date(self):
+        mod = importlib.import_module("emploiscongo")
+        given = {"marked": ("closed", None, "2026-12-01"), "past": (None, "2026-12-09", "2026-12-01"), "last-day": (None, "2026-12-10", "2026-12-01"),
+                 "undated": (None, None, "2026-10-11"), "undated-old": (None, None, "2026-10-10")}
+        listed = [{"url": "https://h.example/" + s, "slug": s, "lastmod": v[2]} for s, v in given.items()]
+
+        def read_ad(u):
+            state, deadline, _ = given[u.rsplit("/", 1)[-1]]
+            return {"state": state, "deadline": deadline}, None
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.multiple(mod, entries=lambda: (listed, {"emploi": 5, "not-an-ad": 0, "unknown": 0}, False, []), read_ad=read_ad, _PACE=mock.Mock(), today_utc=lambda: TODAY), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            mod.cmd_list(Args(fetch=True, max_age=60))
+        self.assertEqual({r["slug"] for r in json.loads(out.getvalue())["ads"]}, {"last-day", "undated"})
+        self.assertIn("2 closed by the advert's own date or word", err.getvalue())
 
 
 if __name__ == "__main__":

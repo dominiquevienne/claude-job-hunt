@@ -63,7 +63,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact, is_date
-from _open import Open, today_utc
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "ab.gov.ag"
@@ -221,7 +221,7 @@ def cmd_jobs(a):
     found = entries_of(body)
     if found is None:
         die(f"{PAGE}: 200 without its «Current Vacancies» heading — the page changed; not an empty list", EXIT_PARTIAL)
-    rows, seen, dropped, undated, opened = [], set(), 0, 0, Open(today_utc())
+    rows, seen, dropped, undated, opened = [], set(), 0, 0, Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for employer, title, doc, deadline in found:
         r = record(employer, title, doc, deadline, stamp)
         if r["id"] in seen:
@@ -255,6 +255,7 @@ def main(argv=None):
     j = sub.add_parser("jobs", help="the page (1 request)")
     j.add_argument("--open-on", dest="open_on", metavar="YYYY-MM-DD", help="keep only the posts whose stated deadline is on or after this day (OUR filter)")
     j.add_argument("--country-code", dest="country_code", metavar="ISO2", help="STAMP a country on every record (the page states none)")
+    add_max_age(j)
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args(argv)
     a.fn(a)

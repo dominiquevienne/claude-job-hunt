@@ -52,7 +52,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _zero import empty_first_page
-from _open import Open, today_utc
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607
 
 HOST = "gamjobs.com"
@@ -195,7 +195,7 @@ def cmd_list(a):
     # the board lists posts with no title at all (`/jobs/38320/`, `/jobs/40287/` on 2026-12-07):
     # counted against its «of N», never emitted as offers
     untitled = [r for r in rows if not r["title"]]
-    opened, titled = Open(today_utc()), [r for r in rows if r["title"]]
+    opened, titled = Open(today_utc(), max_age=getattr(a, "max_age", 60)), [r for r in rows if r["title"]]
     tenders = sum(1 for r in titled if r["kind"] == "tender")
     emitted = [r for r in titled if r["kind"] != "tender" and opened.keep(r["closes"], r["posted"])]
     for r in emitted[:a.limit] if a.limit else emitted:
@@ -226,6 +226,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every live job and tender — /jobs/ and /jobs/page/N/")
     s.add_argument("--limit", type=int)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)
