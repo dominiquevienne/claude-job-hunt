@@ -267,7 +267,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 75
+FLOOR = 76
 
 OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],

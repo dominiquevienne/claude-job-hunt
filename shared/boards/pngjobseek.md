@@ -7,6 +7,22 @@
 <!-- countries: PG -->
 <!-- content: measured · rules read twice and certain (3 695 B, Cloudflare's managed block naming `ClaudeBot`, `*` open bar the operator's paths; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/jobs` states «31 jobs found — Showing 1 – 25 of 31», `?page=2` carries the last 6; no JSON-LD on any page; the adapter reads the card's rendered cells and printed «31 emitted, site states 31 — equal» on 2026-09-13 14:54 UTC; 31 of 31 with a place, a date and an employer · 2026-09-13 -->
 <!-- witness: the page's own «N jobs found», read on page 1 and printed beside the distinct count after the walk — «31 emitted, site states 31 — equal» on 2026-09-13 14:54 UTC; «6 short» eleven minutes earlier, when the card's tag was tested on a byte window -->
+<!-- terms: forbids-automation · § 2.6 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 2.6:
+
+> «use data mining, robots, screen scraping or other data gathering or extraction tools to gather our information»
+
+<https://www.pngjobseek.com/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.pngjobseek.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `pngjobseek.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Shipped 2026-09-13 — measured in lot 7 of #233 and shipped with its own
 defect on record.** Every fetch under the declared identity, the guard on
