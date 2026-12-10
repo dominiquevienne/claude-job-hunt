@@ -7,6 +7,22 @@
 <!-- countries: AM -->
 <!-- content: measured · 1 172 `<loc>`, 1 172 distinct, across 26 dates 2026-08-10 → 2026-09-08 — **a rolling window and not the size of the board**, the oldest day leaving entire · 2026-09-08 -->
 <!-- witness: none found — the site publishes facet counts that overlap and do not sum to a total -->
+<!-- terms: forbids-automation · § 7 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 7:
+
+> «use automated means (such as bots or scraping) to collect, bulk download or export data, including candidates' data»
+
+<https://job.am/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.jobam.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobam.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Rank 1 in Armenia refuses us, so this is the country's readable market.**
 

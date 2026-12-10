@@ -195,6 +195,15 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
             m.gate("https://www.foundit.com.ph/x-1")
         self.assertEqual(e.exception.code, 7)
 
+    def test_jobly_off_leaves_cvonline_hungary_on(self):
+        m = load("jobly")
+        m.robots_allowed = lambda *a, **k: {"allowed": True, "reason": "the test's rule"}
+        m.gate("https://www.cvonline.hu/hu/allashirdetesek")
+        self.assertEqual(self.asked, [], "CVOnline Hungary has another publisher: its board is not asked about")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            m.gate("https://www.jobly.fi/tyopaikat")
+        self.assertEqual(e.exception.code, 7)
+
     def run_it(self, stem, argv):
         """`(exit, stderr, what was reached)`; nothing can leave: the rules, the transport and any child are cut."""
         m, reached, undo = load(stem), [], []
@@ -241,12 +250,13 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 64
+FLOOR = 73
 
 OWED = {"jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
         "jobstore": ["--country", "in"], "jobvite": ["--tenant", "x"],
-        "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "founditgulf": ["--host", "www.foundit.com.ph"]}     # what a sweep of this adapter cannot start without
+        "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "jobtoday": ["--city", "madrid"],
+        "mellikar": ["--category", "manual-worker"], "founditgulf": ["--host", "www.foundit.com.ph"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 

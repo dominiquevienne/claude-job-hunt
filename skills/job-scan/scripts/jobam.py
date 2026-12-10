@@ -77,6 +77,7 @@ import urllib.request
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://job.am"
@@ -99,6 +100,12 @@ LDJSON = re.compile(
 RUN_CONTRACT = {"fields": ("url", "slug"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobam", "host": "job.am", "by": "terms", "clause": "§ 7",
+           "says": "use automated means (such as bots or scraping) to collect, bulk download or export data, including "
+                   "candidates' data",
+           "at": "https://job.am/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -109,6 +116,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

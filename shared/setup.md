@@ -1362,6 +1362,15 @@ address and its date are on the card):
 | `worklinkcy.md` | § 3 |
 | `tumomopegas.md` | the paragraph before § 6 |
 | `999-md.md` | the rule on users' content |
+| `jobbank-ca.md` | the terms for job seekers |
+| `jobtoday.md` | (iii) |
+| `jobandtalent.md` | the list on content users provide |
+| `cvbankas.md` | the list of what users undertake |
+| `jobly.md` | the paragraph on rights |
+| `jobam.md` | § 7 |
+| `hellojob.md` | the list of forbidden content and conduct |
+| `visidarbi.md` | the paragraph on the database, before § 2.6 |
+| `mellikar.md` | the rules on the questions page |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
