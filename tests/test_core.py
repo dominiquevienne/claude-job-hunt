@@ -24335,7 +24335,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
             asked.append(url)
             return fixtures[url]
         mod.request = fake
-        a = argparse.Namespace(pages=None, all=False, limit=0)
+        a = argparse.Namespace(pages=None, all=False, limit=0, max_age=60)
         for k, v in kw.items():
             setattr(a, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -24355,7 +24355,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
         self.assertEqual(code, 0, err)
         self.assertEqual(len(rows), 23)
         self.assertEqual(len({r["key"] for r in rows}), 23)
-        self.assertIn("23 emitted over 2 page(s), site states 23 — equal", err)
+        self.assertIn("23 read over 2 page(s), 0 set aside as older than 60 days, 23 emitted; site states 23 — equal", err)
         self.assertIn("banner «Más de 115 vacantes activas» — a hand-written floor, not compared", err)
         self.assertEqual(asked, ["https://www.hondutrabajos.com/", "https://www.hondutrabajos.com/?page=2"])
         self.assertEqual(rows[0]["employer"], "ACME 1")
@@ -24373,7 +24373,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
         code, rows, err, _ = self._run(mod, fx, all=True)
         self.assertEqual(code, 6, err)
         self.assertEqual(len(rows), 12)
-        self.assertIn("12 emitted over 2 page(s), site states 40 — 28 short", err)
+        self.assertIn("12 emitted; site states 40 — 28 short", err)
 
     def test_the_walk_stops_at_the_pagers_last_page_when_the_count_is_not_reached_and_says_how_short(self):
         """The pager is the list's own end; past it the site answers page 1 again on some boards — this one is not asked."""
@@ -24383,7 +24383,7 @@ class AListPagedAtTheRootWhereThreeNumbersAreStatedAndOneIsTheListsOwn(unittest.
         code, rows, err, asked = self._run(mod, fx, all=True)
         self.assertEqual(code, 6, err)
         self.assertEqual(len(rows), 24)
-        self.assertIn("24 emitted over 2 page(s), site states 30 — 6 short", err)
+        self.assertIn("24 emitted; site states 30 — 6 short", err)
         self.assertEqual(len(asked), 2)   # page 3 is never requested
 
     def test_a_bounded_walk_says_so_and_is_not_compared(self):

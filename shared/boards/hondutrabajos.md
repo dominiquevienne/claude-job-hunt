@@ -1,12 +1,13 @@
 # Board adapter — HonduTrabajos (`www.hondutrabajos.com`, Honduras): the list paged at the root, three numbers on the front page and the list's own «+4,017 ofertas laborales activas» as the witness
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.hondutrabajos.com -->
 <!-- script: hondutrabajos.py -->
 <!-- host-forms: www.hondutrabajos.com -->
 <!-- host-forms-basis: read — `hondutrabajos.py:HOST`, a single literal · 2026-09-14 -->
 <!-- countries: HN -->
+<!-- content: measured · 120 read and 120 emitted over the first 10 pages by `hondutrabajos.py list` (08:21–08:22 UTC), none older than 60 days; the site states 5 380 and 449 pages; title, employer, department and contract on 120 of 120, modality on 116, experience on 98; the last page (449, read once) holds ads «hace 11 meses»; one ad read · 2026-12-10 -->
 <!-- content: measured · **3 989 emitted over 335 pages by `hondutrabajos.py list --all` (00:58–01:14 UTC, 17 minutes at 3 s), the site states 4 017 — 28 short, exit 6: a live list that moved under the walk (4 017 → 4 018 during it; page 2 read again 21 minutes later had shifted by exactly one ad; the same page read twice 4 s apart is identical in set and order; the last page holds 10 = 4 018 − 334 × 12, exactly); 3 989 distinct keys, an employer on every row, a modality on 3 272; one ad read** · 2026-09-14 -->
 <!-- witness: the list's own «+N ofertas laborales activas en Honduras» (2026-09-14: 4 017, and the pager's last page 335 × 12 agrees), read on the first page and printed beside the emitted count — «N emitted over P page(s), site states N — equal», exit 6 on a gap; the banner «Más de 115 vacantes activas» is a hand-written floor, printed and not compared; the default walk is bounded (`--pages 10`) and says so, `--all` walks to the count · 2026-09-14 -->
 
@@ -20,6 +21,20 @@ and the banner «Más de 115 vacantes activas» unchanged; the pager's last
 link is `?page=335`, and 335 × 12 = 4 020 ≥ 4 017. **The witness is the
 list's own «+N ofertas laborales activas»**; the banner is a floor written
 by hand and is printed, never compared. Issue #438 (Honduras, #413).
+
+## 2026-12-10 — zero emitted out of 5 377 stated, and the fault was ours
+
+The card's link lost its `title="…"` attribute; this reader asked for it, so it
+dropped every card and said «0 emitted». The title is now the link's own text,
+and a first page that states ads and yields no card is an error (exit 6). The
+banner «Más de N vacantes activas» is gone from the front page too.
+
+**The list now carries ads eleven months old**, and no closing date — only «hace
+N días». `list` sets aside what is older than `--max-age` days (60; the phrase
+counted at its oldest, so «hace 2 meses» is 89) and, the list being newest
+first, stops at the first page wholly older. The count compared with the site's
+is what was read. `--all --max-age 0` walks everything: 449 pages, not done on
+that day. The closing date (`validThrough`) is on the ad page.
 
 ## The route
 
@@ -70,7 +85,7 @@ every request; 3 s own spacing.
 ## Invocation
 
 ```
-hondutrabajos.py list                 # 10 pages, 120 rows, bounded and said so
+hondutrabajos.py list                 # 10 pages, 120 rows, bounded and said so; ads over 60 days set aside and counted (--max-age)
 hondutrabajos.py list --all           # 3 989 emitted over 335 pages, site states 4 017 — 28 short (2026-09-14, a 17-minute walk over a moving list)
 hondutrabajos.py ad --url https://www.hondutrabajos.com/empleo/auxiliar-de-cuentas-por-cobrar-tegucigalpa-6aa5932967d63
 ```
