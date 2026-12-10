@@ -147,7 +147,6 @@ colejobs.md
 computrabajo.md
 comunidadmadrid.md
 concorsando.md
-connectjobs-ca.md
 cornerstone.md
 cscsomaliland.md
 cubisima.md

@@ -107,7 +107,7 @@ board being covered and a card naming it.
 | GoodWork (Canada) | `goodwork-ca.md` | **Measured 2026-12-10: Environment and green jobs — 131 postings stated, 50 a page, 3 pages, plain HTTP; ticket adapter #2221.** |
 | Emplois en ligne, fonction publique du Québec (Canada) | `quebec-fonction-publique.md` | **Measured 2026-12-10: Québec's civil-service vacancies — 281 results stated and read in a real tab, 25 a page, closing date on each row; ticket adapter #2222.** |
 | WorkInNonProfits.ca (Canada) | `workinnonprofits.md` | **Measured 2026-12-10: Non-profit jobs — 216 stated and read in a real tab, 20 a page; ticket adapter #2223.** |
-| Connect Nonprofit Jobs (Canada) | `connectjobs-ca.md` | **Measured 2026-12-10: Ontario non-profit jobs — 11 adverts in its sitemap, plain HTTP; ticket adapter #2224.** |
+| Connect Nonprofit Jobs (Canada) | `connectjobs-ca.md` | **Shipped 2026-12-10 (#2224), `connectjobs_ca.py`: the Ontario Nonprofit Network's board — 11 adverts in the sitemap, 11 emitted.** `closes` is the page's own line: `validThrough` is only the day the listing leaves the site. | `connectjobs_ca.py` |
 | Jobillico (Canada) | `jobillico.md` | **Measured 2026-12-10: Our client gets a challenge page (403), and a real tab shows it too: no route; ticket adapter #2225.** |
 | Jobboom (Canada) | `jobboom.md` | **Measured 2026-12-10: Our client gets a challenge page (403), and a real tab shows it too: no route; ticket adapter #2226.** |
 | CareerBeacon (Canada) | `careerbeacon.md` | **Measured 2026-12-10: Our client gets a challenge page (403), and a real tab shows it too: no route; ticket adapter #2227.** |
