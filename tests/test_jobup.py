@@ -41,7 +41,7 @@ def page(first, n=20, total=60):
             '</body></html>' % (total, ads))
 
 
-def run(*headers):
+def run(*headers, site="jobup"):
     """Drive `cmd_search` over one page per set of headers; `(code, stdout, stderr)`."""
     calls = []
 
@@ -58,7 +58,7 @@ def run(*headers):
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             jobup.cmd_search(argparse.Namespace(
-                site="jobup", term="x", location=None, pages=len(headers),
+                site=site, term="x", location=None, pages=len(headers),
                 limit=None, delay=0))
     except SystemExit as e:
         code = e.code or 0
@@ -110,6 +110,32 @@ class TheBoundHoldsWhenPagesDifferInAge(unittest.TestCase):
         code, _out, err = run(MISS, H20)
         self.assertEqual(code, 0, err)
         self.assertNotIn(WHOLE, err)
+
+
+class AStaleRunNamesTheRouteThatWasFresh(unittest.TestCase):
+
+    def test_a_stale_jobup_run_sends_the_reader_to_the_browser_route(self):
+        code, _out, err = run(H74)
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        self.assertIn("A fresh list is readable in a browser tab", err)
+
+    def test_a_run_that_is_not_stale_does_not(self):
+        for headers in ((MISS,), (H20,)):
+            code, _out, err = run(*headers)
+            self.assertEqual(code, 0, err)
+            self.assertNotIn("browser tab", err)
+
+    def test_jobs_ch_names_no_route_because_none_was_measured(self):
+        code, _out, err = run(H74, site="jobs-ch")
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        self.assertNotIn("browser tab", err)
+
+    def test_the_section_the_message_names_is_in_the_card(self):
+        where = jobup.FRESH_ROUTE["jobup"]
+        path, title = where.split(" § ")
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with io.open(os.path.join(root, path), encoding="utf-8") as f:
+            self.assertIn("\n## " + title.strip("«»") + "\n", f.read())
 
 
 if __name__ == "__main__":

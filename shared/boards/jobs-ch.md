@@ -148,6 +148,10 @@ the one it duplicates, and do not fall back to the fuzzy check.
 
 ## It does not replace jobup, and it is not a superset
 
+**Measured on the job sitemaps of both sites, 2026-12-10: 17 426 of jobup's 29 196
+advertisements are here, 59.7 %** (`jobup.md`, #2102). A stale jobup list is therefore not
+covered by sweeping this board.
+
 Nationally it is roughly three times the board. In Romandie it is the thinner
 one. Same query, same day:
 

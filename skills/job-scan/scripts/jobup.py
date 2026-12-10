@@ -210,6 +210,19 @@ def cache_age(headers):
     return sec, "hit" in (champ("X-Cache") or "").lower()
 
 
+# The listing route that was fresh while this one was not (#2102), per site: measured on
+# jobup only, so jobs.ch names none.
+FRESH_ROUTE = {
+    "jobup": "shared/boards/jobup.md § «When the list is stale: read it in the browser»",
+}
+
+
+def fresh_route(site):
+    """The sentence that sends a stale run to the route that works, or `""`. #2102."""
+    where = FRESH_ROUTE.get(site)
+    return (f" **A fresh list is readable in a browser tab**: {where}." if where else "")
+
+
 def age_bound(fraicheur):
     """What the cache ages of the pages READ allow one to say of the WHOLE output. #2102.
 
@@ -808,7 +821,8 @@ def cmd_search(a):
              f"NOT say the rows are wrong:** a quiet term can be served old "
              f"and be identical to fresh, which is true BY CONSTRUCTION and "
              f"needs no specimen: if nothing was published for N hours, a "
-             f"snapshot N hours old equals the fresh one.")
+             f"snapshot N hours old equals the fresh one."
+             f"{fresh_route(a.site)}")
         # Deux codes ne peuvent pas sortir par la meme porte. Les deux FAITS se
         # disent sur stderr, et c est le plus fondamental qui prend le code : la
         # pagination d une lecture dont on vient d etablir qu elle est bornee
