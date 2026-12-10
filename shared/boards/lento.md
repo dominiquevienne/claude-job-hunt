@@ -4,7 +4,7 @@
 
 <!-- hosts: www.lento.pl, lento.pl -->
 <!-- script: lento.py -->
-<!-- countries: PL, DE, NL, AT, BE, FR, CH, NO, DK, IE, ES, SE, IT, CZ, GB -->
+<!-- countries: PL DE NL AT BE FR CH NO DK IE ES SE IT CZ GB -->
 <!-- content: measured · **walk in progress when this line was written: pages 1–428 of 780, fetched 2026-12-10 07:22:56–07:37Z and read by the committed code: 14976 distinct adverts, 9764 emitted, 5211 older than 60 days, adult content counted apart 0, doubtful 135; the site states 27292** · 2026-12-10 -->
 <!-- witness: the page's own «Znaleziono ogłoszeń (27292)» and its pager's end, 780 · 2026-12-10 -->
 
