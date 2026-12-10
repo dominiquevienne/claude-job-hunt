@@ -1041,7 +1041,7 @@ board being covered and a card naming it.
 | MYFutureJobs (Malaysia) | `myfuturejobs.md` | **Measured 2026-12-08 (#1801): rules and root time out to our client; no tab opened, to be remeasured** | — |
 | Ricebowl (Malaysia) | `ricebowl.md` | **Measured 2026-12-10: A national board of the AJobThing group — 67 818 adverts in its sitemap against 374 032 stated by its list, plain HTTP; ticket adapter #2172.** **Refused in writing by the publisher, read 2026-12-10: blocked (#2273).** |
 | Hiredly (Malaysia) | `hiredly.md` | **Shipped 2026-12-10 (#2173), `hiredly.py`: 100 of 6 813 adverts by default, closing date read on each advert.** |
-| SPA, Suruhanjaya Perkhidmatan Awam (Malaysia) | `spa-my.md` | **Measured 2026-12-10: The federal Public Service Commission — 6 notices, one a page, with the closing date, plain HTTP; ticket adapter #2174.** |
+| SPA, Suruhanjaya Perkhidmatan Awam (Malaysia) | `spa-my.md` | **`spamy.py` (#2174, 2026-12-10): 6 notices for 957 posts, equal to the pager; the sentence «no notice at present» under each live notice is never read as a zero.** |
 | Maukerja (Malaysia) | `maukerja.md` | **Measured 2026-12-10: Our client gets a challenge page (403), and a real tab shows it too: no route; ticket adapter #2229.** |
 | JobStreet Malaysia | `jobstreet-my.md` | **Route: the browser (#1802). A real tab of 2026-12-10 reads `/jobs`, 30 adverts a page, no challenge shown; no total read; our client gets Cloudflare's.** | — |
 | JobStreet Philippines | `jobstreet-ph.md` | **2026-12-10: a real tab shows Cloudflare's challenge, and our client is refused (403 ×2, 2026-12-09) — no route (Q40, decided: a visible challenge stops the tab); ticket #2070.** |

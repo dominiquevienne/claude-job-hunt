@@ -48,6 +48,43 @@ def posting(**k):
     return '<script type="application/ld+json">' + json.dumps({"@type": "JobPosting", **k}, ensure_ascii=False) + "</script>"
 
 
+class SpaReadsItsPagerAndNotItsSentence(unittest.TestCase):
+    U = "https://spa.gov.my/informasi/iklan-kerjaya"
+    NONE = "<p>Tiada iklan kerjaya buat masa ini.</p>"
+
+    def _page(self, title=None, posts=4, day="16 Disember 2026", pager=0):
+        notice = (f'<h3 class="el-title uk-margin-top">{title}</h3>  <div class="el-content uk-panel"><p><span>ARKIB CONTOH</span></p>'
+                  f"<p>Kumpulan: Pengurusan</p><p>Kekosongan : {posts}</p><p>Simpanan: 1,020</p>"
+                  f"<p>Tarikh tutup permohonan : {day} (Rabu) jam 11.59 malam.</p></div>") if title else ""
+        return ('<h3 class="el-title">Rakan</h3><div class="el-content"><p>MYFutureJobs</p></div>' + notice + self.NONE
+                + "".join(f'<a href="/informasi/iklan-kerjaya?start={n}">x</a>' for n in range(1, pager)))
+
+    def test_a_live_notice_above_the_sentence_is_read(self):
+        web = {self.U: self._page("PEGAWAI A", pager=3), self.U + "?start=1": self._page("PEGAWAI B", 850, "10 Disember 2026", 3),
+               self.U + "?start=2": self._page("PEGAWAI C", 2, "9 Disember 2026", 3)}
+        rows, err, code, asked = run(load("spamy"), web)
+        self.assertEqual((code, [r["title"] for r in rows]), (0, ["PEGAWAI A", "PEGAWAI B"]))
+        self.assertEqual((rows[0]["employer"], rows[0]["posts"], rows[0]["reserve"], rows[0]["closes"]), ("ARKIB CONTOH", 4, 1020, "2026-12-16"))
+        self.assertIn("the pager states 3: **2 emitted** for 854 posts", err)
+        self.assertIn("1 closed", err)
+        self.assertEqual(len(asked), 3)
+
+    def test_the_sentence_alone_is_the_commissions_zero(self):
+        rows, err, code, _ = run(load("spamy"), {self.U: self._page()})
+        self.assertEqual((rows, code), ([], 0))
+        self.assertIn("0 notices", err)
+
+    def test_a_page_that_says_nothing_is_not_a_zero(self):
+        _, err, code, _ = run(load("spamy"), {self.U: "<html>maintenance</html>"})
+        self.assertEqual(code, 6)
+        self.assertIn("not an empty board", err)
+
+    def test_a_missing_page_of_the_pager_is_said(self):
+        rows, err, code, _ = run(load("spamy"), {self.U: self._page("PEGAWAI A", pager=2)})
+        self.assertEqual((len(rows), code), (1, 6))
+        self.assertIn("1 notice(s) read against 2 stated", err)
+
+
 class BdGovtJobKeepsEveryClosingDay(unittest.TestCase):
     U = "https://bdgovtjob.net/?deadline=active_deadline"
     P2 = "https://bdgovtjob.net/page/2/?deadline=active_deadline"
