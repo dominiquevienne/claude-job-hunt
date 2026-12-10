@@ -30,16 +30,6 @@ afgjobs.md
 africa-jobconnect.md
 africajobboard.md
 africareers.md
-africarrieres-cg.md
-africarrieres-mr.md
-africarrieres-na.md
-africarrieres-sn.md
-africarrieres-ss.md
-africarrieres-sz.md
-africarrieres-td.md
-africarrieres-tz.md
-africarrieres-zw.md
-africarrieres.md
 afriqueemplois.md
 agencias-es.md
 agrarjobboerse.md
@@ -160,7 +150,6 @@ cvconnect-la.md
 cvkeskus.md
 cvmarket-lt.md
 cvmarket-lv.md
-cvonline-hu.md
 cvonline-lt.md
 cvvp-lv.md
 cyprusjobs.md
@@ -238,7 +227,6 @@ employmentvanuatu.md
 emply.md
 emprego-co-mz.md
 empregos-com-br.md
-empregoxl.md
 empregoxunta.md
 enbek-kz.md
 encuentra24.md
@@ -415,7 +403,6 @@ jobberman.md
 jobbnorge.md
 jobboom.md
 jobbsafari.md
-jobcentrebrunei.md
 jobeo-ch.md
 jobfind-gr.md
 jobfinder-lu.md
@@ -434,7 +421,6 @@ joblist-md.md
 jobly.md
 jobmada.md
 jobmali.md
-jobmaster.md
 jobmatch-ps.md
 jobnet-dk.md
 jobnet-il.md
@@ -459,7 +445,6 @@ jobs-kg.md
 jobs-lu.md
 jobs-mu.md
 jobs-ps.md
-jobs-ua.md
 jobs4dz.md
 jobsadvert.md
 jobsantigua.md
@@ -500,7 +485,6 @@ jobtoday.md
 jobtoolz.md
 jobtopgun.md
 jobup.md
-jobvision.md
 jobvite.md
 jobweb-la.md
 jobwebkenya.md
@@ -600,7 +584,6 @@ mihnati.md
 milanuncios.md
 moh-oman.md
 mohrss-cn.md
-mojposao-ba.md
 mol-oman.md
 monster-fr.md
 monster-it.md
@@ -679,7 +662,6 @@ portaljob-madagascar.md
 portalpune.md
 posao-ba.md
 posao-hr.md
-poslovi-ba.md
 praca-by.md
 pracasme.md
 pracazarohom.md
@@ -687,7 +669,6 @@ pracecz.md
 pracezarohem.md
 pracomat.md
 pracuj.md
-prekoveze-me.md
 profesia-cz.md
 profesia.md
 profession.md
@@ -735,7 +716,6 @@ sabbar.md
 sae.md
 sajjil.md
 saplic-gq.md
-sapo-emprego.md
 saramin.md
 saudi-labour-platforms.md
 scienceinlesotho.md
@@ -794,7 +774,6 @@ staffsante.md
 startupjobs.md
 stepstone.md
 stluciabusinessonline.md
-storf-is.md
 studyrama-emploi-fr.md
 subito.md
 successfactors.md
@@ -824,9 +803,7 @@ techcareer-net.md
 techghil.md
 tecnoempleo.md
 tecoloco.md
-telegrafi-jobs.md
 thaijob.md
-theugandanjobline.md
 ticonsiglio.md
 timor-work.md
 tmcars.md
@@ -847,10 +824,8 @@ trud-ua.md
 tuempleo-gt.md
 tumomopegas.md
 tunisiajobsearch.md
-turijobs.md
 tvinna.md
 tw518.md
-tyomarkkinatori.md
 ukgpro.md
 umana.md
 umantis.md
@@ -874,7 +849,6 @@ vdab.md
 verangola.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
-vieclam24h.md
 vietnamworks.md
 visidarbi.md
 vmp.md
@@ -916,7 +890,6 @@ yora.md
 youngcapital.md
 youthall.md
 zambiajobalerts.md
-zaposli-me.md
 zaposlitev-net.md
 zentraljob.md
 zhaopin.md

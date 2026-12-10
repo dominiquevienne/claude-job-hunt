@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: ZW -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --section zimbabwe/en` reads `https://africarrieres.com/zimbabwe/en/emplois` (2026-12-10 07:18:52–07:20:46Z, exit 0): 108 distinct offers over 6 pages, the list states 108, equal, 108 emitted, 0 closed; every record's JobPosting writes `addressCountry` ZW.** Valid through 2026-12-10 → 2027-12-15. · 2026-12-10 -->
 <!-- witness: the list's own count against the distinct offers read — equal on 2026-12-10 · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: www.storf.is, storf.is -->
 <!-- script: storf_is.py -->
 <!-- countries: IS -->
+<!-- terms-read: no-clause · https://www.storf.is/skilmalar · 2026-12-10 -->
 <!-- content: measured · **`storf_is.py list`, 2026-12-10 07:51:33–07:52:48Z, exit 6: 309 emitted over 37 pages, 309 distinct adverts read, the site states 315; 0 closed, 0 older than 60 days without a deadline, 0 pages unread** · 2026-12-10 -->
 <!-- witness: the front page's own totals, 313 newest + 2 promoted, the «315 laus störf» it shows · 2026-12-10 -->
 

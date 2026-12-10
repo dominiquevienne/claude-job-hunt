@@ -7,6 +7,7 @@
 <!-- host-forms: emprego.sapo.pt -->
 <!-- host-forms-basis: read — `sapoemprego.py:BASE`, a single literal; every address in the sitemap is on it · 2026-09-13 -->
 <!-- countries: PT -->
+<!-- terms-read: no-clause · https://ajuda.sapo.pt/condicoes-de-utilizacao-emprego-53404 · 2026-12-10 -->
 <!-- content: measured · **22 838 distinct offer ids** (uuid) in `offers.xml` — 22 890 `<loc>`, 52 repeated, 19 518 distinct slugs (1 743 slugs carried by more than one id: the slug is not the key), `<lastmod>` on all, 15 381 in September 2026 and 7 489 in August — **against `offers_total: 23555` in the `:pagination` prop the open `/offers` page embeds — 717 short**, both printed; `sapoemprego.py sitemap` at 10:30 UTC · 2026-09-13 -->
 <!-- witness: the site's own `offers_total` on the open listing page, read in the same run and printed beside the file's count («22 838 emitted, site states 23 555 — 717 short»); the page's `total: 9999` is a page-count cap and is not read as a count · 2026-09-13 -->
 

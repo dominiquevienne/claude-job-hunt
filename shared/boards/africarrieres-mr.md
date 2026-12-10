@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: MR -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --country MR` reads `https://africarrieres.com/mauritania/en/emplois` (2026-12-09 14:01:04–14:01:06Z, exit 0): the list states 2, 2 distinct offers read, equal, 2 emitted, 0 closed.** Valid through 2026-12-25 and 2027-01-04. · 2026-12-09 -->
 <!-- witness: the list's own «N jobs found» against the distinct offers read — equal on 2026-12-09 14:01:06Z · 2026-12-09 -->
 
