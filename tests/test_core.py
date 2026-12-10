@@ -1582,6 +1582,93 @@ def guard_is_last(source):
     return is_guard, after
 
 
+def test_files_problems(folder):
+    """What would keep a file of `tests/` out of the suite, or run it twice — a list, empty when all is well.
+
+    #2096: a board writes its guard in its own `tests/test_<board>.py`, so one file no longer tells whether the
+    suite is whole. `unittest discover` picks `test*.py` at the top of `tests/` and says nothing of the rest."""
+    import ast
+    import fnmatch
+    out = []
+    for base, dirs, names in os.walk(folder):
+        dirs[:] = [d for d in dirs if d != "__pycache__"]
+        rel = os.path.relpath(base, folder)
+        for name in sorted(names):
+            if not name.endswith(".py"):
+                continue
+            shown = name if rel == "." else os.path.join(rel, name)
+            with open(os.path.join(base, name), encoding="utf-8") as fh:
+                source = fh.read()
+            tree = ast.parse(source)
+            cases = [n for n in tree.body if isinstance(n, ast.ClassDef)
+                     and any(isinstance(f, ast.FunctionDef) and f.name.startswith("test") for f in n.body)]
+            if rel != "." or not fnmatch.fnmatch(name, "test*.py"):
+                out.append(f"{shown}: `discover -s tests` does not pick it up — name it `tests/test_<board>.py`")
+                continue
+            if not cases:
+                out.append(f"{shown}: no class with a `test…` method at its top level — it is picked up and runs nothing")
+            ok, after = guard_is_last(source)
+            if after:
+                out.append(f"{shown}: {', '.join(after)} after the `__main__` block — invisible when the file runs alone")
+            for n in ast.walk(tree):
+                mods = ([a.name for a in n.names] if isinstance(n, ast.Import)
+                        else [n.module or ""] if isinstance(n, ast.ImportFrom) else [])
+                for m in mods:
+                    if m.split(".")[-1].startswith("test_") or m == "tests":
+                        out.append(f"{shown}: imports {m} — a test class brought in by an import runs a second time")
+    return out
+
+
+class EveryFileOfTestsIsInTheSuiteOnce(unittest.TestCase):
+    """**#2096.** Every board used to append its class to the end of this file, so each merge put every other open
+    branch in conflict: 12 of 15 on 2026-12-10. A new board now writes `tests/test_<board>.py`. What that could lose
+    without a word is a file `discover` never opens, or one that opens and holds no test."""
+
+    GOOD = ('import unittest\n\n\nclass A(unittest.TestCase):\n    def test_x(self):\n        pass\n\n\n'
+            'if __name__ == "__main__":\n    unittest.main()\n')
+
+    def _problems(self, **files):
+        folder = tempfile.mkdtemp(prefix="tests-")
+        self.addCleanup(shutil.rmtree, folder, True)
+        for name, body in files.items():
+            path = os.path.join(folder, *name.split("__in__")[::-1]) + ".py"
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(body)
+        return folder, test_files_problems(folder)
+
+    def test_this_folder_is_whole(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        self.assertIn("test_core.py", os.listdir(here))
+        self.assertEqual(test_files_problems(here), [])
+
+    def test_two_good_files_pass_and_discover_runs_both(self):
+        folder, problems = self._problems(test_alpha=self.GOOD, test_beta=self.GOOD.replace("class A(", "class B("))
+        self.assertEqual(problems, [])
+        self.assertEqual(self._discovered(folder), 2)
+
+    def _discovered(self, folder):
+        """How many tests `discover` finds there, asked in another process: this one already holds its modules."""
+        import subprocess
+        r = subprocess.run([sys.executable, "-B", "-c", "import sys, unittest; print(unittest.TestLoader().discover(sys.argv[1])"
+                            ".countTestCases())", folder], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return int((r.stdout or b"0").decode("utf-8").strip() or 0)
+
+    def test_each_way_of_losing_or_doubling_a_test_is_named(self):
+        for files, said, runs in (
+                ({"alpha_test": self.GOOD}, "alpha_test.py: `discover -s tests` does not pick it up", 0),
+                ({"test_alpha__in__boards": self.GOOD}, "`discover -s tests` does not pick it up", 0),
+                ({"test_alpha": "import unittest\n"}, "it is picked up and runs nothing", 0),
+                ({"test_alpha": self.GOOD + "\n\nclass Late(unittest.TestCase):\n    def test_y(self):\n        pass\n"}, "Late after the `__main__` block", 2),
+                ({"test_alpha": self.GOOD, "test_beta": "from test_alpha import A\n" + self.GOOD.replace("class A(", "class B(")},
+                 "test_beta.py: imports test_alpha", 3)):
+            with self.subTest(said=said):
+                folder, problems = self._problems(**files)
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(said, problems[0])
+                self.assertEqual(self._discovered(folder), runs)      # what `discover` really does with it
+
+
 class SuiteRuns(unittest.TestCase):
     """**A green run that covered 59% of the suite.** Found by the test audit.
 
@@ -28624,9 +28711,10 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
         spec.loader.exec_module(mod)
         return mod
 
-    def _hit(self, esid, conv, cargo="Técnico en Enfermería", inst="Servicio de Salud Metropolitano Oriente", url=None, estado="postulacion", ganador=""):
+    def _hit(self, esid, conv, cargo="Técnico en Enfermería", inst="Servicio de Salud Metropolitano Oriente", url=None, estado="postulacion", ganador="",
+             closes="03/06/2026 23:59:00", opens="27/05/2026 0:00:00"):
         return {"_id": esid, "_source": {"ID Conv": conv, "Datesum": 753861, "Ministerio": "Ministerio de Salud", "Cargo": cargo, "Area de Trabajo": "Salud",
-                                          "Fecha inicio Convocatoria": "27/05/2026 0:00:00", "Fecha cierre Convocatoria": "03/06/2026 23:59:00",
+                                          "Fecha inicio Convocatoria": opens, "Fecha cierre Convocatoria": closes,
                                           "URL": url if url is not None else f"https://www.empleospublicos.cl/pub/convocatorias/convpostularavisoTrabajo.aspx?i={conv}&c=0&j=0",
                                           "Region": "Región Metropolitana de Santiago", "Ciudad": "Providencia", "Institucion/Entidad": inst, "Tipo Convocatoria": "EEPP",
                                           "Estado": estado, "Tipo Postulacion": "Postulacion en linea", "Cargo Profesional": "Técnicos", "Codigo Region": "region13", "Ganador": ganador}}
@@ -28634,7 +28722,7 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
     def _page(self, hits, total):
         return (200, json.dumps({"took": 2, "hits": {"total": total, "hits": hits}}, ensure_ascii=False))
 
-    def _run(self, mod, served, **kw):
+    def _run(self, mod, served, today=datetime.date(2026, 6, 3), **kw):
         import contextlib
         it = iter(served)
         sent = []
@@ -28644,11 +28732,11 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
             return next(it)
         mod.request = request
         out, err = io.StringIO(), io.StringIO()
-        ns = argparse.Namespace(estado="postulacion", region=None, pages=10, limit=None)
+        ns = argparse.Namespace(estado="postulacion", region=None, pages=10, limit=None, max_age=60)
         for k, v in kw.items():
             setattr(ns, k, v)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(ns)
+            mod.cmd_list(ns, today=today)
         return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), sent
 
     def test_the_walk_sends_the_pages_own_filters_with_a_plain_sort_and_the_total_is_the_witness(self):
@@ -28661,15 +28749,17 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
         r = rows[0]
         self.assertEqual((r["id"], r["id_is_index_id"], r["title"], r["employer"], r["ministry"], r["region"], r["region_code"], r["city"], r["call_type"], r["opens"], r["closes"], r["status"]),
                          ("139000", False, "Técnico en Enfermería", "Servicio de Salud Metropolitano Oriente", "Ministerio de Salud", "Región Metropolitana de Santiago", "region13", "Providencia", "EEPP", "27/05/2026 0:00:00", "03/06/2026 23:59:00", "postulacion"))
-        self.assertIn("Disallow: /", r["url_not_fetched"])
+        self.assertIn("never read by this adapter", r["url_not_fetched"])
+        self.assertNotIn("Disallow", r["url_not_fetched"])      # its robots.txt answered 403 on 2026-12-09: nothing asserted now (#2080)
         self.assertEqual((rows[36]["id"], rows[36]["id_is_index_id"], rows[36]["url_not_fetched"]), ("jj0", True, None))
-        self.assertIn("40 emitted over 2 page(s), index states 40 (Estado postulacion) — equal.", err)
-        self.assertIn("36 of the 40 addresses are on www.empleospublicos.cl", err)
+        self.assertIn("40 emitted + 0 set aside as closed", err)
+        self.assertIn("= 40 read over 2 page(s); index states 40 (Estado postulacion) — equal.", err)
+        self.assertIn("36 of the 40 emitted addresses are on www.empleospublicos.cl", err)
         q = sent[0]
         self.assertEqual((q["from"], q["size"], q["track_total_hits"]), (0, 36, True))
         self.assertEqual(q["query"], {"bool": {"must": [{"term": {"Estado": "postulacion"}}]}})
         self.assertNotIn("_script", json.dumps(q))      # a client does not send scripts to someone else's cluster
-        self.assertEqual(q["sort"][0], {"Datesum": "asc"})
+        self.assertEqual(q["sort"][0], {"Datesum": "desc"})     # latest closing date first: a bounded walk reads the open calls (#2080)
         self.assertEqual(sent[1]["from"], 36)
         rows, err, sent = self._run(mod, [self._page([self._hit("a", "1")], 1)], estado="finalizadas", region="region13")
         self.assertEqual(sent[0]["query"]["bool"]["must"], [{"term": {"Estado": "finalizadas"}}, {"term": {"Codigo Region": "region13"}}])
@@ -28703,6 +28793,51 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
         rows, err, sent = self._run(mod, [es7])
         self.assertEqual(len(rows), 1)
         self.assertIn("index states 1", err)
+
+    def test_a_call_past_its_closing_date_is_set_aside_though_the_index_says_postulacion(self):
+        """#2080: on 2026-12-09 the index still said `postulacion` on 313 calls already closed, of 326."""
+        mod = self._mod()
+        T = datetime.date(2026, 12, 9)
+        hits = [self._hit("a", "1", closes="08/01/2027 23:59:00"), self._hit("b", "2", closes="09/12/2026 23:59:00"),
+                self._hit("c", "3", closes="08/12/2026 23:30:00"), self._hit("d", "4", closes="03/06/2026 23:59:00"),
+                self._hit("e", "5", closes="", opens="10/10/2026 0:00:00"), self._hit("f", "6", closes="", opens="09/10/2026 0:00:00"),
+                self._hit("g", "7", closes="por definir", opens="")]
+        rows, err, sent = self._run(mod, [self._page(hits, 7)], today=T)
+        # 2 closes today; 5 has no closing date and opened exactly 60 days ago; 7 has no date at all
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "5", "7"])
+        self.assertIn("4 emitted + 2 set aside as closed (closing date before 2026-12-09, Chile", err)
+        self.assertIn("+ 1 set aside with no closing date and opened more than 60 days ago (`--max-age`) = 7 read over 1 page(s); "
+                      "index states 7 (Estado postulacion) — equal.", err)
+        self.assertIn("2 emitted without a readable closing date.", err)
+        rows, err, sent = self._run(mod, [self._page(hits, 7)], today=T, estado="finalizadas")
+        self.assertEqual(len(rows), 7)                           # closed calls asked for by name are not filtered
+        self.assertNotIn("set aside", err)
+
+    def test_today_is_chiles_date_in_winter_and_in_summer(self):
+        f = self._mod().chile_today
+        U = lambda *a: datetime.datetime(*a, tzinfo=datetime.timezone.utc)
+        self.assertEqual(f(U(2026, 12, 10, 2, 59)), datetime.date(2026, 12, 9))     # summer, UTC-3
+        self.assertEqual(f(U(2026, 12, 10, 3, 0)), datetime.date(2026, 12, 10))
+        self.assertEqual(f(U(2026, 7, 10, 3, 59)), datetime.date(2026, 7, 9))       # winter, UTC-4
+        self.assertEqual(f(U(2026, 7, 10, 4, 0)), datetime.date(2026, 7, 10))
+        # the turns of 2026: 5 April and 6 September
+        self.assertEqual([f(U(2026, 4, 5, 3, 30)), f(U(2026, 9, 6, 3, 59)), f(U(2026, 9, 7, 3, 0))],
+                         [datetime.date(2026, 4, 4), datetime.date(2026, 9, 5), datetime.date(2026, 9, 7)])
+
+    def test_a_limit_counts_open_calls_and_a_walk_with_none_says_zero_open(self):
+        mod = self._mod()
+        T = datetime.date(2026, 12, 9)
+        mod.PAGE_SIZE = 2
+        p = [self._page([self._hit("a", "1", closes="01/12/2026 1:00:00"), self._hit("b", "2", closes="10/12/2026 1:00:00")], 6),
+             self._page([self._hit("c", "3", closes="11/12/2026 1:00:00"), self._hit("d", "4", closes="12/12/2026 1:00:00")], 6)]
+        rows, err, sent = self._run(mod, p, today=T, limit=2)
+        self.assertEqual(([r["id"] for r in rows], len(sent)), (["2", "3"], 2))
+        self.assertIn("2 emitted + 1 set aside as closed", err)
+        self.assertIn("+ 1 open and not printed (--limit) = 4 read over 2 page(s); index states 6 (Estado postulacion) — 2 not read: "
+                      "bounded by request", err)
+        rows, err, sent = self._run(mod, [self._page([self._hit("a", "1")], 1)], today=T)
+        self.assertEqual(rows, [])
+        self.assertIn("0 open today", err)
 
 
 class AListingWhosePlaceAndDateAreTheIconsSpansAndWhoseHostIsOneOfTwentyOne(unittest.TestCase):
@@ -41768,6 +41903,28 @@ class ReplantingABranchAsksGitNothingItCannotKnow(unittest.TestCase):
         with io.open(os.path.join(work, "tests/test_core.py"), encoding="utf-8") as fh:
             t = fh.read()
         self.assertIn("a trailing block someone added", t)        # and it is still there
+
+    def test_a_branch_whose_guard_is_its_own_file_leaves_test_core_alone(self):
+        """#2096: the guard is `tests/test_mine.py`, so nothing is appended anywhere."""
+        import subprocess
+        work = self._repo()
+        path = os.path.join(work, "tests", "test_mine.py")
+        with io.open(path, "w", encoding="utf-8") as fh:
+            fh.write("# the branch's own guard\n")
+        subprocess.run(["git", "-C", work, "add", "-A"], check=True)
+        subprocess.run(["git", "-C", work, "commit", "-qm", "own file"], check=True)
+        r = self._run(work, "mine", "tests/test_mine.py", "skills/job-scan/scripts/mine.py", "--row", "| Beta board (Y) | `beta.md`")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        with io.open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read(), "# the branch's own guard\n")
+        with io.open(os.path.join(work, "tests/test_core.py"), encoding="utf-8") as fh:
+            t = fh.read()
+        self.assertIn("class AnotherSessionsGuard", t)
+        self.assertNotIn("class AMineGuard", t)
+        work = self._repo()
+        r = self._run(work, "mine", "tests/test_absent.py", "skills/job-scan/scripts/mine.py")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("has no tests/test_absent.py", r.stderr)
 
     def test_a_branch_that_adds_no_readme_row_replants_too(self):
         """**This tool's own branch is this case**: it ships a tool and a guard class and adds no

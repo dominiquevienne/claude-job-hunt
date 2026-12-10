@@ -87,15 +87,17 @@ def main(argv=None):
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("branch", help="the branch to replant (it is reset onto origin/main)")
-    p.add_argument("guard", help="the guard class the branch appends to tests/test_core.py")
+    p.add_argument("guard", help="the branch's own test file, tests/test_<board>.py (#2096) — or, for an older branch, "
+                                 "the guard class it appends to tests/test_core.py")
     p.add_argument("files", nargs="+", help="the branch's own files (its adapter, its card, a tool)")
     p.add_argument("--row", help="the first characters of the branch's README row, enough to be unique "
                                  "— omit it for a branch that adds no row (a tool, a fix)")
     p.add_argument("--onto", default="origin/main", help="what to replant onto (default origin/main)")
     a = p.parse_args(argv)
 
+    own_file = a.guard.startswith("tests/") and a.guard.endswith(".py")
     kept = {}
-    for f in a.files:
+    for f in a.files + ([a.guard] if own_file and a.guard not in a.files else []):
         body = show(a.branch, f)
         if body is None:
             print(f"ERROR: {a.branch} has no {f}", file=sys.stderr)
@@ -103,10 +105,13 @@ def main(argv=None):
         kept[f] = body
 
     tests = show(a.branch, TESTS)
-    if tests is None or ("class " + a.guard) not in tests:
+    if own_file:
+        guard = None                        # nothing is appended: the file travels with the others
+    elif tests is None or ("class " + a.guard) not in tests:
         print(f"ERROR: {a.branch} does not carry a class named {a.guard} in {TESTS}", file=sys.stderr)
         return 2
-    guard = tests[tests.index("class " + a.guard):tests.index(ANCHOR)]
+    else:
+        guard = tests[tests.index("class " + a.guard):tests.index(ANCHOR)]
 
     row = None
     if a.row:
@@ -128,18 +133,19 @@ def main(argv=None):
         with io.open(f, "w", encoding="utf-8") as fh:
             fh.write(body)
 
-    with io.open(TESTS, encoding="utf-8") as fh:
-        cur = fh.read()
-    if not cur.endswith(ANCHOR):
-        print(f"ERROR: {TESTS} on {a.onto} does not end with its `if __name__` block — "
-              f"appending would bury whatever is there", file=sys.stderr)
-        return 2
-    if ("class " + a.guard) in cur:
-        print(f"ERROR: {a.guard} is already on {a.onto} — this branch is merged, and replanting "
-              f"would append a second copy", file=sys.stderr)
-        return 2
-    with io.open(TESTS, "w", encoding="utf-8") as fh:
-        fh.write(cur[:-len(ANCHOR)] + "\n\n" + guard + ANCHOR)
+    if guard is not None:
+        with io.open(TESTS, encoding="utf-8") as fh:
+            cur = fh.read()
+        if not cur.endswith(ANCHOR):
+            print(f"ERROR: {TESTS} on {a.onto} does not end with its `if __name__` block — "
+                  f"appending would bury whatever is there", file=sys.stderr)
+            return 2
+        if ("class " + a.guard) in cur:
+            print(f"ERROR: {a.guard} is already on {a.onto} — this branch is merged, and replanting "
+                  f"would append a second copy", file=sys.stderr)
+            return 2
+        with io.open(TESTS, "w", encoding="utf-8") as fh:
+            fh.write(cur[:-len(ANCHOR)] + "\n\n" + guard + ANCHOR)
 
     if row is not None:
         with io.open(README, encoding="utf-8") as fh:
