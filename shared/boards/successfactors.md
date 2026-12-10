@@ -45,6 +45,11 @@ html   /services/ refused, /search/ + /job/ permitted
 none   every route refused                  → exit 7 · rules unreadable → exit 8
 ```
 
+**A third markup, read on 2026-12-10** (#2219, #2220): `jobs.novascotia.ca` and `jobpostings.alberta.ca` serve their vacancies as
+table rows. The list gives the place, the posting date and the total («Results 1 – 25 of 86»). **The closing date is only on the
+advert's page**, so `--with-description` reads it and sets aside what is closed. The line «Closing Date:» of the text comes
+before `validThrough`, which is the day after on both, and 2028-01-01 on an advert «Posted Until Filled».
+
 **And the HTML route returns THREE states, not two** — this is the point that
 decides the value of the fix:
 

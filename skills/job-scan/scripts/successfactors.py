@@ -50,7 +50,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _closing import a_date, closing
 from _decode import decode_body
+from _open import Open, add_max_age, day, today_utc
 from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
@@ -106,6 +108,16 @@ FIELD_RE = re.compile(r'id="job-\d+-[a-z]+-section-([a-z0-9]+)-value"[^>]*>\s*([
 # are not, and the last is the total. Read as an ANCHOR, printed beside the
 # count this adapter extracted — never used in its place.
 RESULTS_LABEL_RE = re.compile(r'(?s)id="searchresultslabel"[^>]*>(.*?)</label>')
+# The same total on the TABLE markup (#2219, #2220, 2026-12-10): «Results 1 – 25 of 86», three numbers again.
+PAGINATION_RE = re.compile(r'(?s)class="paginationLabel"[^>]*>(.*?)</span>')
+# One vacancy a row on that markup, its columns named by class: the posting date, the place, the department.
+ROW_RE = re.compile(r'(?s)<tr class="data-row[^"]*">(.*?)</tr>')
+CELL_RE = re.compile(r'(?s)<span class="job(Location|Facility|Department|Date|Shifttype)(?: visible-phone)?">\s*([^<]*?)\s*</span>')
+# «Closing Date: Posted Until Filled», «Open until suitable candidate found»: the advert says it has no closing date, and its
+# `validThrough` is then a placeholder (2028-01-01 on two adverts of Nova Scotia).
+NO_END_RE = re.compile(r"(?i)closing date\W{0,6}(?:posted|open)? ?until\b[^.:]{0,40}?(?:filled|found|selected)")
+LABEL_RE = re.compile(r"(?i)closing date\W{0,6}(.{0,30})")
+SHORT_RE = re.compile(r"(?i)^(\d{1,2})-([a-z]{3})-(\d{2})\b")      # 23-Dec-26
 LOCALE_RE = re.compile(r"locale[=:]\s*['\"]?([a-z]{2}_[A-Z]{2})")
 DESC_RE = re.compile(r'(?is)<div[^>]*(?:class|id)="[^"]*joblayouttoken[^"]*"[^>]*>(.*)')
 
@@ -338,7 +350,7 @@ def _tiles_from_anchors(body):
     Dedup is the whole point: 40 links for 20 ids on the tenant that motivated this.
     An id is required, so a bare `/job/` navigation link cannot enter.
     """
-    out, seen = [], set()
+    out, seen, cells = [], set(), _cells_by_id(body)
     for m in ANCHOR_RE.finditer(body):
         path, inner = m.group(1), m.group(2)
         got = ANCHOR_ID_RE.search(htmlmod.unescape(path))
@@ -348,8 +360,41 @@ def _tiles_from_anchors(body):
         if jid in seen:
             continue
         seen.add(jid)
-        out.append((jid, htmlmod.unescape(path), to_text(inner), {}))
+        out.append((jid, htmlmod.unescape(path), to_text(inner), cells.get(jid, {})))
     return out
+
+
+def _cells_by_id(body):
+    """{id: the named cells of its row} on the table markup; empty on any other. It adds fields and never a vacancy."""
+    out = {}
+    for row in ROW_RE.findall(body):
+        got = next((m for m in (ANCHOR_ID_RE.search(htmlmod.unescape(p)) for p, _ in ANCHOR_RE.findall(row)) if m), None)
+        if not got:
+            continue
+        cells = {}
+        for name, value in CELL_RE.findall(row):
+            if value:
+                cells.setdefault(name.lower(), htmlmod.unescape(value).strip())
+        out[got.group(1)] = cells
+    return out
+
+
+def closes_of(text, valid_through):
+    """The closing day of an advert, or None. **Its text is read before its `validThrough`**: on the two provinces measured
+    the second is the day AFTER the first, and a placeholder of 2028 where the text says «until filled»."""
+    text = re.sub(r"[\u200b\ufeff]", "", re.sub(r"\s+", " ", text or ""))
+    if NO_END_RE.search(text):
+        return None
+    label = LABEL_RE.search(text)
+    said = label.group(1) if label else ""
+    short = SHORT_RE.search(said)
+    # The line «Closing Date:» first: `closing` takes the LATEST date it finds, and two adverts of Alberta also write the end
+    # of a contract, 2028-08-31.
+    d = a_date(f"{short.group(1)} {short.group(2)} 20{short.group(3)}") if short else a_date(said)
+    if d is None and not label:
+        d = closing(text)[0]
+    d = d or day(valid_through)
+    return d.isoformat() if d else None
 
 
 def _tiles_from_li(body):
@@ -372,10 +417,11 @@ def _tiles_from_li(body):
 
 def stated_total(body):
     """What the page itself says it holds, or `None` — the anchor of #181."""
-    m = RESULTS_LABEL_RE.search(body)
+    m = RESULTS_LABEL_RE.search(body) or PAGINATION_RE.search(body)
     if not m:
         return None
-    nums = re.findall(r"\d+", to_text(m.group(1)))
+    # `1,234` is one number; left as it was, its last three digits would be read as the total.
+    nums = re.findall(r"\d+", re.sub(r"(?<=\d)[,.](?=\d{3}\b)", "", to_text(m.group(1))))
     return int(nums[-1]) if len(nums) >= 3 else None
 
 
@@ -393,9 +439,9 @@ def card_html(host, jid, path, title, fields):
         "locale": None,
         "provider": "successfactors",
         "route": "html",
-        "location_raw": fields.get("city") or None,
-        "category_raw": fields.get("dept") or None,
-        "published": None,
+        "location_raw": fields.get("city") or fields.get("location") or None,
+        "category_raw": fields.get("dept") or fields.get("department") or fields.get("facility") or None,
+        "published": str(a_date(fields.get("date")) or "") or None,
         "fields": fields,
     }
 
@@ -428,6 +474,7 @@ def list_html(a, why):
     host = a.host
     seen, kept, total, page = set(), 0, None, 0
     rows_read, per_page = 0, []
+    still_open = Open(today_utc(), max_age=getattr(a, "max_age", None))
     for page in range(a.pages):
         q = urllib.parse.urlencode({"q": a.keywords or "", "startrow": page * ROWS})
         status, body = get(f"https://{host}{SEARCH}?{q}")
@@ -449,17 +496,20 @@ def list_html(a, why):
                 gate_path(f"https://{host}{path}")      # the exact URL, every time
                 st, ad, _ = get_with_url(f"https://{host}{path}")
                 props = posting_of(ad) if st == 200 else {}
-                out["description"] = (to_text(props.get("description") or "")[:20000]
-                                      if props else "")
-                out["published"] = iso_day(props.get("datePosted"))
+                text = to_text(props.get("description") or "")[:20000] if props else ""
+                out["description"] = text
+                out["published"] = iso_day(props.get("datePosted")) or out["published"]
                 out["valid_through"] = iso_day(props.get("validThrough"))
+                out["closes"] = closes_of(text, out["valid_through"])
+                if not still_open.keep(out["closes"], out["published"]):
+                    continue
             print(json.dumps(out, ensure_ascii=False))
             kept += 1
         if len(found) < ROWS:
             break
     anchor = (f"page states {total}" if total is not None
               else "page states no total")
-    if kept == 0:
+    if rows_read == 0:
         if total == 0:
             print(f"[successfactors:{host}] route html — 0 tiles, and the page "
                   f"itself states 0 offers: a real zero for this query.",
@@ -487,14 +537,17 @@ def list_html(a, why):
     # `jobs.fr.ch` three pages of 25 emitted 73, and only this said why.
     note = (f"[successfactors:{host}] route html — {kept} emitted, {anchor}; "
             f"{rows_read} tiles read on {len(per_page)} page(s) "
-            f"({'+'.join(map(str, per_page))}), {rows_read - kept} repeated "
+            f"({'+'.join(map(str, per_page))}), {rows_read - len(seen)} repeated "
             f"across pages")
-    if total is not None and kept < total:
-        note += (f" — {total - kept} short" if page + 1 >= a.pages
-                 else f" — {total - kept} short, stopped early")
+    if total is not None and len(seen) < total:
+        note += (f" — {total - len(seen)} short" if page + 1 >= a.pages
+                 else f" — {total - len(seen)} short, stopped early")
         if page + 1 >= a.pages:
             note += f"; {ROWS} per page, raise --pages to go further"
     print(note, file=sys.stderr)
+    # A closing date is only on the advert's own page: without it, nothing here says a vacancy is open or closed.
+    print(f"[successfactors:{host}] " + (still_open.said() if a.with_description else
+          "no closing date read: it is on each advert's page (`--with-description`)."), file=sys.stderr)
 
 
 # ---------------------------------------------------------------- commands --
@@ -710,7 +763,9 @@ def main():
     li.add_argument("--pages", type=int, default=3,
                     help=f"pages to read, {PAGE} postings each. Default 3")
     li.add_argument("--with-description", action="store_true",
-                    help="costs one extra request per posting")
+                    help="costs one extra request per posting; on the HTML route it also reads the closing date, "
+                         "and sets aside what is closed or too old")
+    add_max_age(li)
     li.set_defaults(fn=cmd_list)
 
     ad = sub.add_parser("ad", help="read one posting in full")
