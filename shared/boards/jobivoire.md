@@ -5,6 +5,7 @@
 <!-- siblings: jobivoire.ci 2026-09-04 agree -->
 <!-- script: jobivoire.py -->
 <!-- countries: CI -->
+<!-- terms-read: personal-use · https://jobivoire.ci/cgu · 2026-12-10 -->
 
 `robots.txt` is two lines and closes nothing: `User-agent: *` and a bare
 `Disallow:`. **It declares no sitemap, and the one that exists must not be

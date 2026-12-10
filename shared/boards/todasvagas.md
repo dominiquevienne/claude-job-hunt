@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `todasvagas.py:BASE` is a literal; `www.todasvagas.com` answers under the bare name, so one host is declared · 2026-09-08 -->
 <!-- script: todasvagas.py -->
 <!-- countries: MZ -->
+<!-- terms-read: no-clause · https://todasvagas.com/termos · 2026-12-10 -->
 <!-- content: measured · 855 advertisements under `/vaga/` in a flat `sitemap.xml` of 914 `<loc>`, raw 855 / distinct 855, 0 duplicates; the other 59 are 52 `/dicas/` articles and 7 site pages; `JobPosting` on 4 of 4 read · 2026-09-08 -->
 <!-- witness: none found — the site serves no total, and the sitemap's 914 is a count of pages rather than of advertisements · 2026-09-08 -->
 <!-- hosts-source: named as Mozambique's rank-1 board by the nine-country page of 2026-09-04, which recorded that it names this project's token and permits it · 2026-09-08 -->

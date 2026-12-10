@@ -5,6 +5,7 @@
 <!-- hosts: www.wenak.ps, wenak.ps -->
 <!-- script: wenak.py -->
 <!-- countries: PS -->
+<!-- terms-read: no-clause · https://www.wenak.ps/p/seller-terms-conditions · 2026-12-10 -->
 <!-- content: measured · **`wenak.py list` read `/jobs` and `/jobs?page=2` on 2026-12-08 14:44:31–14:44:33 UTC: 56 distinct adverts on the 2 pages its pager named (31 + 25, no repeat)** — title, employer, field, place, posting date and deadline filled on all 56; 24 in Ramallah and al-Bireh, 9 Nablus, 8 Hebron, 5 Jerusalem; dated 2026-10-08 to 2026-12-08 · 2026-12-08 -->
 <!-- witness: none — the page states no count; the run prints the pages its pager named, the pages read and the repeats met · 2026-12-08 -->
 

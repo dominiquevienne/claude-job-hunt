@@ -6,6 +6,26 @@
 <!-- countries: FR -->
 <!-- route: browser · 264617 · 2026-09-19 -->
 <!-- witness: none possible by script today — the host answers 403 on its own `robots.txt` (an absence of rules since #283, 2026-09-13) and a Cloudflare challenge on the root (5 517 B, moving md5, twice on 2026-09-13: borne 2); the 244 815 figure was taken when it replied (2026-09-05) and is not reproducible by this client — a fact about the number's future, not about the board -->
+<!-- terms: forbids-automation · article 4 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 4:
+
+> «Ne faire usage d’aucun logiciel robot sur le Site, notamment dans le cadre de la génération de CV»
+
+In English: use no robot software on the site, in particular to generate CVs.
+
+<https://emploi.lefigaro.fr/infos/condition-generale-utilisation>, read 2026-12-10.
+
+Scope: the sentence covers the whole site, but it stands in a list about the CV tool, so its reach can be
+contested; the doubt is read prudently and the board is off.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the
+user writes `boards.figaro-emploi.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j),
+`checked_run.py tab figaro-emploi` answers «off»: no tab is opened on it, and the scan report names it as not read, with the
+clause. With the line it is read as before, in the user's name. The refusal stands either way (#2315).
+
 **Re-tested 2026-09-02: the constraint holds.** `emploi.lefigaro.fr/robots.txt` still answers **HTTP 403** with 4 579 bytes of `text/html` to a scripted request.
 
 **Route measured 2026-09-19 14:1x UTC (the clock read 14:17 after the second tab) in the user's own Chrome (a connected tab, the plugin's route):** the list page served to a connected tab without any challenge, its own heading «264 617 offres d'emploi» (against 244 815 in its sitemap on 2026-09-05) — `https://emploi.lefigaro.fr/recherche/offres-emploi`. The client's 403 on the rules file and the challenge on the root are unchanged (2026-09-13); the route is the tab, and it is served.

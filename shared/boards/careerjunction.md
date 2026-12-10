@@ -5,8 +5,24 @@
 <!-- hosts: www.careerjunction.co.za -->
 <!-- script: careerjunction.py -->
 <!-- countries: ZA -->
+<!-- terms-read: forbids-automation · https://www.careerjunction.co.za/about/terms · 2026-12-10 -->
 <!-- content: measured · **`careerjunction.py list`, 2026-12-09 16:48:31–16:49:29Z, exit 0: 22 pages of the 22 the pager names, 0 unread, 538 distinct cards, 0 repeated; 21 read «Job expired on YYYY/MM/DD» (as old as 2023) and are not emitted; 517 emitted, against the pager's 22 × 25 = 550 at most — the site states no total.** Cape Town, Johannesburg and «South Africa» lead the places. ab's measurement of 15:36:21Z is kept below. · 2026-12-09 -->
 <!-- witness: none — no total stated; the pager's last page × 25 is a bound, not a count · 2026-12-09 -->
+<!-- terms: forbids-automation · «Restrictions on Website usage» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Restrictions on Website usage»:
+
+> «using any robot, spider, other automatic device or manual process to monitor or copy any part of the Website»
+
+<https://www.careerjunction.co.za/about/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.careerjunction.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `careerjunction.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **The route:** the root's search form posts to `jobs/results`. That list is server-rendered and
 writes its own pager. The adverts are `.aspx` pages ending in `-job-<id>`.

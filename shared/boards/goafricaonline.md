@@ -5,9 +5,29 @@
 <!-- hosts: goafricaonline.com, www.goafricaonline.com -->
 <!-- script: goafrica.py -->
 <!-- countries: GA -->
+<!-- terms-read: forbids-automation · https://www.goafricaonline.com/page/cgu · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1572): `/ga/emploi` (200) states «24 résultats»; `goafrica.py jobs --country ga` at 12:43:58Z — «0 open today»: 15 advert pages read, 10 expired (`validThrough` before today), 5 declaring no deadline (not emitted; `job-21039`, the first of the list, posted 2026-07-14, states none on its page either), the walk stopping after 10 expired in a row** · 2026-12-08 -->
 <!-- route-2026-10-27-lifted: none · non faisable — « sort du faisable », décision du propriétaire du 26.10.2026, par OBJET et non par classe (§2 sexies) — measured 2026-10-27: unlike the two hosts closed by the SAME decision, this name RESOLVES (NOERROR on both 1.1.1.1 and 8.8.8.8, apex AND `www.`), its `robots.txt` reads 200 with no `Disallow` on our path, and the sitemap index it declares enumerates 739 `<loc>` over 137 countries under EXACTLY FIVE file names — `companies.xml` 321, `categories.xml` 138, `pages.xml` 138, `shoppings.xml` 137, `cms.xml` 5 — and not one of them is a job file; Gabon's five are categories, shoppings, pages and companies ×2. A business directory, not a board · 2026-10-27 -->
 <!-- witness: 2 HTTP requests, both 200, as Claude-User — `https://www.goafricaonline.com/robots.txt` 343 o md5 a2266f99d536 at 06:10:20Z, and `https://goafricaonline.com/sitemap.xml` 90 678 o md5 e25e36e9fc2c at 06:10:44Z; the sitemap lives on the APEX and the rules on `www.`, so the guard was taken twice, on each exact host · 2026-10-27 -->
+<!-- terms: forbids-automation · the paragraph on extracting data from the site · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on extracting data from the site:
+
+> «l’utilisation de systèmes automatisés ou de logiciels pour extraire des données du Site, en particulier le contenu et la CVthèque (« capture de données d’écran » / « screen scraping / web scraping» notamment), à quelques fins que ce soit, commerciales ou non, est strictement interdite»
+
+In English: using automated systems or software to extract data from the site, in particular its content and its CV database, for any purpose, commercial or not, is strictly forbidden.
+
+Scope: one publisher and one text for its twelve country sections (Benin, Burkina Faso, Burundi, Cameroon, Congo, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who hold a written licence.
+
+<https://www.goafricaonline.com/page/cgu>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.goafricaonline.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `goafrica.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 ## Correction, 2026-12-08 (#1572): the exclusion is lifted for the jobs section
 

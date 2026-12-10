@@ -5,6 +5,7 @@
 <!-- hosts: vacancymail.co.zw -->
 <!-- script: vacancymail.py -->
 <!-- countries: ZW -->
+<!-- terms-read: personal-use · https://vacancymail.co.zw/terms_conditions_privacy/ · 2026-12-10 -->
 <!-- content: measured · **506 distinct adverts over the 51 pages the pager names, 2026-12-09 09:38:39–09:40:19Z: 126 emitted, 380 past the closing date their card states (not emitted), 0 without one, 0 unreadable.** The list states no total. · 2026-12-09 -->
 <!-- witness: the list's own pager (51 pages) · 2026-12-09 -->
 

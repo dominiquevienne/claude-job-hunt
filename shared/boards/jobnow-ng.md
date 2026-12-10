@@ -5,6 +5,7 @@
 <!-- hosts: jobnow.ng -->
 <!-- script: jobnow_ng.py -->
 <!-- countries: NG -->
+<!-- terms-read: personal-use · https://jobnow.ng/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **`jobnow_ng.py list` (default sample), 2026-12-09 21:21:29–21:23:12Z, exit 0: feed 10 items with their text; 1 list page of 210; 50 posts opened, 0 unread; 63 distinct posts: 60 single posts emitted, 3 round-ups set aside, 0 past their closing date, 1 employer disagreement printed (227309).** Of the 60, 43 state a closing date and 17 say «Not Specified»; all were posted on 2026-12-09 · 2026-12-09 -->
 <!-- witness: none — the blog states no total; its pager names 210 pages of about 60 posts, of every age · 2026-12-09 -->
 

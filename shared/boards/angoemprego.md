@@ -7,8 +7,26 @@
 <!-- host-forms-basis: read — `angoemprego.py:BASE`, a single literal; no tenant and no second host · 2026-09-07 -->
 <!-- script: angoemprego.py -->
 <!-- countries: AO -->
+<!-- terms-read: forbids-automation · https://angoemprego.com/termos-condicoes-e-privacidade/ · 2026-12-10 -->
 <!-- content: measured · 1 434 advertisements across two named `job_listing` sitemaps, all distinct, all under `/vagas/`; 1 085 dated 2026-07-29…09-07 and 349 in a 2020 block, with nothing between · 2026-09-07 -->
 <!-- witness: none found — the site states no total; the country page's 1 451 of 2026-09-04 is an earlier reading of the same files, not a second source · 2026-09-07 -->
+<!-- terms: forbids-automation · the list of what is forbidden on the site · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what is forbidden on the site:
+
+> «Acessar ou de outra forma interagir com o nosso website utilizando um robot (bot), spider ou outros meios automatizados, excepto para o propósito de pesquisa ou indexação de motores de busca.»
+
+In English: accessing or otherwise interacting with the site using a robot (bot), spider or other automated means, except for search-engine search or indexing.
+
+<https://angoemprego.com/termos-condicoes-e-privacidade/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.angoemprego.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `angoemprego.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **The smallest archive of the three Angolan boards and the largest flow.**
 `jobartis.com` holds 40 882 advertisements and published 216 since 1 August;

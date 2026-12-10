@@ -5,6 +5,7 @@
 <!-- hosts: sovagas.co.mz -->
 <!-- script: vagasmz.py -->
 <!-- countries: MZ -->
+<!-- terms-read: personal-use · https://sovagas.co.mz/termos-de-uso/ · 2026-12-10 -->
 <!-- content: measured · **98 open adverts emitted of 110 modified in 60 days and read, 12 past their closing date and not emitted, 3 with no closing date anywhere (emitted, `closes: None`), 0 unreadable** — `vagasmz.py jobs --host sovagas`, 2026-12-09 10:10:16–10:14:02Z; `validThrough` is a day EARLIER than the page's «Prazo» on 48 of 92 adverts carrying both, and the earlier is used · 2026-12-09 -->
 <!-- witness: none — the site states no total · 2026-12-09 -->
 

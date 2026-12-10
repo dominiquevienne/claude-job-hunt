@@ -5,11 +5,29 @@
 <!-- hosts: www.seychellesyp.com -->
 <!-- script: seychellesyp.py -->
 <!-- countries: SC -->
+<!-- terms-read: forbids-automation · https://www.seychellesyp.com/terms-of-use · 2026-12-10 -->
 <!-- route: http · 33 · 2026-11-11 -->
 <!-- content: measured · **rules read ENTIRE before any bundle (200, 575 B): `User-agent: *` with FOURTEEN `Disallow` and NO `Allow` — `/admin/`, `/autocomplete`, `/edit/*`, `/sign-in/*`, `/user/*`, `/userszone`, `/getnavprofile`, `/getlogin`, `/getnav`, `/getsearch`, `/redir/*`, `/gadgets/*`, `/comments/reply/*`, `*/get_table_results` — none of them matching `/jobs`, `/jobs/all`, its pager or `/job/<id>/<slug>`; NO `Host:` line and NO `Sitemap:` line, so no other canonical name and no enumerator on a third host; a SECOND group names Yandex, Baiduspider ×3, AhrefsBot, DuckDuckBot, aspiegelbot, sogouspider and GPTBot and gives it `Crawl-delay: 10`, which does not bind us. `allowed()` exercised BOTH ways in a turn distinct from the retrieval: `/jobs`, `/jobs/`, `/jobs/all`, `/jobs/all/2`, `/jobs/all/3`, `/jobs/all?page=2`, `/job/8124/Human_Resources_Officer`, `/job/8125/Driver`, `/sitemap.xml` open with no rule in the way — and `/admin/x`, `/user/42`, `/jobs/get_table_results` REFUSED, each naming its rule. `/jobs/all` (200, 24 777 B) 20 `<div class="company">` cards and `<div class="total"><strong>33</strong> results`, pager `/jobs/all/2` `rel="next"`; `/jobs/all/2` (200, 20 512 B) 13 cards and NO `rel="next"`: 20 + 13 = 33 = the printed total, the walk ends of itself. The ad `/job/<id>/<slug>` (200, 17 549–24 094 B) is a block of `<div class="label">` headings, measured on SEVEN ads spread over the thirty-three: `Announced`, `Job Status`, `Job Type`, `Expiration Date`, `Job Title`, `Work At`, `Job Presentation` on 7/7 and `Job Category` on 6/7 — dates `dd/mm/yyyy` with the site's own relative arithmetic in a `<small>`, no JSON-LD and no `JobPosting` anywhere, and `How to Apply` an outward link to the feeder's page (`https://jobo.sc/jobs/<slug>/`). `seychellesyp.py list` on the day: «33 emitted over 2 page(s) — board states 33, and the walk ended of itself: the two agree»** · 2026-11-11 -->
 <!-- content: measured · **`/jobs` (200, 11 942 B, md5 33d2ab47736c identical on two reads) lists 8 «Latest Job Vacancies» as `/job/<id>/<slug>` with `/jobs/all` and `/jobs/all/city:Mahe`; here the cards are in the served markup (on `www.yemenyp.com` the same template served an empty shell); no count stated, no JobPosting; `_robots.allowed('www.seychellesyp.com', '/jobs')` → open, certain** · 2026-09-18 -->
 <!-- witness: the board PRINTS its own total — `<div class="total"><strong>33</strong> results` on both list pages, a count this project did not produce, and the walk agreed with it exactly (33 emitted, 33 stated); the 2026-09-18 «no count stated» was measured on `/jobs`, which prints none, and is not a property of `/jobs/all` · 2026-11-11 -->
 <!-- witness: none — no count stated; `/jobs/all` and its pager bound the list · 2026-09-18 -->
+<!-- terms: forbids-automation · the list under «You must not» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list under «You must not»:
+
+> «access Seychelles Business Directory Website through any automated means (including, without limitation, through the use of scripts or webcrawlers)»
+
+Scope: the same text permits automated access by or on behalf of internet search engines, and no other; it also asks every reader to use the normal web interface.
+
+<https://www.seychellesyp.com/terms-of-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.seychellesyp.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `seychellesyp.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **Issue #716. Measured 2026-11-11 16:29–16:35 UTC by the declared client, the
 guard on the exact path FIRST and in a turn distinct from the retrieval,

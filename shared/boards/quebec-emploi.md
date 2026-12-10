@@ -7,6 +7,24 @@
 <!-- countries: CA -->
 <!-- content: measured · **`--full` run 05:14:37–06:12:46Z: 5 836 distinct read against «5768 postes actuellement offerts»** — 4 683 on the 577 list pages, 1 153 more on their own page from the sitemap's 5 816 (8 of them withdrawn since: 404); 5 789 emitted, 47 past their deadline, 0 unreadable, 0 field withheld. The first run, pager only (04:48:48–05:08:16Z), had read 4 973 of 5 816 · 2026-12-09 -->
 <!-- witness: the «N postes actuellement offerts» of the first page, held against the distinct adverts of a `--full` run (≥ 99 %) · 2026-12-09 -->
+<!-- terms: forbids-automation · «Utilisation des services en ligne» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Utilisation des services en ligne»:
+
+> «Il est interdit d'avoir recours à des robots ou à tout autre procédé automatisé pour accéder au site Québec emploi ou pour y collecter, extraire, générer ou exploiter des données, notamment dans le but de diffuser des offres d'emploi sur un autre site ou par tout autre moyen, ou encore de créer automatiquement des profils candidats.»
+
+In English: it is forbidden to use robots or any other automated process to access the Québec emploi site, or to collect, extract, generate or use data on it, in particular to publish job adverts on another site or by any other means, or to create candidate profiles automatically.
+
+<https://www.quebecemploi.gouv.qc.ca/conditions-d-utilisation>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.quebec-emploi.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `quebecemploi.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The rules (2026-12-09):** `User-agent: *` `Allow: /`. Refused: `/api/`, `/candidat/`,
 `/connexion/`, the SAG login paths and `/dev/`. `Yandex` is refused entirely; neither of our

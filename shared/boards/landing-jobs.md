@@ -9,6 +9,24 @@
 <!-- countries: PT -->
 <!-- content: measured · 55 distinct advertisement addresses in `sitemap.xml` (55 `/at/<company>/<slug>` among 2 168 `<loc>`, beside 13 employer pages, 1 505 facet pages, 567 blog posts), **and the open listing `/jobs` states «55 results» — equal**; `landingjobs.py sitemap` at 11:26 UTC · 2026-09-12 -->
 <!-- witness: the listing's own count on a second page — `/jobs`, `js-jobAds-count` «55 results», read in the same run and printed beside the sitemap's count («55 emitted, site states 55 — equal»; «k short» when they part) · 2026-09-12 -->
+<!-- terms: forbids-automation · (vii) · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, (vii):
+
+> «Use, support or develop software, devices, scripts, robots or any other means or processes to access, monitor, scrape or copy the Platform, including profiles, contacts or other data, or create or otherwise drive inauthentic engagement»
+
+<http://landing.jobs/tos>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The quoted words are item (vii) of the list of what users agree not to do.
+
+**Off by default.** Until the user writes `boards.landing-jobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `landingjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The Lisbon-based European tech board — 55 advertisements on the day,
 from 13 employers, Lisbon and Porto first, Munich and Cologne among the

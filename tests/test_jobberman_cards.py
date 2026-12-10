@@ -12,6 +12,14 @@ SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, SCRIPTS)
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class TheTileCardGivesEachFieldFromItsOwnBlock(unittest.TestCase):
     """Cards LIVE 2026-12-10 07:23Z, reduced (images, icons, styles and the footer's buttons dropped). With the
     reader of the earlier layout, the first one gave the employer as the place, no salary, and the badges and

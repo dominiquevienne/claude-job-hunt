@@ -1,22 +1,28 @@
-# Board measurement — MarocAnnonces, offres d’emploi (`www.marocannonces.com`, Morocco): the jobs section of a classifieds site — **11 381 offers stated, 4 163 in its sitemap, plain HTTP**
+# Board adapter — MarocAnnonces, offres d’emploi (`www.marocannonces.com`, Morocco): the jobs section of a classifieds site — **4 163 notices in its sitemap against 11 378 stated**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.marocannonces.com -->
-<!-- script: none -->
+<!-- script: marocannonces.py -->
 <!-- countries: MA -->
-<!-- content: measured · **`/categorie/309/Emploi/Offres-emploi.html` (200, 08:23:20 UTC) states «11 381 d'Offres emploi»; pages 1 and 2 give 22 and 20 ids, none in common; the sitemap holds 4 163 of that section, the 42 included** · 2026-12-10 -->
-<!-- witness: the site's 11 381 against the sitemap's 4 163; the gap is not explained · 2026-12-10 -->
+<!-- terms-read: personal-use · https://www.marocannonces.com/conditions-utilisation.html · 2026-12-10 -->
+<!-- content: measured · **`marocannonces.py list --max-read 60`, exit 0: the sitemap holds 4 163 notices of the section, of 2026-10-11 to 2026-12-10; 60 read, 59 emitted, 1 gone, 1 job seeker not opened; the section states 11 378** · 2026-12-10 -->
+<!-- witness: the section's own 11 378 against the sitemap's 4 163: the gap is not explained · 2026-12-10 -->
 
-**What it is:** A Moroccan classifieds site, in no card and no issue before.
+**What it is:** a Moroccan classifieds site. Only `/categorie/309/Offres-emploi/` is read.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**The terms**, read at 13:48Z: «vous ne pouvez pas reproduire ce site, ou toute partie de ce site, sur un autre serveur […] ou
+redistribuer ou divulguer toute information obtenue sur ce site à un tiers». Nothing names automation. The text is not emitted, and
+nothing read here is to be published.
 
-**Traps:**
-- **Only `/309/Offres-emploi/` is read**: job seekers' own notices, internships and personal notices share the sitemap and are never opened.
-- `validThrough` is about 180 days after the posting, probably automatic: judge by `datePosted`.
-- The employer is often «confidentiel». Telephones stand in the text: never emitted.
+```
+marocannonces.py list [--max-read N | --full] [--max-age DAYS]
+```
 
-**Ticket:** #2215 (adapter).
+- **`validThrough` is 180 days after the posting**, whatever the notice: emitted as `site_valid_through`, it never decides.
+- Job seekers, CVs and the other sections share the sitemap and are never opened. A seeker who posts here is told by the address.
+- «Confidentiel» is not an employer: null, with `employer_confidential`. Telephones stand in the texts and are declared, never emitted.
 
-**Never:** an account, a CV or a job-seeker section, a contact.
+**Ticket:** #2215.
+
+**Never:** an account, a CV or a job-seeker section, an application form, a contact.

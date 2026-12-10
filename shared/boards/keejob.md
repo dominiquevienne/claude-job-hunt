@@ -5,6 +5,7 @@
 <!-- hosts: www.keejob.com -->
 <!-- script: keejob.py -->
 <!-- countries: TN -->
+<!-- terms-read: no-clause · https://www.keejob.com/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · 808 advertisements in the sitemap, 25 of 25 sampled pages read · 2026-09-05 -->
 <!-- witness: SECOND READING **and** SECOND SOURCE — the two classes at once, which is why this card is the model. The sitemap read twice gave 827 then 808, and the site's own counter states 808 in two places: the second reading converged on the second source. **A net-to-flow objection does not apply**, because the agreement is on the value and not on the change · 2026-09-05 10:58 UTC -->
 
