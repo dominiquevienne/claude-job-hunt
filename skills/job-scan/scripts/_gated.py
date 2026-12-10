@@ -115,6 +115,11 @@ def _watched(base, name):
 _HTTPS, _HTTP = _watched(urllib.request.HTTPSHandler, "https_open"), _watched(urllib.request.HTTPHandler, "http_open")
 
 
+def stop_handlers():
+    """For the opener of a script that follows no redirect at all and so does not use `gated_opener`."""
+    return StopAtRefusal(), _HTTP(), _HTTPS()
+
+
 class GatedRedirect(urllib.request.HTTPRedirectHandler):
     """Ask the rules on each target before following it; follow 308 on every Python.
 

@@ -52,6 +52,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _gated
 from _decode import decode_body
 from _ldjson import absent_reason, postings
 from _pace import Pace
@@ -116,7 +117,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-_OPENER = urllib.request.build_opener(_NoRedirect)
+_OPENER = urllib.request.build_opener(_NoRedirect, *_gated.stop_handlers())
 _PACE = Pace("landing.jobs", own=2.0)   # no Crawl-delay declared; 2 s is ours
 
 

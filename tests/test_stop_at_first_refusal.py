@@ -6,6 +6,7 @@ import http.server
 import importlib.util
 import io
 import os
+import re
 import sys
 import threading
 import unittest
@@ -98,6 +99,24 @@ class TheFirstRefusalStopsTheHost(unittest.TestCase):
             o = _gated.gated_opener(None, urllib.request.HTTPCookieProcessor())
             self.assertEqual((self.ask(h, "/403/a", "/200/b", opener=o)[0], len(h.seen)), ([403, 403], 1))
             self.assertEqual((self.ask(h, "/200/c")[0], len(h.seen)), ([403], 1), "another opener of the same run knows it")
+
+    def test_a_script_that_follows_no_redirect_stops_too(self):
+        with Host() as h:
+            o = urllib.request.build_opener(*_gated.stop_handlers())
+            self.assertEqual((self.ask(h, "/200/a", "/429/b", "/200/c", opener=o)[0], len(h.seen)), ([200, 429, 429], 2))
+        with Host() as h:
+            o = urllib.request.build_opener(*_gated.stop_handlers())
+            self.assertEqual((self.ask(h, "/cut/b", "/200/c", opener=o)[0], len(h.seen)), (["silence", "silence"], 1))
+
+    def test_no_script_builds_an_opener_without_the_stop(self):
+        bare = []
+        for f in sorted(os.listdir(SCRIPTS)):
+            if f.endswith(".py") and not f.startswith("_"):
+                with open(os.path.join(SCRIPTS, f), encoding="utf-8") as fh:
+                    s = fh.read()
+                if s.count("urllib.request.build_opener(") != s.count("*_gated.stop_handlers())") or re.search(r"= ?urllib\.request\.urlopen\(|with urllib\.request\.urlopen\(", s):
+                    bare.append(f)
+        self.assertEqual(bare, [])
 
     def test_a_refusal_behind_a_redirect_counts(self):
         with Host() as h:
