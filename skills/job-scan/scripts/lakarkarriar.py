@@ -39,6 +39,7 @@ import urllib.request
 from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _site import declare
 from _ua import UA
 from _withheld import phone
 import _gated  # #1607: redirects follow only where the rules allow the target
@@ -56,7 +57,7 @@ PHONE = phone(r"(?:(?:\+|00)46[\s-]?(?:\(0\))?|0)\d{1,3}[\s-]?\d{2,3}(?:[\s-]?\d
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop), beside what `declare` says left them.
 KEEP = ("source", "country", "region_as_written", "ledger_id", "id", "url", "on_this_site", "title", "speciality", "closes")
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
@@ -152,7 +153,7 @@ def cmd_list(a, get=None, today=None):
         elif a.limit and n["emitted"] >= a.limit:
             n["beyond"] += 1
         else:
-            print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
+            print(json.dumps(declare({k: rec.get(k) for k in KEEP}), ensure_ascii=False))
             n["emitted"] += 1
             n["elsewhere"] += not rec["on_this_site"]
             n["abroad"] += rec["country"] != "SE"

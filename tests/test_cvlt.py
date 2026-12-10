@@ -75,7 +75,7 @@ class TheClosingDateIsOnTheAdvertAndTheWalkFollowsThePager(unittest.TestCase):
     def test_an_advert_leaves_with_what_its_card_and_its_page_say(self):
         code, (r,), err, sent = self.go({0: page([card(7)], 1)}, {7: FACTS})
         self.assertEqual((code, sent), (0, [JOBS, url(7)]))
-        self.assertEqual(set(r), set(load("cvlt").KEEP))
+        self.assertEqual(set(r), set(load("cvlt").KEEP) | {"withheld_fields"})
         self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["place"], r["closes"], r["closing_date_read"]),
                          ("cvlt:7", url(7), "Pamainos vadovas (-ė), Pupinės g. 6, Salininkai", "IKI", "Vilnius", "2027-01-09", True))
         self.assertEqual((r["salary_as_shown"], r["salary_from"], r["salary_to"], r["salary_type"], r["remote_as_written"], r["hours_as_written"]),
@@ -175,6 +175,7 @@ class TheClosingDateIsOnTheAdvertAndTheWalkFollowsThePager(unittest.TestCase):
     def test_a_contact_in_a_title_is_withheld_and_a_salary_is_not(self):
         _, (r,), _, _ = self.go({0: page([card(1, ("Pupinės g. 6, Salininkai\n</h2>", "tel. +370 600 00000, vardas@example.org\n</h2>"))], 1)}, {1: FACTS})
         self.assertEqual(r["title"], "Pamainos vadovas (-ė), tel. [telephone withheld], [e-mail withheld]")
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
         self.assertEqual(r["salary_as_shown"], "1380 - 1680 €/mėn.")
 
     def test_the_limit_stops_the_walk(self):

@@ -78,7 +78,7 @@ class TheSitemapAndTheFirstPageCompleteEachOther(unittest.TestCase):
 
     def test_the_record_is_the_advert_without_its_text_or_street(self):
         _, (r,), _, _ = self.go({1: posting(1)}, {1: posting(1)})
-        self.assertEqual(set(r), set(load("kandideeri").KEEP))
+        self.assertEqual(set(r), set(load("kandideeri").KEEP) | {"withheld_fields"})
         self.assertEqual((r["ledger_id"], r["url"], r["title"], r["employer"], r["place"], r["region"], r["country"], r["posted"], r["closes"], r["postal_code"]),
                          ("kandideeri:1", advert(1), "Vahetuse vanem (tellija) Rannarootsi Selveris", "Selver AS", "Haapsalu", "Lääne County", "EE", "2026-12-09", None, None))
         for leak in ("5000", "example.org", "Näidise"):
@@ -88,6 +88,7 @@ class TheSitemapAndTheFirstPageCompleteEachOther(unittest.TestCase):
         p = posting(1, title="Keevitaja 2027, tel 5000 0000 või nimi@example.org")
         _, (r,), _, _ = self.go({1: p}, {1: p})
         self.assertEqual(r["title"], "Keevitaja 2027, tel [telephone withheld] või [e-mail withheld]")
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
 
     def test_the_closing_date_decides_then_the_age(self):
         old = "2026-10-10T08:00:00+03:00"

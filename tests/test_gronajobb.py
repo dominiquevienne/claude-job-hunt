@@ -73,7 +73,7 @@ class TheListGrowsAndItsLastPageHoldsItAll(unittest.TestCase):
 
     def test_a_row_leaves_with_both_its_days(self):
         code, (r,), err, _ = self.one(row(1))
-        self.assertEqual((code, set(r)), (0, set(load("gronajobb").KEEP)))
+        self.assertEqual((code, set(r)), (0, set(load("gronajobb").KEEP) | {"withheld_fields"}))
         tail = "stockholms-lan/tradganlagg-park-gronytor/skotsel-och-underhall-i-nr-1__stadstradgarden-ab"
         self.assertEqual((r["id"], r["url"]), (tail, BASE + tail))
         self.assertEqual((r["title"], r["employer"], r["region"], r["trade"], r["country"], r["posted"], r["closes"]),
@@ -127,6 +127,7 @@ class TheListGrowsAndItsLastPageHoldsItAll(unittest.TestCase):
     def test_a_contact_in_a_title_is_withheld(self):
         _, (r,), _, _ = self.one(row(1, (TITLE, "Ring 070-000 00 00 eller namn@example.org f&#246;r 2027")))
         self.assertEqual(r["title"], "Ring [telephone withheld] eller [e-mail withheld] för 2027")
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
 
 if __name__ == "__main__":
     unittest.main()

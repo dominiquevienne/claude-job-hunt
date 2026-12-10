@@ -60,7 +60,7 @@ class TheHomePageHoldsTheWholeBoardAndNotOnlyJobs(unittest.TestCase):
     def test_a_notice_leaves_with_its_day_and_its_own_address(self):
         code, (a, b), err, sent = self.go(OWN, AWAY)
         self.assertEqual((code, sent), (0, ["https://lakarkarriar.se/"]))
-        self.assertEqual(set(a), set(load("lakarkarriar").KEEP))
+        self.assertEqual(set(a), set(load("lakarkarriar").KEEP) | {"withheld_fields"})
         self.assertEqual((a["ledger_id"], a["title"], a["speciality"], a["region_as_written"], a["country"], a["closes"], a["on_this_site"]),
                          ("lakarkarriar:2660", "Cityortopedi AB söker Ortopedspecialister, Stockholm", "Ortopedi", "Sverige, Region Stockholm", "SE", "2026-12-31", True))
         self.assertEqual((b["id"], b["url"], b["on_this_site"]), ("2777", "https://vgregion.varbi.com/what:job/jobID:989398/", False))
@@ -98,6 +98,7 @@ class TheHomePageHoldsTheWholeBoardAndNotOnlyJobs(unittest.TestCase):
     def test_a_contact_in_a_title_is_withheld(self):
         _, (r,), _, _ = self.go(swap(OWN, ("söker Ortopedspecialister", "söker 2027, namn@example.org 070-000 00 00")))
         self.assertEqual(r["title"], "Cityortopedi AB söker 2027, [e-mail withheld] [telephone withheld], Stockholm")
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["e-mail", "telephone"], True))
 
     def test_a_notice_shown_twice_and_the_limit_are_counted(self):
         code, recs, err, _ = self.go(OWN, OWN, AWAY, limit=1)
