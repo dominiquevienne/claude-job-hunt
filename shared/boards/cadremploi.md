@@ -5,6 +5,26 @@
 <!-- hosts: www.cadremploi.fr -->
 <!-- countries: FR -->
 <!-- route: browser · 25046 · 2026-09-19 -->
+<!-- terms: forbids-automation · article 4 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 4:
+
+> «ne faire usage d'aucun logiciel robot sur le Site, notamment dans le cadre de la génération de CV»
+
+In English: use no robot software on the site, in particular to generate CVs.
+
+<https://www.cadremploi.fr/emploi/legal/conditions-generales-utilisation>, read 2026-12-10.
+
+Scope: the sentence covers the whole site, but it stands in a list about the CV tool, so its reach can be
+contested; the doubt is read prudently and the board is off.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the
+user writes `boards.cadremploi.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j),
+`checked_run.py tab cadremploi` answers «off»: no tab is opened on it, and the scan report names it as not read, with the
+clause. With the line it is read as before, in the user's name. The refusal stands either way (#2315).
+
 **Re-tested 2026-09-02: the constraint holds.** `cadremploi.fr/robots.txt` still answers **HTTP 403** with 4 574 bytes of `text/html` to a scripted request — the rules file answers 403 to a scripted request — an absence of rules since #283 (2026-09-13), not a closure — and the transport answers a Cloudflare challenge on the root (5 512 B, moving md5, twice on 2026-09-13: borne 2, nothing is defeated). The line of 2026-09-02 that followed here («unreadable to anything but a browser») is withdrawn as a scope: it described the rules file, and the board's door is the transport.
 
 **Route measured 2026-09-19 14:1x UTC (the clock read 14:17 after the second tab) in the user's own Chrome (a connected tab, the plugin's route):** the list page served to a connected tab without any challenge, its own heading «25 046 offres d'emploi» — `https://www.cadremploi.fr/emploi/liste_offres`. The client's 403 on the rules file and the challenge on the root are unchanged (2026-09-13); the route is the tab, and it is served.

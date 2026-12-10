@@ -57,6 +57,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobs.jobvite.com"
@@ -97,6 +98,13 @@ def declare(r):
     return r
 
 
+REFUSED = {"board": "jobvite", "host": "jobs.jobvite.com", "by": "terms", "clause": "the paragraph on proprietary rights",
+           "says": "You may not copy, distribute, scrape, disassemble, reverse engineer or otherwise appropriate or create "
+                   "any derivative works from any of these materials.",
+           "note": "the text defines its site as www.jobvite.com, while the adverts are on jobs.jobvite.com, whose footer links to it; the doubt is read prudently",
+           "at": "https://www.jobvite.com/terms-of-use", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -111,6 +119,7 @@ def th(n):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

@@ -9,6 +9,27 @@
 <!-- countries: NL -->
 <!-- content: measured · **2 160 distinct advertisement uuids in the declared sitemap (`/cdn/sitemaps/vacature.xml` → one file on the apex host, index lastmod 2026-09-14T00:21:16Z) — and of 10 drawn spread over the file, 10 served with a JobPosting whose validThrough is on or after the day**; `nationalevacaturebank.py sitemap --host intermediair --sample 10` by the declared client, 00:36–00:37 UTC (2 495 and 19 of 20 on the 13th at 16:16 UTC); **the site states no figure by HTTP** — its «2.361 banen» (a tab, 16:19 UTC on the 13th) is rendered from the API behind the search the rules refuse, never copied into the adapter; the same DPG template as `nationalevacaturebank.md`, the same rules to the line · 2026-09-14 -->
 <!-- witness: the sample — 19 of 20 served open (a proportion that predicts ≈ 2 370 live of 2 495, and the tab's «2.361» sits inside it), the index's lastmod an hour before the read; the tab's figure is read once, never copied into an adapter · 2026-09-13 -->
+<!-- terms: forbids-automation · the rules of conduct of DPG Media · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the rules of conduct of DPG Media:
+
+> «Geen middelen gebruiken voor het zoeken of indexeren van (delen van) onze websites en apps, zoals o.m. robots of spiders.»
+
+In English: use no means to search or index our websites and apps, or parts of them, such as robots or spiders.
+
+<https://privacy.dpgmedia.nl/nl/document/terms-of-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+These terms cover every site of the DPG Media group; the home page of Intermediair links them. The same clause is on
+`nationalevacaturebank.md`, whose script serves both boards, and each board has its own line in `config.yml`.
+
+**Off by default.** Until the user writes `boards.intermediair.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `nationalevacaturebank.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **No `host-forms:` is declared, because no script ships to reach a form**
 — the pages and every `<loc>` carry `www.`; the sitemap index sends its one

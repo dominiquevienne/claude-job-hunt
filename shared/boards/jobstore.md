@@ -10,6 +10,25 @@
 <!-- overlap: hiringcafe.md · 25 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
 <!-- overlap: jobup.md · 15.5 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
 <!-- overlap: jobs-ch.md · 18.6 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
+<!-- terms: forbids-automation · § 4 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4:
+
+> «Access the Site using automated bots, scrapers, crawlers, or spiders without Jobstore's express written permission.»
+
+<https://www.jobstore.com/privacy-terms-centre/general-terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Read in a browser tab. The same § also forbids using the site's data to train an AI model, which this plugin does not do.
+
+**Off by default.** Until the user writes `boards.jobstore.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobstore.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 An aggregator running **26 country sites** off one host, `www.jobstore.com/<cc>/`.
 Switzerland carries **52 128 ads**.
 

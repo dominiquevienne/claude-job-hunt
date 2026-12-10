@@ -9,6 +9,29 @@
 <!-- countries: NG GH KE UG -->
 <!-- content: measured · **Nigeria: 4 150 distinct advertisement ids over 27 category sitemap files and «4,194 Jobs Found» stated by the listing — 44 apart; Uganda: 757 in the files and «1,025 Jobs Found» — 268 apart; Kenya: «1,895 Jobs Found» (the files not walked, the index of 27 read)**; `jobberman.py sitemap` 17:55–17:56 UTC, `recent --pages 2` 32 emitted of 4 194 with the walk ending at page 10 by the rules; the rules identical on the three hosts but four lines (`*` refuses `/job/`, `/api/` and every facet query, and allows `page=2…10` by name); the cards carry a currency and a range with no period; the advertisement page carries no JobPosting · 2026-09-13 -->
 <!-- witness: the listing's own «N Jobs Found», read on every page of `recent` and once by `sitemap` and printed beside the distinct count («4 150 in the sitemap, the listing states 4 194 «Jobs Found» — 44 more in the listing»); the walk of the listing never claims the whole — the rules end it at page 10 and the note says so · 2026-09-13 -->
+<!-- terms: forbids-automation · § 22 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 22:
+
+> «You may not use data mining, robots, screen scraping, or similar automated data gathering, extraction, or publication tools on this Site (including without limitation for the purposes of establishing, maintaining, advancing, or reproducing information contained on our Site on another website or in any other publication), without JOBBERMAN's prior written approval.»
+
+<https://www.jobberman.com/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the four boards of this card are off together; the Kenyan text ties its clause to reproducing the information elsewhere.
+
+Read on the four hosts the same day: `www.jobberman.com.gh/terms` and `www.brightermonday.co.ug/terms` carry the same § 22.
+`www.brightermonday.co.ke/terms` forbids the same tools «for establishing, maintaining, advancing or reproducing information
+contained on our Site on your own website or in any other publication»: narrower, and whether reading for oneself stays
+outside it is not settled.
+
+**Off by default.** Until the user writes `boards.jobberman.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobberman.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The dominant board of Africa's largest market, and its two East
 African siblings — one file, `--host`, `countries:` per host.** Issue
