@@ -2,7 +2,7 @@
 """Jobindex (`www.jobindex.dk`) — Denmark's first adapter, and the board is
 read on page 1 only, because its own rules refuse the second.
 
-    jobindex.py search --q udvikler [--area <slug>] [--with-text] [--limit N]
+    jobindex.py search --q udvikler [--area <slug>] [--with-text] [--limit N] [--max-age 60]
     jobindex.py ad --id h1697049
 
 WHAT THE HOST IS — measured 2026-09-11, 13:22–13:27 UTC
@@ -30,7 +30,12 @@ count of `<loc>` here is a count of pages about jobs, never of jobs
 (memory: compte-de-loc-nest-pas-compte-dannonces).
 
 **Where the data is: a JSON the search page embeds.** `var Stash = {…}` in
-the first `<script>`, under `jobsearch/result_app.storeData.searchResponse`:
+the first `<script>`, under `jobsearch/result_app/list.storeData.searchResponse`
+(the block was named `jobsearch/result_app` until 2026-09; the site renamed it
+and this reader, which asked for the one name, found nothing on 2026-12-10
+while the page carried its 20 results). The block is therefore found by its
+prefix and by holding a `searchResponse`. The same `Stash` carries the
+visitor's session fields (`common`, `login`): they are not read, printed or kept:
 `hitcount` (the board's own total for the query), `page_size` 20,
 `total_pages`, and `results`, twenty objects each carrying `tid` (the stable
 id — `h1697049`, `o41080`), `headline`, `companytext`, `area`, `firstdate`,
@@ -42,8 +47,11 @@ id — `h1697049`, `o41080`), `headline`, `companytext`, `area`, `firstdate`,
 site shares — a teaser with the company block and no `JobPosting` (0
 `ld+json` of that type on 2026-09-11). The full text is at
 `/jobannonce/<tid>/<slug>`, permitted (`Disallow: /jobannonce/korrektur/`
-and `/embed/` only), between the `<!-- jobtext -->` comment and the share
-block. `ad` reads the second through the first, because the slug is on the
+and `/embed/` only), in `<section class="jobtext-jobad__body">` (seen
+2026-12-10) or, on the older layout, between the `<!-- jobtext -->` comment and
+the share block. **A line of that text that carries an e-mail address or a
+Danish telephone number is withheld whole, because it names the person too**,
+and `withheld_fields` / `contacts_withheld` say so. `ad` reads the second through the first, because the slug is on the
 first.
 
 **What "37.600 job i dag" is.** The site's header counts the whole board;
@@ -55,6 +63,7 @@ Nothing is translated: the adapter emits what the site says, in Danish.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -67,12 +76,19 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _withheld import withheld_a_contact
 from _zero import empty_first_page
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.jobindex.dk"
 BASE = f"https://{HOST}"
 STASH = re.compile(r"var Stash = (\{.*?\});\s*(?://\]\]>|</script>)", re.S)
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+# 2260 6159 · 22 60 61 59 · 22606159 · +45 22 60 61 59 — eight digits, spaces only: a dot or a hyphen is a date
+PHONE_RE = re.compile(r"(?<![\d+.,-])(?:(?:\+|00)45[ \u00a0]?)?\d{2}(?:[ \u00a0]?\d{2}){3}(?![\d.,-]?\d)")
+BODY = re.compile(r'<section[^>]*class="[^"]*jobtext-jobad__body[^"]*"[^>]*>')
+BLOCK = "jobsearch/result_app"   # `jobsearch/result_app/list` since 2026-12
+MAX_AGE = 60
 TID = re.compile(r"^[a-z]\d+$")
 
 
@@ -134,6 +150,40 @@ def to_text(markup):
     return "\n".join(l for l in lines if l).strip()
 
 
+def scrub(text):
+    """`(text, names)` — every line that carries an e-mail address or a
+    telephone number withheld whole, and what was on it."""
+    took, lines = set(), []
+    for line in text.split("\n"):
+        names = {n for n, rx in (("e-mail", MAIL_RE), ("telephone", PHONE_RE)) if rx.search(line)}
+        took |= names
+        lines.append("[contact withheld]" if names else line)
+    return "\n".join(lines), sorted(took)
+
+
+def body_of(page):
+    """The ad's own section, its nested sections included, or `None`."""
+    m = BODY.search(page)
+    if not m:
+        return None
+    depth = 1
+    for t in re.finditer(r"<(/?)section\b", page[m.end():]):
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            return re.sub(r"\s+", " ", page[m.end():m.end() + t.start()])
+    return None
+
+
+def told(source, text):
+    text, names = scrub(text)
+    out = {"source": source, "text": text}
+    if names:
+        out["withheld_fields"] = names
+        if withheld_a_contact(names):
+            out["contacts_withheld"] = True
+    return out
+
+
 def search_url(q, area=None):
     """One parameter, page 1 — the two things the rules leave open."""
     path = f"/jobsoegning/{area.strip('/')}" if area else "/jobsoegning"
@@ -153,9 +203,16 @@ def search_response(body):
         return None
     try:
         stash = json.loads(m.group(1))
-        return stash["jobsearch/result_app"]["storeData"]["searchResponse"]
-    except (ValueError, KeyError, TypeError):
+    except ValueError:
         return None
+    for name, block in stash.items():
+        if name != BLOCK and not name.startswith(BLOCK + "/"):
+            continue
+        data = block.get("storeData") if isinstance(block, dict) else None
+        sr = data.get("searchResponse") if isinstance(data, dict) else None
+        if isinstance(sr, dict):
+            return sr
+    return None
 
 
 def card(r):
@@ -181,9 +238,24 @@ def card(r):
     }
 
 
+def standing(c, today, max_age):
+    """`past`, `old` or `None` — the listing's own dates read against the day.
+
+    Closed by whichever of the two closing dates the record carries is past:
+    the application deadline, or the last day the site shows the ad. Only a
+    record with neither is judged on the day it went up."""
+    closing = [d[:10] for d in (c["apply_deadline"], c["lastdate"]) if d]
+    if closing:
+        return "past" if min(closing) < today.isoformat() else None
+    first = (c["firstdate"] or "")[:10]
+    cut = (today - datetime.timedelta(days=max_age)).isoformat()
+    return "old" if first and first < cut else None
+
+
 # ---------------------------------------------------------------- commands --
 
-def cmd_search(a):
+def cmd_search(a, today=None):
+    today = today or datetime.datetime.now(datetime.timezone.utc).date()
     url = search_url(a.q, a.area)
     status, body = get(url)
     if status != 200:
@@ -207,9 +279,13 @@ def cmd_search(a):
                              candidates=len(results), where=url,
                              what_asked=a.q)
             + f" And the site states hitcount {hitcount!r}: the two disagree.", 6)
-    kept = 0
+    kept, aside = 0, {"past": 0, "old": 0}
     for r in results:
         c = card(r)
+        why = standing(c, today, a.max_age)
+        if why:
+            aside[why] += 1
+            continue
         if a.with_text and c["id"]:
             c["text"] = ad_text(c["id"])
         print(json.dumps(c, ensure_ascii=False))
@@ -223,7 +299,9 @@ def cmd_search(a):
          f"states hitcount {hitcount} over {total_pages} page(s) of "
          f"{sr.get('page_size')}. **Page 1 is the cap, by the site's own "
          f"rules** — `Disallow: /jobsoegning*page=` — so this count is never "
-         f"the size of the result, and the adapter does not ask for page 2.")
+         f"the size of the result, and the adapter does not ask for page 2. "
+         f"Set aside: {aside['past']} past their own closing date, "
+         f"{aside['old']} without one and up for more than {a.max_age} days.")
     if a.limit and kept < len(results):
         note(f"stopped at --limit {a.limit}; {len(results)} were on the page.")
 
@@ -240,20 +318,23 @@ def ad_text(tid):
     m = re.search(rf'href="(https://{re.escape(HOST)}/jobannonce/{re.escape(tid)}/[^"]*)"', body)
     if not m:
         # the teaser page is what there is: say which page the text came from
-        return {"source": "vis-job (teaser — no /jobannonce/ link on the page)",
-                "text": to_text(body)[:4000]}
+        return told("vis-job (teaser — no /jobannonce/ link on the page)",
+                    to_text(body)[:4000])
     status, full = get(m.group(1))
     if status != 200:
-        return {"source": f"vis-job (the /jobannonce/ page answered HTTP {status})",
-                "text": to_text(body)[:4000]}
+        return told(f"vis-job (the /jobannonce/ page answered HTTP {status})",
+                    to_text(body)[:4000])
+    own = body_of(full)
+    if own is not None:
+        return told(m.group(1), to_text(own))
     i = full.find("<!-- jobtext -->")
     end = re.search(r'<[a-z]+[^>]*class="[^"]*jobad-element-share', full[max(i, 0):])
     j = (max(i, 0) + end.start()) if end else -1
     seg = full[i:j] if i >= 0 and j > i else full
     if i < 0:
-        note(f"{tid}: no `<!-- jobtext -->` marker on {m.group(1)} — the whole "
+        note(f"{tid}: this reader found neither `jobtext-jobad__body` nor `<!-- jobtext -->` on {m.group(1)} — the whole "
              f"page's text is returned, and the markup has moved.")
-    return {"source": m.group(1), "text": to_text(seg)}
+    return told(m.group(1), to_text(seg))
 
 
 def cmd_ad(a):
@@ -275,6 +356,8 @@ def main():
     s.add_argument("--with-text", action="store_true", dest="with_text",
                    help="also read each ad's full text (two requests per ad)")
     s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--max-age", type=int, default=MAX_AGE, dest="max_age",
+                   help=f"days since it went up, for an ad with no closing date (default {MAX_AGE})")
     s.set_defaults(func=cmd_search)
     d = sub.add_parser("ad", help="one advertisement's full text, from its tid")
     d.add_argument("--id", required=True)

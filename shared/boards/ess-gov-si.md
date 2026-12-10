@@ -9,6 +9,27 @@
 <!-- content: measured · (2026-12-07, before the adapter) **`/iskalci-zaposlitve/iskanje-zaposlitve/iskanje-dela/` 200 ×2 (53 281 B, md5 0b11f6a1dc51 identical), «Iskanje dela - Zavod Republike Slovenije za zaposlovanje»; no card in the markup — an `<app-root>` fed by `zrzs-iskalnik-po-prostih-delovnih-mestih.js` (read once, 05:51 UTC) whose routes are `ApiUrlPlaceholder3scale/iskalnik-po-pdm/v1/delovno-mesto/{prosta-delovna-mesta-filtri, podrobnosti-prosto-delovno-mesto, stevilo-prostih-delovnih-mest-slovenija, lokacije, drzave, nazivi-delovnih-mest, najbolj-iskani-poklici}` and whose gateway base is `https://apigateway-prod-www-prod.apps.ess.gov.si`; that gateway answers `/robots.txt` with 403, 33 B, «Authentication parameters missing». How the widget authenticates is not measured. `www.poiscidelo.si` (linked by the page as «Iskalci zaposlitve») is the eStoritve ZRSZ sign-in portal (200 ×2, 26 610 B), not a list. Rules of `www.ess.gov.si` (340 B) open the page and refuse `/*?id=*`** · 2026-12-07 -->
 <!-- witness: the count route `stevilo-prostih-delovnih-mest-slovenija` states 3 248 vacancies in Slovenia, equal to the list's own `SI` facet (3 248); the list states 3 275 in all, 3 275 read · 2026-12-08 -->
 <!-- witness: none read — the widget declares a count route (`stevilo-prostih-delovnih-mest-slovenija`) behind the same gateway · 2026-12-07 -->
+<!-- terms: forbids-automation · «Splošni pogoji» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Splošni pogoji»:
+
+> «Prepovedana je uporaba avtomatskih posegov, poizvedb ali drugih robotov, ki avtomatsko pridobivajo podatke s spletnih strani Zavoda, iz spletnih aplikacij, portalov ali programov Zavoda ali na drugačen način avtomatsko posegajo v spletne strani, aplikacije, portale ali programe ali komunicirajo z njimi.»
+
+In English: automated operations, queries or other robots that automatically obtain data from the Employment Service's web pages, web applications, portals or programs, or otherwise act on them or communicate with them automatically, are forbidden.
+
+<https://www.ess.gov.si/splosni-pogoji/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The text covers the Employment Service's applications and portals as well as its web pages, so the gateway this adapter asks
+is inside it. The next sentence forbids meta-search, except through general search engines.
+
+**Off by default.** Until the user writes `boards.ess-gov-si.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `zrsz.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## The adapter, 2026-12-08 (#1431) — the owner's decision on the key
 

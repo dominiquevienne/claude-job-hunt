@@ -5,6 +5,7 @@
 <!-- hosts: lesjeudis.com, www.lesjeudis.com -->
 <!-- script: lesjeudis.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.lesjeudis.com/cgu · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **L'ÉNUMÉRATEUR EST LE SITEMAP ET NON LA PAGINATION DE LA LISTE, ET C'EST UNE MESURE.** `/offers/` sert une coquille RSC : 96 016 o, douze liens d'annonce, **zéro** `application/ld+json` et **zéro** `JobPosting` ; la page d'ANNONCE est rendue côté SERVEUR. **ET LA CHAÎNE `application/ld+json` APPARAÎT DEUX FOIS POUR UN SEUL BLOC SERVI** : la seconde occurrence est le même JSON-LD remis en file dans un fragment `self.__next_f` pour l'hydratation, sous forme de littéral JS ÉCHAPPÉ — donc le bloc se prend par sa vraie BALISE, que la copie échappée ne peut pas satisfaire, et un motif cherché dans tout le corps trouve deux et DOUBLERAIT chaque annonce (mesuré 1 balise contre 2 occurrences sur les DEUX témoins). **DÉDUPLICATION PAR L'IDENTIFIANT ET JAMAIS PAR LE TITRE** : **17 269** adresses déclarées, 17 269 slugs distincts pour **14 129 TITRES** distincts, donc **3 140 annonces (une sur six) partagent leur titre** ; le suffixe hexadécimal de 8 est sur 17 269 sur 17 269 et il est **UNIQUE, zéro collision**, et la page dit pourquoi — son `identifier.value` est un UUID dont les huit premiers caractères SONT ce suffixe. **AUCUN TOTAL N'EST DÉCLARÉ PAR LE SITE**, mesuré avec cinq motifs de formes différentes sur le HTML brut ET sur le flux RSC déséchappé : la marche n'a donc AUCUN témoin extérieur, et le compte BOUGE — 17 420 le 12.10, 17 269 le 31.10. **ET LES DEUX AUTRES ENFANTS DU SITEMAP NE PORTENT AUCUNE ANNONCE** : `emploi.xml` déclare **1 867 FACETTES** de recherche `/emploi/<métier>/<lieu>` et `entreprise.xml` **3 010 pages d'employeur** sous `/companies` — le NOM DU FICHIER annonçait des annonces, et un préfixe se lit comme une nature sans en être une. **L'allure est la NÔTRE**, aucun `Crawl-delay` ne nous visant, et un fichier muet sur le débit ne promet aucune absence de limite · 2026-10-31 -->
 
@@ -12,6 +13,26 @@
 <!-- content: measured · **CE QUI REND CET HOTE REMARQUABLE N'EST PAS QU'IL NOUS LAISSE PASSER, C'EST QU'IL A ECRIT LA DISTINCTION LUI-MEME.** Son fichier de regles, 2 136 o, `state: read`, `certain: True`, HTTP 200, md5 39bdd6e4fdae, 2026-10-12T20:55:02Z, comme Claude-User, lu dans un tour distinct de toute recuperation. Il porte TROIS groupes qui nous concernent et deux d'entre eux nous nomment : le premier reunit `GPTBot`, **`ClaudeBot`**, `CCBot`, `Google-Extended`, `Bytespider`, `Amazonbot`, `Applebot-Extended` et `meta-externalagent` sous un `Disallow: /` ; le second reunit `OAI-SearchBot`, `ChatGPT-User`, **`Claude-User`**, `Claude-SearchBot`, `PerplexityBot` et `Perplexity-User` sous `Allow: /`, suivi de cinq refus — `/admin`, `/recruiter`, `/dashboard`, `/settings`, `/profile` — qui sont tous des espaces de compte. **DONC NOUS NE SOMMES PAS OUVERTS PAR DEFAUT NI PAR UN SILENCE : nous sommes ouverts NOMMEMENT, et le moissonneur homonyme est ferme nommement a la ligne du dessus.** La decision du proprietaire du 07.09.2026 — un refus nomme de `ClaudeBot` ne lie pas `Claude-User` — n'a donc pas eu a servir ici : l'exploitant a separe les deux tokens de sa propre main, ce qui est la premiere fois que ce depot le mesure. **ET LA GARDE A ETE LANCEE, PAS RELUE**, un seul jeton a la fois (§3 bis) : `/` `True`, `/emploi` `True`, `/offers/` `True`, `/offers/<slug>` `True`, `/offers/<slug>/postuler` **`False`** rule `/offers/*/postuler`, `/offers/?page=2` `True`. **L'ENUMERATEUR EST DECLARE ET IL VIT SUR UN AUTRE HOTE QUE CELUI DES REGLES LUES** — `lesjeudis.com` sans `www` — donc il a recu sa propre garde avant d'etre recupere (`/sitemap.xml` `True`, `/sitemap/offre.xml` `True`) : c'est le piege que §3 bis nomme, et il etait arme ici. L'index declare six enfants (`statique`, `socle`, `emploi`, `offre`, `entreprise`, `blog`) ; `offre.xml` fait 3 469 860 o et porte **17 420** `<loc>`, **tous distincts**, **tous** sous le prefixe `https://lesjeudis.com/offers` — aucune multiplication par locale, contrairement au cas des 416 `<loc>` pour 100 annonces. **ET LE COMPTE NOMME UNE TAILLE ET JAMAIS UNE NATURE** : trois membres ont ete pris au PREMIER, au MEDIAN et au DERNIER rang — jamais les trois premiers — et portent des intitules de poste, puis **une seule page a ete reellement recuperee comme temoin**, parce qu'un slug n'est pas une page · 2026-10-12 -->
 
 <!-- witness: `https://lesjeudis.com/offers/senior-software-architect-67535d66` — HTTP 200, 44 004 o, deux `JobPosting` en `application/ld+json` portant `hiringOrganization` et `datePosted`, recupere comme Claude-User le 2026-10-12T20:5x ; la page porte aussi onze fragments `self.__next_f`, donc un flux RSC, mais le JSON-LD est SERVI dans le corps et c'est le seul point qui decide pour un adaptateur · 2026-10-12 -->
+<!-- terms: forbids-automation · § 6.3 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 6.3:
+
+> «Ne pas utiliser un logiciel robot ou tout autre procédé automatisé de scraping»
+
+In English: do not use robot software or any other automated scraping process.
+
+<https://www.lesjeudis.com/cgu>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+§ 18 also forbids collecting the content automatically for commercial purposes, the training of AI algorithms included.
+
+**Off by default.** Until the user writes `boards.lesjeudis.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `lesjeudis.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The route, as the `route:` line stated it** (moved out of the line word for word, #2062 — the line now reads `http` alone, which the country pages can read):
 

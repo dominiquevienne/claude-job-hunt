@@ -7,6 +7,22 @@
 <!-- countries: CY -->
 <!-- content: measured · sitemap read in full, 2 644 advertisements, 25 of 25 sampled pages parsed · 2026-09-05 -->
 <!-- witness: SECOND SOURCE, CONDITIONAL. The site states "2 573 open jobs" against 2 644 in the sitemap, a gap of 71 running in the direction the body's mechanism predicts. **It confirms only if that mechanism is right, and nobody has checked it** — the reading that would settle it is whether the 71 are expired entries still listed. Until then this is a source that agrees in shape and not in value · 2026-09-05 -->
+<!-- terms: forbids-automation · § 5 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 5:
+
+> «Use bots or automated systems to scrape or misuse Platform data»
+
+<https://ergodotisi.com/en-CY/terms-and-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.ergodotisi.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `ergodotisi.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The cleanest index of the twenty-eight boards measured across Asia and Africa
 on 2026-09-04.** `/sitemap.xml` declares three children and names them honestly

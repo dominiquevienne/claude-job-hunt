@@ -241,7 +241,8 @@ def cmd_jobs(a, get=fetch, today=None):
     note(f"{head}. Search {search_url(a.q, a.where)} states {rep['stated']} vagas; {rep['pages']} page(s) "
          f"read (--pages {a.pages}), {rep['cards']} card(s): {rep['expired']} past their own validThrough, "
          f"{rep['undated']} without one (not emitted), {rep['unreadable']} unreadable"
-         + (f"; stopped: {rep['stopped']}" if rep["stopped"] else "") + ".")
+         + (f"; stopped: {rep['stopped']}" if rep["stopped"] else "") + "."
+         + (f" 0 open today among the {rep['expired'] + rep['undated']} read." if not emitted and rep["expired"] + rep["undated"] else ""))
     if rep["unreadable"] or (rep["stopped"] or "").startswith("list page"):
         sys.exit(EXIT_PARTIAL)
 

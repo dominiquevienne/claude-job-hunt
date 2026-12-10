@@ -5,8 +5,24 @@
 <!-- hosts: jobsbotswana.info -->
 <!-- script: jobsbotswana.py -->
 <!-- countries: BW -->
+<!-- terms-read: forbids-automation · https://jobsbotswana.info/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · 299 advertisements in a sitemap of 300 `<loc>` on 2026-09-08 — the one difference is the `/jobs/` listing page. **The sitemap held 367 when this card was written, so it has shrunk by 68**; the site's own listing separately states 5 123, a nine-year archive, and that figure was NOT remeasured today · 2026-09-08 -->
 <!-- witness: SECOND SOURCE, and it REFUTES rather than confirms. The site's own listing states 5 123 against this card's 367 — a factor of fourteen. **It establishes that 367 was mis-named**: the sitemap carries about nine months of a nine-year archive, which the body measures. *Somebody looked* is not *the figure is confirmed*, and a second source is immune to flow but exposed to the two sides answering different questions — which is exactly what happened here · 2026-09-05 -->
+<!-- terms: forbids-automation · § 3 «Your account and conduct» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Your account and conduct»:
+
+> «not scrape, crawl, harvest or bulk-copy listings, company details or candidate data, whether by automated means or by hand, except as a search engine indexing public pages»
+
+<https://jobsbotswana.info/terms-conditions/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.jobsbotswana.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobsbotswana.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **Rank 4 in Botswana, and what rank 1 does is refuse us** — the managed
 Content-Signals default, the same 1 834-byte file that closes Niger, Mauritania,
@@ -62,8 +78,8 @@ count, which it dates and splits between advertisements and other URLs.* Here th
 usable — but it is usable *because it was compared*, not because it is a date.
 
 **Expired advertisements stay in the file.** Of the ten oldest, five have a
-`validThrough` in the past. `--live` drops them; without it everything is
-returned and `valid_through` travels with each row.
+`validThrough` in the past. Since #2168 they are counted and never emitted,
+with or without `--live`.
 
 **The file is served oldest-first, and the adapter sorts newest-first.** Left as
 served, `--limit 4` returned the four oldest — all expired — so

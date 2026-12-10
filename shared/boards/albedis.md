@@ -7,6 +7,7 @@
 <!-- host-forms: www.albedis.com -->
 <!-- host-forms-basis: read — `albedis.py:BASE`, a single literal; the apex `albedis.com` redirects to `www.` and is never fetched · 2026-09-08 -->
 <!-- countries: CH -->
+<!-- terms-read: none-found · https://www.albedis.com/ · 2026-12-10 -->
 <!-- content: measured · 95 advertisements, each published in four languages — 380 `<loc>` in `sitemap_jobs0.xml` of which 95 are `/emploi/` and 95 × 4 = 380 exactly; every advertisement carries a `JobPosting` that a plain `json.loads` cannot read · 2026-09-08 -->
 <!-- witness: none — this site declares no running total anywhere this measurement found, and `95 × 4 = 380` compares the sitemap with itself rather than with the site · 2026-09-08 -->
 

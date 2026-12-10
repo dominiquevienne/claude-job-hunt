@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """TumomoPegas (`tumomopegas.com`) — a Bolivian generalist on a SmartJobBoard-style engine: the list `/todos-los-empleos/?page=N` serves ten cards a page on the server with the site's own count («37 Empleos»), and each ad is a page of labelled fields («ID Oferta», «Ciudad», «Rango Salarial», «Tipo de contrato», «Publicado», «Categorías», «Descripción del puesto») with no JobPosting; the count printed beside every walk; the description scrubbed. Issue #432.
 
-  tumomopegas.py list [--pages N]     the cards of /todos-los-empleos/?page=1 … until a page brings nothing new (4 pages on the day, 2 s apart), the stated count beside them
+  tumomopegas.py list [--pages N] [--max-age 60]     the cards of /todos-los-empleos/?page=1 … until a page brings nothing new (4 pages on the day, 2 s apart), the stated count beside them
   tumomopegas.py ad --url <https://tumomopegas.com/display-job/<id>/<slug>.html>
 
 THE RULES. `User-Agent: *` — `Disallow: /files/files/` and nothing else; a dozen scrapers refused by
@@ -15,7 +15,8 @@ the employer as a `/company/<id>/<slug>/` link, «dd.mm.yyyy», «City, DPT» �
 `?searchId=…&action=search&page=2&view=list`; `?page=N` alone is honoured (page 2 opens on the
 eleventh card). The per-page form is a POST the adapter does not send. The walk stops when a page
 brings no new card, dies (exit 6) on a 200 without a card or with page 1's cards again, and prints
-emitted against the stated count. THE AD. `/display-job/<id>/<slug>.html` (200, ~63 KB): `<h1>`,
+what it READ against the stated count. **The board keeps ads for years and writes no closing date:
+one posted more than `--max-age` days ago (60; #2167) is counted and not emitted.** THE AD. `/display-job/<id>/<slug>.html` (200, ~63 KB): `<h1>`,
 the employer link, then `<h3>Label:</h3><div class="displayField">value</div>` blocks — ID Oferta,
 Ciudad, Rango Salarial («Salario Negociable» or a range), Vistas, Tipo de contrato, Publicado,
 Categorías (bold family: speciality, one per line), Descripción del puesto (HTML) — no JSON-LD
@@ -43,6 +44,8 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "tumomopegas.com"
@@ -70,6 +73,17 @@ _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "tumomopegas", "host": "tumomopegas.com", "by": "terms", "clause": "the paragraph before § 6",
+           "says": "Sin nuestra autorización escrita, está completamente prohibida la recopilación de anuncios, información "
+                   "de usuarios, copiar ni pegar nuestro contenido, realizar copias parciales o completas citando o no la "
+                   "fuente",
+           "means": "without our written authorisation, collecting adverts or users' information, copying or pasting our "
+                   "content, and making partial or complete copies, with or without naming the source, are completely "
+                   "forbidden",
+           "note": "the clause names no robot: it names the act a sweep performs, and the doubt is read prudently",
+           "at": "https://tumomopegas.com/terminos-de-uso/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -80,6 +94,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
@@ -146,7 +161,8 @@ def cards(body):
     return out
 
 
-def cmd_list(a):
+def cmd_list(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     out, seen, first_ids, pages, total = [], set(), None, 0, None
     n = 1
     while True:
@@ -179,14 +195,19 @@ def cmd_list(a):
         if new == 0 or len(out) >= total or (a.pages and pages >= a.pages):
             break
         n += 1
-    for c in out:
+    kept = [c for c in out if o.keep(None, c["posted"])]
+    for c in kept:
         print(json.dumps(c, ensure_ascii=False))
-    emitted = len(out)
-    if a.pages and pages >= a.pages and emitted < total:
-        note(f"{th(emitted)} emitted from {pages} page(s); the site states {th(total)} — walked by request (--pages), not a shortfall.")
+    # the shortfall against the site's count is judged on what was READ, never on what the age left
+    read = len(out)
+    head = (f"{th(read)} emitted" if not o.old else
+            ("**0 open today** — the board's state, not a failure: " if not kept else f"{th(len(kept))} emitted of ") + f"{th(read)} read")
+    if a.pages and pages >= a.pages and read < total:
+        note(f"{head} from {pages} page(s); the site states {th(total)} — walked by request (--pages), not a shortfall.")
     else:
-        verdict = "equal" if emitted == total else (f"{th(total - emitted)} short" if emitted < total else f"{th(emitted - total)} more emitted")
-        note(f"{th(emitted)} emitted from {pages} page(s), the site states {th(total)} — {verdict}.")
+        verdict = "equal" if read == total else (f"{th(total - read)} short" if read < total else f"{th(read - total)} more read")
+        note(f"{head} from {pages} page(s), the site states {th(total)} — {verdict}.")
+    note(o.said())
     note("cards only — `ad --url` reads the ad's fields, scrubbed; the accounts never touched.")
 
 
@@ -239,6 +260,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     l_ = sub.add_parser("list", help="/todos-los-empleos/?page=1 … until a page brings nothing new, 2 s apart")
     l_.add_argument("--pages", type=int, help="stop after N pages (a bound, printed as such)")
+    add_max_age(l_)
     l_.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad")
     ad.add_argument("--url", required=True)

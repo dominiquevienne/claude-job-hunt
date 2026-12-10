@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Jobberman / BrighterMonday (ROAM Africa) — one file, three hosts: `www.jobberman.com` (Nigeria), `www.brightermonday.co.ke` (Kenya), `www.brightermonday.co.ug` (Uganda); the listings sitemap the rules declare, the listing's own «N Jobs Found» beside every walk, the ten pages the rules allow. Issue #390.
+"""Jobberman / BrighterMonday (ROAM Africa) — one file, four hosts: `www.jobberman.com` (Nigeria), `www.jobberman.com.gh` (Ghana, #2063), `www.brightermonday.co.ke` (Kenya), `www.brightermonday.co.ug` (Uganda); the listings sitemap the rules declare, the listing's own «N Jobs Found» beside every walk, the ten pages the rules allow. Issue #390.
 
   jobberman.py sitemap [--host www.brightermonday.co.ke] [--limit N] [--since YYYY-MM-DD]
   jobberman.py recent  [--host …] [--pages N] [--limit N]
@@ -30,7 +30,8 @@ page — the breadcrumbs (function, industry, location, type), the salary
 line, «Job summary», the labelled facts (Min Qualification, Experience
 Level/Length, Language Requirement, Working Hours, Applicant Location)
 and «Job descriptions & requirements». Applications are «Log In and
-Apply»; no contact is on the page and none is read.
+Apply»; an employer may still write an e-mail or a number in its text: both are withheld from the
+excerpt, the summary and the description, and declared (`withheld_fields`).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -47,17 +48,22 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import is_date, phone, taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOSTS = {
     "www.jobberman.com": ("jobberman", "NG", "NGN"),
+    "www.jobberman.com.gh": ("jobberman-gh", "GH", "GHS"),
     "www.brightermonday.co.ke": ("brightermonday-ke", "KE", "KES"),
     "www.brightermonday.co.ug": ("brightermonday-ug", "UG", "UGX"),
 }
 DEFAULT_HOST = "www.jobberman.com"
-AD_RE = re.compile(r"^https://(www\.(?:jobberman\.com|brightermonday\.co\.(?:ke|ug)))/listings/([a-z0-9][a-z0-9-]*?)-([a-z0-9]{6})/?$")
+AD_RE = re.compile(r"^https://(www\.(?:jobberman\.com(?:\.gh)?|brightermonday\.co\.(?:ke|ug)))/listings/([a-z0-9][a-z0-9-]*?)-([a-z0-9]{6})/?$")
 FOUND_RE = re.compile(r"(\d[\d,]*)\s*Jobs?\s+Found", re.I)
 CARD_RE = re.compile(r'aria-labelledby="job-(\d+)-title"(.*?)(?=aria-labelledby="job-\d+-title"|data-cy="pagination|</main>)', re.S)
+MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+PHONE_RE = phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
 PAGES_ALLOWED = 10        # the rules allow page=2 … page=10 by name and refuse /*page=* otherwise
 PAGE_SIZE = 16
 
@@ -73,6 +79,15 @@ _PACES = {}
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("recent",)}
 
 
+REFUSED = {"board": "jobberman", "host": "www.jobberman.com", "by": "terms", "clause": "§ 22",
+           "says": "You may not use data mining, robots, screen scraping, or similar automated data gathering, extraction, "
+                   "or publication tools on this Site (including without limitation for the purposes of establishing, "
+                   "maintaining, advancing, or reproducing information contained on our Site on another website or in any "
+                   "other publication), without JOBBERMAN's prior written approval.",
+           "note": "the four boards of this card are off together; the Kenyan text ties its clause to reproducing the information elsewhere",
+           "at": "https://www.jobberman.com/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -83,6 +98,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
@@ -114,6 +130,20 @@ def text(markup):
     return re.sub(r"(?:\s*\n\s*)+", "\n", out).strip()
 
 
+def scrub(s):
+    """Employers write an e-mail or a number in the excerpt and the description (2026-12-10: 2 of 640 cards)."""
+    return PHONE_RE.sub(lambda m: m.group(0) if is_date(m.group(0)) else "[telephone withheld]",
+                        MAIL_RE.sub("[e-mail withheld]", s)) if s else s
+
+
+def declared(r):
+    """The record, with what the scrub took named in it."""
+    r["withheld_fields"] = taken(r)
+    if withheld_a_contact(r["withheld_fields"]):
+        r["contacts_withheld"] = True
+    return r
+
+
 def th(n):
     return f"{n:,}".replace(",", " ")
 
@@ -139,8 +169,30 @@ def salary(s):
     return m.group(1), lo, int(m.group(3).replace(",", "")) if m.group(3) else lo
 
 
+def tile_card(after, host):
+    """The fields of a card in the 2026-12 layout, each from its own block. Salary is written with the
+    local sign (`GHS`, `KSh`, `USh`) and may be «Confidential» or «Less than 15,000»."""
+    emp = re.search(r"<p[^>]*>(.*?)</p>", after, re.S)
+    badges = [text(x) for x in re.findall(r'<span class="inline-flex items-center gap-2 [^"]*">.*?</span>\s*(.*?)</span>', after, re.S)]
+    tile = re.search(r'data-cy="description-tile".*?<p[^>]*>(.*?)</p>', after, re.S)
+    fn = re.match(r"\s*<a\b[^>]*>(.*?)</a>\s*-?(.*)", tile.group(1), re.S) if tile else None
+    facts = [text(x) for x in re.findall(r'<span class="inline-flex items-center gap-1">(.*?)</span>(?=\s*(?:<span|</div>))', after, re.S)]
+    pay = facts[2] if len(facts) > 2 else ""
+    nums = [int(x.replace(",", "")) for x in re.findall(r"\d[\d,]*", pay)]
+    under = bool(re.search(r"less than|up to", pay, re.I))
+    return {"employer": text(emp.group(1)) or None if emp else None,
+            "location": facts[0] if facts else None, "job_type": facts[1] if len(facts) > 1 else None,
+            "function": (text(fn.group(1)) or None) if fn else None,
+            "salary_currency": HOSTS[host][2] if nums else None,
+            "salary_min": None if under or not nums else nums[0], "salary_max": nums[-1] if nums else None,
+            "posted_label": next((b for b in badges if re.search(r"\b(ago|today|yesterday)\b", b, re.I)), None),
+            "excerpt": (text(fn.group(2) if fn else tile.group(1)) or None) if tile else None}
+
+
 def cards(body, host):
-    """The listing's cards, by their structure: the title link, then the employer <p>, then a row of <span>
+    """The listing's cards. Since 2026-12 each carries a `description-tile` and `tile_card` reads it
+    (measured on the four hosts, 2026-12-10: the reader below then gave the employer as the place).
+    The earlier layout, by its structure: the title link, then the employer <p>, then a row of <span>
     (location, type, «CUR <span>range</span>»), then the function <p>, then «N days ago» — as the card is built."""
     out = []
     for m in CARD_RE.finditer(body or ""):
@@ -152,6 +204,10 @@ def cards(body, host):
         if not mm:
             continue
         after = inner[link.end():]
+        if 'data-cy="description-tile"' in after:
+            out.append({"id": mm.group(3), "numeric_id": num, "url": link.group(1), "title": text(link.group(2)) or None,
+                        **tile_card(after, host)})
+            continue
         ps = [text(x) for x in re.findall(r"<p[^>]*>(.*?)</p>", after, re.S)]
         spans = [text(x) for x in re.findall(r"<span[^>]*>(.*?)</span>", after[:after.find("</p>", after.find("</p>") + 1)] if after.count("</p>") > 1 else after, re.S)]
         spans = [x for x in spans if x and not re.fullmatch(r"[\d,]+(?:\s*-\s*[\d,]+)?", x)]
@@ -169,11 +225,11 @@ def cards(body, host):
 
 def row(host, c):
     source, iso, _ = HOSTS[host]
-    return {"source": source, "country": iso, "ledger_id": f"{source}:{c['id']}", "id": c["id"], "numeric_id": c.get("numeric_id"),
+    return declared({"source": source, "country": iso, "ledger_id": f"{source}:{c['id']}", "id": c["id"], "numeric_id": c.get("numeric_id"),
             "url": c["url"], "title": c.get("title"), "employer": c.get("employer"), "location": c.get("location"), "job_type": c.get("job_type"), "function": c.get("function"),
             "salary_currency": c.get("salary_currency"), "salary_min": c.get("salary_min"), "salary_max": c.get("salary_max"),
             # a range with a currency and no period on the card: «read as monthly» is not «stated»
-            "salary_unit": None, "salary_unit_stated": False, "posted_label": c.get("posted_label"), "excerpt": c.get("excerpt"), "language": "en"}
+            "salary_unit": None, "salary_unit_stated": False, "posted_label": c.get("posted_label"), "excerpt": scrub(c.get("excerpt")), "language": "en"})
 
 
 def cmd_sitemap(a):
@@ -302,20 +358,20 @@ def cmd_ad(a):
     summ = re.search(r"Job summary\s*\n(.*?)\n(?:Min Qualification|Experience Level|Job descriptions)", t, re.S)
     desc = re.search(r"Job descriptions & requirements\s*\n(.*?)(?:\nLog In and Apply|\nImportant safety tips|$)", t, re.S)
     age = next((l for l in lines[:30] if re.search(r"\b(ago|today|yesterday)\b", l, re.I)), None)
-    print(json.dumps({
+    print(json.dumps(declared({
         "source": source, "country": iso, "ledger_id": f"{source}:{ident}", "id": ident, "url": a.url,
         "title": title, "employer": employer, "breadcrumbs": crumbs[:5],
         "function": crumbs[0] if crumbs else None, "industry": crumbs[1] if len(crumbs) > 1 else None,
         "location": crumbs[2] if len(crumbs) > 2 else None, "job_type": crumbs[3] if len(crumbs) > 3 else None,
         "salary_currency": cur, "salary_min": lo, "salary_max": hi, "salary_unit": None, "salary_unit_stated": False,
         "posted_label": age, "facts": facts,
-        "summary": summ.group(1).strip() if summ else None,
-        "description": (desc.group(1).strip() if desc else "")[:20000] or None, "language": "en",
-    }, ensure_ascii=False))
+        "summary": scrub(summ.group(1).strip()) if summ else None,
+        "description": scrub((desc.group(1).strip() if desc else "")[:20000]) or None, "language": "en",
+    }), ensure_ascii=False))
 
 
 def main():
-    p = argparse.ArgumentParser(description="Jobberman / BrighterMonday (ROAM Africa) — three hosts, one file: the declared listings sitemap (27 category files, ids deduped), the listing's «N Jobs Found» beside every walk, the ten pages the rules allow, the advertisement page's own fields. Issue #390.")
+    p = argparse.ArgumentParser(description="Jobberman / BrighterMonday (ROAM Africa) — four hosts, one file: the declared listings sitemap (26 or 27 category files, ids deduped), the listing's «N Jobs Found» beside every walk, the ten pages the rules allow, the advertisement page's own fields. Issue #390.")
     sub = p.add_subparsers(dest="cmd", required=True)
     for name, fn, help_ in (("sitemap", cmd_sitemap, "every advertisement id with its lastmod and category file — 28 requests; the listing's «Jobs Found» beside the count"),
                             ("recent", cmd_recent, "the listing, 16 a page, pages 1–10 as the rules allow; the count beside it")):

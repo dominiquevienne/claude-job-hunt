@@ -5,7 +5,29 @@
 <!-- hosts: www.welcometothejungle.com -->
 <!-- script: wttj.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.welcometothejungle.com/fr/pages/terms · 2026-12-10 -->
 <!-- witness: SECOND READING, not conclusive. 88 913 on 2026-09-05 against 88 222 on 2026-09-02, +691. **42 637 entries carry a recent `lastmod`, so the net is 1.6 % of the movement** — weaker than turijobs at 12.3 % or platsbanken at 9 %. **And the argument closes on both branches**: if those dates are real the net is a sixtieth of the gross; if they are regeneration stamps the flow is not legible at all. What it does establish: 8 × 10 000 + 8 913 across nine `job-listings-*` children, union equal to the raw sum, and the index's fifteen other children are not advertisements · 2026-09-05 -->
+<!-- terms: forbids-automation · § 10 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 10:
+
+> «Développer, soutenir ou utiliser tout logiciel, dispositif, script, robot ou tout autre moyen ou procédé (y compris, sans s’y limiter, les robots d’indexation, les extensions et modules de navigateur, ou toute autre technologie) pour procéder à une extraction automatisée de données (« scraping ») ou copier ou télécharger de toute autre manière notre Site…»
+
+In English: it is forbidden to develop, support or use any software, device, script, robot or other means (crawlers, browser extensions and modules included) to extract data automatically or to copy or download the site in any other way.
+
+<https://www.welcometothejungle.com/fr/pages/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Public search engines are the only exception the text makes. It names browser extensions, so a driven tab is inside it.
+
+**Off by default.** Until the user writes `boards.wttj.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `wttj.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 ## `countries: FR` IS NOT AN OMISSION — THE ADAPTER HAS NO COUNTRY PARAMETER (#1085)
 
 **Read 2026-10-07 from this adapter's own `argparse`: its only selector is

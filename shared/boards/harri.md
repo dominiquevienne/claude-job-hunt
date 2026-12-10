@@ -10,6 +10,24 @@
 <!-- content: measured · **seven tenants, 2026-09-19 14:1x–14:3x UTC, the declared client, the guard on the exact path; the page's calls read once in a connected tab (a standalone navigate, an XHR hook) and replayed by the client the same hour. Rules: `harri.com/robots.txt` is a `*` group refusing `/employee-records` and three tenant paths (`/subway-783-0-1`, `/subway-883-1-1`, one of its ads), nothing else, no Crawl-delay; `gateway.harri.com` answers its rules path 403 — an absence since #283, certain False, and it serves. The portal `/<slug>` (200; 58 734 / 58 846 B for Hogsalt — a token moves) is an Angular shell with `data-brand-id` and no job in its markup; the app calls `GET gateway.harri.com/core/api/v1/profile/slug/<slug>` (200, 252 B: `id`, `career_portal_enabled`), `GET …/core/api/v2/career_portal/brands/<id>/basic_info` (name, type, `location_count`, `active_jobs_count`) and `POST …/core/api/v1/harri_search/search_jobs` with headers `FORCE-CSRF: true`, `X-REFERRER-PAGE: <portal URL>` and the body `{size: 30, source: web, brand_level_ids: [<id>], search_phrase: "", sort: [publish_date], sort_type: desc, flow: CAREER_PORTAL}` → `data.hits`, `data.results[]` (id, brand{id, name, slug}, position{name}, aliasPosition, locations[{city, state, country, country_code, formatted_address}], publishTime, compensation{name, plus_tips…}, brand_media). No `from` / `page` / `offset` moves the page (each answers page 1 on an 11-job tenant); `size` is honoured to 500. A tenant answers `hits: 0` when it has none. The ad `/<brand slug>/job/<id>-<slug>` (200, 75 964 B) carries a schema.org JobPosting (title, description HTML, datePosted, hiringOrganization, jobLocation, employmentType). Hogsalt (`HHospitality`, GP-1, 29 locations): basic_info 6, hits 6, 6 emitted — equal; `careers_us` 11 / 11 / 11; `Harri-Restaurant`, `The-Restaurant-Group` (enterprise, 22 locations), `crg-jobs` (GP-2, 119 locations), `radissoncareersuk`, `careers_uk`: 0 / 0 — no tenant longer than a page was found on 2026-09-19, so the `size = hits` second call is exercised on fixtures only** · 2026-09-19 -->
 <!-- witness: two stated counts — basic_info's `active_jobs_count` and the search's `hits` — both printed beside the emitted count by `harri.py jobs` (6 · 6 · 6 for Hogsalt on 2026-09-19) · 2026-09-19 -->
 <!-- route: http · 17 · 2026-09-19 -->
+<!-- terms: forbids-automation · § 7 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 7:
+
+> «Use automated means – including bots, robots, spiders, scrapers, or crawlers – to access, scrape, search, or index the Site without Harri’s prior written permission»
+
+<https://harri.ai/terms/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The text is the one of `harri.ai`; the employers' portals this adapter reads are on `harri.com`.
+
+**Off by default.** Until the user writes `boards.harri.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `harri.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Issue #457 (opened under #406, the ATS families). Tenants found by the
 signature `harri.com/<slug>` on 2026-09-19 (Hogsalt, Harri's own, UK groups),

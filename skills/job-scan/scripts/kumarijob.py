@@ -50,17 +50,17 @@ WHAT WAS MEASURED BEFORE THIS FILE EXISTED
 `jobLocation.address` is a **PostalAddress object** here — `streetAddress`,
 `addressLocality` — where the Zambian neighbour serves a plain string.
 `baseSalary` is absent on three of three. `validThrough` is present on three of
-three, which is rare enough that `--live` is worth having.
+three; one that is past is counted and never emitted (#2168).
 
 WHAT IT DOES NOT DO
 
 **It writes nothing to disk.** And it does not treat a missing `validThrough`
-as expired: *absent is not past.*
+as expired: *absent is not past* — such an advert is kept up to 60 days after
+its posting (`--max-age`, #2169).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -73,6 +73,8 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.kumarijob.com"
@@ -91,6 +93,9 @@ LASTMOD = re.compile(r"<lastmod>\s*(?:<!\[CDATA\[)?(\d{4}-\d{2}-\d{2})", re.S)
 LDJSON = re.compile(
     r'<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
     re.S | re.I)
+IDENTIFIER = re.compile(r'"identifier"\s*:\s*\{[^{}]*\}\s*,')
+# from `"description":` to the quote that a comma, a line end and the next key follow
+DESCRIPTION = re.compile(r'"description"\s*:\s*".*?"\s*,(?=\s*"[A-Za-z@]+"\s*:\s*["{\[])', re.S)
 # /<employer>/<id>-<slug> — two segments, the first is the employer.
 AD_PATH = re.compile(r"^/([^/]+)/(\d+)-([^/]+)/?$")
 
@@ -98,6 +103,11 @@ AD_PATH = re.compile(r"^/([^/]+)/(\d+)-([^/]+)/?$")
 # #1398 T5 lot 7: what a `list` run must produce to count as working — measured LIVE on
 # 2026-12-07 07:21–07:25Z (`list`): url filled on every one of the 240 records of its `ads` envelope.
 RUN_CONTRACT = {"fields": ("url",), "sweep": ("list",)}
+
+
+REFUSED = {"board": "kumarijob", "host": "www.kumarijob.com", "by": "terms", "clause": "the list of what users must not do",
+           "says": "Scrape, harvest, copy, or extract data through unauthorized automated tools.",
+           "at": "https://www.kumarijob.com/terms-condition", "read": "2026-12-10"}
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -110,6 +120,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
@@ -220,7 +231,13 @@ def posting_on(page):
         try:
             data = json.loads(block, strict=False)
         except ValueError:
-            return None, "ld+json present and unparseable"
+            # since 2026-12 the description is written with raw double quotes (`<span style="…">`), which
+            # no JSON reader takes, and `identifier.value` never closes its quote; neither is emitted
+            # here, so those two are left out and the rest is read
+            try:
+                data = json.loads(IDENTIFIER.sub("", DESCRIPTION.sub("", block, count=1), count=1), strict=False)
+            except ValueError:
+                return None, "ld+json present and unparseable"
         for obj in (data if isinstance(data, list) else [data]):
             if isinstance(obj, dict) and obj.get("@type") == "JobPosting":
                 return obj, None
@@ -279,8 +296,8 @@ def cmd_list(a):
                          ensure_ascii=False, indent=1))
         return
 
-    today = datetime.date.today().isoformat()
-    kept, broken, expired, dropped_old = [], [], 0, 0
+    kept, broken, dropped_old = [], [], 0
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for u, e, d in rows:
         code, page = get(u)
         if code != 200:
@@ -294,8 +311,7 @@ def cmd_list(a):
         if a.since and (c["posted"] or "") < a.since:
             dropped_old += 1
             continue
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            expired += 1
+        if not opened.keep(c["valid_through"], c["posted"]):
             continue
         kept.append(c)
 
@@ -305,17 +321,16 @@ def cmd_list(a):
     if a.since:
         note(f"{dropped_old} dropped as posted before {a.since}; an ad with no "
              f"`datePosted` is dropped too and counted here.")
-    if a.live:
-        note(f"{expired} dropped on a past `validThrough`; those without one "
-             f"are kept — absent is not past.")
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "kumarijob", "country": "NP",
                       "sitemap_entries": raw, "read": len(kept) + len(broken)
-                      + dropped_old + expired,
+                      + dropped_old + opened.closed + opened.old,
                       "kept": len(kept), "unreadable": len(broken),
-                      "expired_dropped": expired if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "no_closing_date_too_old": opened.old,
                       "older_dropped": dropped_old if a.since else None,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -349,9 +364,11 @@ def main():
     li.add_argument("--since", help="YYYY-MM-DD on the ad's own datePosted; "
                                     "requires --fetch")
     li.add_argument("--live", action="store_true",
-                    help="drop ads whose validThrough has passed; requires --fetch")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--fetch", action="store_true", help="open each ad")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad", help="one advertisement")
     ad.add_argument("--url", required=True)

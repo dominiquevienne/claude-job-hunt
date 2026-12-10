@@ -5,6 +5,7 @@
 <!-- hosts: zimbabwejobsearch.com -->
 <!-- script: eritreajobsearch.py -->
 <!-- countries: ZW -->
+<!-- terms-read: personal-use · https://zimbabwejobsearch.com/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **FABRICATION SUSPECTED** — a node of a 32-host network (`fabricated-network.md`): 353 of 567 titles at one template, salaries in SSP (South Sudanese pound) against a JobPosting in `ZWD`; consigned (#1910), not established. **`eritreajobsearch.py jobs --host zw` read 567 of the 567 the counter states, two pages of 384, 2026-12-09 09:32:01–09:32:05Z.** · 2026-12-09 -->
 <!-- witness: the site's own counter `.job-count-number` (567 on 2026-12-09) · 2026-12-09 -->
 

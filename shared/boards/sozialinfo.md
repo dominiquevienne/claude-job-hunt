@@ -5,7 +5,27 @@
 <!-- hosts: www.sozialinfo.ch -->
 <!-- script: sozialinfo.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://www.sozialinfo.ch/ueber-uns/rechtliche-hinweise/ · 2026-12-10 -->
 <!-- overlap: job-room.md · 27 ads in common across 26 distinct employers; sozialinfo holds 720 read against a stated 729 (2026-09-02) and job-room's own size is not established · 2026-09-03 -->
+<!-- terms: forbids-automation · § 2 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 2:
+
+> «Ausdrücklich verboten ist der Einsatz von Tools, welche systematisch und automatisiert Inhalte der Sozialinfo-Website abrufen, indexieren und/oder übermitteln (z.B. sog. Spider, Crawler und andere automatisierte Tools).»
+
+In English: tools that systematically and automatically fetch, index or transmit the content of the website (spiders, crawlers and other automated tools) are expressly forbidden.
+
+<https://www.sozialinfo.ch/ueber-uns/rechtliche-hinweise/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.sozialinfo.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `sozialinfo.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 **Re-verified 2026-09-02**: 720 read against a stated 729, and the adapter still says it is nine short and that pagination is cumulative — the documented behaviour, working.
 
 **A real multi-employer board, and the only one here that names the employer.**

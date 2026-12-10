@@ -3,6 +3,30 @@
 <!-- hosts: www.lagriculture-recrute.org -->
 <!-- script: anefa.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.lagriculture-recrute.org/conditions-generales-utilisation · 2026-12-10 -->
+<!-- terms: forbids-automation · § 6 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 6:
+
+> «l’ANEFA interdit le téléchargement de la totalité ou d’une partie quantitativement substantielle de cette base par utilisation de robots ou de tout autre procédé d’extraction automatique.»
+
+In English: ANEFA forbids downloading the whole, or a quantitatively substantial part, of this base with robots or any other automatic extraction process.
+
+<https://www.lagriculture-recrute.org/conditions-generales-utilisation>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: it covers the whole base or a substantial part of it, not a narrow search.
+
+**Limited in scope.** The clause covers the whole base or a substantial part of it. The unfiltered sweep reads the whole
+list; a search in one department may stay outside the clause, which nobody has settled.
+
+**Off by default.** Until the user writes `boards.anefa.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `anefa.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **2 818 offres** of French agricultural work — harvests, vineyards, livestock,
 market gardening, farm machinery. The ANEFA is the sector's own employment

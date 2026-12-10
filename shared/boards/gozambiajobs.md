@@ -5,6 +5,7 @@
 <!-- hosts: www.gozambiajobs.com, gozambiajobs.com -->
 <!-- script: gozambiajobs.py -->
 <!-- countries: ZM -->
+<!-- terms-read: none-found · https://www.gozambiajobs.com/ · 2026-12-10 -->
 <!-- content: measured · 358 advertisements in `sitemap-jobs-1.xml`, raw 358 / distinct 358, 0 duplicates, JobPosting on 10 of a random 10 · 2026-09-07T14:00:13Z -->
 <!-- witness: none found — the site serves no global counter, and the homepage facets are a partition that is not exhaustive; see below · 2026-09-07 -->
 <!-- host-forms: gozambiajobs.com, www.gozambiajobs.com -->

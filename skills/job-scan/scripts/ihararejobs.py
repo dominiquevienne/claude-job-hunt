@@ -117,6 +117,8 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://ihararejobs.com"
@@ -160,6 +162,12 @@ MONTHS = {"jan": 1, "feb": 2, "march": 3, "april": 4, "may": 5, "june": 6,
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "ihararejobs", "host": "ihararejobs.com", "by": "terms", "clause": "«User Conduct»",
+           "says": "You agree not to engage in any activity that may harm iHararejobs.com or its users, such as spamming, "
+                   "scraping, or using automated systems to access our platform.",
+           "at": "https://ihararejobs.com/terms_conditions_privacy/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -170,6 +178,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
@@ -364,6 +373,7 @@ def cmd_list(a):
          f"that advertisement's `lastmod` to today** — see the module "
          f"docstring before sweeping the whole board.")
     kept, broken, dropped, lax = [], [], 0, 0
+    opened = Open(a.today or today_utc(), max_age=getattr(a, "max_age", 60))
     for row in rows:
         code, page = get(row["url"])
         if code in (404, 410):
@@ -384,7 +394,7 @@ def cmd_list(a):
         if a.since and (not c["posted"] or c["posted"] < a.since):
             dropped += 1
             continue
-        if a.live and c["valid_through"] and c["valid_through"] < a.today:
+        if not opened.keep(c["valid_through"], c["posted"]):
             dropped += 1
             continue
         if a.search and fold(a.search) not in fold(c["title"] or ""):
@@ -397,12 +407,13 @@ def cmd_list(a):
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{s} ({w})" for s, w in broken[:5]))
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "ihararejobs", "country": "ZW",
                       "read": len(kept) + len(broken) + dropped,
                       "kept": len(kept), "unreadable": len(broken),
                       "filtered_out": dropped, "lax_json": lax,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -449,17 +460,18 @@ def main():
                     help="the advertisement's own `datePosted`. Requires "
                          "--fetch: the sitemap's date records our reads")
     li.add_argument("--live", action="store_true",
-                    help="drop advertisements whose `validThrough` has "
-                         "passed. Requires --fetch")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--search", help="matches the slug alone without --fetch, "
                                      "and the title with it; folds accents")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list,
-                    today=datetime.date.today().isoformat())
+                    today=today_utc().isoformat())
 
     ad = sub.add_parser("ad", help="one advertisement by slug")
     ad.add_argument("--slug", required=True)
-    ad.set_defaults(func=cmd_ad, today=datetime.date.today().isoformat())
+    ad.set_defaults(func=cmd_ad, today=today_utc().isoformat())
 
     a = p.parse_args()
     a.func(a)

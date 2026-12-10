@@ -1,8 +1,9 @@
 # Assessed — Bayt.com: the rules permit, Cloudflare refuses, the browser reads
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-10 -->
 <!-- hosts: www.bayt.com -->
-<!-- countries: AE SA EG JO LB KW QA BH OM MA DZ LY -->
+<!-- countries: AE SA EG JO LB KW QA BH OM MA DZ LY IQ IN EH -->
+<!-- content: measured · **three instances exercised in a real tab on 2026-12-10, no challenge shown: Iraq «465 jobs found», 30 cards, pager to 16 (07:31:42 UTC); India «38.8K jobs found», 30 cards, pager to 333 (07:31:45 UTC); Laâyoune «1 jobs found», 1 card (07:26:59 UTC)** — first pages only, the walks not made · 2026-12-10 -->
 <!-- content: measured · **Libya, exercised 2026-12-08 14:56:10 UTC in a real browser tab: `/en/libya/jobs/` served directly (200, no redirect, no interstitial, no widget — bound 0), «Jobs in Libya (Dec 2026)», «120 jobs found», 30 `/en/libya/jobs/<slug>-<id>/` cards on page 1 and a pager to page 4 (4 × 30 = 120, consistent)** — one page read, the walk not made · 2026-12-08 -->
 <!-- content: measured · **the UAE listing states three figures and the card names them**: «13.6K jobs found» in the listing header, «8378 jobs openings» in its prose, and a pager to 333 pages of 30 (≤ 9 990) — read from a connected browser tab at 12:51 UTC, 30 `/en/uae/jobs/<slug>-<id>/` cards and a JSON-LD ItemList on the page; the declared client gets a 403 of 5 695 B whose md5 moves between two reads (a challenge page, family 3), which the tab passed with nothing to click · 2026-09-13 -->
 <!-- witness: three figures the site states about one listing, none equal to another — the header's 13.6K, the prose's 8 378, the pager's 333 × 30; the card carries all three rather than choosing · 2026-09-13 -->
@@ -129,7 +130,20 @@ a real tab   /en/morocco/jobs/                    200 — «Jobs in Morocco», �
   was composed.
 - **What this establishes**: a Moroccan board lists Laâyoune, by place, with 1
   advert on 2026-12-08. Dakhla has no city page.
-- **What it does not decide**: whether a Laâyoune listing on a board that files it
-  under «Morocco» counts for Western Sahara. `EH` is **not** added to
-  `countries:` — that is the pilot's call, asked on 2026-12-08.
+- **Decided by the owner, 2026-12-10 (Q31, «31: oui»): `EH` is in `countries:`.** Bayt files these
+  adverts under «Morocco» and writes «Laayoune, Morocco»; they count for Western Sahara **and stay
+  counted for Morocco**. The decision covers Bayt's Laâyoune place filter only. Another board follows
+  the same rule only if the board itself writes the place.
+- **Re-read in a tab on 2026-12-10 at 07:26:59 UTC:** «1 jobs found», 1 card. A count of 0 one day would
+  be the state of the list, and `EH` would stay.
 
+## 2026-12-10 — Iraq and India, in a real tab
+
+```
+a real tab   /en/iraq/jobs/    «Jobs in Iraq (Dec 2026)», «465 jobs found», 30 cards, pager to 16    07:31:42 UTC
+             /en/india/jobs/   «Jobs in India (Dec 2026)», «38.8K jobs found», 30 cards, pager to 333 07:31:45 UTC
+```
+
+Our client was challenged on both lists on 2026-12-09 (Cloudflare, 403). The owner answered Q40 on 2026-12-10 («40: oui»): when our client is challenged, the browser route is allowed if the tab displays **without a visible challenge**; if the tab shows one, stop and click nothing.
+**India's pager ends at 333 pages of 30, about 9 990 adverts**, far under the 38.8K stated: the same ceiling as
+the UAE's. Walk a narrower list, or say what was not reached.

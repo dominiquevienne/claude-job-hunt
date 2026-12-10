@@ -39,9 +39,13 @@ visible on the day — `shared/never-fail-silently.md` — not discovered in a
 count that quietly shrank. `blocked_note()` is what says it.
 """
 
-__all__ = ["UA", "TOKEN", "blocked_note"]
+__all__ = ["UA", "TOKEN", "BOT_TOKEN", "ua_for", "blocked_note"]
 
 TOKEN = "Claude-User"
+# The second name we may carry, and only where the rules of a path open it to `ClaudeBot`
+# and close it to `Claude-User` (owner, 2026-12-10, Q41, #1965: «le plus permissif des
+# deux», and the request goes out under THAT name). Never a way round a refusal received.
+BOT_TOKEN = "ClaudeBot"
 
 # **One string, and every adapter imports it.** Three files already declared
 # themselves honestly — `ats.py`, `jobroom.py`, `francetravail.py` — and 63
@@ -49,8 +53,16 @@ TOKEN = "Claude-User"
 # thing and send another.
 
 
-UA = (f"Mozilla/5.0 (compatible; {TOKEN}; claude-job-hunt/1.256.33; "
+UA = (f"Mozilla/5.0 (compatible; {TOKEN}; claude-job-hunt/1.256.34; "
       f"+https://github.com/dominiquevienne/claude-job-hunt)")
+
+
+def ua_for(token):
+    """The User-Agent that carries `token` — one of our two names, and nothing else."""
+    names = {TOKEN.lower(): TOKEN, BOT_TOKEN.lower(): BOT_TOKEN}
+    if str(token).lower() not in names:
+        raise ValueError(f"{token!r} is not one of our two names ({TOKEN}, {BOT_TOKEN})")
+    return UA.replace(f"; {TOKEN};", f"; {names[str(token).lower()]};")
 
 
 def blocked_note(host, status=None):

@@ -5,6 +5,7 @@
 <!-- hosts: sudanjobsearch.com -->
 <!-- script: eritreajobsearch.py -->
 <!-- countries: SD -->
+<!-- terms-read: personal-use · https://sudanjobsearch.com/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **FABRICATION SUSPECTED** — a node of a 32-host network (`fabricated-network.md`): 592 of 671 titles at one template, salaries in SSP (South Sudanese pound) against a JobPosting in `SDG`; consigned (#1906), not established. **`eritreajobsearch.py jobs --host sd` read 671 of the 671 the counter states, two pages of 384, 2026-12-09 08:46:01–08:46:05Z.** · 2026-12-09 -->
 <!-- witness: the site's own counter `.job-count-number` (671 on 2026-12-09) · 2026-12-09 -->
 

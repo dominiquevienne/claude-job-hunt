@@ -1,14 +1,21 @@
 # Board adapter — MyJobMag (`www.myjobmag.com` Nigeria, `.co.ke` Kenya, `.co.za` South Africa, `myjobmagghana.com` Ghana, `.co.uk` UK): one generalist on five fronts by `--host`, whose list states no count and is an archive — walked newest-first and bounded by date: 4 464 cards in 30 days on Nigeria, 1 796 Kenya, 1 409 South Africa; Ghana and the UK dormant; one record per position of an advert, the application text scrubbed
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.myjobmag.com, www.myjobmag.co.ke, www.myjobmag.co.za, www.myjobmagghana.com, www.myjobmag.co.uk -->
 <!-- script: myjobmag.py -->
 <!-- host-forms: www.myjobmag.com, www.myjobmag.co.ke, www.myjobmag.co.za, www.myjobmagghana.com, www.myjobmag.co.uk -->
 <!-- host-forms-basis: read — `myjobmag.py` names the five hosts as `BOARDS` and builds every address on the host `--host` names; the Nigerian front's header links the four others; all five were exercised on the day · 2026-09-14 -->
 <!-- countries: NG KE ZA GH GB -->
+<!-- terms-read: no-clause · https://www.myjobmag.com/terms · 2026-12-10 -->
 <!-- content: measured · **the site states no count on any front** — `/jobs` («Jobs in Nigeria», 123 788 B) prints 35 dated cards a page and a pager without an end (page 1 000 answered 200 with cards of 12 February); the two job sitemaps stop at exactly 45 001 and 45 000 rows, a cap; **so the adapter walks newest-first and stops at the first card older than `--days` (30): Nigeria 4 464 cards over 128 pages (1 439 adverts of several positions) stopped at 2026-08-14; Kenya 1 796 over 72 pages; South Africa 1 409 over 79 pages; Ghana 0 — its first card is dated 18 February 2026 and the rest May–June 2024; UK 0 — first card 16 May 2026** — read by the declared client, the guard on the exact path, 01:34–01:43 UTC; the rules on each front (320–403 B) refuse every query string (`/*?`), the search, the account pages and `/apply-now/`, nothing of the list, the pager or the ads; **the «Method of Application» block carries the address an employer wants a CV sent to — scrubbed on every record, with the description; the contact person never named** · 2026-09-14 -->
 <!-- witness: none stated by the site — the adapter prints the pages walked, the cards emitted and the date it stopped at, and exits 6 on a 200 page without one card (a changed template, never an empty market); the card count per page on the day (35 / 25 / 18 / 18 / 20 by front) is the only outside figure · 2026-09-14 -->
+
+**2026-12-10 (#2159): the cards carry a second class (`job-list-li job-featured`) and the pager reads
+`/page/N`.** The adapter reads both forms and follows the address the page gives. Live: Nigeria 70 cards and
+Kenya 50 cards on 2 pages each.
+**A call to suppliers is set aside on its title and counted** («Call for Expressions of Interest Vendor Registration…»,
+1 of 210 cards on 2026-12-10); «Tender Officer» and other posts stay in.
 
 **MyJobMag is one Nigerian operator's template on five hosts — Nigeria,
 Kenya, South Africa, Ghana, the UK — with 4 464 postings in the last

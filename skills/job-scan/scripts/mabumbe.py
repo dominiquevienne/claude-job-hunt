@@ -43,6 +43,10 @@ year; null when the title has no « at ». The deadline is prose: «Deadline is
 «Application Period 18/09/2026 – 01/10/2026» (the second date) — read when
 one of those forms is there, null otherwise, never guessed.
 
+SINCE 2026-12-10 THE RULES NAME BOTH OF OUR TOKENS and close the whole site to them (`Disallow: /`): no
+request and no tab, unless the user writes `boards.mabumbe.override_robots: true` (`shared/setup.md` 5h).
+What follows was measured before that.
+
 THE PROCEDURE FROM THE TAB (the card says it too): open `https://mabumbe.com/jobs/`
 in the user's Chrome, then in the page
   `await (await fetch('/wp-json/wp/v2/noo_job?per_page=100&page=1&_embed=wp:term&after=' + since)).text()`

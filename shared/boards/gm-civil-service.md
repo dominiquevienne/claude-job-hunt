@@ -5,8 +5,12 @@
 <!-- hosts: pscgov.gm, gambia.gov.gm -->
 <!-- script: pscgambia.py -->
 <!-- countries: GM -->
+<!-- terms-read: none-found · https://pscgov.gm/ · 2026-12-10 -->
 <!-- content: measured · **`pscgambia.py jobs` read 26 announcements of the 26 «VACANCY ANNOUNCEMENT» on `/vacancies-1/` (6 accordions; 108 positions), every one with grade, salary in dalasis and closing date, 2026-12-08 00:10:49Z; `gambia.gov.gm/vacancies/` carries no advert, only links to the PSC and to GamJobs.** Earlier: **`https://pscgov.gm/vacancies-1/` 200 ×2 (238 947 B, md5 a7de0105b8b2 identical), «Vacancies – PUBLIC SERVICE COMMISSION», with «Apply Online»; `https://gambia.gov.gm/vacancies/` 200 ×2 (185 243 B, md5 0939d9280608 / b5d20f72a3d7), «Vacancies – The Official Website of The Government of The Gambia» — the portal links both. Rules of both hosts open (188 B and 192 B), each declaring `wp-sitemap.xml`. No count stated** · 2026-12-07 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
+**2026-12-10 (#2166) — a notice past its «no later than» is no longer emitted**, only counted; the
+last day itself is still open. Live run 08:19:56Z: 26 notices, 1 past, 25 emitted.
+
 **Found by the Gambia search of #1371 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 07:57–07:59 UTC by the declared client, the guard on the exact path first,

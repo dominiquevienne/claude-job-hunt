@@ -35,6 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -56,6 +57,22 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "posao-hr", "host": "www.posao.hr", "by": "terms", "clause": "article 10",
+           "says": "All users (registered or unregistered) are prohibited from using automated means of data processing "
+                   "(so-called data or web scraping, which includes any data extraction system, such as spiders, "
+                   "robots, harvesting bots, crawlers and others) without the prior written approval of the Company "
+                   "for: (i) collecting any user job advertisements from the Website, and/or (ii) collecting any other "
+                   "content on the Website, and/or (iii) unauthorized downloading and/or publication of user "
+                   "advertisements from the Website on other websites. If any user violates this obligation, the "
+                   "Company is authorized to demand a contractual penalty in the amount of EUR 5,000 against that user, "
+                   "and regardless of this, the Company is authorized to claim the full amount of damages due to the "
+                   "termination of an existing contract or if a new contract has not been concluded due to the "
+                   "violation.",
+           "held": "the publisher sets a penalty of 5 000 euros against the user, and this plugin keeps the board off while its "
+                   "maintainer decides what to do about it",
+           "at": "https://www.posao.hr/terms-of-use/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -66,6 +83,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

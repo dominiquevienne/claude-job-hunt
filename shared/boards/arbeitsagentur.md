@@ -4,6 +4,7 @@
 <!-- script: arbeitsagentur.py -->
 <!-- robots: keyed-api -->
 <!-- countries: DE -->
+<!-- terms-read: personal-use · https://www.arbeitsagentur.de/impressum · 2026-12-10 -->
 
 **994 348 live ads.** Germany's federal employment agency, through the API the
 German state documents at `jobsuche.api.bund.dev`.
@@ -203,6 +204,38 @@ numbers for exactly this reason.
 
 `verguetungsangabe` is `KEINE_ANGABEN` on 97 of 200, so a little under half the
 board says something about pay and a third gives a range.
+
+## A name in the description leaves — #1934, 2026-12-09
+
+**This follows the owner's decision 2 of 2026-12-08 (Q15).** The description, which `read` takes from the
+detail endpoint, now loses a person's name. The name becomes «[name withheld]» and the record declares
+`contact:name` in `withheld_fields`. A name alone reaches no one, so `_withheld` classes it «other» and
+`contacts_withheld` is not set.
+
+**Measured live** on 2026-12-09 between 20:58 and 20:59Z: `read --wo Berlin` and `read --wo München`,
+100 ads each. Names were never printed, only masked shapes. **The rule took 25 names in 25 of the 200
+descriptions.**
+
+German writes every noun with a capital, so «a lead-in, then capitalised words» also matches «Kontakt:
+Bitte senden Sie…». The rule is bounded in two shapes:
+
+1. **an honorific**, `Frau`, `Herr` or `Herrn`, then one or two name words;
+2. **a contact lead-in**, then exactly two name words:
+   - the lead-in is «Ansprechpartner(in)», «Ansprechperson», «Kontaktperson» or «Kontakt», with or
+     without «Ihr/Ihre/Dein/Deine/Unser» and a colon;
+   - an optional department word may come before the name: «Recruiting», «HR», «Personal», or one
+     capitalised «-ing» word (two measured ads read «Ansprechpartner ‹department› ‹first› ‹last›»);
+   - the function after the name stays («HR Business Partner», «‹…ing› Consultant»).
+
+A name word is a capitalised word, possibly hyphenated, outside a short list of common non-name words
+(`STOP`). «Kontakt: Bitte…», «Kontakt: Bewerben auch Sie» and «Kontakt: Unsere erfahrenen Berater» stay
+word for word.
+
+**Not taken:** a name in running prose with neither an honorific nor a lead-in, which was not measured.
+**What the description emits, said plainly (#75):** the e-mail addresses and telephone numbers the
+employer writes in the description are emitted as written. Names of persons are withheld (`contact:name`).
+So a name leaves, but an address like `vorname.nachname@…` stays. That is the employer's contact, which
+#75 allows; it was measured in #1959 (6 of 15) and that issue is closed on this conclusion.
 
 ## Ad kinds — it is not only jobs
 

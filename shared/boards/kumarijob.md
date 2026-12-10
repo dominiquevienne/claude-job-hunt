@@ -9,6 +9,22 @@
 <!-- countries: NP -->
 <!-- content: measured · 167 advertisements in `sitemap-jobs.xml`, raw 167 / distinct 167, 0 duplicates, across 106 distinct employers; 3 of 3 ads read carry a full `JobPosting` with `validThrough` · 2026-09-07 -->
 <!-- witness: none found — the site serves no total, and the two neighbouring files whose names say "job" are facets rather than a second count · 2026-09-07 -->
+<!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what users must not do:
+
+> «Scrape, harvest, copy, or extract data through unauthorized automated tools.»
+
+<https://www.kumarijob.com/terms-condition>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.kumarijob.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `kumarijob.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Nepal had four boards measured on 2026-09-04 and no adapter. One of the four
 closed since, and this is the cleanest of the three that remain.**
@@ -106,3 +122,12 @@ advertisement paths — `allowed=True`, `certain=True`, measured 2026-09-07.
   and this is one of them.*
 - **nothing about tenders here.** *1 of 145 on 2026-09-04 per the country page;
   not re-measured, and the adapter does not filter on it.*
+
+## Only what is open is emitted
+
+*(#2168, #2169)* Since December 2026 the JSON-LD is malformed on every advert read: raw double quotes inside
+`description`, and an `identifier.value` whose quote never closes. Neither is emitted, so the reader
+leaves those two out and reads the rest: 15 of 15 on 2026-12-10, where the previous version read
+none (#2233). `--live` is kept for older calls and changes nothing. An advert past its closing date
+is counted and never emitted; with no closing date, it stops 60 days after its posting
+(`--max-age`).

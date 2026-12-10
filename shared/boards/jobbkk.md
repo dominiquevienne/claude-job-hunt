@@ -1,12 +1,12 @@
 # Board adapter — JOBBKK (Thailand)
 
-<!-- verified: 2026-09-11 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.jobbkk.com -->
 <!-- script: jobbkk.py -->
 <!-- countries: TH -->
-<!-- content: measured · the page's own `jobListReducer` store declares `total` per query — 3 399 for `--keyword engineer`, **34 546 for the empty keyword** (the search does NOT require one; the adapter serves 25 a page and stops at the repeat, 200 over 9 pages for `engineer`) · 2026-09-11 12:57 UTC -->
-<!-- witness: second source on the same quantity — the board's `total` in its store, printed beside every count («25 emitted … board states 3399 — 3374 short»); 0 for a keyword that matches nothing, and the page then carries 25 `jobpost_list_suggest` cards that are not results · 2026-09-11 -->
+<!-- content: measured · the page's own `jobListReducer` store declares `total` per query — **33 732 for the empty keyword (08:21 UTC), 3 585 for `engineer`, 144 for `โปรแกรมเมอร์`, of which 144 emitted over 7 pages (`jobbkk.py search --keyword "โปรแกรมเมอร์"`, 2026-12-10 08:28:54–08:29:12 UTC)**; 25 a page · 2026-12-10 -->
+<!-- witness: second source on the same quantity — the board's `total` in its store, printed beside every count («144 emitted … board states 144»); 0 for a keyword that matches nothing, and the page then carries 25 `suggest` cards that are not results · 2026-12-10 -->
 Thailand's largest board by volume, and **the first Thai adapter here**. Plain
 HTML, **no key, no cookie, no account, no browser**.
 
@@ -15,7 +15,9 @@ byte-identical on the apex and on `www`. It closes résumés, uploads, mail,
 captchas, a demo tree and **`/jobs/apply/`**; it says nothing about the
 listings and **names no AI agent**, for or against.
 
-**Everything below was verified against the live site on 2026-09-02.**
+**Everything below was verified against the live site on 2026-09-02**, except where
+a section carries its own date; the last one, 2026-12-10, replaces the store's keys
+and the end of the results.
 
 ## 2026-09-11 — the board pads a zero with suggestions, and the adapter emitted them (#219)
 
@@ -300,3 +302,45 @@ diagnosed: **18 of those 130 titles contain the keyword** — this board matches
 broadly — and **16 of 130 carry no `occupation`, `industry` or `job_format`.**
 *Whether those are sparse on the board or missed by the card parser was not
 established here.*
+
+## 2026-12-10 — the store's keys were renamed, and the board now ends its results
+
+`search` stopped with «25 ad links but the `jobpost_list` markers are not in the
+payload». The store is still `"storeName":"jobListReducer"`; its keys changed:
+
+```
+until 2026-09   "jobpost_list":[…],"jobpost_list_suggest":[…],"total":N,"search_result":…
+2026-12-10      "data":[…],"suggest":[…],"total":N,"currentPage":P
+```
+
+The records are the same. **Four further records precede the store** — a
+recommendation strip, `source: random_recommend` — and are not results; the
+reader is anchored on the store's name. `"total"` is written five times on the
+page, and `104 938` is the whole board's number of posts, not the query's.
+
+**Past the end, the page no longer repeats: its `data` is empty, its `suggest`
+holds 25 cards and its `total` is still the query's.** Page 6 of `โปรแกรมเมอร์`
+carried 19 ads and page 7 none. The sweep stops there; the comparison with the
+previous page stays, for the day the old behaviour returns.
+
+```
+jobbkk.py search --keyword "โปรแกรมเมอร์"               2026-12-10 08:28:54–08:29:12 UTC
+[jobbkk] page 7 lists no result of its own — its 25 card(s) are the board's suggestions, and none is emitted. That is the end of the results.
+[jobbkk] 144 emitted over 7 page(s) read, board states 144. Set aside: 0 last refreshed more than 60 days ago (the card carries no closing date); 0 met again on a later page.
+jobbkk.py search --keyword engineer --pages 12          08:29 UTC   300 emitted over 12 pages, board states 3585 — 3285 short (walked by request)
+jobbkk.py search --keyword zzzqqqxxx                    08:21 UTC   board states 0 result(s); none emitted
+```
+
+**One run of the day, at 08:20:48 UTC, emitted 117 where the board stated 142** —
+25 short, which is one page. The cause was not established, and three later
+walks of the same query read 144 of 144. A page the board's own count says is
+not past the end, and that lists nothing, is now skipped, said, and left in the
+«short» figure instead of ending the walk; the run line also counts the ads met
+again on a later page.
+
+**The age is the refresh's** (`updated_at`): an ad not refreshed for `--max-age`
+days (60) is set aside and counted. `ad` refuses (exit 3) an ad past its own
+`validThrough`. **`duties_chars` is null when the payload writes the duties as a
+reference** (`$35`) instead of the text: 15 of 144. The salary stated under
+`salary_not_show` is still sent by the payload and still withheld: 31 of 144
+carried the flag; 65 of 144 went out with a minimum.

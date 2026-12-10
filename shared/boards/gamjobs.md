@@ -5,6 +5,7 @@
 <!-- hosts: gamjobs.com, www.gamjobs.com -->
 <!-- script: gamjobs.py -->
 <!-- countries: GM -->
+<!-- terms-read: personal-use · https://gamjobs.com/terms-of-services/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1552): `/jobs/` and `/jobs/page/2/` list the live `noo_job` posts, 20 a page, and state «Showing 1–20 of 29 jobs»; the job sitemap `wp-sitemap-posts-noo_job-1.xml` lists the same 29 addresses; the REST collection does not expose the type (`/wp-json/wp/v2/noo_job` 404). `gamjobs.py list` (13:24 UTC): 29 cards, 29 distinct post ids, equal; 27 emitted — 2 listed posts have no title at all (`/jobs/38320/`, `/jobs/40287/`) and are named, not emitted. Each card: title, employer, types, places, categories, posting time, closing date; 3 tenders («RFQ:», «RFP;») marked `kind: tender`, and 1 card listed past its own closing date (Chief Mechanic, 03/07/2026) flagged `expired`. No contact on the card. Rules 314 B: only WooCommerce, `add-to-cart`, `/wp-admin/` refused** · 2026-12-07 -->
 <!-- witness: the list's own «Showing 1–20 of 29 jobs», printed by `gamjobs.py` beside the distinct post ids — «29 distinct post(s) read, the board states 29 — equal» on 2026-12-07 13:24 UTC; the job sitemap lists the same 29 · 2026-12-07 -->
 **Shipped 2026-12-07 for #1552.** Measured 13:19–13:25 UTC by the declared
@@ -34,3 +35,9 @@ host names. *A measurement, not an adapter.*
 _robots.allowed('gamjobs.com', '/')   open, certain
 GET https://www.gamjobs.com/          200 ×2 via gamjobs.com — 15 job links
 ```
+
+## Only what is open is emitted
+
+*(#2168, #2169)* On 2026-12-10, of 32 posts, 24 were emitted; 4 tenders, 2 closed adverts and 2 posts without a title
+were counted apart. An advert past its closing date is counted and never emitted; with no closing
+date, it stops 60 days after its posting (`--max-age`).

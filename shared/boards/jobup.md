@@ -2,11 +2,39 @@
 
 <!-- hosts: www.jobup.ch -->
 <!-- script: jobup.py -->
-<!-- verified: 2026-12-02 -->
+<!-- verified: 2026-12-10 -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://www.jobup.ch/fr/conditions-utilisation/ · 2026-12-10 -->
 <!-- overlap: jobstore.md · 15.5 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
 <!-- same-postings: jobs-ch.md · the same posting UUID appears on both — one platform, two brands -->
 <!-- (anciennement `shares-platform:`, renommé le 08.09.2026 — le nom affirmait une parenté de plateforme là où la clé affirme des annonces identiques) -->
+<!-- terms: forbids-automation · article 7 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 7:
+
+> «utiliser des outils d’automatisation, des scripts, des bots ou d’autres outils pour automatiser des processus ou accéder aux services (sauf via les outils officiels fournis par JobCloud)»
+
+In English: users must never use automation tools, scripts, bots or other tools to automate processes or to access the services, except JobCloud's own official tools.
+
+<https://www.jobup.ch/fr/conditions-utilisation/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the same list in German for jobs.ch: https://www.jobs.ch/de/nutzungsbedingungen/.
+
+Terms of JobCloud SA for people looking for work, dated December 2025, for jobs.ch, jobup.ch and jobscout24.ch. The same
+list forbids «utiliser des crawlers, scrapers ou outils de data mining ou extraire, reproduire, copier, vendre, exploiter ou
+revendre des données du site». The German text, <https://www.jobs.ch/de/nutzungsbedingungen/>, read the same day, says:
+«Automatisierung, Scripting, Bots oder anderer Tools zur Automatisierung von Abläufen oder zum Zugriff auf Dienste verwenden
+(ausser über offiziell bereitgestellte Tools von JobCloud)». They apply without an account too (article 13.2, French text).
+Nothing in them is about AI models.
+
+**Off by default.** Until the user writes `boards.jobup.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobup.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 Swiss board, French-speaking Switzerland. Same platform as jobs.ch (JobCloud).
 **The sibling has now been verified** (`jobs-ch.md`, 2026-08-28): same DOM, same
@@ -90,10 +118,11 @@ and false:**
    (an independent run found 3 of 12 across both boards). **Counting the key
    gives 100%; counting the value gives a quarter or less.** Read the amount,
    never the presence.
-2. **The ad page has no usable location.** `jobLocation.address.addressLocality`
-   was empty on **5 of 5**. The geography is on the listing, in `locations[]`.
-   An adapter that reads only ad pages loses the city — so the sweep goes
-   through the listing, which is open anyway.
+2. **The ad page's town is in one of two fields.** `addressLocality` was empty on
+   **5 of 5** in September, and this card concluded that the page had no location.
+   Measured again on 2026-12-10, 20 ads: the town is in `addressLocality` on 12 and
+   in `addressRegion` on the other 8. `jobup.py ad` reads both. The listing's
+   `locations[]` stays the richer source (canton, country).
 
 ### The adapter that does it: `jobup.py`
 
@@ -122,6 +151,113 @@ and exits 6, while a handful of repeats is paid placement.
 `410` and `404` exit 3 with which of the two it is, **a redirect exits 3
 refusing to conclude anything**, and only a plain `200` is parsed. Verified on
 all four.
+
+## When the list is stale: read it in the browser
+
+**Run `jobup.py` first. When it exits `5`, its list is older than a day: keep its rows,
+and read the same searches again in the user's Chrome** (#2102). One tab, `navigate`
+only, one page every few seconds, and nothing to click:
+
+```
+https://www.jobup.ch/fr/emplois/?term=<keywords>&publication-date=<1|3|7|30>
+https://www.jobup.ch/fr/emplois/?term=<keywords>&publication-date=<1|3|7|30>&page=2
+```
+
+`publication-date` is the number of days the user asked for, at least the time since the
+last sweep. If the tab shows a challenge, stop there and report it: nothing is clicked.
+
+The page keeps its state object in `window.__INIT__`. First the counts, which also
+prepares the cards:
+
+```js
+(()=>{const s=window.__INIT__,m=s.vacancy.results.main;
+ window.__jh=m.results.map(r=>[r.id,(r.title||'').slice(0,70),
+   ((r.company||{}).name||'').slice(0,30),(r.place||'').slice(0,20),
+   (r.publicationDate||'').slice(0,16)].join('|'));
+ return JSON.stringify({total:m.meta.totalHits,pages:m.meta.numPages,
+   cards:m.results.length,class:s.clientClassification,
+   newest:m.results.map(r=>r.publicationDate||'').sort().pop()})})()
+```
+
+Then the cards, five at a time, because the channel stops at 1 000 characters
+(`shared/page-js-output-ceiling.md`): `window.__jh.slice(0,5).join('\n')`, then `5,10`,
+`10,15`, `15,20`. Each line is `id|title|company|place|date`; the ledger id is
+`jobup:<id>`. The state also holds `contacts`: do not return it.
+
+**Check `newest` before trusting the page**: a body cannot be older than its newest
+advertisement, so that date bounds its age. Hand the sweep to `checked_run.py browser jobup`
+like any browser sweep, with `--witness` set to `total`.
+
+**Without Chrome, say so in the report**: the jobup list is as old as the run printed, the
+latest advertisements are missing from it, and jobs.ch does not make up for them (below).
+
+### Measured 2026-12-10, 07:44–07:53 UTC
+
+The same URL over HTTP and in the tab, about five seconds apart:
+
+| search | HTTP (`bot`) | tab (`human`) |
+| :-- | :-- | :-- |
+| `chef de projet` | `Age` 104.9 h, newest 04.12 18:01, 1 298 stated | newest 10.12 07:10, 2 162 stated |
+| `infirmier` | `Age` 114.6 h, newest 05.12 02:02, 1 854 stated | newest 10.12 02:02, 1 253 stated |
+| `Tech Lead` | `Age` 49.0 h, newest 07.12 15:31, 63 stated | newest 09.12 08:12, 331 stated |
+
+No challenge was shown. It is one morning's measurement, and the reason the two clients
+get different lists and different totals is not established.
+
+**No listing URL stays fresh over HTTP.** The searches the site declares in its own
+sitemaps are frozen too (`chef de projet` and `infirmier` above are two of them; page 2 of
+the `informatique-telecommunications` category was 54.9 h old, its page 1 1.9 h). Adding
+`publication-date` returned fresh lists on five searches out of five, all `Miss`; read
+again 30 seconds later, two out of two were `Hit`. So our own reading stores the entry.
+**Read again at 12:47 UTC, three out of three were still that entry**: `Hit`, `Age` 5.0 h,
+the same `Date` to the second, the same cards. A daily sweep is therefore expected to freeze
+these addresses in turn; five hours are observed, a day is not. Changing the parameters at each run to escape the cache is not an option: it
+would be defeating the host's cache.
+
+**The job sitemap is fresh over HTTP, and it is not a list to score.**
+`/sitemaps/jobup/fr/job/sitemap.job-fr.xml.gz`, declared through `robots.txt`, held
+29 196 advertisements, its index dated the same day 05:03 UTC. It gives an id and a
+`lastmod`, neither title nor employer. **`lastmod` is a modification and not a
+publication**: 5 640 ids carried one from the last 24 hours, and of 40 of them drawn at
+random, 6 had been published in those 24 hours; the oldest dated from January 2023.
+
+**What a sweep without Chrome would cost, estimated and not built.** New advertisements
+would be the ids absent from the previous day's file, then one page read per id. The pages
+do carry title, employer and town, and those of two advertisements published that morning
+were 0.2 h and 0.5 h old. Six in 40 makes about 850 new ids a day (roughly 400 to 1 600),
+so about half an hour at one page every two seconds and 290 kB of text each; about 340
+pages and 12 minutes if the ids jobs.ch also carries are left to its own search. Nothing
+in the file narrows it to a trade. The day-to-day comparison itself has not been run.
+
+**jobs.ch carries 59.7 % of jobup's advertisements**: 17 426 of those 29 196 ids are in the
+German or French job sitemaps of jobs.ch, read the same minute. Of the 40 advertisements of
+the last day read in the tab for `chef de projet`, 10 were. Four ids absent from those
+sitemaps all answered 404 on jobs.ch. The ratio uses the sitemaps, so a stale jobup list
+does not distort it; advertisements published after 05:03 UTC are missing from both sides.
+
+**An advertisement's page can be old as well**: three of four were served with an `Age` of
+46 to 104 h. An ad withdrawn since then can still read as open.
+
+## 2026-12-10 — #2102: the pages of one search do not have the same age
+
+Read page by page, 07:44–07:45 UTC, with the adapter's own request, every answer a
+CloudFront `Hit` at `ZRH52-P1`:
+
+| term | page 1 | page 2 | page 3 |
+| :-- | --: | --: | --: |
+| `Chef de projet` | 48.8 h | 74.2 h | 74.2 h |
+| `Product Owner` | 48.8 h | 74.1 h | 48.8 h |
+| `Tech Lead` | 48.9 h | 74.2 h | 74.2 h |
+
+**So the oldest page does not bound the output.** The run used to print «Nothing
+published in the last N h can be in this output» with N taken from the oldest page; an
+advertisement 60 h old can be on page 1 and not on page 2. The run now names the age of
+every page, and the sentence about the whole output carries the age of the YOUNGEST one.
+When a page came from the origin, or from the cache with no readable `Age`, no
+whole-output sentence is said. Exit `5` is unchanged: one page older than 24 h is enough.
+
+On those nine pages, no card carried a `publicationDate` later than the moment its page
+was produced (reading time minus `Age`), so `Age` did bound each page taken alone.
 
 ## 2026-12-02 — #1390: the listing lost its JSON-LD, and the state object carries the cards
 

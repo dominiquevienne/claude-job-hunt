@@ -5,6 +5,7 @@
 <!-- hosts: www.burundijobs.bi -->
 <!-- script: burundijobs.py -->
 <!-- countries: BI -->
+<!-- terms-read: no-clause · https://www.burundijobs.bi/term-and-conditions/ · 2026-12-10 -->
 <!-- content: measured · 52 live advertisements of 160 sitemap entries, every one of the 160 fetched once; 52/52 carry a JobPosting; 24 of the 52 titles read as procurement · 2026-09-07 -->
 <!-- witness: none found — the site serves no counter, and the 52 is our own reading of all 160 entries rather than a figure the board states. **A total this adapter computed is not a total anybody confirmed**; the only second source that would settle it is a site-served count, and there is none · 2026-09-07 -->
 

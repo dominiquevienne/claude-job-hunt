@@ -5,6 +5,7 @@
 <!-- hosts: simoon-cv.com -->
 <!-- script: simooncv.py -->
 <!-- countries: NE -->
+<!-- terms-read: no-clause · https://simoon-cv.com/legal · 2026-12-10 -->
 <!-- content: measured · **2026-12-08 08:25:13–08:25:29Z: `simooncv.py jobs` read the 200 offers `/emplois/pays/niger` serves of the 711 it states (`totalOffres`) — 200 distinct, 0 unreadable, 95 without a date, all 200 addressed by the site's own offer sitemaps. A DECLARED SAMPLE: the other 511 are fetched by the browser from `/api/`, which the rules refuse to every robot (bound 1) and which is never asked; which 200 is not established.** Earlier, 2026-12-07 12:37–12:42 UTC (#1571): the same 200 of 711, `?page=2` the same, `/2` a 404 · 2026-12-08 -->
 <!-- witness: the page's own `totalOffres: 711`, against the 200 it serves — 511 behind `Disallow: /api/` · 2026-12-07 -->
 **Measured for #1571, 2026-12-07 12:37–12:42 UTC. The adapter was built on 2026-12-08 as a declared sample — see the last section.**

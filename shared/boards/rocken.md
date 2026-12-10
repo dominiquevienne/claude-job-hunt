@@ -1,12 +1,19 @@
 # Board assessment — Rocken (Switzerland): open by plain HTTP, and it never names the employer
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: rocken.jobs, www.rocken.jobs, de.rocken.jobs -->
 <!-- script: rocken.py -->
 <!-- countries: CH -->
+<!-- terms-read: no-clause · https://rocken.jobs/impressum/ · 2026-12-10 -->
 <!-- content: measured · 6 105 advertisements, the number the site states in its own `<title>` (`Stellensuche Schweiz - 6104 offene Stellen auf Rocken.jobs`), and the pager closes on it exactly — 610 full pages of 10 plus a last page of 5 · 2026-09-08 -->
 <!-- witness: 6 105, and it is the site's figure rather than a reader's; the count moved from 6 104 to 6 105 during the measurement itself -->
+
+**2026-12-10 (#2165): the adapter gives 10 adverts of the 7 415 the board declares, and says so.**
+`rocken.jobs` now writes `Disallow: /*/page/` for every client (`robots.txt` read at 08:12:20Z), which covers
+the pager `/jobs/page/<N>/` described below. The rule binds every route, a browser tab included.
+`rocken.py list` reads page 1, emits it, names the rule and ends with exit 6. The sitemaps the site declares
+list its category pages (160) and region pages (457), companies and articles, and **no advert**.
 
 **Requested in #191, and the request's premises hold.** *Listing at `/jobs/`,
 pagination `/jobs/page/<N>/`, no authentication, German first — each checked

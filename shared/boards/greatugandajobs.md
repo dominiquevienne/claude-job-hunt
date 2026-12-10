@@ -7,8 +7,26 @@
 <!-- host-forms: www.greatugandajobs.com -->
 <!-- host-forms-basis: read — `greatugandajobs.py:BASE`, a single literal; assets come from `cdn.greatugandajobs.com`, never fetched · 2026-09-11 -->
 <!-- countries: UG -->
+<!-- terms-read: forbids-automation · https://www.greatugandajobs.com/terms-and-conditions · 2026-12-10 -->
 <!-- content: measured · 57 distinct advertisements over 3 listing pages (83 rows read, 26 repeated — 10 Gold cards pinned on every page and a stream that moved between requests), **56 live and 1 expired by the deadline every card carries**; the listing's «Total jobs: 102 836» and the home page's «103 391 Jobs Posted» are cumulative counters, not this figure; `greatugandajobs.py list --pages 3 --live` at 13:32 UTC · 2026-09-11 -->
 <!-- witness: none on the quantity counted — the two site counters (102 836 on the listing, 103 391 on the home page, 102 924 on 2026-09-02) count everything ever posted and move by hundreds a week; no page states how many advertisements are open. The live/expired split is the adapter's own reading of each card's deadline against the day, printed beside the count, and it is a second branch, not a second source · 2026-09-11 -->
+<!-- terms: forbids-automation · the list of prohibited uses, (b) · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of prohibited uses, (b):
+
+> «using or attempting to use engines, manual or automated software, tools, devices, agents, scripts robots or other means, devices, mechanisms or processes (including, but not limited to, browsers, spiders, robots, avatars or intelligent agents) to navigate, search, access, "scrape," "crawl," or "spider" any web pages or any Services provided on the Sites»
+
+Scope: it excepts the site's own search engine and ordinary web browsers.
+
+<https://www.greatugandajobs.com/terms-and-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.greatugandajobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `greatugandajobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **Uganda's largest board by volume, and the first Ugandan host on a card.**
 Joomla with the JS Jobs component (`com_jsjobs`), server-rendered HTML,
@@ -47,8 +65,8 @@ Posted: 1 Day Ago                                    ← relative on the card; d
 ```
 
 **Live versus expired is each card's deadline against today**, printed beside
-the count: `live 56 · expired 1 · undated 0`. `--live` emits only the live
-ones. *This is the adapter's own reading — a second branch of the same page,
+the count: `live 56 · expired 1 · undated 0`. Only the live ones
+are emitted, since #2168 (`--live` is kept and changes nothing). *This is the adapter's own reading — a second branch of the same page,
 not a second source — and the card says so rather than calling it a witness.*
 
 ## The listing is a live stream read through a window

@@ -5,6 +5,7 @@
 <!-- hosts: www.wadhefa.com, wadhefa.com -->
 <!-- script: wadhefa.py -->
 <!-- countries: SA -->
+<!-- terms-read: personal-use · https://www.wadhefa.com/terms/ · 2026-12-10 -->
 <!-- content: measured · **`wadhefa.py jobs` read `/jobfind.php` in one request, 2026-12-09 13:50:33Z, exit 0: 29 rows, 0 unreadable; 24 emitted (added 2026-10-19 → 2026-12-07), 5 older than 60 days set aside by `--max-age`, 3 emitted with the employer hidden by the site.** The list has no pager and states no total. Neither the list nor the advert read (`/details/job/90314/`, 13:42:55Z, no JobPosting) writes a closing date, so `closes` is null. `crawl-delay: 30` · 2026-12-09 -->
 <!-- witness: none — the list states no count; the run prints its 29 rows beside 0 unreadable · 2026-12-09 -->
 

@@ -5,6 +5,7 @@
 <!-- host-forms-basis: EXERCISED — `ottonova.jobs.personio.de` fetched 2026-09-07. And `host()` (`personio.py:99`) returns a supplied hostname UNCHANGED when it contains a dot, so **this set is not enumerable** — that second form is the honest declaration, not a hedge · 2026-09-07 -->
 <!-- script: personio.py -->
 <!-- countries: DE AT CH -->
+<!-- terms-read: none-found · https://ottonova.jobs.personio.de/ · 2026-12-10 -->
 
 Personio is the applicant-tracking system most German, Austrian and **Swiss**
 SMEs run their careers page on. Each tenant publishes a **documented XML feed**

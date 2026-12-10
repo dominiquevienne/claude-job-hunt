@@ -126,6 +126,7 @@ from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import empty_first_page
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "isgar.com.tm"
@@ -162,6 +163,12 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "isgar", "host": "isgar.com.tm", "by": "terms", "clause": "§ 6",
+           "says": "Maglumatlary awtomatik ýygnamak we hyzmatyň çäklendirmelerini aýlanyp geçmek.",
+           "means": "forbidden: collecting the data automatically and getting round the service's limits",
+           "at": "https://isgar.com.tm/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -172,6 +179,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

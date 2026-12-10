@@ -3,6 +3,7 @@
 <!-- hosts: www.crit-job.com -->
 <!-- script: crit.py -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.crit-job.com/conditions-generales-utilisation/ · 2026-12-10 -->
 
 **16 175 ads** — the largest French interim board here, ahead of `adecco.md`
 (13 293) and more than twice `randstad-fr.md` (6 755). **No browser, no

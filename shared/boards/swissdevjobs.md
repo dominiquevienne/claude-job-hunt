@@ -5,6 +5,33 @@
 <!-- hosts: swissdevjobs.ch -->
 <!-- script: swissdevjobs.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://static.swissdevjobs.ch/documents/Terms-And-Conditions-2026-current.pdf · 2026-12-10 -->
+<!-- terms: forbids-automation · § 1.26 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 1.26:
+
+> «Users, Customers and 3rd Parties are not permitted to use any automated tools (including but not limited to: scripts, bots, AI, repeaters, software) in order to access the website content or it's functionalities.»
+
+<https://static.swissdevjobs.ch/documents/Terms-And-Conditions-2026-current.pdf>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names AI.
+
+§ 1.28 of the same text also forbids using, collecting or republishing the content, adverts included, without agreement.
+**The clause names AI by name**, so a tab driven by Claude is inside it.
+
+**Off by default.** Until the user writes `boards.swissdevjobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `swissdevjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
+**2026-12-10 (#2167) — a posting active for more than 60 days is no longer emitted** (`--max-age`),
+only counted: the list gives no closing date and holds postings of 2024. `--posted-within-days`,
+when given, is the limit instead. Live run 08:22:29Z: 185 postings, 61 older, 124 emitted.
+
 **Re-verified 2026-09-02**: **177 of 177 postings kept**, against 172 recorded earlier.
 
 Swiss tech and software roles. **A real multi-employer board**, unlike the

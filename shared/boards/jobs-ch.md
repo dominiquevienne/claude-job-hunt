@@ -4,9 +4,37 @@
 <!-- script: jobup.py -->
 <!-- verified: 2026-12-02 -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://www.jobs.ch/de/nutzungsbedingungen/ · 2026-12-10 -->
 <!-- overlap: jobstore.md · 18.6 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
 <!-- same-postings: jobup.md · the same posting UUID appears on both — one platform, two brands -->
 <!-- (anciennement `shares-platform:`, renommé le 08.09.2026 — le nom affirmait une parenté de plateforme là où la clé affirme des annonces identiques) -->
+<!-- terms: forbids-automation · article 7 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 7:
+
+> «utiliser des outils d’automatisation, des scripts, des bots ou d’autres outils pour automatiser des processus ou accéder aux services (sauf via les outils officiels fournis par JobCloud)»
+
+In English: users must never use automation tools, scripts, bots or other tools to automate processes or to access the services, except JobCloud's own official tools.
+
+<https://www.jobup.ch/fr/conditions-utilisation/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the same list in German for jobs.ch: https://www.jobs.ch/de/nutzungsbedingungen/.
+
+Terms of JobCloud SA for people looking for work, dated December 2025, for jobs.ch, jobup.ch and jobscout24.ch. The same
+list forbids «utiliser des crawlers, scrapers ou outils de data mining ou extraire, reproduire, copier, vendre, exploiter ou
+revendre des données du site». The German text, <https://www.jobs.ch/de/nutzungsbedingungen/>, read the same day, says:
+«Automatisierung, Scripting, Bots oder anderer Tools zur Automatisierung von Abläufen oder zum Zugriff auf Dienste verwenden
+(ausser über offiziell bereitgestellte Tools von JobCloud)». They apply without an account too (article 13.2, French text).
+Nothing in them is about AI models.
+
+**Off by default.** Until the user writes `boards.jobs-ch.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobup.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 Swiss board, German-speaking Switzerland. **Same platform as jobup.ch
 (JobCloud)**, and this file exists because "same platform" turned out to mean
@@ -148,6 +176,10 @@ the one it duplicates, and do not fall back to the fuzzy check.
 
 ## It does not replace jobup, and it is not a superset
 
+**Measured on the job sitemaps of both sites, 2026-12-10: 17 426 of jobup's 29 196
+advertisements are here, 59.7 %** (`jobup.md`, #2102). A stale jobup list is therefore not
+covered by sweeping this board.
+
 Nationally it is roughly three times the board. In Romandie it is the thinner
 one. Same query, same day:
 
@@ -197,9 +229,10 @@ see trap 3.
    Drive the browser when it is there; do not require it.
 2. **The two traps are the same as jobup's, because it is the same platform.**
    `baseSalary` is a `MonetaryAmount` shell with no amount on **5 of 5**, and
-   `jobLocation.address.addressLocality` is empty on **5 of 5** — the city
-   lives in the listing's per-card JSON (`locations[]`, with canton, postcode
-   and coordinates), not on the ad page. Read
+   `jobLocation.address.addressLocality` was empty on **5 of 5**. The town is then
+   in `addressRegion`: one of the two was filled on 12 ads out of 12 read here on
+   2026-12-10 (4 and 8), and `jobup.py ad` reads both. The listing's per-card JSON
+   (`locations[]`) stays the richer source, with canton and postcode. Read
    `jobup.md` § *The plain-HTTP route* for the full measurement and for what
    was deliberately **not** measured; none of it is repeated here, because one
    platform should not be documented twice.

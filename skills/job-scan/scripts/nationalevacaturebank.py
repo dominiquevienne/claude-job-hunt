@@ -63,6 +63,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import present, taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARDS = {"nationalevacaturebank": "www.nationalevacaturebank.nl", "intermediair": "www.intermediair.nl"}   # DPG Media's two boards on one template — each measured before it was listed
@@ -84,6 +85,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
 
 
+REFUSED = {"board": "nationalevacaturebank", "host": "www.nationalevacaturebank.nl",
+           "boards": {"www.nationalevacaturebank.nl": "nationalevacaturebank", "nationalevacaturebank.nl": "nationalevacaturebank",
+                      "www.intermediair.nl": "intermediair", "intermediair.nl": "intermediair"},
+           "by": "terms", "clause": "the rules of conduct of DPG Media",
+           "says": "Geen middelen gebruiken voor het zoeken of indexeren van (delen van) onze websites en apps, zoals o.m. "
+                   "robots of spiders.",
+           "means": "use no means to search or index our websites and apps, or parts of them, such as robots or spiders",
+           "at": "https://privacy.dpgmedia.nl/nl/document/terms-of-use", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -94,6 +105,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED, urllib.parse.urlsplit(url).netloc)
     if REFUSED_RE.search(url):
         die(f"{url}: a listing the rules refuse in writing (`Disallow: /vacature/zoeken?*`, `/vacatures/*?page=`) — not requested by any route.", EXIT_REFUSED)
     parts = urllib.parse.urlsplit(url)

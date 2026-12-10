@@ -65,6 +65,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARDS = {
@@ -87,7 +88,7 @@ MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\[email(?:\s| |&#160;)*prot
 # Finnish 044-7866005 · 040 123 4567 · +358 40 123 4567 — and Hungarian +36 1 808 8376 · 06 30 123 4567 · 06-30-123-4567 · 0630/1234567
 PHONE_RE = re.compile(r"(?<![\d+])(?:(?:\+36|06)[\s /-]?\(?\d{1,2}\)?[\s /-]?\d{3}[\s /-]?\d{3,4}|(?:\+358[\s ]?\(?0?\)?[\s ]?|0)\d{1,3}[\s -]?\)?\d{2,4}[\s -]?\d{2,4}(?:[\s -]?\d{1,3})?)(?!\d)")
 CARD_RE = re.compile(r'<article id="node-(\d+)"\s+about="(/[^"]+)"(.*?)</article>', re.S)
-TITLE_RE = re.compile(r'<h2 class="node__title">\s*<a[^>]*>(.*?)</a>', re.S)
+TITLE_RE = re.compile(r'<h2 class="node__title[^"]*">\s*<a[^>]*>(.*?)</a>', re.S)
 DATE_RE = re.compile(r'<span class="date">\s*(\d{2}\.\d{2}\.\d{4})')
 ORG_RE = re.compile(r'<span class="recruiter-company-profile-job-organization">(.*?)</span>', re.S)
 LOC_RE = re.compile(r'<div class="location">\s*<span>(.*?)</span>', re.S)
@@ -104,6 +105,16 @@ ITEM_RE = re.compile(r'<div class="field__item [^"]*">([^<]*)')   # the items ar
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobly", "host": "www.jobly.fi", "by": "terms", "clause": "the paragraph on rights",
+           "says": "käyttää manuaalisia tai automatisoituja ohjelmistoja, koneita, algoritmejä, hakurobotteja tai "
+                   "muunlaisia teknisiä apuvälineitä (mm. ”robot-”, ”spider”, ”scraper-” ja ”offline reader-” ohjelmistot) "
+                   "tiedonhakuun",
+           "means": "without the provider's prior written consent, users have no right to use manual or automated software, "
+                   "machines, algorithms, search robots or other technical aids (robot, spider, scraper and offline reader "
+                   "software among them) to retrieve information",
+           "at": "https://www.almamedia.fi/markkinapaikkaehdot/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -115,6 +126,8 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    if parts.netloc in ("www.jobly.fi", "jobly.fi"):      # the clause is Alma Media's; CVOnline Hungary has another publisher
+        _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

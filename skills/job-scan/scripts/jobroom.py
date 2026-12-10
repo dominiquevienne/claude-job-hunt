@@ -30,6 +30,7 @@ from _robots import allowed as robots_allowed, full_path
 API = "https://api.job-room.ch/jobadservice/api/jobAdvertisements"
 AD_URL = "https://www.job-room.ch/job-search/{}"
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 # A canton code the API does not know returns 0 ads and no error — as does a
@@ -45,6 +46,12 @@ MAX_PAGE_SIZE = 100
 # #1398 T5 lot 10: what a `search` run must produce to count as working — measured LIVE on
 # 2026-12-07 21:27:45–21:27:45Z (`search --canton VD --keywords informatik`): title, url, ledger_id filled on every one of the 15 records.
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
+REFUSED = {"board": "job-room", "host": "api.job-room.ch", "by": "robots-comment", "clause": "comment in robots.txt",
+           "says": "Do not crawl Job Adverts",
+           "note": "the sentence is ambiguous: it stands above `Disallow: /job-search/`, a path this adapter never asks, and may only be the heading of that rule",
+           "at": "https://api.job-room.ch/robots.txt", "read": "2026-12-10"}
 
 
 def die(msg, code=2):
@@ -64,6 +71,7 @@ def _robots_gate(url, tag, exit_code=7):
     module's own words. **This adapter decides nothing about what a refusal
     means** — deciding is what turns a check into a decoration.
     """
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None

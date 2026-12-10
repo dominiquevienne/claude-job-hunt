@@ -39,8 +39,8 @@ freshness count taken from it would have been a count of one afternoon's
 rebuild. *Its count lives in `myjobsfiji.md`, dated; it is not copied here.*
 
 **Expired advertisements stay in the file.** Of the ten oldest, five have a
-`validThrough` in the past. `--live` filters on it; without the flag everything
-is returned and `valid_through` travels with each row.
+`validThrough` in the past. Since #2168 they are counted and never emitted,
+with or without `--live`.
 
 THE EMPLOYER IS USUALLY REAL AND SOMETIMES THE SITE
 
@@ -78,7 +78,6 @@ Verified against the live site on **2026-09-05**.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -91,6 +90,8 @@ import urllib.request
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://jobsbotswana.info"
@@ -112,6 +113,13 @@ LDJSON = re.compile(
 RUN_CONTRACT = {"fields": ("url",), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobsbotswana", "host": "jobsbotswana.info", "by": "terms",
+           "clause": "§ 3 «Your account and conduct»",
+           "says": "not scrape, crawl, harvest or bulk-copy listings, company details or candidate data, whether by"
+                   " automated means or by hand, except as a search engine indexing public pages",
+           "at": "https://jobsbotswana.info/terms-conditions/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -122,6 +130,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
@@ -241,8 +250,8 @@ def cmd_list(a):
                                   for u, d in rows]},
                          ensure_ascii=False, indent=1))
         return
-    today = datetime.date.today().isoformat()
-    kept, broken, expired = [], [], 0
+    kept, broken = [], []
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     needle = fold(a.search) if a.search else None
     for u, d in rows:
         code, page = get(u)
@@ -254,24 +263,22 @@ def cmd_list(a):
             broken.append((u, why))
             continue
         c = card(u, d, posting)
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            expired += 1
+        if not opened.keep(c["valid_through"], c["posted"]):
             continue
         if needle and needle not in fold(c["title"] or ""):
             continue
         kept.append(c)
-    if a.live:
-        note(f"{expired} advertisement(s) dropped: `validThrough` is past. "
-             f"They remain in the sitemap.")
+    note(f"{len(kept)} emitted; {opened.said()}")
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{slug_of(u)} ({w})" for u, w in broken[:5]))
     print(json.dumps({"source": "jobsbotswana", "country": "BW",
                       "sitemap_entries": raw, "read": len(kept) + len(broken),
                       "kept": len(kept), "unreadable": len(broken),
-                      "expired_dropped": expired if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "no_closing_date_too_old": opened.old,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -302,11 +309,12 @@ def main():
     li.add_argument("--limit", type=int)
     li.add_argument("--search", help="match the title; folds accents")
     li.add_argument("--live", action="store_true",
-                    help="drop advertisements whose `validThrough` has passed "
-                         "— five of the ten oldest have")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--fetch", action="store_true",
                     help="open each page for its fields; without it the listing "
                          "is the sitemap alone — one request instead of 367")
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

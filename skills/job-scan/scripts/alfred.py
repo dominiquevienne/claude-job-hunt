@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Alfreð (`alfred.is`) — Iceland's national generalist board, a Next.js site read through its job sitemap and each job page's own data.
 
-  alfred.py list [--limit N]
+  alfred.py list [--limit N] [--max-age DAYS]
 
 THE LIST IS ONE PAGE; THE SITEMAP NAMES EVERY JOB; EACH PAGE SAYS IF IT IS OPEN
 
@@ -17,7 +17,8 @@ that day. Each job page's `__NEXT_DATA__` carries `initialJobData.job` —
 id, title, employer (`brand`), addresses, `published`, `deadline` and the
 board's own `expired` flag. **A job is emitted when the board does not hold
 it expired and its own deadline is not past**; the others are counted and
-named.
+named. With no deadline, the posting date decides (`--max-age`, 60 days, `_open.py`):
+on 2026-12-10, 13 vacancies and 43 general applications had no deadline and were older.
 
 THE WITNESS: the board's `totalCount` against the open jobs emitted — the
 sitemap is wider than the live list (general applications, recently closed
@@ -46,6 +47,7 @@ import urllib.request
 
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
+from _open import Open, add_max_age
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -179,7 +181,8 @@ def cmd_list(a):
     if not urls:
         die(f"{SITEMAP}: HTTP 200 and no /starf/ address — the sitemap changed shape.", EXIT_PARTIAL)
     today = dt.date.today().isoformat()
-    rows, expired, past, missing = [], 0, 0, []
+    rows, expired, past, missing, old = [], 0, 0, [], {"job": 0, "general_application": 0}
+    keep = Open(today, max_age=getattr(a, "max_age", 60))
     for url in urls:
         code, body = get(url)
         if code in (404, 410):
@@ -199,6 +202,9 @@ def cmd_list(a):
         if r["closes"] and r["closes"] < today:
             past += 1
             continue
+        if not keep.keep(r["closes"], r["posted"]):
+            old[r["kind"]] += 1
+            continue
         rows.append(r)
     for r in rows[:a.limit] if a.limit else rows:
         print(json.dumps(r, ensure_ascii=False))
@@ -208,13 +214,16 @@ def cmd_list(a):
          f"expired by the board, {past} past their own deadline — **{len(rows)} open emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + f" — {len(vacancies)} vacancies, {general} standing general application(s) (`kind`).")
+    note(f"no deadline and posted more than {keep.max_age} days ago, not emitted (`--max-age`): {old['job']} vacancies, "
+         f"{old['general_application']} general application(s).")
+    read = len(vacancies) + old["job"]      # what the board counts: its total knows no age
     if stated is None:
         note("the front page states no `totalCount` this run — no witness.")
-    elif stated == len(vacancies):
-        note(f"{len(vacancies)} open vacancies, the board states {stated} — equal.")
+    elif stated == read:
+        note(f"{read} open vacancies, the board states {stated} — equal.")
     else:
-        note(f"{len(vacancies)} open vacancies, the board states {stated} — {abs(stated - len(vacancies))} "
-             + ("short: the sitemap may lag the list" if stated > len(vacancies) else "more than it states: the list may hide some")
+        note(f"{read} open vacancies, the board states {stated} — {abs(stated - read)} "
+             + ("short: the sitemap may lag the list" if stated > read else "more than it states: the list may hide some")
              + ".")
     if urls and len(missing) == len(urls):
         sys.exit(EXIT_PARTIAL)
@@ -225,6 +234,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every open job named by the job sitemap")
     s.add_argument("--limit", type=int)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)

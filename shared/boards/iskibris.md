@@ -71,3 +71,5 @@ GET https://www.iskibris.com/   200 ×2 — see the content line
 ```
 
 The adapter's first line: `/jobs` and its pager (server-rendered or the Next data route), the ad `/jobs/<id>`, the stated total if `/jobs` states one beside the emitted count.
+
+**Cache, 2026-12-10:** the facet index `sitemap.txt` was 57.3 h old; the facet page and the home page read in the same run were under 3 h. No stale list established.

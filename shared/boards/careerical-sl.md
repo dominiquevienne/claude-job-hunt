@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `careerical_sl.py:BASE`, a single literal. The apex `careerical.com` carries a different rules file and is never fetched · 2026-09-08 -->
 <!-- script: careerical_sl.py -->
 <!-- countries: SL -->
+<!-- terms-read: none-found · https://sierra.careerical.com/ · 2026-12-10 -->
 <!-- content: measured · 2 344 advertisements across three named sitemaps — 1 000 + 1 000 + 344, with 0 duplicates between files; 1 377 distinct dates 2020-12-06 → 2026-08-28, busiest day 6 (0.3 %), 116 in 2026 and 17 since 2026-08-01 · 2026-09-08 -->
 <!-- witness: the site's own home-page counter reads 2 350 against the sitemaps' 2 344 — recorded on the country page 2026-09-04 and NOT re-measured here; this card's 2 344 is the sitemap count alone · 2026-09-08 -->
 
@@ -148,3 +149,9 @@ list --fetch --limit 4      city Freetown / country Sierra Leone on 3 of 4
 here:** `jobsearchsl.com` is a blog, `www.sierraleonejob.com` refuses,
 `jobberman.com.sl` · `jobnet.com.sl` · `salonejob.com` do not resolve, and
 `jobs.sl` has an unverifiable TLS certificate and was not reached.
+
+## Only what is open is emitted
+
+*(#2168, #2169)* On 2026-12-10, 8 of the 15 read were open and 7 past their closing date, counted and not emitted.
+`--live` is kept for older calls and changes nothing. An advert past its closing date is counted and
+never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

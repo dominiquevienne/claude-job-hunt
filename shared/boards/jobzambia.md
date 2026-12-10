@@ -5,6 +5,7 @@
 <!-- hosts: jobzambia.com -->
 <!-- script: jobzambia.py -->
 <!-- countries: ZM -->
+<!-- terms-read: personal-use · https://jobzambia.com/terms-of-website-use/ · 2026-12-10 -->
 <!-- content: measured · 45 advertisements in `job_listing-sitemap.xml`, raw 45 / distinct 45, 0 duplicates · 2026-09-05T11:48Z -->
 <!-- witness: none found — no site-served counter; the homepage facet is not exhaustive -->
 <!-- hosts-source: named by a "best job sites in Zambia" listing; no hostname composed · 2026-09-04 -->
@@ -40,3 +41,8 @@ not an exhaustive partition.
 **45 advertisements at 2026-09-05T11:48Z**, of which 26 carry a date in the last
 five weeks. *That is a stock with a date, not a rate: no second reading exists
 yet, so nothing here supports "per week".*
+
+## Only what is open is emitted
+
+*(#2168, #2169)* No advert here states a closing date, so the 60-day limit applies under `--fetch`. On 2026-12-10 the 15 read were all within it. An advert past its closing date is counted and never emitted; with no
+closing date, it stops 60 days after its posting (`--max-age`).

@@ -10,6 +10,24 @@
 <!-- content: measured · **2026-09-20 14:4x–14:5x UTC, the declared client, the guard on the exact path first, the list read twice. Rules (200, 1 713 B): `User-agent: *` / `Allow: /` / `Disallow: /jobs/filtered`, `/internal-opportunities/`, `/healthz`, `/api/`, `/public/indexing/`; `Bytespider` refused `/`; no Crawl-delay; a sitemap index declared. The list `/jobs` (200, 71 514 B ×2, same md5) is a Nuxt page rendered server-side: `<p class="sr-only" role="status">1639 jobs found. Showing page 1 of 137.</p>`, 12 cards `<a href="/jobs/<id>" aria-label="View job: <title> at <company> in <place>" posteddate="7 hours ago" status="Full time">` with tag spans (the schedule, the salary text «From £14.00 Hourly to £18.50 Hourly»), `/jobs?page=2` (72 KB, «Showing page 2 of 137», other cards); `/jobs?company=progressive-building-society` answers the same 1 639 — the per-company filter is not on the permitted list (the filtered list, `/jobs/filtered`, is refused in writing), so the issue's «one tenant at a time» is not available: the board is the unit. The job page `/jobs/10821` (200, 69 943 B) carries one schema.org JobPosting (title, identifier — the employer —, datePosted, validThrough, employmentType «PART_TIME», hiringOrganization, jobLocation.address with streetAddress «Unit 2 Milltown Industrial Estate, Upper Dromore Rd, Warrenpoint», addressLocality «Newry», postalCode «BT34 3PN», addressCountry «GB», directApply, description as HTML). `seemehired.py jobs --max-pages 2` live: 24 emitted of the 1 639 stated, «2 page(s) of 12 walked by request out of 137»** · 2026-09-20 -->
 <!-- witness: the page's own status line («N jobs found. Showing page x of y») — `seemehired.py jobs` prints it beside the emitted count on every walk · 2026-09-20 -->
 <!-- route: http · 1639 · 2026-09-20 -->
+<!-- terms: forbids-automation · § 2.5.2 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 2.5.2:
+
+> «access (or attempt to access) any part of the SeeMeHired Platform through any automated means, including without limitation use of scripts, robots, spiders, scrapers or web crawlers, for any purpose»
+
+<https://seemehired.com/terms-of-service>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+§ 2.5.1 also limits access to the interface the publisher provides. Employers' own career pages are served by this platform.
+
+**Off by default.** Until the user writes `boards.seemehired.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `seemehired.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Issue #475 (opened under #406, the ATS families). The issue named
 `<entreprise>.seemehired.com`; measured 2026-09-20: the employers'
