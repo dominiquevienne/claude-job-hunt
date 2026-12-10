@@ -81,6 +81,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD, HOST, COUNTRY = "mellikar", "mellikar.com", "IR"
@@ -110,6 +111,14 @@ _PACE = Pace(HOST, own=2.0)
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "mellikar", "host": "mellikar.com", "by": "terms", "clause": "the rules on the questions page",
+           "says": "کاربر متعهد می گردد تحت هیچ شرایطی حق استفاده از هیچ یک از نرم افزارها و وسایل اتوماتیک مانند روبات، "
+                   "اسپایدر، اسکریپر و ... جهت دسترسی به سامانه ملی کار و اطلاعات آن ندارد",
+           "means": "the user undertakes never, under any circumstances, to use automatic software or means such as robots, "
+                   "spiders or scrapers to reach the system and its information",
+           "at": "https://mellikar.com/faq.aspx", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -133,6 +142,7 @@ def fa_int(s):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
