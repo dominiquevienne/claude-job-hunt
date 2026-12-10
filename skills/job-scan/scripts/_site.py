@@ -70,15 +70,15 @@ class Site:
         self.stopped = why
         self.note(f"{url}: {why} — the run sends nothing more to {self.host}; what it has not read is counted as such.")
 
-    def get(self, url, form=None):
-        """`form`: the fields of a list the page itself loads by POST; the rules and the stops are the same."""
+    def get(self, url, form=None, query=None):
+        """`form`, or `query` sent as JSON: what the page itself sends by POST for its list; the rules and the stops are the same."""
         if self.stopped:
             return 0, ""
         self.gate(url)
         self._pace = self._pace or Pace(self.host, own=self.own)
         self._pace.wait()
-        req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept-Language": self.lang},
-                                     data=None if form is None else urllib.parse.urlencode(form).encode())
+        req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept-Language": self.lang, **({"Content-Type": "application/json"} if query is not None else {})},
+                                     data=json.dumps(query).encode() if query is not None else None if form is None else urllib.parse.urlencode(form).encode())
         try:
             with _gated.urlopen(req, timeout=90) as r:
                 return r.getcode(), decode_body(maybe_gunzip(r.read()), r.headers)[0]
