@@ -44,6 +44,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "zambiajobalerts.com"
@@ -220,8 +221,8 @@ def record(card, ad, closes_board, closes_text):
            "closes": min(dates).isoformat() if dates else None, "closes_board": closes_board.isoformat() if closes_board else None,
            "closes_text": closes_text.isoformat() if closes_text else None, "board_says_unavailable": ad["unavailable"],
            "description_chars": len(ad["flat"])}
-    rec["withheld_fields"] = _withheld.taken(rec)
-    if _withheld.withheld_a_contact(rec["withheld_fields"]):
+    rec["withheld_fields"] = taken(rec) or None
+    if withheld_a_contact(rec["withheld_fields"] or ()):
         rec["contacts_withheld"] = True
     return {k: rec[k] for k in KEEP if k in rec}
 

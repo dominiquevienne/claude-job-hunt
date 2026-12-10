@@ -145,7 +145,7 @@ class ZambiaJobAlertsEmitsOpenAdvertsAndCountsTheArchivedAndTheClosedApart(unitt
                          ("Junior Civil Engineer Internships (2 Positions)", "Zachs Mwima Building and Construction",
                           "Ndola and Luanshya, Zambia", "ZM", "INTERN", "Engineering & Construction", 2))
         self.assertEqual((r["posted"], r["closes"], r["closes_board"], r["closes_text"], r["board_says_unavailable"], r["withheld_fields"]),
-                         ("2026-12-10", "2026-12-11", "2026-12-11", "2026-12-11", False, []))
+                         ("2026-12-10", "2026-12-11", "2026-12-11", "2026-12-11", False, None))
         self.assertEqual((r["url"], r["ledger_id"]), (self.OPEN_URL, "zambiajobalerts:43761"))
         self.assertGreater(r["description_chars"], 100)
         self.assertNotIn("hotel construction", json.dumps(r))
