@@ -67,8 +67,12 @@ def again(p, pid, **kw):
 
 
 class JobslinkingEmitsJobPostsAndReadsTheCountryInThePost(unittest.TestCase):
-    """Mutants run on a detached worktree, 2026-12-10, one at a time, each red on the assertion named:
-    __MUTANTS__"""
+    """Twelve mutants run on a copy of the script, 2026-12-10, one at a time, each red on the test named:
+    closed filter off -> an_open_post; closing today counted as closed -> closes_today; max-age off by one ->
+    sixty_days; tender and scholarship categories ignored, round-ups emitted -> tenders_scholarships_and_roundups;
+    age stop off, stated total replaced by the posts read -> the_walk_stops; stop kept on a list out of order ->
+    out_of_order; UG stamped on every post of the Ugandan category -> the_country; no limit on a far date -> dates_are_read;
+    an unread page exits 0 -> an_unread_page; contacts not cut -> a_contact_never_leaves."""
 
     TODAY = datetime.date(2026, 12, 10)
 
