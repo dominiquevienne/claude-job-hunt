@@ -4,7 +4,7 @@
 
 <!-- hosts: www.lento.pl, lento.pl -->
 <!-- script: lento.py -->
-<!-- countries: PL DE NL AT BE FR CH NO DK IE ES SE IT CZ GB -->
+<!-- countries: PL -->
 <!-- content: measured · **the whole section walked 2026-12-10 07:22:56–07:49Z, exit 0: 780 pages of 780, 0 unread, 27288 distinct adverts next to 27293 stated; 13784 emitted, 13502 older than 60 days, 2 looking for work, adult content counted apart 0, doubtful 162; of the emitted, 4020 without an address and 1249 without an established country. The counts are the shipped code's on the bodies of that walk; the walk itself ran a slightly earlier version (same 13784), and the shipped code ran live on pages 1–5 at 07:49:10Z, exit 0** · 2026-12-10 -->
 <!-- witness: the page's own «Znaleziono ogłoszeń (27293)» and its pager's end, 780 · 2026-12-10 -->
 
