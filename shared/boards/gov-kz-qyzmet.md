@@ -24,10 +24,12 @@
 
 - **Rules:** none could be read. `/robots.txt` answers 200 with the page of the application (21 534 bytes), so nothing is refused and nothing is certain.
 - **Terms:** no link to any was found on the home page or the help page; the footer only says «Бүкіл құқықтар қорғалған» (all rights reserved).
-- **List:** `https://eqyzmet.gov.kz/#/main/vacancy/actual` announces 1 336 current vacancies and 82 232 in the archive. The first page shows 5: all published on 09.12.2026, all taking applications from 14.12 to 15.12.2026, all «Жалпы конкурс» (general competition).
+- **List:** `https://eqyzmet.gov.kz/#/main/vacancy/actual` announces 1 336 current vacancies and 82 232 in the archive. The first page shows 5: all published on 10.12.2026, all taking applications from 14.12 to 15.12.2026, all «Жалпы конкурс» (general competition).
 - **A card gives:** the post, its category, the body, the average pay, the requirements, the publication date, the window for applications.
 - **Short windows:** two days on the five read, and they open after the publication. Keep both dates.
-- **Where the rows come from:** a POST to `/api/vacancies/common` on the same host. It was not sent again by our client, and the fields of its answer were not looked at: read their names before any adapter stores them.
+- **Where the rows come from:** a POST to `/api/vacancies/common` on the same host, with no token, key or copied header. Our client sent the page’s own request at 20:25Z, `{"pageNumber":0,"size":5,"filter":{"stateId":[2],"isTester":false}}`, and got 200 with `totalElements` 1 336; pages 0 and 1 share no `id`. `stateId` 2 is the current list; the page asks for 3 and 4 as well.
+- **Fields:** `id`, `code`, `organisation`, `subdivision`, `category`, `vacancyRegion`, `vacancyEducation`, `qualityNote…`, `profnoteRu`/`profnoteKz`, `salaryMin`, `dateOpen`, `vacanciesDateStart`, `vacanciesDateEnd`. The names of all 232 fields were read. `contactEmail`, `contactPhone` and the body’s own `email` and `phoneNumber` are contacts: never emit them.
+- **Dates carry `+05:00`:** the page showed 09.12 in a browser set to Swiss time, where the answer says 2026-12-10. Keep the date as the answer writes it.
 
 **Ticket:** #2284 (adapter).
 

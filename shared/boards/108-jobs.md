@@ -13,7 +13,7 @@
 
 **The terms**, read on 2026-12-10 at 18:42Z: «Users may not reproduce or redistribute any part of the platform without permission.». No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
-**The list’s source**, a tab, 2026-12-10 at 19:18Z, no challenge shown: `/job-search` is filled by a POST to `db.108.jobs/client-api/get-job-search-web?lang=LA` (that host has no rules file, 404). A POST was not sent by our client; the tab route stands until someone decides otherwise.
+**The list’s source**, a tab, 2026-12-10 at 19:18Z and 20:25Z, no challenge shown: `/job-search` fills itself by scrolling, 15 rows at a time, and states 161 open rows. **Tenders are in that list too** (3 of 45 rows read): count them apart. The site serves our client a challenge (429), so **the tab stays the route**.
 
 **Found by the Laos search of #602 (a country never searched), measured
 2026-09-17 13:49–13:51 UTC by the declared client, the guard on the exact path
