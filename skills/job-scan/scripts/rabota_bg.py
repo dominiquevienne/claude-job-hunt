@@ -195,14 +195,16 @@ def cmd_list(a, get=None, today=None):
         code, page = get(url)
         got, bad = cards(page) if code == 200 else ([], 0)
         here, more = pager(page)
-        if not got and not (n > 1 and here is not None and here < n):
+        if not got and n > 1 and here is not None and here < n:
+            break                                   # past the end: the board shrank while it was read
+        if not got:
             if n == 1:
                 die(f"{url}: HTTP {code}, no advert card — {'the markup changed; a misreading, not an empty board' if code == 200 else 'the list was not read'}.",
                     EXIT_PARTIAL)
             bad_pages.append(n)
             note(f"{url}: HTTP {code}, no advert card — not read; the walk stops here, and this page and those after it are unread.")
             break
-        read += bool(got)
+        read += 1
         unreadable += bad
         for rec in got:
             if rec["id"] in seen:
