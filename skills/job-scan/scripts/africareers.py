@@ -47,6 +47,7 @@ from _ldjson import absent_reason, label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.africareers.net"
@@ -204,13 +205,15 @@ def record(url, p, listed):
         took += t
     ident = label(p.get("identifier"), "value") or url.rsplit("/", 1)[1]
     posted, closes = day(p.get("datePosted")), day(p.get("validThrough"))
-    return {"source": "africareers", "country": countries[0] if len(countries) == 1 else None, "countries": countries,
-            "country_disagreement": disagreements(countries, clean["title"], towns, listed) or None,
-            "ledger_id": f"africareers:{ident}", "id": ident, "url": url, **clean,
-            "employment_type": label(p.get("employmentType")), "openings": openings(clean["title"] or ""),
-            "posted": posted.isoformat() if posted else None, "closes": closes.isoformat() if closes else None,
-            "description_chars": len(text(p.get("description")) or ""), "withheld_fields": sorted(set(took)),
-            "contacts_withheld": _withheld.withheld_a_contact(took)}
+    r = {"source": "africareers", "country": countries[0] if len(countries) == 1 else None, "countries": countries,
+         "country_disagreement": disagreements(countries, clean["title"], towns, listed) or None,
+         "ledger_id": f"africareers:{ident}", "id": ident, "url": url, **clean,
+         "employment_type": label(p.get("employmentType")), "openings": openings(clean["title"] or ""),
+         "posted": posted.isoformat() if posted else None, "closes": closes.isoformat() if closes else None,
+         "description_chars": len(text(p.get("description")) or ""), "withheld_fields": sorted(set(took))}
+    if withheld_a_contact(took):
+        r["contacts_withheld"] = True
+    return r
 
 
 def tally(counter):
@@ -312,7 +315,7 @@ def cmd_list(a, get=None, today=None):
             split.append(r["id"])
             note(f"{url}: addressCountry says {'+'.join(r['countries']) or 'nothing'}, but {'; '.join(r['country_disagreement'])} "
                  f"— emitted as stated, not corrected")
-        print(json.dumps({k: r[k] for k in KEEP}, ensure_ascii=False), flush=True)
+        print(json.dumps({k: r[k] for k in KEEP if k in r}, ensure_ascii=False), flush=True)
         n["emitted"] += 1
         per["+".join(r["countries"]) or "no country"] += 1
         twins[(r["title"].lower(), (r["employer"] or "").lower(), "+".join(r["countries"]))] += 1

@@ -59,7 +59,18 @@ def locs(*urls):
 
 
 class AfriCareersReadsEachAdvertsOwnCountryAndCallsTheHundredAWindow(unittest.TestCase):
-    """Mutants, each made on a copy of the script and run with `python3 -B`: MUTANTS_HERE"""
+    """Thirteen mutants, each made on a copy of the script and run with `python3 -B` on 2026-12-10; each turned red the
+    test named here, on its own assertion:
+
+    - closing today dropped; closed filter off; max-age one day short -> `..._closed_old_bare_and_gone_...`
+    - set-aside classes off; the role exemption off -> `..._a_call_for_proposals_is_set_aside_...`
+    - country stamped «UG» -> `..._two_countries_keeps_both_...`
+    - the town ignored; the linking country page ignored -> `..._a_disagreement_is_printed_never_corrected`
+    - the «Load More Jobs» window read as a total -> `..._against_a_hundred_that_is_a_window`
+    - the stated count unchecked; `--full` ignoring the sitemap -> `..._full_reads_the_sitemap_...`
+    - unread pages exiting 0 -> `..._an_unread_page_is_partial_...`
+    - the title not scrubbed -> `..._a_contact_in_a_title_is_withheld_...`
+    """
 
     TODAY = datetime.date(2026, 12, 10)
 
@@ -101,7 +112,7 @@ class AfriCareersReadsEachAdvertsOwnCountryAndCallsTheHundredAWindow(unittest.Te
         code, recs, err, sent = self._run(pages)
         self.assertEqual(code, 0, err)
         r = recs[0]
-        self.assertEqual(set(r), set(self.mod.KEEP))
+        self.assertEqual(set(r), set(self.mod.KEEP) - {"contacts_withheld"})    # nothing was withheld, so nothing is declared
         self.assertEqual((r["country"], r["countries"], r["country_disagreement"], r["title"], r["employer"], r["location"]),
                          ("UG", ["UG"], None, "Graduate Trainee", "Kray Microfinance", None))
         self.assertEqual((r["ledger_id"], r["url"], r["posted"], r["closes"], r["employment_type"], r["description_chars"]),
