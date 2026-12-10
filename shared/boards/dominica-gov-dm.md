@@ -5,7 +5,7 @@
 <!-- hosts: dominica.gov.dm, www.dominica.gov.dm -->
 <!-- script: govdominica.py -->
 <!-- countries: DM -->
-<!-- terms-read: no-clause · https://dominica.gov.dm/disclaimer · 2026-12-10 -->
+<!-- terms-read: personal-use · https://dominica.gov.dm/privacy-copyright-notices · 2026-12-10 -->
 <!-- content: measured · **4 open vacancies emitted** — `govdominica.py jobs` on 2026-12-08 (after the 19:30:17Z measurement by `bin/fetch-body.py`) read the one list page `/vacancies` (rules certain, `Crawl-delay: 30`; one request a run): 4 rows, published 03–04.12.2026, `Expires` 15.01.2027 (2) and 18.01.2027 (2), 0 past, 0 unreadable; the RSS feed names the same 4 · 2026-12-08 -->
 <!-- witness: the table's own columns «Title · Published · Expires» (`categorylist_header_date_expires`), and on 2026-09-21 the portal's own «There are no vacancies to display… deadlines have all expired» · 2026-12-08 -->
 <!-- content-2026-09-21: measured · **2026-09-21: `dig @1.1.1.1` and `@8.8.8.8` answer NOERROR, 107.190.139.58, for `dominica.gov.dm` and `www.` (06:37 UTC); `/vacancies` 200 ×2 by the declared client (06:26:30, 06:27:01 UTC; 25 464 B, md5 moving between reads) — a Joomla category page titled «Vacancies - Government of Dominica Web Portal» whose body says «There are no vacancies to display at the moment because their respective deadlines have all expired. There are no articles in this category.»; `/vacancies?format=feed&type=rss` 200 ×2 (06:30:35, 06:31:06 UTC; 625 B) — a channel with `lastBuildDate` and no `<item>`; no JobPosting; rules read, `*` open on the path, `Crawl-delay: 30` — honoured by the two feed reads (31 s apart)** · 2026-09-21 -->
@@ -29,6 +29,12 @@ dig @1.1.1.1 www.dominica.gov.dm  SERVFAIL      dig @8.8.8.8 www.dominica.gov.dm
 ```
 
 **A SERVFAIL is neither a refusal nor a permission, and it is not a missing delegation** — the zone's own servers failed today. Not «closed»: the next control is 2026-09-21 (a deferred task of the session that measured).
+
+**Terms, read 2026-12-10.** The portal has two pages. `/disclaimer` holds no clause on access. `/privacy-copyright-notices`
+says: «You may download, store in cache, display and copy material published on this web site only in their unaltered form and
+solely for your personal and non-commercial use.» It also asks for written permission before any part of the site is
+transmitted or distributed. Neither page names robots or automatic means. Reading: the clause restricts what is kept and
+passed on, not the access; one person's own search is the personal use it allows.
 
 ## The control three days on — the zone answers, and the portal says «none today»
 
