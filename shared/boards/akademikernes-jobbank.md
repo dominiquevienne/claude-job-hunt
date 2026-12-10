@@ -5,6 +5,7 @@
 <!-- hosts: jobbank.dk -->
 <!-- script: jobbank_dk.py -->
 <!-- countries: DK -->
+<!-- terms-read: no-clause · https://jobbank.dk/brugerbetingelser · 2026-12-10 -->
 <!-- content: measured · **`jobbank_dk.py list --board jobbank`, 2026-12-10 13:46:26–14:05:39Z, exit 0: 568 pages of 568, 11 351 distinct adverts, 9 914 emitted, 14 career posts and 336 trainee places set aside, 1 087 with no deadline and older than 60 days, 0 closed, 0 unread** · 2026-12-10 -->
 <!-- witness: the board's own sitemap, `/sitemap/xml/jobs/`, read at the end of the same run: 11 351 ids, all met · 2026-12-10 -->
 <!-- overlap: sosu-nu.md · 371 adverts shared, the same id naming the same advert: both sitemaps 2026-12-10, 11 351 and 1 950 ids; 369 read as cards on both sides, title, employer and dates equal 369 of 369 · 2026-12-10 -->

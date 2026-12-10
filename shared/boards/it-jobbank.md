@@ -5,6 +5,7 @@
 <!-- hosts: www.it-jobbank.dk -->
 <!-- script: itjobbank.py -->
 <!-- countries: DK -->
+<!-- terms-read: no-clause · https://www.it-jobbank.dk/betingelser · 2026-12-10 -->
 <!-- content: measured · **`itjobbank.py list`, 2026-12-10 13:29:47–13:35:11Z, exit 0: 160 adverts in the sitemap, 160 read, 155 emitted, 5 trainee places set aside, 0 closed, 0 unread** · 2026-12-10 -->
 <!-- witness: the site's own count, `hitcount` 161 on `/jobsoegning` in the same run, one more than its sitemap; both said 160 at 13:20Z and 154 at 08:17Z · 2026-12-10 -->
 
