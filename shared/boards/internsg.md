@@ -1,23 +1,28 @@
-# Board measurement — INTERNSG (`www.internsg.com`, Singapore): internships and junior jobs — **«2,400+» stated, 20 a page, but 47 pages only, plain HTTP**
+# Board adapter — INTERNSG (`www.internsg.com`, Singapore): internships first, and some jobs — **«2,400+» stated, 940 reachable, each opened for its dates, plain HTTP**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.internsg.com -->
-<!-- script: none -->
+<!-- script: internsg.py -->
 <!-- countries: SG -->
 <!-- terms-read: no-clause · https://www.internsg.com/internsg-terms-of-use/ · 2026-12-10 -->
-<!-- content: measured · **`/jobs/` (200, 13:34:31 UTC) states «Showing 1–20 of 2,400+ jobs» and gives 20 adverts; the pager goes to 47, at most 940** · 2026-12-10 -->
-<!-- witness: the site's own «2,400+», which 47 pages of 20 do not reach · 2026-12-10 -->
+<!-- content: measured · **`internsg.py list`: 3 of 47 pages read, 60 adverts, 59 emitted, 1 closed since** · 2026-12-10 -->
+<!-- witness: the site states «2,400+», which 47 pages of 20 do not reach · 2026-12-10 -->
 
-**What it is:** Singapore's internship board, in no card and no issue before. It publishes no `robots.txt` (404).
+**What it is:** Singapore's internship board. It publishes no `robots.txt` (404).
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**The terms:** <https://www.internsg.com/internsg-terms-of-use/>, read on 2026-12-10: no clause on robots, scraping or automated access.
 
-**Traps:**
-- **Mostly internships**, some unpaid or on a project («Free/Proj»): count them apart from jobs; the list marks the kind on each row.
-- **47 pages hold at most 940 of the «2,400+»**: say what was read.
-- **Terms:** <https://www.internsg.com/internsg-terms-of-use/>, read on 2026-12-10: no clause on robots, scraping or automated access.
+```
+internsg.py list [--pages N] [--max-age DAYS]
+```
 
-**Ticket:** #2290 (adapter).
+- **Mostly internships**: 44 of the 59 emitted, some unpaid. `kinds` holds the badges of the list, and the run line counts them.
+- **The pager stops at page 47, 940 adverts**: the rest of the stated total is out of its reach.
+- **An advert closed since stays in the list**: its page says so and it is counted as closed.
+- The street of the work place is never emitted.
+- The site publishes no `robots.txt` (404).
+
+**Ticket:** #2290.
 
 **Never:** an account, a CV or a job-seeker section, a contact.
