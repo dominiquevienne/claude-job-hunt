@@ -5,6 +5,7 @@
 <!-- hosts: uae.dubizzle.com -->
 <!-- script: dubizzle.py -->
 <!-- countries: AE -->
+<!-- terms-read: none-found · https://uae.dubizzle.com/ · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `dubizzle.py jobs` read 40 pages, 1 000 distinct of the 1 359 `/jobs/search/` states — the host's pagination ends at 40 × 25 (02:56:30–02:57:50Z); `--category accounting-finance` read 115 of 115.** Earlier: **`/jobs/` (200, 321 027 / 321 010 B, md5 5ae68986a1ec / e79f1960efee — a rendered element moves) is a Next.js page (`__NEXT_DATA__`) whose Redux state carries the results of the page's own Algolia queries — app id `WD0PTZ13ZS`, index `jobs.com` (the search key is not in `__NEXT_DATA__` — the bundle or a network panel would name it) — including a facet count with `hitsPerPage=0`: `nbHits: 1784`, `required_commitment` FT 1 711, PT 43, CO 24, TP 6 (`exhaustiveNbHits: true`); the list itself (`/jobs/search/`) and the ad were not read; links `/jobs/`, `/ar/jobs/`, `/jobs-wanted/` (job seekers' own ads — not the board); rules read: `*` refused `/report/`, `/profile/*`, `/accounts/*` and nothing under `/jobs/`, no Crawl-delay; `_robots.allowed('uae.dubizzle.com','/jobs/')` → open, certain. Egypt: the prose that named «dubizzle» beside Egypt gave no domain and no source in this search named one — not measured, not composed** · 2026-09-20 -->
 <!-- witness: the page's own Algolia `nbHits: 1784` for the index `jobs.com` on 2026-09-20, with its commitment facets summing to 1 784 · 2026-09-20 -->
 
