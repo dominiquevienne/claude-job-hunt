@@ -2,23 +2,26 @@
 
 import argparse
 import contextlib
+import http.server
 import importlib.util
 import io
 import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "job-scan", "scripts")
 sys.path.insert(0, SCRIPTS)
+import _gated  # noqa: E402
 import _robots  # noqa: E402
 import _ua  # noqa: E402
 
 HOST = "jobs.example"
-LIST, PAGER, SHUT = "/jobs/list", "/jobs/list?page=2", "/account"
+LIST, PAGER, SHUT, HOP = "/jobs/list", "/jobs/list?page=2", "/account", "/jobs/hop"
 # `*` closes the pager and opens the list; `ClaudeBot` has a group of its own, open to both.
 RULES = ("User-agent: *\nDisallow: /*page=\nDisallow: /account\n\n"
          "User-agent: ClaudeBot\nAllow: /jobs/\nDisallow: /account\n")
@@ -103,6 +106,71 @@ class TheNameSentIsTheNameTheRulesOpen(unittest.TestCase):
         self.assertIn("+https://github.com/dominiquevienne/claude-job-hunt", _ua.ua_for("ClaudeBot"))
         with self.assertRaises(ValueError):
             _ua.ua_for("Googlebot")
+
+
+class EveryAdapterSendsTheOpenName(unittest.TestCase):
+    """The shared opener puts the name on the request, so no adapter has to know (#1965). On a
+    local server: what is asserted is the header that reached it, not the one we meant to send."""
+
+    def setUp(self):
+        seen = self.seen = []
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                seen.append((self.path, self.headers.get("User-Agent")))
+                go = PAGER if self.path == HOP else ""
+                self.send_response(302 if go else 200)
+                if go:
+                    self.send_header("Location", go)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            def log_message(self, *a):
+                pass
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        self.host = f"127.0.0.1:{srv.server_port}"
+        for cache in (_robots._CACHE, _robots._ALIAS):
+            cache.clear()
+            self.addCleanup(cache.clear)
+        self.addCleanup(setattr, _robots, "_fetch_live", _robots._fetch_live)
+        _robots._fetch_live = lambda host: self.fail(f"the opener asked {host} for its rules")
+
+    def _send(self, path, ua=_ua.UA, rules=RULES, allow=None):
+        if rules is not None:
+            _robots._CACHE[(self.host, _robots._FETCH)] = {"state": "read", "final": self.host,
+                                                           "attempts": 1, "body": rules}
+        self.seen.clear()
+        req = urllib.request.Request(f"http://{self.host}{path}", headers={"User-Agent": ua} if ua else {})
+        with _gated.urlopen(req, timeout=10, allow=allow) as r:
+            r.read()
+        return [(p, next((n for n in ("Claude-User", "ClaudeBot") if f"; {n};" in u), u)) for p, u in self.seen]
+
+    def test_the_name_follows_the_path(self):
+        for path, want in ((LIST, "Claude-User"), (PAGER, "ClaudeBot"), (SHUT, "Claude-User")):
+            with self.subTest(path):
+                self.assertEqual(self._send(path), [(path, want)])
+
+    def test_a_name_the_rules_open_is_kept(self):
+        bot = _ua.ua_for("ClaudeBot")
+        self.assertEqual(self._send(LIST, ua=bot), [(LIST, "ClaudeBot")])
+        turned = RULES.replace("ClaudeBot", "Claude-User")
+        _robots._CACHE.clear()
+        _robots._ALIAS.clear()
+        self.assertEqual(self._send(PAGER, ua=bot, rules=turned), [(PAGER, "Claude-User")])
+
+    def test_a_redirect_takes_the_name_its_own_target_opens(self):
+        self.assertEqual(self._send(HOP, allow=lambda h, p: {"allowed": True}),
+                         [(HOP, "Claude-User"), (PAGER, "ClaudeBot")])
+
+    def test_rules_nobody_read_are_not_asked_for_and_another_agent_is_left_alone(self):
+        self.assertEqual(self._send(PAGER, rules=None), [(PAGER, "Claude-User")])
+        self.assertEqual(self._send(PAGER, ua="partner-client/2"), [(PAGER, "partner-client/2")])
+
+    def test_the_openers_modules_keep_carry_it_too(self):
+        self.assertTrue(any(isinstance(h, _gated.NameSent) for h in _gated.gated_opener().handlers))
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@
 <!-- hosts: www.africareers.net, africareers.net -->
 <!-- script: africareers.py -->
 <!-- countries: UG KE RW TZ -->
+<!-- terms-read: no-clause · https://www.africareers.net/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **`africareers.py list` (default sample), 2026-12-10 07:29:21–07:42:26Z, exit 0: 377 adverts linked by 11 lists, of 1 914 in the sitemap; 358 adverts emitted — KE 100, RW 100, UG 100, TZ 58; 8 set aside with no closing date and older than 60 days, 11 pages with no `JobPosting`, 0 past their closing date, 0 unread, 0 country disagreements.** Every emitted advert states a closing date · 2026-12-10 -->
 <!-- witness: each list's own «N active positions», printed beside the adverts it links; and the 1 914 adverts of `sitemap-jobs-1.xml` (1 000) and `sitemap-jobs-2.xml` (914), read 07:21Z · 2026-12-10 -->
 

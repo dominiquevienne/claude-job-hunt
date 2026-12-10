@@ -5,6 +5,7 @@
 <!-- hosts: www.ajira.go.tz -->
 <!-- script: ajira.py -->
 <!-- countries: TZ -->
+<!-- terms-read: none-found · https://www.ajira.go.tz/ · 2026-12-10 -->
 <!-- content: measured · **live run 06:58:35–06:59:28Z: 4 notices emitted, open by their own deadline** — 24 published since 2026-10-10 read on 3 archive pages of «1566»; 18 past their deadline; 1 with no deadline we could read (a relative one, «two weeks from the date of advertisement»), 1 PDF with no text layer, both named · 2026-12-09 -->
 <!-- witness: the archive's `total_items` (1 566 on 2026-12-09), stated beside the notices read in the window · 2026-12-09 -->
 
