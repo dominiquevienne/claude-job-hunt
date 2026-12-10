@@ -7,6 +7,7 @@
 <!-- host-forms: wuzzuf.net -->
 <!-- host-forms-basis: read — `wuzzuf.py:BASE`, a single literal; the addresses come from the sitemap as served · 2026-09-11 -->
 <!-- countries: EG SA -->
+<!-- terms-read: personal-use · https://wuzzuf.net/policies · 2026-12-10 -->
 <!-- content: measured · 5 491 advertisement ADDRESSES in `sitemap-job-1.xml`, 5 491 distinct — 5 321 under `/jobs/p/`, 89 under `/saudi/jobs/p/`, 81 under `/internship/`; by the slug's tail 5 272 Egypt, 84 Saudi Arabia, 34 UAE; **none of the pages readable by this client (challenge)**, so these are addresses, not verified advertisements; `wuzzuf.py sitemap` at 13:49 UTC · 2026-09-11 -->
 <!-- witness: none — no route this adapter may take states how many advertisements are open; every `<lastmod>` in the file carries the same value (`2026-09-11T02:04:48+03:00`), a regeneration stamp, so a second reading would compare a rebuild with a rebuild · 2026-09-11 -->
 
