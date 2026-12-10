@@ -733,6 +733,7 @@ subito.md
 successfactors.md
 sudancareers.md
 sudanjobsearch.md
+suk-rs.md
 suli.md
 superjob.md
 surinamevacatures.md
