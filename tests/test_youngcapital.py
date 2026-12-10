@@ -229,10 +229,11 @@ class YoungCapitalReadsTheResultPagesAndTheSitemapDatesThem(unittest.TestCase):
             code, recs, err, _ = self._run(mod, pages)
             self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
             self.assertIn("misreading", err)
-        lost = self._c("22").replace('href="/vacatures/22-', 'href="/vacature/22-')
-        code, recs, err, _ = self._run(mod, {"/vacatures": self._page(self.CARD, lost)})
-        self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
-        self.assertIn("1 card(s) misread", err)
+        for other in ('href="/vacature/22-', 'href="/vacatures/23-'):
+            lost = self._c("22").replace('href="/vacatures/22-', other)
+            code, recs, err, _ = self._run(mod, {"/vacatures": self._page(self.CARD, lost)})
+            self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
+            self.assertIn("1 card(s) misread", err)
 
     def test_a_stop_is_printed_as_a_stop(self):
         mod = self._mod()
