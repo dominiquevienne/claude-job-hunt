@@ -5,6 +5,7 @@
 <!-- hosts: lmis.mol.gov.jo -->
 <!-- script: none -->
 <!-- countries: JO -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 10.12.2026, par OBJET et non par classe (§2 sexies), Q37 — a statistics portal, not a job board: no advert to emit (measured 2026-12-09, #1894) · 2026-12-10 -->
 <!-- content: measured · **`/robots.txt` 200 (`Allow: /`), `/` 200 (35 580 B, a Next.js app), `/sitemap.xml` 200 but the app shell in HTML (10 771 B, zero `<loc>`), 2026-12-09 08:17:06–08:17:33Z; the app's ten sections are all statistical, zero occurrence of vacanc / شاغر / apply / deadline — no advert to emit.** · 2026-12-09 -->
 <!-- witness: none — the portal states no count of adverts; its «Job Seekers Registered» is a statistic · 2026-12-09 -->
 
@@ -30,6 +31,9 @@ are statistical:
 
 **The Ministry's adverts are on Sajjil** (`sajjil.md`, `sajjil.py`, #1790).
 
-**Not decided here:** whether this host leaves the feasible denominator (`route: none`) is the
-owner's decision, per object (§2 sexies). Until then it stays counted, as a measured host with
-no adapter.
+Whether this host leaves the feasible denominator (`route: none`) was the owner's decision, per
+object (§2 sexies). He gave it on 2026-12-10 (below).
+
+## The owner's decision: « sort du faisable »
+
+Decided by the owner on 2026-12-10 (Q37), relayed by the pilot, verbatim: « 24, 26, 28, 29, 37, 38, 43: je suis tes recommendations ». This host leaves the feasible — a statistics portal, not a job board: no advert to emit (measured 2026-12-09, #1894). The decision bears on this OBJECT, not on a class; a later measurement that finds adverts served here reopens it. The Ministry's adverts stay on `sajjil.md`.
