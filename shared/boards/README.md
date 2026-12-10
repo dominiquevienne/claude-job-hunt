@@ -2009,6 +2009,10 @@ how many tenants they were measured on, and that number is part of the claim.
 
 ## Writing an adapter
 
+**Before the first listing page: the comments of `robots.txt`, then the terms of use, then the list.** The card records
+it as `<!-- terms-read: <result> · <address> · YYYY-MM-DD -->`, and a new card without that line fails the suite (#2273).
+The results and the order are in `shared/reading-terms.md`, *Read them first, and say so on the card*.
+
 Copy the shape of `linkedin.md`. It is not a spec document — it is a field
 report, and that is what makes it useful. Write down:
 
