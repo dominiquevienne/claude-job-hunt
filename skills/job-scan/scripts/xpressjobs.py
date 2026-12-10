@@ -63,6 +63,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import zero_note
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://xpress.jobs"
@@ -78,6 +79,11 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "xpressjobs", "host": "xpress.jobs", "by": "terms", "clause": "«Prohibited Uses»",
+           "says": "to spam, phish, pharm, pretext, spider, crawl, or scrape",
+           "at": "https://xpress.jobs/termsconditions", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -88,6 +94,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
