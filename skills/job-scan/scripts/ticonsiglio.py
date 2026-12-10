@@ -36,7 +36,8 @@ competitions and the article is open while one of them is. An article that write
 `--max-age` days after publication. **An article whose competition is over says so in a note at its top
 («Le domande per questo bando si sono chiuse il …»): that note closes it, whatever else it writes.** A
 sentence of the article saying the same («le domande si sono chiuse il …») closes it when no date to
-come is read.
+come is read. A title that announces a hiring event («Recruiting Day a Roma il 24 novembre 2026») and
+writes no limit closes on the day of the event (`closes_from: "event"`).
 
 NOT EMITTED, AND COUNTED: closed; old; the weekly and monthly round-ups and the news; competitions
 announced and not open yet; grants and courses; «lavora con noi» guides to an employer.
@@ -96,6 +97,7 @@ APPLYING = re.compile(r"\b(?:domand[ae]|candidatur[ae]|candidars\w+|candidarti|a
 # a date that limits something else in a sentence about applying: a degree to obtain, the period of the post
 OTHER_LIMIT = re.compile(r"(?:\bsi laurea|\blaure(?:ino|ano|arsi)|\bconsegu\w+[^.;]{0,30}|\bperiodo dal\b[^.;]{0,30})\s*$", re.I)
 CLOSED_NOTE = re.compile(r'<div class="tc-scaduto"[^>]*>(.*?)</div>', re.S)
+EVENT = re.compile(r"\brecruiting day\b.*?\b(\d{1,2})[°º]?\s+(" + "|".join(MONTHS) + r")\s+(20\d\d)\b", re.I)    # a hiring event is over after its day
 CLOSED_SAID = re.compile(r"\b(?:domande|candidature) (?:si )?sono chiuse\b", re.I)
 CLOSED_ON = re.compile(r"si sono chiuse il (\d{1,2})[°º]? (" + "|".join(MONTHS) + r") (20\d\d)", re.I)
 
@@ -316,6 +318,10 @@ def record(art, cards, body):
     if not closes:
         closes = deadline(body)
         origin = "article" if closes else None
+    event = None if closes else EVENT.search(art["title"])
+    if event:
+        closes = a_day(*event.groups())
+        origin = "event" if closes else None
     inpa = list(dict.fromkeys(INPA.findall(htmlmod.unescape(body))))
     employers = list(dict.fromkeys(c["employer"] for c in cards if c["employer"]))
     rec = {"source": "ticonsiglio", "country": None if "estero" in labels else "IT",
@@ -475,7 +481,7 @@ def cmd_list(a, get=None, today=None):
          f"{kinds['offerte']} of private employers.")
     note(o.said() + (f" {by_note} of the closed ones by the site's own note on the article." if by_note else ""))
     note("No advert, set aside: " + (", ".join(f"{v} {k}" for k, v in why.most_common()) or "none") + ".")
-    note(f"Closing date: {dates['card']} from the site's card, {dates['article']} read in the article's sentences, {dates[None]} with none. "
+    note(f"Closing date: {dates['card']} from the site's card, {dates['article']} read in the article's sentences, {dates['event']} the day of a hiring event, {dates[None]} with none. "
          f"Without employer {empty['employer']}, region {empty['regions']}, number of posts {empty['posts']}: the title says them, no field does. "
          f"{no_country} filed under work abroad, country not established.")
     if "concorsi" in sections:

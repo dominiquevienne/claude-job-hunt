@@ -2853,7 +2853,7 @@ none of them yielded a board. Recorded so nobody repeats the work.
 | Umana (`umana.it`, Italy) (Italy) | `umana.md` | **Shipped 2026-12-08 (#1081)** — see the row under *Which boards are available*. |
 | LavoroTurismo (`lavoroturismo.it`, Italy) (Italy) | `lavoroturismo.md` | **Shipped 2026-12-08 (#1083)** — see the row under *Which boards are available*. |
 | Randstad Italy (`randstad.it`, Italy) (Italy) | `randstad-it.md` | **Shipped 2026-12-08 (#1082)** — see the row under *Which boards are available*. |
-| TiConsiglio (Italy) | `ticonsiglio.md` | **Measured 2026-12-10: An editorial site on public competitions and jobs — «1.183 concorsi aperti» stated, about 30 a page, plain HTTP; ticket adapter #2205.** |
+| TiConsiglio (Italy) | `ticonsiglio.md` | **Shipped 2026-12-10 (#2205), `ticonsiglio.py`: one row per article on a public competition or a recruiting employer — 540 read, 204 open.** A secondary source: 71 rows link one inPA notice (`same_as`), 22 several; never summed with `inpa`. | `ticonsiglio.py` |
 | Concorsando (Italy) | `concorsando.md` | **Shipped 2026-12-10 (#2206), `concorsando.py`: a selection of public competitions, by its own words — 54 on one page, 54 emitted.** 29 link their inPA notice (`same_as`): never summed with `inpa`. | `concorsando.py` |
 | Lavoro per te Puglia (Italy) | `lavoroperte-puglia.md` | **Measured 2026-12-10: Apulia's public employment service — 896 results stated and paged in a real tab, 5 a page; ticket adapter #2207.** |
 | Regione Liguria, annunci di lavoro (Italy) | `liguria-lavoro.md` | **Measured 2026-12-10: Liguria's public employment service — 352 adverts stated in a real tab, 15 a page, with opening and closing dates; ticket adapter #2208.** |

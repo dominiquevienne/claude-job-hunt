@@ -305,6 +305,15 @@ class OneRowPerArticle(unittest.TestCase):
         self.assertIn("1 closed by the advert's own date or word", err)
         self.assertEqual(len(self._run(POLI, {f"/{self.P}/": article(said + T_POLI)}, section="offerte")[0]), 1)
 
+    def test_a_hiring_event_closes_on_its_day(self):
+        for day_, rows_ in (("9 dicembre 2026", 0), ("10 dicembre 2026", 1)):
+            front = grid("evento", f"Alstom assume ingegneri: Recruiting Day a Roma il {day_}")
+            rows, err, code, *_ = self._run(front, {"/evento/": article("<p>x</p>")}, section="offerte")
+            self.assertEqual((len(rows), code), (rows_, 0), err)
+        self.assertEqual((rows[0]["closes"], rows[0]["closes_from"]), ("2026-12-10", "event"))
+        rows, *_ = self._run(grid("evento", "Lidl assume: Recruiting Day a gennaio 2027"), {"/evento/": article("<p>x</p>")}, section="offerte")
+        self.assertEqual((rows[0]["closes"], rows[0]["closes_from"]), (None, None))
+
     def test_the_pager_is_followed_to_the_age_limit_and_a_repeat_counted_once(self):
         link = '<a href="https://www.ticonsiglio.com/offerte-di-lavoro/page/%d/">x</a>'
         two = {"/offerte-di-lavoro/page/2/": POLI + grid("x", "Xx") + link % 3, "/x/": article("<p>y</p>"),
