@@ -8,6 +8,24 @@
 <!-- content: measured · **the list RESETS itself to its first slice — twice in eight rounds measured — so «a round with nothing new» is NOT the end**; a stop on that rule emits 18 of the 5 365 the category states, with exit 0 and no error; the discriminator is the PAGE'S OWN ROW COUNT, which grows each round, falls back to 18 on a reset and stops growing only at the end. Read by the declared client, 2026-09-23 15:3x–15:5x UTC, the guard on each exact path: the rules refuse nothing matching (open, `certain: True`, no `Crawl-delay`); `/jobs` answers **404** — there is no unfiltered list — and the routes are `/jobs/category/<slug>` and `/jobs/city/<slug>`. A category page carries **18 adverts rendered SERVER-side** in a `Repeater` (`HideAgahiID`, `lblName2`), addressed by `__doPostBack` and **not by `<a href>`** — a probe that counts links reads six facets and concludes «no list», which is what mine did on 2026-09-22. The postback carries `__VIEWSTATE`, `__VIEWSTATEGENERATOR`, `__EVENTVALIDATION` **and nothing else: echoing the whole form answers 500**. The page ACCUMULATES (111 KB → 424 KB in four rounds, `__VIEWSTATE` 9 → 38 KB), so a full category walk is **quadratic in bytes** — ~298 rounds, a 21 MB last response, over a gigabyte for one category of eight — and `--rounds` is the default. The witness is the HOME page: eight per-category counts («۵۳۶۵ موقعیت باز») that MOVED between 09-17, 09-22 and 09-23 (5316→5358→5365), so they are computed; the front's «بیش از 70000 شغل» is «MORE THAN 70 000», a claim. `lblEnteshar` means «publication» and holds the CONTRACT. The salary is behind a login and is DECLARED. Exercised: `jobs --category sewing --rounds 14` → **270 emitted, the site states 592** · 2026-09-23 -->
 <!-- witness: the home page's per-category counts, printed beside the emitted count; they move between reads, so they are computed and not written in · 2026-09-23 -->
 <!-- route: http · 270 · 2026-09-23 -->
+<!-- terms: forbids-automation · the rules on the questions page · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the rules on the questions page:
+
+> «کاربر متعهد می گردد تحت هیچ شرایطی حق استفاده از هیچ یک از نرم افزارها و وسایل اتوماتیک مانند روبات، اسپایدر، اسکریپر و ... جهت دسترسی به سامانه ملی کار و اطلاعات آن ندارد»
+
+In English: the user undertakes never, under any circumstances, to use automatic software or means such as robots, spiders or scrapers to reach the system and its information.
+
+<https://mellikar.com/faq.aspx>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.mellikar.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `mellikar.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Found by the Iran search of #600, issue #631; measured 2026-09-22 and
 2026-09-23 by the declared client, the guard on the exact path first.**

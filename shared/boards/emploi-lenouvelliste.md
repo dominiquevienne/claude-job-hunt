@@ -14,6 +14,24 @@
 <!-- witness: none — **the board states no count, and its three candidate witnesses are all template literals**: «44554 résultat(s)» inside an HTML comment on the list, «Plus de 4500 offres» on the root, and «80 jobs» printed IDENTICALLY on three different employers' tiles (OCCED'H, the Conseil Électoral Provisoire, SOFALAM) — that repetition is what proves it. The only witness is OURS: ids contiguous 1..N with N ads read certifies the extraction is complete by its PRESENCE, and says nothing by its absence, a deleted ad leaving the same gap as a parse that dropped one · 2026-11-03 -->
 <!-- content: measured · **the root (200, 34 425 B, md5 3c9ef16fa3ba / d09a7926a79b — a rendered element moves) is the board's front («Offres d'emploi, appel d'offres et recrutement en Haïti»; prose «Plus de 4500 offres d'emploi vous attendent» and «80 jobs» tiles); `/recherche/offres-emploi` (200, 121 967 B, 12:16 UTC) lists 111 distinct `/offre-emploi/<id>/<slug>` ads whose ids run 1 to 111 with no gap — the site's entire history — and carries, inside an HTML comment, «44554 résultat(s)» (a template's number, not the list's); the ad `/offre-emploi/1/…` (200, 12 181 B) is a job description (COTEM's Directeur Général) dated «28 Septembre 2024»; tenders are a separate section (`/appels-offres`); no JobPosting; `_robots.allowed('emploi.lenouvelliste.com', '/recherche/offres-emploi')` → open, certain** · 2026-09-20 -->
 <!-- witness: none — «4500» and «44554» are the template's numbers; the list is 111 ads counted, ids 1–111 · 2026-09-20 -->
+<!-- terms: forbids-automation · § 7 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 7:
+
+> «de collecter, copier ou extraire de façon automatisée les offres ou les profils du registre»
+
+In English: it is forbidden to collect, copy or extract automatically the adverts or the profiles of the register.
+
+<https://emploi.lenouvelliste.com/conditions-d-utilisation>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.emploi-lenouvelliste.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `emploilenouvelliste.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## The site was rebuilt, and the history left the list
 

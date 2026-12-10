@@ -8,6 +8,24 @@
 <!-- terms-read: none-found · https://uae.dubizzle.com/ · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `dubizzle.py jobs` read 40 pages, 1 000 distinct of the 1 359 `/jobs/search/` states — the host's pagination ends at 40 × 25 (02:56:30–02:57:50Z); `--category accounting-finance` read 115 of 115.** Earlier: **`/jobs/` (200, 321 027 / 321 010 B, md5 5ae68986a1ec / e79f1960efee — a rendered element moves) is a Next.js page (`__NEXT_DATA__`) whose Redux state carries the results of the page's own Algolia queries — app id `WD0PTZ13ZS`, index `jobs.com` (the search key is not in `__NEXT_DATA__` — the bundle or a network panel would name it) — including a facet count with `hitsPerPage=0`: `nbHits: 1784`, `required_commitment` FT 1 711, PT 43, CO 24, TP 6 (`exhaustiveNbHits: true`); the list itself (`/jobs/search/`) and the ad were not read; links `/jobs/`, `/ar/jobs/`, `/jobs-wanted/` (job seekers' own ads — not the board); rules read: `*` refused `/report/`, `/profile/*`, `/accounts/*` and nothing under `/jobs/`, no Crawl-delay; `_robots.allowed('uae.dubizzle.com','/jobs/')` → open, certain. Egypt: the prose that named «dubizzle» beside Egypt gave no domain and no source in this search named one — not measured, not composed** · 2026-09-20 -->
 <!-- witness: the page's own Algolia `nbHits: 1784` for the index `jobs.com` on 2026-09-20, with its commitment facets summing to 1 784 · 2026-09-20 -->
+<!-- terms: forbids-automation · «Restrictions» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Restrictions»:
+
+> «use manual methods or any software, devices, scripts, robots or any other means or processes (including so-called ‘spiders’, ‘bots’ and ‘crawlers’) to scrape the Platform and/or its Content»
+
+<https://www.dubizzle.com/legalhub/terms/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the publisher adds that it «will report any breach of the restrictions listed above to the relevant law enforcement authorities».
+
+**Off by default.** Until the user writes `boards.dubizzle.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `dubizzle.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Named without a domain on the Egypt page's prose and as a bare line on
 the Emirates page (#772); the domain established from the search engine's

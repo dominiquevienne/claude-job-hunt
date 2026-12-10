@@ -39,6 +39,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -68,6 +69,14 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "worki-mn", "host": "worki.mn", "by": "terms", "clause": "§ 4.7.3",
+           "says": "Аливаа дата мэдээлэл татаж авах, цуглуулах, робот эсвэл түүнтэй төстэй мэдээлэл цуглуулах, олборлох "
+                   "техник технологийг ашиглахгүй байх",
+           "means": "not to download or collect any data, nor use robots or similar techniques to collect and extract "
+                   "information",
+           "at": "https://worki.mn/term", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -78,6 +87,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

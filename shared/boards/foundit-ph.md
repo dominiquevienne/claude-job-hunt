@@ -7,6 +7,25 @@
 <!-- countries: PH SG MY -->
 <!-- content: measured · rules read twice and certain (703 B — a hand-written group naming `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `Meta-ExternalAgent`, `Google-Extended` with `Allow: /` and `Disallow: /jobs/`, `/search/`; `Claude-User` under `*`; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: the sitemap index (37 children) and its 2 active-jobs files hold 42 504 `<loc>`, 42 504 distinct ids — PH 40 491, SG 78, MY 57 by the slug, 1 552 without a place in it; today's file lists 1 031 and 23 of them are NOT among the active — the adapter says so; a `JobPosting` JSON-LD on 10 of 10 sampled, `addressCountry: PH` on all ten · 2026-09-13 10:52 UTC -->
 <!-- witness: today's sitemap against the active ones — «today's sitemap lists 1 031 and 23 of them are NOT among the 42 504 active — the two files disagree; the active count may be short» on 2026-09-13 10:52 UTC; the root's «100,000+ Jobs in Philippines» printed as a slogan, never compared -->
+<!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what users must not do:
+
+> «Use any data mining, robots or similar data gathering or extraction methods.»
+
+<https://www.foundit.com.ph/info/terms-of-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The terms of the Gulf site (`founditgulf.md`), served by the same script, were read the same day and carry no such
+sentence: that board stays on.
+
+**Off by default.** Until the user writes `boards.foundit-ph.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `founditgulf.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Shipped 2026-09-13 as a second host of `founditgulf.py` — measured in lot
 8 of #233 and shipped the same hour, under the condition recorded on

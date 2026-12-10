@@ -8,6 +8,26 @@
 <!-- content: measured · **over plain HTTP, `africatalents.py jobs --host et` read 122 of the 122 «Job ads found» on `/job-vacancies-search-ethiopia`, five pages, 2026-12-08 00:22:18–00:22:58Z, at the host's `Crawl-delay: 10`.** In September: **87 distinct advertisement addresses** over `/job-vacancies-search-ethiopia?page=0…` (25 + 25 + 25 + 12; the next page empty), read from a connected browser tab, **against «87 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «87 Job ads found», read on every page of the walk and printed beside the distinct count («87 emitted, site states 87 — equal») · 2026-09-13 -->
 <!-- route: browser · 87 · 2026-09-13 -->
+<!-- terms: forbids-automation · the list of what users undertake · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what users undertake:
+
+> «Not to use bots or alike»
+
+<https://www.ethiopiawork.com/terms-conditions-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the same list also says «Do not use the services of the Site for commercial purposes».
+
+Read in a browser tab; the whole text was not kept. The publisher named there is AFRICAWORK HOLDING, LTD. Emploi.cf, read by the
+same script, has its own terms and its own sentence (`emploi-cf.md`).
+
+**Off by default.** Until the user writes `boards.ethiopiawork.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `africatalents.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
 
 **Measured 2026-09-12 at 11:56:29Z UTC for #233, lot 5 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

@@ -7,6 +7,32 @@
 <!-- countries: RU -->
 <!-- content: measured · **`superjob.py list` read `/vacancy/search/` once on 2026-12-08 at 15:48:46 UTC: 40 cards** — title, pay and place on all 40, the employer on 39; Moscow 11, Moscow region 2, the rest metro stations · 2026-12-08 -->
 <!-- witness: the page title states «Поиск работы в Москве. 11212 вакансий» (15:47:11 and 15:48:46 UTC) — printed beside the 40 read; the rules refuse the next page, so the 40 are a sample, never a ratio of coverage · 2026-12-08 -->
+<!-- terms: forbids-automation · «Лицензиат не вправе» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Лицензиат не вправе»:
+
+> «использовать при работе с Пользовательской версией Базы данных SuperJob автоматизированные программные средства любого происхождения для доступа к ней за пределами прав, предоставленных по настоящему Лицензионному соглашению, в том числе осуществлять действия по несанкционированному извлечению Базы данных SuperJob, используя внешне применяемое программное обеспечение»
+
+In English: the licensee may not use automated software of any origin to access the user version of the SuperJob database beyond the rights this licence grants, nor extract the SuperJob database without authorisation with external software.
+
+<https://www.superjob.ru/info/applicant_oferta.html>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the same text grants a registered job seeker the right to extract adverts for their own search, naming SuperJob; this plugin reads without an account, so the doubt is read prudently.
+
+The permission, in the same text («Способы использования»): «право извлекать из Пользовательской версии Базы данных SuperJob в
+различных форматах Вакансии и Резюме с усеченным содержанием заложенных в них данных с последующим использованием для целей
+поиска работы, с обязательным указанием на Базу данных SuperJob», that is, the right to extract adverts and CVs with shortened
+content, to look for work, naming the SuperJob database. The agreement grants it to a registered person; this adapter reads
+without an account. The whole text was read in a browser tab: it sets no sum of money against the user.
+
+**Off by default.** Until the user writes `boards.superjob.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `superjob.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Found by the search of the countries at zero (the order of 27.09; Russia's only
 card was `hh.md`, the HeadHunter network excluded on 14.09), measured 2026-12-08

@@ -44,6 +44,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -65,6 +66,13 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer", "locality"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobandtalent", "host": "jobs.jobandtalent.com", "by": "terms", "clause": "the list on content users provide",
+           "says": "uses any manual or automated means, including agents, robots, scripts or spiders to monitor or copy the "
+                   "J&T Platform and/or Service or the content contained therein",
+           "note": "the sentence stands in the list about content users provide, so its reach can be discussed; the doubt is read prudently",
+           "at": "https://www.jobandtalent.com/legal/terms-of-use-candidates", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -75,6 +83,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

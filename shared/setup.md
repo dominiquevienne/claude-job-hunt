@@ -1374,6 +1374,39 @@ address and its date are on the card):
 | `myjobsfiji.md` | the paragraph on intellectual property |
 | `jobvite.md` | the paragraph on proprietary rights |
 | `manpower-fr.md` | article 6.4 |
+| `buscojobs.md` | § 8 |
+| `trabajando-bo.md` | § 16 |
+| `undelucram.md` | § 4.10 |
+| `emploi-lenouvelliste.md` | § 7 |
+| `harri.md` | § 7 |
+| `foundit-ph.md` | the list of what users must not do |
+| `gob-belize-neopeople.md` | § 3 (4) |
+| `apliciraj.md` | 0.2 |
+| `worki-mn.md` | § 4.7.3 |
+| `nepalyp.md` | the list of what users must not do |
+| `guyanaindex.md` | the list of what users must not do |
+| `myanmarjoblink.md` | the paragraph on what users agree not to do |
+| `worklinkcy.md` | § 3 |
+| `tumomopegas.md` | the paragraph before § 6 |
+| `ethiopiawork.md` | the list of what users undertake |
+| `999-md.md` | the rule on users' content; held until the rules are read in full |
+| `jobbank-ca.md` | the terms for job seekers |
+| `jobtoday.md` | (iii) |
+| `jobandtalent.md` | the list on content users provide |
+| `cvbankas.md` | the list of what users undertake |
+| `jobly.md` | the paragraph on rights |
+| `jobam.md` | § 7 |
+| `hellojob.md` | the list of forbidden content and conduct |
+| `visidarbi.md` | the paragraph on the database, before § 2.6 |
+| `mellikar.md` | the rules on the questions page |
+| `xpressjobs.md` | «Prohibited Uses» |
+| `bossaz.md` | § 8.3 |
+| `pngjobseek.md` | § 2.6 |
+| `myjobs-ge.md` | article 19 |
+| `liepin.md` | § 4.4 |
+| `dubizzle.md` | «Restrictions» |
+| `bumeran.md` | § 1.5.1 |
+| `superjob.md` | «Лицензиат не вправе» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

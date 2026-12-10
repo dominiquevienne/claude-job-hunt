@@ -45,6 +45,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
 from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "tumomopegas.com"
@@ -72,6 +73,17 @@ _PACE = Pace(HOST, own=2.0)   # no Crawl-delay written; 2 s is ours
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "tumomopegas", "host": "tumomopegas.com", "by": "terms", "clause": "the paragraph before § 6",
+           "says": "Sin nuestra autorización escrita, está completamente prohibida la recopilación de anuncios, información "
+                   "de usuarios, copiar ni pegar nuestro contenido, realizar copias parciales o completas citando o no la "
+                   "fuente",
+           "means": "without our written authorisation, collecting adverts or users' information, copying or pasting our "
+                   "content, and making partial or complete copies, with or without naming the source, are completely "
+                   "forbidden",
+           "note": "the clause names no robot: it names the act a sweep performs, and the doubt is read prudently",
+           "at": "https://tumomopegas.com/terminos-de-uso/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -82,6 +94,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

@@ -7,6 +7,22 @@
 <!-- countries: CA -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1781): `jobbankca.py jobs --keywords nurse --province ON` at 16:00:27Z read 9 pages of `/jobsearch/jobsearch?searchstring=nurse&fprov=ON&sort=D&page=N`, the page stating 217 results: 217 distinct, 217 emitted, 0 unreadable.** The whole board states 62,130 results (43 320 posted on Job Bank, 18 810 from external boards, the page's own facets); at the declared `Crawl-delay: 5` that is ≈ 2 485 pages, so a run reads ONE scope · 2026-12-08 -->
 <!-- witness: the «N results» the page states for the scope, printed beside the distinct count; 25 `<article id="article-N">` a page · 2026-12-08 -->
+<!-- terms: forbids-automation · the terms for job seekers · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the terms for job seekers:
+
+> «Job Bank prohibits the use of any script, robot, spider, Web crawler, screen scraper, automated query program, artificial intelligence or other automated device, software, or process to access its services or otherwise interfere in any way with its operations and infrastructure.»
+
+<https://www.jobbank.gc.ca/termsofuseseeker>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.jobbank-ca.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobbankca.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The rules (2026-12-08):** `/robots.txt` → 200, 29 B: `User-agent: *` and
 `Crawl-delay: 5`. Nothing is refused, and the delay is honoured by `Pace`.

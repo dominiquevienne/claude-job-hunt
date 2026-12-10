@@ -86,6 +86,7 @@ import urllib.request
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.hellojob.az"
@@ -116,6 +117,12 @@ MONTHS = {"yanvar": 1, "fevral": 2, "mart": 3, "aprel": 4, "may": 5,
 RUN_CONTRACT = {"fields": ("url", "slug"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "hellojob", "host": "www.hellojob.az", "by": "terms", "clause": "the list of forbidden content and conduct",
+           "says": "Saytdakı məlumatların avtomatik vasitələrlə (bot, skript) toplanması.",
+           "means": "forbidden: collecting the information on the site by automatic means (bot, script)",
+           "at": "https://www.hellojob.az/page/qaydalar", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -126,6 +133,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

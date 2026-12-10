@@ -112,6 +112,14 @@ REFUSED = {"board": "emploi-cf", "host": "www.emploi.cf", "by": "terms",
            "means": "not to resort to robot software or the like",
            "note": "the sentence is in the rules a registered candidate accepts; the text does not say whether it "
                    "binds a reader without an account, so it is read strictly",
+           "boards": {"www.emploi.cf": "emploi-cf", "emploi.cf": "emploi-cf",
+                      "www.ethiopiawork.com": "ethiopiawork", "ethiopiawork.com": "ethiopiawork"},
+           "words": {"www.ethiopiawork.com": {"clause": "the list of what users undertake", "says": "Not to use bots or alike", "means": "",
+                                             "note": "the same list also says «Do not use the services of the Site for commercial purposes»",
+                                             "at": "https://www.ethiopiawork.com/terms-conditions-use"},
+                     "ethiopiawork.com": {"clause": "the list of what users undertake", "says": "Not to use bots or alike", "means": "",
+                                             "note": "the same list also says «Do not use the services of the Site for commercial purposes»",
+                                             "at": "https://www.ethiopiawork.com/terms-conditions-use"}},
            "at": "https://www.emploi.cf/conditions-generales-utilisation", "read": "2026-12-10"}
 
 
@@ -136,8 +144,7 @@ def use_board(host):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
-    if parts.netloc.endswith("emploi.cf"):     # the terms read are those of Emploi.cf; EthiopiaWork's are not
-        _refusal.stop(REFUSED)
+    _refusal.stop(REFUSED, parts.netloc)       # each site has its own terms, and its own sentence
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
