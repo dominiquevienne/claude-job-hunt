@@ -103,16 +103,29 @@ from _provenance import (record, rules_refusal, save,  # noqa: E402
 import _tls                           # noqa: E402
 from _robots import (allowed, full_path, rules_fingerprint,  # noqa: E402
                      verdict, wire_url)
-from _ua import UA                    # noqa: E402
+from _ua import BOT_TOKEN, TOKEN, UA, ua_for  # noqa: E402
 import _gated                         # noqa: E402
 from _gated import RedirectRefused    # noqa: E402
 
 
 # #1605 / #1607: the guard is taken again on EVERY redirect target, host included,
 # by the shared opener; `_urlopen` keeps `urlopen`'s signature so a bench spies on it.
+# The redirect is judged for the name the request CARRIES (#1965): a target open to our
+# other name only would otherwise be followed under a name its rules refuse.
 def _urlopen(req, timeout=None, context=None):
+    agents = (BOT_TOKEN.lower(),) if f"; {BOT_TOKEN};" in (req.get_header("User-agent") or "") else (TOKEN.lower(),)
     return _gated.urlopen(req, timeout=timeout, context=context,
-                          allow=lambda host, path: allowed(host, path))
+                          allow=lambda host, path: allowed(host, path, agents=agents))
+
+
+def token_for(host, path):
+    """The name this request goes out under: `Claude-User`, unless the rules close `path` to it
+    and open it to `ClaudeBot` (#1965, owner's Q41). `_robots.identity()` decides the same way;
+    this asks through this module's own `allowed`, the one that let the request through."""
+    if allowed(host, path, agents=(TOKEN.lower(),)).get("allowed") is True:
+        return TOKEN
+    g = allowed(host, path, agents=(BOT_TOKEN.lower(),))
+    return BOT_TOKEN if g.get("allowed") is True and g.get("kind") != "override" else TOKEN
 
 # **Three codes for three facts, and they are not interchangeable.** This
 # repository spent a day establishing that a refusal written in the rules, an
@@ -177,7 +190,7 @@ def decoded(body, encoding):
     return body, f"{encoding} (unknown)"
 
 
-def shown_token():
+def shown_token(ua=None):
     """The name to print for our identity — **not the first word of `UA`.**
 
     `UA` begins `Mozilla/5.0 (compatible; Claude-User; …)`, which is the
@@ -188,8 +201,9 @@ def shown_token():
     disprove. *A tool's identity appears nowhere in its output — it is
     verified, never observed*, and a summary line is output like any other.
     """
-    m = re.search(r"(Claude-[A-Za-z-]+|ClaudeBot)", UA)
-    return m.group(1) if m else UA
+    ua = ua or UA
+    m = re.search(r"(Claude-[A-Za-z-]+|ClaudeBot)", ua)
+    return m.group(1) if m else ua
 
 
 # **`wire_url` vit desormais dans `_robots`**, avec `full_path`, parce qu'elle a
@@ -470,7 +484,8 @@ def main():
     # *use the default*. **Verification stays whole**: `verify=False` is never
     # the alternative, which is the whole point of that module.
     ctx = _tls.context_for(parts.netloc)
-    heads_out = {"User-Agent": UA}
+    ua = ua_for(token_for(parts.netloc, full_path(parts)))
+    heads_out = {"User-Agent": ua}
     if ctype:
         heads_out["Content-Type"] = ctype
     # **The headers this tool sets itself are inviolable, and the list of them
@@ -529,7 +544,7 @@ def main():
             rules_refusal(a.out, decision=g, url=e.target,
                           rules=rules_fingerprint(
                               urllib.parse.urlsplit(e.target).netloc),
-                          token=shown_token(),
+                          token=shown_token(ua),
                           outcome=("indeterminate" if e.code == EXIT_UNKNOWN
                                    else "refused"),
                           requested_url=a.url, redirect_status=e.status,
@@ -552,7 +567,7 @@ def main():
             # frame is already `attempted_at`: a DNS failure means nothing
             # reached the wire, and the honest reading of `sent_*` here is
             # «what was handed to the transport».
-            transport_failure(a.out, url=a.url, error=e, agent=UA, **sent)
+            transport_failure(a.out, url=a.url, error=e, agent=ua, **sent)
         return EXIT_HTTP
 
     if status != 200 and not a.allow_refusal:
@@ -568,7 +583,7 @@ def main():
         # closes a board was the only one leaving no trace.* A 200 can be
         # re-checked because its body is there; a refusal is taken once.
         body, undone = decoded(body, enc)
-        record(a.out, body, url=a.url, status=status, agent=UA,
+        record(a.out, body, url=a.url, status=status, agent=ua,
                final_url=(landed if landed and landed != a.url else None),
                content_encoding=undone,
                crawl_delay_s=delay,
@@ -590,7 +605,7 @@ def main():
     # this body's* — the question the whole record exists for.
     wire = len(body)
     body, undone = decoded(body, enc)
-    rec = save(a.out, body, url=a.url, status=status, agent=UA,
+    rec = save(a.out, body, url=a.url, status=status, agent=ua,
                crawl_delay_s=delay, vendor=heads, cache=cache,
                final_url=(landed if landed and landed != a.url else None),
                content_encoding=undone,
@@ -604,7 +619,7 @@ def main():
                f"{' in ' + ', '.join(sent['sent_fields']) if sent.get('sent_fields') else ''}"
                f" (values not recorded)")
     print(f"[fetch-body] {a.out} — HTTP {rec['status']}, {rec['bytes']} bytes, "
-          f"md5 {rec['md5'][:12]}, as {shown_token()}{how}, "
+          f"md5 {rec['md5'][:12]}, as {shown_token(ua)}{how}, "
           f"{rec['fetched_at']}", file=sys.stderr)
     if a.json:
         print(json.dumps(rec, ensure_ascii=False, sort_keys=True))
