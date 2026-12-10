@@ -12,13 +12,17 @@ de-duplicated by its number, and the run line says how many.
 
 THE CLOSING DATE («Galioja iki») IS ON THE ADVERT, NOT ON ITS CARD, so each advert is opened. Past it, the advert is
 counted and never emitted. An advert without one is kept when its card is at most `--max-age` days old (60, strict).
-The card gives an age, not a date: `posted` is worked out from hours and days («prieš 6 d.»), and stays null for weeks
-and months («prieš 1 sav.»), which name no day. `posted_as_written` keeps the words. For `--max-age`, «1 sav.» counts
-as its longest, 13 days.
+THE DATES ARE WRITTEN IN SEVERAL WAYS. «Galioja iki» is «2027.01.09» on half of the adverts and «17/12/2026» on the
+other half: an advert that writes it in a third way is unread, never taken for one without a date. The advert's title
+ends with the day it was published. The card gives an age («prieš 6 d.», «prieš 1 sav.») or, in the last five days,
+what is left: «liko 5 d.» counts today, so it closes four days later (29 cards out of 29 against their advert,
+2026-12-10). With `--no-open` the card alone speaks: `posted` is worked out from hours and days and stays null for
+weeks and months, which name no day; for `--max-age`, «1 sav.» counts as its longest, 13 days. `posted_as_written`
+keeps the card's age.
 
 THE DEFAULT IS A DECLARED SAMPLE of 4 pages, about 100 adverts. `--full` opens every advert: about 45 minutes.
-`--no-open` reads the cards alone (51 requests with `--full`): its rows carry `closes: null` and
-`closing_date_read: false`, and the run line says it.
+`--no-open` reads the cards alone (51 requests with `--full`): its rows carry
+`closing_date_read: false`, with `closes` null except in an advert's last five days, and the run line says it.
 
 THE COUNTRY is Lithuania unless the place is another country's name («Latvija»), or «Užsienyje» (abroad), which leaves
 it null.
@@ -54,6 +58,8 @@ BLOCK = re.compile(r'<article\b[^>]*data-component="jobad".*?</article>', re.S)
 NEXT = re.compile(r'href="(\?start=(\d+))"')
 TOTAL = re.compile(r"Rastų skelbimų skaičius: (\d+)")
 AGE = re.compile(r"prieš (\d+) (min|val|d|sav|mėn)\.")
+LEFT = re.compile(r"liko (\d+) d\.")
+PUBLISHED = re.compile(r"<title>[^<]*, (\d{4}-\d\d-\d\d)\s*</title>")
 HOURS = {"min": 0, "val": 1, "d": 24}                          # what names a day
 ABROAD = {"Latvija": "LV", "Estija": "EE", "Vokietija": "DE", "Lenkija": "PL", "Norvegija": "NO", "Švedija": "SE", "Danija": "DK", "Suomija": "FI",
           "Nyderlandai": "NL", "Olandija": "NL", "Airija": "IE", "Islandija": "IS", "Užsienyje": None, "Užsienis": None}      # the last two: «abroad»
@@ -129,6 +135,16 @@ def age_of(written, now):
     return posted, (now.date() - posted).days
 
 
+def closing(written):
+    """«2027.01.09» or «09/01/2027» as a date, or None."""
+    for shape in ("%Y.%m.%d", "%d/%m/%Y"):
+        try:
+            return datetime.datetime.strptime(written or "", shape).date().isoformat()
+        except ValueError:
+            pass
+    return None
+
+
 def cards(page, now):
     """The adverts of one list page, in its order, each with its age in days; one that does not read is None."""
     def cell(block, pattern):
@@ -144,23 +160,29 @@ def cards(page, now):
             continue
         age = cell(block, r">\s*(prieš [^<]*)<")
         posted, days = age_of(age, now)
+        left = LEFT.fullmatch(cell(block, r">\s*(liko [^<]*)<") or "")
+        closes = (now.date() + datetime.timedelta(days=int(left[1]) - 1)).isoformat() if left else None
         pay = {k: cell(block, rf'data-salary-{k}="([^"]*)"') for k in ("from", "to", "type")}
         place = cell(block, r'job-location">(.*?)</span>')
         out.append({"source": "cvlt", "country": ABROAD.get(place, "LT"), "ledger_id": f"cvlt:{link[2]}", "id": link[2], "url": f"https://{HOST}{link[1]}", "title": title,
                     "employer": cell(block, r'job-company">(.*?)</div>'), "place": place,
                     "salary_as_shown": cell(block, r'text-ellipsis">([^<]*€[^<]*)</div>'),
                     **{f"salary_{k}": float(pay[k]) if re.fullmatch(r"\d+(\.\d+)?", pay[k] or "") and float(pay[k]) else None for k in ("from", "to")}, "salary_type": pay["type"],
-                    "posted": posted.isoformat() if posted else None, "posted_as_written": age, "closes": None, "closing_date_read": False, "age": days})
+                    "posted": posted.isoformat() if posted else None, "posted_as_written": age, "closes": closes, "closing_date_read": False, "age": days})
     return out
 
 
-def add_page(rec, page):
-    """What the advert's own page adds; False when it is not the page of this advert."""
+def add_page(rec, page, today):
+    """What the advert's own page adds; False when it is not the page of this advert, or its closing date does not read."""
     facts = {text(k): text(v) for k, v in re.findall(r"<div[^>]*>\s*([^<>:]+):\s*</div>\s*<div class=\"font-semibold[^>]*>(.*?)</div>", page, re.S)}
     if rec["id"] not in page or "Miestas" not in facts:
         return False
-    m = re.fullmatch(r"(\d{4})\.(\d\d)\.(\d\d)", facts.get("Galioja iki") or "")
-    rec.update(closes="-".join(m.groups()) if m else None, closing_date_read=True, place=facts["Miestas"] or rec["place"],
+    written, published = facts.get("Galioja iki"), PUBLISHED.search(page)
+    if written and not closing(written):
+        return False
+    if published:
+        rec.update(posted=published[1], age=(today - datetime.date.fromisoformat(published[1])).days)
+    rec.update(closes=closing(written), closing_date_read=bool(written), place=facts["Miestas"] or rec["place"],
                country=ABROAD.get(facts["Miestas"] or rec["place"], "LT"),
                remote_as_written=facts.get("Nuotolinis darbas"), hours_as_written=facts.get("Laikas"))
     return True
@@ -196,12 +218,14 @@ def cmd_list(a, get=None, now=None):
             seen.add(rec["id"])
             if not a.no_open:
                 code, advert = get(rec["url"])
-                if code != 200 or not add_page(rec, advert):
+                if code != 200 or not add_page(rec, advert, now.date()):
                     unread.append(f"{rec['url']} (HTTP {code})")
                     continue
             if rec["closes"] and rec["closes"] < now.date().isoformat():
                 n["past"] += 1
-            elif not rec["closes"] and (rec["age"] is None or rec["age"] > a.max_age):
+            elif not rec["closes"] and rec["age"] is None:
+                unread.append(f"{rec['url']} (no date that reads)")
+            elif not rec["closes"] and rec["age"] > a.max_age:
                 n["old"] += 1
             else:
                 print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
@@ -215,7 +239,7 @@ def cmd_list(a, get=None, now=None):
         note(f"{u}: not read, named here")
     top = employers.most_common(1)
     note(f"the site states {total if total is not None else 'no total'}; {pages} list page(s) read, " + ("to the last" if last else "NOT the whole list")
-         + f": {n['cards']} card(s). **{n['emitted']} emitted ({n['undated']} {'whose closing date was not read' if a.no_open else 'without a closing date'}) + {n['past']} past the closing date + {n['old']} {'not opened' if a.no_open else 'without one'} and older "
+         + f": {n['cards']} card(s). **{n['emitted']} emitted ({n['undated']} {'whose card does not say when they close' if a.no_open else 'without a closing date'}) + {n['past']} past the closing date + {n['old']} without one and older "
          f"than {a.max_age} days + {n['twice']} shown twice + {len(unread)} unread.**" + (" --no-open: no advert was opened." if a.no_open else "")
          + (f" The employer with the most: {top[0][1]}." if top else ""))
     if unread:

@@ -101,7 +101,29 @@ class TheClosingDateIsOnTheAdvertAndTheWalkFollowsThePager(unittest.TestCase):
         ago = lambda s: ("prieš 10 val.", s)
         _, recs, err, _ = self.go({0: page([card(1, ago("prieš 1 mėn.")), card(2, ago("prieš 2 mėn.")), card(3, ago("seniai"))], 3)}, {n: none for n in (1, 2, 3)})
         self.assertEqual([(r["id"], r["closes"], r["posted"], r["posted_as_written"]) for r in recs], [("1", None, None, "prieš 1 mėn.")])
-        self.assertIn("2 without one and older than 60 days", err)
+        self.assertIn("1 without one and older than 60 days", err)
+        self.assertIn(f"{url(3)} (no date that reads)", err)
+
+    def test_the_closing_date_is_read_in_both_its_shapes_and_a_third_is_unread(self):
+        day = lambda d: FACTS.replace("2027.01.09", d)
+        lists = {0: page([card(n) for n in (1, 2, 3, 4)], 4)}
+        code, recs, err, _ = self.go(lists, {1: day("17/12/2026"), 2: day("09/12/2026"), 3: day("2027 m. sausio 9 d."), 4: day("12/17/2026")})
+        self.assertEqual((code, [(r["id"], r["closes"], r["closing_date_read"]) for r in recs]), (load("cvlt").EXIT_PARTIAL, [("1", "2026-12-17", True)]))
+        self.assertIn("1 past the closing date", err)
+        self.assertIn("2 unread", err)
+
+    def test_what_is_left_on_a_card_counts_today(self):
+        left = lambda s: ("prieš 10 val.", s)
+        lists = {0: page([card(1, left("liko 1 d.")), card(2, left("liko 5 d."))], 2)}
+        code, recs, _, _ = self.go(lists, no_open=True)
+        self.assertEqual((code, [(r["closes"], r["closing_date_read"], r["posted_as_written"]) for r in recs]), (0, [("2026-12-10", False, None), ("2026-12-14", False, None)]))
+        self.assertEqual([r["closes"] for r in self.go(lists, {1: FACTS, 2: FACTS})[1]], ["2027-01-09"] * 2)       # the advert has the last word
+
+    def test_the_title_of_the_advert_gives_the_day_it_was_published(self):
+        ad = lambda d: f"<title>IKI Pamainos vadovas, {d}</title>" + FACTS.replace("Galioja iki", "Kita")
+        _, recs, err, _ = self.go({0: page([card(1), card(2)], 2)}, {1: ad("2026-10-11"), 2: ad("2026-10-10")})
+        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("1", "2026-10-11")])
+        self.assertIn("1 without one and older than 60 days", err)
 
     def test_the_walk_takes_the_next_address_the_page_writes(self):
         lists = {0: page([card(1)], 4, 25, 50, 75, 25), 25: page([card(1), card(2)], 4, 0, 50, 75), 50: page([card(3)], 4, 25, 75), 75: page([card(4)], 4, 25, 50)}
@@ -118,7 +140,7 @@ class TheClosingDateIsOnTheAdvertAndTheWalkFollowsThePager(unittest.TestCase):
     def test_no_open_says_that_no_closing_date_was_read(self):
         code, (r,), err, sent = self.go({0: page([card(1)], 1)}, no_open=True)
         self.assertEqual((sent, r["closes"], r["closing_date_read"]), ([JOBS], None, False))
-        self.assertIn("1 emitted (1 whose closing date was not read)", err)
+        self.assertIn("1 emitted (1 whose card does not say when they close)", err)
         self.assertIn("--no-open: no advert was opened", err)
 
     def test_a_country_as_the_place_is_the_country(self):
