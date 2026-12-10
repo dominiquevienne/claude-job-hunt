@@ -153,7 +153,7 @@ class JobsSeWalksTheListAndTakesASourceIdOnlyFromTheApplyLink(unittest.TestCase)
         _, recs, err, sent = self._run(mod, long)
         self.assertEqual((len(recs), len(sent)), (1, 4))                 # three unread in a row end the walk
         self.assertIn("STOPPED by the site stopped answering at page 4", err)
-        _, recs, _, _ = self._run(mod, {**long, "/lediga-jobb?page=3": self._page(self.AF, pager=(6,))})
+        _, recs, _, _ = self._run(mod, {**long, "/lediga-jobb?page=4": self._page(self.STAD, pager=(6,)), "/lediga-jobb?page=5": 500})
         self.assertEqual(len(recs), 3)                                   # two, then one: not three in a row
         pages["/lediga-jobb?page=2"] = "<html>changed</html>"
         code, _, err, _ = self._run(mod, pages)
