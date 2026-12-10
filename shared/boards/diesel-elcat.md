@@ -19,3 +19,10 @@ GET https://diesel.elcat.kg/index.php?showforum=243   200 ×2 — 42 topics
 ```
 
 A forum, not a board: each topic is a post, and an adapter reads topics.
+
+## Only what is open is emitted
+
+*(#2168, #2169)* A topic has no closing date; its age is counted from its **last post** (`last_post`), since authors
+bring a live offer back up. On 2026-12-10, 730 topics were set aside at 60 days; the 2 pinned topics
+are the section's rules, counted and never emitted. An advert past its closing date is counted and
+never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

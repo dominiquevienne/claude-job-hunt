@@ -1,17 +1,17 @@
 # Board adapter — Jobindex (`www.jobindex.dk`): Denmark's first, and page 1 is the cap by the site's own rules
 
-<!-- verified: 2026-09-11 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.jobindex.dk -->
 <!-- script: jobindex.py -->
 <!-- host-forms: www.jobindex.dk -->
 <!-- host-forms-basis: read — `jobindex.py:HOST`, a single literal; the apex `jobindex.dk` publishes `Disallow: /` and is never fetched · 2026-09-11 -->
 <!-- countries: DK -->
-<!-- content: measured · 8 949 advertisements the site states as `hitcount` for the query `udvikler` (`jobindex.py search --q udvikler`, 13:28 UTC), and 37 600 stated by its header for the whole board («37.600 job i dag», read off the same page) — both the site's numbers, neither this adapter's; the adapter returns 20 per query, page 1, because page 2 is refused in writing · 2026-09-11 13:28 UTC -->
+<!-- content: measured · 17 087 advertisements the site states as `hitcount` for the empty query (`jobindex.py search`, on 2026-12-10 at 08:19:44 UTC, 20 emitted of the 20 on page 1), 8 087 for `udvikler` and 496 for `udvikler` under `it`; its header says «34.100 job i dag» on the same day — the site's numbers, neither this adapter's; the adapter returns 20 per query, page 1, because page 2 is refused in writing · 2026-12-10 -->
 <!-- witness: second branch of the same operator — the RSS the page declares, `/jobsoegning.rss?q=udvikler`, lists 20 `<item>` for the same query at 13:25 UTC, the same page-1 cap; it corroborates the cards, NOT the hitcount — no second source states 8 949, and the sitemaps carry no advertisement at all · 2026-09-11 -->
 
-**The board is 37 600 advertisements by its own header, 8 949 for one query by
-its own `hitcount`, and this adapter reads twenty of them per query — not
+**The board was 37 600 advertisements by its own header on 2026-09-11, 8 949 for
+one query by its own `hitcount`, and this adapter reads twenty of them per query — not
 because it stops, but because the site's rules stop it.** *Every number here is
 the site's, and the gap between them is written in `robots.txt`.*
 
@@ -60,7 +60,8 @@ content and not by rules: it carries nothing to sweep.*
 ## Where the data is — the JSON the search page embeds
 
 `/jobsoegning?q=udvikler` answers 200, 393 912 bytes, and its first `<script>`
-carries `var Stash = {…}`. Under `jobsearch/result_app.storeData.searchResponse`:
+carries `var Stash = {…}`. Under `jobsearch/result_app/list.storeData.searchResponse`
+(`jobsearch/result_app` until the site renamed it, see the last section):
 
 ```
 hitcount      8949        the site's own total for the query
@@ -116,7 +117,7 @@ parameter, which the rules permit.*
 ```
 /vis-job/h1697049                   200   116 841 o   the canonical page the site shares: teaser + company block
                                                         0 ld+json JobPosting (one WebSite block), 13:26 UTC
-/jobannonce/h1697049/ai-udvikler    200    57 567 o   the full text: <h1>, then `<!-- jobtext -->` … the share block
+/jobannonce/h1697049/ai-udvikler    200    57 567 o   the full text: <h1>, then `<!-- jobtext -->` … the share block (older layout)
                                                         4 159 characters of Danish, 13:28 UTC
 ```
 
@@ -168,3 +169,31 @@ the site's; the adapter cannot read past 20 by any route the rules permit, and
 this card does not claim the 759 area pages partition the board.
 **`firstdate` on a re-listed ad** — whether it resets — was not measured.
 **The `o…` and `h…` prefixes** — what distinguishes them — was not asked.
+
+## 2026-12-10 — the results block was renamed, and the ad's layout with it
+
+`search` exited 6 on a page of 395 733 characters that carried its 20 results:
+the block `jobsearch/result_app` is now called `jobsearch/result_app/list`, and
+the reader asked for the old name only. **The content is the same, field for
+field**; the block is now found by its prefix and by holding a
+`searchResponse`. The same `Stash` carries the visitor's session fields, which
+are not read, printed or kept.
+
+```
+jobindex.py search                        2026-12-10 08:19:44 UTC   20 emitted of 20 returned on page 1; hitcount 17087, 855 pages
+jobindex.py search --q udvikler --area it                08:19 UTC   20 emitted of 20; hitcount 496
+jobindex.py search --q udvikler --limit 4 --with-text    08:20 UTC   hitcount 8087; two texts of four from /jobannonce/
+```
+
+**What is set aside, and counted on the run line:** an ad whose `apply_deadline`
+or `lastdate` is past, and an ad with neither that went up more than
+`--max-age` days ago (60). All 20 of the day carried a `lastdate`; none was past.
+
+**The ad's text** now sits in `<section class="jobtext-jobad__body">`, without
+the `<!-- jobtext -->` comment; the adapter had begun to return the whole page,
+menus included. It reads the section, and the older layout when it meets it.
+**A line of the text that carries an e-mail address or a Danish telephone number
+is withheld whole** — it names the person — with `withheld_fields` and
+`contacts_withheld`. *A name on a line without either is not recognised.* When
+the canonical page has no `/jobannonce/` link (two of the four above), the text
+is still the canonical page's, its menus included.

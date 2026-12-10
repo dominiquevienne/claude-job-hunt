@@ -7,7 +7,7 @@
 <!-- countries: IR -->
 <!-- content: measured · **2026-09-21 14:12–14:16 UTC, le client déclaré, la garde sur le chemin exact. Règles : `user-agent: *` — `disallow: *?*` (TOUTE URL portant une chaîne de requête), `*utm_*`, `*/Login/*` ; `Allow: *.js`, `*.css` ; deux sitemaps déclarés. La racine (310 446 B) est une coquille Angular (`main.<hash>.js`, 554 069 B) : aucun compte dans le HTML, la description meta énonce «۴۸ هزار آگهی شغلی» (48 mille, arrondi) ; le bundle nomme les hôtes d'API (`candidateapi.`, `basedataapi.`, `web.jobvision.ir`) — **une recherche y prend ses paramètres en chaîne de requête, donc elle n'est pas utilisée**. `/sitemap.xml` (UTF-16) déclare quatre sitemaps ; **`/sitemap/jobposts.xml` (23 009 777 B, UTF-16) est l'inventaire : 56 095 `<url>`, chacune avec un `<loc>` `/jobs/<id>/<slug>` et deux `<loc>` d'image (logo d'entreprise, carte générée — jamais émis), `<lastmod>` du 2026-07-23 au 2026-09-21** ; `/sitemap.jobs.xml.gz` (34 KB) n'est PAS les annonces (5 271 pages de catégorie). `jobvision.py jobs --since 2026-09-20` en direct : **3 014 émis** sur les 56 095. L'annonce (`/jobs/1468042/…`, 169 113 B) : un `JobPosting` — titre, `hiringOrganization.name` (+ logo, `sameAs`), `jobLocation.address` (localité, région, pays — **et une rue et un code postal, retenus**), `baseSalary`, `industry`, `employmentType`, `directApply`, `datePosted`, `validThrough`, `description` ; un id absent → 404 (exit 3)** · 2026-09-21 -->
 <!-- witness: aucun témoin indépendant — le sitemap est la SOURCE, donc son propre compte ne l'atteste pas («&nbsp;a sum that matches its source is not a check&nbsp;») ; les seuls chiffres extérieurs sont ceux du site : «۴۸ هزار» (arrondi, meta de la racine, 2026-09-21) et «56,781 آگهی» que sa racine imprimait le 2026-09-17 (#600). Le run imprime les trois et dit lequel est arrondi · 2026-09-21 -->
-<!-- route: http · 56095 · 2026-09-21 -->
+<!-- route: http · 69082 · 2026-12-10 -->
 
 ```
 jobvision.py jobs [--since YYYY-MM-DD] [--limit N] [--from <sitemap enregistré>]
@@ -89,3 +89,11 @@ the first line of the adapter, as every `adapter` issue of #291 says.
 Nothing about the board's markup, its ids or its contacts — not read.
 Nothing about the operator's intention beyond the rules file, which refuses
 nothing on `/`. *A host served today is a host served today.*
+
+## Depuis le 2026-12-10 : deux fichiers numérotés (#2233)
+
+`/sitemap/jobposts.xml` répond 404. L'index `/sitemap.xml` nomme maintenant `jobposts-1.xml.gz` (40
+000 annonces) et `jobposts-2.xml.gz` (29 082), en UTF-8. L'adaptateur lit l'index à chaque passage
+et prend les fichiers qu'il nomme, quel que soit leur nombre ; sous `--limit` il s'arrête au fichier
+qui suffit et le dit. Passage complet du 2026-12-10, 08:36Z : 69 082 annonces émises, `lastmod` du
+2026-10-10 au 2026-12-09.

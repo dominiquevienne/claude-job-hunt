@@ -177,7 +177,7 @@ def cmd_list(a, get=None, today=None):
     if emitted:
         note(f"{head}; **{emitted} emitted**; {tail}.")
     else:
-        note(f"{head}; **0 open today**; {tail} — a zero is the board's state (#1398).")
+        note(f"{head}; 0 open today among the {len(seen)} read; {tail} — a zero is the board's state (#1398).")
     if unread:
         sys.exit(EXIT_PARTIAL)
 

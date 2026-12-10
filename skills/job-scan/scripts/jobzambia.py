@@ -12,7 +12,9 @@ advertisements were read on 2026-09-05 and none of the twelve carried a
 without effect.
 
 *A `--live` that never drops anything is indistinguishable from a board on
-which nothing expires.* The first reading of this board saw one advertisement
+which nothing expires.* **What does apply, since #2169, is the age:** under
+`--fetch` an advert posted more than 60 days ago is counted and not emitted
+(`--max-age`). The first reading of this board saw one advertisement
 without an end date; one observation would not have justified wiring a refusal,
 so twelve were read before this line was written.
 
@@ -51,6 +53,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://jobzambia.com"
@@ -234,6 +237,7 @@ def cmd_list(a):
         return
 
     kept, broken = [], []
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for u, d in rows:
         code, page = get(u)
         if code != 200:
@@ -243,16 +247,20 @@ def cmd_list(a):
         if posting is None:
             broken.append((u, why))
             continue
-        kept.append(card(u, d, posting))
+        c = card(u, d, posting)
+        if opened.keep(c["valid_through"], c["posted"]):
+            kept.append(c)
 
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{slug_of(u)} ({w})" for u, w in broken[:5]))
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "jobzambia", "country": "ZM",
-                      "sitemap_entries": raw, "read": len(kept) + len(broken),
+                      "sitemap_entries": raw, "read": len(rows),
                       "kept": len(kept), "unreadable": len(broken),
+                      "expired_dropped": opened.closed, "no_closing_date_too_old": opened.old,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -288,6 +296,7 @@ def main():
     li.add_argument("--fetch", action="store_true",
                     help="open each page for its fields")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")
