@@ -218,8 +218,25 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
     def test_the_card_quotes_the_same_sentence_its_address_and_its_date(self):
         for stem, r in declaring().items():
             with self.subTest(stem):
-                for board in r.get("boards", {r["host"]: r["board"]}).values():
-                    self.card_says(stem, r, board)
+                for host, board in r.get("boards", {r["host"]: r["board"]}).items():
+                    self.card_says(stem, _refusal.of(r, host), board)
+
+    def test_the_warning_quotes_each_host_as_its_refusal_does(self):
+        """2026-12-10: the grouped warning gave Estonia and Latvia the Lithuanian sentence, which only the stop replaced."""
+        told, seen = _refusal.declared(), 0
+        for stem, r in declaring().items():
+            for host, board in r.get("boards", {}).items():
+                with self.subTest(stem, host=host):
+                    err = io.StringIO()
+                    with contextlib.redirect_stderr(err), self.assertRaises(SystemExit):
+                        _refusal.stop(r, host)
+                    own = r.get("words", {}).get(host, {})
+                    for k in ("says", "at"):
+                        want = own.get(k, r[k])
+                        self.assertIn(want, err.getvalue())
+                        self.assertIn(want, _refusal.warning([told[board]]))
+                    seen += bool(own)
+        self.assertGreaterEqual(seen, 2, "no host with its own sentence was read: the check is empty")
 
     def card_says(self, stem, r, board):
         with open(os.path.join(BOARDS, board + ".md"), encoding="utf-8") as fh:

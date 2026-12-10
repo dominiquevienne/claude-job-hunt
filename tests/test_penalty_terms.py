@@ -72,9 +72,10 @@ class ThreeSitesWithAPenaltyStayOff(_Held):
         said = _refusal.warning(rows)
         self.assertEqual(len(rows), 3)
         self.assertNotIn("terms_acknowledged: true", said)
-        for board, host, _ban, _penalty in SITES.values():
-            self.assertIn(f"`{board}` stays off whatever the answer", said)
-            self.assertIn(f"https://{host}/agreements.php", said)
+        for board, host, ban, penalty in SITES.values():
+            line = next(x for x in said.split("\n") if f"`{board}` stays off whatever the answer" in x)
+            for owed in (host, f"https://{host}/agreements.php", ban, penalty, "while its maintainer decides"):
+                self.assertIn(owed, line)
 
 
 class PosaoHrStaysOff(_Held):

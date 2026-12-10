@@ -20,11 +20,11 @@ In English: the user may not use the site with software or devices that make aut
 <https://www.cvmarket.lt/agreements.php>, read 2026-12-10. No directive of `robots.txt` repeats it, so
 `allowed()` cannot see it.
 
-Scope: the same article 2.10, with the same penalty, stands on the three sites of this company, each in its own language: https://www.cvmarket.lt/agreements.php, https://www.cvmarket.lv/agreements.php and https://www.cvkeskus.ee/agreements.php.
+The same article, with the same penalty, stands on the three sites of this company, each in its own language.
 
 **Off, and held.** The penalty is 10 000 euros for each violation, and each query is one. `cvmarket.py` sends nothing to this site, not
 even for `robots.txt`, and no tab is opened on it. The line `boards.cvmarket-lt.terms_acknowledged: true` does not change that for now:
-the publisher sets a penalty for each violation, and what to do about it is a question put to the owner (Q51). The scan report names the board as not read, with the clause. What follows was measured before
+the publisher sets a penalty for each violation, and this plugin keeps the board off while its maintainer decides what to do about it. The scan report names the board as not read, with the clause. What follows was measured before
 the sentence was found (#2273).
 
 **Second in the order for Lithuania, after the public service, which gives our client

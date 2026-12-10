@@ -151,7 +151,7 @@ Every card carries the result in its header:
 
 **A clause that sets a sum of money for automated access** (a penalty for each query, a contractual penalty, a fine) closes the
 board completely: `"held"` in its script's `REFUSED`, so that the user's own line does not open it either. The sentence with its
-sum goes in `says`, word for word. Tell the pilot session the same day: whether the user may go past such a clause is a question
+sum goes in `says`, word for word, and `held` says in plain words that the maintainer is deciding. Tell the pilot session the same day: whether the user may go past such a clause is a question
 put to the owner (Q51, 2026-12-10). Found so far: CV Keskus and both CV Market sites, 10 000 euros for each query; Posao.hr,
 5 000 euros. Search every text for it, in its own language.
 

@@ -22,7 +22,7 @@ This is the publisher's own English text of its terms.
 
 **Off, and held.** The penalty is 5 000 euros against the user who breaks the clause, with damages on top. `posao_hr.py` sends nothing to
 this site, not even for `robots.txt`, and no tab is opened on it. The line `boards.posao-hr.terms_acknowledged: true` does not
-change that for now: the publisher sets a penalty of 5 000 euros against the user, and what to do about it is a question put to the owner (Q51). The scan report names the board as not read, with the clause. What follows was measured
+change that for now: the publisher sets a penalty of 5 000 euros against the user, and this plugin keeps the board off while its maintainer decides what to do about it. The scan report names the board as not read, with the clause. What follows was measured
 before the sentence was found (#2273).
 
 **Shipped 2026-12-07 for #1445.** Measured 17:25–17:40 UTC by the declared

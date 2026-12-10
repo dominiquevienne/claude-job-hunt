@@ -75,26 +75,21 @@ REFUSED = {"board": "cvmarket-lt", "host": "www.cvmarket.lt", "by": "terms", "cl
            "means": "the user may not use the site with software or devices that make automatic queries without a person; "
                     "for a breach the company may claim 10 000 euros from each offender for each violation, and every query "
                     "that breaks this rule counts as a separate violation",
-           "note": "the same article 2.10, with the same penalty, stands on the three sites of this company, each in its "
-                   "own language: https://www.cvmarket.lt/agreements.php, https://www.cvmarket.lv/agreements.php and "
-                   "https://www.cvkeskus.ee/agreements.php",
            "boards": {"www.cvmarket.lt": "cvmarket-lt", "www.cvmarket.lv": "cvmarket-lv", "www.cvkeskus.ee": "cvkeskus"},
-           "held": "the publisher sets a penalty for each violation, and what to do about it is a question put to the owner "
-                   "(Q51)",
+           "words": {
+           "www.cvmarket.lv": {"at": "https://www.cvmarket.lv/agreements.php",
+                               "says": "Lietotājam nav atļauts izmantot Tīmekļa vietni ar tādu programmatūru vai ierīču palīdzību, kurās tiek "
+                                       "izmantoti automātiskie robotu vaicājumi. Ja Lietotājs neievēro šo noteikumu, CV Market ir tiesīgs "
+                                       "piedzīt no jebkura šī noteikumu pārkāpēja 10 000 eiro par katru pārkāpumu. Ikviens vaicājums, ar kuru "
+                                       "tiek pārkāpts šis noteikums, ir uzskatāms par atsevišķu (individuālu) pārkāpumu."},
+           "www.cvkeskus.ee": {"at": "https://www.cvkeskus.ee/agreements.php",
+                               "says": "Kasutajal on keelatud kasutada Veebikeskkonda tarkvara või vahendite abil, mis võimaldavad teha ilma "
+                                       "inimese sekkumiseta automaatseid päringuid. Käesoleva punkti rikkumisel on CV Keskusel õigus nõuda "
+                                       "igalt rikkujalt leppetrahvi 10 000 eurot iga rikkumise eest. Sealjuures loetakse eraldi rikkumiseks iga "
+                                       "päringut, mis rikub käesolevas punktis kokkulepitut."}},
+           "held": "the publisher sets a penalty for each violation, and this plugin keeps the board off while its maintainer "
+                   "decides what to do about it",
            "at": "https://www.cvmarket.lt/agreements.php", "read": "2026-12-10"}
-# the sentence each site writes, so that a run quotes the one of the site it was asked for
-IN_ITS_WORDS = {
-    "www.cvmarket.lv": {"at": "https://www.cvmarket.lv/agreements.php",
-                        "says": "Lietotājam nav atļauts izmantot Tīmekļa vietni ar tādu programmatūru vai ierīču palīdzību, kurās tiek "
-                                "izmantoti automātiskie robotu vaicājumi. Ja Lietotājs neievēro šo noteikumu, CV Market ir tiesīgs "
-                                "piedzīt no jebkura šī noteikumu pārkāpēja 10 000 eiro par katru pārkāpumu. Ikviens vaicājums, ar kuru "
-                                "tiek pārkāpts šis noteikums, ir uzskatāms par atsevišķu (individuālu) pārkāpumu."},
-    "www.cvkeskus.ee": {"at": "https://www.cvkeskus.ee/agreements.php",
-                        "says": "Kasutajal on keelatud kasutada Veebikeskkonda tarkvara või vahendite abil, mis võimaldavad teha ilma "
-                                "inimese sekkumiseta automaatseid päringuid. Käesoleva punkti rikkumisel on CV Keskusel õigus nõuda "
-                                "igalt rikkujalt leppetrahvi 10 000 eurot iga rikkumise eest. Sealjuures loetakse eraldi rikkumiseks iga "
-                                "päringut, mis rikub käesolevas punktis kokkulepitut."},
-}
 
 
 def use(site):
@@ -148,7 +143,7 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
-    _refusal.stop(dict(REFUSED, **IN_ITS_WORDS.get(parts.netloc, {})), parts.netloc)
+    _refusal.stop(REFUSED, parts.netloc)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
