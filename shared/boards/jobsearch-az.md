@@ -19,6 +19,7 @@ jobsearchaz.py list [--max-age DAYS]
 
 - **30 is the first screen, not the board.** The page names the address of the next ones, on `unsu.jobsearch.az`: asked once on 2026-12-10,
   it answered HTTP 200 with an empty page and no data. No header was added to make it answer: nothing after the first screen is read.
+- **About 2 040 adverts are missing**: the categories state 2 070 together, an upper bound, since one advert may count in two.
 - **The site sometimes answers its list in place of an advert**: 2 of 30 on each of two runs, not the same ones. Such an advert is
   counted as not read and is not asked again; the run ends on 6.
 - No `JobPosting`: the dates come from the data the page is drawn from.
