@@ -128,5 +128,58 @@ class JobindexResultsBlockIsFoundByItsPrefix(unittest.TestCase):
         self.assertNotIn("Hansen", json.dumps(t))
 
 
+class JobbkkStoreIsReadUnderItsNewKeys(unittest.TestCase):
+    @staticmethod
+    def _rec(i, refreshed="2026-12-10 08:33:58", **kw):
+        return dict({"jobpost_id": i, "company_id": 9, "company_name": "บริษัท ก", "position": "P%d" % i, "detail": "งาน {ก} \"ข\"", "salary_start": 14000, "salary_end": 15000,
+                     "salary_not_show": "0", "created_at": "2022-04-13 08:17:39", "updated_at": refreshed, "date_up": "10/12/2026"}, **kw)
+
+    def _page(self, results, suggest, total, cut=False):
+        strip = {"total": total, "search_result": []}
+        payload = ('{"data":[{"name":"ก"}]}{"items":' + json.dumps([self._rec(700)]) + ',"section":{"source":"random_recommend"}}' + json.dumps({"initData": strip}, separators=(",", ":"))
+                   + ',"storeName":"jobListReducer","children":["$L33",["$","$L34",null,{"data":' + json.dumps(results, separators=(",", ":"))
+                   + ',"suggest":' + json.dumps(suggest, separators=(",", ":")) + ',"total":%d,"currentPage":1}],{"total":104938,"data":[]}]' % total)
+        body = json.dumps(payload, ensure_ascii=False)[1:-1]
+        if cut:   # a push that ends inside a record
+            at = body.index("P1")
+            body = body[:at] + '"])</script><script>self.__next_f.push([1,"' + body[at:]
+        links = "".join('<a href="/jobs/detailurgent/9/%d">x</a>' % r["jobpost_id"] for r in results or suggest)
+        return links + '<script>self.__next_f.push([1,"' + body + '"])</script>'
+
+    def _search(self, served, **kw):
+        mod = load("jobbkk")
+        it = iter(served)
+        mod.get = lambda path: next(it)
+        a = argparse.Namespace(**dict(dict(keyword="x", province="ทุกจังหวัด", category="ทั้งหมด", limit=None, pages=None, delay=0, max_age=60), **kw))
+        return run(mod.cmd_search, a, today=datetime.date(2026, 12, 10))
+
+    def test_the_results_are_emitted_and_the_page_past_the_end_stops_the_walk(self):
+        code, rows, err = self._search([self._page([self._rec(1), self._rec(2)], [], 3, cut=True), self._page([self._rec(3, detail="$35")], [], 3), self._page([], [self._rec(8)], 3)])
+        self.assertIsNone(code, err)
+        self.assertEqual([r["id"] for r in rows], ["9/1", "9/2", "9/3"], "a suggestion or the recommendation strip reached stdout")
+        self.assertEqual((rows[0]["title"], rows[0]["salary_min"], rows[0]["duties_chars"], rows[2]["duties_chars"]), ("P1", 14000, 11, None))
+        self.assertIn("page 3 lists no result of its own", err)
+        self.assertIn("3 emitted over 3 page(s) read, board states 3.", err)
+
+    def test_an_empty_page_before_the_stated_end_does_not_stop_the_walk(self):
+        full = [self._page([self._rec(i) for i in range(p, p + 25)], [], 75) for p in (100, 300)]
+        code, rows, err = self._search([full[0], self._page([], [self._rec(8)], 75), full[1], self._page([], [self._rec(9)], 75)])
+        self.assertEqual(len(rows), 50, err)
+        self.assertIn("page 2 lists no result while the board states 75", err)
+        self.assertIn("50 emitted over 4 page(s) read, board states 75 — 25 short", err)
+
+    def test_an_ad_not_refreshed_for_sixty_days_is_set_aside(self):
+        code, rows, err = self._search([self._page([self._rec(1), self._rec(2, refreshed="2026-10-01 00:00:00")], [], 2)], pages=1)
+        self.assertEqual([r["id"] for r in rows], ["9/1"])
+        self.assertIn("Set aside: 1 last refreshed more than 60 days ago", err)
+
+    def test_a_hidden_salary_stays_hidden_and_a_lost_store_exits_6(self):
+        code, rows, err = self._search([self._page([self._rec(1, salary_not_show="1")], [], 1)], pages=1)
+        self.assertEqual((rows[0]["salary_min"], rows[0]["salary_withheld"]), (None, True))
+        code, rows, err = self._search([self._page([self._rec(1)], [], 1).replace("jobListReducer", "other")])
+        self.assertEqual((code, rows), (6, []))
+        self.assertIn("this reader did not find", err)
+
+
 if __name__ == "__main__":
     unittest.main()

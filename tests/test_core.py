@@ -19993,7 +19993,7 @@ class AnEmptyFirstPageIsIndeterminateNotAnExitZero(unittest.TestCase):
             # the case that opened #181
             "jobbkk": ("get", lambda *a, **k: self.SHELL, "cmd_search",
                        dict(keyword="x", province=None, category=None,
-                            limit=None, pages=2, delay=0)),
+                            limit=None, pages=2, delay=0, max_age=60)),
             "meteojob": ("fetch", lambda *a, **k: self.SHELL, "cmd_search",
                          dict(what="x", where="y")),
             "hellowork": ("fetch", lambda *a, **k: self.SHELL, "cmd_search",
@@ -20161,11 +20161,11 @@ class ABoardThatPadsAZeroWithSuggestionsIsReadOnItsOwnList(unittest.TestCase):
                     '\\"salary_start\\":\\"\\",\\"salary_end\\":\\"\\"}' % (i, i))
         links = "".join(f'<a href="/jobs/detail/9/{i}">x</a>'
                         for i in results + suggestions)
-        payload = ('self.__next_f.push([1,"\\"jobpost_list\\":['
+        payload = ('self.__next_f.push([1,"\\"storeName\\":\\"jobListReducer\\",{\\"data\\":['
                    + ",".join(rec(i) for i in results)
-                   + '],\\"jobpost_list_suggest\\":['
+                   + '],\\"suggest\\":['
                    + ",".join(rec(i) for i in suggestions)
-                   + '],\\"total\\":%s,\\"search_result\\":[]"])' % total)
+                   + '],\\"total\\":%s,\\"currentPage\\":1}"])' % total)
         return "<html>" + links + "<script>" + payload + "</script></html>"
 
     def _run(self, page):
@@ -20176,7 +20176,7 @@ class ABoardThatPadsAZeroWithSuggestionsIsReadOnItsOwnList(unittest.TestCase):
         spec.loader.exec_module(mod)
         mod.get = lambda path: page
         a = argparse.Namespace(keyword="x", province=None, category=None,
-                               limit=None, pages=1, delay=0)
+                               limit=None, pages=1, delay=0, max_age=60)
         out, err = io.StringIO(), io.StringIO()
         code = None
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
