@@ -15,8 +15,8 @@ THE RULES: `api.camhr.com/robots.txt` answers 401 — an absence of rules (#201/
 THE PAGE: `data` {page, size, totalCount (a string), totalPage, result[]}. An ad carries id,
 title, employer {company}, category / industry / level / term / salary as labelled codes,
 locations[], hirelings, isurgent, pubdate, firstPubdate, expdate — and `address`, `ageFrom`,
-`ageTo`, `sex`, `marital`, and a `contact` object (a person's name, e-mail, telephone, fax, an
-`imPassword` field). Those are never read into the record, and the raw response is never kept.
+`ageTo`, `sex`, `marital`, and a `contact` object, never read. None of those enters the record, and the
+raw response is never kept.
 
 THE RECORD — an allow-list: id, url, title and employer (scrubbed of telephones and e-mail
 addresses), category, industry, level, term, salary (the board's label), locations,
