@@ -38,7 +38,6 @@ agencias-es.md
 aircotedivoire.md
 ajira.md
 akademikernes-jobbank.md
-akhtaboot.md
 albaniajobs.md
 alertaemprego.md
 alfred.md
@@ -63,7 +62,6 @@ asako.md
 ashby.md
 av-gov-mk.md
 avature.md
-az-government-bg.md
 bakeca.md
 barbadosjobregister.md
 barona.md
@@ -98,7 +96,6 @@ bongthom.md
 bossaz.md
 bossjob-ph.md
 botswanalmo.md
-buelojobs.md
 bulldogjob.md
 bumeran.md
 burundijobs.md
@@ -264,7 +261,6 @@ get-in-it.md
 getmanfred.md
 gigroup.md
 gjejpune24.md
-glassdoor-es.md
 glassdoor-fr.md
 glmis.md
 gm-civil-service.md
@@ -313,7 +309,6 @@ hellowork-jp.md
 helloworld-rs.md
 helplavoro.md
 helseogsosialjobb.md
-hh-kg.md
 hh-md.md
 hh.md
 hirefromsyria.md
@@ -536,7 +531,6 @@ merojob.md
 merorojgari.md
 michaelpage.md
 mihnati.md
-milanuncios.md
 mohrss-cn.md
 mojedelo.md
 mojposao-ba.md
@@ -606,7 +600,6 @@ pageup.md
 paperpk.md
 pasifikihr.md
 paylocity.md
-pelprek.md
 pepe-iefp.md
 persmind.md
 perutrabajos.md
@@ -748,7 +741,6 @@ talentlyft.md
 talentsoft.md
 taleo.md
 tanitjobs.md
-tanqeeb.md
 teamtailor.md
 techcareer-net.md
 techghil.md
