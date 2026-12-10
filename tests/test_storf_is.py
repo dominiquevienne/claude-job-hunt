@@ -39,7 +39,7 @@ class StorfIsIsReadFromItsServedPagesAndNamesEachSource(unittest.TestCase):
         """The page's own scripts, the value cut across two of them as the site does."""
         st = "1:" + json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
         half = len(st) // 2
-        return "<html>" + "".join(f"<script>self.__next_f.push({json.dumps([1, s], separators=(",", ":"))})</script>" for s in (st[:half], st[half:])) + "</html>"
+        return "<html>" + "".join("<script>self.__next_f.push(" + json.dumps([1, s], separators=(",", ":")) + ")</script>" for s in (st[:half], st[half:])) + "</html>"
 
     def home(self, newest, total, boosted=()):
         return self.page({"initialBoostedListings": {"items": list(boosted), "total": len(boosted)},
