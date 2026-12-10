@@ -15,6 +15,11 @@ Központ. A 2026 vacancy notice of the statistics office (KSH) names this addres
 supplies it with verification intact. Here the intermediate is sent, and the **root** is the missing
 part. Adding a root would widen what the plugin trusts. Whether browsers trust it was not measured.
 
+**A written refusal was read there before.** The Hungary country page, in a reading it does not date,
+quotes this host's robots.txt: 38 bytes, `Allow: /$` then `Disallow: /`, for everyone. It is reported
+here, not re-measured: today the file cannot be read over verified TLS. So the missing root is not the only
+obstacle. If the file still says that, only an `override_robots` set by the user would open the host.
+
 **Ticket:** #2085 (adapter, blocked). Re-read on 2026-12-16.
 
 **Never:** a bypassed certificate, the applicant's sign-in, the recruitment database.
