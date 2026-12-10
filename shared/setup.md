@@ -1299,6 +1299,7 @@ address and its date are on the card):
 | `talent-com-sn.md` | the list of prohibited uses |
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
+| `rabota-md.md` | the section on unauthorised automated collection, a) |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
