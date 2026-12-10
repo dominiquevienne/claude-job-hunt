@@ -915,7 +915,6 @@ workday.md
 workforce-australia.md
 worki-mn.md
 worki.md
-workinfinland.md
 workinnonprofits.md
 worklinkcy.md
 worknet-ge.md
