@@ -1301,6 +1301,7 @@ address and its date are on the card):
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
 | `jobfind-gr.md` | § 4.2 (ε) |
+| `gulftalent.md` | «Terms» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
