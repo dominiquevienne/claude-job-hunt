@@ -11003,6 +11003,7 @@ class PscVanuatuEmitsTheOpenNoticesAndSaysAZero(unittest.TestCase):
         rows, err = self._run([self._item("18th March 2026", "Advertisement - Office of the Public Service Commission", "/images/2026/Vacancy/Advert.pdf")])
         self.assertEqual(rows, [])
         self.assertIn("0 open today — the newest notice, «Advertisement - Office of the Public Service Commission», closed 2026-03-18", err)
+        self.assertRegex(err, r"0 open today among the [1-9]\d* read\b")
 
 
 class MojposaoCroatiaIsItsOwnPortalAndAnAnonymousEmployerIsSaid(unittest.TestCase):
@@ -11449,6 +11450,7 @@ class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
         rows, err, _ = self._run({B: self._card("wfp-1", "Management Services Associate", d(13), d(7))}, country="NE")
         self.assertEqual(rows, [])
         self.assertIn("0 open today — the newest card, «Management Services Associate»", err)
+        self.assertRegex(err, r"0 open today among the [1-9]\d* read\b")
 
     def test_the_cv_lists_are_refused_by_the_gate(self):
         mod = self._mod()
@@ -85096,6 +85098,7 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
         code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("4", "2 month(s) ago")])})
         self.assertEqual((recs, code), ([], 0))
         self.assertIn("0 open today: every advert read is older than 60 days", err)
+        self.assertRegex(err, r"0 open today among the [1-9]\d* read\b")
 
     def test_the_walk_follows_rel_next_and_counts_posters_and_old_adverts(self):
         mod = self._mod()

@@ -53,10 +53,13 @@ class Open:
             raise ValueError(f"today: {today!r} is not a date")
         self.max_age = max_age or None
         self.closed = self.old = self.undated = self.kept = 0
+        self.newest = None      # the latest posting date met, kept or not
 
     def keep(self, closes, posted=None, closed=False):
         """True when the advert is to be emitted. `closed=True`: the page itself says so, date or not."""
         until, since = day(closes), day(posted)
+        if since and (self.newest is None or since > self.newest):
+            self.newest = since
         if closed or (until and until < self.today):
             self.closed += 1
             return False
@@ -74,7 +77,12 @@ class Open:
         s = f"set aside, not emitted: {self.closed} closed by the advert's own date or word, "
         s += (f"{self.old} with no closing date and posted more than {self.max_age} days ago (`--max-age`)" if self.max_age
               else "none for its age (no age limit on this run)")
-        return s + (f"; {self.undated} emitted with neither date" if self.undated else "") + "."
+        s += (f"; {self.undated} emitted with neither date" if self.undated else "") + "."
+        # `checked_run.py` reads «0 open today»: adverts were read and none is open. Nothing read says nothing here.
+        read = self.closed + self.old
+        if read and not self.kept:
+            s += f" 0 open today among the {read} read" + (f", the newest posted {self.newest}" if self.newest else "") + "."
+        return s
 
 
 def add_max_age(parser):

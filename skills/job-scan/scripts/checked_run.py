@@ -143,13 +143,14 @@ def records_of(stdout):
                 out.append(obj)
 
 
-# What an adapter writes when it READ its list and nothing on it is open (#1398, first on #1499).
-ZERO_MARK = "0 open today"
+# What an adapter writes when it READ adverts and none of them is open (`_open.Open.said()`). The number
+# read is in the sentence and is never 0: a broken adapter that only says «0 open today» stays a failure.
+ZERO_READ = re.compile(r"(?<!\d)0 open today among the [1-9]\d* read\b")
 
 
 def zero_said(count, stderr):
     """A run that emitted nothing and says why: the board's state, not a broken adapter (#2166)."""
-    return count == 0 and ZERO_MARK in (stderr or "")
+    return count == 0 and ZERO_READ.search(stderr or "") is not None
 
 
 def verdict(returncode, stdout, stderr, contract, sweep):
@@ -246,7 +247,7 @@ def run(script, args, log=None, now=None, out=None, err=None):
         err.write(f"CONTRACT {adapter}: held — {count} record(s), {what}.\n")
     elif sweep:
         exit_code = 0
-        err.write(f"CONTRACT {adapter}: nothing open — the adapter read its list and says «{ZERO_MARK}». "
+        err.write(f"CONTRACT {adapter}: nothing open — the adapter says «{ZERO_READ.search(stderr).group(0)}». "
                   f"Not a failure, and not counted as a verified run: no field was seen.\n")
     else:
         exit_code = 0

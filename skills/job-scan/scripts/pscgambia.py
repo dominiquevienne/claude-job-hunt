@@ -199,7 +199,8 @@ def cmd_jobs(a, today=None):
     note(("" if emitted or not o.closed else "**0 open today** — the Commission's state, not a failure. ")
          + f"{len(blocks)} announcement(s) on the page; {emitted} emitted, {o.closed} set aside past their own closing date, "
          f"{o.undated} emitted without a readable one, {bad} without a readable «JOB TITLE». "
-         f"**No total is stated**: the denominator is the announcements the page carries.")
+         f"**No total is stated**: the denominator is the announcements the page carries."
+         + (f" 0 open today among the {o.closed} read." if o.closed and not emitted else ""))
     if not emitted and not o.closed:
         sys.exit(EXIT_BROKEN)
     if bad:

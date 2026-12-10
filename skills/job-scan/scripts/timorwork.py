@@ -438,7 +438,8 @@ def cmd_listing(a, today=None):
          f"or after today**, {o.closed} past and set aside, "
          f"{inconnues} whose deadline could not be read"
          + (" — emitted, and NOT counted as live" if inconnues else "")
-         + (f"; {min(a.limit, len(live))} printed under --limit" if a.limit else "") + ".")
+         + (f"; {min(a.limit, len(live))} printed under --limit" if a.limit else "") + "."
+         + ("" if live else f" 0 open today among the {o.closed} read."))
     note("The front states no count of its own, and it does not paginate: `?page=` "
          "and `/page/` both occur zero times. So this is the latest page and not the "
          "board — every one of these addresses is in the sitemap, which is the "

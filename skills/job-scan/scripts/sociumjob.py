@@ -197,7 +197,8 @@ def cmd_search(a, today=None):
          + f"the sitemap lists {len(got)}; {len(todo)} asked" + (f" since {a.since}" if a.since else "")
          + f"; {emitted} emitted, {o.closed} past their validThrough" + ("" if a.with_expired else " (skipped)")
          + f", {undated} with no validThrough (state unknown, emitted), {o.old} without one and older than --max-age {a.max_age} days (set aside)"
-         + f", {gone} gone (404/410), {bad} without a readable JobPosting or not read.")
+         + f", {gone} gone (404/410), {bad} without a readable JobPosting or not read."
+         + (f" 0 open today among the {o.closed + o.old} read." if not emitted and (o.closed or o.old) else ""))
     if todo and not emitted and not (o.closed or o.old):
         sys.exit(EXIT_BROKEN)
     if bad:

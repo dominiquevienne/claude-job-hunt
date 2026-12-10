@@ -293,7 +293,8 @@ def cmd_jobs(a, today=None):
     note(f"{th(len(rows)) + ' emitted' if rows or skipped or not dropped else '**0 open today**'}{aside}"
          f"{f'; {th(o.undated)} without a readable closing date, emitted' if o.undated else ''}"
          f"{f'; {th(skipped)} card(s) carried no address or no title and were counted, not passed over in silence' if skipped else ''}"
-         "; the portlet's INSTANCE token was read from its own pager, never composed.")
+         "; the portlet's INSTANCE token was read from its own pager, never composed."
+         + (f" 0 open today among the {dropped} read." if dropped and not rows and not skipped else ""))
     note("the portal keeps closed notices — the ministries' filing, not a fault"
          + (f": {th(closed)} of the emitted entries state a closing date before {today} (UTC), as --closing-after {after} asks." if after else
             ", set aside and counted; --closing-after YYYY-MM-DD moves the limit."))

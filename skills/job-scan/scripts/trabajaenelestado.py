@@ -271,7 +271,8 @@ def cmd_list(a, today=None):
     if undated:
         note(f"{th(undated)} emitted without a readable closing date.")
     if judged and not n and sum(aside.values()):
-        note("0 open today: every call read is closed or too old — the index's state, not a failure (#1398).")
+        note("0 open today: every call read is closed or too old — the index's state, not a failure (#1398). "
+             f"0 open today among the {sum(aside.values())} read.")
     refusing = sum(1 for r in emitted if r["url_not_fetched"])
     note(f"{th(refusing)} of the {th(n)} emitted addresses are on {REFUSING_HOST} — every address is emitted as data and none is fetched; there is no `ad` command.")
 

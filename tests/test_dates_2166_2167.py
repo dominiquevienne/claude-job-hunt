@@ -34,6 +34,8 @@ class _Runs(unittest.TestCase):
                 fn(argparse.Namespace(**ns), today=TODAY)
             except SystemExit as e:
                 code = e.code
+        if "**0 open today**" in err.getvalue():          # the sentence `checked_run.py` reads, with its count
+            self.assertRegex(err.getvalue(), r"(?<!\d)0 open today among the [1-9]\d* read\b")
         return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), code
 
 
