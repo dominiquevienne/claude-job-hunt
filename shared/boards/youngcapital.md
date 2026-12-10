@@ -18,6 +18,10 @@ refuses `/api`, `/zoeken?*`, `/*&search*`, the CV database, `/kandidaat*` and ab
 prefixes. None of these is asked for. No `Crawl-delay`: 2 s between requests. A 403 or a 429 ends the
 run at once.
 
+**Terms of use:** <https://www.youngcapital.nl/over-yc/algemenevoorwaarden>, read 2026-12-10 13:28:03Z. The page links one
+document, the General Terms between the agency and its client companies (English PDF read 13:28:23Z): nothing on using the
+site, automated access or copying adverts.
+
 **The route:** the two sitemaps, then every result page, about 120 requests and four minutes. A
 walk of the adverts would take 3 600 requests for little more. The card gives id, title, client,
 place, type, hours, pay and category.

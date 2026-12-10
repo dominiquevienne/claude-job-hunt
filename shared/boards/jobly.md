@@ -128,3 +128,9 @@ CVOnline Hungary (`www.cvonline.hu`, Alma Career) is the same Jobiqo/Drupal
 recruiter template: `jobly.py --host cvonline-hu` (`cvonline-hu.md`, #362)
 — the listing, the count, the ad's address, the sitemap and the body pane
 named per board, everything else one code path. `jobly` stays the default.
+
+## Repaired after the health check (2026-12-10)
+
+The title's class is now written twice (`node__title node__title`), and the reader, which wanted it
+once, gave `title: null` on every row (#2233). It accepts both. On 2026-12-10, 15 of 15 rows carry
+their title; the listing states 11 844.

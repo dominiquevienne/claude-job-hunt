@@ -59,6 +59,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.greatugandajobs.com"
@@ -184,7 +185,7 @@ def cards(body):
 
 
 def cmd_list(a):
-    today = dt.date.today().isoformat()
+    today = today_utc().isoformat()
     seen, rows_read, per_page, kept = {}, 0, [], 0
     stated = None
     for page in range(a.pages):
@@ -220,15 +221,17 @@ def cmd_list(a):
     live = [r for r in seen.values() if r["deadline"] and r["deadline"] >= today]
     expired = [r for r in seen.values() if r["deadline"] and r["deadline"] < today]
     undated = [r for r in seen.values() if not r["deadline"]]
-    out = live if a.live else list(seen.values())
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    out = [r for r in seen.values() if opened.keep(r["deadline"])]
     for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
         kept += 1
     gold = sum(1 for r in seen.values() if r["gold"])
-    note(f"{kept} emitted{' (live only)' if a.live else ''} of {len(seen)} distinct; "
+    note(f"{kept} emitted of {len(seen)} distinct; "
          f"{rows_read} rows read on {len(per_page)} page(s) ({'+'.join(per_page)}), "
          f"{rows_read - len(seen)} repeated across pages — {gold} Gold cards are "
          f"pinned on every page.")
+    note(opened.said())
     note(f"live {len(live)} · expired {len(expired)} · undated {len(undated)}, by the "
          f"deadline every card carries, against {today}. **That is the anchor: live "
          f"versus archive.**")
@@ -299,9 +302,10 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="the listing, 20 regular + pinned Gold cards a page")
     s.add_argument("--pages", type=int, default=3)
-    s.add_argument("--live", action="store_true", help="emit only cards whose deadline is today or later")
+    s.add_argument("--live", action="store_true", help="kept so that an older call still runs: since #2168 a card past its deadline is never emitted")
     s.add_argument("--limit", type=int)
     s.add_argument("--delay", type=float, default=2.0)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     d = sub.add_parser("ad", help="one advertisement — labelled fields and text, no JSON-LD here")
     d.add_argument("--url", required=True)

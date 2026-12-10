@@ -26,3 +26,16 @@ public employment service found online. *A measurement, not an adapter.*
 _robots.allowed('www.naydizdes.com', '/en/rabota')   open, certain
 GET https://www.naydizdes.com/en/rabota               200 ×2, identical — /en/rabota/<id>/ notices
 ```
+
+## 2026-12-10 — pages 88 to 117 h old, and relative dates that count from them (#2197)
+
+The four pages of a `list` run carried an `Age` of 88.4 h, 116.9 h, 117.0 h and 116.9 h. The
+board writes relative dates only, so «2 hours ago» was read on a page made three days and a
+half earlier. Page 1 read 20 seconds apart from the cache and from the origin differed by 12
+advertisements out of 100 on each side.
+
+Each row now carries `posted_relative_as_of`, the moment its page was made, and
+`posted_estimated`, counted from it. On the two advertisements whose date both copies gave
+in hours or days, the estimates were one day apart, against three days without the
+correction: the estimate is good to about a day, and `posted` stays null. When the page's
+age is unknown, no relative date is emitted. No fresh route was found; the run says the age.

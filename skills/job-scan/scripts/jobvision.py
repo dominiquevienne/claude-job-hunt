@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Jobvision (`jobvision.ir`, «بزرگترین سایت کاریابی ایران», Iran): an Angular site whose lists live behind query strings its rules refuse in writing — so the inventory is read where the site publishes it without one, its own job sitemap (`/sitemap/jobposts.xml`, UTF-16, 56 095 entries on 2026-09-21), and each advert page carries a JobPosting. Issue #626.
+"""Jobvision (`jobvision.ir`, «بزرگترین سایت کاریابی ایران», Iran): an Angular site whose lists live behind query strings its rules refuse in writing — so the inventory is read where the site publishes it without one, its own job sitemap (`/sitemap/jobposts-N.xml.gz`, 69 082 entries over two members on 2026-12-10), and each advert page carries a JobPosting. Issue #626.
 
   jobvision.py jobs [--since YYYY-MM-DD] [--limit N] [--from <saved sitemap>]
   jobvision.py ad --url https://jobvision.ir/jobs/<id>/<slug>
@@ -23,6 +23,11 @@ each with `<loc> https://jobvision.ir/jobs/<id>/<slug>` and two image `<loc>`
 `jobLocation.address` (locality, region, country — **and a street and postal
 code, withheld**), `baseSalary`, `industry`, `employmentType`,
 `directApply`, `datePosted`, `description`.
+
+SINCE 2026-12-10 (#2233) `/sitemap/jobposts.xml` answers 404 and the index names
+`jobposts-1.xml.gz` (40 000 adverts) and `jobposts-2.xml.gz` (29 082), UTF-8. The
+members are read from the index at every run, whatever their number; under
+`--limit` the reading stops at the member that fills it, and the run says so.
 
 THE COUNT, AND WHAT IT IS NOT. The sitemap is the SOURCE, so its 56 095 is
 not an independent witness of itself — «a sum that matches its source is not
@@ -61,7 +66,9 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD, HOST, COUNTRY = "jobvision", "jobvision.ir", "IR"
 BASE = f"https://{HOST}"
-SITEMAP = BASE + "/sitemap/jobposts.xml"
+INDEX = BASE + "/sitemap.xml"
+# the index named one `jobposts.xml` until 2026-09-21 and numbered, compressed members on 2026-12-10
+MEMBER_RE = re.compile(r"<loc>\s*(" + re.escape(BASE) + r"/sitemap/jobposts(?:-(\d+))?\.xml(?:\.gz)?)\s*</loc>")
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 URL_RE = re.compile(r"<url>(.*?)</url>", re.S)
@@ -207,13 +214,25 @@ def row(e):
 def cmd_jobs(a):
     if a.from_file:
         with open(a.from_file, "rb") as f:
-            body = decode_text(f.read())
+            raw = f.read()
+        entries, n_url = parse_sitemap(decode_text(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw))
         where = f"the saved sitemap {a.from_file}"
     else:
-        st, body = request(SITEMAP)
-        status_of(st, SITEMAP)
-        where = SITEMAP
-    entries, n_url = parse_sitemap(body)
+        st, index = request(INDEX)
+        status_of(st, INDEX)
+        members = [u for _, u in sorted({(int(n or 0), u) for u, n in MEMBER_RE.findall(index)})]
+        if not members:
+            die(f"{INDEX}: no `/sitemap/jobposts…xml` member named — the index changed shape; a misreading, not an empty board.", EXIT_PARTIAL)
+        entries, n_url, read = [], 0, 0
+        for u in members:
+            st, body = request(u)
+            status_of(st, u)
+            got, n = parse_sitemap(body)
+            entries, n_url, read = entries + got, n_url + n, read + 1
+            if a.limit and not a.since and len({e["id"] for e in entries}) >= a.limit:
+                break
+        where = f"{read} of the {len(members)} member(s) {INDEX} names"
+        note(f"{where} read.")
     if not entries:
         die(f"{where}: no /jobs/<id>/<slug> entry in the sitemap ({th(n_url)} <url> read) — not the advert inventory, or the sitemap changed shape.", EXIT_PARTIAL)
     kept, seen = [], set()
@@ -265,7 +284,7 @@ def cmd_ad(a):
 def main(argv=None):
     p = argparse.ArgumentParser(description="Jobvision (Iran) — the advert inventory from the site's own job sitemap (no query string is ever sent: the rules refuse `*?*`), the advert's JobPosting; street, postal code, logo and apply route withheld. Issue #626.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("jobs", help="/sitemap/jobposts.xml — one row an advert; «N emitted from the site's own job sitemap …»")
+    s = sub.add_parser("jobs", help="the jobposts members of /sitemap.xml — one row an advert; «N emitted from the site's own job sitemap …»")
     s.add_argument("--since", metavar="YYYY-MM-DD", help="keep the adverts whose lastmod is on or after this day")
     s.add_argument("--limit", type=int, help="stop after N rows — a bounded read, said in the output")
     s.add_argument("--from", dest="from_file", metavar="FILE", help="a saved copy of the sitemap (23 MB live) instead of a fetch")

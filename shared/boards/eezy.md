@@ -1,60 +1,88 @@
-# Board adapter — Eezy (`tyopaikat.eezy.fi`, FI): the Finnish staffing group's board, whose list is the page's own GraphQL query to the group's API — replayed as the page makes it, its text read from the page's script on every run; «236» stated by the answer on 2026-09-14 and printed beside every walk; the client withheld where the site hides it, the recruiter never emitted
+# Board adapter — Eezy (`tyopaikat.eezy.fi`, FI): the Finnish staffing group's board, a WordPress site since December 2026 whose listing is served in the HTML 12 a page — 262 emitted of the 263 stated on 2026-12-10, the last one set aside for its age; the client withheld where the site hides it, the recruiter never emitted
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-10 -->
 
-<!-- hosts: tyopaikat.eezy.fi, api.eezy.fi -->
+<!-- hosts: tyopaikat.eezy.fi -->
 <!-- script: eezy.py -->
 <!-- host-forms: tyopaikat.eezy.fi -->
-<!-- host-forms-basis: read — every ad is `/fi/tyopaikat/<id>` on `tyopaikat.eezy.fi` (the RSS's links, the page's own routes); the query goes to `api.eezy.fi/api`, the address the page's own Apollo client names; `eezy.py` names both as literals and refuses an ad address on any other · 2026-09-14 -->
+<!-- host-forms-basis: read — every card links `https://tyopaikat.eezy.fi/tyopaikat/<id>/`; `eezy.py` names the host as a literal and refuses an ad address on any other · 2026-12-10 -->
 <!-- countries: FI -->
-<!-- content: measured · **The list is filled on the client by the page's own GraphQL query. `/fi` (200, 43 994 B, `__NEXT_DATA__`) ships only the filter values (28 fields of work, the municipalities); its `_app-*.js` (514 225 B) carries the Apollo client (`"https://api.eezy.fi" + "/api"`) and the query — `elasticJobs(filter:{searchStringArr, locations, isTraining, from, to, tags, fieldOfWorks}) { pageResults { available from to showingFallbackAdverts } jobs { id name logo customer customerDescription hideCustomer source fieldOfWorks workLocations { name } } }` — sent with `{locations: [], from: 0, to: 20}` and paged by 20. The adapter reads the text from the script on every run, sends the page's first call, then one call with `to` = `available`: 236 emitted, 236 stated — equal, 4 requests. The two things the site calls sitemaps are not inventories: `eezy.fi/tyopaikat-sitemap.xml` (782 rows) is `?job=…&location=…` facets; `tyopaikat.eezy.fi/sitemap.xml`, the one the rules name, is an RSS feed («Eezy työpaikkailmoitukset», 338 items) of 10 advertisements (the `Personnel` source, with a description and a real lastmod) and 328 location facets whose `lastmod` is the moment of the read.** The row: `id` (22 chars on the `Core` source — 226 —, 5 on `Personnel` — 10), `name`, `customer`, `hideCustomer`, `source`, `fieldOfWorks`, `workLocations`; no date. The ad `/fi/tyopaikat/<id>` (200, ~80 KB) is server-rendered with `pageProps.jobAdvert`: name, worktitle, description (HTML), customer / hideCustomer / customerDescription, `startTime`/`endTime`, `typeOfWorkRelationship`, `workRelationshipMode`, fields, `locationCity`, `locationAddress`, `workLocations`, `isDeleted`, `applyLink` (the ATS — `talent.core.eezy.fi` or `ats.talentadore.com` — never followed) — read by the declared client, the guard on the exact path (the rules: `tyopaikat.eezy.fi` a single `Sitemap:` line, no refusal; `api.eezy.fi` 404, no rules; `eezy.fi` `Disallow:` empty; no Crawl-delay, 2 s ours per host); **the client's name withheld wherever `hideCustomer` is true — the site hides it on 159 of 236, so does the adapter; `recruitmentPerson` {firstname, lastname, photo, email, phoneNumber} on the ad never emitted; the text scrubbed of e-mail addresses and Finnish telephone numbers, and a line that carried one is withheld whole — the consultant's name with it («Lisätietoja tehtävästä antaa … rekrytointikonsultti <name> p. … tai …»); `contacts_withheld` on every record** · 2026-09-14 -->
-<!-- witness: the answer's own `pageResults.available` — printed beside every walk («236 emitted, the site states 236 (the page's own elasticJobs query, `available`) — equal»); a page whose script no longer carries the query exits 6, an answer without `available` exits 6 — a changed page, never an empty market · 2026-09-14 -->
+<!-- content: measured · **`/tyopaikat/` and `/tyopaikat/?page=N` carry 12 cards each in the HTML and state the number of results, «Suodata työpaikkoja (263)». `eezy.py list`, 2026-12-10 08:25:28–08:26:14 UTC: 262 emitted over 22 pages, 263 stated, 1 set aside — no closing date and posted on 2026-06-22.** The card: address, title, employer, field, places, working time, contract, closing date; no posting date. The ad carries a JSON-LD JobPosting and a «Yhteyshenkilö» block (name, e-mail, telephone) that is never emitted; the client withheld where the site writes «Eezy» or `confidential` in its place, 172 of 262 · 2026-12-10 -->
+<!-- witness: the listing's own number of results, printed beside every walk («262 emitted over 22 page(s); the listing states 263 — every one accounted for»); a page without that number, or with one and no card, exits 6 · 2026-12-10 -->
 
-**Eezy is a large Finnish staffing group — 236 advertisements stated on the
-day, hospitality, metal, retail and construction first, Uusimaa on 151 rows;
-the client named on 77 and hidden by the site on 159.** Issue #379. Measured
-2026-09-14 04:0x–04:1x UTC by the declared client, the guard on the exact
-path before each request, two seconds apart per host.
+**Eezy is a large Finnish staffing group — 263 advertisements stated on
+2026-12-10; the client named on 90 of the 262 emitted and hidden by the site on
+172.** Issue #379.
 
-## Where the list is, and what the sitemaps are
+## 2026-12-10 — the site was replaced
+
+Until the autumn of 2026 the board was a Next.js page whose list came from the
+group's GraphQL API, and this adapter replayed the page's own query (236 of 236
+on 2026-09-14). On 2026-12-10 `/fi` redirects to `/`, a WordPress page without
+that script, and `list` exited 6 with «no app script named in the page». The
+reader was rewritten on the pages the new site serves; `api.eezy.fi` is no
+longer asked anything.
 
 ```
-eezy.fi/robots.txt                        200 — User-Agent: *, Disallow: (empty); Sitemap sitemap_index.xml, tyopaikat-sitemap.xml
-eezy.fi/tyopaikat-sitemap.xml             200, 81 930 B — 782 rows tyopaikat.eezy.fi/fi?job=…&location=… : facets, not ads
-tyopaikat.eezy.fi/robots.txt              200 — Sitemap: https://tyopaikat.eezy.fi/sitemap.xml (nothing else)
-tyopaikat.eezy.fi/sitemap.xml             200, 99 204 B — an RSS feed: 338 items, 10 ads (/fi/tyopaikat/<id>) and 328 location facets
-GET tyopaikat.eezy.fi/fi                  200, 43 994 B — __NEXT_DATA__: fieldOfWorks, locations; the jobs are fetched on the client
-GET /_next/static/chunks/pages/_app-<hash>.js   200, 514 225 B — the Apollo client and the elasticJobs query text
-POST api.eezy.fi/api  {"query": <the page's text>, "variables": {"locations": [], "from": 0, "to": 20}}   200 — available 236, 20 jobs
-POST api.eezy.fi/api  … "to": 236                                                                        200 — 236 jobs, 236 distinct
-GET /fi/tyopaikat/<id>                    200, ~80 KB — __NEXT_DATA__.props.pageProps.jobAdvert
+tyopaikat.eezy.fi/robots.txt                   200, 175 B — User-agent: * / Disallow: (empty); Sitemap: …/sitemap_index.xml
+GET /tyopaikat/                                200 — 12 cards, «(262)», pager 1 2 3 … «Seuraava»
+GET /tyopaikat/?page=2                         200 — 12 other cards, served by the server
+GET /tyopaikat/?page=22                        200 — 11 cards, no «Seuraava»
+GET /tyopaikat/<id>/                           200 — JSON-LD JobPosting, the facts box, «Yhteyshenkilö»
+GET /fi/tyopaikat/<Id>  (the old ad address)   redirected to /tyopaikat/, the listing — not to the ad
+GET /job-sitemap.xml                           200 — 309 addresses, against 262 stated by the listing: not read
 ```
 
-**The call is the page's own query, to the address the page's own client
-names, with the page's own variables** — nothing is guessed. What is fragile
-is the build: the script's name changes at every deploy, so the query is
-read from the page's script each run, exactly as a browser would, and a
-page whose script no longer carries `elasticJobs` exits 6 rather than
-printing zero. The same form as StaffPoint's server action (`staffpoint.md`),
-judged «a route the page calls» on 2026-09-14.
+**`?page=N` is the address the page's own script writes in the address bar.**
+In the browser the pager also calls `/wp-json/v1/jobs` with a nonce taken from
+the page; **the adapter never makes that call** and needs nothing from it.
 
-## The record, and what is withheld
+## The record
 
-The list row carries the site's own fields; the ad's `jobAdvert` adds the
-type and mode, the town and the address, the dates, the description and the
-ATS the site sends to (its host named, never followed). **The client's name
-goes out only when the site shows it; `recruitmentPerson` is never emitted;
-a line of the text that carried a telephone or an e-mail is withheld whole,
-because on this board that line names the consultant.**
+The id is the site's own, in its own case (`core:A-BJqx…`, `talentadore_personell:MlbvL`),
+so `ledger_id` is the one this adapter has always written. The address writes
+the same id in lower case with its hyphens run together and trimmed
+(`u--WBo-7X…` → `/u-wbo-7x…/`); `ad` accepts an old `/fi/tyopaikat/<Id>` address
+and asks for the new one.
+
+| field | from |
+| :-- | :-- |
+| `title`, `fields`, `work_time`, `employment_type`, `valid_through` | the card, the site's own words |
+| `company`, `company_hidden` | the card's employer; **null and true where it reads «Eezy»** — the same ads say `confidential` in their JobPosting (four read) |
+| `place`, `places`, `places_stated` | the card's «Rovaniemi +1»; the names come from an analytics list the site cuts short: one of 262 held 9 of its 10 places |
+| `feed` | `Core` (246) or `Personnel` (16) |
+| `posted` | not on the card; null in `list` unless the ad's page had to be read |
+
+`ad` adds the salary line, the address when there is one, the posting date, the
+description and the host of the application link (never followed). **The
+recruiter is never emitted; a line of the text that carried a telephone or an
+e-mail is withheld whole, because on this board that line names the
+consultant.** The earlier fields `work_title`, `work_mode`, `company_text` and
+`deleted` have no source on the new site and are gone.
+
+## Age
+
+An ad past its closing date is set aside. **A card without a closing date has no
+date at all, so its page is read for `datePosted`**, and it is set aside beyond
+`--max-age` days (60). One card of 263 was in that case.
 
 ## Running it
 
 ```
-python3 skills/job-scan/scripts/eezy.py list                 # 236 rows, 4 requests
+python3 skills/job-scan/scripts/eezy.py list                 # 22 pages, one ad read: 46 s
 python3 skills/job-scan/scripts/eezy.py list --limit 20
-python3 skills/job-scan/scripts/eezy.py ad --url https://tyopaikat.eezy.fi/fi/tyopaikat/<id>
+python3 skills/job-scan/scripts/eezy.py ad --url https://tyopaikat.eezy.fi/tyopaikat/<id>/
+
+[eezy] 262 emitted over 22 page(s); the listing states 263 — every one accounted for. Set aside: 0 past their closing date, 1 without one and posted more than 60 days ago, 0 card(s) this reader could not name. 0 met again on a later page; 1 card(s) without a closing date had their page read for the posting date; 0 emitted undated.
 ```
 
-Exit codes: 0 all read · 3 the ad is gone · 6 the page no longer lists as it
-did, or an answer without its count (a changed page, never an empty market)
-· 7 a refused path. No key, no browser, no login.
+Exit codes: 0 all read · 3 the ad is gone or closed · 6 a page that no longer
+states its number, states one and shows no card, or could not be read · 7 a
+refused path. No key, no browser, no login; 2 s between requests is ours.
+
+## What is not established
+
+- **What the 46 or so further addresses of the sitemap are** — none was opened.
+- **Whether «Eezy» always hides a client.** The four such ads read said
+  `confidential`; an ad for Eezy itself under that bare name would read the same.
+- **The English pages** — the site has an English front page; its listing was not read.

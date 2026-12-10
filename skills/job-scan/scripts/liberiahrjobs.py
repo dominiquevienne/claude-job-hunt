@@ -32,6 +32,7 @@ application e-mail or any contact.
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import datetime
+import html as html_mod
 import json
 import re
 import sys
@@ -119,6 +120,11 @@ def day(v):
     return m.group(1) if m else None
 
 
+def plain(v):
+    """The JSON-LD carries its text escaped («Legal &#038; Regulatory», «PSD Liberia (M/W) &#8211; …»)."""
+    return " ".join(html_mod.unescape(v).split()) or None if isinstance(v, str) else None
+
+
 def record(url, slug, page):
     jp = next(iter(postings(page)), None)
     if not isinstance(jp, dict) or not isinstance(jp.get("title"), str):
@@ -128,8 +134,8 @@ def record(url, slug, page):
     addr = loc.get("address") if isinstance(loc, dict) else None
     place = addr.get("addressLocality") if isinstance(addr, dict) else None
     return {"source": "liberiahrjobs", "country": "LR", "ledger_id": f"liberiahrjobs:{slug}", "id": slug, "url": url,
-            "title": jp["title"].strip(), "employer": label(jp.get("hiringOrganization")) or None,
-            "location": place if isinstance(place, str) and place.strip() else None,
+            "title": plain(jp["title"]), "employer": plain(label(jp.get("hiringOrganization"))),
+            "location": plain(place),
             "posted": day(jp.get("datePosted")), "closes": day(jp.get("validThrough"))}
 
 

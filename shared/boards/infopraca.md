@@ -14,6 +14,9 @@
 and the adverts are allowed. The apply link (`/candidate/…`), the sign-in pages and the employer
 packages are never asked for.
 
+**Terms of use:** <https://www.infopraca.pl/regulamin>, read 2026-12-10 13:28:02Z. Nothing on automated access, robots or
+copying the adverts.
+
 **The route:** `/praca` serves 18 cards a page, and **its list serves nothing beyond 10 000 cards, which
 it says nowhere**: walked whole, it ends at page 555 with about 4 800 stated adverts never shown. The
 page's own region filter (16 voivodeships and «zagranica», abroad) cuts the list into parts that are

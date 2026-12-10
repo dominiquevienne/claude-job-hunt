@@ -82,6 +82,9 @@ STREET_RE = re.compile(r"\b\d{1,4}[A-Za-z]?,?\s+[A-Z][\w'’-]*(?:\s+[A-Z][\w'�
                        r"(?:Street|St\.|Avenue|Ave\.|Road|Rd\.|Boulevard|Blvd\.|Lane|Drive|Highway)\b")
 LIST_RE = re.compile(r"new\s+ResourceSummaryList\s*\(")
 TOTAL_RE = re.compile(r'"TotalRecords"\s*:\s*(\d+)')
+# 2026-12-10: the host's firewall answers `/jobs` with HTTP 307, NO `Location`, and a page whose
+# script computes a cookie. The opener had nothing to follow: it is a challenge, not a move.
+CHALLENGE_RE = re.compile(r"sucuri_cloudproxy_js|Sucuri/Cloudproxy", re.I)
 STRIP_RE = re.compile(r"(?s)<style.*?</style>|<script.*?</script>")
 MID_RE = re.compile(r'<div id="home-mid">(.*?)</div>\s*<div', re.S)
 H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
@@ -124,9 +127,25 @@ def request(url):
         with _gated.urlopen(req, timeout=90) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
-        return e.code, ""
+        return e.code, refusal_body(e)
     except (urllib.error.URLError, OSError) as e:
         die(f"{url}: {type(e).__name__}: {e}")
+
+
+def refusal_body(e):
+    """What an HTTP error carried — its `Server` header and its first bytes — so that a challenge is told from a plain failure."""
+    try:
+        return f"{e.headers.get('Server') or ''}\n" + decode_body(e.read(20000), e.headers)[0]
+    except (AttributeError, OSError, ValueError):
+        return ""
+
+
+def challenged(url, code, body):
+    """Stop on the firewall's challenge and say that is what it is. Nothing here computes its cookie."""
+    if code != 200 and CHALLENGE_RE.search(body or ""):
+        die(f"{url}: HTTP {code} — the host's firewall (Sucuri) answered a JavaScript challenge page "
+            f"instead of the portal's page; it is not worked around. Nothing was read of the list: "
+            f"this says nothing about how many vacancies there are.", EXIT_PARTIAL)
 
 
 def th(n):
@@ -241,6 +260,7 @@ def record(it, stamp):
 def cmd_jobs(a):
     stamp = a.country_code.upper() if a.country_code else None
     code, body = request(LIST)
+    challenged(LIST, code, body)
     if code == 404:
         die(f"{LIST}: HTTP 404 — the page is gone", EXIT_GONE)
     if code == 500:
@@ -278,6 +298,7 @@ def cmd_ad(a):
     if parts.scheme != "https" or parts.netloc != HOST or not parts.path.startswith("/jobs/") or parts.query:
         die(f"--url {url}: a https://{HOST}/jobs/<slug> notice, without a query string")
     code, body = request(url)
+    challenged(url, code, body)
     if code == 404:
         die(f"{url}: HTTP 404 — the notice is gone", EXIT_GONE)
     if code != 200:
