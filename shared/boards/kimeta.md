@@ -5,6 +5,7 @@
 <!-- hosts: www.kimeta.de, kimeta.de -->
 <!-- script: kimeta.py -->
 <!-- countries: DE -->
+<!-- terms-read: no-clause · https://www.kimeta.de/Content/Downloads/AGB_kimeta.pdf · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: the rules CHANGED — a `Claude-User` group now opens `/` and refuses `/search` and `/display-job`. `kimeta.py jobs` read the 15 landing pages among the 41 pages the home page links: 75 cards shown of 345 904 the pages state (overlapping), 71 distinct (02:31:30–02:32:53Z). A SAMPLE by design.** Earlier: read 2026-10-06 — the rules refuse our path IN WRITING and the refusal is a blanket one: `User-agent: * / Disallow: /`, so `allowed=False`, `rule=/`, `kind=host-closed`, `group=*`, `certain=True`, and NO `Crawl-delay` is written because the file closes everything instead of pacing it. Borne 1 blocks every route including the browser, so nothing was retrieved. BOTH host forms were queried separately and BOTH were answered by `www.kimeta.de`, which the tool says itself, so the bare form's own file is UNREAD and this verdict is about `www.kimeta.de` · 2026-10-07 -->
 <!-- witness: none, and none possible by any route we may take — no body was fetched, so nothing is known of what this board publishes; and no rate was read, there being no `Crawl-delay` in a file that closes everything · 2026-10-07 -->
 
@@ -54,3 +55,11 @@ bought here is knowing WHICH host answered, not two independent verdicts.*
 
 **Run 2026-12-08: 75 cards shown, 71 distinct**, every one with title, employer, place, date and contract tags («Leiharbeit / Unbefristet / Festanstellung · Vollzeit»). The `url` is the card's `/display-job/…`, carried for a person to open and **never fetched** (the gate refuses it before the rules are even asked). `override_robots`, set by the user, remains the only door to the list. No `Crawl-delay` for us; 2 s are ours.
 
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+The only terms the site links are written for client companies. No automated means is named. § 7 (1) asks for kimeta's
+consent for any use of its programs, texts and databases outside its own portals:
+
+> «Jegliche Nutzung außerhalb des Portals kimeta.de sowie der „Meine Jobs“-Portale bedarf der ausdrücklichen Zustimmung von kimeta»

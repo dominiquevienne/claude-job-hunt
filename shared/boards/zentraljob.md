@@ -5,6 +5,7 @@
 <!-- hosts: www.zentraljob.ch -->
 <!-- script: zentraljob.py -->
 <!-- countries: CH -->
+<!-- terms-read: personal-use · https://www.ostjob.ch/nutzungsbedingungen · 2026-12-10 -->
 <!-- content: measured · **`zentraljob.py list`, 2026-12-10 13:02 UTC, exit 0: 150 opened of 1 880, 131 emitted, 19 gone (410)** · 2026-12-10 -->
 <!-- witness: the site stated 1 878 jobs at 08:14 UTC, its sitemap held 1 880 at 12:48 UTC · 2026-12-10 -->
 

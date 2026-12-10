@@ -14,6 +14,14 @@ SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, SCRIPTS)
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class PeruTrabajosEmitsOneRowPerOpenPostOfTheCallsItsHomePageLists(unittest.TestCase):
     """#2022. Specimens LIVE 2026-12-10 04:00–04:16Z, VERBATIM: a home card (call 79819) and one post block of
     each template — «Plazas disponibles … finaliza el» (384458) and «Vacantes … Plazo para postular» (380853,

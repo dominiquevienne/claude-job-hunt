@@ -5,6 +5,7 @@
 <!-- hosts: www.hellowork.com -->
 <!-- script: hellowork.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.hellowork-group.com/fr/legal/cgu-hellowork/ · 2026-12-10 -->
 <!-- terms: forbids-automation · § 9.2 · 2026-12-10 -->
 
 ## Refused in writing by the publisher

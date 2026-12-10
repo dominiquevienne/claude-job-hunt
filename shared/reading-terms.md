@@ -123,6 +123,36 @@ the reading without having to find the clause again:
 worked examples. A file that concludes without quoting is not applying this
 rule; it is repeating somebody's impression of a document.
 
+## Read them first, and say so on the card
+
+**The terms are read before the first listing page, not after the adapter.** On 2026-12-10 (#2273), reading them
+late stopped Jobbsafari, Pracomat, Sabbar, Wantedly and 518 with their scripts already written and their lists
+already fetched. `robots.txt` was open on all five.
+
+In this order, each as a command of its own, because pages queued behind the terms leave before anyone has read them:
+
+1. `robots.txt`, **comments included**: `allowed()` reads directives only, and FINN and academics.de refuse in a comment.
+2. The terms of use, at the address the site's own page links. Never compose it. Where there are separate terms for
+   employers and for jobseekers, read the jobseekers'.
+3. Only then the list.
+
+Every card carries the result in its header:
+
+    <!-- terms-read: <result> · <address read> · YYYY-MM-DD -->
+
+| Result | It means |
+| :-- | :-- |
+| `forbids-automation` | a clause names robots, scraping or automatic means: quote it on the card, and ship no script |
+| `competing-use` | a clause names robots or crawlers, and its whole prohibition is tied to one purpose, reproducing the service or building a similar one: quote it entire on the card, with the reading applied. Without that purpose in the clause itself it is `forbids-automation` |
+| `personal-use` | copying is limited to personal use, and nothing names automation |
+| `no-clause` | terms were read and hold neither |
+| `none-found` | the site links no terms; the address is the page that was searched |
+| `unreadable` | the terms exist and did not answer: read them in a tab before any script |
+
+This is not `terms:`, which is written only for a board the owner allows with a disclaimer (`shared/setup.md` §5j).
+Cards older than the rule are listed in `tests/terms-backlog.txt`, which may only shrink. `tests/test_terms_read.py`
+fails a new card without the line, and a script behind a clause that forbids it.
+
 ## The pass over what already shipped
 
 **Done 2026-09-02.** The search, so it can be repeated or faulted: all 67

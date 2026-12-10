@@ -14,6 +14,17 @@ jobinja.py jobs [--pages N | --all]      # vingt par page ; «N émis … le sit
 jobinja.py ad --url https://jobinja.ir/companies/<employeur>/jobs/<id>/<slug>
 ```
 
+**LE 10.12.2026, LE SITE NE SE LIT NI PAR NOTRE CLIENT NI DANS UN ONGLET (#2301).**
+- 12:59 UTC, notre client : `/jobs` répond 200 avec la page d'attente du CDN,
+  «&nbsp;Checking your browser before accessing the website...&nbsp;», 4 071 octets, aucune annonce.
+- 17:47:38 UTC, un onglet : `https://jobinja.ir/` affiche la même page, suivie de
+  «&nbsp;Please complete the security check before accessing the website.&nbsp;» Rien n'a été cliqué.
+
+Un défi visible dans l'onglet arrête aussi la route navigateur (Q40) : il n'y a
+donc pas de route de secours. `jobinja.py` nomme ce contrôle et s'arrête ; si le
+site le retire, l'adaptateur reprend sans changement. Une page qui a vraiment
+changé de forme garde son ancien message.
+
 **LE SEXE N'EST PAS PORTÉ — ET C'EST UN FAIT DE BOARD, ÉCRIT ICI UNE FOIS.**
 La page d'**annonce** imprime «جنسیت : زن» (sexe : femme) comme critère de
 recrutement. Le dépôt sert l'annonce et **ne propage pas le critère** (#183 —

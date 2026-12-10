@@ -1,24 +1,28 @@
-# Board measurement — Alwadifa-Maroc (`alwadifa-maroc.com`, Morocco): public competitions and private jobs, in Arabic — **42 offers in this month's sitemap, 40 a page on the public list, plain HTTP**
+# Board adapter — Alwadifa-Maroc (`alwadifa-maroc.com`, Morocco): public competitions and private jobs, in Arabic — **43 notices this month, 38 open calls, 5 lists of results set aside**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: alwadifa-maroc.com -->
-<!-- script: none -->
+<!-- script: alwadifa.py -->
 <!-- countries: MA -->
-<!-- content: measured · **the sitemap of December 2026 holds 42 offers; `/offre/public` (200, 08:23:46 UTC) gives 40 a page with a pager to 491; `/offre/index?page=1` and `?page=2` give 37 and 34 ids, none in common** · 2026-12-10 -->
-<!-- witness: the monthly sitemap's 42; the 491 pages go back to 2012 · 2026-12-10 -->
+<!-- terms-read: none-found · https://alwadifa-maroc.com/ · 2026-12-10 -->
+<!-- content: measured · **`alwadifa.py list --months 1`, exit 0: 43 notices of December 2026 opened, 38 emitted for 1 585 posts written in the titles, 5 results or lists of candidates set aside, 3 news addresses not opened** · 2026-12-10 -->
+<!-- witness: the monthly sitemap's 46 addresses: 43 notices and 3 news · 2026-12-10 -->
 
-**What it is:** A Moroccan site in Arabic, in no card and no issue before.
+**What it is:** a Moroccan site in Arabic that relays official competitions and some private jobs. `employer` is the institution; the site is the provenance.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**The terms:** none found. The home page links no terms and no legal page; its foot says «جميع الحقوق محفوظة» (all rights reserved).
 
-**Traps:**
-- **It republishes official notices**: name the institution, keep the site as provenance.
-- The monthly sitemap is the route: it dates the notices.
-- **One notice opens many posts**: the number is a field.
-- A block of popular notices repeats on every page: count each id once.
-- `JobPosting` gives `datePosted` and `validThrough`.
+```
+alwadifa.py list [--months N] [--max-age DAYS]
+```
 
-**Ticket:** #2214 (adapter).
+- **The title decides, not the `JobPosting`**: a list of admitted candidates and a final result carried one, while an open call for 20
+  veterinary technicians in the Emirates carried none. Without one, the closing date is read in the title.
+- **One notice opens many posts**: `posts` sums the numbers of the title. The same competition can be announced twice (81 posts in
+  Oujda, two notices), so the sum of `posts` is of notices, not of distinct posts.
+- The sitemap dates the notices; the 491 pages of the list go back to 2012 and are not walked.
 
-**Never:** an account, a CV or a job-seeker section, a contact.
+**Ticket:** #2214.
+
+**Never:** an account, a CV or a job-seeker section, an application form, a contact.

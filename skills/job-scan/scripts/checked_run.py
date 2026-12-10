@@ -75,6 +75,7 @@ import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
 from _contract import CLASSES, DEFAULT_SWEEP, check, classify, code, declared, sweeps  # noqa: E402
 from _decode import decode_body  # noqa: E402
 from _failure_report import write as write_report  # noqa: E402
+import _refusal  # noqa: E402
 from _refusal import CROSSED, EXIT_REFUSED, STOPPED  # noqa: E402
 from _robots import CROSSED_MARK  # noqa: E402
 
@@ -361,6 +362,36 @@ BROWSER_CONTRACT = {"fields": ("title", "url", "text")}
 BOARDS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "boards"))
 
 
+def tab(card, log=None, now=None, err=None, boards=None):
+    """Before the FIRST tab on a board (#2315): 0 when it may be opened, 9 when its publisher refuses automated access in
+    writing and the user has not acknowledged it. Either way the refusal is logged, so the scan report says it. No request."""
+    err = err or sys.stderr
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", card or "") or not os.path.exists(os.path.join(boards or BOARDS, card + ".md")):
+        err.write(f"TAB {card}: own_defect (exit {code('own_defect')}) — no card shared/boards/{card}.md: open nothing.\n")
+        return code("own_defect")
+    r = _refusal.declared(boards=boards).get(card)
+    if not r:
+        err.write(f"TAB {card}: may be opened — its card states no written refusal of automated access.\n")
+        return 0
+    may, line = _refusal.answer(r)
+    err.write(line + "\n")
+    out = 0 if may else EXIT_UNVERIFIED
+    err.write(f"TAB {card}: " + ("may be opened, in the user's name" if may else "OFF (exit 9) — open no tab on this site") + ".\n")
+    entry = {"at": (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"), "adapter": card + ".browser",
+             "site": None, "route": "browser", "command": "tab", "child_exit": None, "class": None, "records": 0, "empty_fields": [],
+             "contract": "declared", "verified": False, "unverified": True, "exit": out, "crossed" if may else "stopped": [line]}
+    log = log if log is not None else default_log()
+    try:
+        if not log:
+            raise OSError("no workspace resolved, JOB_HUNT_HOME unset")
+        os.makedirs(os.path.dirname(log), exist_ok=True)
+        with open(log, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        err.write(f"TAB {card}: this was NOT recorded ({exc}): say it in the report yourself.\n")
+    return out
+
+
 def browser(card, listed, title=None, url=None, text_chars=0, witness=None, status=None,
             antibot=False, mismatch=None, log=None, now=None, err=None, boards=None):
     """Check a browser sweep's contract on its FIRST advert; log it, report it; return the code.
@@ -475,6 +506,8 @@ def main(argv=None):
     d = sub.add_parser("disclaimers", help="the written refusals crossed since a date, for the scan report")
     d.add_argument("--since", required=True, metavar="YYYY-MM-DDTHH:MM:SSZ",
                    help="when the scan started, in UTC")
+    t = sub.add_parser("tab", help="before the first tab on a board: may it be opened? (a publisher's written refusal)")
+    t.add_argument("card", help="the card's slug, `shared/boards/<card>.md`")
     b = sub.add_parser("browser", help="a browser sweep: check the contract on its FIRST advert (#1398 T6)")
     b.add_argument("card", help="the card's slug, `shared/boards/<card>.md`")
     b.add_argument("--listed", type=int, required=True, help="adverts the list page showed")
@@ -491,6 +524,8 @@ def main(argv=None):
         if not os.path.exists(script) and os.path.exists(os.path.join(HERE, script)):
             script = os.path.join(HERE, script)
         return run(script, a.args, log=a.log)
+    if a.cmd == "tab":
+        return tab(a.card, log=a.log)
     if a.cmd == "browser":
         return browser(a.card, a.listed, a.title, a.url, a.text_chars, a.witness, a.status,
                        a.antibot, a.mismatch, log=a.log)

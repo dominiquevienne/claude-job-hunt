@@ -45,6 +45,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -68,6 +69,13 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer", "location", "posted"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "hosco", "host": "www.hosco.com", "by": "terms", "clause": "§ 4",
+           "says": "Use any data mining or similar data gathering and extraction methods in connection with the Services. "
+                   "Access or attempt to access the Services by any means other than the interface we provided or "
+                   "authorized.",
+           "at": "https://www.hosco.com/en/terms-and-conditions", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -78,6 +86,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
