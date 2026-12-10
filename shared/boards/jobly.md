@@ -10,6 +10,27 @@
 <!-- countries: FI -->
 <!-- content: measured · **`/tyopaikat` states «Tällä hetkellä meillä on 12 737 avointa työpaikkaa» (200, 157 914 B, 02:04 UTC); the sitemap index names two files (`?page=1` 1 879 027 B, 10 000 rows; `?page=2` 845 211 B, 4 511 rows) — 13 813 `/tyopaikka/<slug>-<id>` rows, 13 636 distinct ids (177 repeated across the files), lastmod 2023-04-14 … 2026-09-13, 831 other rows (articles, pages) set aside: 899 more than the listing states, the sitemap keeping expired advertisements** — read by the declared client, the guard on the exact path, ten seconds apart as the rules ask (`Crawl-delay: 10`, Drupal's default file of 2 281 B under `*`, refusing `/search/`, the account pages and `/node/*/apply-external`); the listing 20 cards a page, `?page=N` counted from zero, 40 read in 2 pages; the ad (57 833 B) a JSON-LD JobPosting with `employmentType` and `jobLocation` as lists and an empty `baseSalary`; **the body carries an AI summary and a «Lisätietoja työpaikasta» block naming the recruitment consultants with telephone and e-mail (one as Cloudflare's «[email protected]») — scrubbed** · 2026-09-14 -->
 <!-- witness: the listing's own «N avointa työpaikkaa», printed beside every walk of the list and beside the sitemap's count — «13 636 advertisement id(s) … the listing states 12 737 — 899 more in the sitemap than the listing states: the sitemap keeps expired advertisements; the two witnesses are never merged»; a page serving page 1's cards again exits 6, as does a 200 page without one card · 2026-09-14 -->
+<!-- terms: forbids-automation · the paragraph on rights · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on rights:
+
+> «käyttää manuaalisia tai automatisoituja ohjelmistoja, koneita, algoritmejä, hakurobotteja tai muunlaisia teknisiä apuvälineitä (mm. ”robot-”, ”spider”, ”scraper-” ja ”offline reader-” ohjelmistot) tiedonhakuun»
+
+In English: without the provider's prior written consent, users have no right to use manual or automated software, machines, algorithms, search robots or other technical aids (robot, spider, scraper and offline reader software among them) to retrieve information.
+
+<https://www.almamedia.fi/markkinapaikkaehdot/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The text is Alma Media's, for its marketplaces. The same script also reads CVOnline Hungary (`cvonline-hu.md`), which
+has another publisher and is not concerned.
+
+**Off by default.** Until the user writes `boards.jobly.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobly.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Jobly is Alma Media's job board — with Oikotie Työpaikat closed
 (`oikotie-tyopaikat.md`), the private generalist beside Duunitori
