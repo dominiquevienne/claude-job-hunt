@@ -726,7 +726,6 @@ subito.md
 successfactors.md
 sudancareers.md
 sudanjobsearch.md
-suk-rs.md
 suli.md
 superjob.md
 surinamevacatures.md
@@ -827,7 +826,6 @@ workday.md
 workforce-australia.md
 worki-mn.md
 worki.md
-workinfinland.md
 worklinkcy.md
 worknet-ge.md
 worknet-kr.md

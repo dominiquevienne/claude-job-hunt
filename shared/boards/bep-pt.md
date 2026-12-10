@@ -30,6 +30,14 @@ follow its pager. The page can show 10, 25 or 50 rows.
 - An advert has no address: cite its code (`OE202612/0089`).
 - «Fazer Login» and «Registar Organismo» are never clicked.
 
+## Why no script searches
+
+Read on 2026-12-10, 20:32:29–20:32:45Z, with plain GETs only; no form was sent.
+
+- The search posts a form that must carry `__VIEWSTATE`, a value the server issues with each page: it is not copied into a client.
+- The two linked lists, `Pesquisa_Resultados.aspx` and `ListaOfertasPRR.aspx`, carry no offer code when they are only read.
+- Over plain HTTP there remain the 5 latest offers of `/default.aspx`. The tab stays the route.
+
 **Ticket:** #2142 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.
