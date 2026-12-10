@@ -27,7 +27,8 @@ REFUSALS = {
                      "# Subito.it has given such permission can be accepted.\nUser-agent: *\n",
     "betterteam": "# If you are crawling our site for another purpose, please email someone@example.org\nUser-agent: *\nAllow: /\n",
     "german": "# Eine automatisierte Abfrage der Website ist ohne ausdrückliche Einwilligung unzulässig.\nUser-agent: *\n",
-    "norwegian": "# Bruk av roboter er ikke tillatt uten samtykke.\nUser-agent: *\n",
+    "norwegian": "# Bruk av roboter er ikke tillatt.\nUser-agent: *\n",
+    "norwegian, a condition": "# Ingen roboter uten skriftlig samtykke.\nUser-agent: *\n",
     "after a directive": "User-agent: *  # robots are not allowed without permission\nDisallow:\n",
 }
 NOT_REFUSALS = {
