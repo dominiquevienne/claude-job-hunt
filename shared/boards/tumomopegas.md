@@ -10,6 +10,26 @@
 <!-- content: measured · **rules read (1 048 B): `User-Agent: *` — `Disallow: /files/files/` only; a dozen scrapers refused by name (Zealbot, WebStripper, Teleport …), none of ours; no Crawl-delay. The root (200, 156 546 B) is the engine's front (categories, departments, `/rss/`); `/todos-los-empleos/` (200, 83 142 B) prints «37 Empleos» and ten `title-job-list` cards — `<a id="listing_<id>">`, the employer a `/company/<id>/<slug>/` link (empty name on two cards), «dd.mm.yyyy», «City, DPT» — with a `?searchId=…&page=2` pager; `?page=N` alone is honoured: 4 pages, 10 + 10 + 10 + 7 = 37, equal; the per-page selector is a POST form, not sent; `/rss/` (200, 16 191 B) the ten newest; the ad (200, 62 594 B) `<h1>`, the employer link, then `<h3>Label:</h3><div class="displayField">` — ID Oferta, Ciudad, Rango Salarial («Salario Negociable»), Vistas, Tipo de contrato, Publicado, Categorías, Descripción del puesto — no JSON-LD JobPosting (MonetaryAmount fragments only); the 37 live cards date from 2026-09-04 back to 2021-06-02: a small board that keeps old ads; `tumomopegas.py list` on the day: «37 emitted from 4 page(s), the site states 37 — equal»** · 2026-09-16 -->
 <!-- witness: the list's own «37 Empleos», printed on the server and read by `tumomopegas.py list` beside the walk; 10 + 10 + 10 + 7 = 37 on the day, equal · 2026-09-16 -->
 <!-- route: http · 37 · 2026-09-16 -->
+<!-- terms: forbids-automation · the paragraph before § 6 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph before § 6:
+
+> «Sin nuestra autorización escrita, está completamente prohibida la recopilación de anuncios, información de usuarios, copiar ni pegar nuestro contenido, realizar copias parciales o completas citando o no la fuente»
+
+In English: without our written authorisation, collecting adverts or users' information, copying or pasting our content, and making partial or complete copies, with or without naming the source, are completely forbidden.
+
+<https://tumomopegas.com/terminos-de-uso/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names no robot: it names the act a sweep performs, and the doubt is read prudently.
+
+**Off by default.** Until the user writes `boards.tumomopegas.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `tumomopegas.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **2026-12-10 (#2167) — an ad posted more than 60 days ago is no longer emitted** (`--max-age`), only
 counted: the board writes no closing date. The shortfall against the site's count is judged on the
