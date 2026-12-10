@@ -46848,7 +46848,7 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
 
     @classmethod
     def _liste(cls, slugs, enonce=3):
-        liens = "".join('<a href="/tr/jobs/%s">x</a>' % s for s in slugs)
+        liens = "".join('<a href="%s/jobs/%s">x</a>' % (cls.B, s) for s in slugs)
         compte = ('<span class="result-count">Showing 1 – %d of %d results</span>'
                   % (len(slugs), enonce)) if enonce else ""
         pager = '<a href="?page=2">2</a><a href="?page=3">3</a>'
@@ -46860,7 +46860,7 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         corps = ""
         for slug, date in items:
             corps += ("<item><title><![CDATA[%s]]></title>"
-                      "<link>%s/tr/jobs/%s</link><guid>%s/tr/jobs/%s</guid>"
+                      "<link>%s/jobs/%s</link><guid>%s/jobs/%s</guid>"
                       "<pubDate>%s</pubDate>"
                       "<description><![CDATA[Un texte.]]></description></item>"
                       % (slug.title(), cls.B, slug, cls.B, slug, date))
@@ -46914,13 +46914,13 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
     def _pages(self, enonce=3, clampe=True, **kw):
         """Pager: {staff, nail}. Flux: {barber, staff}. Union: 3, intersection 1."""
         p1 = self._liste(["staff", "nail"], enonce=enonce)
-        p = {self.B + "/tr/jobs": p1,
-             self.B + "/tr/jobs?page=2": p1 if clampe else self._liste(["autre"], enonce=enonce),
-             self.B + "/tr/feed/jobs": self._flux([
+        p = {self.B + "/jobs": p1,
+             self.B + "/jobs?page=2": p1 if clampe else self._liste(["autre"], enonce=enonce),
+             self.B + "/feed/jobs": self._flux([
                  ("barber", "Tue, 10 Mar 2026 13:47:50 +0200"),
                  ("staff", "Tue, 10 Mar 2026 10:00:00 +0200")])}
         for s in ("staff", "nail", "barber", "autre"):
-            p[self.B + "/tr/jobs/" + s] = self._advert(titre=s.title(), **kw)
+            p[self.B + "/jobs/" + s] = self._advert(titre=s.title(), **kw)
         return p
 
     def test_the_union_of_a_clamped_pager_and_a_feed_matches_the_stated_total(self):
@@ -46941,12 +46941,12 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         """**Et c'est la perte que l'union evite — muette autrement.**"""
         mod = self._mod()
         pages = self._pages()
-        pages[self.B + "/tr/feed/jobs"] = self._flux([])          # pager seul
+        pages[self.B + "/feed/jobs"] = self._flux([])          # pager seul
         rc, lignes, err, _d = self._run(mod, pages)
         self.assertEqual(rc, 0, err)
         self.assertNotIn("barber", {r["id"] for r in lignes})
         pages = self._pages()
-        pages[self.B + "/tr/jobs"] = self._liste([], enonce=3)    # flux seul
+        pages[self.B + "/jobs"] = self._liste([], enonce=3)    # flux seul
         rc, lignes, err, _d = self._run(mod, pages)
         self.assertEqual(rc, mod.EXIT_PARTIAL)                    # page 1 vide : pas un board vide
         self.assertIn("not an empty board", err)
@@ -46966,11 +46966,12 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
         self.assertEqual(rc, 0, err)
         self.assertIn("THE PAGER IS CLAMPED", err)
         self.assertEqual(len([u for u in demandes if "page=2" in u]), 1)
-        # et s'il avance, le run DIT que la marche est devenue incomplete
-        rc, lignes, err, _d = self._run(mod, self._pages(clampe=False))
+        # et s'il avance, la marche le SUIT jusqu'au total annonce (#2163, 2026-12-10)
+        rc, lignes, err, demandes = self._run(mod, self._pages(clampe=False))
         self.assertEqual(rc, 0, err)
-        self.assertIn("pager ADVANCED", err)
-        self.assertIn("now incomplete", err)
+        self.assertIn("the pager advanced and was walked", err)
+        self.assertIn("autre", {r["id"] for r in lignes})
+        self.assertNotIn(self.B + "/jobs?page=3", demandes, "le total annonce est atteint")
 
     def test_a_currency_without_an_amount_is_carried_as_nothing_but_counted(self):
         """**Une monnaie sans valeur n'est pas un salaire&nbsp;: c'est un gabarit.**
