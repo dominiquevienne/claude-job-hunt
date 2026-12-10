@@ -17,10 +17,15 @@ EACH ADVERT IS OPENED. The card is not enough: most cards state no closing date 
 often 30 days after the posting while the text says sooner. Two dates are read: the board's field and the
 date the text labels as its deadline. **Either one past = closed.** `closes` is the earlier of the two.
 
-THE STOP: the list is in order of posting date, newest first. `--full` walks it until a page where every card
+THE STOP: the list is in order of posting date, newest first: 225 pages read on 2026-12-10, 4 499 cards back to
+2026-09-06, not one newer than the card before it, and no featured row. `--full` walks it until a page where every card
 was posted before the `--max-age` cut and none states a closing date still to come. An advert behind that
 page with a later closing date is missed: the run line says so and counts the cards found out of order.
-The default reads a declared sample of 5 pages: one request per advert, about 50 new adverts a day.
+The default reads a declared sample of 5 pages: one request per advert, 2 767 adverts in 60 days that day.
+
+REPOSTS: those 2 767 adverts carry 1 350 distinct titles; the board reposts in bulk, mostly on Sundays, with a
+new id and a new date. So a recent date is not proof of a recent vacancy. And no card showed a closing date
+already past: an undated card can be one whose date has passed.
 
 ARCHIVED: the board writes «(Archived Vacancy)» in the advert page's `<title>`. Such an advert is counted.
 Not emitted either, and counted: tenders and calls, sales of CVs, scholarships and awards.
@@ -205,7 +210,7 @@ def openings(title):
 
 
 def aside(title):
-    return next((name for name, pattern in ASIDE if pattern.search(title)), None)
+    return next((name for name, pattern in ASIDE if pattern.search(title.replace("_", " "))), None)
 
 
 def record(card, ad, closes_board, closes_text):

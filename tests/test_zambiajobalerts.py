@@ -212,7 +212,7 @@ class ZambiaJobAlertsEmitsOpenAdvertsAndCountsTheArchivedAndTheClosedApart(unitt
         mod = self._mod()
         for t in ("INVITATION TO TENDER", "REQUEST FOR EXPRESSIONS OF INTEREST FOR CONSULTANCY", "Tender: Beverage Manufacturing Partner – Zambia",
                   "TNC Zambia Prequalification of Suppliers 2026-2028", "Registration of Suppliers of Goods and Services for 2027-2028",
-                  "Preferred Supplier Listing 2027-2028"):
+                  "Preferred Supplier Listing 2027-2028", "Splash RFQ_Lease of Two (2) 4×4 Double Cab Pick-Up"):
             self.assertEqual(mod.aside(t), "tenders and calls", t)
         for t in ("Get yourself a Professional CV K23", "Professional CV Writing Services K23", "Just imagine to get a CV at K23 and apply for a job"):
             self.assertEqual(mod.aside(t), "CV sales and job-seekers", t)
