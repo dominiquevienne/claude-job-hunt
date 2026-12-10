@@ -18,9 +18,9 @@ GET /JobSeeker/ViewJobDetails/<id>?orgId=&jobId=   → one advertisement
 ## 1 506 of 1 511 have closed. Five are live.
 
 That is the number that matters, and the board marks it itself: every card
-carries `portal-job-card--live` or `portal-job-card--expired`. **`--live`
-returns the five.** Without it the count is accurate and 99.7% of it is dead —
-a figure worth saying rather than leaving in a ledger.
+carries `portal-job-card--live` or `portal-job-card--expired`. **Only the
+live ones are emitted, since #2168**: on 2026-12-10, 2 of 1 546; the closed ones are
+counted on the run line.
 
 ## The page's own counter contradicts the page's own cards
 

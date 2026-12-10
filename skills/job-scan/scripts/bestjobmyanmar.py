@@ -105,6 +105,11 @@ PAIR_RE = re.compile(r'<span class="row_label">(.*?)</span>\s*<span class="row_v
 # **Un motif qui deborde ne rend pas moins, il rend faux, et il abime un AUTRE
 # champ que celui qu'on croyait corriger.** On lit donc les deux `<span>` que le
 # site pose lui-meme, et rien d'autre.
+# The site was rebuilt (read 2026-12-10, #2262): the labelled pairs are now `el-title` / `el-content`
+# blocks, the employer stands alone under the title, and the workplace has an icon for label.
+NEW_PAIR_RE = re.compile(r'<div class="el-title[^"]*">([^<]*:)</div>\s*<div class="el-content[^"]*">(.*?)</div>', re.S)
+EMPLOYER_RE = re.compile(r'</h1>\s*<div class="uk-panel uk-text-secondary[^"]*">(.*?)</div>', re.S)
+PLACE_RE = re.compile(r'uk-icon="icon: location;"></span>\s*</div>\s*<div class="[^"]*">\s*<h3 class="el-title[^"]*">(.*?)</h3>', re.S)
 PRICE_RE = re.compile(r"<span class='price_val'>(.*?)</span>(?:\s*<span class='price_unit'>(.*?)</span>)?", re.S)
 # Le conteneur nomme la nature du champ : `row_gender`, `row_industry`, `price_wrap`…
 GENDER_RE = re.compile(r'class="[^"]*row_gender[^"]*"', re.S)
@@ -198,6 +203,14 @@ def fields_of(markup):
         k = (text(lab) or "").rstrip(":").strip()
         if k and k not in out:
             out[k] = text(val)
+    for lab, val in NEW_PAIR_RE.findall(markup or ""):
+        k = (text(lab) or "").rstrip(":").strip()
+        if k and k not in out:
+            out[k] = text(val)
+    for k, rx in (("Name", EMPLOYER_RE), ("Workplace", PLACE_RE)):
+        m = rx.search(markup or "")
+        if m and not out.get(k):
+            out[k] = text(m.group(1))
     m = PRICE_RE.search(markup or "")
     if m:
         out["__salary__"] = " ".join(x for x in (text(m.group(1)), text(m.group(2))) if x) or None
@@ -244,7 +257,7 @@ def cmd_jobs(a):
     if not items:
         die(f"{url}: 200 but no <item> — the feed changed shape; not an empty board", EXIT_PARTIAL)
 
-    rows, seen, manques = [], set(), 0
+    rows, seen, manques, unread = [], set(), 0, 0
     for it in items:
         if a.max and len(rows) >= a.max:
             break
@@ -257,7 +270,10 @@ def cmd_jobs(a):
             manques += 1
             note(f"{it['link']}: HTTP {c} — advert skipped")
             continue
-        rows.append(record(it, fields_of(page), bool(GENDER_RE.search(page)), stamp))
+        f = fields_of(page)
+        # an advert page that names no employer and no labelled field is a page this reader no longer knows
+        unread += not (f.get("Name") or f.get("Work Type"))
+        rows.append(record(it, f, bool(GENDER_RE.search(page)) or "Gender" in f, stamp))
 
     for r in rows:
         print(json.dumps(r, ensure_ascii=False))
@@ -272,6 +288,8 @@ def cmd_jobs(a):
         note(f"gender withheld and named on {withheld} of {emis} advert(s) (#183); the rest print none.")
     if stamp:
         note(f"country {stamp} is the user's stamp — no record states one.")
+    if rows and unread == emis:
+        die(f"none of the {emis} advert page(s) gave an employer or a work type — the page changed shape", EXIT_PARTIAL)
     if not plafonne and not manques and emis != stated:
         die(f"{emis} emitted against {stated} stated by the feed — {abs(stated-emis)} unaccounted", EXIT_PARTIAL)
 

@@ -15,9 +15,15 @@ list. `jobup.py`, which knows, exits 5 and calls `clear()` so the fact is said o
 
 THE HOST IS NAMED, NEVER THE ADDRESS. An address can carry a key or a token, and this line
 travels with stderr into the failure reports that users may publish.
+
+A RELATIVE DATE COUNTS FROM THE PAGE, NOT FROM THE READING. «2 hours ago» on a page 88 h
+old is three days and a half (naydizdes, #2197). `produced()` says when the last page read
+was made, and `estimated_date()` counts from there.
 """
 
 import atexit
+import datetime
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -51,6 +57,39 @@ def record(host, headers):
     _READS.append((host or "?", state["age_s"], state["served_from"] == "edge"))
 
 
+def produced(now=None):
+    """When the last page read was made, or `None` when a cache gives no age. #2197.
+
+    An answer from the origin was made now. So was a page no opener saw: a bench that
+    replaces the reader hands its own page over."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    if not _READS:
+        return now
+    _host, age, cached = _READS[-1]
+    if age is None and cached:
+        return None
+    return now - datetime.timedelta(seconds=age or 0)
+
+
+_AGO = re.compile(r"(?i)^\s*(?:(an?|\d+)\s+(minute|hour|day)s?\s+ago|(today|yesterday))\s*$")
+
+
+def estimated_date(text, made):
+    """The day an English relative date means on a page made at `made`, or `None`.
+
+    Good to about a day, because «3 days ago» is itself rounded. «Last week» and longer
+    are not turned into a day."""
+    m = _AGO.match(text or "")
+    if not m or made is None:
+        return None
+    if m.group(3):
+        back = datetime.timedelta(days=m.group(3).lower() == "yesterday")
+    else:
+        n = 1 if m.group(1).lower() in ("a", "an") else int(m.group(1))
+        back = datetime.timedelta(**{m.group(2).lower() + "s": n})
+    return (made - back).date().isoformat()
+
+
 def clear():
     """Forget the reads: the caller has said their age itself."""
     _READS.clear()
@@ -71,7 +110,8 @@ def lines(reads):
             f"[cache age] {host}: {len(old)} of {len(ages)} page(s) read came from a "
             f"cache more than {MAX_AGE // 3600} h old, the oldest {max(old) / 3600.0:.1f} h. "
             f"In reading order: {', '.join(said[:SHOWN])}{more}. A page that old lacks "
-            f"whatever was published since; the rows it gave are not wrong for that.")
+            f"whatever was published since, and a date it writes as «2 hours ago» counts "
+            f"from when it was made.")
     return out
 
 

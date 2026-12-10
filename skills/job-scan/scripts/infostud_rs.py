@@ -40,6 +40,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "poslovi.infostud.com"
@@ -60,6 +61,13 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "loc
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "infostud-rs", "host": "poslovi.infostud.com", "by": "terms", "clause": "«Smernice», the list of what is not allowed",
+           "says": "bilo koje automatsko korišćenje sistema, kao što je, ali ne ograničavajući se na korišćenje skripti za "
+                   "slanje slika ili video zapisa",
+           "means": "any automated use of the system, such as, but not limited to, using scripts to send pictures or videos",
+           "at": "https://nalog.infostud.com/privatnost-uslovi#uslovi-koriscenja", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -70,6 +78,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

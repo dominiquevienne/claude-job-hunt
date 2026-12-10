@@ -1,45 +1,49 @@
-# Board measurement — Jobs.com.gh (`www.jobs.com.gh`, Ghana): «6157 Job Vacancies Today»; the pager is a WordPress `admin-ajax` POST carrying a nonce, so no script; a declared tab SAMPLE of 130 (#2013)
+# Board adapter — Jobs.com.gh (`jobs.com.gh`, Ghana): shipped as `jobs_com_gh.py` — **the site's own public job route: 311 adverts emitted of the 311 it states, in 16 requests; the route drops most adverts on their closing day**
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-10 -->
 
-<!-- hosts: www.jobs.com.gh, jobs.com.gh -->
-<!-- script: none -->
-<!-- route: browser · 130 · 2026-12-09 -->
+<!-- hosts: jobs.com.gh, www.jobs.com.gh -->
+<!-- script: jobs_com_gh.py -->
 <!-- countries: GH -->
-<!-- content: measured · **SAMPLE, not the board: one tab, 2026-12-09, ended before 16:57:23 UTC, `/jobs-listing/` rendered with no challenge and no sign-in, 13 adverts; the site's pager clicked from «2» to «10» (the first a real click, then `click()` on the site's own page numbers, 1.5 s pause) — «1 - 13» … «118 - 130 Jobs», 130 distinct `/job/<slug>/` out of the «6157 Job Vacancies Today» the page stated (6147 by the end of the walk); the site's selection (its «recent» order), never the whole board** · 2026-12-09 -->
-<!-- witness: the board's own «6157 Job Vacancies Today» on `/jobs-listing/` · 2026-12-09 -->
+<!-- terms-read: personal-use · https://jobs.com.gh/terms-and-conditions/ · 2026-12-10 -->
+<!-- content: measured · **`jobs_com_gh.py list` (default), 2026-12-10 08:17:33–08:18:07Z, exit 0: 16 pages, 311 distinct adverts, 311 emitted, 0 past their deadline, 0 unread** · 2026-12-10 -->
+<!-- witness: the route's own `total_found`, 311 at 08:17Z (312 at 08:12Z) · 2026-12-10 -->
 
-**What it is:** a Ghanaian job board, formerly GhanaCareers, named in search results. It runs on
-WordPress with the WP JobSearch plugin.
+**What it is:** a Ghanaian job board, formerly GhanaCareers, on WordPress with the WP JobSearch plugin.
 
-**Rules and transport (2026-12-09, `bin/fetch-body.py`, Claude-User):** the guard was taken on each
-exact path in a separate step. **`robots.txt` names ClaudeBot and refuses it; Claude-User has no group
-of its own and falls under `*`, which allows `/` and `/jobs-listing/`.** Every route on this card is
-taken under `*`, as Claude-User. `/` returned 200, 218 011 B, at 16:53:55Z, and `/jobs-listing/`
-returned 200, 343 909 B, at 16:54:09Z. It shows **13 adverts `/job/<slug>/`** server-rendered, with
-«Job Vacancies Here: 1 - 13 Jobs». There is no challenge.
+**The rules:** `robots.txt` names ClaudeBot and refuses it. Claude-User is not named and falls under `*`, which allows the route, its
+`?page=N` included. It refuses `?job_page=`, `?ajax_filter=`, `?sort-by=` and `/search/`. We present ourselves as Claude-User.
+2 s between requests.
 
-**Why it is not a script.** The page and `wp-content/plugins/wp-jobsearch/js/job-functions.js`
-(guard `*`, 200, 35 849 B, 16:55:21Z) were read in read-only mode, and nothing was sent. The page
-numbers carry `href="javascript:void(0)"` and
-`onclick="jobsearch_job_pagenation_ajax('job_page','2','7002','false','')"`. That function sets the
-page and calls `jobsearch_job_content_load()`, which POSTs to `admin-ajax.php` with
-**`action=jobsearch_jobs_content&_nonce=` + `jobsearch_comon_script_vars.nonce`**, a nonce printed in
-the page. A token, so the stop rule of 08.12 applies. The `?ajax_filter=true&job_page=N…` address is
-written afterwards by `history.pushState`; it is not a link of the page, and **it is never loaded
-outside the tab**.
+**The route:** `https://jobs.com.gh/wp-json/ghanacareers/v1/jobs`, plain GET, no key. The site's pages link `/wp-json/`, and that index names
+the route. **The index declares no argument for it.** The paging comes from the answer, which writes `page`, `per_page` (20),
+`total_found` and `total_pages`: page 1 is read, then `?page=2` up to the stated `total_pages`. The owner's pilot authorised this
+route on 2026-12-10. A 401, a 403 or an answer that asks for a value stops the run.
 
-**The tab sample (recipe validated by the pilot, 2026-12-09):** one real tab, `navigate` to
-`/jobs-listing/` (the list renders without a click). Then **9 page changes, no more**, from «2» to
-«10». The first was a real click on «2», the next 8 `click()` on the site's own page number, each
-followed by a wait for «Job Vacancies Here» to change and a 1.5 s pause. Each page showed 13 adverts:
-«14 - 26» … «118 - 130 Jobs». **130 distinct `/job/<slug>/`, no repeat.** No advert was opened, and no
-advert link carried `target=_blank`.
+**The list can move under the walk.** At 08:16:34Z page 1 stated 312 and the walk read 311 distinct adverts: one had been withdrawn on
+the way. A withdrawal shifts the rows and can hide another advert. So when the count differs, or the total moves, the route is
+read once more, and the run exits 6 if it still differs.
 
-**Open, not explained:** the pager offers 603 pages, and 603 × 13 = 7 839, more than the stated 6157;
-the `pushState` address reads `per-page=10`. Which figure counts open adverts is not established.
+**The date:** `deadline` decides; a past one is counted, never emitted. **The route drops most adverts on their closing day:** of the 21 adverts
+closing on 2026-12-10 that the site's own lists showed at 08:00Z, it served 1 at 08:12Z. Apply before the last day. An advert
+without a deadline is kept 60 days from `posted_date`; on 2026-12-10 there was none. 10 of the 311 have a deadline in 2028 or
+later, up to 2050-12-10, emitted as written.
 
-**Sample 130 of 6157, the site's selection, not the board.**
+**Checked against the site's lists:** 168 adverts were both on the 64 list pages (08:00:41–08:03:02Z) and in the route (08:12:31–08:14Z), with
+the same deadline on all 168. The 20 that only the lists showed all closed that day.
 
-**Never:** an advert page, `/register/candidate/`, `/user-dashboard/`, `/cv-builder/`, any
-`admin-ajax.php` call, any `?job_page=` address by URL.
+**The employer:** about half the adverts (152 of 311) are posted by the site's own accounts («Ghana Recruiter», «Ghana Employer», «Jobs.com GH
+Recruiter», «Confidential»). `employer` is then null and `posted_by` names the account. The title often gives the real one
+(«… at Techbridge University College»); it is not parsed out.
+
+**The record:** id, title, URL, employer, `posted_by`, place, category, job type, posting date, closing date. **The two descriptions are never
+emitted**: they hold names and e-mails. `url` is the route's `application_url`, the advert's page on this host; a row that
+writes anything else there is not read and the run exits 6. An e-mail or a phone number typed into a title or a company would
+be removed and declared in `withheld_fields`; none was on 2026-12-10.
+
+**The lists' pager is not a route:** an `admin-ajax.php` POST with a nonce printed in the page, which then shows the refused `?job_page=`.
+
+**Not established:** what «6157 Job Vacancies Today», printed on `/jobs-listing/`, counts. The route gives 311 and the lists show closed
+adverts too.
+
+**Never:** `/register/candidate/`, `/user-dashboard/`, `/cv-builder/`, any `admin-ajax.php` call, any `?job_page=` address.

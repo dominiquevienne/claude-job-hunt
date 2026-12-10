@@ -80,6 +80,7 @@ import urllib.parse
 import urllib.request
 
 from _decode import decode_body
+from _open import Open, add_max_age, today_utc
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
@@ -313,7 +314,8 @@ def du_flux():
     return slugs, dates
 
 
-def cmd_jobs(a):
+def cmd_jobs(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)    # the list keeps adverts past their own `validThrough` (#2163)
     if a.max is not None and a.max < 0:
         die("--max: a count, or 0 for every advert the two enumerators name")
     stamp = a.country_code.upper() if a.country_code else None
@@ -366,6 +368,8 @@ def cmd_jobs(a):
             note(f"{slug}: no ld+json block declaring \"@type\":\"JobPosting\" (the page carries three)")
             continue
         r = record(slug, ld, flux_dates.get(slug), origine[slug], stamp)
+        if not o.keep(r["valid_through"], r["posted"] or r["feed_published"]):
+            continue
         if r["posted"] and r["feed_published"] and r["posted"][:10] != r["feed_published"][:10]:
             desaccords += 1
         if r["salary_currency_without_amount"]:
@@ -377,7 +381,8 @@ def cmd_jobs(a):
     note(f"{th(len(rows))} emitted"
          + (f", {th(manques)} unreachable" if manques else "")
          + (f", {th(sans_ld)} carrying no JobPosting block" if sans_ld else "")
-         + (" — stopped by --max." if plafonne else " — every advert the two enumerators name."))
+         + (" — stopped by --max." if plafonne else " — out of every advert the two enumerators name."))
+    note(o.said())
     if desaccords:
         note(f"**{th(desaccords)} advert(s) carry two dates that DISAGREE** — the advert's own"
              f" `datePosted` against the feed's `pubDate`, five months apart on the first one"
@@ -391,8 +396,8 @@ def cmd_jobs(a):
              f" emitting it would declare a figure the board never published.")
     if plafonne:
         note("stopped by --max, so nothing above describes what the board holds beyond this cap.")
-    elif len(rows) + manques + sans_ld != len(union):
-        die(f"{len(rows)} + {manques} + {sans_ld} != {len(union)} enumerated"
+    elif len(rows) + manques + sans_ld + o.closed + o.old != len(union):
+        die(f"{len(rows)} + {manques} + {sans_ld} + {o.closed + o.old} set aside != {len(union)} enumerated"
             f" — advert(s) dropped in silence", EXIT_PARTIAL)
     if stamp:
         note(f"country {stamp} is the user's stamp.")
@@ -409,6 +414,7 @@ def main(argv=None):
                    help="STAMP a country on every record (the board states none)")
     j.add_argument("--max", type=int, default=0,
                    help="stop after N adverts (0 = every advert the enumerators name)")
+    add_max_age(j)
     j.add_argument("--no-clamp-check", dest="no_clamp_check", action="store_true",
                    help="skip the one extra request that proves the pager does not advance")
     j.set_defaults(fn=cmd_jobs)

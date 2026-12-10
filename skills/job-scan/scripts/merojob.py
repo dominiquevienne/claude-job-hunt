@@ -4,6 +4,17 @@
     merojob.py list [--since YYYY-MM-DD] [--live] [--fetch] [--limit N]
     merojob.py ad --url https://merojob.com/<slug>
 
+THE LIST IS THE SITE'S OWN JOB LIST, AND THE SITEMAP IS ONLY THE FALLBACK (#2196)
+
+The sitemap file is cached for up to 7 days: on 2026-12-10 it was 73 h old, ended on
+12-04, and lacked six advertisements out of six taken from the home page. The site's pages
+fill themselves from `https://api.merojob.com/api/v1/jobs/?page=1&page_size=50`, anonymously
+and without a key: 379 advertisements stated, newest first, one of them two minutes old.
+
+**It answers what the employer asked the site to hide.** `offered_salary` is filled on 37
+rows of 50 whose `hide_salary` is true: such a salary is never emitted. `org_name` and the
+prose are never emitted either; `client_name` is the name the site displays.
+
 THE INDEX IS ON ONE HOST AND EVERY CHILD ON ANOTHER
 
     https://merojob.com/sitemap.xml            the index
@@ -59,6 +70,9 @@ reads exactly the wrong end. *`--limit` is for a cheap smoke test and says so on
 every run; a reader who wants a picture of the board must spread, not truncate —
 the two ends are the two worst sampling points.*
 
+The three sections above describe the sitemap, hence the fallback. On the API list, the
+newest come first and every row carries its dates.
+
 SHAPES, READ BEFORE THIS FILE WAS WRITTEN
 
     employmentType   a LIST — ["FULL_TIME"] — a string on kumarijob.com
@@ -93,6 +107,8 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 BASE = "https://merojob.com"
 # **Named, never globbed**, and its host differs from the index's on purpose.
 JOBS = "https://sg.merojob.com/sitemap-job_post-1.xml.gz"
+API = "https://api.merojob.com/api/v1/jobs/?page={page}&page_size=50"
+MAX_PAGES = 40              # 8 pages on 2026-12-10; a pager that never ends stops here
 TENDERS = "https://sg.merojob.com/sitemap-tender_post-1.xml.gz"
 TENDER_PREFIX = "/etender/"
 
@@ -145,7 +161,9 @@ def get(url, binary=False):
     _PACE.wait()
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9",
+        # The list answers 406 to a request that does not accept JSON.
+        "Accept": ("application/json" if url.startswith(API.split("?")[0]) else
+                   "text/html,application/xhtml+xml,application/xml;q=0.9"),
         "Accept-Language": "en-GB,en;q=0.9",
     })
     try:
@@ -235,6 +253,96 @@ def entries():
     return rows
 
 
+def api_card(r):
+    """One row of the site's list, or `None` when it names no advertisement."""
+    slug = (r.get("slug") or "").strip("/")
+    if not slug or "/" in slug or r.get("status") not in (None, "Published"):
+        return None
+    client = r.get("client") if isinstance(r.get("client"), dict) else {}
+    places = [p.get("address") for p in r.get("job_locations") or []
+              if isinstance(p, dict) and p.get("address")]
+    out = {
+        "id": "merojob:" + slug, "url": f"{BASE}/{slug}",
+        "title": unescape2(r.get("title")),
+        "employer": unescape2(client.get("client_name")),
+        "town": unescape2(" · ".join(places)) if places else None,
+        "country": "Nepal",
+        "posted": (r.get("posted_date") or r.get("posted_at") or "")[:10] or None,
+        "valid_through": (r.get("deadline") or "")[:10] or None,
+        "employment_type": one(r.get("available_for")),
+    }
+    pay = r.get("offered_salary") if isinstance(r.get("offered_salary"), dict) else {}
+    if pay.get("minimum") or pay.get("maximum"):
+        if r.get("hide_salary") is False:
+            out.update(salary_min=pay.get("minimum"), salary_max=pay.get("maximum"),
+                       salary_currency=pay.get("currency"), salary_unit=pay.get("unit"))
+        else:               # hidden, or not said to be shown: the employer's choice stands
+            out["salary_hidden_by_employer"] = True
+    return out
+
+
+def api_entries():
+    """`(rows, stated total, whole)` from the site's list; `None` when page 1 is unusable."""
+    rows, seen, total = [], set(), None
+    for n in range(1, MAX_PAGES + 1):
+        code, body = get(API.format(page=n))
+        try:
+            d = json.loads(body) if code == 200 else None
+        except ValueError:
+            d = None
+        if not isinstance(d, dict) or not isinstance(d.get("results"), list):
+            if n == 1:
+                note(f"the site's own list did not answer as expected (code {code}).")
+                return None
+            note(f"page {n} of the site's list could not be read (code {code}); the "
+                 f"{len(rows)} rows before it are good.")
+            return rows, total, False
+        if n == 1:
+            total = d.get("count") if isinstance(d.get("count"), int) else None
+        before = len(seen)
+        for r in d["results"]:
+            c = api_card(r) if isinstance(r, dict) else None
+            if c and c["id"] not in seen:
+                seen.add(c["id"])
+                rows.append(c)
+        if not d.get("next"):
+            return rows, total, True
+        if len(seen) == before:
+            note(f"page {n} brought nothing new while the site names a next one.")
+            return rows, total, False
+    note(f"stopped at {MAX_PAGES} pages while the site names a next one.")
+    return rows, total, False
+
+
+def list_from_api(a, got):
+    """Emit the site's own list. Dates are on the rows, so no page is opened."""
+    rows, total, whole = got
+    today = datetime.date.today().isoformat()
+    read = len(rows)
+    if a.since:
+        rows = [c for c in rows if (c["posted"] or "") >= a.since]
+    older = read - len(rows)
+    n = len(rows)
+    if a.live:
+        rows = [c for c in rows if not c["valid_through"] or c["valid_through"] >= today]
+    expired = n - len(rows)
+    out = rows[:a.limit] if a.limit else rows
+    note(f"{read} advertisements read from the site's own list, "
+         + (f"which states {total}" if total is not None else "which states no total")
+         + (f"; {older} older than {a.since}" if a.since else "")
+         + (f"; {expired} past their deadline" if a.live else "")
+         + f"; {len(out)} emitted, newest first.")
+    if a.fetch:
+        note("--fetch opens no page on this route: the list already carries the dates.")
+    print(json.dumps({"source": "merojob", "country": "NP", "list": "api",
+                      "stated_total": total, "read": read, "kept": len(out),
+                      "expired_dropped": expired if a.live else None,
+                      "older_dropped": older if a.since else None,
+                      "ads": out}, ensure_ascii=False, indent=1))
+    if not whole:
+        sys.exit(EXIT_PARTIAL)
+
+
 def posting_on(page):
     for block in LDJSON.findall(page):
         try:
@@ -266,6 +374,11 @@ def card(url, lastmod, posting):
 
 
 def cmd_list(a):
+    got = api_entries()
+    if got is not None and got[0]:
+        return list_from_api(a, got)
+    note("reading the sitemap instead, a file the host may keep 7 days: the latest "
+         "advertisements can be missing.")
     if a.since and not a.fetch:
         die("`--since` needs `--fetch` on this board. The sitemap's <lastmod> "
             "is INERT — 2 distinct values over 239 entries on 2026-09-07, "
@@ -278,6 +391,7 @@ def cmd_list(a):
 
     rows = entries()
     raw = len(rows)
+    note(f"the file's latest entry is dated {max((d for _u, d in rows if d), default='nowhere')}.")
     if a.limit:
         rows = rows[:a.limit]
         note(f"--limit takes the FIRST {a.limit} of {raw}, and the head of "

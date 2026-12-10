@@ -27,6 +27,7 @@ Measured for #1557 (opened under #1375), 2026-12-08 00:33–00:45 UTC.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -35,6 +36,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -131,20 +133,35 @@ def count(block, word):
     return int(re.sub(r"\D", "", m.group(1))) if m and re.sub(r"\D", "", m.group(1)) else None
 
 
-def topics(body):
+def forum_day(s, today=None):
+    """«14-10-2026, 12:00», «Сегодня, 14:10», «Вчера, 19:12» → a date; the forum writes Bishkek time (UTC+6)."""
+    m = re.search(r"\b(\d{2})-(\d{2})-(\d{4})\b", s or "")
+    if m:
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+    today = today or (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=6)).date()
+    for word, back in (("Сегодня", 0), ("Вчера", 1)):
+        if word in (s or ""):
+            return (today - datetime.timedelta(days=back)).isoformat()
+    return None
+
+
+def topics(body, today=None):
     out = []
     parts = ROW_SPLIT.split(body or "")
     for tid, block in zip(parts[1::2], parts[2::2]):
         block = block.split("</tr>", 1)[0]
         title = re.search(r"class='topic_title'[^>]*>\s*<span itemprop=\"name\">(.*?)</span>", block, re.S)
-        made = re.search(r'itemprop="dateCreated">(\d{2})-(\d{2})-(\d{4})<', block)
+        made = re.search(r'itemprop="dateCreated">([^<]*)<', block)
+        last = re.search(r"<ul class='last_post.*?</ul>", block, re.S)
         views = re.search(r"<li class='views desc'>(.*?)</li>", block, re.S)
         rep = re.search(r'itemprop="interactionCount" content="UserComments:(\d+)"', block)  # «1 Ответ» sits after a date: read the meta
         out.append({
             "source": "diesel_elcat", "country": "KG", "ledger_id": f"diesel_elcat:{tid}", "id": tid,
             "url": TOPIC.format(id=tid),
             "title": without_phones(text(title.group(1))) if title else None,
-            "posted": f"{made.group(3)}-{made.group(2)}-{made.group(1)}" if made else None,
+            "posted": forum_day(made.group(1), today) if made else None,
+            "last_post": forum_day(text(last.group(0)), today) if last else None,
+            "pinned": "Закреплено" in block,
             "replies": int(rep.group(1)) if rep else None,
             "views": count(views.group(1), "Просм") if views else None,
         })
@@ -174,11 +191,14 @@ def cmd_list(a):
         if last is None or page >= last:
             break
         page += 1
-    for r in rows[:a.limit] if a.limit else rows:
+    opened, pinned = Open(today_utc(), max_age=getattr(a, "max_age", 60)), [r for r in rows if r["pinned"]]
+    out = [r for r in rows if not r["pinned"] and opened.keep(None, r["last_post"] or r["posted"])]
+    for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
     note(f"«Вакансии», topics with a post in the last 100 days: {page} of the {last} page(s) stated; "
-         f"**{len(rows)} distinct topic(s) emitted**" + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         f"**{len(out)} emitted of {len(rows)} distinct topic(s)**" + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + (f"; {raw - len(rows)} repeat(s) met — topics answered during the walk move up the list" if raw != len(rows) else "") + ".")
+    note(f"{len(pinned)} pinned topic(s), the section's own rules, counted and not emitted; {opened.said()} The age is counted from the topic's last post.")
     if last and page < last:
         note(f"the walk stopped at page {page}, a page without topic, short of the {last} stated.")
 
@@ -188,6 +208,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every topic of the vacancy sub-forum active in the last 100 days")
     s.add_argument("--limit", type=int)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)
