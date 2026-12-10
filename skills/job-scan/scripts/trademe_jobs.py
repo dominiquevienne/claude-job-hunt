@@ -31,9 +31,10 @@ Each list page embeds its results as JSON (`<script id="frend-state">`,
 application contact (`jobApplicationDetails`) and the advert's body; neither is emitted.
 An advert whose `endDate` has passed is not emitted. No advert page is opened.
 
-THE COUNT: `/a/jobs` states «We have 7,406 jobs across New Zealand» (2026-12-10). The categories' own
-totals add up to more (7 796), because an advert can sit in two of them; it is emitted once. The whole
-walk is about 370 pages, so the default reads a declared sample of 40 and `--full` reads them all.
+THE COUNT: `/a/jobs` states «We have 7,406 jobs across New Zealand» (2026-12-10). The categories' own totals
+add up to 7 801, and the whole walk read 7 794 distinct adverts in 371 pages: more than the headline, and not
+because an advert sits in two categories (3 repeats in 7 797 cards). What the headline leaves out is not
+established, so the run line prints both. The default reads a declared sample of 40 pages, `--full` all.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -225,7 +226,7 @@ def cmd_list(a, get=None, today=None):
     left = "" if not todo else (f"; {len(todo)} page(s) the pager wrote were not read"
                                 + ("" if a.full else " — a SAMPLE (`--full` reads them all, about 370 pages)"))
     note(f"{pages} page(s) read over {len(totals)} of the {len(lists)} categories of the menu, {len(unread)} unread; {cards} card(s), "
-         f"the categories read state {sum(known):,} between them (an advert can sit in two); **{emitted} emitted**, {closed} past "
+         f"the categories read state {sum(known):,} between them; **{emitted} emitted**, {closed} past "
          f"their endDate — **{len(seen):,} distinct advert(s) read of "
          + (f"{stated:,} stated by the site" if stated else "a total the site did not state") + f"**{left}. No advert page is opened.")
     if not emitted:
