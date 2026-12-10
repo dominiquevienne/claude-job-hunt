@@ -1303,6 +1303,7 @@ address and its date are on the card):
 | `jobfind-gr.md` | § 4.2 (ε) |
 | `gulftalent.md` | «Terms» |
 | `nationalevacaturebank.md` | the rules of conduct of DPG Media |
+| `intermediair.md` | the rules of conduct of DPG Media |
 | `hellowork.md` | § 9.2 |
 | `jobijoba-fr.md` | § 8.2 |
 | `wttj.md` | § 10 |
@@ -1345,6 +1346,7 @@ address and its date are on the card):
 | `umana.md` | «Condizioni d’uso del sito» |
 | `myjobsfiji.md` | the paragraph on intellectual property |
 | `jobvite.md` | the paragraph on proprietary rights |
+| `manpower-fr.md` | article 6.4 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
