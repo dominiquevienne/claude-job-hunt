@@ -131,12 +131,13 @@ class TheGambiasCommissionKeepsAPastNotice(_Runs):
 class MyanmarsPortalKeepsItsClosedNotices(_Runs):
     ID = "com_liferay_asset_publisher_web_portlet_AssetPublisherPortlet_INSTANCE_idasset460"
 
-    def run_jobs(self, closings, **ns):
+    def run_jobs(self, closings, untitled=0, **ns):
         mod = load("myanmargov")
         cards = "".join('<div class="col-md-12 smallcardstyle"><div class="col-md-10">'
                         f'<a href="/d/{i}.pdf"><h2 class="fontsize18">Notice {i}</h2></a>'
                         f'<p><span class="graycolor">Closing Date::</span><span class="blueColor1">{c}</span></p></div></div>'
                         for i, c in enumerate(closings))
+        cards += '<div class="col-md-12 smallcardstyle"><div class="col-md-10"><p>x</p></div></div>' * untitled
         page = (f'<h4>Job &amp; Vacancy - <span class="blueColor">{len(closings)} items</span></h4>{cards}</section>'
                 f'<a href="https://myanmar.gov.mm/vacancies?p_p_id={self.ID}&_{self.ID}_delta=10&_{self.ID}_cur=2">2</a>')
         mod.request = lambda url: (200, page)
@@ -151,6 +152,12 @@ class MyanmarsPortalKeepsItsClosedNotices(_Runs):
         rows, err, code = self.run_jobs(["December 02, 2026"])
         self.assertEqual((rows, code), ([], 0))
         self.assertIn("**0 open today**; 1 set aside", err)
+
+    def test_all_past_beside_a_card_not_read_is_not_said_to_be_nothing_open(self):
+        rows, err, _c = self.run_jobs(["December 02, 2026"], untitled=1)
+        self.assertEqual(rows, [])
+        self.assertNotIn("0 open today", err)
+        self.assertIn("1 card(s) carried no address or no title", err)
 
     def test_closing_after_moves_the_limit_and_the_closed_ones_are_said(self):
         rows, err, _c = self.run_jobs(["December 02, 2026", "June 25, 2018"], closing_after="2026-12-01")

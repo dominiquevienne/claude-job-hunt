@@ -290,7 +290,7 @@ def cmd_jobs(a, today=None):
         note(f"{read} entry(ies) read over {th(page)} page(s), and the portlet states {th(said)} — they agree; {ended}.")
     aside = (f" ({th(dropped)} dropped by --closing-after, which filters on the date the ENTRY states)" if after
              else f"; {th(dropped)} set aside, their own closing date before {today} (UTC)") if dropped else ""
-    note(f"{th(len(rows)) + ' emitted' if rows or not dropped else '**0 open today**'}{aside}"
+    note(f"{th(len(rows)) + ' emitted' if rows or skipped or not dropped else '**0 open today**'}{aside}"
          f"{f'; {th(o.undated)} without a readable closing date, emitted' if o.undated else ''}"
          f"{f'; {th(skipped)} card(s) carried no address or no title and were counted, not passed over in silence' if skipped else ''}"
          "; the portlet's INSTANCE token was read from its own pager, never composed.")
