@@ -273,7 +273,8 @@ OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", 
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
         "jobstore": ["--country", "in"], "jobvite": ["--tenant", "x"],
         "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "jobtoday": ["--city", "madrid"],
-        "mellikar": ["--category", "manual-worker"], "founditgulf": ["--host", "www.foundit.com.ph"]}     # what a sweep of this adapter cannot start without
+        "mellikar": ["--category", "manual-worker"], "bumeran": ["--site", "bumeran.com.ar"],
+        "liepin": ["--city", "bj", "--path", "/city-bj/career/10101/"], "founditgulf": ["--host", "www.foundit.com.ph"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 
