@@ -78,13 +78,18 @@ class OneCardAnswersForItself(unittest.TestCase):
             with self.subTest(url):
                 self.assertEqual(self.gate(load("goafrica"), url)[::2], (7, False))
 
-    def test_the_refusal_of_emploi_cf_is_not_lent_to_ethiopiawork(self):
+    def test_emploi_cf_and_ethiopiawork_each_stop_on_their_own_sentence(self):
         m = load("africatalents")
-        for host, code in (("www.emploi.cf", 7), ("emploi.cf", 7), ("www.ethiopiawork.com", None)):
+        french, english = "logiciels robot ou similaires", "Not to use bots or alike"
+        for host, board, says, other in (("www.emploi.cf", "emploi-cf", french, english), ("emploi.cf", "emploi-cf", french, english),
+                                         ("www.ethiopiawork.com", "ethiopiawork", english, french),
+                                         ("ethiopiawork.com", "ethiopiawork", english, french)):
             with self.subTest(host):
                 got, err, asked = self.gate(m, f"https://{host}/x")
-                self.assertEqual((got, asked), (code, code is None))
-                self.assertEqual("boards.emploi-cf.terms_acknowledged" in err, code == 7)
+                self.assertEqual((got, asked), (7, False))
+                self.assertIn(f"boards.{board}.terms_acknowledged", err)
+                self.assertIn(says, err)
+                self.assertNotIn(other, err)
 
 
 if __name__ == "__main__":
