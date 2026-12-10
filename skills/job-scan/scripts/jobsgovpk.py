@@ -266,7 +266,7 @@ def cmd_search(a):
                  f"and the cards agree exactly. Two independent counts, not "
                  f"one repeated.")
 
-    chosen = live if a.live else rows
+    chosen = [r for r in rows if r["status"] != "expired"]
     kept = 0
     for r in chosen:
         print(json.dumps(r, ensure_ascii=False))
@@ -279,9 +279,8 @@ def cmd_search(a):
     salaried = sum(1 for r in chosen if r["salary_stated"])
     note(f"{kept} row(s) emitted. **The board holds {len(rows)} "
          f"advertisements and {len(expired)} of them have closed** — "
-         f"{len(live)} are live. `--live` returns those five; without it the "
-         f"count is accurate and nearly all of it is dead, which is worth "
-         f"saying rather than leaving in the ledger.")
+         f"{len(live)} are live. The closed ones are counted and never "
+         f"emitted (#2168).")
     note(f"salary: {salaried} of {kept} state a figure.")
 
 
@@ -321,7 +320,8 @@ def main():
     s = sub.add_parser("search", help="the whole board in one request")
     s.add_argument("--keyword", help="passed to the board's own search box")
     s.add_argument("--live", action="store_true",
-                   help="only advertisements the board marks live")
+                   help="kept so that an older call still runs: since #2168 an "
+                        "advertisement the board marks expired is never emitted")
     s.add_argument("--limit", type=int)
     s.set_defaults(func=cmd_search)
 

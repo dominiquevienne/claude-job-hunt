@@ -82,7 +82,6 @@ Verified against the live site on 2026-09-08.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -96,6 +95,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import Open, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://sierra.careerical.com"
@@ -362,8 +362,7 @@ def cmd_list(a):
                           "returned": len(rows), "ads": rows},
                          ensure_ascii=False, indent=1))
         return
-    today = datetime.date.today().isoformat()
-    kept, broken, dropped, how_counts, conflicts = [], [], 0, {}, 0
+    kept, broken, opened, how_counts, conflicts = [], [], Open(today_utc()), {}, 0
     for row in rows:
         code, page = get(row["url"])
         if code in (404, 410):
@@ -380,12 +379,12 @@ def cmd_list(a):
         c = card(row, post, how)
         if c.get("date_conflict"):
             conflicts += 1
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            dropped += 1
+        if not opened.keep(c["valid_through"], c["posted_on_page"] or c["posted"]):
             continue
         kept.append(c)
     note("read by: " + ", ".join(f"{k} × {v}" for k, v in how_counts.items())
          + ". **A shift here is the site changing its markup.**")
+    note(f"{len(kept)} emitted of {len(rows)} read; {opened.said()}")
     if conflicts:
         note(f"{conflicts} page(s) disagree with the sitemap's date — it "
              f"matched on 4 of 4 when this was written.")
@@ -396,10 +395,11 @@ def cmd_list(a):
                       "advertisements": held,
                       "read": len(rows), "kept": len(kept),
                       "unreadable": len(broken),
-                      "expired_dropped": dropped if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "older_dropped": opened.old,
                       "read_by": how_counts, "date_conflicts": conflicts,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and len(broken) == len(rows):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -435,8 +435,9 @@ def main():
                     help="the sitemap's `lastmod`, equal to `datePosted` on "
                          "4 of 4 sampled — so this costs three requests")
     li.add_argument("--live", action="store_true",
-                    help="drop advertisements whose `validThrough` has "
-                         "passed. Requires --fetch")
+                    help="the default with --fetch since #2168: an advertisement "
+                         "past its `validThrough` is never emitted; kept so "
+                         "that an older call still runs")
     li.add_argument("--search", help="match the slug; folds accents")
     li.add_argument("--limit", type=int)
     li.set_defaults(func=cmd_list)

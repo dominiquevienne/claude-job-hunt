@@ -37,7 +37,6 @@ Measured for #1552 (opened under #1371), 2026-12-07 13:19–13:25 UTC.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime as dt
 import html as htmlmod
 import json
 import re
@@ -52,6 +51,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs
 from _ua import UA
 from _zero import empty_first_page
+from _open import Open, today_utc
 import _gated  # #1607
 
 HOST = "gamjobs.com"
@@ -157,7 +157,7 @@ def cards(body):
         })
         r = out[-1]
         # a card the board still lists after its own closing date (Chief Mechanic, closed 2026-07-03)
-        r["expired"] = bool(r["closes"] and r["closes"] < dt.date.today().isoformat())
+        r["expired"] = bool(r["closes"] and r["closes"] < today_utc().isoformat())
     return out
 
 
@@ -194,14 +194,14 @@ def cmd_list(a):
     # the board lists posts with no title at all (`/jobs/38320/`, `/jobs/40287/` on 2026-12-07):
     # counted against its «of N», never emitted as offers
     untitled = [r for r in rows if not r["title"]]
-    emitted = [r for r in rows if r["title"]]
+    opened, titled = Open(today_utc()), [r for r in rows if r["title"]]
+    tenders = sum(1 for r in titled if r["kind"] == "tender")
+    emitted = [r for r in titled if r["kind"] != "tender" and opened.keep(r["closes"], r["posted"])]
     for r in emitted[:a.limit] if a.limit else emitted:
         print(json.dumps(r, ensure_ascii=False))
-    tenders = sum(1 for r in emitted if r["kind"] == "tender")
-    expired = sum(1 for r in emitted if r["expired"])
-    note(f"{raw} card(s) over {page} page(s); **{len(rows)} distinct post id(s)**, {len(emitted)} emitted "
-         f"({tenders} tender(s), {expired} past their own closing date, flagged `expired`)"
+    note(f"{raw} card(s) over {page} page(s); **{len(rows)} distinct post id(s)**, {len(emitted)} emitted"
          + (f", {a.limit} printed under --limit" if a.limit else "") + ".")
+    note(f"{tenders} tender(s) counted, not emitted; {opened.said()}")
     if untitled:
         note(f"{len(untitled)} post(s) the board lists without a title — counted, not emitted: "
              + ", ".join(r["url"] for r in untitled[:5]) + ".")
@@ -217,7 +217,7 @@ def cmd_list(a):
     code, xml = get(SITEMAP)
     if code == 200:
         listed = {u.strip() for u in sitemap_locs(xml) if "/jobs/" in u}
-        note(f"the job sitemap lists {th(len(listed))} address(es); {th(len(listed & {r['url'] for r in rows}))} of them emitted.")
+        note(f"the job sitemap lists {th(len(listed))} address(es); {th(len(listed & {r['url'] for r in rows}))} of them on the list.")
 
 
 def main():

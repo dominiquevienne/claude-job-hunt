@@ -60,7 +60,6 @@ as expired: *absent is not past.*
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -73,6 +72,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.kumarijob.com"
@@ -279,8 +279,8 @@ def cmd_list(a):
                          ensure_ascii=False, indent=1))
         return
 
-    today = datetime.date.today().isoformat()
-    kept, broken, expired, dropped_old = [], [], 0, 0
+    kept, broken, dropped_old = [], [], 0
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for u, e, d in rows:
         code, page = get(u)
         if code != 200:
@@ -294,8 +294,7 @@ def cmd_list(a):
         if a.since and (c["posted"] or "") < a.since:
             dropped_old += 1
             continue
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            expired += 1
+        if not opened.keep(c["valid_through"], c["posted"]):
             continue
         kept.append(c)
 
@@ -305,17 +304,16 @@ def cmd_list(a):
     if a.since:
         note(f"{dropped_old} dropped as posted before {a.since}; an ad with no "
              f"`datePosted` is dropped too and counted here.")
-    if a.live:
-        note(f"{expired} dropped on a past `validThrough`; those without one "
-             f"are kept — absent is not past.")
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "kumarijob", "country": "NP",
                       "sitemap_entries": raw, "read": len(kept) + len(broken)
-                      + dropped_old + expired,
+                      + dropped_old + opened.closed + opened.old,
                       "kept": len(kept), "unreadable": len(broken),
-                      "expired_dropped": expired if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "no_closing_date_too_old": opened.old,
                       "older_dropped": dropped_old if a.since else None,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -349,9 +347,11 @@ def main():
     li.add_argument("--since", help="YYYY-MM-DD on the ad's own datePosted; "
                                     "requires --fetch")
     li.add_argument("--live", action="store_true",
-                    help="drop ads whose validThrough has passed; requires --fetch")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--fetch", action="store_true", help="open each ad")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad", help="one advertisement")
     ad.add_argument("--url", required=True)

@@ -62,6 +62,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "gcci.gy"
@@ -219,20 +220,22 @@ def cmd_jobs(a):
             seen.add(r["id"])
             rows.append(r)
         page += 1
-    for r in rows[:a.limit] if a.limit else rows:
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    out = [r for r in rows if opened.keep(None, r["posted"])]
+    for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
     today = datetime.datetime.now(datetime.timezone.utc).date()
     newest = max((r["posted"] for r in rows if r["posted"]), default=None)
     old = older_than(rows, 365, today)
-    note(f"{len(rows)} post(s) emitted from the category `{SLUG}` (id {cid})"
+    note(f"{len(out)} emitted of the {len(rows)} post(s) read from the category `{SLUG}` (id {cid})"
          + (f"; {bad} post(s) without id or link and NOT emitted" if bad else "")
-         + (f"; newest posted {newest[:10]}, {old} older than a year — an "
-            f"archive, nothing dropped by age" if newest else "")
+         + (f"; newest posted {newest[:10]}, {old} older than a year" if newest else "")
          + ". " + (f"The category states {stated} post(s) (`count`), a count "
                    f"our extraction did not make"
                    if stated is not None else
                    "The host stated NO count this run, so completeness is not "
                    "established"))
+    note(opened.said())
     if page <= pages:
         note(f"stopped at --max-pages {a.max_pages} of {pages} — partial.")
         sys.exit(EXIT_PARTIAL)
@@ -281,6 +284,7 @@ def main():
     s = sub.add_parser("jobs", help="every post of the category, newest first")
     s.add_argument("--limit", type=int)
     s.add_argument("--max-pages", type=int, default=10)
+    add_max_age(s)
     s.set_defaults(func=cmd_jobs)
     s = sub.add_parser("ad", help="one post's body, contacts taken out")
     s.add_argument("id", help="the numeric REST id")

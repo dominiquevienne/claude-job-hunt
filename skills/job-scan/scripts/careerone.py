@@ -34,6 +34,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -206,12 +207,15 @@ def cmd_list(a):
             break
         page += 1
     out = list(rows.values())
-    for r in out[:a.limit] if a.limit else out:
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    emitted = [r for r in out if opened.keep(r["expires"], r["posted"])]
+    for r in emitted[:a.limit] if a.limit else emitted:
         print(json.dumps(r, ensure_ascii=False))
-    note(f"{n} page(s) of «Jobs in All Australia» read (the site's order): **{len(out)} distinct job(s) emitted**"
+    note(f"{n} page(s) of «Jobs in All Australia» read (the site's order): **{len(emitted)} emitted of {len(out)} distinct job(s)**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + f" — a SAMPLE: {PER_PAGE} × {n} = {PER_PAGE * n} expected on full pages; the site states {stated if stated is not None else 'no count'}"
          + (f" over {last} page(s)" if last else "") + ", never the denominator of rows not read.")
+    note(opened.said())
     if repeats:
         note(f"{read} row(s) read, **{repeats} repeated** from an earlier page ({sponsored} of them sponsored) — one row each.")
     if short:
@@ -229,6 +233,7 @@ def main():
     s_ = sub.add_parser("list", help="the first N pages of «Jobs in All Australia»")
     s_.add_argument("--pages", type=int, default=DEFAULT_PAGES)
     s_.add_argument("--limit", type=int)
+    add_max_age(s_)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)

@@ -63,6 +63,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact, is_date
+from _open import Open, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "ab.gov.ag"
@@ -220,12 +221,14 @@ def cmd_jobs(a):
     found = entries_of(body)
     if found is None:
         die(f"{PAGE}: 200 without its «Current Vacancies» heading — the page changed; not an empty list", EXIT_PARTIAL)
-    rows, seen, dropped, undated = [], set(), 0, 0
+    rows, seen, dropped, undated, opened = [], set(), 0, 0, Open(today_utc())
     for employer, title, doc, deadline in found:
         r = record(employer, title, doc, deadline, stamp)
         if r["id"] in seen:
             continue
         seen.add(r["id"])
+        if not opened.keep(r["deadline"]):
+            continue
         if not r["deadline"]:
             undated += 1
         if on and r["deadline"] and r["deadline"] < on:
@@ -234,14 +237,12 @@ def cmd_jobs(a):
         rows.append(r)
     for r in rows:
         print(json.dumps(r, ensure_ascii=False))
-    today = time.strftime("%Y-%m-%d", time.gmtime())
-    closed = sum(1 for r in rows if r["deadline"] and r["deadline"] < today)
     note(f"{th(len(rows))} post(s) emitted ({th(len(seen))} read); **the page states no count** — what it lists is the board.")
     if dropped:
         note(f"{th(dropped)} post(s) whose deadline is before {on} not emitted — OUR filter, on the date the page states.")
     if undated:
         note(f"{th(undated)} post(s) state no deadline; they are emitted with `deadline: null` rather than dropped.")
-    note(f"{th(closed)} of the emitted post(s) state a deadline already past on {today} (UTC) — the department's own filing, never dropped in silence.")
+    note(f"{th(opened.closed)} post(s) state a deadline already past on {opened.today} (UTC) — the page keeps them, they are counted and not emitted (#2168).")
     note("the advertisement is the PDF the department publishes: NAMED, never downloaded.")
     if stamp:
         note(f"country {stamp} is the user's stamp — the page states no country.")

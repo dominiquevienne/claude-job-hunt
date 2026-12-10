@@ -45,6 +45,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -156,11 +157,14 @@ def cmd_list(a):
         rows.append(j)
     if not rows:
         die(f"{url}: HTTP 200 and no `<job>` read — the dump changed shape.", EXIT_PARTIAL)
-    for r in rows[:a.limit] if a.limit else rows:
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    out = [r for r in rows if opened.keep(None, r["posted"])]
+    for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
     age = (dt.datetime.now(dt.timezone.utc).date() - when.date()).days
     note(f"the State Employment Service's dump of {when:%Y-%m-%d %H:%M}, **{age} day(s) old** — a snapshot, not the live list; "
-         f"**{len(rows)} distinct vacanc(ies) emitted**" + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
+         f"**{len(out)} emitted of {len(rows)} distinct vacanc(ies)**" + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
+    note(opened.said())
     note(f"{raw} <job> in the dump, {len(rows)} distinct ids — " + ("equal." if raw == len(rows) else f"{raw - len(rows)} repeated."))
 
 
@@ -169,6 +173,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every vacancy in the latest published dump")
     s.add_argument("--limit", type=int)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)
