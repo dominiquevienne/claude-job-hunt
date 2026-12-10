@@ -28624,9 +28624,10 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
         spec.loader.exec_module(mod)
         return mod
 
-    def _hit(self, esid, conv, cargo="Técnico en Enfermería", inst="Servicio de Salud Metropolitano Oriente", url=None, estado="postulacion", ganador=""):
+    def _hit(self, esid, conv, cargo="Técnico en Enfermería", inst="Servicio de Salud Metropolitano Oriente", url=None, estado="postulacion", ganador="",
+             closes="03/06/2026 23:59:00", opens="27/05/2026 0:00:00"):
         return {"_id": esid, "_source": {"ID Conv": conv, "Datesum": 753861, "Ministerio": "Ministerio de Salud", "Cargo": cargo, "Area de Trabajo": "Salud",
-                                          "Fecha inicio Convocatoria": "27/05/2026 0:00:00", "Fecha cierre Convocatoria": "03/06/2026 23:59:00",
+                                          "Fecha inicio Convocatoria": opens, "Fecha cierre Convocatoria": closes,
                                           "URL": url if url is not None else f"https://www.empleospublicos.cl/pub/convocatorias/convpostularavisoTrabajo.aspx?i={conv}&c=0&j=0",
                                           "Region": "Región Metropolitana de Santiago", "Ciudad": "Providencia", "Institucion/Entidad": inst, "Tipo Convocatoria": "EEPP",
                                           "Estado": estado, "Tipo Postulacion": "Postulacion en linea", "Cargo Profesional": "Técnicos", "Codigo Region": "region13", "Ganador": ganador}}
@@ -28634,7 +28635,7 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
     def _page(self, hits, total):
         return (200, json.dumps({"took": 2, "hits": {"total": total, "hits": hits}}, ensure_ascii=False))
 
-    def _run(self, mod, served, **kw):
+    def _run(self, mod, served, today=datetime.date(2026, 6, 3), **kw):
         import contextlib
         it = iter(served)
         sent = []
@@ -28644,11 +28645,11 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
             return next(it)
         mod.request = request
         out, err = io.StringIO(), io.StringIO()
-        ns = argparse.Namespace(estado="postulacion", region=None, pages=10, limit=None)
+        ns = argparse.Namespace(estado="postulacion", region=None, pages=10, limit=None, max_age=60)
         for k, v in kw.items():
             setattr(ns, k, v)
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_list(ns)
+            mod.cmd_list(ns, today=today)
         return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue(), sent
 
     def test_the_walk_sends_the_pages_own_filters_with_a_plain_sort_and_the_total_is_the_witness(self):
@@ -28661,15 +28662,17 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
         r = rows[0]
         self.assertEqual((r["id"], r["id_is_index_id"], r["title"], r["employer"], r["ministry"], r["region"], r["region_code"], r["city"], r["call_type"], r["opens"], r["closes"], r["status"]),
                          ("139000", False, "Técnico en Enfermería", "Servicio de Salud Metropolitano Oriente", "Ministerio de Salud", "Región Metropolitana de Santiago", "region13", "Providencia", "EEPP", "27/05/2026 0:00:00", "03/06/2026 23:59:00", "postulacion"))
-        self.assertIn("Disallow: /", r["url_not_fetched"])
+        self.assertIn("never read by this adapter", r["url_not_fetched"])
+        self.assertNotIn("Disallow", r["url_not_fetched"])      # its robots.txt answered 403 on 2026-12-09: nothing asserted now (#2080)
         self.assertEqual((rows[36]["id"], rows[36]["id_is_index_id"], rows[36]["url_not_fetched"]), ("jj0", True, None))
-        self.assertIn("40 emitted over 2 page(s), index states 40 (Estado postulacion) — equal.", err)
-        self.assertIn("36 of the 40 addresses are on www.empleospublicos.cl", err)
+        self.assertIn("40 emitted + 0 set aside as closed", err)
+        self.assertIn("= 40 read over 2 page(s); index states 40 (Estado postulacion) — equal.", err)
+        self.assertIn("36 of the 40 emitted addresses are on www.empleospublicos.cl", err)
         q = sent[0]
         self.assertEqual((q["from"], q["size"], q["track_total_hits"]), (0, 36, True))
         self.assertEqual(q["query"], {"bool": {"must": [{"term": {"Estado": "postulacion"}}]}})
         self.assertNotIn("_script", json.dumps(q))      # a client does not send scripts to someone else's cluster
-        self.assertEqual(q["sort"][0], {"Datesum": "asc"})
+        self.assertEqual(q["sort"][0], {"Datesum": "desc"})     # latest closing date first: a bounded walk reads the open calls (#2080)
         self.assertEqual(sent[1]["from"], 36)
         rows, err, sent = self._run(mod, [self._page([self._hit("a", "1")], 1)], estado="finalizadas", region="region13")
         self.assertEqual(sent[0]["query"]["bool"]["must"], [{"term": {"Estado": "finalizadas"}}, {"term": {"Codigo Region": "region13"}}])
@@ -28703,6 +28706,51 @@ class AnIndexThePageQueriesItselfWhereTheAppointedNameAndTheRefusingHostNeverLea
         rows, err, sent = self._run(mod, [es7])
         self.assertEqual(len(rows), 1)
         self.assertIn("index states 1", err)
+
+    def test_a_call_past_its_closing_date_is_set_aside_though_the_index_says_postulacion(self):
+        """#2080: on 2026-12-09 the index still said `postulacion` on 313 calls already closed, of 326."""
+        mod = self._mod()
+        T = datetime.date(2026, 12, 9)
+        hits = [self._hit("a", "1", closes="08/01/2027 23:59:00"), self._hit("b", "2", closes="09/12/2026 23:59:00"),
+                self._hit("c", "3", closes="08/12/2026 23:30:00"), self._hit("d", "4", closes="03/06/2026 23:59:00"),
+                self._hit("e", "5", closes="", opens="10/10/2026 0:00:00"), self._hit("f", "6", closes="", opens="09/10/2026 0:00:00"),
+                self._hit("g", "7", closes="por definir", opens="")]
+        rows, err, sent = self._run(mod, [self._page(hits, 7)], today=T)
+        # 2 closes today; 5 has no closing date and opened exactly 60 days ago; 7 has no date at all
+        self.assertEqual([r["id"] for r in rows], ["1", "2", "5", "7"])
+        self.assertIn("4 emitted + 2 set aside as closed (closing date before 2026-12-09, Chile", err)
+        self.assertIn("+ 1 set aside with no closing date and opened more than 60 days ago (`--max-age`) = 7 read over 1 page(s); "
+                      "index states 7 (Estado postulacion) — equal.", err)
+        self.assertIn("2 emitted without a readable closing date.", err)
+        rows, err, sent = self._run(mod, [self._page(hits, 7)], today=T, estado="finalizadas")
+        self.assertEqual(len(rows), 7)                           # closed calls asked for by name are not filtered
+        self.assertNotIn("set aside", err)
+
+    def test_today_is_chiles_date_in_winter_and_in_summer(self):
+        f = self._mod().chile_today
+        U = lambda *a: datetime.datetime(*a, tzinfo=datetime.timezone.utc)
+        self.assertEqual(f(U(2026, 12, 10, 2, 59)), datetime.date(2026, 12, 9))     # summer, UTC-3
+        self.assertEqual(f(U(2026, 12, 10, 3, 0)), datetime.date(2026, 12, 10))
+        self.assertEqual(f(U(2026, 7, 10, 3, 59)), datetime.date(2026, 7, 9))       # winter, UTC-4
+        self.assertEqual(f(U(2026, 7, 10, 4, 0)), datetime.date(2026, 7, 10))
+        # the turns of 2026: 5 April and 6 September
+        self.assertEqual([f(U(2026, 4, 5, 3, 30)), f(U(2026, 9, 6, 3, 59)), f(U(2026, 9, 7, 3, 0))],
+                         [datetime.date(2026, 4, 4), datetime.date(2026, 9, 5), datetime.date(2026, 9, 7)])
+
+    def test_a_limit_counts_open_calls_and_a_walk_with_none_says_zero_open(self):
+        mod = self._mod()
+        T = datetime.date(2026, 12, 9)
+        mod.PAGE_SIZE = 2
+        p = [self._page([self._hit("a", "1", closes="01/12/2026 1:00:00"), self._hit("b", "2", closes="10/12/2026 1:00:00")], 6),
+             self._page([self._hit("c", "3", closes="11/12/2026 1:00:00"), self._hit("d", "4", closes="12/12/2026 1:00:00")], 6)]
+        rows, err, sent = self._run(mod, p, today=T, limit=2)
+        self.assertEqual(([r["id"] for r in rows], len(sent)), (["2", "3"], 2))
+        self.assertIn("2 emitted + 1 set aside as closed", err)
+        self.assertIn("+ 1 open and not printed (--limit) = 4 read over 2 page(s); index states 6 (Estado postulacion) — 2 not read: "
+                      "bounded by request", err)
+        rows, err, sent = self._run(mod, [self._page([self._hit("a", "1")], 1)], today=T)
+        self.assertEqual(rows, [])
+        self.assertIn("0 open today", err)
 
 
 class AListingWhosePlaceAndDateAreTheIconsSpansAndWhoseHostIsOneOfTwentyOne(unittest.TestCase):
