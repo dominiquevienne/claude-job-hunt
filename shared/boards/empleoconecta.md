@@ -1,23 +1,36 @@
-# Board measurement — EmpleoConecta, COHEP (`empleoconecta.hn`, Honduras): the private-sector council's job board — **«1782 Puestos vacantes» on the page it feeds from, 10 a page, plain HTTP**
+# Board adapter — EmpleoConecta (`empleoconecta.hn`, Honduras): the job board of the COHEP, the council of private enterprise, shipped as `empleoconecta.py` — **76 adverts of the last 60 days, out of 646 that go back to June 2024**
 
 <!-- verified: 2026-12-10 -->
 
-<!-- hosts: empleoconecta.hn, www.careers-page.com -->
-<!-- script: none -->
+<!-- hosts: empleoconecta.hn -->
+<!-- script: empleoconecta.py -->
 <!-- countries: HN -->
-<!-- content: measured · **`www.careers-page.com/cohep` (200, 07:24:22 UTC) states «1782 Puestos vacantes» and gives 10 adverts; its `?page=2` gives 10 others, none in common. `empleoconecta.hn` shows the same stock with the employer and the date, 12 on the home page** · 2026-12-10 -->
-<!-- witness: the page's own 1782; the home pager of empleoconecta.hn would reach 54 × 12 = 648 at most, unexplained · 2026-12-10 -->
+<!-- terms-read: none-found · https://empleoconecta.hn/ · 2026-12-10 -->
+<!-- content: measured · **`empleoconecta.py list`, 2026-12-10 20:01:30–20:01:34Z, exit 0: 646 posts stated, 77 read newest first, 76 emitted, the walk stopped at the first one posted more than 60 days ago** · 2026-12-10 -->
+<!-- witness: the 646 WordPress states, against 647 addresses in `post-sitemap.xml`, one of them the blog's own page · 2026-12-10 -->
 
-**What it is:** EmpleoConecta is the board of the COHEP (Honduran Council of Private Enterprise), named by El Heraldo and Radio América. Its adverts live on Manatal's `careers-page.com`.
+**What it is:** the board of the Consejo Hondureño de la Empresa Privada, named by El Heraldo and Radio
+América.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**No terms of use found**, 2026-12-10: the home page links none. `robots.txt` refuses nothing. 2 s
+between requests is ours.
+
+**The route:** the WordPress address the page itself declares, posts newest first, 100 a page, then one
+request for the towns, which are the categories. The pager of the home page is dead over HTTP.
+
+**Only six fields are asked for**: id, date, address, title, categories and the name each advert shows.
+The employers are the site's user accounts, so the whole record and the list of users are never
+requested. Keep it so in any change to the script.
 
 **Traps:**
-- **Two halves of one advert**: careers-page.com has the description and no employer or date; empleoconecta.hn has the employer, the cities and the publication date.
-- **The home pager is dead over HTTP**: pages 1, 2 and 54 of empleoconecta.hn return the same 12 adverts. City archives do turn, and one advert sits in several cities.
-- **No closing date anywhere.** Whether old adverts are removed is not established: give the age.
-- Manatal serves many employers under the same shape. That is a separate question, not measured.
 
-**Ticket:** #2134 (adapter).
+- **No closing date, and nothing is taken down.** The age decides: 60 days, `--max-age` to change it.
+  An advert emitted is recent; that it is still open is not established.
+- Three of the 76 are posted by «Empleo Conecta» itself for an employer it does not name: `employer` is
+  None.
+- An advert can name several towns: `places` is a list.
+- **The text of the advert and the form live on `www.careers-page.com/cohep`**, which the script does
+  not ask. That page stated «1782 Puestos vacantes» on 2026-12-10 at 07:24:22Z; the gap with 646 is not
+  explained.
 
 **Never:** an account, a CV or a job-seeker section, a contact.
