@@ -195,6 +195,12 @@ def page_date(s):
     return (s or "").strip() or None
 
 
+# A call to suppliers, not a job (one met on 2026-12-10). The words of a post («Tender Officer», «RFP Writer») stay out.
+TENDER_RE = re.compile(r"(?i)\b(?:expressions?\s+of\s+interest|requests?\s+for\s+(?:quotations?|proposals?|bids?|tenders?)"
+                       r"|invitations?\s+(?:to|for)\s+(?:bids?|tenders?)|(?:vendors?|suppliers?)\s+(?:pre-?qualification|registration))\b"
+                       r"|^\W*(?:tenders?|rf[qp]|eoi|itb|ifb)\s*(?:for\b|notice\b|no\b|[:#–—\d])")
+
+
 def cards(body, key, host, today=None):
     out = []
     for block, date in CARD_RE.findall(body):
@@ -226,7 +232,7 @@ def cmd_list(a):
     days = a.days if a.days is not None else 30
     today = datetime.date.today()
     floor = (today - datetime.timedelta(days=days)).isoformat()
-    rows, seen, pageno, stopped, path = [], set(), 0, None, "/jobs"
+    rows, seen, tenders, pageno, stopped, path = [], set(), 0, 0, None, "/jobs"
     while True:
         pageno += 1
         url = f"https://{host}{path}"
@@ -243,6 +249,9 @@ def cmd_list(a):
             if r["ledger_id"] in seen:
                 continue
             seen.add(r["ledger_id"])
+            if TENDER_RE.search(r["title"]):
+                tenders += 1
+                continue
             rows.append(r)
         if stopped:
             break
@@ -267,7 +276,8 @@ def cmd_list(a):
     else:
         note(f"{th(n)} card(s) emitted over {pageno} page(s) on {where} — bounded by --pages/--limit, not a shortfall; the site states no count.")
     adverts = sum(1 for r in emitted if r["kind"] == "advert")
-    note(f"{th(adverts)} of them are adverts holding several positions — `ad --url` reads each and emits one record per position; no contact is emitted on any route.")
+    note(f"{th(adverts)} of them are adverts holding several positions — `ad --url` reads each and emits one record per position; no contact is emitted on any route."
+         + (f" {th(tenders)} call(s) to suppliers set aside on the title, not jobs." if tenders else ""))
 
 
 def key_info(block):

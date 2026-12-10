@@ -13,6 +13,8 @@
 **2026-12-10 (#2159): the cards carry a second class (`job-list-li job-featured`) and the pager reads
 `/page/N`.** The adapter reads both forms and follows the address the page gives. Live: Nigeria 70 cards and
 Kenya 50 cards on 2 pages each.
+**A call to suppliers is set aside on its title and counted** («Call for Expressions of Interest Vendor Registration…»,
+1 of 210 cards on 2026-12-10); «Tender Officer» and other posts stay in.
 
 **MyJobMag is one Nigerian operator's template on five hosts — Nigeria,
 Kenya, South Africa, Ghana, the UK — with 4 464 postings in the last
