@@ -5,6 +5,7 @@
 <!-- hosts: www.rabota.bg -->
 <!-- script: rabota_bg.py -->
 <!-- countries: BG -->
+<!-- terms-read: forbids-automation · https://www.rabota.bg/terms.php · 2026-12-10 -->
 <!-- content: measured · `/search.php` 200, 69 610 B, 2026-12-10 07:36:14Z, Claude-User, windows-1251: 20 cards, all 20 read with title, employer and both dates, none expired; its pager names 39 pages. `?page=41` 200, 42 075 B, 07:36:17Z: past the end, no card. **`?page=42` 429 at 07:36:19Z, and 429 on the six list reads that followed, up to 07:51:27Z.** Two adverts 200 at 07:38Z. Earlier (#2040): `?page=41` 200 with 20 adverts, 2026-12-09 18:35:46Z · 2026-12-10 -->
 <!-- witness: none — the site states no total; the pager names 39 pages of 20 cards, so at most 780 · 2026-12-10 -->
 <!-- terms: forbids-automation · the paragraph on the use of the site · 2026-12-10 -->
