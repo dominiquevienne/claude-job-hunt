@@ -49,7 +49,7 @@ class ThePublicListIsReadWholeAndOnlyTheNeededFieldsAreAsked(unittest.TestCase):
             "title": "Administrator (ž/m/d) u Sektoru malih i srednjih klijenata", "employer": "Erste & Steiermärkische Bank d.d.",
             "place": "Ivana Lučića 2, Zagreb", "categories": ["Administrativni poslovi"], "contract": "student", "pay": "7,06 €/h",
             "hours": "u smjenama", "starts": "2.1.2027.", "ends": "Na duži vremenski period", "positions": "1",
-            "posted": "2026-12-10", "closes": "2026-12-17"}], 0))
+            "posted": "2026-12-10", "closes": "2026-12-17", "withheld_fields": []}], 0))
 
     def test_no_contact_and_no_text_is_ever_asked_for(self):
         _, _, _, asked = self.run_([[AD]])
@@ -63,6 +63,7 @@ class ThePublicListIsReadWholeAndOnlyTheNeededFieldsAreAsked(unittest.TestCase):
         rows, *_ = self.run_([[ad(1, city="Ilica 20, Zagreb, 091 234 5678", payment_other="javiti na ana.p@firma.hr", work_hours="+385 1 234 5678"),
                                ad(2, payment_rate="6,56 EUR ZA 2026, 7,06 EUR ZA 2027.", city="Radnička cesta 180, 10000 Zagreb")]])
         self.assertEqual((rows[0]["place"], rows[0]["pay"], rows[0]["hours"]), ("Ilica 20, Zagreb, [telephone withheld]", "7,06 €/h · javiti na [e-mail withheld]", "[telephone withheld]"))
+        self.assertEqual((rows[0]["withheld_fields"], rows[0]["contacts_withheld"]), (["e-mail", "telephone"], True), "what left the row is said on the row")
         self.assertEqual((rows[1]["pay"], rows[1]["place"]), ("6,56 EUR ZA 2026, 7,06 EUR ZA 2027.", "Radnička cesta 180, 10000 Zagreb"))
 
     def test_a_date_or_a_timetable_is_not_a_telephone(self):

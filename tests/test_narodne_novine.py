@@ -59,7 +59,7 @@ class OnlyTheVacanciesOfTheGazetteAreRead(unittest.TestCase):
             "source": "narodne_novine", "country": "HR", "ledger_id": "narodne_novine:2026-8674", "id": "2026-8674",
             "url": "https://narodne-novine.nn.hr/eli/oglasni/2026/142/pdf#page=2", "title": "za prijam namještenika u službu, na radno mjesto – tehničar za održavanje",
             "issued_by": "Jedinstvenog upravnog odjela Općine Majur", "kind": "competition", "issue": "2026/142", "page": 2, "posted": "2026-12-09",
-            "closes": "2026-12-17"}], 0))
+            "closes": "2026-12-17", "withheld_fields": []}], 0))
         self.assertEqual(asked, ["https://narodne-novine.nn.hr/", "https://narodne-novine.nn.hr/eli/oglasni/2026/142/pdf"])
 
     def test_nothing_after_the_vacancies_is_read_and_an_unknown_end_gives_nothing(self):

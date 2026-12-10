@@ -48,7 +48,7 @@ class TheDeclaredListIsReadAndTheTextIsNeverAsked(unittest.TestCase):
             "source": "ergasiatora", "country": "GR", "ledger_id": "ergasiatora:194353", "id": "194353",
             "url": "https://ergasiatora.gr/ypallilos-kouzinas-lantzas-ziteitai-apo-katastima-mikel",
             "title": "Υπάλληλος κουζίνας/λάντζας ζητείται από κατάστημα Mikel", "places": ["ΠΑΤΡΑ"],
-            "tags": ["MIKEL COFFEE", "ΕΣΤΙΑΣΗ & ΤΟΥΡΙΣΜΟΣ"], "posted": "2026-12-10"}], 0))
+            "tags": ["MIKEL COFFEE", "ΕΣΤΙΑΣΗ & ΤΟΥΡΙΣΜΟΣ"], "posted": "2026-12-10", "withheld_fields": []}], 0))
         self.assertIn("No closing date is given", line)
 
     def test_what_is_asked_for(self):

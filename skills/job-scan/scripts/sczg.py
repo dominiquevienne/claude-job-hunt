@@ -36,6 +36,7 @@ import urllib.request
 from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _site import declare
 from _ua import UA
 import _withheld
 import _gated  # #1607: redirects follow only where the rules allow the target
@@ -63,7 +64,7 @@ DATE = re.compile(r"((?<!\d)(?:\d{1,2}\.\s?\d{1,2}\.\s?20\d\d|(?:[01]?\d|2[0-4])
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop), beside what `declare` says left them.
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "place", "categories", "contract", "pay",
         "hours", "starts", "ends", "positions", "posted", "closes")
 
@@ -191,7 +192,7 @@ def cmd_list(a, get=None, today=None):
                 other += 1
                 continue
             undated += not rec["closes"]
-            print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False), flush=True)
+            print(json.dumps(declare({k: rec.get(k) for k in KEEP}), ensure_ascii=False), flush=True)
             emitted += 1
         if len(got) < PER_PAGE or (total is not None and n * PER_PAGE >= total):
             break
