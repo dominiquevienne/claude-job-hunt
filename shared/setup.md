@@ -1357,6 +1357,7 @@ address and its date are on the card):
 | `apliciraj.md` | 0.2 |
 | `worki-mn.md` | § 4.7.3 |
 | `nepalyp.md` | the list of what users must not do |
+| `guyanaindex.md` | the list of what users must not do |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
