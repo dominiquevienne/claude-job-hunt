@@ -20,10 +20,18 @@ Use:
 
     from _gated import urlopen          # urlopen's signature: (req, timeout=, context=)
     from _gated import gated_opener     # an opener, for modules that keep one
+
+**THE FIRST SILENCE, 403 OR 429 STOPS THE REQUESTS TO THAT HOST (#2327).** A host that refuses, or no longer answers, is not asked
+for the rest of a list. From then on, in this process, a request to the same host is not sent: the caller receives the same kind of
+failure it has just handled -- the same HTTP code, or a `URLError` -- and counts the page as not read, as it did before. Other hosts
+are not touched, nor is a 404, a 410 or a 5xx. `stopped(host)` says why; a script whose first 403 is an ordinary answer of a public
+interface, and not a refusal, calls `go_on(host)` with its reason in a comment.
 """
 
+import io
 import socket
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -50,6 +58,61 @@ class RedirectRefused(SystemExit):
                 f"{self.target}, and the rules of {host} say: "
                 f"{self.decision.get('reason')} **The redirect was not followed: "
                 f"no request went to the target.**")
+
+
+STOPS = (403, 429)
+_STOPPED = {}       # host -> the HTTP code, or the text of the network failure
+
+
+def stopped(host):
+    """Why nothing more is sent to `host` in this process, or None."""
+    return _STOPPED.get(host)
+
+
+def go_on(host):
+    """Ask `host` again after a stop. The caller writes why beside the call."""
+    _STOPPED.pop(host, None)
+
+
+def _stop(host, why):
+    _STOPPED[host] = why
+    said = f"HTTP {why}" if isinstance(why, int) else why
+    print(f"[stop] {host}: {said}. Nothing more is sent to this host in this run; what was not read is not read.", file=sys.stderr)
+
+
+class StopAtRefusal(urllib.request.BaseHandler):
+    """Send nothing to a host that refused or fell silent; note the first refusal."""
+
+    handler_order = 90      # before the error processor, which raises on a 403
+
+    def https_request(self, req):
+        why = _STOPPED.get(req.host)
+        if isinstance(why, int):
+            raise urllib.error.HTTPError(req.full_url, why, "not sent: this host refused an earlier request of this run", {}, io.BytesIO(b""))
+        if why:
+            raise urllib.error.URLError(f"not sent: this host did not answer an earlier request of this run ({why})")
+        return req
+
+    def https_response(self, req, response):
+        if response.status in STOPS:
+            _stop(req.host, response.status)
+        return response
+
+    http_request, http_response = https_request, https_response
+
+
+def _watched(base, name):
+    """`base` with its opening method noting a network failure before it goes on to the caller."""
+    def opened(self, req):
+        try:
+            return getattr(base, name)(self, req)
+        except (urllib.error.URLError, OSError) as e:
+            _stop(req.host, f"no answer ({e})")
+            raise
+    return type("Watched" + base.__name__, (base,), {name: opened})
+
+
+_HTTPS, _HTTP = _watched(urllib.request.HTTPSHandler, "https_open"), _watched(urllib.request.HTTPHandler, "http_open")
 
 
 class GatedRedirect(urllib.request.HTTPRedirectHandler):
@@ -90,10 +153,9 @@ def gated_opener(context=None, *handlers, allow=None):
         if issubclass(k, urllib.request.HTTPRedirectHandler):
             raise TypeError(f"{k.__name__} is a redirect handler; the gated one "
                             f"already follows 30x, 308 included")
-    https = (urllib.request.HTTPSHandler(context=context) if context is not None
-             else urllib.request.HTTPSHandler())
-    return urllib.request.build_opener(GatedRedirect(allow), _cache_age.Watch(),
-                                       https, *handlers)
+    https = _HTTPS(context=context) if context is not None else _HTTPS()
+    return urllib.request.build_opener(GatedRedirect(allow), _cache_age.Watch(), StopAtRefusal(),
+                                       _HTTP(), https, *handlers)
 
 
 # `urllib.request.urlopen` as it was when this module loaded. No script ever assigns it
