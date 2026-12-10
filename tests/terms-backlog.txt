@@ -9,7 +9,6 @@
 51job.md
 58-com.md
 999-md.md
-aboutsvg.md
 academics-de.md
 academicwork-no.md
 academicwork-se.md
@@ -124,7 +123,6 @@ careerjunction.md
 careerlink.md
 careerone.md
 careerpointkenya.md
-careers-gy.md
 careers-mu.md
 careers-sl.md
 careersmw.md
@@ -235,7 +233,6 @@ empregoxl.md
 empregoxunta.md
 en-japan.md
 enbek-kz.md
-encuentra24.md
 endalia.md
 eploy.md
 epreselec.md
@@ -302,7 +299,6 @@ gov-sz.md
 gov-vc.md
 governmentjobs-us.md
 govsomaliland.md
-govt-lc.md
 gowork-pl.md
 gozambiajobs.md
 gpc-ps.md
@@ -438,7 +434,6 @@ jobs-beim-staat.md
 jobs-bg.md
 jobs-com-gh.md
 jobs-ge.md
-jobs-gov-gy.md
 jobs-gov-pk.md
 jobs-govt-nz.md
 jobs-kg.md
@@ -693,7 +688,6 @@ profession.md
 professionnallink.md
 proman-fr.md
 prospective.md
-psc-gov-vc.md
 psc-mu.md
 psc-vu.md
 psc-zw.md
@@ -827,9 +821,7 @@ toptalent.md
 toptrabajos.md
 tourism-gov-bz.md
 townwork.md
-trabajaenelestado.md
 trabajando-bo.md
-trabajito.md
 trabajopolis.md
 trabalhabrasil.md
 trademe-jobs.md
@@ -852,7 +844,6 @@ undelucram.md
 unegui.md
 unmejorempleo.md
 uradprace.md
-uruguayconcursa.md
 usajobs.md
 usnlx-ny.md
 uzjobs.md
