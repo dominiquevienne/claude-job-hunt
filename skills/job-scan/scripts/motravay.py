@@ -228,7 +228,7 @@ def cmd_jobs(a, today=None):
     live = [r for r in todo if o.keep(r.get("valid_through_stated"), r["posted"])]
     for r in live:
         print(json.dumps(r, ensure_ascii=False))
-    note((f"{len(live)} emitted" if live else "**0 open today** — the board's state, not a failure:")
+    note((f"{len(live)} emitted" if live else "**0 open today** (the board's state, not a failure): 0 emitted")
          + f" of {len(todo)} card(s) read" + (f" ({len(rows)} on the page, --limit {a.limit})" if a.limit else "")
          + f" from one page, {LIST}; " + o.said()[:-1]
          + ("" if a.details else "; no «Valid until» read (--no-details), so a closed ad may be among them")

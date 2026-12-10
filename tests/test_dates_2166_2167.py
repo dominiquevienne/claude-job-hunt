@@ -65,7 +65,7 @@ class MotravaySetsAsideTheAdsPastTheirOwnPage(_Runs):
     def test_a_list_wholly_past_says_why_it_is_zero_and_is_not_a_failure(self):
         rows, err, code = self.run_jobs([YESTERDAY, "2026-12-06"])
         self.assertEqual((rows, code), ([], 0))
-        self.assertIn("**0 open today** — the board's state, not a failure", err)
+        self.assertIn("**0 open today** (the board's state, not a failure): 0 emitted of 2 card(s) read", err)
         self.assertIn("2 closed by the advert's own date", err)
 
     def test_an_ad_without_an_employer_is_still_judged_on_its_date(self):
@@ -156,6 +156,114 @@ class MyanmarsPortalKeepsItsClosedNotices(_Runs):
         self.assertEqual([r["title"] for r in rows], ["Notice 0"])
         self.assertIn("1 emitted (1 dropped by --closing-after", err)
         self.assertIn("1 of the emitted entries state a closing date before 2026-12-10 (UTC), as --closing-after 2026-12-01 asks", err)
+
+
+class AnArchiveWithoutAClosingDateIsCutAtSixtyDays(_Runs):
+    """The five boards that write no closing date: one day inside the limit, one outside, one undated."""
+
+    DAYS = (DAY_60, DAY_61, None)
+
+    def check(self, rows, err, key="id"):
+        self.assertEqual([r[key] for r in rows], ["0", "2"], err)
+        self.assertIn("1 with no closing date and posted more than 60 days ago", err)
+        self.assertIn("1 emitted with neither date", err)
+
+    def vagaservisu(self, days, **ns):
+        mod = load("vagaservisu")
+        feed = {"openSearch$totalResults": {"$t": str(len(days))}, "entry": [
+            {"id": {"$t": f"tag:x.post-{i}"}, "title": {"$t": "Vaga Servisu - Essai"}, "updated": {"$t": TOMORROW},
+             **({"published": {"$t": d + "T09:00:00.000+09:00"}} if d else {}), "content": {"$t": "x"}} for i, d in enumerate(days)]}
+        mod.feed = lambda url: feed
+        return self.run_cmd(mod.cmd_list, **dict({"pages": None, "kind": None, "max_age": 60}, **ns))
+
+    def tumomopegas(self, days, **ns):
+        mod = load("tumomopegas")
+        mod.request = lambda url: (200, f"<b>{len(days)} Empleos</b>")
+        mod.cards = lambda body: [{"id": str(i), "posted": d} for i, d in enumerate(days)]
+        return self.run_cmd(mod.cmd_list, **dict({"pages": None, "max_age": 60}, **ns))
+
+    def turkmenportal(self, days, **ns):
+        mod = load("turkmenportal")
+        mod.get, mod.payload = (lambda url: (200, "x")), (lambda body: body)
+        mod.models = lambda pl: [{"id": str(i), "title": "Essai", "date": d and d + "T13:25:31.000Z", "updated_date": TOMORROW} for i, d in enumerate(days)]
+        return self.run_cmd(mod.cmd_list, **dict({"limit": None, "locale": None, "max_age": 60}, **ns))
+
+    def timorlestegov(self, days, **ns):
+        mod = load("timorlestegov")
+        mod.request = lambda url: (200, "docs_details" if "page=" not in url else "")
+        mod.entries_of = lambda body: [(str(i), {"title": "Essai", "date": d}) for i, d in enumerate(days)] if body else []
+        return self.run_cmd(mod.cmd_jobs, **dict({"lang": "en", "country_code": None, "max_pages": 0, "max_age": 60}, **ns))
+
+    def swissdevjobs(self, days, **ns):
+        mod = load("swissdevjobs")
+        mod.fetch_board = lambda: [{"_id": str(i), "name": "Essai", "activeFrom": d and d + "T00:00:00.000+01:00"} for i, d in enumerate(days)]
+        return self.run_cmd(mod.cmd_list, **{**dict.fromkeys(("near", "radius_km", "search", "tech", "city", "remote", "seniority", "salary_min",
+                                                              "posted_within_days", "with_description")), "max_age": 60, **ns})
+
+    BOARDS = ("vagaservisu", "tumomopegas", "turkmenportal", "timorlestegov", "swissdevjobs")
+
+    def test_the_sixtieth_day_is_open_the_next_is_counted_and_an_undated_one_is_emitted(self):
+        for b in self.BOARDS:
+            with self.subTest(b):
+                rows, err, code = getattr(self, b)(self.DAYS)
+                self.check(rows, err)
+                self.assertEqual(code, 0)
+
+    def test_max_age_widens_the_window(self):
+        for b in self.BOARDS:
+            with self.subTest(b):
+                self.assertEqual(len(getattr(self, b)(self.DAYS, max_age=61)[0]), 3)
+
+    def test_a_board_wholly_old_says_why_it_is_zero(self):
+        for b in self.BOARDS[:4]:
+            with self.subTest(b):
+                rows, err, code = getattr(self, b)(("2022-07-12",))
+                self.assertEqual((rows, code), ([], 0))
+                self.assertIn("**0 open today**", err)
+
+    def test_tumomopegas_judges_its_shortfall_on_what_it_read(self):
+        _r, err, _c = self.tumomopegas(self.DAYS)
+        self.assertIn("2 emitted of 3 read from 1 page(s), the site states 3 — equal.", err)
+
+    def test_the_kind_asked_is_counted_apart_from_the_age(self):
+        rows, err, _c = self.vagaservisu(self.DAYS, kind="scholarship")
+        self.assertEqual(rows, [])
+        self.assertNotIn("0 open today", err)
+        self.assertIn("0 with no closing date and posted more than 60 days ago", err)
+
+    def test_swissdevjobs_own_limit_replaces_ours(self):
+        mod = load("swissdevjobs")
+        real = datetime.date.today()
+        mod.fetch_board = lambda: [{"_id": str(n), "name": "Essai", "activeFrom": (real - datetime.timedelta(days=n)).isoformat()} for n in (10, 80, 100)]
+        rows, err, _c = self.run_cmd(mod.cmd_list, **dict(dict.fromkeys(("near", "radius_km", "search", "tech", "city", "remote", "seniority", "salary_min",
+                                                                         "with_description")), max_age=60, posted_within_days=90))
+        self.assertEqual([r["id"] for r in rows], ["10", "80"])
+        self.assertNotIn("set aside", err)
+
+
+class SociumJobKeepsAFutureDeadlineWhateverItsAge(_Runs):
+    def run_search(self, ads, **ns):
+        mod = load("sociumjob")
+        mod.read_sitemap = lambda: ([(str(i), f"https://sociumjob.com/jobs/x-{i}", None) for i, _ in enumerate(ads)], len(ads))
+        mod.fetch = lambda url: (200, url.rsplit("-", 1)[1])
+        mod.record = lambda slug, url, lastmod, page: {"id": slug, "title": "Essai", "posted": ads[int(slug)][0], "closes": ads[int(slug)][1]}
+        return self.run_cmd(mod.cmd_search, **dict({"since": None, "limit": None, "with_expired": False, "max_age": 60}, **ns))
+
+    ADS = ((DAY_60, None), (DAY_61, None), (None, None), ("2024-01-01", TOMORROW), ("2026-12-01", YESTERDAY), ("2024-01-01", "2026-12-10"))
+
+    def test_each_side_of_both_limits(self):
+        rows, err, code = self.run_search(self.ADS)
+        self.assertEqual(([r["id"] for r in rows], code), (["0", "2", "3", "5"], 0))
+        self.assertIn("4 emitted, 1 past their validThrough (skipped), 2 with no validThrough (state unknown, emitted), 1 without one and older than --max-age 60 days", err)
+
+    def test_with_expired_brings_back_the_closed_one_only(self):
+        rows, _e, _c = self.run_search(self.ADS, with_expired=True)
+        self.assertEqual([(r["id"], r.get("expired")) for r in rows], [("0", None), ("2", None), ("3", None), ("4", True), ("5", None)])
+
+    def test_all_old_is_a_state_and_not_a_broken_run(self):
+        rows, err, code = self.run_search(((DAY_61, None),))
+        self.assertEqual((rows, code), ([], 0))
+        self.assertIn("**0 open today**", err)
 
 
 if __name__ == "__main__":

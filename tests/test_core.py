@@ -32347,7 +32347,7 @@ class ABolivianBoardOnAJobBoardEngineWhoseListIsTenCardsAPageWithItsCountAndWhos
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(pages=None) if cmd != "ad" else argparse.Namespace()
+        ns = argparse.Namespace(pages=None, max_age=0) if cmd != "ad" else argparse.Namespace()
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -39721,7 +39721,7 @@ class AGovernmentCategoryWhoseEntriesAreDocumentsAndWhoseEndIsAnEmptyPage(unitte
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(country_code=None, lang="en", max_pages=0)
+        ns = argparse.Namespace(country_code=None, lang="en", max_pages=0, max_age=0)   # the walk is under test, not the age (#2167)
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -62353,7 +62353,7 @@ class ABloggerFeedThatServesFewerEntriesThanAskedWithoutSayingSoAndWhoseLabelsAr
             asked.append(url)
             return next(it)
         mod.request = request
-        ns = argparse.Namespace(pages=None, kind=None) if cmd != "ad" else argparse.Namespace()
+        ns = argparse.Namespace(pages=None, kind=None, max_age=0) if cmd != "ad" else argparse.Namespace()
         for k, v in kw.items():
             setattr(ns, k, v)
         out, err = io.StringIO(), io.StringIO()
@@ -74368,7 +74368,7 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         rc = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                getattr(mod, fn)(ns)
+                getattr(mod, fn)(ns, **({"today": datetime.date(2026, 12, 8)} if fn == "cmd_search" else {}))
             except SystemExit as e:
                 rc = e.code
         return [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), rc
@@ -74380,7 +74380,7 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         self.assertEqual([r["id"] for r in rows], ["1796213111252"])
 
     def test_search_skips_the_past_deadline_emits_the_undated_and_says_both(self):
-        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=False))
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=False, max_age=60))
         self.assertEqual(([r["id"] for r in rows], rc), (["1796213111252", "1697036663249"], 0), err)
         self.assertEqual([r["closes"] for r in rows], ["2099-12-16", None])
         self.assertIn("1 past their validThrough (skipped)", err)
@@ -74392,7 +74392,7 @@ class SociumJobReadsItsSitemapSkipsThePastDeadlineAndCountsTheUndated(unittest.T
         self.assertNotIn("rh@", json.dumps(rows))
 
     def test_with_expired_emits_the_past_deadline_flagged(self):
-        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=True))
+        rows, err, rc = self._run("cmd_search", argparse.Namespace(since=None, limit=None, with_expired=True, max_age=60))
         self.assertEqual([(r["id"], r.get("expired")) for r in rows],
                          [("1796213111252", None), ("1697036663249", None), ("1600000000000", True)])
 

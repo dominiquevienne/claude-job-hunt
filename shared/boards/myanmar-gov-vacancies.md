@@ -9,6 +9,11 @@
 <!-- witness: the portlet's own «Job &amp; Vacancy - 183 items», printed beside the emitted count on every run · 2026-09-21 -->
 <!-- route: http · 182 · 2026-09-21 -->
 
+**2026-12-10 (#2166) — a closed notice is no longer emitted by default.** It is counted and set
+aside; `--closing-after YYYY-MM-DD` moves the limit for who wants older notices, and the run then
+says how many are closed. Live run 08:22:29Z, three pages: 30 entries of the 190 stated, all past, 0
+emitted.
+
 **Found by the Myanmar search of #601 (a country never searched), measured
 2026-09-17 09:35–09:39 UTC by the declared client, the guard on the exact path
 first, `bin/fetch-body.py`, two reads of the root, two public resolvers on
