@@ -19,6 +19,19 @@ requests.
 **The most useful thing this board taught is not the board.** See trap 1.
 
 
+## Status on 2026-12-10 — **still dark: SEPE's outage page on every address asked**
+
+`empleate.py search --limit 5` at 08:20 UTC, and `https://empleate.gob.es/empleo/`
+at 08:17 UTC: HTTP 200 and the same SEPE page both times (8 457 bytes for the
+second) — «En este momento no ha sido posible procesar la operación solicitada.
+Por favor, inténtelo de nuevo más tarde». It is the page described below for
+2026-09-04, when the host was last recorded as down. Whether it answered at any
+time between the two dates is not established.
+
+The adapter still stops (exit 2) and now says what it met: the service did not
+answer, our query was not judged, nothing was read. The earlier message blamed
+the filter of the query, which had nothing to do with it.
+
 ## Status on 2026-09-04 — **the board is dark, and the host is down**
 
 **Do not read a zero from this adapter as a market.** It returns nothing today,
