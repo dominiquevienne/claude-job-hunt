@@ -117,3 +117,19 @@ identity usually arrives only after contact.
 
 One `list` per search is one request per page, plus one per ad read.
 `--with-description` is where the cost is; filter first, read second.
+
+## The Africa domain, exercised 2026-12-09 (level 5, ab)
+
+`www.michaelpageafrica.com` was found through search results for the Republic of the Congo
+(Pointe-Noire posts). It is **one domain for a whole continent**, under `/fr/…` and `/en/…`. The
+guard gives `*`, allowed, certain.
+
+- `michaelpage.py list --domain www.michaelpageafrica.com --pages 1` ran at 19:37:24Z with the code
+  unchanged: **30 ads** on page 1. Their locations: Mauritius 9, Senegal 3, Casablanca 3, Kenya 2,
+  Luanda 2, Morocco 2, and one each for Antananarivo, Cotonou, Mali, Nairobi, Johannesburg, Port Louis,
+  Germiston, Algeria and Egypt. **None was in the Congo on that page.**
+- The location field mixes **country names and city names** («Senegal», «Luanda»). A per-country
+  count must map cities to countries; it must never be read off `location` as written.
+- A facet named in search results, `/fr/jobs/gabon/oil-gas`, answered **404** (58 772 B, 19:37:18Z),
+  a page that exists with no current posts.
+- **Page 1 is a sample, not the board.** No total is written.

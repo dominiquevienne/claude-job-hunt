@@ -15,8 +15,16 @@ form, and was read before being added: 200 at 11:28:00Z, 30 cards on page 1, all
 
 **Live, 11:28:14–11:29:01Z:** 1 list page and 23 advert pages read; **5 open emitted**; 16
 expired and 2 without a deadline, none emitted; 0 unreadable.
-- The walk stopped on the adapter's rule of 10 expired adverts in a row: the list is ordered
+- The walk stopped on the adapter's rule of that day, 10 expired adverts in a row: the list is ordered
   by posting date, not by deadline.
 - Mali's adverts close fast. The newest, posted the day of the run, closes two days later.
 
 «1 035 résultats» counts every advert ever posted, so it is not a count of open ones.
+
+## The walk's stop rule changed, 2026-12-09 (#1957)
+
+Until 2026-12-09 the walk stopped after 10 expired adverts in a row. Two full walks the same
+day showed that rule losing open adverts behind runs of expired ones (Guinea: 76 open, the old
+rule stopped at 14). **The walk now stops at the first list card whose «Posté le» is more than
+180 days old** (`--days N` widens it). Remeasured under it, `goafrica.py jobs --country ml`,
+17:07:16–17:07:50Z, exit 0: 5 open advert(s) emitted; the first advert of the list (newest first), job-23677, posted 2026-12-09, closing 2026-12-11. The list states 1035 résultats (every date); 1 list page(s), 16 advert page(s) read: 9 expired, 2 without a deadline (not emitted), 0 unreadable; stopped: the first card posted before 2026-06-12 (job-19936, 2026-05-12), a window of 180 days.

@@ -1935,6 +1935,30 @@ def _match_len(pattern, path):
     return len(m.group(0)) if m else -1
 
 
+
+def _priority(pattern, path):
+    """The PRECEDENCE of a rule that matches `path`, or -1 when it does not — #1975.
+
+    **RFC 9309 §2.2.2: «The most specific match found MUST be used. The most specific
+    match is the match that has the most octets.»** The octets are the RULE's, as
+    written: Google's reference parser ranks by the pattern's length. Until #1975
+    `_allowed_by_rules` ranked by `_match_len`, the length of PATH a greedy `*`
+    consumed, and the two disagree whenever a `*` is involved. Measured 2026-12-09 on
+    Trade Me: `Disallow: /a/*listing/` beat `Allow: /a/jobs/*/listing` on an advert
+    by ONE character, the slash, where the rules' own lengths are 12 and 17. On
+    jobteaser the greedy measure made `Disallow: /*/job-offers?locale=*&page=*&*`
+    TIE with `Allow: /*/job-offers?locale=*` on every path, and the tie went to the
+    Allow: the operator's refusal never applied.
+
+    **The change was judged on its pieces before being made** (pilot, #1975): replayed
+    offline on 440 recorded files, 0 verdicts change on the 1 499 paths actually
+    fetched, and 303 change on paths built from the rules, 157 towards permitted and
+    146 towards refused. **A path the new measure opens opens no route by itself**: a
+    route is established by a measurement and its own change, never by this function.
+    `_match_len` keeps its meaning (how much of the path matched) for its other callers.
+    """
+    return len(pattern) if _match_len(pattern, path) >= 0 else -1
+
 # **`Claude-User` first, and the order is the decision.** This project is
 # driven by a person's request and that is the token which says so; `ClaudeBot`
 # is the fallback for a host that refuses the first by name and permits the
@@ -2197,9 +2221,9 @@ def _allowed_by_rules(host, path, agents=None):
                "cannot be read says nothing either way. Proceed at a human "
                "pace and say so, or read it by hand."))
         return _named(_carry(out))
-    best_d = max(((_match_len(p, path), p) for p in v.get("disallow") or []),
+    best_d = max(((_priority(p, path), p) for p in v.get("disallow") or []),
                  default=(-1, None))
-    best_a = max(((_match_len(p, path), p) for p in v.get("allow") or []),
+    best_a = max(((_priority(p, path), p) for p in v.get("allow") or []),
                  default=(-1, None))
     if best_d[0] < 0:
         # **Name the group, because "no rule matched" means two things.** In
@@ -2225,10 +2249,10 @@ def _allowed_by_rules(host, path, agents=None):
         # board on directives that never mentioned it — `ihararejobs.com`
         # refuses seven paths and serves its inventory from two others it
         # never names.
-        o_dis = max(((_match_len(pat, path), pat)
+        o_dis = max(((_priority(pat, path), pat)
                      for k, pat in orphans if k == "disallow" and pat),
                     default=(-1, None))
-        o_allow = max(((_match_len(pat, path), pat)
+        o_allow = max(((_priority(pat, path), pat)
                        for k, pat in orphans if k == "allow" and pat),
                       default=(-1, None))
         if o_dis[0] >= 0 and o_allow[0] < o_dis[0]:

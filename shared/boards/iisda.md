@@ -1,12 +1,16 @@
-# Board measurement — IISDA (`iisda.government.bg`, Bulgaria): the administrative register that publishes public-service competitions — **its TLS certificate has expired (`CERTIFICATE_VERIFY_FAILED: certificate has expired`) on two reads**; nothing read; indeterminate, a measure to redo; no adapter yet
+# Board measurement — IISDA (`iisda.government.bg`, Bulgaria): the administrative register that publishes the civil-service competitions — **certificate fixed (2026-12-09); «Общо: 80» read in full in one tab, 80 of 80**; route browser, a recipe, no script
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: iisda.government.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- route: browser · 80 · 2026-12-09 -->
+<!-- content: measured · **re-measured 2026-12-09: the certificate is FIXED — rules read (`*`, certain); `/` 200, 18 218 B (19:04:15Z), «Административен регистър», linking `/competitions/competitions_list/all_competitions`; that list 200, 31 060 B (19:05:18Z), «Общо: 80», 10 competitions a page with places («Брой свободни места»), relationship and deadline; no `<a>` pager — its continuation is to be established (#1480)** · 2026-12-09 -->
 <!-- content: indeterminate · **`https://iisda.government.bg/`: `URLError [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: certificate has expired` on two reads (06:44 UTC); no rules read (`certain: False`)** · 2026-12-07 -->
-<!-- witness: none read · 2026-12-07 -->
+<!-- witness: the list's own «Общо: 80» (`#totalCount`), read on page 1 and equal to the 80 distinct ids walked · 2026-12-09 -->
+
+**The route, as measured (2026-12-09):** the WHOLE list in one tab (SEPE recipe, pilot): `/competitions/competitions_list/all_competitions`, a real click on «Следваща» then `click()` on the site's own «Следваща» (1.5 s pause) until it disappears — at most 8 clicks for 80 at 10 a page; 10 → 20 → … → 80 distinct `/competition/<id>`, equal to «Общо: 80»; one row per competition with «Брой свободни места» as a field (HotNigerianJobs rule), past deadlines counted apart; the run line prints «emitted N, site states Общо: N»; no competition opened, nothing loaded outside the tab. The pager is an xajax 0.5 call (`xajax_getItemList`), never called by script (the Lavoro per te class).
 **Found by the Bulgaria search of #1364 (a country never searched) — the
 hosts the country page already named first, then a search — measured
 2026-12-07 06:44–06:46 UTC by the declared client, the guard on the exact path

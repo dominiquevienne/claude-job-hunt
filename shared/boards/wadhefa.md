@@ -1,12 +1,35 @@
-# Board measurement — Wadhefa (`www.wadhefa.com`, «وظيفة.كوم», Saudi Arabia): a SAUDI board that the Jordan page carried — `crawl-delay: 30`, 20 adverts in its sitemap, route not decided (#1900)
+# Board adapter — Wadhefa (`www.wadhefa.com`, «وظيفة.كوم», Saudi Arabia): a SAUDI board that the Jordan page carried — shipped as `wadhefa.py`: **its whole list on one page, 29 rows read on 2026-12-09 in ONE request, 24 emitted inside the 60-day window** (`crawl-delay: 30`, no advert opened, no closing date written by the site)
 
 <!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.wadhefa.com, wadhefa.com -->
-<!-- script: none -->
+<!-- script: wadhefa.py -->
 <!-- countries: SA -->
-<!-- content: measured · **20 distinct adverts in `/sitemap.xml.gz` (49 194 `<loc>`: 27 494 company pages, 21 227 news, 400 job addresses), and they are SAUDI: the advert read carries `"addressCountry": "SA"`, place «الرياض - منطقة الرياض»; the home page names السعودية ×10, الأردن ×0.** `crawl-delay: 30`; route not decided. 2026-12-09 08:24:36–08:26:44Z · 2026-12-09 -->
-<!-- witness: none — neither the home page nor the advert states a count of open adverts · 2026-12-09 -->
+<!-- content: measured · **`wadhefa.py jobs` read `/jobfind.php` in one request, 2026-12-09 13:50:33Z, exit 0: 29 rows, 0 unreadable; 24 emitted (added 2026-10-19 → 2026-12-07), 5 older than 60 days set aside by `--max-age`, 3 emitted with the employer hidden by the site.** The list has no pager and states no total. Neither the list nor the advert read (`/details/job/90314/`, 13:42:55Z, no JobPosting) writes a closing date, so `closes` is null. `crawl-delay: 30` · 2026-12-09 -->
+<!-- witness: none — the list states no count; the run prints its 29 rows beside 0 unreadable · 2026-12-09 -->
+
+## Shipped 2026-12-09 (#1900): the list route
+
+```
+GET /jobfind.php          13:42:05Z  200  86 782 B   29 rows, ids 90275–90315, no pager
+GET /details/job/90314/   13:42:55Z  200  57 142 B   job type, salary; no JobPosting, no closing date
+```
+
+**One page is the whole list.** Each row carries the date added (`DD/MM/YYYY`), the title
+(linking `/details/job/<id>/search/`), the employer (a company link, or «بيانات مخفية» when the
+site hides it), and the place. **`wadhefa.py` makes one request a run** and opens no advert.
+At 30 s a request, opening each advert would cost 30 s per advert for job type and salary.
+
+**No closing date is written** on the list or on the advert. The records carry `closes: null`.
+**The repository's convention for adapters with no closing date applies** (`employment_kg.py`,
+`punajuaj.py`, `zzzcg.py`; the pilot, 2026-12-09): `--max-age` is 60 days by default and strict.
+A row added more than 60 days ago is not emitted, and the run counts what the window set aside.
+Live at 13:50:33Z: 29 rows, **24 emitted, 5 set aside** (the oldest dated 2026-09-15).
+
+**Never emitted:** anything beyond the row's four cells. The advert's description,
+requirements and application channel are not read.
+
+## Measured 2026-12-09 08:24Z (ab)
 
 **The Jordan page carried it** («Généraliste national, 48 794 `<loc>` dans un sitemap réel»,
 02.09.2026). **Measured 2026-12-09 by the declared client, `bin/fetch-body.py`, its

@@ -9,7 +9,11 @@
 <!-- countries: FI -->
 <!-- content: measured · rules read twice and certain (639 B, `*` refused 15 paths — **`/api/` and `/*/api/`**, `/.rest/errorlog`, the signed-in areas in three languages —, no agent named, no Sitemap line; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200 on the pages: `/henkiloasiakkaat/avoimet-tyopaikat` (163 056 B) is a shell that loads the widget `TmtTyopaikkaHakuV2` (1 500 919 B of JavaScript, served), whose axios client has `baseURL: "/api"` and POSTs the search to `/api/jobpostingfulltext/search/v2/search` and GETs a posting from `/api/jobposting-new/v1/public/jobpostings/<id>` — every advertisement, listed or read, passes through the prefix the rules refuse; `/sitemap.xml` is the site's own 404; 0 advertisement links in the HTML; the open-data portal `avoindata.fi` answers a static 403 to this client · 2026-09-13 17:58 UTC -->
 <!-- witness: none reachable by a permitted path — the count lives in the search response (`totalElements`) under `/api/`; nothing was requested there -->
-<!-- route: http · under the user's own `boards.tyomarkkinatori.override_robots: true` ONLY — every data route is under `/api/`, refused in writing to `*` (2026-09-13); without the key `tyomarkkinatori.py` requests nothing and exits 7 naming the rule and the key; with it the guard crosses and says so on every run (#403); no request was made under `/api/` by this repository — the key is the user's · 2026-09-13 -->
+<!-- route: http -->
+
+**The route, as the `route:` line stated it** (moved out of the line word for word, #2062 — the line now reads `http` alone, which the country pages can read):
+
+under the user's own `boards.tyomarkkinatori.override_robots: true` ONLY — every data route is under `/api/`, refused in writing to `*` (2026-09-13); without the key `tyomarkkinatori.py` requests nothing and exits 7 naming the rule and the key; with it the guard crosses and says so on every run (#403); no request was made under `/api/` by this repository — the key is the user's · 2026-09-13
 
 **Measured 2026-09-13 17:56–17:58 UTC for #371 — a measurement of the
 rules and of where the data lives, not a decision about the host.** Every

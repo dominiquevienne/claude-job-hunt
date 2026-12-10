@@ -31,5 +31,13 @@ the live share is the next measure.
 It emits an advert only while its `validThrough` is today or later; an advert with no deadline is
 counted and not emitted. **It does not stop at the first expired advert**, because the list is
 ordered by posting date and not by deadline (`job-20149`, newer, closed on 18 May; `job-20146`,
-older, on 23 May): it stops after 10 expired adverts in a row, a declared bound. On 2026-12-08 the
+older, on 23 May): it stopped (until 2026-12-09, see below) after 10 expired adverts in a row, a declared bound. On 2026-12-08 the
 section had nothing open, and the run says so and exits 0, as `kariyerkktc.py` does.
+
+## The walk's stop rule changed, 2026-12-09 (#1957)
+
+Until 2026-12-09 the walk stopped after 10 expired adverts in a row. Two full walks the same
+day showed that rule losing open adverts behind runs of expired ones (Guinea: 76 open, the old
+rule stopped at 14). **The walk now stops at the first list card whose «Posté le» is more than
+180 days old** (`--days N` widens it). Remeasured under it, `goafrica.py jobs --country ne`,
+17:06:50–17:06:52Z, exit 0: 0 open today — no advert page read: the newest card, job-20085, was posted 2026-05-12, before the window. A zero is the section's state, not a failure. The list states 776 résultats (every date); 1 list page(s), 0 advert page(s) read: 0 expired, 0 without a deadline (not emitted), 0 unreadable; stopped: the first card posted before 2026-06-12 (job-20085, 2026-05-12), a window of 180 days.

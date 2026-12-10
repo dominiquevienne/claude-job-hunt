@@ -1,10 +1,10 @@
 # Assessed, adapter deferred — Skilling Pakistan
 
-<!-- verified: 2026-09-07 -->
+<!-- verified: 2026-12-09 -->
 <!-- hosts: skillingpakistan.gov.pk -->
 <!-- countries: PK -->
 <!-- script: none -->
-<!-- content: measured · 0 advertisements — `/jobs` renders a table server-side whose only row reads "No jobs available" · 2026-09-07 -->
+<!-- content: measured · 0 advertisements — `/jobs` (200, 704 920 B, 2026-12-09 15:02:45 UTC, Claude-User, no challenge marker) still renders a table server-side whose only row reads "No jobs available", as on 2026-09-07 · 2026-12-09 -->
 <!-- witness: none possible — a board that states its own emptiness leaves no count for a second source to confirm · 2026-09-07 -->
 
 ## It IS a job board, and it is empty

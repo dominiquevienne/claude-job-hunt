@@ -1,10 +1,12 @@
 # Board measurement — the Labour Exchange Office system (`www.myanmarjob.gov.mm`, Myanmar): the Ministry of Labour's public employment service, established 2012 per the national portal — the name resolves on two public resolvers and the connection times out twice on 2026-09-17; INDÉTERMINÉ, a control decides
 
-<!-- verified: 2026-09-17 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.myanmarjob.gov.mm -->
 <!-- script: none -->
 <!-- countries: MM -->
+<!-- content: indeterminate · **re-checked 2026-12-09 (level 6): the guard on `www.myanmarjob.gov.mm/` read no rules — `no-rules-timeout` (started 21:02:24, returned 21:03:51 UTC); indeterminate, so not probed further and no page fetched — unchanged since 2026-09-17** · 2026-12-09 -->
+<!-- witness: none — nothing was served · 2026-12-09 -->
 <!-- content: indeterminate · **`www.myanmarjob.gov.mm` — the «Labour Exchange Office Management System» the national portal (`myanmar.gov.mm`) names as the Ministry of Labour's online employment service — resolves on 1.1.1.1 and 8.8.8.8 (NOERROR) and the connection to `/` times out twice under the declared client (`URLError: timed out`, 09:35–09:36 UTC); no rules file could be read (absence of rules, `certain: False`, #283); nothing of the service was read** · 2026-09-17 -->
 <!-- witness: none — nothing was served · 2026-09-17 -->
 

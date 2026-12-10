@@ -5,9 +5,13 @@
 <!-- hosts: www.swatchgroup.com, swatchgroup.com -->
 <!-- script: swatchgroup.py -->
 <!-- countries: CH -->
-<!-- route: http · the rules (2 185 B, `User-agent: *`) refuse `/search/` and Drupal's back office, nothing under `/en/job/`; `_robots.allowed` answers `True`, group `*`, certain · 2026-12-08 -->
+<!-- route: http -->
 <!-- content: measured · **2026-12-08: `swatchgroup.py discover` listed 1 137 `/en/job/<id>` of the 1 990 `<loc>` of `/sitemap.xml` (02:25:53Z); `search --since 2026-12-01 --limit 20` read 14 JobPosting and found 6 adverts gone (404), to 02:26:57Z.** The JobPosting names the hiring company of the group, the date posted and a place («33126 Miami FL»), and no country · 2026-12-08 -->
 <!-- witness: the site states no total; 1 137 is OUR count of the sitemap's job addresses, and the sitemap keeps adverts that are gone (6 of 20 read answered 404), so it is an upper bound, not a count of open adverts · 2026-12-08 -->
+
+**The route, as the `route:` line stated it** (moved out of the line word for word, #2062 — the line now reads `http` alone, which the country pages can read):
+
+the rules (2 185 B, `User-agent: *`) refuse `/search/` and Drupal's back office, nothing under `/en/job/`; `_robots.allowed` answers `True`, group `*`, certain · 2026-12-08
 
 ## Shipped 2026-12-08 — `swatchgroup.py` (#1108)
 

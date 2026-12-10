@@ -1,10 +1,11 @@
 # Board measurement — Empléate (`www.empleate.com`, Venezuela): served on 13.09, refused on 16.09 to the declared client AND to a connected tab by an AWS WAF, the sitemap served — 1 632 dated advertisement URLs; no script yet, the day decides
 
-<!-- verified: 2026-09-16 -->
+<!-- verified: 2026-12-09 -->
 
 <!-- hosts: www.empleate.com -->
 <!-- script: none -->
 <!-- countries: VE -->
+<!-- content: indeterminate · **re-measured 2026-12-09 (level 5, bound 0): `fetch-body.py` on `/` 403, 118 B, md5 bad2e8579dcd (the stock nginx 403 page), `server: awselb/2.0`, twice (19:04:26Z, 19:05:46Z); then ONE tab `navigate` on `/`: «403 Forbidden» in the tab too — a plain refusal (no challenge) to our client AND to a real browser from here; the «200 JSON» of 2026-12-08 was an error page and is gone. **Refused to every client from here, measured** (pilot, 2026-12-09): no route, not `blocked`, no issue — declaring a host closed is the owner's; nothing probed further** · 2026-12-09 -->
 <!-- content: indeterminate · **the root was SERVED to the declared client on 2026-09-13 19:50 UTC (200, 108 309 then 108 167 B, «2429 vacantes de empleo», 17 distinct ad links `/venezuela/ofertas/empleo/<id>/<title>/<place>/`, the area lists `/venezuela/ofertas/empleos_encontrados/1/trabajos-en-venezuela-en-el-area-de-<area>`) and REFUSED on 2026-09-16 05:54 UTC — `server: awselb/2.0`, 403, 118 B, md5 `bad2e8579dcd` stable on two reads, on `/`, `/venezuela/`, the list and an ad; a connected tab got «403 Forbidden» too, two readings 30 s apart; `curl/8.7.1` on the same URL got 200 and a bare `Mozilla/5.0` got 405 «Human Verification» (an AWS WAF challenge) — the WAF sorts by client shape, and neither the plugin's identity nor a real browser passes today; the sitemap IS served to the declared client: 1 679 `<loc>` with `<lastmod>` (2026-08-17 … 2026-09-15), 1 632 of them `/venezuela/ofertas/empleo/<id>/…` — the inventory, short of the «2429» the root stated three days earlier**; the rules open (`User-agent: *` … `Allow: /`, four paths refused — `/cgi-bin/`, `/tmp/`, `/ofertas/compartir_email/*`, `/denunciar/*` — and `Sitemap: https://www.empleate.com/sitemap.xml`)** · 2026-09-16 -->
 <!-- witness: the sitemap · 1 632 advertisement URLs with lastmod, `Claude-User` served, 409 939 B, md5 `d12d3a0b3359` · 2026-09-16 -->
 

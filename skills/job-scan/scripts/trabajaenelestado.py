@@ -1,7 +1,15 @@
 #!/usr/bin/env python3
 """Trabaja en el Estado (`www.trabajaenelestado.cl`, Servicio Civil) — Chile's public-service job calls, through the Elasticsearch route the page names and posts to itself; `hits.total` printed beside every walk; the detail addresses point at a host that says no and are never fetched. Issue #302.
 
-  trabajaenelestado.py list [--estado postulacion|evaluacion|finalizadas|todos] [--region regionNN] [--pages N] [--limit N]
+  trabajaenelestado.py list [--estado postulacion|evaluacion|finalizadas|todos] [--region regionNN] [--pages N] [--max-age DAYS] [--limit N]
+
+**`Estado: postulacion` DOES NOT MEAN OPEN (#2080).** The index keeps that state after `Fecha cierre
+Convocatoria`: on 2026-12-09, 313 of its 326 «postulacion» calls were already closed, among them all
+255 whose address is on `www.empleospublicos.cl`, and 13 were open. So a call is emitted only when
+its closing date is today or later, Chile's date; the closed are counted apart, never emitted. With no
+readable closing date, a call opened more than `--max-age` days ago (60) is set aside too, and the
+others are emitted and counted. The run line adds emitted and set aside up to the calls read, next to
+the index's total. `--estado evaluacion|finalizadas|todos` asks for closed calls, so it filters nothing.
 
 THE ROUTE IS THE PAGE'S OWN DATA CALL. `www.trabajaenelestado.cl` is a jQuery page whose
 `doSearch()` posts a JSON query to
@@ -12,7 +20,8 @@ and reads `hits.total` and `hits.hits[]._source`. This adapter sends the same sh
 same index, the same `term` filters the page's buttons send (`Estado`, `Codigo Region`), the
 page's own page size — with two differences said out loud: **the page's sort is a Painless
 `_script`; this adapter sorts by the plain field `Datesum` (then `ID Conv`), because a client
-does not send scripts to someone else's cluster**; and `track_total_hits: true`, so the total
+does not send scripts to someone else's cluster** — descending since #2080: `Datesum` follows the
+closing date (326 of 326 in order), so a bounded walk reads the open calls first; and `track_total_hits: true`, so the total
 is exact. The rules: `elastic.serviciocivil.cl/robots.txt` is 404 — an absence, certain, open;
 `www.trabajaenelestado.cl/robots.txt` is an S3 `AccessDenied` — an absence since #283. No
 Crawl-delay; 2 s is ours. Elasticsearch's window is 10 000 (`from + size`), which the page
@@ -25,12 +34,12 @@ Region`, `Ciudad`, `Area de Trabajo`, `Cargo Profesional`, `Tipo Convocatoria` (
 `Estado` (postulacion / evaluacion / finalizadas), `URL`. **`Ganador` — the name of the
 person appointed on a finished call — is personal data and is never emitted.**
 
-**THE DETAIL IS ON A HOST THAT SAYS NO.** Most `URL`s (255 of 349 on the day) are
-`https://www.empleospublicos.cl/pub/convocatorias/…` (the JUNJI feed points at `junji.myfront.cl`), and `www.empleospublicos.cl` publishes
-`User-agent: * / Disallow: /` (`chile-public-sector.md`). The address is emitted as the
+**THE DETAIL IS NEVER FETCHED.** Most `URL`s (255 of 349 on the day) are
+`https://www.empleospublicos.cl/pub/convocatorias/…` (the JUNJI feed points at `junji.myfront.cl`), and `www.empleospublicos.cl` published
+`User-agent: * / Disallow: /` in September 2026 (`chile-public-sector.md`); on 2026-12-09 its
+`robots.txt` answered 403, an absence of rules (#283). The address is emitted as the
 record's own field — a user may open it — and **this adapter never fetches it and has no
-`ad` command**: the listing IS the record, and reading the operator's pages through the
-index host that merely has no rules file would be choosing the host that says yes.
+`ad` command**: the listing IS the record.
 
 Measured 2026-09-13 23:59 UTC by the declared client: `Estado: postulacion` → `hits.total`
 349, 36 a page; the record above from the first page.
@@ -38,6 +47,7 @@ Measured 2026-09-13 23:59 UTC by the declared client: `Estado: postulacion` → 
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import json
 import re
 import sys
@@ -56,6 +66,7 @@ SEARCH = f"https://{HOST}/listado_teee/_doc/_search"
 SITE = "https://www.trabajaenelestado.cl"
 PAGE_SIZE = 36            # the page's own `pCantidadXPag`
 WINDOW = 10000            # Elasticsearch's from+size ceiling, which the page itself caps at
+MAX_AGE = 60
 ESTADOS = ("postulacion", "evaluacion", "finalizadas", "todos")
 REFUSING_HOST = "www.empleospublicos.cl"
 
@@ -117,7 +128,7 @@ def query(estado, region, start):
     if region:
         must.append({"term": {"Codigo Region": region}})
     return {"from": start, "size": PAGE_SIZE, "track_total_hits": True,
-            "sort": [{"Datesum": "asc"}, {"ID Conv.keyword": "asc"}],
+            "sort": [{"Datesum": "desc"}, {"ID Conv.keyword": "asc"}],   # latest closing date first
             "query": {"bool": {"must": must}} if must else {"match_all": {}}}
 
 
@@ -137,7 +148,7 @@ def record(src, es_id=None):
         "source": "trabajaenelestado", "country": "CL", "ledger_id": f"trabajaenelestado:{ident}", "id": ident,
         "id_is_index_id": not conv,   # true when the site gave no `ID Conv` and the index's `_id` is used
         "url": url,
-        "url_not_fetched": f"{REFUSING_HOST} publishes Disallow: / — the address is the record's own field, never read by this adapter" if url and REFUSING_HOST in url else None,
+        "url_not_fetched": f"{REFUSING_HOST}: the address is the record's own field, never read by this adapter — the listing is the record" if url and REFUSING_HOST in url else None,
         "title": (src.get("Cargo") or "").strip() or None,
         "employer": (src.get("Institucion/Entidad") or "").strip() or None,   # the State's own service — the employer
         "ministry": (src.get("Ministerio") or "").strip() or None,
@@ -155,10 +166,47 @@ def record(src, es_id=None):
     }
 
 
-def cmd_list(a):
+def chile_today(utc=None):
+    """Chile's date (`America/Santiago`), computed here because Windows ships no tz database: UTC-4 from
+    the first Sunday of April on or after the 2nd (03:00 UTC) to the first Sunday of September on or
+    after the 2nd (04:00 UTC), UTC-3 otherwise."""
+    utc = utc or datetime.datetime.now(datetime.timezone.utc)
+
+    def sunday(month, hour):
+        d = datetime.datetime(utc.year, month, 2, hour, tzinfo=datetime.timezone.utc)
+        return d + datetime.timedelta(days=(6 - d.weekday()) % 7)
+
+    winter = sunday(4, 3) <= utc < sunday(9, 4)
+    return (utc - datetime.timedelta(hours=4 if winter else 3)).date()
+
+
+def day(s):
+    """The date of «03/06/2026 23:59:00» (DD/MM/YYYY), or None."""
+    m = re.match(r"\s*(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)", s or "")
+    try:
+        return datetime.date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+    except ValueError:
+        return None
+
+
+def verdict(r, today, max_age):
+    """"open", "undated", "closed" or "old". **The index keeps `Estado: postulacion` on calls past their
+    closing date (#2080), so the state alone never says open.** A call closing today is open."""
+    closes = day(r["closes"])
+    if closes:
+        return "closed" if closes < today else "open"
+    opens = day(r["opens"])
+    return "old" if opens and (today - opens).days > max_age else "undated"
+
+
+def cmd_list(a, today=None):
     if a.estado not in ESTADOS:
         die(f"--estado {a.estado!r}: the site's states are {', '.join(ESTADOS)}")
+    today = today or chile_today()
+    judged = a.estado == "postulacion"      # the other states are asked for as closed or in evaluation
     rows, seen, start, pageno, total = [], set(), 0, 0, None
+    aside = {"closed": 0, "old": 0}
+    undated = 0
     where = f"(Estado {a.estado}" + (f", {a.region}" if a.region else "") + ")"
     while True:
         pageno += 1
@@ -180,10 +228,15 @@ def cmd_list(a):
             if not r["id"] or r["id"] in seen:
                 continue
             seen.add(r["id"])
-            rows.append(r)
             new += 1
+            v = verdict(r, today, a.max_age) if judged else "open"
+            if v in aside:
+                aside[v] += 1
+                continue
+            undated += v == "undated"
+            rows.append(r)
         start += PAGE_SIZE
-        if not hits or new == 0 or len(rows) >= total:
+        if not hits or new == 0 or len(seen) >= total:
             break
         if a.pages and pageno >= a.pages:
             break
@@ -195,16 +248,32 @@ def cmd_list(a):
     emitted = rows[:a.limit] if a.limit else rows
     for r in emitted:
         print(json.dumps(r, ensure_ascii=False))
-    n = len(emitted)
+    n, read = len(emitted), len(seen)
+    parts = f"{th(n)} emitted"
+    if judged:
+        parts += (f" + {th(aside['closed'])} set aside as closed (closing date before {today.isoformat()}, Chile; the index "
+                  f"still says `postulacion`) + {th(aside['old'])} set aside with no closing date and opened more than "
+                  f"{a.max_age} days ago (`--max-age`)")
+    cut = len(rows) - n
+    if cut:
+        parts += f" + {th(cut)} open and not printed (--limit)"
+    total_parts = n + cut + sum(aside.values())
+    if total_parts != read:
+        die(f"{parts} make {th(total_parts)}, but {th(read)} calls were read — a call was lost.", EXIT_BROKEN)
     bounded = (a.pages and pageno >= a.pages and total > pageno * PAGE_SIZE) or (a.limit and a.limit < total)
-    if bounded:
-        note(f"{th(n)} emitted of the {th(total)} the index states {where} — {pageno} page(s) of {PAGE_SIZE} walked by request (--pages/--limit), not a shortfall.")
-    elif n == total:
-        note(f"{th(n)} emitted over {pageno} page(s), index states {th(total)} {where} — equal.")
+    head = f"{parts} = {th(read)} read over {pageno} page(s); index states {th(total)} {where} — "
+    if bounded and read < total:
+        note(head + f"{th(total - read)} not read: bounded by request (--pages/--limit), latest closing dates first, not a shortfall.")
+    elif read == total:
+        note(head + "equal.")
     else:
-        note(f"{th(n)} emitted over {pageno} page(s), index states {th(total)} {where} — {th(abs(total - n))} " + ("short" if total > n else "more emitted than the index states") + ".")
+        note(head + f"{th(abs(total - read))} " + ("short" if total > read else "more read than the index states") + ".")
+    if undated:
+        note(f"{th(undated)} emitted without a readable closing date.")
+    if judged and not n and sum(aside.values()):
+        note("0 open today: every call read is closed or too old — the index's state, not a failure (#1398).")
     refusing = sum(1 for r in emitted if r["url_not_fetched"])
-    note(f"{th(refusing)} of the {th(n)} addresses are on {REFUSING_HOST}, which says no in writing — every address is emitted as data and none is fetched; there is no `ad` command.")
+    note(f"{th(refusing)} of the {th(n)} emitted addresses are on {REFUSING_HOST} — every address is emitted as data and none is fetched; there is no `ad` command.")
 
 
 def main():
@@ -214,6 +283,8 @@ def main():
     l_.add_argument("--estado", default="postulacion", help="postulacion (open — the page's default) · evaluacion · finalizadas · todos")
     l_.add_argument("--region", help="the site's own code — region13 is the Región Metropolitana")
     l_.add_argument("--pages", type=int, default=10)
+    l_.add_argument("--max-age", type=int, default=MAX_AGE,
+                    help=f"a call with no closing date is emitted only if it opened at most this many days ago (default {MAX_AGE})")
     l_.add_argument("--limit", type=int)
     l_.set_defaults(fn=cmd_list)
     a = p.parse_args()
