@@ -835,6 +835,7 @@ workday.md
 workforce-australia.md
 worki-mn.md
 worki.md
+workinfinland.md
 worklinkcy.md
 worknet-ge.md
 worknet-kr.md
