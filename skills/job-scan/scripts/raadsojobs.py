@@ -164,6 +164,10 @@ def rest_jobs():
     return out
 
 
+# the registrar's parking page read at the board's address, 2026-12-10 08:12:21Z (#2164)
+PARKED_RE = re.compile(r"""ap\s*:\s*["']parking["']|/parking-lander/""")
+
+
 def record(url, slug, j):
     j = j or {}
     classes = j.get("class_list") or []
@@ -196,6 +200,9 @@ def cmd_list(a):
     for url, slug in JOB_RE.findall(body):
         if slug not in [s for _, s in listed]:
             listed.append((url, slug))
+    if stated is None and not listed and PARKED_RE.search(body):
+        die(f"{LIST}: **the domain is parked** — a registrar's parking page answers in place of the board (HTTP 200, {len(body)} characters). "
+            f"Not an empty board and not a change of shape: the site is not there. Its links are not followed.", EXIT_PARTIAL)
     if stated is None and not listed:
         die(f"{LIST}: HTTP 200, no «Showing N jobs» and no job link — the page changed shape.", EXIT_PARTIAL)
     rest = rest_jobs()

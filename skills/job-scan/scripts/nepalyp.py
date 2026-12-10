@@ -200,7 +200,7 @@ def cmd_list(a, get=None, today=None):
          f"{undated} emitted without a readable age; by poster account, all read: {top}{' …' if len(posters) > 5 else ''} ({len(posters)} account(s)); "
          f"**{emitted} emitted**, the page states «We found {count} job offers».")
     if not emitted and old and not missed:
-        note(f"0 open today: every advert read is older than {a.max_age} days — the board's state, not a failure (#1398).")
+        note(f"0 open today: every advert read is older than {a.max_age} days — the board's state, not a failure (#1398). 0 open today among the {old} read.")
     elif not emitted:
         sys.exit(EXIT_BROKEN)
     if unread or missed:

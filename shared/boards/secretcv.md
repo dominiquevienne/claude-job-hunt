@@ -1,6 +1,6 @@
 # Board adapter — SecretCV (`www.secretcv.com`, Türkiye): the generalist whose every parameterised address answers 410 to this client — its list read one first page at a time (the country's, and the 33 city and sector lists it links), never paged; «20.409 İş İlanı Listelendi» stated on 2026-09-14; the ad open to anyone, its text scrubbed, the application a login never touched
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.secretcv.com, secretcv.com -->
 <!-- script: secretcv.py -->
@@ -9,6 +9,10 @@
 <!-- countries: TR -->
 <!-- content: measured · **`/is-ilanlari` states «20.409 İş İlanı Listelendi» (200, 341 093 B, 02:36 UTC), 20 cards, a pager whose «Son Sayfa» names `?sf=342` — and `?sf=2` answers HTTP 410 to this client (314 650 B, with page 2's 17 cards in the body), as does every parameterised address tried: `?sf=342`, `?l=50` (50 cards in a 410 body), `?sr=4`, with a Referer, without the slash (02:39–02:41 UTC); the first page of a city or sector list (`/is-ilanlari/istanbul-is-ilanlari`, 341 292 B) answers 200 — 33 such lists are linked from the listing; 48 distinct cards read from three first pages** — read by the declared client, the guard on the exact path (the rules, 550 B: `*` → `Allow: /`; nineteen `Disallow` lines — `*/?sf=*`, `*/?ilanId=*`, `*/?redirect=*`, `*hesabim*`, `/is-ilanlari/ara` … — under the `OAI-SearchBot` group by the parser, `certain: True`); the ad (200, 155 557 B) carries a JSON-LD JobPosting with its full description, a labelled table («İlan Tarihi», «İstihdam Türü», «Sektör», «Eğitim Seviyesi», «Şehirler», «Yabancı Uyruklu Çalışabilir») and an «İşe Başvur» button that is `/giris-yap?redirect=1&ilanId=<id>` — the login, never touched; **the description and the qualifications scrubbed of Turkish telephone numbers and e-mail addresses** · 2026-09-14 -->
 <!-- witness: the list's own «N İş İlanı Listelendi» and its pager's «Son Sayfa» — printed beside what is read on every run («… the list states 20 409 over 342 pages — the pager answers 410 to this client: first pages only, never a shortfall claimed»); a 200 page without one card exits 6 · 2026-09-14 -->
+
+**2026-12-10 (#2160): the title and company links now carry attributes before their address**, and a firm's
+address no longer holds its number. Live: 20 adverts on the first page of the 15 852 the list states. A firm
+that hides its name («Firma Adı Gizli») gives a null `employer`.
 
 **SecretCV is a Turkish generalist with 20 409 advertisements stated on
 the day — beside İŞKUR (`iskur.md`), Eleman.net (`eleman.md`) and İşin

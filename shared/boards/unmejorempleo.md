@@ -1,6 +1,6 @@
 # Board adapter — Un Mejor Empleo (thirteen countries on one template): the listing's cards, «Empleos 1 a 20 de 1,519» as the witness, `--host` names the front
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.unmejorempleo.com.ve, ar.unmejorempleo.com, hn.unmejorempleo.com, www.unmejorempleo.cl, www.unmejorempleo.co.cr, www.unmejorempleo.com.co, www.unmejorempleo.com.ec, www.unmejorempleo.com.gt, www.unmejorempleo.com.mx, www.unmejorempleo.com.pa, www.unmejorempleo.com.pe, www.unmejorempleo.com.sv, www.unmejorempleo.es -->
 <!-- script: unmejorempleo.py -->
@@ -9,6 +9,12 @@
 <!-- countries: VE AR HN CL CR CO EC GT MX PA PE SV ES -->
 <!-- content: measured · **thirteen fronts served their listing with a stated count on 2026-09-13/14 (VE 1 519, AR 224, HN 422, CL 214, CR 380, CO 1 727, EC 807, GT 2 466, MX 741, PA 160, PE 1 017, SV 1 590, ES 449 — 11 716 in all); Venezuela walked to the count — «1 519 emitted over 76 page(s), site states 1 519 (VE) — equal», 00:22–00:28 UTC, 1 519 distinct ids, a `posted` date on every row (2026-06-16 → 2026-09-13), 423 with a salary text; one Honduran ad read** · 2026-09-14 -->
 <!-- witness: the listing header's own «Empleos A a B de N» (else the masthead's «Tenemos N ofertas»), read on the first page of every walk and printed beside the emitted count — «N emitted over P page(s), site states N (CC) — equal», exit 6 on a gap; the default walk is bounded (`--pages 10`) and says so, `--all` walks to the count and is compared · 2026-09-14 -->
+
+**2026-12-10 (#2162): two templates at once.** Venezuela and Argentina serve a new page (12 cards,
+`oferta-card-grid`, addresses without `.html`, pages counted from 1); Guatemala still serves the older one.
+The adapter reads each answer by what it carries. Live: Venezuela 24 adverts on 2 pages of the 1 704 stated,
+Guatemala 40 on 2 pages of 2 622. The new card prints no state, so `region` is null there; the advert page
+gives it. The other ten fronts were not read again that day.
 
 **One PHP template, one front per country, and the listing page is the
 route.** `/empleos?np=<p>` (p from 0) serves twenty cards — the ad's link
