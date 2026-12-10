@@ -1313,6 +1313,7 @@ address and its date are on the card):
 | `sozialinfo.md` | § 2 |
 | `swatchgroup.md` | § 4.2 |
 | `swissdevjobs.md` | § 1.26 |
+| `hays-fr.md` | «Droits de propriété intellectuelle» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
