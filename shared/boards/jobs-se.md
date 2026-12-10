@@ -17,6 +17,9 @@ refuses `/api/`, `/profile`, `/*?q=`, `/*?ort=`, `/*?lan=`. The adapter asks for
 `/lediga-jobb`, its pager and `/jobb/<slug>`. Tenders live under `/upphandlingar`, never asked; a card
 linking one would be counted apart, never emitted.
 
+**Terms of use:** <https://jobs.se/villkor>, read 2026-12-10 13:28:04Z, one paragraph on advertisers, refunds and VAT. Nothing
+on automated access or copying.
+
 **The route:** `/lediga-jobb` shows 20 cards a page and names its last page. The walk reads to that
 page, about 27 minutes. The 16 497 cards came out newest first with no exception on 2026-12-10, but the site does not
 promise that order, so an old card never stops the walk; `--pages N` is the user's own stop, and the run says so.
