@@ -9,6 +9,9 @@
 <!-- witness: none the site states on an open path — the list endpoint that would carry a total is behind the app's credential (401 «Your request was made with invalid credentials»), and the adapter does not present under it; the sitemap's own `<lastmod>` distribution bounds the live set without stating it · 2026-09-13 -->
 <!-- route: browser · 1305 · 2026-09-13 -->
 
+**The rules, read again on 2026-12-10 at 13:05:20Z** (`staff.am/robots.txt`): Cloudflare's managed block is still there but no longer names `ClaudeBot`; both of our names fall under `*`, which opens `/`.
+What is said below of `ClaudeBot` is the earlier state.
+
 **Measured 2026-09-12 at 11:00:28Z UTC for #233, lot 3 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared
 identity, the guard on the exact path first, by `bin/fetch-body.py

@@ -5,6 +5,7 @@
 <!-- hosts: kawader.tamkeen.bh -->
 <!-- script: kawader.py -->
 <!-- countries: BH -->
+<!-- terms-read: personal-use · https://www.tamkeen.bh/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **`kawader.py list`, 2026-12-09 17:54:40–18:05:01Z, exit 0: the root shows 9 adverts; 9 advert pages read, each with its JSON-LD `JobPosting`; 0 past `validThrough`; 9 emitted.** The host answers slowly, about a minute a page. · 2026-12-09 -->
 <!-- content: measured · **the root (200, 65 189 B, md5 748e29e446f1, 2026-12-09 15:14:31 UTC, Claude-User, no challenge marker) shows 9 adverts `/en/bahrain/jobs/<slug>-<id>/`; `allowed()` under `*` permits `/en/bahrain/jobs/` and the advert paths, refuses `/*/job-search/` and `/*/job-search-results/?`** · 2026-12-09 -->
 <!-- witness: none — the 9 adverts on the root are what the operator shows, not a market; no stated total · 2026-12-09 -->
