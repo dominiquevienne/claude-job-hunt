@@ -36,9 +36,10 @@ at 07:44:06Z was 13 hours old and said 21006.
 **The record** comes from the state: title, employer, place, `work_mode` (`hybrid`, `remote`, `onsite`,
 `fieldwork`), category, seniority, salary, contract, `posted` (first posting) and `renewed`. On the 596:
 
-- **259 carry no salary** (43 %). These adverts announce the amount later («Sprawdź zarobki»), so
+- **259 carry no salary** (43 %). The card then shows «Sprawdź zarobki» or no amount, and
   `salary_*` are None; the currency and period in the state are not emitted without an amount. A
-  `salary_min` of 0 is the site's «bezpłatny staż» (unpaid internship, 4 adverts).
+  `salary_min` of 0 is the site's «bezpłatny staż» (unpaid internship, 4 adverts). Another 4 give a lower
+  bound only.
 - **`renewed` is empty on 88**: an advert not yet renewed. No deadline is given. An advert first posted
   more than 60 days ago is set aside (`--max-age`); the oldest here was posted on 2026-10-27.
 - **Country** is the one its places name: 591 in Poland, and one each in Sweden, Hungary, Serbia and

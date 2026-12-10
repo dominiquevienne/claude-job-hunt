@@ -84,10 +84,12 @@ class NoFluffJobsReadsTheAdvertsServedOnPlAndOnTheCategoriesItLinks(unittest.Tes
         self.assertIn("1 page(s) with an empty list", err)
 
     def test_an_unpaid_internship_keeps_its_zero(self):
-        """The site writes `from: 0` and shows «bezpłatny staż» (4 adverts on 2026-12-10)."""
+        """The site writes `from: 0, to: 0` and shows «bezpłatny staż» (4 adverts on 2026-12-10)."""
         mod = self._mod()
+        r = mod.record(self._offer("FREE", salary={"from": 0, "to": 0, "type": "intern", "currency": "PLN", "period": "Month"}))
+        self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"], r["contract"]), (0, 0, "PLN", "intern"))
         r = mod.record(self._offer("FREE", salary={"from": 0, "type": "intern", "currency": "PLN", "period": "Month"}))
-        self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"], r["contract"]), (0, None, "PLN", "intern"))
+        self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"]), (0, None, "PLN"))  # a lower bound alone
 
     def test_a_country_is_read_from_both_spellings_and_never_assumed(self):
         mod = self._mod()
@@ -118,6 +120,8 @@ class NoFluffJobsReadsTheAdvertsServedOnPlAndOnTheCategoriesItLinks(unittest.Tes
         self.assertEqual((code, [(r["id"], r["posted"]) for r in recs]), (0, [("NOD1", None)]))
         self.assertIn("1 first posted more than 60 days ago (set aside), 1 undated", err)
         self.assertEqual(len(self._run(mod, page, max_age=70)[1]), 2)
+        self.assertEqual(len(self._run(mod, page, max_age=66)[1]), 2)  # the last day of the window is in it
+        self.assertEqual(len(self._run(mod, page, max_age=65)[1]), 1)
 
     def test_the_pages_that_hold_no_advert_are_not_read_and_an_advert_link_is_no_category(self):
         mod = self._mod()
@@ -149,9 +153,10 @@ class NoFluffJobsReadsTheAdvertsServedOnPlAndOnTheCategoriesItLinks(unittest.Tes
             code, recs, err, _ = self._run(mod, {"/pl": changed})
             self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
             self.assertIn("a misreading, not an empty board", err)
-        code, recs, err, _ = self._run(mod, {"/pl": page.replace('"name"', '"company"'), "/pl/law": self._page()})
-        self.assertEqual((code, recs[0]["employer"]), (mod.EXIT_PARTIAL, None))
-        self.assertIn("1 with no title, employer or place", err)
+        for was, now, field in (("name", "company", "employer"), ("city", "town", "place"), ("title", "label", "title")):
+            code, recs, err, _ = self._run(mod, {"/pl": page.replace(f'"{was}"', f'"{now}"'), "/pl/law": self._page()})
+            self.assertEqual((code, recs[0][field]), (mod.EXIT_PARTIAL, None))
+            self.assertIn("1 with no title, employer or place", err)
         code, _, err, _ = self._run(mod, {"/pl": self._page(self.OFFER)})
         self.assertEqual(code, mod.EXIT_PARTIAL)
         self.assertIn("links no category page", err)
