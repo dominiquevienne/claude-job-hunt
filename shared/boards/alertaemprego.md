@@ -5,6 +5,7 @@
 <!-- hosts: www.alertaemprego.pt -->
 <!-- script: alertaemprego.py -->
 <!-- countries: PT -->
+<!-- terms-read: personal-use · https://www.alertaemprego.pt/terms · 2026-12-10 -->
 <!-- content: measured · **`alertaemprego.py list`, 2026-12-10 13:50:22–14:17:01Z, exit 0: 157 pages read, 0 unread, 1 879 distinct adverts, 0 repeats, 0 cards misread; 1 875 emitted, 2 of them internships; 4 research grants set aside** · 2026-12-10 -->
 <!-- witness: the list's own counters by type of company, which add up to 1879 (2026-12-10); the page's «4247 Emprego» is about twice as many and unexplained · 2026-12-10 -->
 

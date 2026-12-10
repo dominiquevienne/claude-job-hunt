@@ -5,6 +5,7 @@
 <!-- hosts: www.hacesfalta.org -->
 <!-- script: hacesfalta.py -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://www.hacesfalta.org/Contenido/default.aspx?idPagina=1520 · 2026-12-10 -->
 <!-- content: measured · **`hacesfalta.py list`, 2026-12-10 13:54:42–14:16:35Z, exit 0: 94 pages read, 0 unread, 561 distinct adverts, 0 repeats, 0 cards misread, 0 advert pages unread; 561 emitted, 8 of them internships** · 2026-12-10 -->
 <!-- witness: `"NumResultados":561` in the page's own data; for the reader the page shows the unfilled template «{{numResultados}} oportunidades» · 2026-12-10 -->
 
