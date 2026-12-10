@@ -4,7 +4,7 @@
 
 <!-- hosts: www.praca.pl -->
 <!-- script: pracapl.py -->
-<!-- countries: PL DE NL FR SE AT DK CH GR BE GB NO BG IN EE IE -->
+<!-- countries: PL -->
 <!-- content: measured · **`pracapl.py list`, 2026-12-10 07:32:21–07:38:06Z, exit 0: 8 483 emitted over 172 pages, linking 13 056 advert pages; 112 repeats of an id, 2 of them fuller and kept instead; 0 set aside, 0 undated, 0 misread, 0 unread; the home page states 13 264 offers** · 2026-12-10 -->
 <!-- witness: the home page's «Zobacz wszystkie 13 258 ofert» (2026-12-10 07:17:08Z; 13 262 to 13 264 in the runs), which counts each region of a card as one offer · 2026-12-10 -->
 
@@ -31,6 +31,7 @@ repeats as the most that can have slipped. The rest of the gap to the site's tot
 **The record** comes from the card: title, employer, place as shown, country, working mode, salary
 as shown, `updated`, URL. No advert page is opened.
 
+- **Other countries met** on cards, beside Poland: DE, NL, FR, SE, AT, DK, CH, GR, BE, GB, NO, BG, IN, EE, IE. Some rest on two or three adverts.
 - **`country`** is read from the card's own label («Polska, podlaskie, Białystok», «Niemcy, Emden»).
   A card for several regions names towns and no country: `country` is None and counted (990 of 8 483,
   11.7 %, in the 07:32Z walk). Each region's advert page does name it.
