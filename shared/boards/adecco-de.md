@@ -5,6 +5,7 @@
 <!-- hosts: www.adecco.de, adecco.de, jobs.de.adecco.com -->
 <!-- script: adeccode.py -->
 <!-- countries: DE -->
+<!-- terms-read: personal-use · https://www.adecco.com/de-de/nutzungsbedingungen · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `adeccode.py discover` listed 3 072 adverts from the 4 pages of `jobs.de.adecco.com/sitemap-jobs.xml` (02:19:52Z); `search --since 2026-12-07 --limit 20` read 20 of 20 JobPosting (to 02:20:51Z).** Earlier: read 2026-10-06 — both host forms answer as `www.adecco.com`, the very host the French, Norwegian, Finnish and Italian fronts live on, so the pattern `sitemap-jobs-<country>-<lang>.xml` was the obvious candidate and it is REFUTED: `/sitemap-jobs-germany-de.xml` answers 404 with 146 B. the rules that govern both forms were read from `www.adecco.com` — the tool says so itself, the bare form being redirected — and they are open with no rule touching our paths and no `Crawl-delay`, and `adecco.py` refuses this country before any request in four spellings, so the German route is UNESTABLISHED rather than merely unwritten · 2026-10-07 -->
 <!-- witness: none — nothing was counted on this host, and the 404 is a statement about ONE guessed path and never about what the board publishes · 2026-10-07 -->
 
@@ -55,3 +56,13 @@ German offering lives under a `/de-de/` path as Italy's lives under `/it-it/`.*
 
 **The advert, `/<slug>/` (~95 KB), carries a JobPosting**: title, the agency as employer («Adecco Personaldienstleistungen GmbH»), reference («JN -102026-1187307»), town, Land, postcode, dates, contract, trade. **Run 2026-12-08: 20 of 20.** The description is never copied. A separate script rather than a row of `adecco.py`: another host, another sitemap shape. No `Crawl-delay` is written; 2 s are ours.
 
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+> «Sie dürfen den Inhalt der Webseite nicht durch andere Mittel oder Verfahren als diejenigen, die Ihnen die Webseite zur Verfügung stellt, erhalten.»
+
+In English: you may not obtain the content by means or procedures other than those the site makes available to you.
+The next sentences forbid reproducing, extracting or reusing any part of the site. No robot is named. **The reading
+applied:** public pages and a sitemap are means the site offers, and a person reads them for their own search.
+**It can be disputed.**

@@ -5,6 +5,7 @@
 <!-- hosts: www.hospital-jobs.ch -->
 <!-- script: hospital_jobs_ch.py -->
 <!-- countries: CH -->
+<!-- terms-read: no-clause · https://www.hospital-jobs.ch/app/terms · 2026-12-10 -->
 <!-- content: measured · **`hospital_jobs_ch.py list`, 2026-12-10 13:00 UTC, exit 0: 49 pages read, 490 distinct adverts, 477 emitted, 13 posted more than 60 days before; page 49 held only such adverts, so the 25 pages after it were not read** · 2026-12-10 -->
 <!-- witness: the list states 738 adverts on 74 pages · 2026-12-10 -->
 

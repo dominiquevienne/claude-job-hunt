@@ -4,6 +4,7 @@
 <!-- script: arbeitsagentur.py -->
 <!-- robots: keyed-api -->
 <!-- countries: DE -->
+<!-- terms-read: personal-use · https://www.arbeitsagentur.de/impressum · 2026-12-10 -->
 
 **994 348 live ads.** Germany's federal employment agency, through the API the
 German state documents at `jobsuche.api.bund.dev`.

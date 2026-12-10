@@ -5,6 +5,7 @@
 <!-- hosts: www.sozjobs.ch -->
 <!-- script: sozjobs_ch.py -->
 <!-- countries: CH -->
+<!-- terms-read: no-clause · https://www.sozjobs.ch/agb · 2026-12-10 -->
 <!-- content: measured · **`sozjobs_ch.py list --query sozialpaedagog`, 2026-12-10 13:33 UTC, exit 0: 1 079 adverts in the sitemap, 131 whose address carries the word, 5 opened, 5 emitted** · 2026-12-10 -->
 <!-- witness: the sitemap's 1 079 at 13:23 UTC; the site states no overall total in the HTML read · 2026-12-10 -->
 

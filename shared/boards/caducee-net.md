@@ -5,6 +5,7 @@
 <!-- hosts: www.caducee.net -->
 <!-- script: caducee.py -->
 <!-- countries: FR -->
+<!-- terms-read: no-clause · https://www.caducee.net/mentions.asp · 2026-12-10 -->
 <!-- content: measured · **`caducee.py list`, 2026-12-10 13:12 UTC, exit 0: 126 pages read in 11 sections, 3 403 distinct notices, 2 483 emitted, 233 posted more than 60 days before, 687 small ads without a date** · 2026-12-10 -->
 <!-- witness: the 11 sections state 11 057 notices in all, of every age; the run stops each section at 60 days, so the two counts are not comparable · 2026-12-10 -->
 

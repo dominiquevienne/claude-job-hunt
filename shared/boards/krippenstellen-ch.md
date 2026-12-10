@@ -5,6 +5,7 @@
 <!-- hosts: krippenstellen.ch, www.krippenstellen.ch -->
 <!-- script: none -->
 <!-- countries: CH -->
+<!-- terms-read: personal-use · https://krippenstellen.ch/de/agbs · 2026-12-10 -->
 <!-- content: measured · **a real tab, 08:29:48 UTC: `/de/inserate` states «559 OFFENE STELLEN»; 15 rows at first, 30 after scrolling, each with its date, number, employer, place and workload** · 2026-12-10 -->
 <!-- witness: the site's own 559 · 2026-12-10 -->
 <!-- route: browser · 559 · 2026-12-10 -->

@@ -4,6 +4,7 @@
 <!-- script: labonnealternance.py -->
 <!-- robots: keyed-api -->
 <!-- countries: FR -->
+<!-- terms-read: no-clause · https://labonnealternance.apprentissage.beta.gouv.fr/conditions-generales-utilisation · 2026-12-10 -->
 
 A French state service for **apprenticeship and alternance**, run by the
 Mission Apprentissage. One call returns two different things, and the second is

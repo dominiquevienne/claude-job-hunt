@@ -5,6 +5,7 @@
 <!-- hosts: my.hiredly.com -->
 <!-- script: hiredly.py -->
 <!-- countries: MY SG -->
+<!-- terms-read: personal-use · https://my.hiredly.com/terms-and-conditions · 2026-12-10 -->
 <!-- content: measured · **`hiredly.py list`, 2026-12-10 13:44 UTC, exit 0: 100 opened of 6 813 adverts, 100 emitted, 26 of them internships** · 2026-12-10 -->
 <!-- witness: the sitemap's 6 813; no total was read on the site · 2026-12-10 -->
 
