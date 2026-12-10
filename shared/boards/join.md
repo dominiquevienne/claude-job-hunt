@@ -55,12 +55,14 @@ door, whatever the invitation says elsewhere.
 
 ## No JSON feed. A complete state object instead.
 
-join.com is a Next.js app and ships `__NEXT_DATA__` in every page:
+Every page ships its state in `<script id="island-page-data">`, under `pageData` (read 2026-12-10;
+until then it was Next.js's `__NEXT_DATA__` and `initialState`, and the adapter stopped on every
+tenant):
 
 | Page | What it carries |
 | :-- | :-- |
-| `/companies/<tenant>` | `initialState.jobs` — `items`, `pagination`, `aggregations`; `initialState.company` |
-| `/companies/<tenant>/<id>-<slug>` | `initialState.job` — the ad in full |
+| `/companies/<tenant>` | `pageData.jobs` — `items`, `pagination`, `aggregations`; `pageData.company` |
+| `/companies/<tenant>/<id>-<slug>` | `pageData.job` — the ad in full |
 
 This is not scraping. `pagination` gives `total` and `pageCount`, so the sweep
 is exact and terminates by construction rather than by guessing an end.
@@ -188,3 +190,12 @@ Cloudflare interstitial is how a board starts returning confident nonsense.
    the row is missing — which is the honest answer, not «&nbsp;no tenant&nbsp;».
    Before #1167 it asked HiringCafe, whose answer is refused in writing (#123).
 2. Read it off an ad URL: `join.com/companies/<tenant>/…`.
+
+## Read again on 2026-12-10
+
+Two tenants: `simplee-energy` lists 3 postings where the site states 4, and the run prints both
+figures (the page read came from a cache
+167 h old, which the run also says); `baxian-group` states 0 and lists 0. The ad of the day carries its text in one HTML
+block, `description`, and none of the five parts above (`intro`, `tasks`, `requirements`,
+`benefits`, `outro`): the adapter still emits them when an ad has them. If the site states
+postings and lists none this reader knows, the run stops.
