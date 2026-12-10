@@ -38658,10 +38658,19 @@ class AnATSWhoseCareerPageRendersItsJobCardsNextToItsTeamsNames(unittest.TestCas
             self.assertNotIn(secret, raw, secret)
         self.assertIn("2 emitted, the 2 cards the page carries for kampaoh.factorial.es — no count is stated anywhere, the list is the board.", err)
         self.assertIn("country ES is the user's stamp — the cards state no country.", err)
-        rows, err, asked, raw = self._run(mod, [(200, page)], tenant="https://careers.factorialhr.com/#jobs")
+        self.assertIn("1 card(s) link to another host and are not emitted.", err)
+        with self.assertRaises(SystemExit) as cm:     # the fixture's cards belong to kampaoh, not to this host
+            self._run(mod, [(200, page)], tenant="https://careers.factorialhr.com/#jobs")
+        self.assertEqual(cm.exception.code, 6)
+        moved = self._page([self._card("careers.factorial.com", "331515", "product-engineer", "Product Engineer", "Engineering", "Onsite").replace("data-location-id=", "data-location-key='city:a coruña' data-location-id=")])
+        rows, err, asked, raw = self._run(mod, [(200, moved)], tenant="https://careers.factorialhr.com/#jobs")       # #2266
         self.assertEqual(asked, ["https://careers.factorialhr.com/"])
-        self.assertEqual(rows, [])   # the fixture's cards belong to kampaoh, not to this host
+        self.assertEqual([(r["url"], r["ledger_id"], r["location"]) for r in rows], [("https://careers.factorial.com/job_posting/product-engineer-331515", "factorial:careers.factorialhr.com:331515", "a coruña")])
         self.assertNotIn("stamp", err)
+        self.assertNotIn("another host", err)
+        rows, err, asked, raw = self._run(mod, [(200, "<h2 class='factorial__headingFontFamily'>Conoce al equipo</h2>")], tenant="vegenat")   # an empty tenant carries no job markup
+        self.assertEqual(rows, [])
+        self.assertIn("0 positions — the career page renders no job card", err)
         rows, err, asked, raw = self._run(mod, [(200, self._page([]) + "<div data-controller='job-postings'></div>")], tenant="vegenat")
         self.assertEqual(rows, [])
         self.assertIn("0 positions — the career page renders no job card", err)
