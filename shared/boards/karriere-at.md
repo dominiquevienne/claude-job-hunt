@@ -8,6 +8,22 @@
 <!-- countries: AT -->
 <!-- content: measured · **SAMPLE, not the board: one tab, 2026-12-09 16:33–16:34 UTC, `/jobs` rendered with no challenge and no sign-in, 15 adverts; «Weitere Jobs anzeigen» clicked 10 times (the first a real click, then `click()` on the site's own button, 1.5 s pause) — 15 → 30 → … → 165 distinct `/jobs/<id>` out of the «12.700+ freie Stellen» the page states; the site's selection (its default order), never the whole board** · 2026-12-09 -->
 <!-- witness: the board's own «12.700+ freie Stellen» in its title · 2026-12-09 -->
+<!-- terms: forbids-automation · the terms for applicants · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the terms for applicants:
+
+> «Sämtliche Formen der automatisierten Auswertung unserer Plattform sind verboten.»
+
+In English: every form of automated evaluation of our platform is forbidden.
+
+<https://www.karriere.at/agb-bewerber>, read 2026-12-10.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the
+user writes `boards.karriere-at.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j),
+`checked_run.py tab karriere-at` answers «off»: no tab is opened on it, and the scan report names it as not read, with the
+clause. With the line it is read as before, in the user's name. The refusal stands either way (#2315).
 
 **What it is:** an Austrian job board, named in search results and listed on the government's page
 of general job boards (`oesterreich.gv.at`).

@@ -242,6 +242,16 @@ this skill owns the scoring, the ledger and the reporting.
   `finding-…` for a route that changed) and printed its path on a `REPORT`
   line: take that file into `board-request` §3–4 — duplicate search, then
   comment or offer to file — instead of writing a second one.
+- **Before the first tab on ANY board, ask whether it may be opened** (#2315), and again for a board
+  whose script sends you to the browser:
+
+  ```bash
+  python3 "$S/checked_run.py" tab <card>        # no request; 0: open it. Any other exit: open no tab on that site
+  ```
+
+  9 means the publisher refuses automated access in writing and the user has not acknowledged it
+  (`shared/setup.md` 5j). A tab you drive is automation too. The answer is logged, so the
+  `disclaimers` of the report name the board.
 - **Every browser sweep checks its contract on its FIRST advert** (#1398 T6) —
   a browser route has no process for `checked_run.py run` to watch, so the
   session hands it what it saw, once per board and per sweep, right after

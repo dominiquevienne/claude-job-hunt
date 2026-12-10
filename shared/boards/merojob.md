@@ -9,6 +9,24 @@
 <!-- countries: NP -->
 <!-- content: measured · 379 advertisements read from the site's own list, which states 379, 0 duplicates, on 2026-12-10; before that, on 2026-09-07, 239 advertisements in `sitemap-job_post-1.xml.gz`, raw 239 / distinct 239, 0 duplicates, 0 under `/etender/`; a sample spread over the file keeps 4 of 5 on `validThrough` · 2026-12-10 -->
 <!-- witness: `count` of the site's own job list, 379 on 2026-12-10 -->
+<!-- terms: forbids-automation · the limits of the licence · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the limits of the licence:
+
+> «Data scraping, automated bots, or other tools for collecting or mining personal or professional data.»
+
+<https://merojob.com/terms-and-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the sentence names personal or professional data; whether an advert is such data is not settled, and the doubt is read prudently.
+
+**Off by default.** Until the user writes `boards.merojob.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `merojob.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Nepal's largest board, and the second of its four to get an adapter.**
 

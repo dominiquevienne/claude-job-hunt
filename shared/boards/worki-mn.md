@@ -8,6 +8,24 @@
 <!-- route: http -->
 <!-- content: measured · **`worki_mn.py list` on 2026-12-09 09:19:27–09:19:32 UTC: 3 pages, 43 distinct ads against the 43 `totalElements` states — equal; title, employer, position type, level, places and expiry on 43 of 43, a salary figure on 24, «negotiable» on 19; places: Улаанбаатар on 43; FULL_TIME 41, SHIFT 2** — the whole list on the day · 2026-12-09 -->
 <!-- witness: page 1's `totalElements`, printed beside the ads read — never this run's denominator · 2026-12-09 -->
+<!-- terms: forbids-automation · § 4.7.3 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4.7.3:
+
+> «Аливаа дата мэдээлэл татаж авах, цуглуулах, робот эсвэл түүнтэй төстэй мэдээлэл цуглуулах, олборлох техник технологийг ашиглахгүй байх»
+
+In English: not to download or collect any data, nor use robots or similar techniques to collect and extract information.
+
+<https://worki.mn/term>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.worki-mn.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `worki_mn.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Mongolia's fourth adapter, for the country's level 3. Measured 2026-12-09 09:15–09:19 UTC;
 issue #1908.** Named by its own App Store listing («Worki.mn»). Not the Slovak Worki

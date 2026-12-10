@@ -10,6 +10,24 @@
 <!-- content: measured · **rules read (4 115 B, Drupal's file for `*`): the engine's directories, `/admin/`, `/search/`, `/search?`, `/node/add/`, `/user/logout` refused, and `/*buscar=`, `/*sort=`, `/*f[` — the keyword search, the sort and the facets — refused in writing; the plain list and its `?page=` open; no Crawl-delay. The root (200, 124 767 B) states «344 ofertas»; `/trabajo` (200, 167 881 B) serves 18 `<article data-nid>` cards — title, employer (a `/empresa/` link, a plain name, or «Empresa confidencial»), hours, city, `<time datetime>` — with a pager `?page=0 … 22` and the count in prose; `?page=1` 15 cards, `?page=22` 14: 22 × 15 + 14 = 344, equal to the stated; the ad (200, 59 996 B) a JobPosting in an `@graph` — title, employmentType, datePosted, validThrough, identifier (the nid), hiringOrganization, jobLocation (locality, region, BO), description (HTML), industry — beside a BreadcrumbList; `trabajando_bo.py list --pages 2` on the day: «33 emitted from 2 page(s) of the 23 the pager names; the site states 344»** · 2026-09-16 -->
 <!-- witness: the list's own prose «encontrarás 344 trabajos y ofertas de empleo en toda Bolivia», printed on the server and read by `trabajando_bo.py list` beside the walk; 22 × 15 + 14 = 344 on the day, equal · 2026-09-16 -->
 <!-- route: http · 344 · 2026-09-16 -->
+<!-- terms: forbids-automation · § 16 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 16:
+
+> «Emplear robots, scrapers, crawlers o cualquier medio automatizado para extraer, copiar o recopilar de forma masiva Anuncios, perfiles, hojas de vida o datos de la Plataforma.»
+
+In English: users undertake not to use robots, scrapers, crawlers or any automated means to extract, copy or collect in bulk the platform's adverts, profiles, CVs or data.
+
+<https://trabajando.com.bo/terminos-y-condiciones>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.trabajando-bo.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `trabajando_bo.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Issue #430 (opened under #411, Bolivia searched on 2026-09-13). Measured
 2026-09-16 06:08–06:09 UTC by the declared client, the guard on the exact

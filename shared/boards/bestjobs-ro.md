@@ -8,6 +8,27 @@
 <!-- route: http -->
 <!-- content: measured · **`bestjobs_ro.py list` (default `--ads 20`) on 2026-12-09 07:07:01–07:07:43 UTC: 2 151 ad URLs in `sitemap.jobs.ro.xml`, the first 20 asked in sitemap order, 20 read, 0 gone; title, employer, workplace, locations (all in Romania) and vacancies filled on 20 of 20, employment types on 10, career levels on 3, the board's estimated salary on 11** — a declared sample; no date is on the ads · 2026-12-09 -->
 <!-- witness: the sitemap's URL count against the ads read, gone and unreadable — printed by every run · 2026-12-09 -->
+<!-- terms: forbids-automation · § 3 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3:
+
+> «Strict interzise: Frauda, hărțuirea, discriminarea, informațiile false, colectarea neautorizată de date (scraping), testarea vulnerabilităților sistemului, hacking-ul și transmiterea de malware.»
+
+In English: strictly forbidden: fraud, harassment, discrimination, false information, unauthorised collection of data (scraping), testing the system's vulnerabilities, hacking and sending malware.
+
+<https://www.bestjobs.eu/legal/terms>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The next sentence makes one exception: the official technical integrations (API, webhooks) BestJobs gives its users.
+This adapter uses none of them.
+
+**Off by default.** Until the user writes `boards.bestjobs-ro.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `bestjobs_ro.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Romania's fourth adapter, for the country's level 3. Measured 2026-12-09 07:05–07:07 UTC;
 issue #1883.** The Moldovan address of the same board (`bestjobs-md.md`, #1503) left the
