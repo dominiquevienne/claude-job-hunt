@@ -7,6 +7,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "skills", "job-scan", "scripts")
@@ -262,6 +263,15 @@ class JobsSeWalksTheListAndTakesASourceIdOnlyFromTheApplyLink(unittest.TestCase)
             self.assertEqual(asked[-1], ("jobs.se", path, ("claude-user",)))
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             mod.gate(self.LI_LINK)
+
+    def test_a_refusal_of_the_rules_stops_before_any_request_and_unknown_rules_are_told_apart(self):
+        for said, code in ((False, 7), (None, 8)):
+            mod = self._mod(gate=True)
+            mod.robots_allowed = lambda host, path, agents: {"allowed": said, "reason": "the rules"}
+            with self.subTest(said), mock.patch.object(mod._gated, "urlopen", side_effect=AssertionError("a request left")), \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+                mod.fetch(mod.BASE + "/lediga-jobb")
+            self.assertEqual(e.exception.code, code)
 
 
 if __name__ == "__main__":
