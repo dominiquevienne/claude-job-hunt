@@ -4,7 +4,7 @@
 
 <!-- hosts: www.africareers.net, africareers.net -->
 <!-- script: africareers.py -->
-<!-- countries: @@C -->
+<!-- countries: UG, KE, RW, TZ -->
 <!-- content: measured · @@RUN · 2026-12-10 -->
 <!-- witness: each list's own «N active positions», printed beside the adverts it links; and the 1 914 adverts of `sitemap-jobs-1.xml` (1 000) and `sitemap-jobs-2.xml` (914), read 07:21Z · 2026-12-10 -->
 
@@ -36,7 +36,7 @@ nothing. An employer named after another country («Pesapal Uganda» hiring in N
 **What is emitted:** an advert whose `validThrough` is today or later. With no `validThrough`, only one posted
 at most `--max-age` days ago (60 by default); the others are counted. Set apart and counted: calls for
 proposals and tenders, scholarships, «seeking a job» posts, adult adverts. A page with no `JobPosting` is
-counted: those read by hand have the employer «Unknown», for South Africa.
+counted: the two read by hand have the employer «Unknown», for South Africa.
 
 **The record:** id, title, employer, country, town, employment type, posted, closes, `openings` (a number
 written in the title, never a multiplier), and the length of the description, never its text. An e-mail or a
@@ -44,5 +44,5 @@ telephone in the title, the employer or the town is withheld. A person's name in
 none was seen. The site fills the town badly at times («and quantity», «s»): it is emitted as written.
 
 **Not established:** the count per country beyond the sample; whether the sitemap holds every open advert (of
-40 drawn from it at a regular step on 2026-12-10, 38 carried a `JobPosting`, 37 with a closing date still to
+40 drawn from it at a regular step on 2026-12-10, 39 carried a `JobPosting`, 38 with a closing date still to
 come).
