@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Kuntarekry (`kuntarekry.fi`) — the recruitment service of Finland's municipalities and wellbeing-services counties, through the server-rendered job cards its own pages carry; the site's own «count» printed beside every walk; the contact person on every ad never leaves. Issue #373. **And Valtiolle (`valtiolle.fi`), the State's own board on the same template and the same operator, by `--host valtiolle` (#372).**
+"""Kuntarekry (`kuntarekry.fi`) — the recruitment service of Finland's municipalities and wellbeing-services counties, through the server-rendered job cards its own pages carry; the site's own «count» printed beside every walk; the contact person on every ad never leaves. Issue #373. **And Valtiolle (`valtiolle.fi`), the State's own board on the same template and the same operator, by `--host valtiolle` (#372).** And KirkkoRekry (`kirkkorekry.fi`), the Evangelical Lutheran Church's board, by `--host kirkkorekry` (#2130).
 
-  kuntarekry.py search [--host valtiolle] [--filter <slug>] [--pages N] [--limit N]
+  kuntarekry.py search [--host valtiolle | kirkkorekry] [--filter <slug>] [--pages N] [--limit N]
   kuntarekry.py ad --url <https://kuntarekry.fi/fi/tyopaikat/<slug>-<key>/>      (the host is read off the address)
 
 TWO HOSTS, ONE TEMPLATE. `--host` names the board — `kuntarekry` (the default) or `valtiolle`
@@ -49,6 +49,20 @@ both are read, the promoted still skipped by their own attribute. The contact bl
 `contact:name`), with the scrub's markers and the JobPosting's `streetAddress`
 (`premises:street`); `contacts_withheld` only when one of them reaches a person. The «Hae työpaikkaa» application
 is the site's own form and is never touched.
+
+**KIRKKOREKRY, `--host kirkkorekry` (#2130), measured 2026-12-10 13:16Z**: the same cards, pager and
+counter («count: 54», 12 cards a page over 5 pages, `is-promoted` on one empty slot per page); rules
+`*` Allow: / with two sitemaps. What its walk does that the two others do not (`SIFTED`):
+
+- **an open application is not a vacancy** («Avoin haku - …», «Avoin työhakemus», «Avoin hakemus …»,
+  «Avoin ilmoittautuminen papin virkaan …»: 8 of 54, open until 2026 to 2099). It is recognised by the
+  first words of its title, counted apart and not emitted;
+- a posting past its own deadline is counted and not emitted (`_open.py`, `--max-age`);
+- the record adds `place` (the card's town tags), `region`, `employment_type`, `profession` and
+  `closes` (the deadline as YYYY-MM-DD). A contact in a title is struck out and declared;
+- a page that cannot be read leaves what was read before it, names the page and exits 6, and so does a
+  walk that ends short of the site's count;
+- `ad` leaves the description out: the parishes write names and telephones in it.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -64,11 +78,14 @@ import urllib.request
 from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _open import MAX_AGE, Open, today_utc
 from _ua import UA
 from _withheld import lines, present, taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
-BOARDS = {"kuntarekry": "kuntarekry.fi", "valtiolle": "valtiolle.fi"}   # one operator, one template — each host measured before it was listed
+BOARDS = {"kuntarekry": "kuntarekry.fi", "valtiolle": "valtiolle.fi", "kirkkorekry": "kirkkorekry.fi"}   # one operator, one template — each host measured before it was listed
+SIFTED = ("kirkkorekry",)   # the boards whose walk sets aside open applications and closed postings (#2130)
+OPEN_APPLICATION_RE = re.compile(r"^\s*(?:avoin\s+(?:haku|hakemus|työhakemus|ilmoittautuminen)|öppen\s+ansökan)\b", re.I)
 HOST = "kuntarekry.fi"
 BASE = f"https://{HOST}"
 LIST = f"{BASE}/fi/tyopaikat/"
@@ -77,7 +94,7 @@ PAGE_SIZE = 12   # 24 until the site moved its ordinary postings to `<basic-job-
 # for its promoted ones only** — read as `<job-card>` alone, the first page "carried no card" against a count of 1 576.
 CARD_RE = re.compile(r"<(?:basic-)?job-card\b([^>]*)>", re.S)
 PAGER_RE = re.compile(r'<ip-pagination\b([^>]*)>', re.S)
-DETAIL_RE = re.compile(r"^https?://(?:www\.)?(kuntarekry|valtiolle)\.fi/fi/tyopaikat/([a-z0-9][a-z0-9.-]*-[a-z0-9-]+)/?$", re.I)
+DETAIL_RE = re.compile(r"^https?://(?:www\.)?(kuntarekry|valtiolle|kirkkorekry)\.fi/fi/tyopaikat/([a-z0-9][a-z0-9.-]*-[a-z0-9-]+)/?$", re.I)
 # `(at)` / `[at]` are how a municipality writes an address in its contact block («teppo.vuorenpaa(at)kouvola.fi») — an address all the same
 MAIL_RE = re.compile(r"[\w.+-]+(?:@|\(at\)|\[at\])[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d.])(?:\+358|0)\s?\d{1,3}(?:[ -]?\d{2,4}){2,3}(?!\d)")   # a Finnish number in any of its spacings; a date (1.10.2026) never starts with 0 after a dot
@@ -193,6 +210,32 @@ def pager(body):
         return None
 
 
+def iso(printed):
+    """«5.1.2027 15:00» → `2027-01-05`; anything else → None."""
+    m = re.match(r"(\d{1,2})\.(\d{1,2})\.(\d{4})\b", printed or "")
+    return f"{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1)):02d}" if m else None
+
+
+def more(rec, raw):
+    """What a SIFTED board's record says besides the shared one, and its title without a contact."""
+    a = attrs(raw)
+    m = re.search(r"""\stags=(?:'([^']*)'|"([^"]*)")""", raw)
+    try:
+        towns = json.loads(htmlmod.unescape((m.group(1) or m.group(2) or "[]") if m else "[]"))
+    except ValueError:
+        towns = []
+    rec["place"] = ", ".join(str(t) for t in towns) or None
+    rec["region"], rec["employment_type"], rec["profession"] = (a.get(k) or None for k in ("region", "employment-type", "profession"))
+    rec["closes"] = iso(rec["application_deadline"])
+    rec["title"] = scrub(rec["title"])
+    took = [f"title:{n}" for n in taken({"title": rec["title"]})]
+    if took:
+        rec["withheld_fields"] = took
+    if withheld_a_contact(took):
+        rec["contacts_withheld"] = True
+    return rec
+
+
 def cards(body, key="kuntarekry", host=HOST):
     """One record per `<job-card>` that is not promoted — the site marks its four «Mainostetut» cards itself."""
     out = []
@@ -214,27 +257,67 @@ def cards(body, key="kuntarekry", host=HOST):
             "application_deadline": (a.get("publication-end") + (" " + a["publication-end-time"] if a.get("publication-end-time") else "")).strip() if a.get("publication-end") else None,
             "language": "fi",
         })
+        if key in SIFTED:
+            more(out[-1], m.group(1))
     return out
 
 
-def cmd_search(a):
+def sifted(a, out, total, pageno, pages_total, where, unread, today):
+    """The end of a SIFTED board's walk: what is emitted, what is set aside and why, the site's count beside them."""
+    o = Open(today or today_utc(), max_age=MAX_AGE if getattr(a, "max_age", None) is None else a.max_age)
+    applications = n = read = 0
+    for r in out:
+        if a.limit and n >= a.limit:
+            break
+        read += 1
+        if OPEN_APPLICATION_RE.match(r["title"] or ""):
+            applications += 1
+        elif o.keep(r["closes"], iso(r["posted"])):
+            print(json.dumps(r, ensure_ascii=False))
+            n += 1
+    stop = "--limit" if a.limit and n >= a.limit else "--pages" if a.pages and pageno >= a.pages and (pages_total or 0) > pageno else None
+    short = 0 if stop or total is None else total - read
+    empty = [k for k in ("title", "employer", "url", "closes", "place") if out and not any(r[k] for r in out)]
+    note(f"**{n} emitted** from {read} posting(s) read over {pageno} page(s){f' of {pages_total}' if pages_total else ''} {where}; "
+         + (f"the site counts {total}" if total is not None else "the site's counter gave no number")
+         + (f", {short} more than read" if short > 0 else f", {-short} fewer than read" if short < 0 else "") + ". "
+         + o.said() + f" {applications} open application(s), by the first words of the title: not vacancies, not emitted."
+         + (f" Stopped by {stop}, the rest is not in this run." if stop else "")
+         + (f" NOT READ: {unread}." if unread else " 0 page(s) unread.")
+         + (f" NO CARD HAS: {', '.join(empty)} — the markup changed." if empty else ""))
+    if unread or short > 0 or empty:
+        sys.exit(EXIT_PARTIAL)
+
+
+def cmd_search(a, today=None):
     key, host = board_of(getattr(a, "host", None))
+    if key not in SIFTED and getattr(a, "max_age", None) is not None:
+        die(f"--max-age is read for {', '.join(SIFTED)} only")
     total = stated(a.filter, host)
     where = f"({host}" + (f", {a.filter}" if a.filter else "") + ")"
     if total is None:
         note(f"the site's counter did not answer for {where} — the walk goes on without a witness.")
     out, seen, pageno = [], set(), 0
-    pages_total = None
+    pages_total = unread = None
     while True:
         pageno += 1
         url = list_url(a.filter, pageno, host)
-        code, body = request(url)
+        try:
+            code, body = request(url)
+        except SystemExit as e:
+            if key not in SIFTED or not out or e.code != EXIT_BROKEN:
+                raise
+            code, body = None, ""   # no answer: the branch below names the page and keeps the rest
         if code == 404 and pageno > 1:
+            pageno -= 1
+            break
+        pg = pager(body) if code == 200 else None
+        if key in SIFTED and out and (not pg or pg[0] != pageno):
+            unread = f"{url} (HTTP {code}) and what follows it"   # what was read before it is kept
             pageno -= 1
             break
         if code != 200:
             die(f"{url}: HTTP {code}", EXIT_PARTIAL)
-        pg = pager(body)
         if pg and pg[0] != pageno:
             die(f"{url}: asked for page {pageno}, the pager says current={pg[0]} — the page did not turn.", EXIT_PARTIAL)
         if pg:
@@ -256,8 +339,10 @@ def cmd_search(a):
             break
         if a.pages and pageno >= a.pages:
             break
-        if a.limit and len(out) >= a.limit:
+        if a.limit and len(out) >= a.limit and key not in SIFTED:   # there `--limit` counts what is emitted: `sifted` applies it
             break
+    if key in SIFTED:
+        return sifted(a, out, total, pageno, pages_total, where, unread, today)
     emitted = out[:a.limit] if a.limit else out
     for r in emitted:
         print(json.dumps(r, ensure_ascii=False))
@@ -310,7 +395,7 @@ def contact_block(body):
 def cmd_ad(a):
     m = DETAIL_RE.match((a.url or "").strip())
     if not m:
-        die(f"{a.url}: not a posting address — expected https://<kuntarekry|valtiolle>.fi/fi/tyopaikat/<slug>-<key>/")
+        die(f"{a.url}: not a posting address — expected https://<kuntarekry|valtiolle|kirkkorekry>.fi/fi/tyopaikat/<slug>-<key>/")
     board = m.group(1).lower()
     code, body = request(a.url)
     if code in (404, 410):
@@ -343,6 +428,8 @@ def cmd_ad(a):
     rec["withheld_fields"] = sorted(set(taken(rec)) | set(present(d, STREET)) | contact_block(body)) or None
     if withheld_a_contact(rec["withheld_fields"] or ()):
         rec["contacts_withheld"] = True
+    if board in SIFTED:
+        del rec["description"]   # names and telephones stand in its prose; a scrub does not see a name
     print(json.dumps(rec, ensure_ascii=False))
 
 
@@ -350,10 +437,11 @@ def main():
     p = argparse.ArgumentParser(description="Kuntarekry — Finland's municipal recruitment service through the job cards its pages render; the site's own count beside every walk; no contact ever leaves. Issue #373.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("search", help="the open postings, 12 a page, 2 s apart, 10 pages unless told otherwise; --filter is a path segment the site itself links (espoo, pirkanmaa, sosiaaliala, an organisation's slug)")
-    s.add_argument("--host", default="kuntarekry", help="the board: kuntarekry (default) or valtiolle — one operator, one template")
+    s.add_argument("--host", default="kuntarekry", help="the board: kuntarekry (default), valtiolle or kirkkorekry — one template")
     s.add_argument("--filter")
     s.add_argument("--pages", type=int, default=10)
     s.add_argument("--limit", type=int)
+    s.add_argument("--max-age", type=int, help=f"kirkkorekry only: days since publication, for a posting without a deadline (default {MAX_AGE}; 0: no limit)")
     s.set_defaults(fn=cmd_search)
     d = sub.add_parser("ad", help="one posting — the JobPosting and the text, the contact person withheld")
     d.add_argument("--url", required=True)
