@@ -49,6 +49,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import is_date, taken, withheld_a_contact
+import _withheld
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobslinking.com"
@@ -125,7 +126,7 @@ _CUT = re.compile(r"(?i)\s[–—-]\s|[–—]\s*|-\s|\s-|\s+at\s+")      # what
 _COUNT = r"(?:(?:over|more\s+than|about)\s+)?\d{1,3}\s*\+?\s*(?:job\s+)?(?:positions?|vacanc(?:y|ies)|jobs|posts?|slots?|openings?|opportunities)"
 
 MAIL = re.compile(r"[\w.+-]+\s?@\s?[\w-]+(?:\.[\w-]+)+")
-PHONE = re.compile(r"(?<![\w/])\+?\(?\d[\d\s()./-]{7,}\d(?!\w)")
+PHONE = _withheld.phone(r"\+?\(?\d[\d\s()./-]{7,}\d")
 
 
 def die(msg, code=EXIT_BROKEN):
