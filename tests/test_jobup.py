@@ -1,0 +1,116 @@
+"""jobup.py: what the cache ages of SEVERAL pages allow the run to say. #2102.
+
+The single-page cases of the stale-list guard live in `test_core.py` (#1260). Here the
+pages of one search do not have the same age, which is how the host serves them:
+2026-12-10, three terms out of three, page 1 at 48.8 h beside page 2 at 74.2 h.
+"""
+
+import argparse
+import contextlib
+import io
+import os
+import sys
+import unittest
+
+SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "skills", "job-scan", "scripts")
+sys.path.insert(0, SCRIPTS)
+import jobup  # noqa: E402
+
+WHOLE = "can be in this output"
+NONE = "No single bound holds for the whole output"
+
+
+def hit(age):
+    return {"Age": str(age), "X-Cache": "Hit from cloudfront"}
+
+
+H48, H74 = hit(175860), hit(267120)         # 48.85 h and 74.2 h, measured 2026-12-10
+H11, H20 = hit(41400), hit(72000)           # both under the 24 h threshold
+MISS = {"X-Cache": "Miss from cloudfront"}
+MUTE = {"X-Cache": "Hit from cloudfront"}   # from the cache, no readable Age
+
+
+def page(first, n=20, total=60):
+    ads = "".join(
+        '<script type="application/ld+json">{"@type":"JobPosting","title":"T%d",'
+        '"identifier":{"value":"id%d"},"datePosted":"2026-12-07T17:07:14+01:00",'
+        '"url":"https://www.jobup.ch/fr/emplois/detail/%d/"}</script>' % (i, i, i)
+        for i in range(first, first + n))
+    return ('<html><body><span data-cy="total-hits" title="%d offres">x</span>%s'
+            '</body></html>' % (total, ads))
+
+
+def run(*headers):
+    """Drive `cmd_search` over one page per set of headers; `(code, stdout, stderr)`."""
+    calls = []
+
+    def fake_get(url):
+        calls.append(url)
+        i = len(calls) - 1
+        return 200, page(20 * i, total=20 * len(headers)), url, headers[i]
+
+    kept = jobup.get, jobup.robots_verdict, jobup.time.sleep
+    jobup.get = fake_get
+    jobup.robots_verdict = lambda h: {"sweep": True, "reason": "test"}
+    jobup.time.sleep = lambda *a: None
+    out, err, code = io.StringIO(), io.StringIO(), 0
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            jobup.cmd_search(argparse.Namespace(
+                site="jobup", term="x", location=None, pages=len(headers),
+                limit=None, delay=0))
+    except SystemExit as e:
+        code = e.code or 0
+    finally:
+        jobup.get, jobup.robots_verdict, jobup.time.sleep = kept
+    assert len(calls) == len(headers), "every page must have been read"
+    return code, out.getvalue(), err.getvalue()
+
+
+class TheBoundHoldsWhenPagesDifferInAge(unittest.TestCase):
+
+    def test_the_youngest_page_bounds_the_output_in_either_order(self):
+        for headers in ((H48, H74), (H74, H48)):
+            code, _out, err = run(*headers)
+            self.assertEqual(code, jobup.EXIT_STALE, err)
+            self.assertIn("Nothing published in the last 48.9 h " + WHOLE, err)
+            self.assertNotIn("in the last 74.2 h", err)
+            self.assertIn("YOUNGEST", err)
+
+    def test_every_page_says_its_own_age(self):
+        _code, _out, err = run(H48, H74)
+        self.assertIn("page 1 48.9 h, page 2 74.2 h", err)
+
+    def test_pages_of_one_age_keep_the_full_bound(self):
+        code, _out, err = run(H74, H74)
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        self.assertIn("Nothing published in the last 74.2 h " + WHOLE, err)
+        self.assertNotIn("YOUNGEST", err)
+
+    def test_a_page_from_the_origin_removes_the_whole_output_bound(self):
+        code, out, err = run(MISS, H74)
+        self.assertEqual(code, jobup.EXIT_STALE, "page 2 is still older than a day")
+        self.assertEqual(len(out.splitlines()), 40)
+        self.assertNotIn(WHOLE, err)
+        self.assertIn(NONE, err)
+        self.assertIn("page 1 from the origin, page 2 74.2 h", err)
+
+    def test_a_page_of_unreadable_age_removes_it_too(self):
+        _code, _out, err = run(MUTE, H74)
+        self.assertNotIn(WHOLE, err)
+        self.assertIn(NONE, err)
+        self.assertIn("page 1 unknown, page 2 74.2 h", err)
+
+    def test_the_same_holds_under_the_code_threshold(self):
+        code, _out, err = run(H11, H20)
+        self.assertEqual(code, 0, err)
+        self.assertIn("Nothing published in the last 11.5 h " + WHOLE, err)
+        self.assertNotIn("in the last 20.0 h", err)
+        code, _out, err = run(MISS, H20)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn(WHOLE, err)
+
+
+if __name__ == "__main__":
+    unittest.main()
