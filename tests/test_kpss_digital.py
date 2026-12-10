@@ -322,5 +322,26 @@ class TheReadyListsHoldTheWholeList(unittest.TestCase):
         self.assertIn("STOPPED by --limit 1: 1 notice(s) not opened", err)
 
 
+
+class ARefusalEndsTheRequests(unittest.TestCase):
+    def _run(self, refusal, refused_at):
+        mod, asked = load("kpss_digital"), []
+
+        def get(url):
+            asked.append(url.replace(mod.BASE, ""))
+            if asked[-1].startswith(refused_at):
+                return refusal, ""
+            return 200, FIGURES + READY + GUARDS + MUSIC if asked[-1] == mod.HOME else GUARDS + MUSIC
+        return (*run(mod.cmd_list, argparse.Namespace(limit=None, max_age=60), get=get, today=TODAY), asked)
+
+    def test_the_first_refusal_is_the_last_request(self):
+        for refusal in (401, 403, 429):
+            for where, requests in (("/kadro-bulucu/memur-alimi/", 2), ("/kadro-bulucu/ilan/", 6)):
+                rows, err, code, asked = self._run(refusal, where)
+                self.assertEqual((rows, code, len(asked)), ([], 6, requests))
+                self.assertIn(f"the host refused (HTTP {refusal})", err)
+        self.assertEqual(self._run(403, "/kadro-bulucu/")[2], 7)
+
+
 if __name__ == "__main__":
     unittest.main()

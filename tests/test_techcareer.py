@@ -233,5 +233,32 @@ def mod_list():
     return "https://www.techcareer.net/jobs"
 
 
+
+class ARefusalEndsTheRequests(unittest.TestCase):
+    def _run(self, served, refusal):
+        mod, asked = load("techcareer"), []
+
+        def get(url):
+            asked.append(url)
+            return (200, served[url]) if url in served else (refusal, "")
+        return (*run(mod.cmd_list, argparse.Namespace(limit=None, pages=None, max_age=60), get=get, today=TODAY), asked)
+
+    def test_the_first_refusal_is_the_last_request(self):
+        two = listed([OPEN, {**OPEN, "id": 99, "slug": "another"}], count=1)
+        three = listed([OPEN], count=3)
+        for refusal in (401, 403, 429):
+            for page_, unread in ((two, 2), (three, 1)):    # refused on an advert, then on the second list page
+                rows, err, code, asked = self._run({mod_list(): page_}, refusal)
+                self.assertEqual((rows, code, len(asked)), ([], 6, 2))
+                self.assertIn(f"the host refused (HTTP {refusal}). {unread} advert(s) not read", err)
+        self.assertEqual(self._run({}, 403)[2], 7)
+
+    def test_a_contact_in_the_words_of_a_hidden_employer_is_taken_out(self):
+        item = {**OPEN, "isCompanyHidden": True, "hiddenCompanyInfo": "Gizli Firma, uno@example.it"}
+        rows = self._run({mod_list(): listed([item]), "https://www.techcareer.net/jobs/detail/" + OPEN["slug"]: advert()}, 404)[0]
+        self.assertEqual((rows[0]["employer_note"], rows[0]["withheld_fields"], rows[0]["contacts_withheld"]),
+                         ("Gizli Firma, [e-mail withheld]", ["employer_note:e-mail"], True))
+
+
 if __name__ == "__main__":
     unittest.main()

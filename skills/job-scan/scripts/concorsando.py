@@ -50,6 +50,7 @@ LIST = f"https://{HOST}/blog/concorsi-pubblici-non-scaduti/"
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+REFUSALS = (401, 403, 429)    # the host refused: nothing more is asked of it in this run
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "regions", "sector", "posts", "education",
@@ -183,10 +184,11 @@ def cmd_list(a, get=None, today=None):
     got = cards(page) if code == 200 else []
     if not got:
         die(f"{LIST}: HTTP {code}, no competition card read — the markup changed, or the page did not answer; "
-            "a misreading, not an empty board.", EXIT_PARTIAL)
+            "a misreading, not an empty board.", EXIT_REFUSED if code in REFUSALS else EXIT_PARTIAL)
     malformed = page.count('<a class="filtribandi-card') - len(got)
     seen, repeats, unread, emitted, limited, later = set(), 0, [], 0, 0, 0
     empty, froms = collections.Counter(), collections.Counter()
+    refused = None
     for c in got:
         if c["id"] in seen:
             repeats += 1
@@ -198,7 +200,14 @@ def cmd_list(a, get=None, today=None):
         if a.limit and emitted >= a.limit:
             limited += 1
             continue
+        if refused:
+            unread.append(c["id"])
+            continue
         code, body = get(c["url"])
+        if code in REFUSALS:
+            refused = code
+            unread.append(c["id"])
+            continue
         more = notice(body) if code == 200 else None
         if more is None:
             unread.append(c["id"])
@@ -227,6 +236,8 @@ def cmd_list(a, get=None, today=None):
          + (", ".join(f"{h or 'none'} {n}" for h, n in froms.most_common(6)) or "none")
          + (f", {len(froms) - 6} other host(s)" if len(froms) > 6 else "")
          + f". {linked} link inPA (`same_as: inpa:<id>` where the link is one notice); the others may be there too, this does not say.")
+    if refused:
+        note(f"STOPPED: the host refused (HTTP {refused}). {len(unread)} notice(s) not read, none of them asked again nor emitted.")
     if limited:
         note(f"STOPPED by --limit {a.limit}: {limited} notice(s) not opened.")
     if malformed:

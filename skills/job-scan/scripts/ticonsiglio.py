@@ -71,6 +71,7 @@ HUBS = ("/concorsi-pubblici/", "/concorsi-pubblici/concorsi-diplomati/", "/conco
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+REFUSALS = (401, 403, 429)    # the host refused: nothing more is asked of it in this run
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "kind", "employer", "regions", "posts", "education",
@@ -336,10 +337,18 @@ def cmd_list(a, get=None, today=None):
     o = Open(today or today_utc(), max_age=a.max_age)
     unread, why, seen, arts, repeats, stops = [], collections.Counter(), set(), [], 0, []
     sections = [a.section] if a.section else list(SECTIONS)
+    refused = None
 
     def read(path):
+        nonlocal refused
         url = path if path.startswith("https:") else BASE + path
+        if refused:
+            unread.append(url)
+            return None
         code, page = get(url)
+        if code in REFUSALS:
+            refused = code
+            stops.append(f"the host refused (HTTP {code}), nothing more was asked of it")
         if code != 200:
             unread.append(url)
             note(f"{url}: HTTP {code} — not read, named here")
@@ -373,7 +382,7 @@ def cmd_list(a, get=None, today=None):
             if not got:
                 if n == 1:
                     die(f"{BASE}{here}: no article read — the markup changed, or the page did not answer; "
-                        "a misreading, not an empty board.", EXIT_PARTIAL)
+                        "a misreading, not an empty board.", EXIT_REFUSED if refused else EXIT_PARTIAL)
                 if page:
                     unread.append(here)
                     note(f"{here}: no article on it — the markup changed; a misreading.")

@@ -139,5 +139,23 @@ class TheSelectionGivesItsNoticesAndTheirOfficialPage(unittest.TestCase):
         self.assertEqual((rows[0]["title"], rows[0]["contacts_withheld"]), ("22 posti di infermiere Bando 2026 2027", None))
 
 
+
+class ARefusalEndsTheRequests(unittest.TestCase):
+    def test_the_first_refusal_is_the_last_request_and_nothing_undated_is_invented(self):
+        for refusal in (401, 403, 429):
+            mod, asked = load("concorsando"), []
+
+            def get(url):
+                asked.append(url)
+                return (200, FILTERS + VITERBO + TRAINEES) if url == mod.LIST else (refusal, "")
+            rows, err, code = run(mod.cmd_list, argparse.Namespace(limit=None, max_age=60), get=get, today=TODAY)
+            self.assertEqual((rows, code, len(asked)), ([], 6, 2))
+            self.assertIn(f"the host refused (HTTP {refusal}). 2 notice(s) not read", err)
+
+    def test_a_refusal_of_the_page_itself_is_a_refusal_not_a_changed_markup(self):
+        mod = load("concorsando")
+        self.assertEqual(run(mod.cmd_list, argparse.Namespace(limit=None, max_age=60), get=lambda url: (403, ""), today=TODAY)[2], 7)
+
+
 if __name__ == "__main__":
     unittest.main()

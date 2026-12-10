@@ -53,6 +53,7 @@ HOME = "/kadro-bulucu/"
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+REFUSALS = (401, 403, 429)    # the host refused: nothing more is asked of it in this run
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "places", "category", "posts", "education", "status",
@@ -189,7 +190,7 @@ def cmd_list(a, get=None, today=None):
     first = cards(home) if code == 200 else []
     if not first:
         die(f"{BASE}{HOME}: HTTP {code}, no notice card read — the markup changed, or the page did not answer; "
-            "a misreading, not an empty board.", EXIT_PARTIAL)
+            "a misreading, not an empty board.", EXIT_REFUSED if code in REFUSALS else EXIT_PARTIAL)
     n_open, n_soon, listed = stated(home)
     ready = READY.search(home)
     lists = list(dict.fromkeys(re.findall(r'href="(/kadro-bulucu/[a-z-]+/)"', ready.group(1)))) if ready else []
@@ -198,7 +199,7 @@ def cmd_list(a, get=None, today=None):
         unread.append("the ready lists")
         note("the home page no longer names its ready lists: only the cards it carries are read, a PARTIAL. "
              "The rest comes from its script, which is not used.")
-    found, seen, repeats, per = [], set(), 0, []
+    found, seen, repeats, per, refused = [], set(), 0, [], None
 
     def take(got):
         nonlocal repeats
@@ -215,6 +216,10 @@ def cmd_list(a, get=None, today=None):
         if not got:
             unread.append(path)
             note(f"{path}: HTTP {code}, no notice card read — not read, named here")
+            if code in REFUSALS:
+                refused = code
+                unread += lists[lists.index(path) + 1:]
+                break
             continue
         per.append(f"{path.split('/')[2]} {len(got)}")
         take(got)
@@ -241,7 +246,12 @@ def cmd_list(a, get=None, today=None):
             limited += 1
             continue
         url = f"{BASE}/kadro-bulucu/ilan/{c['slug']}/"
-        code, page = get(url)
+        if not refused:
+            code, page = get(url)
+            refused = code if code in REFUSALS else None
+        if refused:
+            unread.append(c["slug"])
+            continue
         more = notice(page) if code == 200 else None
         if more is None:
             unread.append(c["slug"])
@@ -271,6 +281,8 @@ def cmd_list(a, get=None, today=None):
          f"employer {empty['employer']}, source {empty['source_name']}. Sources named: "
          + (", ".join(f"{h or 'none'} {n}" for h, n in froms.most_common(6)) or "none")
          + (f", {len(froms) - 6} other host(s)" if len(froms) > 6 else "") + ". No id of theirs is established, so no `same_as`.")
+    if refused:
+        note(f"STOPPED: the host refused (HTTP {refused}). What was not read yet is not asked again, nor emitted.")
     if limited:
         note(f"STOPPED by --limit {a.limit}: {limited} notice(s) not opened.")
     if unread:

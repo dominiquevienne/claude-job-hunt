@@ -47,6 +47,7 @@ NEXT = BASE + "/jobs?jobs[isCompleted]=false&jobs[page]={}&searchIdIsFiltered=fa
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+REFUSALS = (401, 403, 429)    # the host refused: nothing more is asked of it in this run
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "employer_hidden", "employer_note", "place", "other_places",
@@ -156,13 +157,15 @@ def record(item, head):
     h = head or {}
     title, took = scrub(tidy(item["title"]) or "")
     hidden = bool(item.get("isCompanyHidden"))
+    words, more_took = scrub((tidy(item.get("hiddenCompanyInfo")) or "") if hidden else "")
+    took += [x.replace("title:", "employer_note:") for x in more_took]
     place = tidy(item.get("location"))
     more = h.get("otherLocations")
     contract = joined(h.get("typeOfWorks"))
     rec = {"source": "techcareer", "country": COUNTRIES.get(place.split(" / ")[-1]) if place else None,
            "ledger_id": f"techcareer:{item['id']}", "id": str(item["id"]), "url": f"{BASE}/jobs/detail/{item['slug']}", "title": title,
            "employer": None if hidden else tidy((item.get("owner") or {}).get("name")), "employer_hidden": hidden,
-           "employer_note": tidy(item.get("hiddenCompanyInfo")) if hidden else None, "place": place,
+           "employer_note": words or None, "place": place,
            "other_places": joined(x if isinstance(x, str) else None for x in more) if isinstance(more, list) else None,
            "workplace": joined(item.get("workPlaces")), "contract": contract, "experience": joined(h.get("yearsOfExperiences")),
            "internship": bool(re.search(r"\bstaj", contract or "", re.I)), "position": tidy(item.get("jobTitle")),
@@ -176,7 +179,7 @@ def cmd_list(a, get=None, today=None):
     get = get or fetch
     o = Open(today or today_utc(), max_age=a.max_age)
     unread, stop, seen, repeats, items, shapeless = [], None, set(), 0, [], 0
-    total = count = None
+    total = count = refused = None
     n = 1
     while True:
         url = BASE + "/jobs" if n == 1 else NEXT.format(n)
@@ -184,7 +187,7 @@ def cmd_list(a, get=None, today=None):
         got, pager = listing(page) if code == 200 else (None, None)
         if n == 1 and not got:
             die(f"{url}: HTTP {code}, no advert in the page's data — the markup changed, or the page did not answer; "
-                "a misreading, not an empty board.", EXIT_PARTIAL)
+                "a misreading, not an empty board.", EXIT_REFUSED if code in REFUSALS else EXIT_PARTIAL)
         if n == 1:
             total, count = pager["total"], pager["pageCount"]
         if got is None or not got or pager["page"] != n:
@@ -199,6 +202,9 @@ def cmd_list(a, get=None, today=None):
                 else:
                     seen.add(it["id"])
                     items.append(it)
+        if code in REFUSALS:
+            refused = code
+            break
         if n >= count:
             break
         if a.pages and n >= a.pages:
@@ -212,7 +218,12 @@ def cmd_list(a, get=None, today=None):
             limited += 1
             continue
         url = f"{BASE}/jobs/detail/{it['slug']}"
-        code, page = get(url)
+        if not refused:
+            code, page = get(url)
+            refused = code if code in REFUSALS else None
+        if refused:
+            undetailed += 1
+            continue
         head = head_of(page) if code == 200 else None
         if head is None:
             undetailed += 1
@@ -236,7 +247,9 @@ def cmd_list(a, get=None, today=None):
          f"posting day {empty['posted']}, closing day {empty['closes']}; country not established {empty['country']}.")
     if emitted != total:
         note(f"The gap to the stated total: {o.closed} closed, {o.old} old, {repeats} repeat(s), {shapeless} unreadable, {limited} not opened, "
-             f"{len(unread)} page(s) unread{', the run stopped early' if stop else ''}.")
+             f"{undetailed} advert page(s) and {len(unread)} list page(s) unread{', the run stopped early' if stop or refused else ''}.")
+    if refused:
+        note(f"STOPPED: the host refused (HTTP {refused}). {undetailed} advert(s) not read, none of them asked again nor emitted.")
     if stop or limited:
         note("STOPPED: " + "; ".join(x for x in (stop, f"--limit {a.limit}, {limited} advert(s) not opened" if limited else None) if x) + ".")
     if unread or undetailed or shapeless:

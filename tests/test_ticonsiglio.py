@@ -360,5 +360,24 @@ class OneRowPerArticle(unittest.TestCase):
 
 INPA_TWO = "".join('<a href="https://www.inpa.gov.it/bandi-e-avvisi/dettaglio-bando-avviso/?concorso_id=%s">x</a>' % ("0" * 31 + c) for c in "ab")
 
+
+class ARefusalEndsTheRequests(unittest.TestCase):
+    def test_the_first_refusal_is_the_last_request(self):
+        for refusal in (401, 403, 429):
+            for refused_at, requests, ends in (("/offerte-di-lavoro/", 1, 7), ("/another-article/", 2, 6)):
+                mod, asked = load("ticonsiglio"), []
+
+                def get(url):
+                    asked.append(url.replace("https://www.ticonsiglio.com", ""))
+                    if asked[-1] == refused_at:
+                        return refusal, ""
+                    return 200, grid("another-article", "Azienda cerca autisti") + POLI if asked[-1] == "/offerte-di-lavoro/" else article(T_POLI)
+                rows, err, code = run(mod.cmd_list, argparse.Namespace(section="offerte", limit=None, pages=None, max_age=60), get=get, today=TODAY)
+                self.assertEqual((rows, code, len(asked)), ([], ends, requests), refused_at)
+                if ends == 6:
+                    self.assertIn(f"the host refused (HTTP {refusal}), nothing more was asked of it", err)
+                    self.assertIn("2 page(s) not read", err)
+
+
 if __name__ == "__main__":
     unittest.main()
