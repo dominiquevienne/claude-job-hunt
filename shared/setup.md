@@ -1405,6 +1405,7 @@ address and its date are on the card):
 | `myjobs-ge.md` | article 19 |
 | `liepin.md` | § 4.4 |
 | `dubizzle.md` | «Restrictions» |
+| `bumeran.md` | § 1.5.1 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
