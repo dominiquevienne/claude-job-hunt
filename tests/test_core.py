@@ -20678,7 +20678,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
         sr = {"hitcount": hitcount, "page_size": 20,
               "total_pages": pages if pages is not None else (hitcount + 19) // 20,
               "results": results}
-        stash = {"common": {}, "jobsearch/result_app": {"storeData": {"searchResponse": sr}}}
+        stash = {"common": {}, "jobsearch/result_app/list": {"storeData": {"searchResponse": sr}}}
         return ("<html><script>//<![CDATA[ var Stash = " + _j.dumps(stash)
                 + ";//]]></script>" + "x" * 3000 + "</html>")
 
@@ -20713,8 +20713,8 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
                  "apply_deadline": None, "is_archived": False, "home_workplace": False}
                 for i in range(20)]
         mod.get = lambda url: (200, self._page(rows, 8949))
-        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0)
-        code, out, err = self._run(mod, mod.cmd_search, a)
+        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0, max_age=60)
+        code, out, err = self._run(mod, lambda a: mod.cmd_search(a, today=datetime.date(2026, 9, 11)), a)
         self.assertIsNone(code, err)
         lines = [json.loads(l) for l in out.splitlines()]
         self.assertEqual(len(lines), 20)
@@ -20728,7 +20728,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
     def test_no_stash_json_is_a_reading_fault_not_an_empty_board(self):
         mod = self._mod()
         mod.get = lambda url: (200, "<html>" + "x" * 50000 + "</html>")
-        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0)
+        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0, max_age=60)
         code, out, err = self._run(mod, mod.cmd_search, a)
         self.assertEqual(code, 6, err)
         self.assertEqual(out, "")
@@ -20738,7 +20738,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
     def test_hitcount_zero_with_no_result_is_a_real_zero_said_aloud(self):
         mod = self._mod()
         mod.get = lambda url: (200, self._page([], 0, pages=0))
-        a = argparse.Namespace(q="zzqxjkwvv", area=None, with_text=False, limit=0)
+        a = argparse.Namespace(q="zzqxjkwvv", area=None, with_text=False, limit=0, max_age=60)
         code, out, err = self._run(mod, mod.cmd_search, a)
         self.assertIsNone(code, err)
         self.assertEqual(out, "")
@@ -20748,7 +20748,7 @@ class JobindexReadsPageOneAndSaysTheRulesAreTheCap(unittest.TestCase):
     def test_no_result_with_a_positive_hitcount_is_a_fault(self):
         mod = self._mod()
         mod.get = lambda url: (200, self._page([], 8949))
-        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0)
+        a = argparse.Namespace(q="udvikler", area=None, with_text=False, limit=0, max_age=60)
         code, out, err = self._run(mod, mod.cmd_search, a)
         self.assertEqual(code, 6, err)
         self.assertIn("the two disagree", err)

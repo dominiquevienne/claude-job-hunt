@@ -78,5 +78,55 @@ class ElemanCardsCarryAnIdAfterTheirClass(unittest.TestCase):
         self.assertEqual((code, rows[0]["valid_through"]), (None, "2026-12-09"))
 
 
+class JobindexResultsBlockIsFoundByItsPrefix(unittest.TestCase):
+    @staticmethod
+    def _row(tid, first="2026-12-10", last="2027-01-07", deadline=None):
+        return {"tid": tid, "headline": "Teknisk værkfører", "companytext": "Firma A/S", "area": "Rødding", "firstdate": first,
+                "lastdate": last, "apply_deadline": deadline, "home_workplace": False, "is_archived": False}
+
+    @staticmethod
+    def _page(rows, block="jobsearch/result_app/list"):
+        sr = {"hitcount": 17087, "page_size": 20, "total_pages": 855, "results": rows}
+        stash = {"common": {"lang": "da"}, "jobsearch/result_app_other": {"storeData": {}}, block: {"mountSelector": "#jobsearch-app", "storeData": {"searchResponse": sr}}, "login": {}}
+        return "<script>//<![CDATA[\nvar Stash = " + json.dumps(stash) + ";\n\n//]]></script>"
+
+    def _search(self, page, **kw):
+        mod = load("jobindex")
+        mod.get = lambda url: (200, page)
+        a = argparse.Namespace(q="", area=None, with_text=False, limit=0, max_age=60)
+        return run(mod.cmd_search, a, today=datetime.date(2026, 12, 10))
+
+    def test_the_renamed_block_is_read_beside_the_sites_count(self):
+        code, rows, err = self._search(self._page([self._row("h1723505")]))
+        self.assertIsNone(code, err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["title"], rows[0]["company"], rows[0]["location"], rows[0]["lastdate"]),
+                         ("jobindex:h1723505", "Teknisk værkfører", "Firma A/S", "Rødding", "2027-01-07"))
+        self.assertIn("1 emitted of 1 returned on page 1; the site states hitcount 17087", err)
+
+    def test_a_block_of_another_name_stays_a_reading_fault(self):
+        code, rows, err = self._search(self._page([self._row("h1")], block="other/app"))
+        self.assertEqual((code, rows), (6, []))
+
+    def test_closed_and_undeadlined_old_ads_are_set_aside_and_counted(self):
+        rows = [self._row("h1", last="2026-12-09"), self._row("h2", deadline="2026-12-09T22:59:59Z"), self._row("h3", last="2026-12-10"),
+                self._row("h4", first="2026-10-01", last=None), self._row("h5", first="2026-11-01", last=None), self._row("h6", first="2026-01-01")]
+        code, got, err = self._search(self._page(rows))
+        self.assertIsNone(code, err)
+        self.assertEqual([r["id"] for r in got], ["h3", "h5", "h6"])
+        self.assertIn("Set aside: 2 past their own closing date, 1 without one and up for more than 60 days", err)
+
+    def test_the_ads_own_section_is_read_and_its_contact_line_withheld(self):
+        mod = load("jobindex")
+        link = '<a href="https://www.jobindex.dk/jobannonce/h1/slug">x</a>'
+        ad = ('<nav>34.100 job i dag</nav><section class="container my-4"><article><h1>T</h1><section class="jobtext-jobad__body">\n<p>Som teknisk\nværkfører siden 1936.</p>'
+              '<section><p>Frist 10.12.2026.</p></section><p>Ring til Direktør Hans Hansen på 1234 5678 eller <a href="mailto:job@firma.example">job@firma.example</a>.</p>'
+              "<p>Vi glæder os.</p></section></article></section><footer>menu</footer>")
+        mod.get = lambda url: (200, ad if "/jobannonce/" in url else link)
+        t = mod.ad_text("h1")
+        self.assertEqual(t["text"], "Som teknisk værkfører siden 1936.\nFrist 10.12.2026.\n[contact withheld]\nVi glæder os.")
+        self.assertEqual((t["withheld_fields"], t["contacts_withheld"]), (["e-mail", "telephone"], True))
+        self.assertNotIn("Hansen", json.dumps(t))
+
+
 if __name__ == "__main__":
     unittest.main()
