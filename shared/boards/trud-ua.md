@@ -1,10 +1,11 @@
 # Board measurement — Trud (`ua.trud.com`, Ukraine): a job site named on a list of Ukrainian boards — **the root and the rules file answer 403 «Just a moment...» ×2, a Cloudflare challenge**; nothing read; consigned, never defeated (borne 2); no adapter yet
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: ua.trud.com -->
 <!-- script: none -->
 <!-- countries: UA -->
+<!-- content: indeterminate · **one tab `navigate` on 2026-12-10 at 07:23:15 UTC showed a challenge at first look («Un instant…», Cloudflare): stopped there, nothing clicked, no content used, no route** · 2026-12-10 -->
 <!-- content: indeterminate · **a real browser tab got the challenge on `https://ua.trud.com/` at 2026-12-08 12:58:2x UTC («Un instant…» / «Vérification de sécurité en cours», 403, navigate, 1 redirect): bound 2, the tab closed, nothing read** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://ua.trud.com/` 403 ×2 (5 451 / 5 452 B, md5 moving, `server: cloudflare`), «Just a moment...»; `/robots.txt` 403 (5 490 B), rules unread, `certain: False`. Whether it is a board or an aggregator is unmeasured** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
@@ -40,3 +41,6 @@ a real browser   https://ua.trud.com/   403 «Un instant…» / «Vérification 
   vacancies it holds, and whether a sitemap is declared.
 - **What would reopen it**: the root served without a challenge, to our client
   or to a tab — a later measurement, never a solver.
+
+**Q40, decided.** The owner answered Q40 on 2026-12-10 («40: oui»): when our client is challenged, the browser route is allowed if the tab displays **without a visible challenge**; if the tab shows one, stop and click nothing.
+This tab showed one (2026-12-10). A later dated re-read may differ.
