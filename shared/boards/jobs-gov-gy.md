@@ -12,9 +12,9 @@
 <!-- witness: the site's own «187 Jobs Found» on the search its button submits — `jobsgovgy.py list` prints it beside the union of its category walk («187 emitted — the site states 187: equal»; «short» with the categories beyond one page named when the pager would have been needed) · 2026-09-21 -->
 <!-- route: http · 92 · 2026-12-10 -->
 
-## 2026-12-10 — the site was replaced
+## The site was replaced
 
-`/job_search.php`, which this adapter posted to, answers **404** (08:13 UTC). In
+*Read 2026-12-10.* `/job_search.php`, which this adapter posted to, answers **404** (08:13 UTC). In
 its place stands a Frappe application: `/job-bank` is an empty page that the
 browser fills from two public calls.
 

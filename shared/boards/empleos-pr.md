@@ -1,4 +1,4 @@
-# Board adapter — Convocatorias del Gobierno de Puerto Rico (`www.empleos.pr.gov`, Puerto Rico): the OATRH's central register of public-service calls, walked page by page through the Webflow site it is — 12 pages stated, 144 emitted, the State's agencies as employers
+# Board adapter — Convocatorias del Gobierno de Puerto Rico (`www.empleos.pr.gov`, Puerto Rico): the OATRH's central register of public-service calls, walked page by page through the Webflow site it is — 127 calls read over 7 pages, 125 emitted, the State's agencies as employers
 
 <!-- verified: 2026-12-10 -->
 
@@ -20,9 +20,9 @@ page here.** Issue #441, opened by the country search of #414. Measured
 2026-09-13 20:17 and 23:30–23:31 UTC by the declared client, the guard on
 the exact path first (no rule written, `certain: False`, open).
 
-## 2026-12-10 — the page count is gone, the pages are not
+## The page count is gone, the pages are not
 
-The register now prints twenty rows a page and no «Page N of M». The adapter
+Read 2026-12-10: the register now prints twenty rows a page and no «Page N of M». The adapter
 refused to walk without that line (exit 6). It now follows the list's own «Next
 Page» link until there is none — **looked for between the last call and the next
 collection, because on the register's last page the agency select's «Next Page»

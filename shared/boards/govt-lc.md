@@ -13,7 +13,9 @@
 <!-- no `route:` line since 2026-09-21: the host answers and lists 14 — a script is due (#746 lifted from `blocked`), and until it exists the card is «measured, to build», not a route -->
 <!-- route-2026-09-19: none · non faisable — décision du propriétaire du 18.09.2026, #746 · lifted 2026-09-21 -->
 
-## 2026-12-10 — the firewall answers our client with a challenge
+## The firewall answers our client with a challenge
+
+*Read 2026-12-10.*
 
 ```
 GET https://www.govt.lc/jobs   307 — no Location; Server: Sucuri/Cloudproxy; 1 327 to 1 491 bytes; «You are being redirected...», «Javascript is required»

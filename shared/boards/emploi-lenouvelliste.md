@@ -15,9 +15,9 @@
 <!-- content: measured · **the root (200, 34 425 B, md5 3c9ef16fa3ba / d09a7926a79b — a rendered element moves) is the board's front («Offres d'emploi, appel d'offres et recrutement en Haïti»; prose «Plus de 4500 offres d'emploi vous attendent» and «80 jobs» tiles); `/recherche/offres-emploi` (200, 121 967 B, 12:16 UTC) lists 111 distinct `/offre-emploi/<id>/<slug>` ads whose ids run 1 to 111 with no gap — the site's entire history — and carries, inside an HTML comment, «44554 résultat(s)» (a template's number, not the list's); the ad `/offre-emploi/1/…` (200, 12 181 B) is a job description (COTEM's Directeur Général) dated «28 Septembre 2024»; tenders are a separate section (`/appels-offres`); no JobPosting; `_robots.allowed('emploi.lenouvelliste.com', '/recherche/offres-emploi')` → open, certain** · 2026-09-20 -->
 <!-- witness: none — «4500» and «44554» are the template's numbers; the list is 111 ads counted, ids 1–111 · 2026-09-20 -->
 
-## 2026-12-10 — the site was rebuilt, and the history left the list
+## The site was rebuilt, and the history left the list
 
-`/recherche/offres-emploi` now redirects to `/liste_offres`: another application,
+*Read 2026-12-10.* `/recherche/offres-emploi` now redirects to `/liste_offres`: another application,
 other markup, adverts at `/offre/<slug>` with no number — and **five of them,
 where the old page carried 118**. What became of the others is not established;
 the new site's sitemap lists the same five. Everything below this section

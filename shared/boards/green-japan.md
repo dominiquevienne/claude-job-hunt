@@ -16,9 +16,9 @@ nothing translated, and the third Japanese host with a script here** (after
 Mynavi and type). Measured 2026-09-12 09:33–09:40 UTC, every fetch under the
 declared identity, the guard on the exact path first.
 
-## 2026-12-10 — the index is gone, the job file is not
+## The index is gone, the job file is not
 
-`/sitemap.xml` answers **404** (08:06 UTC), and `greenjapan.py` went through
+*Read 2026-12-10.* `/sitemap.xml` answers **404** (08:06 UTC), and `greenjapan.py` went through
 it: zero advertisements. The site's own `robots.txt` (read 08:17 UTC, 200,
 3 956 bytes) declares nineteen `Sitemap:` lines, `sitemap/jobs.xml` first, at
 the address it always had. The adapter now reads that file directly.

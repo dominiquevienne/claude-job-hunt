@@ -22,9 +22,9 @@ link is `?page=335`, and 335 × 12 = 4 020 ≥ 4 017. **The witness is the
 list's own «+N ofertas laborales activas»**; the banner is a floor written
 by hand and is printed, never compared. Issue #438 (Honduras, #413).
 
-## 2026-12-10 — zero emitted out of 5 377 stated, and the fault was ours
+## Zero emitted where the site states thousands, and the fault was ours
 
-The card's link lost its `title="…"` attribute; this reader asked for it, so it
+*Read 2026-12-10.* The card's link lost its `title="…"` attribute; this reader asked for it, so it
 dropped every card and said «0 emitted». The title is now the link's own text,
 and a first page that states ads and yields no card is an error (exit 6). The
 banner «Más de N vacantes activas» is gone from the front page too.
