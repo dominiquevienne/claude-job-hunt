@@ -1361,7 +1361,7 @@ address and its date are on the card):
 | `myanmarjoblink.md` | the paragraph on what users agree not to do |
 | `worklinkcy.md` | § 3 |
 | `tumomopegas.md` | the paragraph before § 6 |
-| `999-md.md` | the rule on users' content; held until the terms are read again in full |
+| `999-md.md` | the rule on users' content; held until the rules are read in full |
 | `jobbank-ca.md` | the terms for job seekers |
 | `jobtoday.md` | (iii) |
 | `jobandtalent.md` | the list on content users provide |
