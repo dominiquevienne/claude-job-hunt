@@ -11389,6 +11389,15 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         self.assertEqual([r["section"] for r in rows], ["mauritania/en"])
         self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
 
+    def test_the_mauritius_section_is_the_address_maurice_links(self):
+        """2026-12-10 (#2083): `https://africarrieres.com/maurice/en` links `/mauritius/en/emplois`. MU is not MR."""
+        B = "https://africarrieres.com/mauritius/en/emplois"
+        rows, err, seen = self._run({B: '<p>1 jobs found</p><a href="%s/agent-dinclusion-du-scholars-program">x</a>' % B,
+                                     B + "/agent-dinclusion-du-scholars-program": self._offer("Scholars Program Inclusion Agent", "2099-02-05")}, country="MU")
+        self.assertEqual(seen[0], B)
+        self.assertEqual([r["section"] for r in rows], ["mauritius/en"])
+        self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
+
 
 class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
     """**`professionnallink.py`, 2026-12-07 (#1573).** A page per country, newest first, ten a
