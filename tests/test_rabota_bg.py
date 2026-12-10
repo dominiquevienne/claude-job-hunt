@@ -130,10 +130,10 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
 
     def test_only_a_person_looking_for_work_is_set_aside(self):
         mod = self._mod()
-        titles = ("Търся работа като шофьор", "Търся си работа", "Търся почасова работа", "Търси се работник", "Търсим шофьор", "Работа в склад")
+        titles = ("Търся работа като шофьор", "Търся си работа", "Търся почасова работа", "Търси се работник", "Търсим шофьор", "Работа в склад", "Търся шофьор")
         pages = {"/search.php": "".join(self._r(str(i), title=t) for i, t in enumerate(titles, 1)) + self._p(1, 1)}
         _, recs, err, _ = self._run(mod, pages)
-        self.assertEqual([r["id"] for r in recs], ["4", "5", "6"])
+        self.assertEqual([r["id"] for r in recs], ["4", "5", "6", "7"])
         self.assertIn("3 looking for work", err)
 
     def test_a_country_comes_from_the_advert_and_an_unknown_name_is_counted_and_named(self):
@@ -211,7 +211,7 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 got = mod.fetch(mod.BASE + "/search.php?page=2", _sleep=slept.append, _clock=lambda: 5.0)
                 self.assertEqual((got, len(asked)), ((429, ""), 2))
-                self.assertIn(mod.WAIT_429, slept)
+                self.assertEqual(slept, [0.0, mod.WAIT_429, mod.LIST_GAP])   # the clock stands still: the whole gap is due
                 self.assertEqual(mod.fetch(mod.BASE + self.PATH, _sleep=slept.append, _clock=lambda: 5.0), (429, ""))
                 self.assertEqual(len(asked), 3)
         finally:
