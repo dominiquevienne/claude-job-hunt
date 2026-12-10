@@ -13,8 +13,9 @@ writes its own pager. The adverts are `.aspx` pages ending in `-job-<id>`.
 
 **Also measured for ZA the same day:**
 - `www.pnet.co.za`: the root is 200, but a category list (`/jobs/accounting_auditing`) answers a
-  1 865-byte «Challenge Validation» page that reloads itself. That is a challenge to the client, the
-  Q40 class, so no route.
+  1 865-byte «Challenge Validation» page that reloads itself. That is a challenge to the client.
+  Since the owner's answer to Q40 (2026-12-10, «40: oui») a tab that displays without a visible challenge
+  would be a route; no tab has been opened yet.
 - `www.careers24.com`: 403 «Attention Required! | Cloudflare» on `/`.
 
 ## Shipped 2026-12-09 (#1976): `careerjunction.py`

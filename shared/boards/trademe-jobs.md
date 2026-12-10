@@ -48,4 +48,6 @@ advertiser's contact name and phone: **neither is ever emitted**. The page refer
 `api.trademe.co.nz/graphql/`; it was not used and is not proposed.
 
 **Seek, the same minute:** `www.seek.co.nz/jobs` answers 403 «Just a moment...» ×2 (5 549 B,
-md5 moving), a Cloudflare challenge to the client.
+md5 moving), a Cloudflare challenge to the client. Since the owner's
+answer to Q40 (2026-12-10, «40: oui»), a tab that displays without a visible challenge would be a route;
+none has been opened on this host.
