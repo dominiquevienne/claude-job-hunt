@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Africarrières (`africarrieres.com`) — a pan-African jobs-and-studies portal with one section per country, read on a section's own job list.
 
-  africarrieres.py list --country CG|DJ|MR|NA|SN|SS|SZ|TD|TZ|ZW [--limit N]
+  africarrieres.py list --country CG|DJ|MR|MU|NA|SN|SS|SZ|TD|TZ|ZW [--limit N]
 
 ONE SECTION PER COUNTRY; THE SECTION COUNTS ITSELF
 
@@ -67,11 +67,11 @@ import _gated  # #1607
 HOST = "africarrieres.com"
 BASE = "https://africarrieres.com"
 # the sections exercised — and so declared in `countries:` — on 2026-12-07
-SECTIONS = {"CG": "congo/fr", "DJ": "djibouti/fr", "MR": "mauritania/en", "NA": "namibia/en", "SN": "senegal/fr", "SS": "south-sudan/en", "SZ": "eswatini/en", "TD": "chad/en", "TZ": "tanzania/en", "ZW": "zimbabwe/en"}
+SECTIONS = {"CG": "congo/fr", "DJ": "djibouti/fr", "MR": "mauritania/en", "MU": "mauritius/en", "NA": "namibia/en", "SN": "senegal/fr", "SS": "south-sudan/en", "SZ": "eswatini/en", "TD": "chad/en", "TZ": "tanzania/en", "ZW": "zimbabwe/en"}
 STATED_RE = re.compile(r"(\d[\d\s \xa0]*)\s+(?:offres?\s+trouv[ée]es?|jobs?\s+found)", re.I)
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
-PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d")
+PHONE_RE = _withheld.phone(r"\(?\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
 DATE_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})|(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})")
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6

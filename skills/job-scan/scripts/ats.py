@@ -726,17 +726,19 @@ def teamtailor_card(tenant, j, with_description=False):
 # ---------------------------------------------------------------- join.com --
 
 JOIN = "https://join.com/companies/{}"
-NEXT_DATA_RE = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
+JOIN_STATE_RE = re.compile(r'id="island-page-data"[^>]*>(.*?)</script>', re.S)
 
 
 def join_state(url):
     """The page's own React state, which is a complete JSON payload.
 
-    join.com is a Next.js app that ships `__NEXT_DATA__` in the HTML, so no
-    scraping is involved: the tenant page carries `initialState.jobs` with its
+    Every page ships its state in `<script id="island-page-data">`, so no
+    scraping is involved: the tenant page carries `pageData.jobs` with its
     items, its pagination and its aggregations, and an ad page carries
-    `initialState.job` in full. Returns None on 404 — an ad that was pulled.
+    `pageData.job` in full. (Until 2026-12 it was Next.js's `__NEXT_DATA__`
+    and `initialState`; the content kept its shape.) Returns None on 404 — an ad that was pulled.
     """
+    gate(url)      # #2265: this provider never went through `fetch`, so it was the one never asked
     try:
         r = _gated.urlopen(urllib.request.Request(
             url, headers={"User-Agent": UA, "Accept": "text/html"}), timeout=60)
@@ -747,12 +749,12 @@ def join_state(url):
         die(f"{url} returned HTTP {e.code}")
     except Exception as e:  # noqa: BLE001 - network shape varies by platform
         die(f"could not reach join.com: {e}")
-    m = NEXT_DATA_RE.search(page)
+    m = JOIN_STATE_RE.search(page)
     if not m:
-        die("join.com served a page with no __NEXT_DATA__ — the app changed "
+        die("join.com served a page with no `island-page-data` — the app changed "
             "shape, or this is a Cloudflare interstitial. Report it with the "
             "board-request skill rather than parsing the HTML.", code=2)
-    return json.loads(m.group(1))["props"]["pageProps"]["initialState"]
+    return json.loads(m.group(1))["pageData"]
 
 
 def join_money(amount):
@@ -800,6 +802,11 @@ def join_list(tenant, _want_content=True, _a=None):
         for i in fresh:
             i["_company"] = company
         jobs.extend(fresh)
+    total = ((st.get("jobs") or {}).get("pagination") or {}).get("total")
+    if total and not jobs:
+        die(f"join.com states {total} posting(s) for {tenant} and the page lists none this reader knows — not an empty board", code=2)
+    if total and total != len(jobs):
+        print(f"[join:{tenant}] {len(jobs)} posting(s) listed, the site states {total}", file=sys.stderr)
     return jobs
 
 
@@ -882,8 +889,7 @@ def join_card(tenant, j, with_description=False):
                              ("benefits", "benefits"), ("outro", "outro")):
                 if job.get(src):
                     out[dst] = job[src]
-            out["description"] = job.get("description") or to_text(
-                job.get("schemaDescription"))
+            out["description"] = to_text(job.get("description") or job.get("schemaDescription"))
             held |= set(present(job, JOIN_CONTACT))
             lo = join_money(job.get("salaryAmountFrom"))
             hi = join_money(job.get("salaryAmountTo"))
