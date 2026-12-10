@@ -81,7 +81,7 @@ class LentoReadsTheOffersSectionAloneToTheEndOfItsPager(unittest.TestCase):
         code, recs, err, _ = self._run([ABROAD], total=1)
         self.assertEqual(recs, [{
             "source": "lento", "country": "AT", "ledger_id": "lento:16401706", "id": "16401706",
-            "url": "https://szczecin.lento.pl/elektryk-przemyslowy-austria-3000-netto,16401706.html", "listed_at": None,
+            "url": "https://szczecin.lento.pl/elektryk-przemyslowy-austria-3000-netto,16401706.html", "listed_on": None,
             "title": "Elektryk Przemysłowy Austria 3000 € netto - weekend w domu !", "employer": None, "place": "Szczecin",
             "category": "praca-za-granica", "employment": "Pełny etat, Umowa o pracę",
             "salary": "od 14398 zł do 16671 zł /mies. brutto", "posted": "2026-12-09", "doubtful": False,
@@ -100,7 +100,7 @@ class LentoReadsTheOffersSectionAloneToTheEndOfItsPager(unittest.TestCase):
     def test_a_card_without_an_address_leaves_without_one_and_is_counted(self):
         _, recs, err, _ = self._run([UNLINKED], max_age=100)
         r = recs[0]
-        self.assertEqual((r["id"], r["url"], r["listed_at"]),
+        self.assertEqual((r["id"], r["url"], r["listed_on"]),
                          ("16204657", None, "https://wykroty.lento.pl/praca/dam-prace/inzynieria-technika.html"))
         self.assertEqual((r["title"], r["employer"], r["place"], r["country"], r["salary"], r["posted"]),
                          ("Technik inżynierii i utrzymania ruchu /k.,m.,x./", "Toyota boshoku poland sp. z. o. o.", "Wykroty", "PL",

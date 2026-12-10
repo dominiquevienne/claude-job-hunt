@@ -28,7 +28,7 @@ adapter reads to the pager's end. Past the end the site serves its last page aga
 
 **Adverts without an address.** In the second block, and on the old cards of the first, the served
 HTML writes no link to the advert, only an encoded id for the site's own script. The adapter does not
-decode it and makes no address up: the record has `url` null and `listed_at`, the town-and-category
+decode it and makes no address up: the record has `url` null and `listed_on`, the town-and-category
 list its card links, and the run line counts them.
 
 **The record**, from the card: title, employer, place, category, employment, salary as shown, posted

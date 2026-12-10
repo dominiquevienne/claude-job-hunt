@@ -22,7 +22,7 @@ site serves the last page again; the page number it marks `current` is checked.
 **A CARD WITHOUT AN ADDRESS.** In the second block, and on old cards of the first, the title is a
 `<span class="alike title-list-item">`: the served HTML writes no advert link, only an encoded id
 for the site's script. It is not decoded and no address is made up: such an advert leaves with
-`url` null and `listed_at`, the town-and-category list its card links, and is counted.
+`url` null and `listed_on`, the town-and-category list its card links, and is counted.
 
 THE RECORD — from the card: id, title, employer, place, category (the last path segment of the
 link under the place; the first tag of the card is NOT read, it repeats one category on every card
@@ -139,7 +139,7 @@ EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 # The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
-KEEP = ("source", "country", "ledger_id", "id", "url", "listed_at", "title", "employer", "place", "category", "employment",
+KEEP = ("source", "country", "ledger_id", "id", "url", "listed_on", "title", "employer", "place", "category", "employment",
         "salary", "posted", "doubtful", "withheld_fields", "contacts_withheld")
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "place", "posted"), "sweep": ("list",)}
@@ -280,7 +280,7 @@ def cards(page, today):
         day = DAY.search(row)
         d = posted(text(day.group(1)), today) if day else None
         r = {"source": "lento", "country": country(raw, category), "ledger_id": f"lento:{i.group(1)}", "id": i.group(1),
-             "url": url, "listed_at": htmlmod.unescape(filed.group(1)) if filed and not url else None, "title": title,
+             "url": url, "listed_on": htmlmod.unescape(filed.group(1)) if filed and not url else None, "title": title,
              "employer": employer, "place": re.sub(r"\(\s+|\s+(?=\))", lambda m: m.group(0).strip(), g(PLACE) or "") or None, "category": category,
              "employment": ", ".join(text(x) for x in TAG.findall(row)) or None, "salary": g(SALARY) or None,
              "posted": d.isoformat() if d else None, "doubtful": bool(DOUBTFUL.search(raw)),
