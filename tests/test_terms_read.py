@@ -1,0 +1,97 @@
+"""Every new card says whether the publisher's terms were read, and no script stands behind terms that forbid it (#2273)."""
+
+import datetime
+import glob
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "skills", "job-scan", "scripts"))
+import _cards  # noqa: E402
+
+BOARDS = os.path.join(ROOT, "shared", "boards")
+BACKLOG = os.path.join(ROOT, "tests", "terms-backlog.txt")
+FROZEN = 1009                    # names on 2026-12-10; only ever lowered
+RESULTS = ("forbids-automation", "competing-use", "personal-use", "no-clause", "none-found", "unreadable")
+LINE = re.compile(r"(" + "|".join(RESULTS) + r") · (https?://\S+) · (20\d\d-\d\d-\d\d)")
+
+
+def backlog():
+    with open(BACKLOG, encoding="utf-8") as fh:
+        return [ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")]
+
+
+def complaint(name, text, excused):
+    """What is wrong with one card, or None."""
+    d = _cards.declarations(text)
+    said = d.get("terms-read")
+    if said is None:
+        return None if name in excused else (
+            f"{name}: no `terms-read:` line. Read the publisher's terms before its list, and say what they hold "
+            f"(shared/reading-terms.md, «Read them first»).")
+    m = LINE.fullmatch(said)
+    if not m:
+        return f"{name}: `terms-read:` is not `<{'|'.join(RESULTS)}> · <address> · YYYY-MM-DD`: {said[:80]!r}"
+    try:
+        datetime.date.fromisoformat(m.group(3))
+    except ValueError:
+        return f"{name}: `terms-read:` carries a date that does not exist: {m.group(3)}"
+    if _cards.card_script(text) and not d.get("route", "").startswith("none"):
+        if m.group(1) == "forbids-automation" and "terms" not in d:
+            return f"{name}: its terms forbid automated access and it ships a script. Withdraw it; only the owner opens it (`terms:`)."
+        if m.group(1) == "unreadable":
+            return f"{name}: it ships a script and its terms were never read. Read them in a tab first."
+    return None
+
+
+def card(terms=None, script="x.py", more=""):
+    return f"# X\n\n<!-- script: {script} -->\n<!-- countries: XX -->\n" + (f"<!-- terms-read: {terms} -->\n" if terms else "") + more
+
+
+class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
+    def test_every_card_records_it_or_is_older_than_the_rule(self):
+        excused, bad, n = set(backlog()), [], 0
+        for path in sorted(glob.glob(os.path.join(BOARDS, "*.md"))):
+            name = os.path.basename(path)
+            if name == "README.md":
+                continue
+            n += 1
+            with open(path, encoding="utf-8") as fh:
+                bad.append(complaint(name, fh.read(), excused))
+        self.assertGreater(n, 900, "the walk narrowed: it no longer sees the cards")
+        self.assertEqual([b for b in bad if b], [], "\n".join(b for b in bad if b))
+
+    def test_the_backlog_only_shrinks(self):
+        names = backlog()
+        self.assertEqual(len(names), len(set(names)), "a name is there twice")
+        self.assertLessEqual(len(names), FROZEN, "a name was added: read the terms of that board instead")
+
+    def test_a_card_without_the_line_fails_unless_it_is_older(self):
+        self.assertIn("no `terms-read:`", complaint("new.md", card(), {"old.md"}))
+        self.assertIn("no `terms-read:`", complaint("new.md", card(script="none"), {"old.md"}))       # a measured card owes it too
+        self.assertIsNone(complaint("old.md", card(), {"old.md"}))
+
+    def test_each_result_is_accepted_and_another_shape_is_not(self):
+        for r in RESULTS:
+            with self.subTest(r):
+                self.assertIsNone(complaint("a.md", card(f"{r} · https://a.example/terms · 2026-12-10", script="none"), set()))
+        for wrong in ("read · https://a.example/terms · 2026-12-10", "no-clause · 2026-12-10", "no-clause · https://a.example/terms",
+                      "no-clause · the footer · 2026-12-10", "no-clause · https://a.example/terms · 2026-12-10 · and more"):
+            with self.subTest(wrong):
+                self.assertIn("is not", complaint("a.md", card(wrong), {"a.md"}))                     # being older excuses no wrong line
+        self.assertIn("does not exist", complaint("a.md", card("no-clause · https://a.example/terms · 2026-13-41"), set()))
+
+    def test_no_script_behind_terms_that_forbid_it_or_were_not_read(self):
+        forbids, unread = "forbids-automation · https://a.example/terms · 2026-12-10", "unreadable · https://a.example/terms · 2026-12-10"
+        self.assertIn("Withdraw it", complaint("a.md", card(forbids), {"a.md"}))
+        self.assertIn("never read", complaint("a.md", card(unread), set()))
+        self.assertIsNone(complaint("a.md", card("no-clause · https://a.example/terms · 2026-12-10"), set()))
+        self.assertIsNone(complaint("a.md", card("competing-use · https://a.example/terms · 2026-12-10"), set()))
+        self.assertIsNone(complaint("a.md", card(forbids, more="<!-- terms: forbids-automation · clause 4 · 2026-12-10 -->\n"), set()))
+        self.assertIsNone(complaint("a.md", card(forbids, more="<!-- route: none · non faisable · 2026-12-10 -->\n"), set()))
+
+
+if __name__ == "__main__":
+    unittest.main()
