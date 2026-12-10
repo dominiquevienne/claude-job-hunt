@@ -4,6 +4,29 @@
 <!-- script: bumeran.py -->
 <!-- verified: 2026-09-08 -->
 <!-- countries: AR CL PE MX EC VE PA -->
+<!-- terms: forbids-automation · § 1.5.1 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 1.5.1:
+
+> «El uso o intento de uso de cualquier máquina, software, herramienta, agente u otro mecanismo para navegar o buscar en este Sitio Web que sean distintos a las herramientas de búsqueda provistos por BUMERAN en este Sitio Web.»
+
+In English: it is specifically forbidden to use, or try to use, any machine, software, tool, agent or other mechanism to browse or search this site other than the search tools BUMERAN provides on it.
+
+<https://www.bumeran.com.ar/terminos-y-condiciones>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: read on the Argentine site only; the other countries of this card are read by the same script and go off with it.
+
+Terms updated on 2 December 2022. Konzerta, Laborum, Multitrabajos, Zonajobs and the sites for Mexico, Peru and Venezuela were
+not read.
+
+**Off by default.** Until the user writes `boards.bumeran.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `bumeran.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **One platform wearing national brands, and the tell is a filename.** Every one
 of them serves `sitemap_avisos_bum.xml` at the same path — **`_bum` for
