@@ -1341,6 +1341,7 @@ address and its date are on the card):
 | `kumarijob.md` | the list of what users must not do |
 | `merojob.md` | the limits of the licence |
 | `ergodotisi.md` | § 5 |
+| `isgar.md` | § 6 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
