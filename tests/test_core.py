@@ -84714,5 +84714,101 @@ class WillhabenReadsPagesOneOnlyBecauseThePagerIsRefusedInWriting(unittest.TestC
         self.assertEqual(code, mod.EXIT_PARTIAL)
         self.assertIn("the markup changed", err)
 
+
+class RecruitIrelandWalksTheWrittenPagerAndNeverEmitsTheExcerpt(unittest.TestCase):
+    """#2011. Specimens LIVE 2026-12-09 20:0xZ, VERBATIM: the first card of `/search/jobs`, its count
+    heading and its link to page 2."""
+
+    CARD = '<div class="rounded bg-2-grey-50 p-5 lg:p-10 space-y-5" onclick="window.location.href = \'https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993\' ">\n        <div class="flex md:items-center space-x-2.5 md:space-x-5">\n            <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993">\n                                    <div\n                        class="w-8 h-8 md:w-20 md:h-20 bg-white p-px aspect-square flex items-center rounded overflow-hidden">\n                        <img class="w-full" src="https://img.recruitireland.com/logos/EZK5aAM0ptGutwOT6juCwFYdTH2z0Ho1gChn1BzM.webp" srcset=" https://img.recruitireland.com/logos/EZK5aAM0ptGutwOT6juCwFYdTH2z0Ho1gChn1BzM.webp 1x,   https://img.recruitireland.com/logos/24orhgNeRs8zi0ynYLFf37hqVZJJVcikhGt2Jbz8.webp 2x " alt="CPL">\n                    </div>\n                            </a>\n\n            <h2 class="text-md md:text-2xl leading-5 font-bold text-2-gray-900 flex-grow">\n                <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993">\n                    Talent Acquisition Analyst\n                </a>\n            </h2>\n            <div class="hidden md:inline-block space-x-5 shrink-0">\n                <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993" class="button button-uwide">View job</a>\n                <div class="inline-flex"\n          >\n                    <a href="https://www.recruitireland.com/account/job/33993/save"                class="button button-gray" x-html="saved ? \'Saved\' : \'Save job\'">                    Save job\n                </a>\n            </div>\n            </div>\n        </div>\n        <div class="hidden md:inline-block">\n            <p class="line-clamp-2">Talent Acquisition Senior AnalystLocation: Limerick or Cork, Ireland (onsite)Love finding great people? Come and help shape who joins our client’s business. This is a hands-on, high-impact role for a talent acquisition professional who wants to be a true strategic partner, not just a recruiter.About...</p>\n        </div>\n        <div class="md:flex items-center md:space-x-5">\n                                        <div class="inline-flex md:items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-location text-md pt-1 md:pt-0"></i>\n                    <span class="text-sm">Cork, Co. Cork</span>\n                </div>\n                                        <div class="inline-flex md:items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-building text-md pt-1 md:pt-0"></i>\n                    <span class="text-sm">At the office</span>\n                </div>\n                                        <div class="inline-flex items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-briefcase text-md"></i>\n                    <span class="text-sm">Full time</span>\n                </div>\n            \n                            <div class="inline-flex items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-money text-md"></i>\n                    <span class="text-sm"> Negotiable </span>\n                </div>\n                                        <div class="flex items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-calendar text-md"></i>\n                    <span class="text-sm">1 hour ago</span>\n                </div>\n                    </div>\n        <div class="md:hidden flex space-x-5">\n            <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993"\n               class="button button-uwide flex-grow">View job</a>\n            <div class="inline-flex"\n          >\n                    <a href="https://www.recruitireland.com/account/job/33993/save"                class="button button-gray" x-html="saved ? \'Saved\' : \'Save job\'">                    Save job\n                </a>\n            </div>\n        </div>\n    </div>\n</div>\n                            '
+    HEAD = '<span>321 jobs found</span>'
+    NAV2 = '<a href="https://www.recruitireland.com/search/jobs?query=&amp;page=2"\n                               class="leading-loose text-center text-2-grey-500 uppercase border-transparent hover:text-2-grey-700 hover:border-0-brand-primary-300 border-t-2 pt-6 px-4 inline-flex items-center"\n                               aria-label="Go to page 2">\n                                2\n                            </a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2011_ri", os.path.join(SCRIPTS, "recruitireland.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _card(self, i):
+        return self.CARD.replace("33993", i)
+
+    def _page(self, cards, named=()):
+        return (self.HEAD + "".join(cards)
+                + "".join(self.NAV2.replace("page=2", f"page={n}") for n in named))
+
+    def _run(self, mod, pages, codes=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            if codes and url in codes:
+                return (codes[url], "")
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_and_its_excerpt_never_leaves(self):
+        mod = self._mod()
+        self.assertEqual(mod.cards(self.CARD), [{
+            "id": "33993", "url": "https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993",
+            "title": "Talent Acquisition Analyst", "employer": "CPL", "location": "Cork, Co. Cork",
+            "workplace_as_shown": "At the office", "hours_as_shown": "Full time", "salary_as_shown": "Negotiable",
+            "posted_as_shown": "1 hour ago"}])
+        self.assertEqual(mod.stated(self.HEAD), 321)
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self.CARD])})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertNotIn("Love finding great people", json.dumps(recs, ensure_ascii=False))
+
+    def test_the_walk_follows_only_the_pages_written_and_names_a_refused_one(self):
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("1"), self._card("2")], named=(2, 3)),
+                 L + "?query=&page=2": self._page([self._card("2"), self._card("3")], named=(1, 3, 4)),
+                 L + "?query=&page=4": self._page([self._card("4")]), L + "?query=&page=5": self._page([self._card("5")])}
+        code, recs, err, sent = self._run(mod, pages, codes={L + "?query=&page=3": 429})
+        self.assertEqual(sent, [L, L + "?query=&page=2", L + "?query=&page=3", L + "?query=&page=4"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertIn("page=3: HTTP 429, no card — not read, named here", err)
+        self.assertIn("4 page(s) read as the pager wrote them, 1 unread; 4 distinct (1 repeated)", err)
+        self.assertIn("the pages SHOW 4 distinct advert(s) (save links); **4 emitted**, the page states «321 jobs found».", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_account_and_employer_paths_are_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2011_ri_g", os.path.join(SCRIPTS, "recruitireland.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/account/job/33993/save", "/employer/login"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
+        mod = self._mod()
+        broken = self._card("9").replace("<h2", "<h3").replace("</h2>", "</h3>")
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1"), broken])})
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("1 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_an_advert_shown_but_not_read_as_a_card_is_named(self):
+        mod = self._mod()
+        odd = '<div class="featured"><a href="https://www.recruitireland.com/account/job/777/save">Save job</a></div>'
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1")]) + odd})
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("1 advert(s) shown (save link) but not read as a card: 777", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
