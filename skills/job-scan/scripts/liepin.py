@@ -53,6 +53,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.liepin.com"
@@ -81,6 +82,14 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "liepin", "host": "www.liepin.com", "by": "terms", "clause": "§ 4.4",
+           "says": "非法抓取（采用程序或者非正常浏览等技术或其他手段获取内容数据的行为，包括但不限于采用“蜘蛛”程序、爬虫程序、拟人程序等非真实用户",
+           "means": "forbidden: unlawful capture, that is, obtaining content data with programs, abnormal browsing or other "
+                   "technical means, «spider» programs, crawlers, programs that imitate a person and other users who are "
+                   "not real included",
+           "at": "https://wow.liepin.com/t1008237/index.html?agreementType=A0001", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -91,6 +100,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
