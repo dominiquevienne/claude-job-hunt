@@ -49,6 +49,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import is_date, phone, taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOSTS = {
@@ -78,6 +79,15 @@ _PACES = {}
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("recent",)}
 
 
+REFUSED = {"board": "jobberman", "host": "www.jobberman.com", "by": "terms", "clause": "§ 22",
+           "says": "You may not use data mining, robots, screen scraping, or similar automated data gathering, extraction, "
+                   "or publication tools on this Site (including without limitation for the purposes of establishing, "
+                   "maintaining, advancing, or reproducing information contained on our Site on another website or in any "
+                   "other publication), without JOBBERMAN's prior written approval.",
+           "note": "the four boards of this card are off together; the Kenyan text ties its clause to reproducing the information elsewhere",
+           "at": "https://www.jobberman.com/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -88,6 +98,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
