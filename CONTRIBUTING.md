@@ -136,6 +136,12 @@ any but the developer's macOS. It also checks that `bin/*.sh` survive a
 Windows checkout as LF, which is the only place the `.gitattributes` guard can
 actually be exercised.
 
+**A new adapter writes its guard in its own file, `tests/test_<board>.py`** (#2096) — never at the end of
+`tests/test_core.py`, where each merge put every other open branch in conflict. The file stands alone: its
+own imports, its own path to `skills/job-scan/scripts`, nothing imported from another test file (its classes
+would run twice). Run the whole suite before you push: that is also what cuts the network (#282). A guard
+reddens on a file `discover` would not pick up.
+
 **Add a case when you fix a parser.** The rule is not coverage; it is that a
 defect found once should not be findable twice.
 
