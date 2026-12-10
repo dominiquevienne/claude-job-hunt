@@ -32,6 +32,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("X-Cache", "Hit from cloudfront")
             if kind != MUTE:
                 self.send_header("Age", kind)
+        if self.path.endswith("?script"):
+            self.send_header("Content-Type", "application/javascript; charset=utf-8")
         self.send_header("Content-Length", "2")
         self.end_headers()
         self.wfile.write(b"ok")
@@ -80,6 +82,9 @@ class TheAgeIsSaidForEveryAdapter(unittest.TestCase):
 
     def test_an_error_page_is_not_a_page_read(self):
         self.assertEqual(self.child("gone"), (0, ""))
+
+    def test_an_old_script_is_not_a_page_read(self):
+        self.assertEqual(self.child(MISS, OLD + "?script"), (0, ""))
 
     def test_the_line_is_said_when_the_run_exits_on_its_own_code(self):
         code, err = self.child(OLD, then="sys.exit(6)")

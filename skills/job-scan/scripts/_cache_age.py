@@ -27,6 +27,9 @@ from _provenance import cache_state
 # A daily sweep learns nothing from a page older than its own interval (#1260).
 MAX_AGE = 86400
 SHOWN = 12
+# Not pages: staffpoint's adapter reads one of its site's scripts, 25.5 h old beside a
+# list that came from the origin (2026-12-10). An old script hides no advertisement.
+ASSETS = ("javascript", "text/css", "image/", "font/")
 
 _READS = []             # (host, age in seconds or None, served from a cache)
 
@@ -35,7 +38,8 @@ class Watch(urllib.request.BaseHandler):
     """Note the age of each answer that passes through an opener; change nothing."""
 
     def http_response(self, request, response):
-        if response.code == 200:
+        kind = (response.headers.get("Content-Type") or "").lower()
+        if response.code == 200 and not any(a in kind for a in ASSETS):
             record(urllib.parse.urlsplit(request.full_url).hostname, response.headers)
         return response
 
