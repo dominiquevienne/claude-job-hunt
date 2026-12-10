@@ -1337,6 +1337,7 @@ address and its date are on the card):
 | `landing-jobs.md` | (vii) |
 | `jobstore.md` | § 4 |
 | `bestjobs-ro.md` | § 3 |
+| `seemehired.md` | § 2.5.2 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
