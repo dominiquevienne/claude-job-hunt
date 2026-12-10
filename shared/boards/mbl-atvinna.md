@@ -10,6 +10,32 @@
 <!-- witness: none stated — the page states no count; 9 deadlines read against 9 advert links, the same set · 2026-12-08 -->
 <!-- route: browser · 9 · 2026-12-08 -->
 <!-- witness: none read · 2026-12-07 -->
+<!-- terms: forbids-automation · the copyright notice · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the copyright notice:
+
+> «Einstaklingum og fyrirtækjum er óheimilt að: (a) safna, afrita eða dreifa efni sem birt er á mbl.is […] Allt framangreint á við hvort heldur sem það er framkvæmt af einstaklingum, fyrirtækjum eða starfsmönnum fyrirtækja, eða af hálfu hugbúnaðar („bot“) eða vélræns tækis af hverju tagi»
+
+In English: individuals and companies may not (a) collect, copy or distribute material published on mbl.is […]
+All of the above applies whether it is done by individuals, companies or their employees, or by software
+(«bot») or a mechanical device of any kind.
+
+<https://www.mbl.is/mogginn/hofundarrettur/>, read 2026-12-10.
+
+Scope: the same text lets individuals make electronic copies for private use; it says that a breach may lead
+to a claim for payment or damages, and a serious one to a report to the police, and it sets no amount.
+
+The permission, higher in the same text: «Einstaklingum er ennfremur heimilt að gera rafræn eintök af efni birtu á vefsvæðunum ef
+notkun efnisins er til einkanota.», that is, individuals may also make electronic copies of what the sites publish when it is for
+private use. `[…]` marks words left out of the quotation.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the
+user writes `boards.mbl-atvinna.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j),
+`checked_run.py tab mbl-atvinna` answers «off»: no tab is opened on it, and the scan report names it as not read, with the
+clause. With the line it is read as before, in the user's name. The refusal stands either way (#2315).
+
 ## Measured 2026-12-08 — the browser is served the 9 adverts without a click
 
 **Read for #1459, 2026-12-08 11:07:25–11:07:58 UTC.**

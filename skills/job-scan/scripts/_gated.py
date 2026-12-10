@@ -21,6 +21,12 @@ Use:
     from _gated import urlopen          # urlopen's signature: (req, timeout=, context=)
     from _gated import gated_opener     # an opener, for modules that keep one
 
+**And the name is chosen here too (#1965, the owner's Q41 of 2026-12-10: the most
+permissive of our two names, and the request goes out under THAT name).** `allowed()`
+answers yes when the rules open a path to `ClaudeBot` alone, while every adapter sends
+`Claude-User`: the request then went out under the name the rules refuse. `NameSent`
+puts the open name on the request, redirects included, before it leaves.
+
 **A 403 OR A 429 STOPS THE REQUESTS TO THAT HOST, AND SO DOES A SILENCE (#2327).** A host that refuses, or no longer answers, is not
 asked for the rest of a list. From then on, in this process, a request to the same host is not sent: the caller receives the same kind
 of failure it has just handled -- the same HTTP code, or a `URLError` -- and counts the page as not read, as it did before. Other hosts
@@ -53,6 +59,7 @@ import urllib.request
 import _cache_age
 import _robots
 from _robots import full_path
+from _ua import BOT_TOKEN, TOKEN, ua_for
 
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
@@ -212,6 +219,33 @@ class GatedRedirect(urllib.request.HTTPRedirectHandler):
         return self.http_error_302(req, fp, code, msg, headers)
 
 
+class NameSent(urllib.request.BaseHandler):
+    """Carry the one of our two names that the rules open this path to (#1965).
+
+    The name already on the request stays whenever the rules open the path to it, and
+    also when they open it to neither: a user's `override_robots` crosses a refusal, it
+    does not change who we are. Only a User-Agent of ours is touched.
+
+    **It asks the rules the guard has already read, and reads none itself.** A host no
+    guard asked about in this run (an API under the user's own key) keeps its name and
+    receives no extra request."""
+
+    def http_request(self, req):
+        ua = req.get_header("User-agent") or ""
+        carried = next((n for n in (TOKEN, BOT_TOKEN) if ua == ua_for(n)), None)
+        t = urllib.parse.urlsplit(req.full_url)
+        if carried is None or not _robots.rules_read(t.netloc):
+            return req
+        other = BOT_TOKEN if carried == TOKEN else TOKEN
+        opens = lambda name: _robots._allowed_by_rules(  # noqa: E731
+            t.netloc, full_path(t), agents=(name.lower(),))["allowed"]
+        if opens(carried) is False and opens(other) is True:
+            req.add_header("User-agent", ua_for(other))
+        return req
+
+    https_request = http_request
+
+
 def gated_opener(context=None, *handlers, allow=None):
     """An opener whose redirects are gated; `context` is the TLS context, if any.
 
@@ -223,7 +257,7 @@ def gated_opener(context=None, *handlers, allow=None):
             raise TypeError(f"{k.__name__} is a redirect handler; the gated one "
                             f"already follows 30x, 308 included")
     https = _HTTPS(context=context) if context is not None else _HTTPS()
-    return urllib.request.build_opener(GatedRedirect(allow), _cache_age.Watch(), StopAtRefusal(),
+    return urllib.request.build_opener(GatedRedirect(allow), NameSent(), _cache_age.Watch(), StopAtRefusal(),
                                        _HTTP(), https, *handlers)
 
 
