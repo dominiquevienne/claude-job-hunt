@@ -11,9 +11,12 @@ Every URL is guarded with `agents=("claude-user",)`. Nothing else is read: no `/
 
 THE RATE — THE HOST ENFORCES ONE IT DOES NOT WRITE
 
-The rules declare no `Crawl-delay`. On 2026-12-10 `/search.php` answered two reads 3 s apart and refused
-the third with HTTP 429 and no `Retry-After` (07:36:19Z); adverts read 12 s after a refused list page were
-served. So adverts are spaced 2 s and list pages LIST_GAP, and a 429 on the list is waited out ONCE.
+The rules declare no `Crawl-delay`. On 2026-12-10 `/search.php` served two reads (07:36:14Z and 07:36:17Z)
+and answered HTTP 429, with no `Retry-After`, to every one after: 07:36:19Z, 07:38:24Z, 07:38:46Z,
+07:39:24Z, then 07:49:27Z, 07:50:27Z and 07:51:27Z after ten minutes without a request. Two adverts read at
+07:38Z were served. **The allowance and its window are not established**, and no full walk has been run.
+So a 429 on the list STOPS the walk, without a retry: exit 7 on page 1, exit 6 after it, with the unread
+pages named. List pages are spaced LIST_GAP and adverts 2 s; both figures are ours.
 
 THE ROUTE
 
@@ -55,8 +58,7 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 HOST = "www.rabota.bg"
 BASE = f"https://{HOST}"
 LIST = "/search.php"
-LIST_GAP = 60.0      # seconds between two list pages, see THE RATE
-WAIT_429 = 600.0     # the host sends no `Retry-After`
+LIST_GAP = 60.0      # seconds between two list pages: ours, the host states none (THE RATE)
 
 ROW = re.compile(r"""<div class="r(?: t)?" id='row\d+'>""")
 LINK = re.compile(r"""<a href="(/([^/"]+)/\d{4}/\d\d/\d\d/[^"]*?\.(\d+))" class='searchLink'>(.*?)</a>""", re.S)
@@ -115,28 +117,21 @@ def list_gap(now, last):
 
 
 def fetch(url, _sleep=time.sleep, _clock=time.monotonic):
-    """(code, body). A list page waits for LIST_GAP; its 429 is waited out ONCE, then returned as it is."""
+    """(code, body). A list page waits for LIST_GAP; no refusal is ever retried."""
     gate(url)
-    listing = urllib.parse.urlsplit(url).path == LIST
-    for attempt in (1, 2):
-        if listing:
-            _sleep(list_gap(_clock(), _LAST_LIST[0]))
-        _PACE.wait()
-        if listing:
-            _LAST_LIST[0] = _clock()
-        req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept-Language": "bg,en;q=0.8"})
-        try:
-            with _gated.urlopen(req, timeout=60) as r:
-                return r.getcode(), decode_body(r.read(), r.headers)[0]
-        except urllib.error.HTTPError as e:
-            if e.code == 429 and listing and attempt == 1:
-                note(f"{url}: HTTP 429 — the host asks to slow down; waiting {WAIT_429:.0f} s, then once more.")
-                _sleep(WAIT_429)
-                continue
-            return e.code, ""
-        except (urllib.error.URLError, OSError) as e:
-            note(f"{url}: {type(e).__name__}: {e}")
-            return 0, ""
+    if urllib.parse.urlsplit(url).path == LIST:
+        _sleep(list_gap(_clock(), _LAST_LIST[0]))
+        _LAST_LIST[0] = _clock()
+    _PACE.wait()
+    req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept-Language": "bg,en;q=0.8"})
+    try:
+        with _gated.urlopen(req, timeout=60) as r:
+            return r.getcode(), decode_body(r.read(), r.headers)[0]
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except (urllib.error.URLError, OSError) as e:
+        note(f"{url}: {type(e).__name__}: {e}")
+        return 0, ""
 
 
 def text(s):
@@ -174,6 +169,12 @@ def pager(page):
     return (int(here.group(1)), 'id="next_a"' in p.group(1)) if here else (None, False)
 
 
+def last_named(page):
+    """The highest page number the pager writes, 0 when there is no pager."""
+    p = PAGER.search(page)
+    return max([int(x) for x in re.findall(r"(?:\?page=|\[)(\d+)", p.group(1))] or [0]) if p else 0
+
+
 def advert(page):
     """What the advert page states: (country name, categories, town of the printed address), or None."""
     c = COUNTRY.search(page)
@@ -189,15 +190,19 @@ def cmd_list(a, get=None, today=None):
     get = get or fetch
     today = today or datetime.date.today()
     seen, emitted, closed, seekers, undated, repeats, unreadable = set(), 0, 0, 0, 0, 0, 0
-    bad_pages, bad_adverts, no_country, foreign, stop, n, read = [], 0, 0, {}, None, 1, 0
+    bad_pages, bad_adverts, no_country, foreign, stop, n, read, named = [], 0, 0, {}, None, 1, 0, 0
     while True:
         url = BASE + LIST + ("" if n == 1 else f"?page={n}")
         code, page = get(url)
         got, bad = cards(page) if code == 200 else ([], 0)
         here, more = pager(page)
+        named = last_named(page) or named
         if not got and n > 1 and here is not None and here < n:
             break                                   # past the end: the board shrank while it was read
         if not got:
+            if n == 1 and code == 429:
+                die(f"{url}: HTTP 429 — the host limits its list and asks to slow down; nothing was read, "
+                    f"which says nothing about the board. Not retried: run it again later.", EXIT_REFUSED)
             if n == 1:
                 die(f"{url}: HTTP {code}, no advert card — {'the markup changed; a misreading, not an empty board' if code == 200 else 'the list was not read'}.",
                     EXIT_PARTIAL)
@@ -247,10 +252,10 @@ def cmd_list(a, get=None, today=None):
             break
         n += 1
     names = "".join(f" ({k or 'empty'}: {v})" for k, v in sorted(foreign.items()))
-    note(f"**{emitted} emitted** over {read} page(s), {len(seen)} distinct advert(s) seen; {closed} closed by their own date, "
+    note(f"**{emitted} emitted** over {read} page(s) of the {named or 'unknown number'} the pager names, {len(seen)} distinct advert(s) seen; {closed} closed by their own date, "
          f"{seekers} looking for work, {repeats} repeat(s), {undated} with no readable closing date, "
-         f"{no_country} with no country established{names}; {unreadable} row(s) unreadable, {len(bad_pages)} page(s) unread"
-         f"{' from page ' + str(bad_pages[0]) if bad_pages else ''}, {bad_adverts} advert(s) unread. "
+         f"{no_country} with no country established{names}; {unreadable} row(s) unreadable, {'every page from ' + str(bad_pages[0]) + ' on unread' if bad_pages else 'no page unread'}, "
+         f"{bad_adverts} advert(s) unread. "
          f"{'Stopped by ' + stop + '; the rest was not read. ' if stop else ''}"
          f"No total is stated.")
     if bad_pages or bad_adverts or unreadable:

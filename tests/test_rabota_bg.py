@@ -80,7 +80,8 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
                                  "posted": "2026-12-09", "closes": "2027-01-06"}])
         self.assertEqual(tuple(recs[0]), mod.KEEP)
         self.assertEqual(sent, ["/search.php", self.PATH])
-        self.assertIn("**1 emitted** over 1 page(s)", err)
+        self.assertIn("**1 emitted** over 1 page(s) of the 38 the pager names", err)   # END, moved to page 1
+        self.assertEqual((mod.last_named(self.NEXT), mod.last_named(self.END), mod.last_named("")), (39, 39, 0))
         self.assertIn("No total is stated", err)
 
     def test_the_date_of_the_url_is_never_the_posting_date(self):
@@ -103,7 +104,7 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
         self.assertEqual((code, [r["id"] for r in recs]), (0, ["1", "2", "3"]))
         self.assertEqual(sent, ["/search.php", "/search.php?page=2", "/search.php?page=3"])
         self.assertIn("1 repeat(s)", err)
-        self.assertIn("**3 emitted** over 3 page(s)", err)
+        self.assertIn("**3 emitted** over 3 page(s) of the 38 the pager names", err)
 
     def test_a_page_past_the_end_is_an_end_and_not_a_misreading(self):
         mod = self._mod()
@@ -111,7 +112,7 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
         code, recs, err, _ = self._run(mod, pages, no_adverts=True)
         self.assertEqual((code, len(recs)), (0, 1))
         self.assertIn("over 1 page(s)", err)
-        self.assertIn("0 page(s) unread", err)
+        self.assertIn("no page unread", err)
 
     def test_an_expired_card_is_counted_and_never_opened_and_the_last_day_is_still_open(self):
         mod = self._mod()
@@ -166,20 +167,23 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
             pages = {"/search.php": self.ROW + self._p(1, 3), "/search.php?page=2": broken}
             code, recs, err, sent = self._run(mod, pages, no_adverts=True)
             self.assertEqual((code, len(recs), len(sent)), (mod.EXIT_PARTIAL, 1, 2))
-            self.assertIn("1 page(s) unread from page 2", err)
+            self.assertIn("every page from 2 on unread", err)
 
     def test_changed_markup_is_a_misreading_and_never_an_empty_board(self):
         mod = self._mod()
         code, recs, err, _ = self._run(mod, {"/search.php": "<html>Всички обяви</html>"})
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
         self.assertIn("not an empty board", err)
+        code, recs, err, sent = self._run(mod, {"/search.php": (429, "")})
+        self.assertEqual((code, recs, len(sent)), (mod.EXIT_REFUSED, [], 1))
+        self.assertIn("says nothing about the board", err)
         half = self.ROW + self._r("7").replace("searchLink", "other") + self._p(1, 1)
         code, recs, err, _ = self._run(mod, {"/search.php": half})
         self.assertEqual((code, len(recs)), (mod.EXIT_PARTIAL, 1))
         self.assertIn("1 row(s) unreadable", err)
         code, _, err, _ = self._run(mod, {"/search.php": self.ROW})
         self.assertEqual(code, mod.EXIT_PARTIAL)
-        self.assertIn("1 page(s) unread from page 2", err)
+        self.assertIn("every page from 2 on unread", err)
 
     def test_a_limit_and_a_page_cap_are_printed_as_a_stop(self):
         mod = self._mod()
@@ -191,7 +195,7 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
         self.assertEqual((code, len(recs), len(sent)), (0, 3, 2))
         self.assertIn("Stopped by --pages 2", err)
 
-    def test_list_pages_are_spaced_and_a_429_is_waited_out_once(self):
+    def test_list_pages_are_spaced_and_a_429_is_never_retried(self):
         mod = self._mod()
         self.assertEqual(mod.list_gap(100.0, None), 0.0)
         self.assertEqual(mod.list_gap(110.0, 100.0), mod.LIST_GAP - 10)
@@ -210,10 +214,11 @@ class RabotaBgWalksItsPagerAndReadsTheDatesOfTheCard(unittest.TestCase):
         try:
             with contextlib.redirect_stderr(io.StringIO()):
                 got = mod.fetch(mod.BASE + "/search.php?page=2", _sleep=slept.append, _clock=lambda: 5.0)
-                self.assertEqual((got, len(asked)), ((429, ""), 2))
-                self.assertEqual(slept, [0.0, mod.WAIT_429, mod.LIST_GAP])   # the clock stands still: the whole gap is due
-                self.assertEqual(mod.fetch(mod.BASE + self.PATH, _sleep=slept.append, _clock=lambda: 5.0), (429, ""))
-                self.assertEqual(len(asked), 3)
+                self.assertEqual((got, len(asked)), ((429, ""), 1))
+                mod.fetch(mod.BASE + self.PATH, _sleep=slept.append, _clock=lambda: 5.0)
+                self.assertEqual(slept, [0.0])                  # an advert does not wait for the list's gap
+                mod.fetch(mod.BASE + "/search.php?page=3", _sleep=slept.append, _clock=lambda: 5.0)
+                self.assertEqual(slept, [0.0, mod.LIST_GAP])    # the clock stands still: the whole gap is due
         finally:
             mod._gated.urlopen = real
 
