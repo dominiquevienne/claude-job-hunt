@@ -196,5 +196,87 @@ class ThePuertoRicoRegisterIsWalkedToItsLastNextLinkNowThatNoPageCountIsPrinted(
         self.assertIn("not read as an empty register", err)
 
 
+class TheHaitianDailyIsReadOnItsRebuiltSiteAndAClosedAdvertIsSetAside(unittest.TestCase):
+    """The list moved to `/liste_offres` with other markup, the site's own count, and «Clôturée».
+    Mutants: the «Clôturée» badge ignored; the closing date of the advert's page ignored."""
+
+    HOST = "https://emploi.lenouvelliste.com"
+
+    @staticmethod
+    def card(slug, title, published, closed=False, place="Pétion-Ville, Ouest"):
+        where = f'<span class="inline-flex items-center gap-1.5"><svg><path d="M1"></path></svg>{place}</span>' if place else ""
+        badge = '<span class="hidden shrink-0 text-muted-foreground"><svg></svg>Clôturée</span>' if closed else ""
+        return (f'<article class="relative flex gap-4 rounded-xl"><span aria-hidden="true">MA</span><div class="min-w-0 flex-1"><h3 class="font-serif"><a class="after:absolute hover:underline" href="/offre/{slug}">{title}</a></h3>'
+                f'<p class="news-summary">Ministère de l&#x27;Exemple</p><p class="news-meta mt-3 flex">{where}<span class="inline-flex items-center gap-1.5"><svg></svg>CDD<!-- --> · 5 postes</span></p>'
+                f'<div class="mt-3"><span class="rounded-full px-3">Enseignement / Formation</span><span class="rounded-full px-3">Publié<!-- --> <time dateTime="{published}T21:18:40+00:00">il y a 15 jours</time></span></div></div>{badge}</article>')
+
+    def listing(self, stated, *cards):
+        return (f'<html><body><main><h1>Offres d&#x27;emploi</h1><p class="news-meta mt-1 text-sm" aria-live="polite">{stated} offres</p>{"".join(cards)}</main>'
+                '<script>self.__next_f.push(["<article><h3><a href=\\"/offre/en-double\\">x</a></h3></article>"])</script></body></html>')
+
+    @staticmethod
+    def advert(limit=None, prose="", notice=""):
+        field = f'<div><dt class="news-meta">Date limite</dt><dd class="mt-1">{limit}</dd></div>' if limit else ""
+        return (f'<html><body><main><div><article><a href="/liste_offres?categorie=x">Enseignement / Formation</a><h1 class="mt-4">Spécialiste de l&#x27;exemple</h1><p class="news-summary">Ministère de l&#x27;Exemple</p>{notice}'
+                f'<dl><div><dt class="news-meta">Organisation</dt><dd class="mt-1">Ministère de l&#x27;Exemple</dd></div><div><dt>Contrat</dt><dd>CDD</dd></div><div><dt>Référence</dt><dd>#LNV120-000000</dd></div><div><dt>Publiée le</dt><dd>24 novembre 2026</dd></div>{field}</dl>'
+                f'<section class="mt-8"><h2 class="border-b">Responsabilités</h2><div class="news-summary"><p><img src="data:image/png;base64,/9j/4AAQ"/>Don DSF No 2000004110.</p><h2>6.2. Expérience</h2><p>{prose}</p></div></section>'
+                '<section class="mt-8"><h2 class="border-b">Pièces à fournir</h2><div class="news-summary"><p>.</p></div></section>'
+                '<section class="mt-8"><h2 class="border-b">Comment postuler</h2><div><p>Écrire à personne@exemple.ht ou au Tel : +509 0000 0000.</p></div></section></article>'
+                '<aside><section><h2>Postuler</h2><a href="mailto:autre@exemple.ht">Envoyer</a><p>autre@exemple.ht</p></section></aside></div></main></body></html>')
+
+    def mod(self):
+        m = load("emploilenouvelliste")
+        m.today = lambda: datetime.date(2026, 12, 10)
+        return m
+
+    def test_closed_past_and_old_adverts_are_set_aside_each_for_its_reason(self):
+        served = {self.HOST + "/liste_offres": (200, self.listing(
+            6, self.card("ouverte", "Ouverte", "2026-11-24"), self.card("fermee", "Fermée", "2026-11-24", closed=True),
+            self.card("champ-passe", "Champ passé", "2026-11-20"), self.card("prose-passee", "Prose passée", "2024-11-06", place=None),
+            self.card("sans-date-ancienne", "Ancienne", "2026-10-01"), self.card("sans-date-recente", "Récente", "2026-12-01"))),
+            self.HOST + "/offre/ouverte": (200, self.advert("15 décembre 2026")),
+            self.HOST + "/offre/champ-passe": (200, self.advert("9 décembre 2026")),
+            self.HOST + "/offre/prose-passee": (200, self.advert(prose="déposés au plus tard le 05 novembre 2024 à 16 heures")),
+            self.HOST + "/offre/sans-date-ancienne": (200, self.advert().replace("24 novembre 2026", "1 octobre 2026")),
+            self.HOST + "/offre/sans-date-recente": (200, self.advert())}
+        code, rows, err, asked = play(self.mod(), ["jobs", "--country-code", "ht"], served)
+        self.assertEqual((code, [r["id"] for r in rows]), (0, ["ouverte", "sans-date-recente"]), err)
+        self.assertNotIn(self.HOST + "/offre/fermee", asked, "an advert the list marks closed needs no second request")
+        self.assertIn("6 distinct advert(s) read on the list, the site states 6; 3 set aside as closed", err)
+        self.assertIn("1 with no closing date and published over 60 days ago; 2 emitted", err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["employer"], r["location"], r["contract"], r["category"], r["closes"], r["country"]),
+                         ("emploilenouvelliste:ouverte", self.HOST + "/offre/ouverte", "Ministère de l'Exemple", "Pétion-Ville, Ouest", "CDD", "Enseignement / Formation", "2026-12-15", "HT"))
+
+    def test_the_advert_keeps_its_references_and_loses_its_contacts(self):
+        url = self.HOST + "/offre/ouverte"
+        code, rows, err, _ = play(self.mod(), ["ad", "--url", url], {url: (200, self.advert("15 décembre 2026"))})
+        self.assertEqual(code, 0, err)
+        r, dump = rows[0], json.dumps(rows[0])
+        self.assertEqual((r["title"], r["reference"], r["published"], r["closes"], r["closed"]), ("Spécialiste de l'exemple", "#LNV120-000000", "2026-11-24", "2026-12-15", False))
+        self.assertIn("2000004110", r["responsabilites"])
+        self.assertIn("6.2. Expérience", r["responsabilites"], "a heading inside a section cut it short")
+        self.assertIsNone(r["pieces_a_fournir"], "a bare full stop is an empty section")
+        for hidden in ("exemple.ht", "0000 0000", "base64"):
+            self.assertNotIn(hidden, dump)
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["email", "telephone"], True))
+        code, rows, err, _ = play(self.mod(), ["ad", "--url", url], {url: (200, self.advert("4 décembre 2026", notice='<p role="status">Cette offre est clôturée.</p>'))})
+        self.assertIs(rows[0]["closed"], True)
+
+    def test_a_page_this_reader_does_not_know_is_a_fault_and_a_stated_zero_is_not(self):
+        code, rows, err, _ = play(self.mod(), ["jobs"], {self.HOST + "/liste_offres": (200, self.listing(5))})
+        self.assertEqual((code, rows), (6, []))
+        self.assertIn("while the page states 5", err)
+        code, rows, err, _ = play(self.mod(), ["jobs"], {self.HOST + "/liste_offres": (200, self.listing(0))})
+        self.assertEqual((code, rows), (0, []), err)
+        code, _, err, asked = play(self.mod(), ["ad", "--url", self.HOST + "/offre-emploi/7/x"], {})
+        self.assertEqual((code, asked), (2, []))
+
+    def test_a_french_day_is_read_whatever_its_case_and_accents(self):
+        m = load("emploilenouvelliste")
+        self.assertEqual([m.iso_day(x) for x in ("4 décembre 2026", "16 AOÛT 2026", "1er février 2027", "28 Septembre 2024", "31 février 2026", "bientôt", None)],
+                         ["2026-12-04", "2026-08-16", "2027-02-01", "2024-09-28", None, None, None])
+
+
 if __name__ == "__main__":
     unittest.main()
