@@ -78,7 +78,6 @@ bebee.md
 beesite.md
 beetween.md
 belize-employment-services.md
-belmeta.md
 bestjobmyanmar.md
 bestjobs-md.md
 bestjobs-mg.md
@@ -625,7 +624,6 @@ portalpune.md
 posao-ba.md
 posao-hr.md
 poslovi-ba.md
-praca-by.md
 pracapl.md
 pracasme.md
 pracazarohom.md
