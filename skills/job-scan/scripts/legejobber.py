@@ -45,6 +45,7 @@ from _decode import decode_body
 from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _site import declare
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
 
@@ -62,7 +63,7 @@ OSLO = datetime.timezone(datetime.timedelta(hours=1))      # winter time: in sum
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop), beside what `declare` says left them.
 KEEP = ("source", "country", "country_as_written", "ledger_id", "id", "url", "title", "kind", "category", "specialities", "employer",
         "workplace", "place", "postal_code", "region", "contract", "share", "starts", "ends", "posted", "closes", "closes_as_written",
         "valid_through")
@@ -160,7 +161,7 @@ def record(wid, url, page, jp, facts, category):
            "contract": facts.get("Stillingstype"), "share": facts.get("Stillingsprosent"), "starts": iso(a_date(facts.get("Start"))),
            "ends": iso(a_date(facts.get("Slutt"))), "posted": iso(a_date(jp.get("datePosted"))), "closes": iso(closes),
            "closes_as_written": facts.get("Søknadsfrist"), "valid_through": iso(a_date(jp.get("validThrough")))}
-    return {k: rec.get(k) for k in KEEP}
+    return declare({k: rec.get(k) for k in KEEP})
 
 
 def cmd_list(a, get=None, today=None):
