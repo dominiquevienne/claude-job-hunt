@@ -1319,6 +1319,7 @@ address and its date are on the card):
 | `jobs-ch.md` | article 7 |
 | `job-room.md` | comment in robots.txt |
 | `ihararejobs.md` | «User Conduct» |
+| `quebec-emploi.md` | «Utilisation des services en ligne» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
