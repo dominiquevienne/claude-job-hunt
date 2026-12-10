@@ -5,6 +5,7 @@
 <!-- hosts: jobwebkenya.com -->
 <!-- script: none -->
 <!-- countries: KE -->
+<!-- terms-read: unreadable · https://jobwebkenya.com/privacy-policy/ · 2026-12-10 -->
 <!-- content: measured · **the home page (200, 08:17:12 UTC) states «6214 Jobs» and gives 21 dated cards; `/jobs/page/2/` gives 21 others, none in common, and says «Page 2 of 266»** · 2026-12-10 -->
 <!-- witness: the site's 6 214, which looks like an archive: adverts of 2024 are still reachable · 2026-12-10 -->
 
@@ -17,6 +18,9 @@
 - At 60 s a request, two or three pages are the reasonable reach.
 - Internships are mixed in: count them apart.
 - The place is often just «Kenya».
+
+**No script yet: the terms are not read.** The home page links no terms, only `/privacy-policy/`, which answered 403 to our client
+between 13:55Z and 13:57Z, 60 s after a home page in 200. A tab reads it first.
 
 **Ticket:** #2210 (adapter).
 
