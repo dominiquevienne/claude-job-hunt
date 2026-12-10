@@ -5,7 +5,7 @@
 <!-- hosts: www.africareers.net, africareers.net -->
 <!-- script: africareers.py -->
 <!-- countries: UG KE RW TZ -->
-<!-- content: measured · @@RUN · 2026-12-10 -->
+<!-- content: measured · **`africareers.py list` (default sample), 2026-12-10 07:29:21–07:42:26Z, exit 0: 377 adverts linked by 11 lists, of 1 914 in the sitemap; 358 adverts emitted — KE 100, RW 100, UG 100, TZ 58; 8 set aside with no closing date and older than 60 days, 11 pages with no `JobPosting`, 0 past their closing date, 0 unread, 0 country disagreements.** Every emitted advert states a closing date · 2026-12-10 -->
 <!-- witness: each list's own «N active positions», printed beside the adverts it links; and the 1 914 adverts of `sitemap-jobs-1.xml` (1 000) and `sitemap-jobs-2.xml` (914), read 07:21Z · 2026-12-10 -->
 
 **What it is:** a job board run by Korvian Consult, mostly for Uganda, Kenya and Rwanda. It republishes
@@ -21,7 +21,7 @@ and South Africa (13) do not, so their number is their whole count. South Sudan,
 and the Netherlands state 0. The button writes no address, so it is not followed.
 
 **The route.** `list` reads the home page and every `/country/jobs-in-…` page the sitemap declares, then each
-advert they link, once: about 14 minutes. **This is a sample of the sitemap, and the run says so.** `--full`
+advert they link, once: about 13 minutes. **This is a sample of the sitemap, and the run says so.** `--full`
 reads every advert of `sitemap-jobs-N.xml`: 1 914 requests, a little over one hour, not run for this card.
 `/latestjobsinuganda` answers 404: on the page it is the name of a Telegram channel. `sitemap-legacy.xml`
 (33 033 addresses of the old site) is never read. Neither are `tenders.africareers.net`,
@@ -45,4 +45,4 @@ none was seen. The site fills the town badly at times («and quantity», «s»):
 
 **Not established:** the count per country beyond the sample; whether the sitemap holds every open advert (of
 40 drawn from it at a regular step on 2026-12-10, 39 carried a `JobPosting`, 38 with a closing date still to
-come).
+come). That Zetech advert is one of those 40 and is outside the default sample, whose run printed 0 disagreements.
