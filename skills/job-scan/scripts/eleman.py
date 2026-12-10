@@ -40,6 +40,7 @@ cards, «2 / 125»; the ad 108 250 B with its JobPosting.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -65,7 +66,7 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # 0537 611 22 33 · 0 (212) 555 44 33 · +90 537 611 22 33 · 05376112233 — and the site's own masked «0537 611 ** **»
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+90[\s ]?|0)[\s ]?\(?\d{3}\)?[\s ]?\d{3}[\s ]?(?:\d{2}|\*\*)[\s ]?(?:\d{2}|\*\*)(?!\d)")
-CARD_RE = re.compile(r'<div class="c-box__body ilan_listeleme_bol([^"]*)"\s*>\s*<a href="(https://www\.eleman\.net/is-ilani/[^"]+)"(.*?)</a>\s*</div>', re.S)   # the class tail carries «renkli-ilan» on a highlighted card
+CARD_RE = re.compile(r'<div class="c-box__body ilan_listeleme_bol([^"]*)"[^>]*>\s*<a href="(https://www\.eleman\.net/is-ilani/[^"]+)"(.*?)</a>\s*</div>', re.S)   # the class tail carries «renkli-ilan» on a highlighted card; an `id="ilan_id_…"` follows the class since 2026-12
 ID_RE = re.compile(r"-i(\d+)/?$")
 TITLE_RE = re.compile(r'<h3[^>]*>(.*?)(?:<div class="ilantik-grubu">|</h3>)', re.S)
 SUBTITLE_RE = re.compile(r'<span class="c-showcase-box__subtitle">(.*?)</span>', re.S)
@@ -273,6 +274,10 @@ def locality(ad):
     return " - ".join(parts) or None
 
 
+def utc_today():
+    return datetime.datetime.now(datetime.timezone.utc).date()
+
+
 def cmd_ad(a):
     parts = urllib.parse.urlsplit(a.url)
     m = ID_RE.search(parts.path)
@@ -290,6 +295,9 @@ def cmd_ad(a):
     if not ld and not desc:
         die(f"{url}: 200 without a JobPosting or a description block — the template changed", EXIT_PARTIAL)
     ld = ld or {}
+    closes = (ld.get("validThrough") or "")[:10]
+    if closes and closes < utc_today().isoformat():
+        die(f"{url}: closed on {closes} by its own `validThrough` — not emitted", EXIT_GONE)
     org = ld.get("hiringOrganization") or {}
     addrs = (ld.get("jobLocation") or {}).get("address") or []
     addrs = addrs if isinstance(addrs, list) else [addrs]

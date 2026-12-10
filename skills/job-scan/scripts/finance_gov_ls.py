@@ -22,7 +22,7 @@ HTML, 12 rows sorted by publication date, newest first (latest published
 
 **THE RECORD: one per row the page serves**, with `expired` when its own
 «Valid until Date» is past (all 12 on 2026-12-07 — the ministry had nothing
-open that day). Rows that are attachments rather than vacancies — an
+open that day); such a row is counted and, since #2168, never emitted. Rows that are attachments rather than vacancies — an
 application form, a job profile — are kept, marked `kind: form` or
 `kind: profile` by their title. There is no per-row address: `url` is the
 table's page and `ledger_id` the grid's row id.
@@ -40,7 +40,6 @@ Measured for #1565 (opened under #1378), 2026-12-07 14:13–14:20 UTC.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime as dt
 import html as htmlmod
 import json
 import re
@@ -56,6 +55,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import empty_first_page
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607
 
 HOST = "www.finance.gov.ls"
@@ -190,7 +190,7 @@ def cmd_list(a):
     code, body = get(LIST)
     if code != 200:
         die(f"{LIST}: HTTP {code}")
-    rows = rows_of(body, dt.date.today().isoformat())
+    rows = rows_of(body, today_utc().isoformat())
     m = ITEMS_RE.search(body)
     stated = int(m.group(1)) if m else None
     pages = PAGES_RE.search(text(body) or "")
@@ -200,14 +200,16 @@ def cmd_list(a):
             return
         die(f"{LIST}: HTTP 200 and no grid row" + (f" while the pager states {stated} items" if stated else "")
             + " — the page changed shape.", EXIT_PARTIAL)
-    for r in rows[:a.limit] if a.limit else rows:
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
+    out = [r for r in rows if opened.keep(r["closes"], r["posted"])]
+    for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
-    expired = sum(1 for r in rows if r["expired"])
-    kinds = {k: sum(1 for r in rows if r["kind"] == k) for k in ("vacancy", "form", "profile")}
-    note(f"{len(rows)} row(s) served on the grid's first page, **all emitted** — {len(rows) - expired} open, "
-         f"{expired} past their own «Valid until Date» (flagged `expired`); "
+    kinds = {k: sum(1 for r in out if r["kind"] == k) for k in ("vacancy", "form", "profile")}
+    note(f"{len(rows)} row(s) served on the grid's first page, **{len(out)} emitted**"
+         + ("" if not out else ": ")
          + ", ".join(f"{n} {k}" for k, n in kinds.items() if n)
          + (f"; {a.limit} printed under --limit" if a.limit else "") + ".")
+    note(opened.said())
     if stated is None:
         note("the pager states no «(N items)» — no witness this run.")
     elif stated == len(rows):
@@ -225,6 +227,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="every row the grid's first page serves")
     s.add_argument("--limit", type=int)
+    add_max_age(s)
     s.set_defaults(fn=cmd_list)
     a = p.parse_args()
     a.fn(a)

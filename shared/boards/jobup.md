@@ -180,9 +180,10 @@ get different lists and different totals is not established.
 sitemaps are frozen too (`chef de projet` and `infirmier` above are two of them; page 2 of
 the `informatique-telecommunications` category was 54.9 h old, its page 1 1.9 h). Adding
 `publication-date` returned fresh lists on five searches out of five, all `Miss`; read
-again 30 seconds later, two out of two were `Hit`. So our own reading stores the entry,
-and a daily sweep is expected to freeze it in turn. That last step is reasoned, not
-observed. Changing the parameters at each run to escape the cache is not an option: it
+again 30 seconds later, two out of two were `Hit`. So our own reading stores the entry.
+**Read again at 12:47 UTC, three out of three were still that entry**: `Hit`, `Age` 5.0 h,
+the same `Date` to the second, the same cards. A daily sweep is therefore expected to freeze
+these addresses in turn; five hours are observed, a day is not. Changing the parameters at each run to escape the cache is not an option: it
 would be defeating the host's cache.
 
 **The job sitemap is fresh over HTTP, and it is not a list to score.**

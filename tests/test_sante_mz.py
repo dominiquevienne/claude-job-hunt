@@ -56,6 +56,25 @@ class SevenPagesThatChangedUnderTheirAdapter(unittest.TestCase):
         run(mod.cmd_list, argparse.Namespace(host="ng", days=None, pages=None, limit=None))
         self.assertEqual(asked[1], "https://www.myjobmag.com/jobs/page/2", "the older pager is still followed")
 
+    def test_myjobmag_sets_aside_a_call_to_suppliers_and_keeps_the_posts_that_handle_tenders(self):
+        rx = load("myjobmag").TENDER_RE
+        for t in ("Call for Expressions of Interest Vendor Registration and Prequalification at Pinnacle of Aid and Relief Organization",
+                  "Request for Proposals: Audit Firm", "Invitation to Bid - Vehicles", "Tender for Cleaning Services", "RFQ 12/2026 Laptops", "Supplier Registration 2027"):
+            self.assertTrue(rx.search(t), t)
+        for t in ("Tender Officer at Acme", "Tenders Manager", "RFP Writer", "Procurement Officer (Indirect) at ReelFruit", "Vendor Relations Manager",
+                  "Contractor Safety Officer"):
+            self.assertFalse(rx.search(t), t)
+
+    def test_myjobmag_counts_what_it_set_aside(self):
+        mod = load("myjobmag")
+        page = "".join(f'<li class="job-list-li"><ul><li class="job-info"><ul><li class="mag-b"><h2><a href="/job/{s}">{t}</a></h2></li>'
+                       f'<li class="job-item"><ul><li id="job-date">10 December, 2099</li></ul></li></ul></li></ul></li>'
+                       for s, t in (("a", "Clerk at Acme"), ("b", "Tender for Cleaning Services at Acme")))
+        mod.request = lambda url: (200, page)
+        _c, out, err = run(mod.cmd_list, argparse.Namespace(host="ng", days=None, pages=None, limit=None))
+        self.assertEqual([json.loads(x)["id"] for x in out.splitlines()], ["a"])
+        self.assertIn("1 call(s) to suppliers set aside", err)
+
     def test_secretcv_reads_links_whose_attributes_come_before_the_address(self):
         mod = load("secretcv")
 

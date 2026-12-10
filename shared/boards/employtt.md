@@ -86,3 +86,9 @@ the key being present.
 **Re-exercised 2026-09-08**: `search` returns **20 advertisements**. *Salary: 0
 of 20 state a figure; the rest print «&nbsp;Concealed&nbsp;», which is the
 board's own word.*
+
+## Repaired after the health check (2026-12-10)
+
+An employer is stored with an escaped tag («Ministry Of Homeland Security&lt;br&gt;Immigration
+Division»), which appears only once decoded (#2233). Tags are now taken out after the decoding too:
+none left on the 8 rows of 2026-12-10.

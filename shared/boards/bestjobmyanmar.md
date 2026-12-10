@@ -72,3 +72,12 @@ the output is identical either way.
 *The board is small and that is not a reason to skip it (§2 sexies). What it
 publishes is three adverts, in Burmese, with salaries in kyats; the adapter
 emits them and prints the feed's own count beside its own.*
+
+## The advert pages were rebuilt (read 2026-12-10)
+
+(#2262) The advert pages no longer carry `row_label` / `row_value` pairs. The employer stands alone
+under the title, the workplace beside a location icon, and the rest as `el-title` / `el-content`
+blocks. Until this repair every row had an empty employer and did not name the withheld gender.
+Run of 2026-12-10, 13:01Z: 21 emitted of 21 stated by the feed; employer on 21, workplace on 14
+(the page leaves the others blank), work type on 20, industry on 13, salary on 10; gender
+withheld and named on 20. If no advert page gives an employer or a work type, the run stops.

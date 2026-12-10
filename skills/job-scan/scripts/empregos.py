@@ -260,7 +260,9 @@ def cmd_jobs(a, get=fetch):
         if not nx:
             break
         n, url = int(nx.group(2)), BASE + nx.group(1)
-    head = "0 open today" if not emitted else f"{emitted} advert(s) emitted"
+    # `checked_run.py` takes a zero for the board's state only with the number of adverts read beside it
+    read = rep["read"] - rep["unreadable"]
+    head = f"0 open today among the {read} read" if not emitted else f"{emitted} advert(s) emitted"
     note(f"{head}, open by the board's `active` flag (no deadline exists). Search {search_url(a.q)} "
          f"states {rep['stated']} vagas; {rep['pages']} page(s) read (--pages {a.pages}), {rep['read']} "
          f"advert(s): {rep['inactive']} not flagged active (not emitted), {rep['unreadable']} unreadable"
