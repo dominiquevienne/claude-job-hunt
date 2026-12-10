@@ -15,9 +15,10 @@ carries **one `JobPosting` per card**, wrapped in an `ItemList`:
          "item": {"@type": "JobPosting", …}}, …]}
 
 and those carry **title, employer, date, employment type, url, identifier and
-the location** — `addressLocality` filled on 13 of 20. **The ad page's own
-`jobLocation` is empty on 12 of 12**, so the geography lives on the listing and
-only there. A sweep that reads ad pages for location loses it.
+the location** — `addressLocality` filled on 13 of 20. The ad page was then read
+as carrying no location (`addressLocality` empty on 12 of 12). **It does carry one
+since measured (#2102, 2026-12-10): the town is in `addressLocality` or in
+`addressRegion`, one of the two on 20 ads out of 20.**
 
 *(`_ldjson.py` unwraps `ItemList` because of this: it previously saw zero
 postings on a page holding twenty.)*
@@ -364,9 +365,9 @@ def card(site, p):
         "url": p.get("url"),
         "title": p.get("title"),
         "company": org.get("name"),
-        # The ad page's own jobLocation is empty on every ad measured; this is
-        # the only place the town appears.
-        "location_text": addr.get("addressLocality"),
+        # The ad page fills `addressLocality` OR `addressRegion` with the town, 12 and 8
+        # of 20 ads on 2026-12-10; reading the first alone lost the place (#2102).
+        "location_text": addr.get("addressLocality") or addr.get("addressRegion"),
         "country": addr.get("addressCountry"),
         "posted": p.get("datePosted"),
         "employment_type": label(p.get("employmentType")),
@@ -735,8 +736,7 @@ def cmd_search(a):
             "most** (#67)" if "json-ld" in sources else
             " — the state object carries `salary: null` where none is stated")
          + ". "
-         f"location: {located} of {len(rows)}; the ad page does not carry it "
-         f"at all, so this is the only source. "
+         f"location: {located} of {len(rows)}. "
          f"listing read from: {', '.join(sorted(sources)) or 'nothing'}"
          + (" (the JSON-LD fallback — the state object was not readable)"
             if sources == {"json-ld"} else "")

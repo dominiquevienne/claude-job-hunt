@@ -409,8 +409,9 @@ published the answer on the same row. #136.
 
 ### Two brands, one platform: expand the id before you compare it
 
-**`jobup.ch` and `jobs.ch` are one platform under two names, and they publish
-the same posting under the same UUID.** One adapter serves both; the ledger id
+**`jobup.ch` and `jobs.ch` are one platform under two names, and a posting that
+is on both carries the same UUID.** Neither contains the other: 59.7 % of jobup's
+advertisements were on jobs.ch on 2026-12-10 (`shared/boards/jobup.md`). One adapter serves both; the ledger id
 is `<brand>:<uuid>`, so the *same advertisement* reaches step 3 as
 
 ```

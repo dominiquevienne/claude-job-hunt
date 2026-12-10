@@ -138,5 +138,20 @@ class AStaleRunNamesTheRouteThatWasFresh(unittest.TestCase):
             self.assertIn("\n## " + title.strip("«»") + "\n", f.read())
 
 
+class TheTownIsInOneOfTwoFields(unittest.TestCase):
+
+    def place(self, **address):
+        return jobup.card("jobup", {"jobLocation": {"address": address}})["location_text"]
+
+    def test_region_is_read_when_locality_is_empty(self):
+        self.assertEqual(self.place(addressLocality="", addressRegion="Lausanne"), "Lausanne")
+
+    def test_locality_wins_when_it_is_there(self):
+        self.assertEqual(self.place(addressLocality="Bern", addressRegion="BE"), "Bern")
+
+    def test_neither_stays_empty(self):
+        self.assertFalse(self.place(addressLocality="", addressRegion=""))
+
+
 if __name__ == "__main__":
     unittest.main()

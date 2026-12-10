@@ -90,10 +90,11 @@ and false:**
    (an independent run found 3 of 12 across both boards). **Counting the key
    gives 100%; counting the value gives a quarter or less.** Read the amount,
    never the presence.
-2. **The ad page has no usable location.** `jobLocation.address.addressLocality`
-   was empty on **5 of 5**. The geography is on the listing, in `locations[]`.
-   An adapter that reads only ad pages loses the city — so the sweep goes
-   through the listing, which is open anyway.
+2. **The ad page's town is in one of two fields.** `addressLocality` was empty on
+   **5 of 5** in September, and this card concluded that the page had no location.
+   Measured again on 2026-12-10, 20 ads: the town is in `addressLocality` on 12 and
+   in `addressRegion` on the other 8. `jobup.py ad` reads both. The listing's
+   `locations[]` stays the richer source (canton, country).
 
 ### The adapter that does it: `jobup.py`
 
@@ -187,8 +188,17 @@ would be defeating the host's cache.
 **The job sitemap is fresh over HTTP, and it is not a list to score.**
 `/sitemaps/jobup/fr/job/sitemap.job-fr.xml.gz`, declared through `robots.txt`, held
 29 196 advertisements, its index dated the same day 05:03 UTC. It gives an id and a
-`lastmod`, neither title nor employer, and `lastmod` is not the publication date: an
-advertisement dated 10.12 there was published on 03.12.
+`lastmod`, neither title nor employer. **`lastmod` is a modification and not a
+publication**: 5 640 ids carried one from the last 24 hours, and of 40 of them drawn at
+random, 6 had been published in those 24 hours; the oldest dated from January 2023.
+
+**What a sweep without Chrome would cost, estimated and not built.** New advertisements
+would be the ids absent from the previous day's file, then one page read per id. The pages
+do carry title, employer and town, and those of two advertisements published that morning
+were 0.2 h and 0.5 h old. Six in 40 makes about 850 new ids a day (roughly 400 to 1 600),
+so about half an hour at one page every two seconds and 290 kB of text each; about 340
+pages and 12 minutes if the ids jobs.ch also carries are left to its own search. Nothing
+in the file narrows it to a trade. The day-to-day comparison itself has not been run.
 
 **jobs.ch carries 59.7 % of jobup's advertisements**: 17 426 of those 29 196 ids are in the
 German or French job sitemaps of jobs.ch, read the same minute. Of the 40 advertisements of
