@@ -5,6 +5,7 @@
 <!-- hosts: www.wazefnisy.com -->
 <!-- script: wazefnisy.py -->
 <!-- countries: SY -->
+<!-- terms-read: no-clause · https://www.wazefnisy.com/page/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **888 emitted against the 888 the API sent**, in ONE request. The page `/jobs/` (200, 95 446 B, md5 76df6e248848 twice) carries no advert at all — its `script.js` asks `/jobs/api.php?action=get_jobs`, which returns the whole board as JSON (200 ×2, **1 671 442 B, md5 717704ff3382 both**, `success: true`, 888 adverts, **888 distinct ids**), filtering and paging being done in the browser. The Arabic labels of the 23 categories, 15 cities and 5 types are read from the site's own script, and **every token the adverts use is named by it**. Contacts never emitted and named advert by advert: 622 phone numbers (the field carries something on 734, but on 112 it is a stub — «0» on 92, «963» on 14), 476 application e-mails, 9 links that open a conversation or are not addresses; 106 of the 115 filed links emitted as `apply_url`. Free text scrubbed at a threshold of 9 digits: of 180 digit runs **158 withheld, 22 left**, every one of the 22 read. `is_premium` and `is_urgent` false on 888 of 888 — counted, carried only when set. Exercised 2026-09-22: `jobs --country-code SY` → **888 emitted, the API sent 888** · 2026-09-22 -->
 <!-- witness: the length of the array the API itself returns, printed beside the emitted count on every run · 2026-09-22 -->
 <!-- route: http · 888 · 2026-09-22 -->

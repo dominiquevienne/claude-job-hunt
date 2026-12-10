@@ -78,6 +78,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.goafricaonline.com"
@@ -102,6 +103,26 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "goafricaonline", "host": "www.goafricaonline.com", "by": "terms",
+           "clause": "the paragraph on extracting data from the site",
+           "says": "l’utilisation de systèmes automatisés ou de logiciels pour extraire des données du Site, en "
+                   "particulier le contenu et la CVthèque (« capture de données d’écran » / « screen scraping / web"
+                   " scraping» notamment), à quelques fins que ce soit, commerciales ou non, est strictement "
+                   "interdite",
+           "means": "using automated systems or software to extract data from the site, in particular its content "
+                    "and its CV database, for any purpose, commercial or not, is strictly forbidden",
+           "note": "one publisher and one text for its twelve country sections (Benin, Burkina Faso, Burundi, "
+                   "Cameroon, Congo, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who "
+                   "hold a written licence",
+           "boards": {"www.goafricaonline.com/ne": "goafricaonline-ne", "www.goafricaonline.com/ga": "goafricaonline",
+                     "www.goafricaonline.com/cg": "goafricaonline-cg", "www.goafricaonline.com/dj": "goafricaonline-dj",
+                     "www.goafricaonline.com/ml": "goafricaonline-ml", "www.goafricaonline.com/bj": "goafricaonline-bj",
+                     "www.goafricaonline.com/bi": "goafricaonline-bi", "www.goafricaonline.com/tg": "goafricaonline-tg",
+                     "www.goafricaonline.com/cm": "goafricaonline-cm", "www.goafricaonline.com/gn": "goafricaonline-gn",
+                     "www.goafricaonline.com/bf": "goafricaonline-bf", "www.goafricaonline.com/sn": "goafricaonline-sn"},
+           "at": "https://www.goafricaonline.com/page/cgu", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -113,6 +134,7 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED, f"{parts.netloc}/{(parts.path + '/').split('/')[1]}")     # one card a country
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

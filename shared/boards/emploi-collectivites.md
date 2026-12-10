@@ -9,6 +9,24 @@
 <!-- content: indeterminate · **a real tab, 08:29:08 then 08:29:56 UTC: the page's title displays («Offres d’emploi Fonction Publique») without a challenge, and 0 advert links were found in it; our client gets 403 (456 bytes, «Access Denied»)** · 2026-12-10 -->
 <!-- witness: none — no advert was read · 2026-12-10 -->
 <!-- route: browser · 15 · 2026-12-10 -->
+<!-- terms: forbids-automation · «Web Scraping» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Web Scraping»:
+
+> «Toute forme d’extraction automatisée de données (ci-après dénommée « Web Scraping »), d’aspiration de contenu, ou d’utilisation de robots, scripts, crawlers, ou outils similaires pour collecter, copier, reproduire, ou exploiter en tout ou partie les données, contenus, interfaces, ou fonctionnalités disponibles sur le Site est strictement interdite, sauf autorisation écrite et préalable expresse»
+
+In English: any automated extraction of data («web scraping»), and any use of robots, scripts, crawlers or
+similar tools to collect, copy, reproduce or use all or part of the data or content of the site, is strictly
+forbidden without express prior written authorisation.
+
+<https://www.emploi-collectivites.fr/esp_divers/mentions-legales.htm>, read 2026-12-10.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the
+user writes `boards.emploi-collectivites.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j),
+`checked_run.py tab emploi-collectivites` answers «off»: no tab is opened on it, and the scan report names it as not read, with the
+clause. With the line it is read as before, in the user's name. The refusal stands either way (#2315).
 
 **What it is:** A French board for local-government posts, in no card and no issue before.
 

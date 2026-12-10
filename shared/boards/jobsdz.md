@@ -5,6 +5,7 @@
 <!-- hosts: jobsdz.com -->
 <!-- script: jobsdz.py -->
 <!-- countries: DZ -->
+<!-- terms-read: personal-use · https://jobsdz.com/ar/terms/ · 2026-12-10 -->
 <!-- route: http · 1571 · 2026-11-10 -->
 <!-- content: measured · **le 2026-11-10 l'adaptateur `jobsdz.py` est expédié&nbsp;: `job_listing-sitemap.xml` porte 1 680 `<loc>` pour 1 572 adresses distinctes, dont 1 571 annonces — 1 569 à `/job/<slug>/` et 2 à `/ar/job/<slug>/`, les deux préfixes que ce board sert — et le board compte LUI-MÊME entre 2 551 et 2 560 `job_listing` par le `max_num_pages` de sa route AJAX, lu à deux valeurs de `per_page` (256 pages à 10, 26 pages à 100), un témoin qui VARIE donc qui mesure. Les deux surfaces de liste ne servent AUCUNE annonce à un client simple, et la route AJAX que #787 nommait rend `html` vide sur trois jeux de paramètres, identique à l'octet sur deux d'entre eux** · 2026-11-10 -->
 <!-- witness: le `max_num_pages` de la route AJAX du board, qui VARIE avec `per_page` donc qui mesure, intersecté à [2 551 ; 2 560] — un compte qui ne vient PAS de notre extraction · 2026-11-10 -->

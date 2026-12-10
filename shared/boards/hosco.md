@@ -9,6 +9,25 @@
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1001): `/en/jobs` is now a Next.js App Router page — the `__NEXT_DATA__` of 2026-10-05 and its `count: 3689` are gone, and no count is stated. Each page carries 10 `"tile"` objects in its `self.__next_f` chunks (`$undefined` = empty, `$$` = a literal `$`) and a pager to its last page, 435. `hosco.py list` walks `?page=N` to it under the rules' `Crawl-delay: 10`: 00:58–02:10 UTC, 435 of 435 pages, 4 343 distinct jobs (2 repeats met), posted 2026-09-10 → 2026-12-08; employer on 4 342, location on 4 341, a pay range on 969 (13 bare «-» emptied). One employer was named by its own email address: cut. The address is `/en/jobs/<slug>`, never the tile's `svc.cluster.local` URL.** Earlier: **3 689 jobs are stated by the board itself and 10 arrive per page: `/en/jobs` (552 026 B) ships a Next.js `__NEXT_DATA__` of 110 413 B whose `props.pageProps.initialState.jobDirectory.search` carries `count: 3689` and a `results` list of 10 — a figure that does NOT come from our extraction. THE HOST SETS ITS OWN RATE AND IT IS NOT OURS: the `*` group writes `Crawl-delay: 10`, and the file's own comment names ClaudeBot among the agents known to respect it, so ten seconds apply and not the two seconds of our courtesy; 3 689 at 10 a page is 369 pages, about an hour of walking, which is a cost to state before anyone starts. EVERY ADVERT URL IS WRITTEN ON AN UNRESOLVABLE HOST: the `url` field reads `https://web-hoscov2.web.svc.cluster.local/en/job/<slug>` on 10 of 10 records — a Kubernetes internal service name, reserved by construction and never publicly resolvable — while the page's own 31 `/en/job/...` hrefs give the real form, so an adapter builds `https://www.hosco.com/en/job/<slug>` from `slug` and never follows `url`. WHAT THE DECLARED SITEMAP DOES AND DOES NOT ENUMERATE: `/sitemap.xml` is an index of 14 children; companies and schools each get both a per-entity sitemap and a directory sitemap, and jobs get ONLY `sitemap-en-jobs-directorypages.xml` — 213 `<loc>` for 211 distinct, `/en/jobs/management` appearing three times, and `sitemap-en-jobs-jobpages.xml` answers 404 with a 95 532 B HTML body, measured rather than inferred from the index. Its 213 `lastmod` carry ONE distinct value, 2026-10-05, the day of reading: a build stamp that cannot date anything. THE FIELDS, on the ten records read: `pay_range` is PRESENT on 10 and FILLED on 3, so `if x` would count ten; the three filled ones all name currency and period (`$18-$20 USD per hour`), and one uses EN DASH U+2013 where another uses ASCII hyphen, so a split on `-` alone would miss one of the three; `posted_date` gives 10 dates and 6 distinct values spanning 2026-09-20 to 2026-10-02, so freshness is measurable per advert even though the enumerator cannot date anything; `company` and `owner` agree on 10 of 10; and there is NO contact field at all, zero e-mail and zero telephone in the records. WHAT THE RULES REFUSE, which binds every route: the `*` group closes `/_next/data/`, `*/fruitsalad/`, `*/candidates/`, `*/edit/`, `/*/newsfeed/status/*`, `/*/company/*/albums*`, `/*/member/*`, `/*/directory/members` and `/*/members*` — the people-facing paths — and seven named crawlers are refused outright while no token of this project is named anywhere. METHOD: guard on each host form and each exact path in turns distinct from the retrievals, `bin/fetch-body.py` throughout, the 404 kept only under `--allow-refusal` so its status travels in its record** · 2026-10-05 -->
 
 <!-- witness: the pages walked against the last page the pager links (435 = 435), and the distinct ids; the board no longer states a count (it stated 3 689 on 2026-10-05) · 2026-12-08 -->
+<!-- terms: forbids-automation · § 4 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4:
+
+> «Use any data mining or similar data gathering and extraction methods in connection with the Services. Access or attempt to access the Services by any means other than the interface we provided or authorized.»
+
+<https://www.hosco.com/en/terms-and-conditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The quoted sentences are two items of the list of what users must not do. § 4.18 also forbids creating «either manually or
+electronically, a database with information and content posted on Hosco».
+
+**Off by default.** Until the user writes `boards.hosco.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `hosco.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## Measured 2026-10-05 — the board states 3 689, serves 10 a page, and writes every advert URL on a host that cannot resolve
 

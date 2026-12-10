@@ -5,6 +5,7 @@
 <!-- hosts: jordanjobs.net -->
 <!-- script: jordanjobs.py -->
 <!-- countries: JO -->
+<!-- terms-read: no-clause · https://jordanjobs.net/ar/terms · 2026-12-10 -->
 <!-- content: measured · **`jordanjobs.py jobs` read 2 016 of the 2 016 the list states, 168 pages of 12, 2026-12-09 08:36:28–08:42:06Z: 143 re-posts of Sajjil (`same_as: sajjil:<id>`), 7 of Marriott's careers, 1 866 the site's own.** · 2026-12-09 -->
 <!-- witness: the list's own summary `#jj-results-summary` («2,016 وظيفة حسب بحثك») · 2026-12-09 -->
 

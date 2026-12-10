@@ -5,8 +5,29 @@
 <!-- hosts: www.emploi.cf, emploi.cf -->
 <!-- script: africatalents.py -->
 <!-- countries: CF -->
+<!-- terms-read: forbids-automation · https://www.emploi.cf/conditions-generales-utilisation · 2026-12-10 -->
 <!-- content: measured · **`africatalents.py jobs` read 62 of the 62 the list states, three pages, 2026-12-07 23:49:39Z.** Earlier the same day: **`/` 200 ×2 (72 159 B, md5 98b69467d8c5 / dcbe39540363), `server: cloudflare`, «Offres d´Emploi et Recrutement en Centrafrique | Emploi.cf», the AfricaTalents network banner. `/recherche-jobs-centrafrique` 200 ×2 (137 033 B, md5 c33823641d7b / 1174e6182ae2), «62 Offres d'emploi trouvées», 25 distinct `/offre-emploi-centrafrique…` links on page 1. Rules 5 179 B: `ClaudeBot` and `Claude-Web` named with `Disallow: /`, `Claude-User` not named, `*` open — `identity()` speaks as `claude-user` (a named refusal of ClaudeBot does not bind Claude-User). The country page had found the Cloudflare managed block on 2026-09-04** · 2026-12-07 -->
 <!-- witness: the list states «62 Offres d'emploi trouvées» · 2026-12-07 -->
+<!-- terms: forbids-automation · § 3 «Code de bonne conduite» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Code de bonne conduite»:
+
+> «ne pas recourir à l’utilisation de logiciels robot ou similaires»
+
+In English: not to resort to robot software or the like.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+<https://www.emploi.cf/conditions-generales-utilisation>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.emploi-cf.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `africatalents.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the sentence was found (#2273).
+
 **Found by the Central African Republic search of #1367 (a country never
 searched) — the hosts the country page already named first, then a search —
 measured 2026-12-07 07:40–07:42 UTC by the declared client, the guard on the

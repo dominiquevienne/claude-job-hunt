@@ -17,6 +17,14 @@ def ld(**fields):
     return '<script type="application/ld+json">' + json.dumps(dict({"@context": "https://schema.org", "@type": "JobPosting"}, **fields)) + "</script>"
 
 
+def setUpModule():
+    """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
+    behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
+    import _refusal
+    unittest.addModuleCleanup(setattr, _refusal, "stop", _refusal.stop)
+    _refusal.stop = lambda *a, **k: None
+
+
 class AFieldTheSiteStillServesIsStillRead(unittest.TestCase):
     def test_jobly_reads_a_title_under_one_class_or_two(self):
         mod = importlib.import_module("jobly")

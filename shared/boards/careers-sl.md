@@ -5,6 +5,7 @@
 <!-- hosts: careers.sl, api.careers.sl -->
 <!-- script: careers_sl.py -->
 <!-- countries: SL -->
+<!-- terms-read: no-clause · https://careers.sl/terms · 2026-12-10 -->
 <!-- content: measured · **`careers_sl.py list`, 2026-12-09 17:34:30–17:34:32Z, exit 0: 2 pages of 20 (`offset` 0 and 20; the second carries no `nextOffset`), 31 distinct hits, the API states 31 — equal; 0 past their deadline; set aside by the API's own `listingType`: consultancy 1; 30 emitted. `orgSnapshot` carries `name`, `logoUrl`, `sector`, `verified` on every hit — no contact; only `name` is emitted; `summary` (the advert's prose) is never emitted.** · 2026-12-09 -->
 <!-- content: measured · **the data address, read in the site's own client: `GET https://api.careers.sl/v1/search/listings?listingType=job&limit=20` (then `&offset=20, 40…`), sent once by `fetch-body.py` as Claude-User with no other header — 200, 17 804 B, 16:03:39 UTC, 20 hits, `estimatedTotalHits: 32` equal to the root's «32 jobs», `nextOffset` present, `truncated: false`; api.careers.sl rules 404 (certain absence); no `Authorization` because `searchListings` passes `auth:false` without personalisation, `X-Firebase-AppCheck` only on non-GET methods** · 2026-12-09 -->
 <!-- content: measured · **`/` (200, 213 001 B, 2026-12-09 15:57:39 UTC, Claude-User, no challenge marker) states «32 jobs» and shows 8 adverts `/job/<slug>`; `/jobs` (200, 67 612 B) is a Next.js client shell with no advert link, naming `https://api.careers.sl`; `*` group allows both** · 2026-12-09 -->

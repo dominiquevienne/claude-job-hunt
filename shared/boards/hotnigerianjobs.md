@@ -5,6 +5,7 @@
 <!-- hosts: www.hotnigerianjobs.com, hotnigerianjobs.com -->
 <!-- script: hotnigerianjobs.py -->
 <!-- countries: NG -->
+<!-- terms-read: personal-use · https://www.hotnigerianjobs.com/hotfacts/tos/ · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (2 302 B, Cloudflare's managed block naming `ClaudeBot`, `*` open bar `/kgb/` and `/images/`; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/sitemap.xml` indexes 21 weekly files, the newest `sitemap-37-2026.xml` holds 4 190 posts `/hotjobs/<id>/<slug>.html` over 5 days (2026-09-07 … 09-11, ids 953270 … 957460 contiguous), 228 of them digests declaring 1 208 positions in their slugs and 1 weekly bag — a digest's positions are single posts in the same file (BIC's four are 956940 … 956946), so 4 190 double-counts and the adapter prints posts and positions apart, never summed; a single carries a `JobPosting` with `totalJobOpenings`, a digest a numbered list read as ONE row; no total stated anywhere on the site · 2026-09-13 16:05 UTC -->
 <!-- witness: none the site states — the weekly sitemap is the only enumeration, checked against itself (`<loc>` = `<url>`, 4 190 = 4 190) and never against a figure the site does not give; a digest's title «(N Positions)» is compared to the N read from its list, one row either way -->
 

@@ -6,6 +6,7 @@
 <!-- script: vagascv.py -->
 <!-- route: http · 405 · 2026-11-05 -->
 <!-- countries: CV -->
+<!-- terms-read: no-clause · https://www.vagascv.info/termos · 2026-12-10 -->
 <!-- content: measured · **the root (200, 494 326 B, md5 57874207610e identical on two reads) is a Blogger blog — posts with «1 vaga» in their text, labels (`/search/label/Vistos` …), the feeds `/feeds/posts/default` and `?alt=rss` declared; no total on the root, no JobPosting; `_robots.allowed('www.vagascv.info','/')` → open, certain; the feed and the posts not read** · 2026-09-18 -->
 <!-- witness: NONE, and the one this card promised is REFUSED IN WRITING — the Blogger feed’s `openSearch:totalResults` is unreachable, `www.vagascv.info` writing `Disallow: /feeds*` to `User-agent: *` (measured 2026-11-05, `state: read`, `certain: True`). The allowed enumerator is `/sitemap.xml`, which states nothing and LISTS 405 post paths; a count of `<loc>` names a SIZE and never a nature, and the 405 are now ESTABLISHED to exhaust the posts — `?page=1` returns them so the parameter is HONOURED, `?page=2` returns an EMPTY urlset, and `sitemap-pages.xml` holds 16 static pages and ZERO post · 2026-11-05 -->
 

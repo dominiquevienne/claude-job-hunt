@@ -63,6 +63,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import is_date, taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARDS = {
@@ -105,6 +106,15 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "emploi-cf", "host": "www.emploi.cf", "by": "terms",
+           "clause": "§ 3 «Code de bonne conduite»",
+           "says": "ne pas recourir à l’utilisation de logiciels robot ou similaires",
+           "means": "not to resort to robot software or the like",
+           "note": "the sentence is in the rules a registered candidate accepts; the text does not say whether it "
+                   "binds a reader without an account, so it is read strictly",
+           "at": "https://www.emploi.cf/conditions-generales-utilisation", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -126,6 +136,8 @@ def use_board(host):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    if parts.netloc.endswith("emploi.cf"):     # the terms read are those of Emploi.cf; EthiopiaWork's are not
+        _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

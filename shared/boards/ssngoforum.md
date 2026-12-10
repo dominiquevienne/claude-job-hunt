@@ -5,6 +5,7 @@
 <!-- hosts: comms.southsudanngoforum.org -->
 <!-- script: ssngoforum.py -->
 <!-- countries: SS -->
+<!-- terms-read: no-clause · https://comms.southsudanngoforum.org/tos · 2026-12-10 -->
 <!-- content: measured · **11 emitted of 125 topics read** — `ssngoforum.py jobs` at 17:51:53–17:56:14Z, topics created since 2026-10-24 (--days 45), 6 list pages: 11 whose text states a deadline from 2026-12-08 to 2026-12-29, 13 past it, **101 stating none in their text** (in an attachment or not at all — openness unknown, not emitted), 0 unreadable. The category holds 15 121 topics since 2018 · 2026-12-08 -->
 <!-- witness: `/categories.json`, category `jobs` (id 5), `topic_count: 15121`, `read_restricted: false` · 2026-12-08 -->
 

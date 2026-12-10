@@ -5,6 +5,7 @@
 <!-- hosts: simoon-cv.com -->
 <!-- script: simooncv.py -->
 <!-- countries: GA -->
+<!-- terms-read: no-clause · https://simoon-cv.com/legal · 2026-12-10 -->
 <!-- content: measured · **200 served of 1056 stated** — `simooncv.py jobs --pays gabon`, 2026-12-09 16:02:03–16:02:20Z, exit 0: 200 distinct, 200 emitted, 0 unreadable, 0 without a date; Libreville 143, Akanda 18. A DECLARED SAMPLE: the other 856 are behind `Disallow: /api/`, never asked, and which 200 is not established · 2026-12-09 -->
 <!-- witness: the page's own «1056 offres en ligne actuellement» (`totalOffres`), against the 200 it serves · 2026-12-09 -->
 

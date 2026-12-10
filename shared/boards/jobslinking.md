@@ -5,6 +5,7 @@
 <!-- hosts: jobslinking.com -->
 <!-- script: jobslinking.py -->
 <!-- countries: UG -->
+<!-- terms-read: personal-use · https://jobslinking.com/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **`jobslinking.py list`, 2026-12-10 07:34:16–07:38:07Z, exit 0: 986 emitted (976 UG, 10 with no country established); 2 300 posts read on 23 pages of 57; set aside: 1 258 past their closing date, 54 with no closing date and older than 60 days, 2 scholarships, 0 tenders, 0 round-ups; 3 306 older posts not read.** Of the 986, 274 state a closing date and 712 state none that the script reads · 2026-12-10 -->
 <!-- witness: the API's `X-WP-Total` states 5 606 posts in the two job categories; a run over all 57 pages the same day (07:26:56–07:33:04Z) read 5 606, equal. It is the number of posts ever published and still online, not the number open: the site states no open count · 2026-12-10 -->
 
