@@ -1,49 +1,44 @@
 #!/usr/bin/env python3
-"""Eezy (`tyopaikat.eezy.fi`) — the Finnish staffing group's board, a Next.js site whose list is filled on the client by the page's own GraphQL query to the group's API (`api.eezy.fi/api`, `elasticJobs`): the adapter replays that query exactly as the page makes it — the query text read from the page's own script on every run, the page's own variables — and prints emitted against the `available` the answer states; the ad page server-rendered with its `jobAdvert` object; **`recruitmentPerson` — name, e-mail, telephone, photo — on the ad and never emitted; the client's name withheld when the site hides it (`hideCustomer`)**. Issue #379.
+"""Eezy (`tyopaikat.eezy.fi`) — the Finnish staffing group's board, a WordPress site since December 2026: the server-rendered listing walked by its own address `?page=N`, 12 cards a page, and printed against the number of results the page states; the ad read from its own JobPosting. **The «Yhteyshenkilö» block — the recruiter's name, e-mail, telephone — is never emitted; the client's name is withheld when the site hides it.** Issue #379.
 
-  eezy.py list [--limit N]                    the site's list: 3 requests (the page, its script, the query) — 236 rows on 2026-09-14
-  eezy.py ad --url <https://tyopaikat.eezy.fi/fi/tyopaikat/<id>>
+  eezy.py list [--limit N] [--max-age 60]     one request per 12 ads, plus one per ad that states no closing date
+  eezy.py ad --url <https://tyopaikat.eezy.fi/tyopaikat/<id>/>
 
-THE RULES. `tyopaikat.eezy.fi/robots.txt` (200) is a single `Sitemap:` line — no group, no
-refusal; `api.eezy.fi/robots.txt` 404 — no rules; `eezy.fi` (the corporate site, WordPress)
-`User-Agent: * / Disallow:` (empty — everything open). No Crawl-delay anywhere; 2 s is ours.
+THE SITE WAS REPLACED. Until the autumn of 2026 `/fi` was a Next.js page whose script carried a
+GraphQL query to `api.eezy.fi`, which this adapter replayed. On 2026-12-10 `/fi` redirects to `/`,
+a WordPress page with no such script: the adapter failed with «no app script named in the page».
+The old ad address `/fi/tyopaikat/<Id>` now redirects to the listing, not to the ad.
 
-THE INVENTORIES THAT ARE NOT. `eezy.fi/tyopaikat-sitemap.xml` (782 rows) is facets —
-`tyopaikat.eezy.fi/fi?job=…&location=…` — not ads. `tyopaikat.eezy.fi/sitemap.xml`, the one the
-rules name, is an RSS feed («Eezy työpaikkailmoitukset», 338 items): **10 advertisements**
-(the `Personnel` source, with a description and a real lastmod) and 328 location facets whose
-`lastmod` is the moment of the read. The listing `/fi` (200, 44 KB, `__NEXT_DATA__`) ships the
-filter values only — `fieldOfWorks`, `locations` — and fills its jobs on the client.
+THE RULES. `tyopaikat.eezy.fi/robots.txt` (200, 175 B): `User-agent: * / Disallow:` (empty) and
+`Sitemap: https://tyopaikat.eezy.fi/sitemap_index.xml`. No Crawl-delay; 2 s is ours.
 
-THE LIST IS THE PAGE'S OWN QUERY. The page's `_app-*.js` carries the Apollo client (`uri:
-"https://api.eezy.fi" + "/api"`) and the query text — `elasticJobs(filter:{searchStringArr,
-locations, isTraining, from, to, tags, fieldOfWorks}) { pageResults { available from to
-showingFallbackAdverts } jobs { id name logo customer customerDescription hideCustomer source
-fieldOfWorks workLocations { name } } }` — which the page sends with `{locations: [], from: 0,
-to: 20}` (`ITEMS_TO_FETCH` 20) and pages by 20. The adapter reads the text from the script on
-every run, sends the page's first call, then one call with `to` = `available`. **The page's
-own query, to the page's own API, with the page's own variables; nothing is guessed.** The row:
-`id` (22 chars for the `Core` source, 5 for `Personnel`), `name`, `customer` — **only when
-`hideCustomer` is false; the site hides it on 159 of 236 and so does the adapter** —
-`source`, `fieldOfWorks`, `workLocations` (region and town names). No date on the row.
+THE LIST. `/tyopaikat/` carries its results in the HTML — «Suodata työpaikkoja (262)», «Näytä 262
+tulosta» — 12 `<article>` a page, and `/tyopaikat/?page=2`, the address the page's own script
+writes in the address bar, is served by the server in the same way; the last page has no «Seuraava».
+**The page's filters and its pager also call `/wp-json/v1/jobs` with a nonce taken from the page:
+that call is never made.** A card: the ad's address, title, employer, field, first place «+N»,
+working time, contract, closing date, and an analytics object (`item_id` `core:<Id>`, the id in its
+own case — the key this adapter has always kept — and the places as slugs, cut at 100 characters by
+the site: `places` may hold fewer than `places_stated`). The slugs are named by the page's own
+location list. **Where the employer reads «Eezy» the site is hiding the client** (the ad's
+JobPosting says `confidential`): `company` is null and `company_hidden` true.
 
-THE AD. `/fi/tyopaikat/<id>` (200, ~80 KB) is server-rendered with `pageProps.jobAdvert`:
-`name`, `worktitle`, `description` (HTML) and `descriptionPlain` (plain on `Personnel`, HTML on
-`Core`), `customer` / `hideCustomer` / `customerDescription`, `startTime`, `endTime`,
-`typeOfWorkRelationship`, `workRelationshipMode`, `fieldOfWorks`, `locationCity`,
-`locationAddress`, `workLocations`, `isDeleted`, `applyLink` (the ATS — `talent.core.eezy.fi`
-or `ats.talentadore.com` — never followed) **and `recruitmentPerson` {firstname, lastname,
-photo, email, phoneNumber} — never emitted; the text scrubbed of e-mail addresses and Finnish
-telephone numbers («p. 040 183 6260 tai saara.saalo@eezy.fi» on the Personnel ads).**
+AGE. An ad past its closing date is set aside. A card without one carries no posting date either,
+so its page is read for `datePosted`, and an ad posted more than `--max-age` days ago is set aside:
+the only such card of 2026-12-10 was posted on 2026-06-22.
 
-Measured 2026-09-14 04:0x–04:1x UTC by the declared client, the guard on the exact path: the
-RSS 99 204 B / 338 items / 10 ads; `/fi` 43 994 B; `_app` 514 225 B; the query `to: 20` →
-`available` 236, 20 jobs; `to: 300` → 236 jobs, 236 distinct; the ads 82 481 B (Personnel)
-and a Core ad with its `recruitmentPerson`.
+THE SITEMAP IS NOT THE LIST. `job-sitemap.xml` held 309 addresses on 2026-12-10 against 262 stated
+by the listing; it is not read.
+
+THE AD. `/tyopaikat/<id>/` carries a JSON-LD JobPosting (title, description, `datePosted`,
+`validThrough`, `hiringOrganization`, `jobLocation`, `industry`) and the facts box «Työaika»,
+«Työsuhde», «Palkkahaitari». The description is scrubbed, and a line that carried an e-mail or a
+telephone goes whole: it names the consultant. The application link's host is named, never followed.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -56,23 +51,31 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
-from _withheld import present, withheld_a_contact
+from _withheld import withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "tyopaikat.eezy.fi"
-LIST = f"https://{HOST}/fi"
-API = "https://api.eezy.fi/api"
-PAGE = 20   # the page's ITEMS_TO_FETCH
+LIST = f"https://{HOST}/tyopaikat/"
+MAX_AGE = 60
+MAX_PAGES = 400   # a stop for a pager that never ends, not a cap: 22 pages on 2026-12-10
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+358[\s ]?|0)(?:\d[\s -]?){6,10}\d(?!\d)")
-AD_RE = re.compile(r"^/(fi|en|se)/tyopaikat/([A-Za-z0-9_\-]{4,40})/?$")
-APP_RE = re.compile(r'src="(/_next/static/chunks/pages/_app-[a-f0-9]+\.js)"')
-QUERY_RE = re.compile(r'\["(\\n\s+query\((?:(?!"\]\);).)*?elasticJobs\((?:(?!"\]\);).)*?)"\]\);', re.S)
-NEXT_RE = re.compile(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', re.S)
+AD_RE = re.compile(r"^/(?:(?:fi|en|se)/)?tyopaikat/([A-Za-z0-9_\-]{4,40})/?$")
+TOTAL_RE = re.compile(r"data-job-total>\s*\((\d+)\)")
+CARD_RE = re.compile(r'<article class="pureblocks-job-highlights__card"(.*?)</article>', re.S)
+LINK_RE = re.compile(r'__title"><a href="https://tyopaikat\.eezy\.fi/tyopaikat/([^/"]+)/"[^>]*>(.*?)</a>', re.S)
+ITEM_RE = re.compile(r'data-analytics-job="([^"]*)"')
+EMPLOYER_RE = re.compile(r'__employer">\s*<span>(.*?)</span>(?:\s*<span class="[^"]*__industry">(.*?)</span>)?', re.S)
+FACT_RE = re.compile(r"<dt[^>]*>(.*?)</dt>\s*<dd[^>]*>(.*?)</dd>", re.S)
+CLOSES_RE = re.compile(r'<time datetime="([^"]+)"')
+OPTION_RE = re.compile(r'<option value="([^"]+)"[^>]*>(.*?)</option>', re.S)
+LD_RE = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
+APPLY_RE = re.compile(r'__application[^"]*">\s*<a[^>]*href="([^"]+)"', re.S)
+FEEDS = {"core": "Core", "talentadore_personell": "Personnel"}   # the names this adapter has always given them
 
 _PACES = {}
 
@@ -101,16 +104,14 @@ def gate(url):
     return a
 
 
-def request(url, data=None, headers=None):
-    """GET, or — with `data` — the page's own POST; the guard on the exact path either way, 2 s per host."""
+def request(url):
+    """GET; the guard on the exact path, 2 s per host."""
     gate(url)
     host = urllib.parse.urlsplit(url).netloc
     if host not in _PACES:
-        _PACES[host] = Pace(host, own=2.0)   # no Crawl-delay written anywhere; 2 s is ours
+        _PACES[host] = Pace(host, own=2.0)   # no Crawl-delay written; 2 s is ours
     _PACES[host].wait()
-    h = {"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9", "Accept-Language": "fi"}
-    h.update(headers or {})
-    req = urllib.request.Request(wire_url(url), data=data, method="POST" if data is not None else "GET", headers=h)
+    req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml", "Accept-Language": "fi"})
     try:
         with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
@@ -143,111 +144,138 @@ def scrub(s):
     return s.strip() or None
 
 
-def app_url(page_body):
-    m = APP_RE.search(page_body or "")
-    return f"https://{HOST}{m.group(1)}" if m else None
+def utc_now():
+    return datetime.datetime.now(datetime.timezone.utc)
 
 
-def list_query(chunk_body):
-    """The `elasticJobs` query the page's own script carries — its text, as the page sends it — or `None`."""
-    m = QUERY_RE.search(chunk_body or "")
-    if not m:
-        return None
+def instant(stamp):
+    """An ISO instant with its offset, or `None`."""
     try:
-        return json.loads('"' + m.group(1) + '"')
+        d = datetime.datetime.fromisoformat(stamp or "")
     except ValueError:
         return None
+    return d if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
 
 
-def elastic_jobs(query, to):
-    body = json.dumps({"query": query, "variables": {"locations": [], "from": 0, "to": to}}).encode("utf-8")
-    code, raw = request(API, data=body, headers={"Accept": "*/*", "Content-Type": "application/json"})
-    if code != 200:
-        die(f"{API} (the page's elasticJobs query): HTTP {code}", EXIT_PARTIAL)
-    try:
-        d = json.loads(raw)
-    except ValueError:
-        die(f"{API}: 200 and not JSON — the API changed shape", EXIT_PARTIAL)
-    e = ((d.get("data") or {}).get("elasticJobs") if isinstance(d, dict) else None) or {}
-    if not isinstance(e.get("pageResults"), dict) or "jobs" not in e:
-        die(f"{API}: 200 without `elasticJobs.pageResults` — the query changed shape ({json.dumps(d.get('errors'))[:200] if isinstance(d, dict) and d.get('errors') else 'no error named'})", EXIT_PARTIAL)
-    return e
+def company(name):
+    """`(name, hidden)` — «Eezy» on a card and `confidential` in a JobPosting stand where the client would be."""
+    name = (name or "").strip()
+    hidden = name.lower() in ("eezy", "confidential")
+    return (None if hidden else name or None), hidden
 
 
-def company(o):
-    """The client's name as the site shows it — withheld when the site hides it."""
-    return None if o.get("hideCustomer") else ((o.get("customer") or "").strip() or None)
+def facts(markup):
+    return {text(k): text(v) or None for k, v in FACT_RE.findall(markup)}
 
 
-def row(j):
-    return {
-        "source": "eezy", "country": "FI", "ledger_id": f"eezy:{j.get('id')}", "id": j.get("id"),
-        "url": f"https://{HOST}/fi/tyopaikat/{j.get('id')}",
-        "title": (j.get("name") or "").strip() or None,
-        "company": company(j), "company_hidden": bool(j.get("hideCustomer")), "agency": "Eezy",
-        "fields": [f for f in (j.get("fieldOfWorks") or []) if f] or None,
-        "places": [l.get("name") for l in (j.get("workLocations") or []) if isinstance(l, dict) and l.get("name")] or None,
-        "feed": j.get("source"),   # Core (the group's own ATS) or Personnel (Talentadore)
-        "language": "fi",
-    }
+def slug(ident):
+    """The site's address for an id: lower case, hyphens run together and trimmed at both ends."""
+    return re.sub(r"-{2,}", "-", ident.lower()).strip("-")
+
+
+def cards(page):
+    """The result cards of one page of the listing; a card this reader cannot name is `None`, to be counted."""
+    start = page.find("data-job-results")
+    names = {k: text(v) for k, v in OPTION_RE.findall(page[:start])}
+    out = []
+    for block in CARD_RE.findall(page[start:] if start >= 0 else ""):
+        link, item = LINK_RE.search(block), ITEM_RE.search(block)
+        try:
+            item = json.loads(htmlmod.unescape(item.group(1))) if item else {}
+        except ValueError:
+            item = {}
+        feed, _, ident = (item.get("item_id") or "").partition(":")
+        if not link or not ident or slug(ident) != link.group(1):
+            out.append(None)
+            continue
+        emp, f, closes = EMPLOYER_RE.search(block), facts(block), CLOSES_RE.search(block)
+        name, hidden = company(text(emp.group(1)) if emp else None)
+        more = re.search(r"\s\+(\d+)$", f.get("Sijainti") or "")
+        place = re.sub(r"\s\+\d+$", "", f.get("Sijainti") or "") or None
+        out.append({
+            "source": "eezy", "country": "FI", "ledger_id": f"eezy:{ident}", "id": ident,
+            "url": f"{LIST}{link.group(1)}/", "title": text(link.group(2)) or None,
+            "company": name, "company_hidden": hidden, "agency": "Eezy",
+            "fields": [text(emp.group(2))] if emp and emp.group(2) else None,
+            "place": place,
+            "places": [names[x] for x in (item.get("item_category2") or "").split(",") if x in names] or None,
+            "places_stated": (1 + int(more.group(1)) if more else 1) if place else 0,
+            "work_time": f.get("Työaika"), "employment_type": f.get("Työsuhde"),
+            "closes": closes.group(1) if closes else None, "posted": None,
+            "feed": FEEDS.get(feed, feed or None), "language": "fi",
+        })
+    return out
 
 
 def cmd_list(a):
-    code, page = request(LIST)
-    if code != 200:
-        die(f"{LIST}: HTTP {code}", EXIT_PARTIAL)
-    au = app_url(page)
-    if not au:
-        die(f"{LIST}: 200 and no app script named in the page — the template changed", EXIT_PARTIAL)
-    code, chunk = request(au)
-    if code != 200:
-        die(f"{au}: HTTP {code}", EXIT_PARTIAL)
-    query = list_query(chunk)
-    if not query:
-        die(f"{au}: 200 and no `elasticJobs` query in the page's script — the page changed how it lists; not an empty market", EXIT_PARTIAL)
-    first = elastic_jobs(query, PAGE)   # as the page's first load asks
-    total = first["pageResults"].get("available")
-    if not isinstance(total, int):
-        die(f"{API}: the answer states no `available` — not an empty market", EXIT_PARTIAL)
-    want = min(total, a.limit) if a.limit else total
-    e = first if want <= len(first.get("jobs") or []) else elastic_jobs(query, want)
-    rows, seen = [], set()
-    for j in (e.get("jobs") or []):
-        if not isinstance(j, dict) or not j.get("id") or j["id"] in seen:
-            continue
-        seen.add(j["id"])
-        rows.append(row(j))
-        if a.limit and len(rows) >= a.limit:
+    now = utc_now()
+    cut = now - datetime.timedelta(days=a.max_age)
+    n = {"emitted": 0, "closed": 0, "old": 0, "unread": 0, "again": 0, "asked": 0, "undated": 0, "hidden": 0}
+    seen, stated, pageno, more = set(), None, 0, True
+    while more and pageno < MAX_PAGES and not (a.limit and n["emitted"] >= a.limit):
+        pageno += 1
+        url = LIST + (f"?page={pageno}" if pageno > 1 else "")
+        code, page = request(url)
+        if code != 200:
+            die(f"{url}: HTTP {code} — {n['emitted']} emitted before it, the walk is incomplete", EXIT_PARTIAL)
+        total, rows = TOTAL_RE.search(page), cards(page)
+        if not total:
+            die(f"{url}: 200 and this reader did not find the number of results the page used to state — not an empty market", EXIT_PARTIAL)
+        stated = int(total.group(1))   # the latest page's word: the board moves during a walk
+        if not rows:
+            if stated and pageno == 1:
+                die(f"{url}: the page states {stated} results and this reader found no card — the template changed; not an empty market", EXIT_PARTIAL)
             break
-    for r in rows:
-        print(json.dumps(r, ensure_ascii=False))
-    n = len(rows)
-    if a.limit and a.limit < total:
-        note(f"{th(n)} emitted of the {th(total)} the site states (the page's own elasticJobs query, `available`) — walked by request (--limit), not a shortfall.")
+        more = 'class="next page-numbers"' in page
+        for r in rows:
+            if r is None:
+                n["unread"] += 1
+                continue
+            if r["id"] in seen:
+                n["again"] += 1
+                continue
+            seen.add(r["id"])
+            if r["closes"] is None:
+                n["asked"] += 1
+                code, body = request(r["url"])
+                ld = posting(body) if code == 200 else None
+                r["posted"], r["closes"] = (ld or {}).get("datePosted"), (ld or {}).get("validThrough")
+            closes, posted = instant(r["closes"]), instant(r["posted"])
+            if closes and closes < now:
+                n["closed"] += 1
+                continue
+            if not closes and posted and posted < cut:
+                n["old"] += 1
+                continue
+            r["valid_through"] = (r.pop("closes") or "")[:10] or None
+            r["posted"] = (r["posted"] or "")[:10] or None
+            print(json.dumps(r, ensure_ascii=False))
+            n["emitted"] += 1
+            n["undated"] += not closes and not posted
+            n["hidden"] += r["company_hidden"]
+            if a.limit and n["emitted"] >= a.limit:
+                break
+    aside = n["closed"] + n["old"] + n["unread"]
+    if a.limit and n["emitted"] >= a.limit:
+        verdict = "stopped by --limit, not a shortfall"
     else:
-        verdict = "equal" if n == total else (f"{th(total - n)} short" if n < total else f"{th(n - total)} more emitted")
-        note(f"{th(n)} emitted, the site states {th(total)} (the page's own elasticJobs query, `available`) — {verdict}.")
-    note(f"the list is the page's own query replayed with its own variables, its text read from the page's script this run; the client's name withheld on {th(sum(1 for r in rows if r['company_hidden']))} where the site hides it; the recruiter on the ad is never emitted.")
+        gap = stated - n["emitted"] - aside
+        verdict = "every one accounted for" if gap == 0 else (f"{th(gap)} not met on any page" if gap > 0 else f"{th(-gap)} more met than stated")
+    note(f"{th(n['emitted'])} emitted over {pageno} page(s); the listing states {th(stated)} — {verdict}. Set aside: {n['closed']} past their closing date, "
+         f"{n['old']} without one and posted more than {a.max_age} days ago, {n['unread']} card(s) this reader could not name. {n['again']} met again on a later page; "
+         f"{n['asked']} card(s) without a closing date had their page read for the posting date; {n['undated']} emitted undated.")
+    note(f"the client's name withheld on {th(n['hidden'])} where the site hides it; the recruiter on the ad is never emitted; the listing's pages are read as served, its nonce-bearing call is never made.")
 
 
-def advert_of(body):
-    m = NEXT_RE.search(body or "")
-    if not m:
-        return None
-    try:
-        d = json.loads(m.group(1))
-    except ValueError:
-        return None
-    ad = ((d.get("props") or {}).get("pageProps") or {}).get("jobAdvert")
-    return ad if isinstance(ad, dict) and ad.get("id") else None
-
-
-# the recruiter the ad FILLS and the record never carries
-RECRUITER = {
-    "recruiter:email": [("recruitmentPerson", "email")],
-    "recruiter:telephone": [("recruitmentPerson", "phoneNumber")],
-    "recruiter:name": [("recruitmentPerson", "firstname"), ("recruitmentPerson", "lastname")],
-}
+def posting(body):
+    for m in LD_RE.findall(body or ""):
+        try:
+            d = json.loads(m)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("@type") == "JobPosting":
+            return d
+    return None
 
 
 def took(raw):
@@ -256,24 +284,39 @@ def took(raw):
     return ({"e-mail"} if s != (raw or "") else set()) | ({"telephone"} if PHONE_RE.search(s) else set())
 
 
-def record(ad, url):
-    desc = ad.get("description") or ad.get("descriptionPlain") or ""
+def recruiter(body):
+    """What the ad's «Yhteyshenkilö» block fills, by name — the values are never read out."""
+    i = body.find('<section class="pureblocks-job-content__contact"')
+    block = body[i:body.find("</section>", i)] if i >= 0 else ""
+    marks = {"recruiter:name": r'__contact-name">\s*[^<\s]', "recruiter:email": r'href="mailto:', "recruiter:telephone": r'href="tel:'}
+    return {k for k, rx in marks.items() if re.search(rx, block)}
+
+
+def record(ld, body, url):
+    desc = text(ld.get("description") or "")
+    head = body[max(body.find('<aside class="pureblocks-job-content__sidebar"'), 0):]
+    f = facts(head[:head.find("</aside>")])
+    feed, _, ident = str((ld.get("identifier") or {}).get("value") or "").partition(":")
+    name, hidden = company(htmlmod.unescape((ld.get("hiringOrganization") or {}).get("name") or ""))
+    spots = ld.get("jobLocation") or []
+    spots = [(p.get("address") or {}) for p in (spots if isinstance(spots, list) else [spots]) if isinstance(p, dict)]
+    apply_to = APPLY_RE.search(head)
     rec = {
-        "source": "eezy", "country": "FI", "ledger_id": f"eezy:{ad['id']}", "id": ad["id"], "url": url,
-        "title": (ad.get("name") or "").strip() or None, "work_title": (ad.get("worktitle") or "").strip() or None,
-        "company": company(ad), "company_hidden": bool(ad.get("hideCustomer")), "company_text": scrub(text(ad.get("customerDescription") or "")), "agency": "Eezy",
-        "employment_type": ad.get("typeOfWorkRelationship") or None, "work_mode": ad.get("workRelationshipMode") or None,
-        "place": ad.get("locationCity") or None, "address": ad.get("locationAddress") or None,
-        "places": [l.get("name") for l in (ad.get("workLocations") or []) if isinstance(l, dict) and l.get("name")] or None,
-        "fields": [f for f in (ad.get("fieldOfWorks") or []) if f] or None,
-        "posted": (ad.get("startTime") or "")[:10] or None, "valid_through": (ad.get("endTime") or "")[:10] or None,
-        "feed": ad.get("source"), "deleted": bool(ad.get("isDeleted")),
-        "apply_host": urllib.parse.urlsplit(ad.get("applyLink") or "").netloc or None,   # the ATS the site sends to — never followed
-        "description": scrub(text(desc)),
-        # `recruitmentPerson` — first and last name, photo, e-mail, telephone — is on the ad and is never emitted
+        "source": "eezy", "country": "FI", "ledger_id": f"eezy:{ident}", "id": ident, "url": url,
+        "title": htmlmod.unescape(ld.get("title") or "").strip() or None,
+        "company": name, "company_hidden": hidden, "agency": "Eezy",
+        "employment_type": f.get("Työsuhde"), "work_time": f.get("Työaika"), "salary_text": f.get("Palkkahaitari"),
+        "place": next((p["addressLocality"] for p in spots if p.get("addressLocality")), None),
+        "address": next((p["streetAddress"] for p in spots if p.get("streetAddress")), None),
+        "places": list(dict.fromkeys(p[k] for p in spots for k in ("addressLocality", "addressRegion") if p.get(k))) or None,
+        "fields": [htmlmod.unescape(ld["industry"])] if isinstance(ld.get("industry"), str) and ld["industry"] else None,
+        "posted": (ld.get("datePosted") or "")[:10] or None, "valid_through": (ld.get("validThrough") or "")[:10] or None,
+        "feed": FEEDS.get(feed, feed or None),
+        "apply_host": urllib.parse.urlsplit(htmlmod.unescape(apply_to.group(1))).netloc or None if apply_to else None,   # never followed
+        "description": scrub(desc),
         "language": "fi",
     }
-    rec["withheld_fields"] = sorted(took(text(desc)) | took(text(ad.get("customerDescription") or "")) | set(present(ad, RECRUITER))) or None
+    rec["withheld_fields"] = sorted(took(desc) | recruiter(body)) or None
     if withheld_a_contact(rec["withheld_fields"] or ()):
         rec["contacts_withheld"] = True
     return rec
@@ -283,26 +326,31 @@ def cmd_ad(a):
     parts = urllib.parse.urlsplit(a.url)
     m = AD_RE.match(parts.path)
     if parts.netloc != HOST or not m:
-        die(f"{a.url}: not a job address (https://{HOST}/fi/tyopaikat/<id>)")
-    url = f"https://{HOST}/{m.group(1)}/tyopaikat/{m.group(2)}"
+        die(f"{a.url}: not a job address ({LIST}<id>/)")
+    # the old `/fi/tyopaikat/<Id>` is the same id, and the new address writes it its own way (`slug`)
+    url = f"{LIST}{slug(m.group(1))}/"
     code, body = request(url)
     if code == 404:
         die(f"{url}: HTTP 404 — gone", EXIT_GONE)
     if code != 200:
         die(f"{url}: HTTP {code}", EXIT_PARTIAL)
-    ad = advert_of(body)
-    if ad is None:
-        die(f"{url}: 200 without `jobAdvert` in the page's state — the template changed, or the ad is gone behind a 200", EXIT_PARTIAL)
-    rec = record(ad, url)
+    ld = posting(body)
+    if ld is None or slug(str((ld.get("identifier") or {}).get("value") or "").partition(":")[2]) != slug(m.group(1)):
+        die(f"{url}: 200 and this reader did not find this ad's JobPosting — the template changed, or the ad is gone behind a 200", EXIT_PARTIAL)
+    closes = instant(ld.get("validThrough"))
+    if closes and closes < utc_now():
+        die(f"{url}: closed on {ld['validThrough'][:10]} by its own `validThrough` — not emitted", EXIT_GONE)
+    rec = record(ld, body, url)
     print(json.dumps(rec, ensure_ascii=False))
-    note(f"{url}: read from the page's own `jobAdvert`; the recruiter withheld; the text scrubbed; the application ({rec['apply_host'] or 'no link'}) never followed.")
+    note(f"{url}: read from the ad's JobPosting; the recruiter withheld; the text scrubbed; the application ({rec['apply_host'] or 'no link'}) never followed.")
 
 
 def main():
-    p = argparse.ArgumentParser(description="Eezy — the page's own list query replayed as the page makes it, its count beside every walk; the recruiter never emitted. Issue #379.")
+    p = argparse.ArgumentParser(description="Eezy — the server-rendered listing walked page by page against the number it states; the recruiter never emitted. Issue #379.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    l_ = sub.add_parser("list", help="the site's list — 3 requests")
+    l_ = sub.add_parser("list", help="the site's list — one request per 12 ads")
     l_.add_argument("--limit", type=int)
+    l_.add_argument("--max-age", type=int, default=MAX_AGE, dest="max_age", help=f"days since posting, for an ad without a closing date (default {MAX_AGE})")
     l_.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad")
     ad.add_argument("--url", required=True)
