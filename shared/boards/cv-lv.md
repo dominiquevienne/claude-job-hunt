@@ -9,6 +9,9 @@
 <!-- witness: the site's own `total` in its search API, read twice with and without `showHidden` from the tab, and the UI's «Rādīt 2286 rezultātus» matching the second — three figures, two questions, all stated · 2026-09-13 -->
 <!-- route: browser · 2286 · 2026-09-13 -->
 
+**The rules, read again on 2026-12-10 at 13:05:41Z** (`www.cv.lv/robots.txt`): the file is one line, `Sitemap: https://www.cv.lv/sitemap.xml`. The block that named and refused `ClaudeBot` is gone,
+and nothing is refused to anyone. What is said below of the rules is the earlier state.
+
 **Measured 2026-09-12 at 12:06:59Z UTC for #233, lot 6 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared
 identity, the guard on the exact path first, by `bin/fetch-body.py
