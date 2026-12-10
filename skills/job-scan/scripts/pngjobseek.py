@@ -18,6 +18,21 @@ employer, city, category, salary or «Not Disclosed», date) and carries a
 «Job Description» and a «Requirements» block in text; `ad` reads those.
 No contacts of a recruiter are read. 2 s between requests, no `Crawl-delay`.
 
+A NAME IN PROSE LEAVES (#1934, owner's decision 2 of 2026-12-08, Q15): the
+text of `description` and `requirements` keeps its words except a person's
+name, replaced by «[name withheld]» and declared `contact:name` in
+`withheld_fields` (a name alone reaches no one: `_withheld` classes it
+«other», so `contacts_withheld` is not set). Measured LIVE on 2026-12-09
+20:37–20:40Z, `list` then `ad` on all 83 adverts, names never printed: the
+name follows an HONORIFIC in both shapes found — «Authorized by:⏎Ms. ‹two
+words›⏎Governor» (4 adverts) and «to the ‹function›, Mr ‹two words›, at
+‹e-mail›» (1). So the bound is the honorific (`Mr`, `Mrs`, `Ms`, `Miss`, with
+or without its dot, case-sensitive) and one to three capitalised words ON THE
+SAME LINE: the next line is the function and stays. «Dr» is not taken: on a
+board that prints postal addresses it is also «Drive». A role addressed
+without a name («The Manager⏎Human Resource Department», 8 adverts) is not a
+name and stays word for word.
+
 THE RULES: Cloudflare's managed block (`ClaudeBot` named and refused, `*`
 open — `identity()` answers `claude-user`, `verdict()` sweeps since #230)
 plus the operator's lines (3 695 B); `certain: True`. Measured 2026-09-12
@@ -39,6 +54,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
+from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.pngjobseek.com"
@@ -53,6 +69,15 @@ MONTHS = {m: i for i, m in enumerate(("January", "February", "March", "April", "
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+
+NAME_RE = re.compile(r"(?<![A-Za-z])((?:Mr|Mrs|Ms|Miss)\.?[ \t]+)((?:[A-Z][A-Za-z'’\-]+[ \t]+){0,2}[A-Z][A-Za-z'’\-]+)")
+NAME_MARK = "[name withheld]"
+MARKERS = (("contact:name", NAME_MARK),)
+
+
+def scrub_names(s):
+    """The text with each honorific-led name withheld, the honorific kept (#1934)."""
+    return NAME_RE.sub(lambda m: m.group(1) + NAME_MARK, s) if s else s
 
 
 # #1398 T5: what a `list` run must produce to count as working — the three keys were
@@ -213,13 +238,20 @@ def cmd_ad(a):
     stop = next((i for i, x in enumerate(body_cells) if x in ("Apply Now", "Apply", "Share", "Save", "Similar Jobs", "Related Jobs")), len(body_cells))
     description = "\n".join(body_cells[:req if req is not None else stop])
     requirements = "\n".join(body_cells[req + 1:stop]) if req is not None else None
-    print(json.dumps({
+    rec = {
         "source": "pngjobseek", "country": "PG", "ledger_id": f"pngjobseek:{ident}", "id": ident, "url": a.url,
         "title": title, "employer": employer, "city": city, "category": category,
         "salary_as_published": salary,                      # «Not Disclosed» on the page read; a figure when the employer gives one
         "posted": iso(date), "posted_as_published": date,
-        "description": description[:20000] or None, "requirements": (requirements or "")[:8000] or None, "language": "en",
-    }, ensure_ascii=False))
+        "description": scrub_names(description[:20000]) or None,
+        "requirements": scrub_names((requirements or "")[:8000]) or None, "language": "en",
+    }
+    held = taken(rec, MARKERS)
+    if held:
+        rec["withheld_fields"] = held
+        if withheld_a_contact(held):
+            rec["contacts_withheld"] = True
+    print(json.dumps(rec, ensure_ascii=False))
 
 
 def main():
