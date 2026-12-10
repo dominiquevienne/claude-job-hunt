@@ -5,6 +5,7 @@
 <!-- hosts: ledigajobb.se -->
 <!-- script: ledigajobb.py -->
 <!-- countries: SE -->
+<!-- terms-read: competing-use · https://ledigajobb.se/anvandningsvillkor · 2026-12-10 -->
 <!-- content: measured · **`ledigajobb.py list`, pages served 2026-12-10 08:00:09–08:26:15Z, exit 0: 718 pages of 718, 0 unread, 35 451 emitted (178 paid cards), 442 repeats of an id; the site states 70 844 «lediga tjänster», which are vacancies.** `list --pages 1 --details 45`, 08:27:41–08:29:12Z: 45 adverts opened, 0 unread, 45 with a closing day, 3 with a `same_as` · 2026-12-10 -->
 <!-- witness: the unit of the stated total, on one municipality: Kalix states 307, its two pages hold 63 adverts, and the «Antal platser» of the 63 sum to 299 · 2026-12-10 -->
 
