@@ -172,7 +172,7 @@ class JobwebUgandaEmitsWhatIsOpenByItsOwnDateAndNamesTheArchiveCounter(unittest.
             "category": "Administrative Jobs in Uganda", "location": "Acholi and Lango, Uganda", "employment_type": None,
             "openings": None, "posted": "2026-12-08", "closes": "2026-12-20", "closes_from": "text",
             "closes_as_written": "20th December 2026", "valid_through": "2026-12-31",
-            "description_chars": recs[0]["description_chars"], "withheld_fields": [], "contacts_withheld": False}])
+            "description_chars": recs[0]["description_chars"], "withheld_fields": []}])
         self.assertGreater(recs[0]["description_chars"], 200)
         self.assertIn("**emitted 1 · closed set aside 0**", err)
         self.assertEqual(code, 0)

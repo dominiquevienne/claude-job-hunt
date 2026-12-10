@@ -48,6 +48,7 @@ from _ldjson import postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _withheld import withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "jobwebuganda.com"
@@ -231,6 +232,31 @@ def title_openings(title):
     return int(m.group(1) or m.group(2)) if m else None
 
 
+def record(c, ad, in_text):
+    """The emitted record of one open advert: the card `c`, and what its page says."""
+    took, clean = [], {}
+    for k, v in (("title", c["title"]), ("employer", ad["employer"]), ("location", ad["location"]),
+                 ("employment_type", ad["employment_type"])):
+        clean[k], t = scrub(v)
+        took += [x for x in t if x not in took]
+    closes, in_title = ad["closes"] or ad["valid"], title_openings(c["title"])
+    r = {
+        "source": "jobwebuganda", "country": "UG", "ledger_id": f"jobwebuganda:{ad['id']}", "id": ad["id"], "url": c["url"],
+        "title": clean["title"], "employer": clean["employer"], "employer_in_text": in_text, "category": ad["category"],
+        "location": clean["location"], "employment_type": clean["employment_type"],
+        "openings": in_title if in_title is not None else ad["openings"],
+        "posted": c["posted"].isoformat(), "closes": closes.isoformat() if closes else None,
+        "closes_from": "text" if ad["closes"] else "validThrough" if closes else None,
+        "closes_as_written": ad["closes_as_written"],
+        "valid_through": ad["valid"].isoformat() if ad["valid"] else None,
+        "description_chars": ad["description_chars"],
+        "withheld_fields": took,
+    }
+    if withheld_a_contact(took):
+        r["contacts_withheld"] = True
+    return r
+
+
 def cmd_list(a, get=None, today=None):
     get = get or fetch
     today = today or datetime.date.today()
@@ -291,22 +317,8 @@ def cmd_list(a, get=None, today=None):
             in_text = named_in(ad["employer"], ad["flat"])
             if not in_text:
                 other_employer.append(ad["id"])
-            took, clean = [], {}
-            for k, v in (("title", c["title"]), ("employer", ad["employer"]), ("location", ad["location"]),
-                         ("employment_type", ad["employment_type"])):
-                clean[k], t = scrub(v)
-                took += [x for x in t if x not in took]
-            in_title = title_openings(c["title"])
-            rec = {"source": "jobwebuganda", "country": "UG", "ledger_id": f"jobwebuganda:{ad['id']}", "id": ad["id"], "url": c["url"],
-                   **clean, "employer_in_text": in_text, "category": ad["category"],
-                   "openings": in_title if in_title is not None else ad["openings"], "posted": c["posted"].isoformat(),
-                   "closes": closes.isoformat() if closes else None,
-                   "closes_from": "text" if ad["closes"] else "validThrough" if closes else None,
-                   "closes_as_written": ad["closes_as_written"],
-                   "valid_through": ad["valid"].isoformat() if ad["valid"] else None,
-                   "description_chars": ad["description_chars"], "withheld_fields": took,
-                   "contacts_withheld": _withheld.withheld_a_contact(took)}
-            print(json.dumps({k: rec[k] for k in KEEP}, ensure_ascii=False), flush=True)
+            rec = record(c, ad, in_text)
+            print(json.dumps({k: rec[k] for k in KEEP if k in rec}, ensure_ascii=False), flush=True)
             emitted += 1
         written = {int(x) for x in re.findall(r'class="(?:next )?page-numbers" href="https://jobwebuganda\.com/jobs/page/(\d+)/"', page)}
         total = max(written | {n, total})
