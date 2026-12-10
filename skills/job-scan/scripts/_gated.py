@@ -26,8 +26,11 @@ asked for the rest of a list. From then on, in this process, a request to the sa
 of failure it has just handled -- the same HTTP code, or a `URLError` -- and counts the page as not read, as it did before. Other hosts
 are not touched, nor is a 404, a 410 or a 5xx.
 
-**A delay that runs out is not a refusal**: the same request is sent once more, 10 seconds later (or after the host's own
-`Crawl-delay` when that is longer). A second delay that runs out stops the host. A connection refused or cut stops it at once.
+**A delay that runs out, or a connection cut on the way, is not a refusal**: the same request is sent once more, 10 seconds later (or
+after the host's own `Crawl-delay` when that is longer). A second one in a row stops the host. A connection refused, a name that is not
+found and a certificate that is not valid stop it at once. A script's own retry after a stop is not sent: it asks `stopped(host)` before it waits.
+
+The host is the one of the address asked, never the proxy the request goes through.
 
 **The run says it is partial.** When the process ends, one line per host still stopped, `PARTIAL RUN`, gives the page and how many requests
 were not sent; `checked_run.py` never calls such a run held or empty, and the scan report repeats the line.
@@ -40,6 +43,7 @@ import atexit
 import io
 import re
 import socket
+import ssl
 import sys
 import time
 import urllib.error
@@ -97,9 +101,14 @@ def _page(url):
     return f"{p.scheme}://{p.netloc.rpartition('@')[2]}{p.path}" + (f"?{q}" if q else "")
 
 
+def _host(req):
+    """The host asked. `req.host` is the proxy's once a proxy has taken the request."""
+    return urllib.parse.urlsplit(req.full_url).netloc
+
+
 def _stop(req, why):
-    _STOPPED[req.host] = why
-    _WHERE[req.host] = [_page(req.full_url), 0]
+    _STOPPED[_host(req)] = why
+    _WHERE[_host(req)] = [_page(req.full_url), 0]
 
 
 def partial():
@@ -114,9 +123,12 @@ def _say_partial():
         print(line, file=sys.stderr)
 
 
-def _ran_out(e):
-    """A delay that ran out, as opposed to a connection refused, cut or never found."""
-    return isinstance(getattr(e, "reason", e), (TimeoutError, socket.timeout))
+def _passing(e):
+    """A delay that ran out or a connection cut on the way, as opposed to one refused, never found or not to be trusted."""
+    e = getattr(e, "reason", e) if isinstance(e, urllib.error.URLError) else e
+    if isinstance(e, ssl.SSLError):
+        return isinstance(e, (ssl.SSLEOFError, ssl.SSLZeroReturnError, socket.timeout)) or "EOF occurred" in str(e) or "UNEXPECTED_EOF" in str(e)
+    return isinstance(e, (TimeoutError, socket.timeout, ConnectionResetError, ConnectionAbortedError, BrokenPipeError))
 
 
 def _wait(host):
@@ -131,9 +143,9 @@ class StopAtRefusal(urllib.request.BaseHandler):
     handler_order = 90      # before the error processor, which raises on a 403
 
     def https_request(self, req):
-        why = _STOPPED.get(req.host)
+        why = _STOPPED.get(_host(req))
         if why:
-            _WHERE[req.host][1] += 1
+            _WHERE[_host(req)][1] += 1
         if isinstance(why, int):
             raise urllib.error.HTTPError(req.full_url, why, "not sent: this host refused an earlier request of this run", {}, io.BytesIO(b""))
         if why:
@@ -149,17 +161,17 @@ class StopAtRefusal(urllib.request.BaseHandler):
 
 
 def _watched(base, name):
-    """`base` with its opening method asking once more after a delay that ran out, and noting a failure before it goes on to the caller."""
+    """`base` with its opening method asking once more after a failure that may pass, and noting a failure before it goes on to the caller."""
     def opened(self, req):
         for last in (False, True):
             try:
                 return getattr(base, name)(self, req)
             except (urllib.error.URLError, OSError) as e:
-                if last or not _ran_out(e):
+                if last or not _passing(e):
                     _stop(req, f"no answer, asked twice ({e})" if last else f"no answer ({e})")
                     raise
-            wait = _wait(req.host)
-            print(f"[slow] {req.host}: no answer in the time allowed; asked once more in {wait:.0f} s.", file=sys.stderr)
+            wait = _wait(_host(req))
+            print(f"[slow] {_host(req)}: no answer in the time allowed, or the connection was cut; asked once more in {wait:.0f} s.", file=sys.stderr)
             _sleep(wait)
     return type("Watched" + base.__name__, (base,), {name: opened})
 

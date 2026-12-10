@@ -207,6 +207,8 @@ def request_twice(url):
     st, body = request(url, soft=True)
     if st is not None:
         return st, body, None
+    if _gated.stopped(HOST):        # the shared opener has already asked twice (#2327)
+        return None, "", body
     note(f"{url}: {body} — one retry in {RETRY_WAIT} s.")
     time.sleep(RETRY_WAIT)
     st2, body2 = request(url, soft=True)

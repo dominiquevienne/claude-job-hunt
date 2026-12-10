@@ -2,17 +2,21 @@
 
 The server is on this machine: the real opener is exercised, and nothing leaves."""
 import contextlib
+import http.client
 import http.server
 import importlib.util
 import io
 import os
 import re
 import shutil
+import socket
+import ssl
 import sys
 import tempfile
 import threading
 import unittest
 import urllib.error
+import urllib.parse
 import urllib.request
 
 SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "job-scan", "scripts")
@@ -36,14 +40,14 @@ class Host:
         class H(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
                 seen.append(self.path)
-                what = self.path.split("/")[1]
-                if what == "cut":
+                what = urllib.parse.urlsplit(self.path).path.split("/")[1]      # a proxied request carries the whole address
+                if what == "cut" or (what == "cutonce" and seen.count(self.path) == 1):
                     self.connection.close()
                     return
                 if what == "slow" or (what == "slowonce" and seen.count(self.path) == 1):
                     threading.Event().wait(0.6)      # not `time.sleep`: another bench of the suite leaves a stub there
                     return
-                what = "200" if what == "slowonce" else what
+                what = "200" if what in ("slowonce", "cutonce") else what
                 body = b"ok"
                 self.send_response(int(what))
                 self.send_header("Content-Length", str(len(body)))
@@ -103,10 +107,42 @@ class TheFirstRefusalStopsTheHost(unittest.TestCase):
 
     def test_a_silence_stops_and_stays_a_network_failure(self):
         with Host() as h:
-            got, err = self.ask(h, "/200/a", "/cut/b", "/200/c")
-            self.assertEqual((got, len(h.seen)), ([200, "silence", "silence"], 2))
-            self.assertIn("no answer (", _gated.partial()[0])
-            self.assertEqual(self.waits, [], "a connection that is cut is not asked again")
+            got, _err = self.ask(h, "/200/a", "/cut/b", "/200/c")
+            self.assertEqual((got, h.seen, self.waits), ([200, "silence", "silence"], ["/200/a", "/cut/b", "/cut/b"], [10.0]))
+            self.assertIn("no answer, asked twice (", _gated.partial()[0])
+
+    def test_a_connection_cut_once_is_asked_again_and_the_list_goes_on(self):
+        with Host() as h:
+            got, err = self.ask(h, "/200/a", "/cutonce/b", "/200/c")
+            self.assertEqual((got, len(h.seen), self.waits, _gated.partial()), ([200, 200, 200], 4, [10.0], []))
+            self.assertIsNone(checked_run.observed(0, err).get("error"))
+
+    def test_a_connection_refused_stops_at_once(self):
+        with Host() as h:
+            pass                            # closed: nothing listens on its port any more
+        self.assertEqual((self.ask(h, "/200/a", "/200/b")[0], self.waits), (["silence", "silence"], []))
+        self.assertIn("no answer (", _gated.partial()[0])
+
+    def test_which_failures_may_pass(self):
+        U = urllib.error.URLError
+        for e in (ssl.SSLEOFError(8, "x"), U(ssl.SSLError(1, "[SSL: UNEXPECTED_EOF_WHILE_READING] x")), U(ConnectionResetError()), socket.timeout(),
+                  U(TimeoutError()), http.client.RemoteDisconnected("x")):
+            self.assertTrue(_gated._passing(e), repr(e))
+        for e in (U(ssl.SSLCertVerificationError(1, "x")), U(ConnectionRefusedError()), U(socket.gaierror(8, "x")), U("text"), U(ssl.SSLError(1, "handshake failure"))):
+            self.assertFalse(_gated._passing(e), repr(e))
+
+    def test_behind_a_proxy_the_host_asked_is_stopped_and_not_the_proxy(self):
+        with Host() as proxy:
+            o = urllib.request.build_opener(urllib.request.ProxyHandler({"http": f"http://{proxy.name}"}), *_gated.stop_handlers())
+            got = []
+            for u in ("http://a.example/403/x", "http://a.example/200/y", "http://b.example/200/z"):
+                try:
+                    with o.open(u, timeout=5) as r:
+                        got.append(r.status)
+                except urllib.error.HTTPError as e:
+                    got.append(e.code)
+            self.assertEqual((got, proxy.seen), ([403, 403, 200], ["http://a.example/403/x", "http://b.example/200/z"]))
+            self.assertIn("a.example: HTTP 403 on http://a.example/403/x", _gated.partial()[0])
 
     def test_a_delay_that_runs_out_is_asked_once_more_and_the_list_goes_on(self):
         with Host() as h:
@@ -143,7 +179,7 @@ class TheFirstRefusalStopsTheHost(unittest.TestCase):
             self.assertEqual((self.ask(h, "/200/a", "/429/b", "/200/c", opener=o)[0], len(h.seen)), ([200, 429, 429], 2))
         with Host() as h:
             o = urllib.request.build_opener(*_gated.stop_handlers())
-            self.assertEqual((self.ask(h, "/cut/b", "/200/c", opener=o)[0], len(h.seen)), (["silence", "silence"], 1))
+            self.assertEqual((self.ask(h, "/cut/b", "/200/c", opener=o)[0], len(h.seen)), (["silence", "silence"], 2))
 
     def test_no_script_builds_an_opener_without_the_stop(self):
         bare = []
@@ -189,6 +225,7 @@ class TheRunIsSaidPartialUpToTheReport(unittest.TestCase):
     CHILD = '''import json, sys, urllib.error
 sys.path.insert(0, {scripts!r})
 import _gated
+_gated._sleep = lambda s: None
 _gated._robots.allowed = lambda h, p, *a, **k: {{"allowed": True}}
 RUN_CONTRACT = {{"fields": ("title",), "sweep": ("list",)}}
 n = 0
@@ -198,6 +235,8 @@ for p in {paths!r}:
         n += 1
         print(json.dumps({{"title": "Nurse"}})) if {emits!r} else None
     except urllib.error.HTTPError:
+        pass
+    except OSError:
         pass
 print({said!r}.format(n=n), file=sys.stderr)
 '''

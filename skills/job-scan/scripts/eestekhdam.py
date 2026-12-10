@@ -176,6 +176,8 @@ def request_twice(url, body):
     st, out = request(url, body, soft=True)
     if st is not None:
         return st, out, None
+    if _gated.stopped(urllib.parse.urlsplit(url).netloc):        # the shared opener has already asked twice (#2327)
+        return None, "", out
     note(f"{url}: {out} — one retry in {RETRY_WAIT} s.")
     time.sleep(RETRY_WAIT)
     st2, out2 = request(url, body, soft=True)

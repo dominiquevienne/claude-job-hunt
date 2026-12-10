@@ -147,7 +147,7 @@ def fetch_page(page, keyword):
     code, body = get(url)
     if code == 404:
         die(f"{url}: HTTP 404 — the search endpoint is gone", EXIT_GONE)
-    if code in (400, 429, 503):
+    if code in (400, 503):      # a 429 stops the host for the run (#2327)
         # **Measured: this host answers 400 when swept too fast.** One backoff,
         # then the caller is told how far it got rather than being left with a
         # truncation that looks like a result.
