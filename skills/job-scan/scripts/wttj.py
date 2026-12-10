@@ -49,6 +49,7 @@ from _robots import allowed as robots_allowed, full_path
 BASE = "https://www.welcometothejungle.com"
 INDEX = BASE + "/sitemaps/index.xml.gz"
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 # Reads the plain `<loc>https://…</loc>` and the CDATA-wrapped form both, and
 # no longer requires `</loc>` to follow the URL directly — that extra
@@ -74,6 +75,17 @@ AD_RE = re.compile(r"^/(fr|en)/companies/([^/]+)/jobs/(.+)$")
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("discover",)}
 
 
+REFUSED = {"board": "wttj", "host": "www.welcometothejungle.com", "by": "terms", "clause": "§ 10",
+           "says": "Développer, soutenir ou utiliser tout logiciel, dispositif, script, robot ou tout autre moyen ou "
+                   "procédé (y compris, sans s’y limiter, les robots d’indexation, les extensions et modules de navigateur, "
+                   "ou toute autre technologie) pour procéder à une extraction automatisée de données (« scraping ») ou "
+                   "copier ou télécharger de toute autre manière notre Site…",
+           "means": "it is forbidden to develop, support or use any software, device, script, robot or other means "
+                   "(crawlers, browser extensions and modules included) to extract data automatically or to copy or "
+                   "download the site in any other way",
+           "at": "https://www.welcometothejungle.com/fr/pages/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -95,6 +107,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could
