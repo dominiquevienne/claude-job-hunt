@@ -37,6 +37,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.willhaben.at"
@@ -54,6 +55,12 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "loc
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "willhaben-jobs", "host": "www.willhaben.at", "by": "robots-comment", "clause": "comment in robots.txt",
+           "says": "It is expressively forbidden to use spiders, search robots or other automatic methods to access "
+                   "willhaben.at. Only if willhaben.at has given such access is allowed.",
+           "at": "https://www.willhaben.at/robots.txt", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -64,6 +71,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     if parts.path.startswith("/jobs/suche") and parts.query:
         die(f"{url}: a query on /jobs/suche is refused in writing (`Disallow: /jobs/suche?*`) — never asked", EXIT_REFUSED)

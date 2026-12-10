@@ -8,6 +8,26 @@
 <!-- content: measured · **`jobfind_gr.py list`, 2026-12-09 18:12:23–18:24:04Z, exit 0: 24 category lists linked, stating 11 795 in sum; 349 pages read, 0 unread; 11 777 card appearances (18 short of the sum: the lists moved during the walk), 1 608 of them an advert already met in another category; 10 169 emitted, posted 2026-06-09 → 2026-12-09.** · 2026-12-09 -->
 <!-- content: measured · **`/JobAds/Marketing/all/GR/Theseis_Ergasias` (200, 276 494 B, 2026-12-09 15:24:40 UTC, Claude-User, no challenge marker): «(257)», 35 adverts `/JobAd/View/GR/Theseis_Ergasias/<uuid>/`, pager `?pageid=2…8`; the search page links ~20 such category lists; `*` group allows all of them, ClaudeBot under `*` too** · 2026-12-09 -->
 <!-- witness: the per-category counts the lists state, e.g. 257 for Marketing — their sum overcounts adverts filed under several categories · 2026-12-09 -->
+<!-- terms: forbids-automation · § 4.2 (ε) · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4.2 (ε):
+
+> «(ε) χρησιμοποιείτε bots, spiders, crawlers ή οποιοδήποτε παρεμφερές εργαλείο πρόγραμμα ή εφαρμογή, ή προβείτε σε οποιαδήποτε ενέργεια που ενδέχεται να υποβάλει ασυνήθιστο ή δυσανάλογο βάρος στα πληροφοριακά μας συστήματα»
+
+In English: the licence does not include the right to use bots, spiders, crawlers or any similar tool, program or application, or to do anything likely to put an unusual or disproportionate load on our systems.
+
+<https://www.jobfind.gr/content/GR/Oroi_Hrisis>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Personal use is allowed by the same licence; the tools above are what it leaves out.
+
+**Off by default.** Until the user writes `boards.jobfind-gr.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobfind_gr.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The route:** `/` links `/JobAdsSearch/GR/Theseis_Ergasias`. That page holds no adverts of its own
 and links the category lists `/JobAds/<Category>/all/GR/Theseis_Ergasias`. Each list is server-rendered,

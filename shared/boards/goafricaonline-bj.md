@@ -14,11 +14,12 @@ token `claude-user` (ClaudeBot is refused by its own group, which does not bind 
 
 **The walk (since 2026-12-09):** the list's cards newest first, each advert's own page read for
 its `validThrough`, **stopping at the first card whose «Posté le» is more than 180 days old**
-(`--days N` widens it). Only open adverts are emitted; an advert without a deadline is counted,
-not emitted. «1 345 résultats» counts every advert ever posted, so it is not a count of open ones.
+(`--days N` widens it). Only open adverts are emitted; an advert without a deadline is
+emitted up to 60 days after its posting (`--max-age N`), and counted past that. «1 345 résultats» counts every advert ever posted, so it is not a count of open ones.
 
 **The gap, measured by a full walk (15:53:59–16:3xZ, no bound): 16 open in 1 345.** The 180-day
 window keeps 6 of them. **The 10 it leaves were all posted more than 180 days ago** (up to 595),
 and declare closing dates between 2027 and 9999. They are left out by the declared window, not by
-a guess. A user who wants them passes `--days`. 208 adverts inside the window declare no
-deadline and are not emitted (their openness is not known).
+a guess. A user who wants them passes `--days`. 208 adverts inside the window declared no
+deadline on 2026-12-09 and none was emitted. Since 2026-12-10 those posted at most 60 days ago are: 35 of the 41
+emitted that day (`goafricaonline.md`).

@@ -60,6 +60,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.jobijoba.com"
@@ -89,6 +90,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "jobijoba-fr", "host": "www.jobijoba.com", "by": "terms", "clause": "§ 8.2",
+           "says": "l’utilisation de systèmes automatisés ou de logiciels pour extraire des données du Site, en particulier "
+                   "le Contenu et la CVthèque (« capture de données d’écran » / « screen scraping / web scraping» "
+                   "notamment), à quelques fins que ce soit, commerciales ou non, est strictement interdite, à moins que "
+                   "HELLOWORK n’ait conclu une convention de licence écrite…",
+           "means": "using automated systems or software to extract data from the site (screen scraping, web scraping), for "
+                   "any purpose, commercial or not, is strictly forbidden, unless HELLOWORK has signed a written licence",
+           "at": "https://www.jobijoba.com/fr/cgu", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -99,6 +110,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     if parts.path.startswith("/fr/redirect/"):
         die(f"{url}: `/fr/redirect/` is closed by the `*` group and is never fetched.", EXIT_REFUSED)

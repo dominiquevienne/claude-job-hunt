@@ -1,12 +1,15 @@
 # Board adapter — Cyprus Work (Cyprus): one sitemap seven times the board, 1 475 advertisements, and the listing states the same 1 475
 
-<!-- verified: 2026-09-12 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.cypruswork.com, cypruswork.com -->
 <!-- script: cypruswork.py -->
 <!-- countries: CY -->
-<!-- content: measured · rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the transport answers 200: 1 475 distinct `/job/<id>/` URLs in `/sitemap.xml` (10 708 `<loc>` in all, 8 874 of them `/company/`) against the listing's own `<h1>1475 jobs</h1>`, equal; a `JobPosting` JSON-LD on every advertisement, 10 of 10 sampled · 2026-09-12 11:12 UTC -->
-<!-- witness: the listing's `<h1>N jobs</h1>` on `/jobs/`, printed by the adapter beside its distinct count — «1 475 emitted, site states 1 475 — equal» on 2026-09-12 11:12 UTC, «k short» when they part -->
+<!-- content: measured · **a real tab, 2026-12-10 13:19:52 UTC: `/jobs/` lists 20 adverts and states «1398 Jobs in Cyprus», without a challenge; our client gets Cloudflare's block page, 403 (#2258)** · 2026-12-10 -->
+<!-- witness: the listing's `<h1>1398 Jobs in Cyprus</h1>`, beside 20 distinct `/job/<id>` links · 2026-12-10 -->
+<!-- route: browser · 20 · 2026-12-10 -->
+<!-- content-2026-09-12: measured · rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the transport answers 200: 1 475 distinct `/job/<id>/` URLs in `/sitemap.xml` (10 708 `<loc>` in all, 8 874 of them `/company/`) against the listing's own `<h1>1475 jobs</h1>`, equal; a `JobPosting` JSON-LD on every advertisement, 10 of 10 sampled · 2026-09-12 11:12 UTC -->
+<!-- witness-2026-09-12: the listing's `<h1>N jobs</h1>` on `/jobs/`, printed by the adapter beside its distinct count — «1 475 emitted, site states 1 475 — equal» on 2026-09-12 11:12 UTC, «k short» when they part -->
 
 **Shipped 2026-09-12 — the first host of #233 whose transport answers under
 the permitted token, and it became an adapter the same morning.** Measured
@@ -108,3 +111,13 @@ Greek script, `en` otherwise; a reading, not a field.
   card and its own dated read (#233, lot 3).
 - **No configuration.** A user with a URL from this host can hand it to
   `cover-letter`; the page is served to the plugin's client.
+
+## The tab of 2026-12-10
+
+Our client gets a 403 since 2026-12-10 (#2258); the rules allow the path. Q40, decided on 2026-12-10, allows the browser
+route when a tab displays the list without a visible challenge, and it did at first look.
+
+**The recipe.** Open `/jobs/`, read the twenty cards, go on with the page's own pagination, open the adverts the user wants. If a
+challenge shows one day, stop and click nothing.
+
+- The sitemap that `cypruswork.py` reads is refused to our client too; the tab reads the listing, not the sitemap.

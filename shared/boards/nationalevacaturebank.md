@@ -9,6 +9,26 @@
 <!-- countries: NL -->
 <!-- content: measured · **89 733 distinct advertisement uuids in the declared sitemap (`/cdn/sitemaps/vacature.xml` → `vacature-1.xml` 50 000 + `vacature-2.xml` 39 733, no `<lastmod>` per entry) — and of 40 drawn at random, 24 served with an open `validThrough`, 12 answered 410 Gone, 4 answered 404: the file lists what has left the board**; `nationalevacaturebank.py sitemap` 15:29 UTC, the sample 15:30–15:31 UTC; the site states no figure by HTTP (its «88.909 banen» is rendered in a tab from the API behind the refused search, 13:07 UTC) · 2026-09-13 -->
 <!-- witness: a sample of pages, not a figure — `--sample K` opens K advertisements spread over the files and prints served-open / 410 / 404 / other, because the site's only stated count lives behind a search its rules refuse to `*` and the sitemap's count is the archive plus the live; the two figures (89 733 and «88.909») are 824 apart and neither is corrected · 2026-09-13 -->
+<!-- terms: forbids-automation · the rules of conduct of DPG Media · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the rules of conduct of DPG Media:
+
+> «Geen middelen gebruiken voor het zoeken of indexeren van (delen van) onze websites en apps, zoals o.m. robots of spiders.»
+
+In English: use no means to search or index our websites and apps, or parts of them, such as robots or spiders.
+
+<https://privacy.dpgmedia.nl/nl/document/terms-of-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+These terms cover every site of the DPG Media group.
+
+**Off by default.** Until the user writes `boards.nationalevacaturebank.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `nationalevacaturebank.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **The Netherlands' largest general board, DPG Media's — served to the
 declared client on every path read, its search refused in writing to
