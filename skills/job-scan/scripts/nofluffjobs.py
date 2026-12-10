@@ -19,8 +19,10 @@ page embeds (`<script id="serverApp-state" type="application/json">`): up to 20 
 a page whose links and state disagree is named and the run ends partial. The adverts shown are the
 site's selection, not a random one: **this sample says nothing of the adverts it does not show.**
 
-WHAT THE STATED TOTAL COUNTS. `totalCount` counts an advert once per place it names, while the
-pages show it once. The run line gives both what is emitted and that total, and never a ratio.
+WHAT THE STATED TOTAL COUNTS. `totalCount` counts an advert once per place it names, the remote
+label and each province included, while the page shows it once; the state's `divs` counts it once.
+Established 2026-12-10 on the 7 category pages that fit on one page: `totalCount` equalled the sum
+of the places, and `divs` the number of adverts, on all 7. The run line gives both.
 
 THE RECORD — FROM THE STATE: reference, title, employer, places, remote, category, seniority,
 salary when the site shows one, contract type, first posting and renewal dates. `salary_*` are None
@@ -145,7 +147,7 @@ def record(x):
 
 
 def served(page):
-    """`(records, totalCount)` of one page, or None where its state holds no list. The state's keys
+    """`(records, totalCount, divs)` of one page, or None where its state holds no list. The state's keys
     are hashes that change, so a list is known by what it holds: `postings` and `totalCount`, or the
     plain list of the «offers of the day»."""
     m = STATE.search(page or "")
@@ -155,15 +157,15 @@ def served(page):
         state = None
     if not isinstance(state, dict):
         return None
-    adverts, total, found = [], None, False
+    adverts, total, shown, found = [], None, None, False
     for v in state.values():
         if isinstance(v, dict) and isinstance(v.get("postings"), list) and "totalCount" in v:
-            found, total = True, v["totalCount"]
+            found, total, shown = True, v["totalCount"], v.get("divs")
             adverts += v["postings"]
         elif isinstance(v, list):
             adverts += v
     adverts = [x for x in adverts if isinstance(x, dict) and x.get("url") and (x.get("reference") or x.get("id"))]
-    return ([record(x) for x in adverts], total) if found else None
+    return ([record(x) for x in adverts], total, shown) if found else None
 
 
 def cmd_list(a, get=None, today=None):
@@ -178,9 +180,8 @@ def cmd_list(a, get=None, today=None):
     cats = [c for c in dict.fromkeys(CATEGORY.findall(first)) if c not in NOT_LISTS]
     if not cats:
         note(f"{LIST}: links no category page — the markup changed; the sample is `/pl` alone")
-    total = head[1]
-    seen, emitted, repeats, old, undated, abroad, unpaid, unread, loose, empty = set(), 0, 0, 0, 0, 0, 0, [], 0, 0
-    stopped, read = False, 0
+    seen, unread, stopped = set(), [], False
+    emitted = repeats = old = undated = nowhere = unpaid = loose = empty = bare = read = 0
     for path in ["/pl"] + cats:
         if a.limit and emitted >= a.limit:
             stopped = True
@@ -212,17 +213,19 @@ def cmd_list(a, get=None, today=None):
                 old += 1
                 continue
             undated += rec["posted"] is None
-            abroad += rec["country"] is None
+            nowhere += rec["country"] is None
+            bare += not (rec["title"] and rec["employer"] and rec["place"])
             unpaid += rec["salary_currency"] is None
             print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
             emitted += 1
-    note(f"**sample {emitted}, the site's selection, of {total}; the rest under `Disallow: /api/`**. "
-         f"{read} page(s) read once each (`/pl` and {len(cats)} categories it links), first page only; {repeats} repeat(s) of an "
+    note(f"**sample {emitted}, the site's selection, of {head[1]}; the rest under `Disallow: /api/`**. "
+         f"That total is `/pl`'s `totalCount`, which counts an advert once per place; its `divs` counts {head[2]} adverts. "
+         f"{read} page(s) read of {1 + len(cats)} (`/pl` and the {len(cats)} categories it links), once each, first page only; {repeats} repeat(s) of an "
          f"advert already read, {old} first posted more than {a.max_age} days ago (set aside), {undated} undated, "
-         f"{abroad} with no single country established, {unpaid} with no salary shown, {empty} page(s) with an empty list, "
+         f"{nowhere} with no single country established, {unpaid} with no salary shown, {bare} with no title, employer or place, {empty} page(s) with an empty list, "
          f"{len(unread)} page(s) unread{': ' + ', '.join(unread) if unread else ''}, {loose} advert(s) in the links or the state "
-         f"but not both{f'; stopped by --limit {a.limit}' if stopped else ''}. The stated total is `/pl`'s `totalCount`.")
-    if unread or loose or not cats:
+         f"but not both{f'; stopped by --limit {a.limit}' if stopped else ''}.")
+    if unread or loose or bare or not cats:
         sys.exit(EXIT_PARTIAL)
 
 
