@@ -231,7 +231,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 20
+FLOOR = 21
 
 OWED = {"jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"]}     # what a sweep of this adapter cannot start without

@@ -35,6 +35,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 BASE = "https://www.sozialinfo.ch/arbeitsmarkt/stellenportal"
 # The links are RELATIVE and the trailing token is MIXED CASE. A lowercase-only
@@ -48,6 +49,15 @@ STATED = re.compile(r"(\d[\d' ]{0,6})\s*(?:Stellen|Angebote)", re.I)
 # #1398 T5 lot 5: what a `list` run must produce to count as working — measured LIVE on
 # 2026-12-07 06:12–06:16Z: title, url, ledger_id filled on every one of the 720 records it emitted.
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
+REFUSED = {"board": "sozialinfo", "host": "www.sozialinfo.ch", "by": "terms", "clause": "§ 2",
+           "says": "Ausdrücklich verboten ist der Einsatz von Tools, welche systematisch und automatisiert Inhalte der "
+                   "Sozialinfo-Website abrufen, indexieren und/oder übermitteln (z.B. sog. Spider, Crawler und andere "
+                   "automatisierte Tools).",
+           "means": "tools that systematically and automatically fetch, index or transmit the content of the website "
+                   "(spiders, crawlers and other automated tools) are expressly forbidden",
+           "at": "https://www.sozialinfo.ch/ueber-uns/rechtliche-hinweise/", "read": "2026-12-10"}
 
 
 def die(msg, code=2):
@@ -71,6 +81,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could
