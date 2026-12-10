@@ -604,7 +604,8 @@ class InfoPraca(unittest.TestCase):
     def test_titles_that_are_not_jobs_are_counted_apart_and_jobs_about_them_are_kept(self):
         out = ["Przetarg nieograniczony na dostawy", "Stypendium doktoranckie", "Szukam pracy jako kierowca",
                "Modelka - czat erotyczny"]
-        kept = ["Specjalista ds. przetargów", "Doradca ds. dotacji", "Szukamy kierowcy", "Opiekunka w Essex", "Grantobiorca"]
+        kept = ["Specjalista ds. przetargów", "Doradca ds. dotacji", "Szukamy kierowcy", "Opiekunka w Essex",
+                "Asystent ds. ofert (przetarg publiczny)"]
         code, recs, err, _ = self.run_list({1: page(*[card(i + 1, title=t) for i, t in enumerate(out + kept)])}, count=9)
         self.assertEqual([r["title"] for r in recs], kept)
         self.assertIn("1 by title (adult), 1 by title (grant), 1 by title (looking for work), 1 by title (tender)", err)
