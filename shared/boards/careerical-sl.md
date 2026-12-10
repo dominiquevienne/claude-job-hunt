@@ -151,6 +151,6 @@ here:** `jobsearchsl.com` is a blog, `www.sierraleonejob.com` refuses,
 
 ## Only what is open is emitted (#2168, #2169)
 
-On 2026-12-10, 8 of the 15 newest were open and 7 past their closing date, counted and not emitted.
+On 2026-12-10, 8 of the 15 read were open and 7 past their closing date, counted and not emitted.
 `--live` is kept for older calls and changes nothing. An advert past its closing date is counted and
 never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).

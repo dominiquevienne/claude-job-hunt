@@ -43,6 +43,5 @@ yet, so nothing here supports "per week".*
 
 ## Only what is open is emitted (#2168, #2169)
 
-No advert here states a closing date, so the 60-day limit applies under `--fetch`. On 2026-12-10 the
-15 newest were all within it. An advert past its closing date is counted and never emitted; with no
+No advert here states a closing date, so the 60-day limit applies under `--fetch`. On 2026-12-10 the 15 read were all within it. An advert past its closing date is counted and never emitted; with no
 closing date, it stops 60 days after its posting (`--max-age`).
