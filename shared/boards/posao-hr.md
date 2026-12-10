@@ -11,20 +11,19 @@
 
 ## Refused in writing by the publisher
 
-The publisher refuses automated access in its terms of use, article 10:
+The publisher refuses automated access in its terms of use, article 10, and sets a penalty for it:
 
-> «All users (registered or unregistered) are prohibited from using automated means of data processing (so-called data or web scraping, which includes any data extraction system, such as spiders, robots, harvesting bots, crawlers and others) without the prior written approval of the Company for: (i) collecting any user job advertisements from the Website»
+> «All users (registered or unregistered) are prohibited from using automated means of data processing (so-called data or web scraping, which includes any data extraction system, such as spiders, robots, harvesting bots, crawlers and others) without the prior written approval of the Company for: (i) collecting any user job advertisements from the Website, and/or (ii) collecting any other content on the Website, and/or (iii) unauthorized downloading and/or publication of user advertisements from the Website on other websites. If any user violates this obligation, the Company is authorized to demand a contractual penalty in the amount of EUR 5,000 against that user, and regardless of this, the Company is authorized to claim the full amount of damages due to the termination of an existing contract or if a new contract has not been concluded due to the violation.»
 
 <https://www.posao.hr/terms-of-use/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
 `allowed()` cannot see it.
 
-The same text sets a contractual penalty of 5 000 EUR.
+This is the publisher's own English text of its terms.
 
-**Off by default.** Until the user writes `boards.posao-hr.terms_acknowledged: true` in their own `config.yml`
-(`shared/setup.md` 5j), `posao_hr.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
-scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
-stands either way. What follows was measured before the
-sentence was found (#2273).
+**Off, and held.** The penalty is 5 000 euros against the user who breaks the clause, with damages on top. `posao_hr.py` sends nothing to
+this site, not even for `robots.txt`, and no tab is opened on it. The line `boards.posao-hr.terms_acknowledged: true` does not
+change that for now: the publisher sets a penalty of 5 000 euros against the user, and this plugin keeps the board off while its maintainer decides what to do about it. The scan report names the board as not read, with the clause. What follows was measured
+before the sentence was found (#2273).
 
 **Shipped 2026-12-07 for #1445.** Measured 17:25–17:40 UTC by the declared
 client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):

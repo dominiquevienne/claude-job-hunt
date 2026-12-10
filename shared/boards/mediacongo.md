@@ -5,6 +5,7 @@
 <!-- hosts: www.mediacongo.net -->
 <!-- script: mediacongo.py -->
 <!-- countries: CD -->
+<!-- terms-read: personal-use · https://www.mediacongo.net/conditions_generales.html · 2026-12-10 -->
 <!-- content: measured · **`mediacongo.py list`, 2026-12-10 07:59:07–08:01:19Z (one run after the other for the three boards of the 60-day cut), exit 0: 3 pages, 67 distinct, 0 posted more than 60 days ago, 67 emitted.** **`mediacongo.py list`, 2026-12-09 20:54:03–20:54:23Z, exit 0: 3 pages, 74 distinct, newest id 45397, 18 consultancies; set aside: 1 advert pinned inside an HTML comment, 0 short job rows; 74 emitted (#1993 «Done when»: the number set aside is printed).** **`mediacongo.py list`, 2026-12-09 18:19:35–18:19:56Z, exit 0: `emplois.html` and `emplois-search--tri-offres_recentes-page-2/3.html`, 3 pages read, 0 unread; 74 distinct adverts `emploi-societe-<id>_…html`, newest id 45397, posted 2026-10-14 → 2026-12-09; 18 titled as a consultancy; 74 emitted.** Earlier measurement (#1993): `/` 200, 73 541 B, 16:07:13Z; `/emplois.html` 200, 63 344 B, 16:07:50Z, Claude-User, no challenge marker, no JSON-LD · 2026-12-10 -->
 <!-- witness: none — the site states no total; the pager writes pages 1–3 · 2026-12-10 -->
 

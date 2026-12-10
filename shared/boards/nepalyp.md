@@ -7,6 +7,24 @@
 <!-- countries: NP -->
 <!-- content: measured · **`nepalyp.py list`, 2026-12-09 21:13:42–21:13:45Z, exit 0: 2 pages by rel="next", 0 unread; 40 distinct, 0 repeated, 0 unread cards; 30 set aside as older than 60 days; by poster account, all read: Kantipurjob.com 40 (1 account); 10 emitted, the page states «We found 40 job offers».** Earlier measurement (#2019, ab): `/jobs` 200, 21 206 B, 17:37:16Z; `/jobs/all` 200, 36 651 B, 17:38:08Z; Claude-User, no challenge · 2026-12-09 -->
 <!-- witness: the board's own «We found 40 job offers» — equal · 2026-12-09 -->
+<!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what users must not do:
+
+> «access Nepal Business Directory Website through any automated means (including, without limitation, through the use of scripts or webcrawlers)»
+
+<https://www.nepalyp.com/terms-of-use>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The same text admits search engines only, and the normal web interface only.
+
+**Off by default.** Until the user writes `boards.nepalyp.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `nepalyp.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **What it is:** the jobs board of Nepal Yellow Pages, a business directory.
 

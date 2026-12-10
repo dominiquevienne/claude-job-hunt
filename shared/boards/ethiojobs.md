@@ -5,6 +5,7 @@
 <!-- hosts: ethiojobs.net -->
 <!-- script: ethiojobs.py -->
 <!-- countries: ET -->
+<!-- terms-read: none-found · https://ethiojobs.net/ · 2026-12-10 -->
 <!-- content: measured · **`ethiojobs.py list`, 2026-12-09 16:25:58–16:30:02Z, exit 0: 122 pages of 122 (`pageProps.jobs.meta.lastPage`), 0 unread, 1 458 distinct read, 0 repeated, 0 past `date_expiry`, 1 458 emitted against `meta.total` 1458 — equal.** ab's measurement of 15:45:42Z is kept below (its `last_page`/`per_page` are the names in the `initialState` copy; `pageProps.jobs.meta` names them `lastPage`/`itemsPerPage`). · 2026-12-09 -->
 <!-- witness: the board's own `meta.total` (1458) · 2026-12-09 -->
 

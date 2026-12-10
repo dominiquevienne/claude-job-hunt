@@ -5,6 +5,7 @@
 <!-- hosts: simoon-cv.com -->
 <!-- script: simooncv.py -->
 <!-- countries: BF -->
+<!-- terms-read: no-clause · https://simoon-cv.com/legal · 2026-12-10 -->
 <!-- content: measured · **200 served of 1304 stated** — `simooncv.py jobs --pays burkina-faso`, 2026-12-09 16:02:20–16:02:38Z, exit 0: 200 distinct, 200 emitted, 0 unreadable, 0 without a date; Ouagadougou 130, AFRIQUE, Burkina Faso 26. A DECLARED SAMPLE: the other 1104 are behind `Disallow: /api/`, never asked, and which 200 is not established · 2026-12-09 -->
 <!-- witness: the page's own «1304 offres en ligne actuellement» (`totalOffres`), against the 200 it serves · 2026-12-09 -->
 

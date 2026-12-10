@@ -56,6 +56,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "sociumjob.com"
@@ -72,6 +73,18 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "sociumjob", "host": "sociumjob.com", "by": "terms",
+           "clause": "article 5 «Propriété intellectuelle et intégrité du Site»",
+           "says": "Utiliser des logiciels ou procédés manuels pour copier nos pages web ou pour enregistrer ou "
+                   "collecter les informations sur ces pages sans le consentement exprès préalable et écrit de la "
+                   "Société",
+           "means": "using software or manual processes to copy the site's web pages, or to record or collect the "
+                    "information on them, without the company's prior written consent",
+           "note": "it names software that copies pages or collects what is on them, not robots by that word; "
+                   "another line of the same article limits repeated and systematic extraction only beyond normal private use",
+           "at": "https://sociumjob.com/pages/cgu", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -82,6 +95,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

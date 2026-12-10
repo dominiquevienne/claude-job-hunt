@@ -5,6 +5,7 @@
 <!-- hosts: jobzambia.com -->
 <!-- script: jobzambia.py -->
 <!-- countries: ZM -->
+<!-- terms-read: personal-use · https://jobzambia.com/terms-of-website-use/ · 2026-12-10 -->
 <!-- content: measured · 45 advertisements in `job_listing-sitemap.xml`, raw 45 / distinct 45, 0 duplicates · 2026-09-05T11:48Z -->
 <!-- witness: none found — no site-served counter; the homepage facet is not exhaustive -->
 <!-- hosts-source: named by a "best job sites in Zambia" listing; no hostname composed · 2026-09-04 -->

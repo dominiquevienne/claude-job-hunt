@@ -41,6 +41,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -65,6 +66,18 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "pay", "place"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "superjob", "host": "www.superjob.ru", "by": "terms", "clause": "«Лицензиат не вправе»",
+           "says": "использовать при работе с Пользовательской версией Базы данных SuperJob автоматизированные программные "
+                   "средства любого происхождения для доступа к ней за пределами прав, предоставленных по настоящему "
+                   "Лицензионному соглашению, в том числе осуществлять действия по несанкционированному извлечению Базы "
+                   "данных SuperJob, используя внешне применяемое программное обеспечение",
+           "means": "the licensee may not use automated software of any origin to access the user version of the SuperJob "
+                   "database beyond the rights this licence grants, nor extract the SuperJob database without authorisation "
+                   "with external software",
+           "note": "the same text grants a registered job seeker the right to extract adverts for their own search, naming SuperJob; this plugin reads without an account, so the doubt is read prudently",
+           "at": "https://www.superjob.ru/info/applicant_oferta.html", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -75,6 +88,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

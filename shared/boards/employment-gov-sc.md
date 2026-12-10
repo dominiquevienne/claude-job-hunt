@@ -5,6 +5,7 @@
 <!-- hosts: www.employment.gov.sc -->
 <!-- script: employmentgovsc.py -->
 <!-- countries: SC -->
+<!-- terms-read: none-found · https://www.employment.gov.sc/ · 2026-12-10 -->
 <!-- content: measured · **the week's document read by the declared client, 2026-09-21 14:2x–14:4x UTC, the guard on the exact path, two reads of the page and one of the document: `/job-opportunities/national-vacancies` 200 ×2 (34 169 / 34 240 B, md5 2be626f4ed64 / 8d3959a869db — a rendered element moves) is a download category with ONE item and no HTML list; its `/download` answers 200 `application/pdf`, 387 382 B, md5 9d0146be3c05, `attachment; filename="Weekly Vacancy List - 15th to 21st September 2026 .pdf"; modification-date="Tue, 15 Sep 2026 08:34:02 +0400"`. The PDF is read IN MEMORY and never written to disk: 13 pages of text, **209 bulleted vacancies, 85 employers, 7 sectors**, 41 lines that are none of those. The layout is the structure — a sector at the left margin, an employer centred, a bulleted vacancy, its wrapped second line, and a contact column that is read only to be withheld. Nothing anywhere states a count. Exercised: `jobs --country-code SC` → **209 emitted, «the page and the document state no count» said, 209 records naming what was dropped** · 2026-09-21 -->
 <!-- witness: none — neither the page nor the document states a count; `employmentgovsc.py jobs` prints the pages read, the vacancies, the employers and the sectors · 2026-09-21 -->
 <!-- route: http · 209 · 2026-09-21 -->

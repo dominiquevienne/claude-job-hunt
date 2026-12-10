@@ -5,6 +5,7 @@
 <!-- hosts: jobscar.info, www.jobscar.info -->
 <!-- script: jobscar.py -->
 <!-- countries: CF -->
+<!-- terms-read: none-found · https://jobscar.info/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1537): the Yoast index carries two `jobs` members, `jobs-sitemap.xml` (1000) and `jobs-sitemap2.xml` (336) — 1336 `/jobs/<slug>/` addresses with lastmods from 2025-03 to today: an archive. `/jobs/` is a 404, the front paginates to `/page/134/` mixing jobs and blog posts, the REST API does not expose the type. Each job page carries a `JobPosting` with `validThrough`. `jobscar.py list` keeps the job addresses whose lastmod falls inside a declared 60-day window (133 of 1336; 1203 before it are counted as unseen), reads each page's `JobPosting` and emits the open ones: run of 13:24–13:27 UTC — 133 pages read, 1 empty `JobPosting` (`{"@type": "JobPosting"}` alone, not emitted), 120 closed, 12 open emitted. The front page's own widget showed 11 offers the same hour. Description scrubbed of e-mails and numbers. Rules 439 B: WooCommerce paths, `add-to-cart`, `/wp-admin/` refused** · 2026-12-07 -->
 <!-- witness: none stated — the adapter names, per run, the addresses inside and before the window, the pages read, the empty and the closed postings, and the open ones emitted · 2026-12-07 -->
 **Shipped 2026-12-07 for #1537.** Measured 13:20–13:27 UTC by the declared

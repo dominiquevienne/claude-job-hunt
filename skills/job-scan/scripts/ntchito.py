@@ -62,6 +62,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _robots                                                  # noqa: E402
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _provenance                                              # noqa: E402
 from _withheld import withheld_a_contact                        # noqa: E402
 
@@ -124,6 +125,13 @@ def application_reaches_a_person(rec):
                         (not re.match(r"https?://", v, re.I) and bool(ADDRESS.search(v))))
 
 
+REFUSED = {"board": "ntchito", "host": "ntchito.com", "by": "terms",
+           "clause": "§ 4.2.4",
+           "says": "Using automated systems, bots, scrapers, or other technological means to access, collect, or "
+                   "harvest data from the Platform without our express written permission",
+           "at": "https://ntchito.com/terms-of-service/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"[ntchito] {msg}", file=sys.stderr)
     sys.exit(code)
@@ -134,6 +142,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     v = _robots.allowed(parts.netloc, parts.path or "/")
     if v.get("allowed") is False:

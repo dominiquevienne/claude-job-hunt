@@ -40,6 +40,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -65,6 +66,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "myjobs-ge", "host": "myjobs.ge", "by": "terms", "clause": "article 19",
+           "says": "აკრძალვა ვრცელდება მონაცემთა შეგროვების ნებისმიერ მეთოდზე, რაც მოიცავს, მაგრამ არ შემოიფარგლება: "
+                   "ნებისმიერი სახის რობოტის (robot), ვებ-ობობას (spider), სკრეპერის (scraper), ქროულერის (crawler) ან სხვა "
+                   "ავტომატური მოწყობილობის, ალგორითმისა თუ პროგრამის გამოყენებას მონაცემების მოსაპოვებლად (Data Scraping / "
+                   "Web Crawling / Data Extraction).",
+           "means": "the prohibition covers any method of collecting data, including but not limited to any robot, spider, "
+                   "scraper, crawler or other automatic device, algorithm or program used to obtain data",
+           "at": "https://auth.tnet.ge/ka/rules", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -75,6 +86,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

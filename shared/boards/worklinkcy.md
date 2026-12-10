@@ -11,6 +11,22 @@
 
 <!-- content: measured · **`/tr/jobs` (200, 357 323 B, md5 bd546ef2f6ab / 1faa6d672fd0 — a rendered element moves) lists ads as `/tr/jobs/<slug>` (10 distinct on the first page), a pager `?page=2`, `?page=3`, and a feed `/tr/feed/jobs`; no count stated, no JobPosting; `_robots.allowed('www.worklinkcy.com','/tr/jobs')` → open, certain** · 2026-09-18 -->
 <!-- witness: none — the list states no count · 2026-09-18 -->
+<!-- terms: forbids-automation · § 3 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3:
+
+> «Using automated tools to extract data.»
+
+<https://www.worklinkcy.com/disclaimer-legal-notice>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.worklinkcy.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `worklinkcy.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **2026-12-10 (#2163): the site was redone.** Addresses lost their language (`/jobs/<slug>`, `/jobs?page=N`,
 `/feed/jobs`) and the pager, clamped on 2026-10-01, now advances. Live run at 08:20Z: 32 adverts over 3 pages,

@@ -20,7 +20,8 @@ it reads as it always did. A script that serves such a board declares the clause
 
 `checked_run.py` keeps both sentences and its `disclaimers` command gives them to the scan report.
 `<board>` is the card's name, the one `boards:` uses. An adapter that serves several cards adds
-`"boards": {"<host>": "<card>"}` and passes the host it asks. `"held": "<why>"` keeps a board off
+`"boards": {"<host>": "<card>"}` and passes the host it asks; `"words": {"<host>": {"says": …, "at": …}}` when
+a host writes its own sentence, so that the stop and the warning both quote that one. `"held": "<why>"` keeps a board off
 whatever the user writes, while a question about its terms is open with the owner. `override_robots` is not this key: it is
 for a `Disallow` that a machine reads (§5h).
 
@@ -73,7 +74,7 @@ def quoted(r):
 
 def of(r, host):
     """`r` as it reads for the card of `host`, when one adapter serves several."""
-    return dict(r, host=host, board=r["boards"][host]) if host in r.get("boards", {}) else r
+    return {**r, **r.get("words", {}).get(host, {}), "host": host, "board": r["boards"][host]} if host in r.get("boards", {}) else r
 
 
 def answer(r):

@@ -64,6 +64,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs as sitemap_locs, maybe_gunzip
 from _ua import UA
 from _zero import empty_first_page
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 # **Two hosts, one stack, one hand-written refusal each** (#233, lot 8: the
@@ -96,6 +97,11 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 
+REFUSED = {"board": "foundit-ph", "host": "www.foundit.com.ph", "by": "terms", "clause": "the list of what users must not do",
+           "says": "Use any data mining, robots or similar data gathering or extraction methods.",
+           "at": "https://www.foundit.com.ph/info/terms-of-use", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -107,6 +113,8 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    if parts.netloc in ("www.foundit.com.ph", "foundit.com.ph"):      # the clause is the Philippine site's; the Gulf's terms have none
+        _refusal.stop(REFUSED)
     path = full_path(parts)
     if parts.netloc in HOSTS and any(path.startswith(p) for p in NEVER):
         # **Not a rules verdict — a promise.** The rules permit these to

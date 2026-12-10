@@ -5,6 +5,7 @@
 <!-- hosts: zambiajobalerts.com -->
 <!-- script: zambiajobalerts.py -->
 <!-- countries: ZM -->
+<!-- terms-read: personal-use · https://zambiajobalerts.com/terms/ · 2026-12-10 -->
 <!-- content: measured · **`zambiajobalerts.py list` (default sample), 2026-12-10 07:36:27–07:39:54Z, exit 0: 5 list pages of 1 436; 100 adverts listed, 99 opened, 0 unread; 96 emitted, 0 archived, 3 closed by the date in their own text, 1 tender set aside.** Of the 96, 52 state no closing date that reads, 33 of them have no text, and 16 have a board date exactly 30 days after the posting · 2026-12-10 -->
 <!-- witness: none — the board states no number of open adverts; its pager names 1 436 pages of 20 cards, archive included · 2026-12-10 -->
 

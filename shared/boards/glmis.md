@@ -6,6 +6,7 @@
 <!-- hosts-source: NOT composed, and the provenance is weaker than usual — see below · 2026-09-07 -->
 <!-- script: glmis.py -->
 <!-- countries: GH -->
+<!-- terms-read: none-found · https://www.glmis.gov.gh/ · 2026-12-10 -->
 <!-- content: measured · **10 advertisements, and the adapter itself calls it a suspected cap** — the unfiltered listing returns exactly ten and so does `jobTypeId=1`, and the site has no pagination · 2026-09-08 -->
 <!-- witness: none found — the page states no total, and the id range is evidence of more rather than a count of them · 2026-09-07 -->
 
