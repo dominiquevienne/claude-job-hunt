@@ -15,6 +15,20 @@ relays a large part of the public ones. Server-rendered.
 list, its pager and the adverts are allowed. The search is never asked, nor
 `recruit.ledigajobb.se` (the employers' side), nor any apply link.
 
+**Terms of use:** <https://ledigajobb.se/anvandningsvillkor>, § 8, read 2026-12-10 13:28:03Z. The user promises never to:
+
+> «På något sätt, manuellt eller automatiskt via exempelvis bots/crawlers, granska eller samla information om Ledigajobb.se-tjänsten
+> i syfte att reproducera Tjänsten eller skapa en ny eller liknande tjänst baserat på Tjänsten.»
+
+In English: in any way, by hand or automatically, for example with bots or crawlers, examine or collect information about the
+service **in order to reproduce it or to create a new or similar service based on it**.
+
+**The reading applied** (`shared/reading-terms.md`): the whole prohibition hangs on that purpose, and it covers reading by hand as
+well. It is a clause against building a competing service, not against the means, and one person's own job search does not
+serve that purpose. It restricts what is kept: the record holds the fields named here and never the advert's text, and nothing
+is republished. Whoever reads the clause otherwise can contest it from the quotation above. Nothing in the terms speaks of AI
+models.
+
 **The route:** `/lediga-jobb`, 50 cards a page, and `/lediga-jobb/<n>` up to the last page the pager
 names. The whole walk took 26 minutes at 2 s a request. `--pages N` and `--limit N` stop it earlier,
 and the run line says so. New adverts push cards down during the walk: they come back as repeats and

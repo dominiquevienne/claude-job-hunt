@@ -7,6 +7,7 @@ advert page is opened only on request, for its closing day and its link to anoth
 THE RULES (#2025): one group, `*`, refusing `/sok?*`, `/jobb-red/*` and `/cdn-cgi/`. The list, its
 pager and the adverts are allowed; every URL is guarded with `agents=("claude-user",)`. The search
 (`/sok?`) is never asked.
+The terms (§ 8) forbid collecting, by hand or by bots, in order to copy the service: quoted, dated and read on the card.
 
 THE ROUTE
 
