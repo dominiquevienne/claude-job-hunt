@@ -59,3 +59,8 @@ page**, and the fourteen `/offerte-lavoro` links are the obvious next reading.
 
 **Not Hosco (#1001)**: a distinct Italian board on its own host.
 
+## Repaired after the health check (2026-12-10)
+
+The JSON-LD writes its text escaped («Housekeeping &amp; Pulizie»), and 3 of 14 rows carried the
+entities as they stood (#2233). Title, employer, place and region are now decoded: 0 of 15 on the
+run of 2026-12-10.

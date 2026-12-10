@@ -205,7 +205,9 @@ def cmd_jobs(a, get=fetch, today=None):
     recs, rep = walk(get, today, a.limit)
     for r in recs:
         print(json.dumps(r, ensure_ascii=False))
-    head = "0 open today" if not recs else f"{len(recs)} open offer(s) emitted"
+    # `checked_run.py` takes a zero for the board's state only with the number of adverts read beside it
+    read = rep["read"] - rep["unreadable"]
+    head = f"0 open today among the {read} read" if not recs else f"{len(recs)} open offer(s) emitted"
     note(f"{head}. The list states {rep['stated']} offers registered (every date); {rep['pages']} "
          f"page(s), {rep['read']} card(s) read: {rep['expired']} past their deadline, "
          f"{rep['undated']} without a readable deadline (not emitted), {rep['unreadable']} unreadable"

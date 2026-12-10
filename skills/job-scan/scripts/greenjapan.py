@@ -6,7 +6,11 @@
 
 THE SITEMAP IS THE ROUTE, THE SEARCH PAGE'S COUNT IS THE SECOND SOURCE
 
-`sitemap.xml` is an index of a handful of children; `sitemap/jobs.xml` holds
+`sitemap/jobs.xml` is declared by `robots.txt` itself (nineteen `Sitemap:`
+lines on 2026-12-10, this one first) and is read directly. **The index
+`/sitemap.xml` this file used to go through answers 404 since that day at the
+latest; the job file never moved** — 27 167 `<loc>` on 2026-12-10 08:20 UTC,
+equal to the search page's count. It holds
 the advertisements — 28 284 `<loc>` of the shape `/company/<company>/job/<id>`
 on 2026-09-12 09:34 UTC, all distinct, **no `<lastmod>` at all** (nothing to
 filter on; `--since` does not exist here for that reason). The search page
@@ -51,7 +55,6 @@ from _zero import empty_first_page
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://www.green-japan.com"
-INDEX = BASE + "/sitemap.xml"
 JOBS = BASE + "/sitemap/jobs.xml"
 SEARCH = BASE + "/search"
 AD_RE = re.compile(r"^https://www\.green-japan\.com/company/(\d+)/job/(\d+)/?$")
@@ -130,15 +133,10 @@ def site_count(body):
 
 
 def cmd_sitemap(a):
-    code, body = get(INDEX)
-    if code != 200:
-        die(f"{INDEX}: HTTP {code}", EXIT_PARTIAL)
-    children = sitemap_locs(body)
-    if JOBS not in children:
-        die(f"{INDEX} declares {len(children)} children and not {JOBS} — the job file moved; read the index before believing a zero.", EXIT_PARTIAL)
     code, xml = get(JOBS)
     if code != 200:
-        die(f"{JOBS}: HTTP {code}", EXIT_PARTIAL)
+        die(f"{JOBS}: HTTP {code} — the job file did not answer at the address `robots.txt` declared on 2026-12-10; "
+            f"read the `Sitemap:` lines of {BASE}/robots.txt for where it is now.", EXIT_PARTIAL)
     raw, unmatched, rows, seen = 0, 0, [], set()
     for loc in sitemap_locs(xml):
         raw += 1
@@ -167,10 +165,14 @@ def cmd_sitemap(a):
         note(f"{SEARCH} states no count this run (HTTP {code}) — no second source.")
         return
     n, gap = th(len(rows)), th(abs(stated - len(rows)))
-    if stated == len(rows):
-        note(f"{n} emitted, site states {th(stated)} on {SEARCH} — equal.")
+    if a.limit and a.limit < len(rows):
+        n = f"{th(a.limit)} emitted by request (--limit) of {n} read"
     else:
-        note(f"{n} emitted, site states {th(stated)} on {SEARCH} — {gap} "
+        n += " emitted"
+    if stated == len(rows):
+        note(f"{n}, site states {th(stated)} on {SEARCH} — equal.")
+    else:
+        note(f"{n}, site states {th(stated)} on {SEARCH} — {gap} "
              + ("short" if stated > len(rows) else "more in the sitemap than the site states")
              + "; the sitemap and the search index are two views of one store.")
 
@@ -235,7 +237,7 @@ def cmd_ad(a):
 def main():
     p = argparse.ArgumentParser(description="Green — Japan's IT/Web board, through the job sitemap it declares and the JSON-LD its pages carry.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("sitemap", help="distinct advertisement ids — 2 requests, 3 with the search page's count")
+    s = sub.add_parser("sitemap", help="distinct advertisement ids — 1 request, 2 with the search page's count")
     s.add_argument("--limit", type=int)
     s.add_argument("--no-site-total", action="store_true")
     s.set_defaults(fn=cmd_sitemap)

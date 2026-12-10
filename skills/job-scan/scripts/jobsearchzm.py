@@ -32,13 +32,12 @@ an ld+json block on another board — there it raised, here it just looks wrong.
 WHAT IT DOES NOT DO
 
 **It writes nothing to disk**, like every adapter here. And it does not treat a
-missing `validThrough` as expired: `--live` keeps what carries no end date,
-because *absent* is not *past*.
+missing `validThrough` as expired, because *absent* is not *past*: an advert
+with no end date is kept up to 60 days after its posting (`--max-age`, #2169).
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime
 import html as html_mod
 import json
 import re
@@ -50,6 +49,7 @@ import urllib.request
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BASE = "https://jobsearchzm.com"
@@ -212,8 +212,8 @@ def cmd_list(a):
                          ensure_ascii=False, indent=1))
         return
 
-    today = datetime.date.today().isoformat()
-    kept, broken, expired = [], [], 0
+    kept, broken = [], []
+    opened = Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for u, d in rows:
         code, page = get(u)
         if code != 200:
@@ -225,23 +225,21 @@ def cmd_list(a):
             continue
         c = card(u, d, posting)
         # Absent is not past: an advertisement with no end date is kept.
-        if a.live and c["valid_through"] and c["valid_through"] < today:
-            expired += 1
+        if not opened.keep(c["valid_through"], c["posted"]):
             continue
         kept.append(c)
 
     if broken:
         note(f"{len(broken)} unreadable: "
              + "; ".join(f"{slug_of(u)} ({w})" for u, w in broken[:5]))
-    if a.live:
-        note(f"{expired} dropped on a past `validThrough`; those without one "
-             f"are kept.")
+    note(f"{len(kept)} emitted; {opened.said()}")
     print(json.dumps({"source": "jobsearchzm", "country": "ZM",
                       "sitemap_entries": raw, "read": len(kept) + len(broken),
                       "kept": len(kept), "unreadable": len(broken),
-                      "expired_dropped": expired if a.live else None,
+                      "expired_dropped": opened.closed,
+                      "no_closing_date_too_old": opened.old,
                       "ads": kept}, ensure_ascii=False, indent=1))
-    if broken and not kept:
+    if broken and not (kept or opened.closed or opened.old):
         sys.exit(EXIT_BROKEN)
     if broken:
         sys.exit(EXIT_PARTIAL)
@@ -272,11 +270,12 @@ def main():
                     help="filters on the sitemap's own <lastmod>; no page is "
                          "opened for it")
     li.add_argument("--live", action="store_true",
-                    help="needs --fetch: drops a past `validThrough`, keeps "
-                         "an absent one")
+                    help="kept so that an older call still runs: since #2168 an "
+                         "advertisement past its closing date is never emitted")
     li.add_argument("--fetch", action="store_true",
                     help="open each page for its fields")
     li.add_argument("--limit", type=int)
+    add_max_age(li)
     li.set_defaults(func=cmd_list)
 
     ad = sub.add_parser("ad", help="one advertisement by slug")

@@ -57,3 +57,5 @@ python3 skills/job-scan/scripts/staffpoint.py ad --url https://www.staffpoint.fi
 Exit codes: 0 all read · 3 the ad is gone · 6 the page no longer lists as it
 did, or a call without its count (a changed page, never an empty market) ·
 7 a refused path. No key, no browser, no login.
+
+**Cache, 2026-12-10:** the list came from the origin; one script of the site was 25.5 h old. No stale list established.

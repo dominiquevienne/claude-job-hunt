@@ -16,6 +16,11 @@ alone pages the same twenty. **No key, no cookie, no browser.** Plain HTML:
 the page's JSON-LD is malformed (raw newlines inside a string) and is not
 read.
 
+**TWO TEMPLATES, 2026-12-10 (#2162).** Venezuela and Argentina now serve another page — twelve cards,
+`oferta-card-grid`, addresses without `.html`, pages counted from 1 — while Guatemala still serves the
+one described above. The front is not asked which: each answer is read by what it carries. The other ten
+fronts were not reread that day.
+
 THE AD PAGE is `<h4>Label</h4> value` pairs inside `article.trabajo`:
 Empresa (a link to the employer's page), Descripción de la Empresa,
 Estado, Localidad, Tipo de Contratación, Descripción de la Plaza, Mínimo
@@ -81,12 +86,18 @@ HOSTS = {
 
 PAGE_SIZE = 20
 DEFAULT_PAGES = 10
-AD_RE = re.compile(r"^https?://([a-z0-9.-]+)/(empleo-en_[^/?#]+-(\d+)\.html)$")
+AD_RE = re.compile(r"^https?://([a-z0-9.-]+)/(empleo-en_[^/?#]+-(\d+)(?:\.html)?)$")
 CARD_RE = re.compile(r'<div class="item-(?:normal|destacado)(?: item-last)?">(.*?)</ul>\s*</div>', re.S)   # the twentieth card is `item-normal item-last`
 LINK_RE = re.compile(r'<h3[^>]*>\s*<a\s+href="(empleo-en_[^"]+-(\d+)\.html)"\s*>(.*?)<i\b', re.S)
 LOC_RE = re.compile(r'<li class="text-primary">\s*Ubicaci(?:&oacute;|ó)n:\s*(.*?)\s*\|\s*Estado\s*:\s*(.*?)\s*</li>', re.S)
 EXC_RE = re.compile(r'<li>(?!\s*<)(.*?)</li>', re.S)
 DATE_RE = re.compile(r'Publicaci(?:&oacute;|ó)n:\s*(\d{2})/(\d{2})/(\d{4})\s*-\s*Salario:\s*(.*?)\s*</li>', re.S)
+# The template of 2026-12-10 (#2162), served on some fronts while others keep the one above:
+NEW_CARD = '<div class="oferta-card-grid">'
+NEW_LINK_RE = re.compile(r'<a\s+href="/(empleo-en_[^"/?#]+-(\d+))"[^>]*>(.*?)</a>', re.S)
+NEW_META_RE = re.compile(r'<li class="nav-item">(.*?)</li>', re.S)
+NEW_TEXT_RE = re.compile(r'<p class="oferta-card-descripcion[^"]*">(.*?)</p>', re.S)
+NEW_FIELD_RE = re.compile(r'<h2[^>]*>(.*?)</h2>\s*<p[^>]*>(.*?)</p>', re.S)
 STATED_RE = re.compile(r'Empleos\s+\d[\d,.]*\s+a\s+\d[\d,.]*\s+de\s+([\d,.]+)')
 TENEMOS_RE = re.compile(r'Tenemos\s*<strong>\s*([\d,.]+)\s*ofertas')
 H4_RE = re.compile(r'<h4[^>]*>(.*?)</h4>(.*?)(?=<h4|<div class="row">\s*<div class="col-xs-12 aplicar)', re.S)
@@ -216,6 +227,30 @@ def cards(body, host, country):
     return out
 
 
+def new_cards(body, host, country):
+    """The cards of the template of 2026-12-10. It prints no state («Estado») on a card: `region` is None."""
+    out = []
+    for blk in (body or "").split(NEW_CARD)[1:]:
+        m = NEW_LINK_RE.search(blk)
+        if not m:
+            continue
+        path, ident, title = m.groups()
+        meta = [clean(re.sub(r"<svg\b.*?</svg>", "", x, flags=re.S)) for x in NEW_META_RE.findall(blk.split("</ul>")[0])]
+        posted = next((re.search(r"(\d{2})/(\d{2})/(\d{4})", x) for x in meta if x.startswith("Publicaci")), None)
+        pay = next((x.split(":", 1)[1] for x in meta if x.startswith("Salario:")), "")
+        place = [x for x in meta if x and not x.startswith(("Publicaci", "Salario:"))]
+        exc = NEW_TEXT_RE.search(blk)
+        out.append({
+            "source": "unmejorempleo", "country": country, "host": host, "ledger_id": f"unmejorempleo:{host}:{ident}", "id": ident,
+            "url": f"https://{host}/{path}", "title": redact(clean(title)) or None,
+            "location": redact(place[0]) if place else None, "region": None,
+            "posted": f"{posted.group(3)}-{posted.group(2)}-{posted.group(1)}" if posted else None,
+            "salary_text": salary(pay), "summary": redact(clean(exc.group(1))) or None if exc else None,
+            "featured": True if "Oferta destacada" in blk.split("<h2")[0] else None,
+        })
+    return out
+
+
 def cmd_hosts(a):
     for h, c in HOSTS.items():
         print(f"{h}\t{c}")
@@ -226,9 +261,10 @@ def cmd_list(a):
     if a.pages is not None and a.pages < 1:
         die("--pages must be at least 1 (or use --all).")
     limit_pages = None if a.all else (a.pages or DEFAULT_PAGES)
-    seen, emitted, page, site = set(), 0, 0, None
+    seen, emitted, page, site, recent = set(), 0, 0, None, 0
     while True:
-        url = f"https://{a.host}/empleos" + (f"?np={page}" if page else "")
+        # the older template counts its pages from 0, the one of 2026-12-10 from 1: its second page is `np=2`
+        url = f"https://{a.host}/empleos" + (f"?np={page + recent}" if page else "")
         code, body = request(url)
         if code != 200:
             die(f"{url}: HTTP {code}", EXIT_PARTIAL)
@@ -236,7 +272,8 @@ def cmd_list(a):
             site = stated(body)
             if site is None:
                 die(f"{url}: the page states no count — neither «Empleos A a B de N» nor «Tenemos N ofertas» ({len(body)} characters).", EXIT_PARTIAL)
-        rows = cards(body, a.host, country)
+        recent = int(NEW_CARD in body)
+        rows = (new_cards if recent else cards)(body, a.host, country)
         page += 1
         new = 0
         for r in rows:
@@ -287,12 +324,16 @@ def cmd_ad(a):
     if code != 200:
         die(f"{a.url}: HTTP {code}", EXIT_PARTIAL)
     art = re.search(r"<article class='trabajo'>(.*?)</article>", body, re.S) or re.search(r'<article class="trabajo">(.*?)</article>', body, re.S)
-    if not art:
+    if not art and NEW_FIELD_RE.search(body):   # the template of 2026-12-10: `<h2>label</h2><p>value</p>`
+        fields, h1_re = NEW_FIELD_RE.findall(body), r"<h1\b[^>]*>(.*?)</h1>"
+    elif art:
+        fields, h1_re = H4_RE.findall(art.group(1)), r"<h1>(.*?)</h1>"
+    else:
         die(f"{a.url}: no `article.trabajo` on the page — gone, or not the template this file reads.", EXIT_GONE)
-    h1 = re.search(r"<h1>(.*?)</h1>", body, re.S)
+    h1 = re.search(h1_re, body, re.S)
     r = {"source": "unmejorempleo", "country": country, "host": host, "ledger_id": f"unmejorempleo:{host}:{ident}", "id": ident,
          "url": a.url.strip(), "title": redact(clean(h1.group(1))) or None if h1 else None}
-    for label, value in H4_RE.findall(art.group(1)):
+    for label, value in fields:
         key = LABELS.get(fold(label))
         if not key:
             continue

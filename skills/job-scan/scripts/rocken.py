@@ -197,8 +197,15 @@ def card(url, ident, category, page):
     return row
 
 
+def closed_rule(url):
+    """The rule that refuses `url` in writing, or None. Asked before page 2, so that page 1 is not lost with it (#2165)."""
+    parts = urllib.parse.urlsplit(url)
+    a = robots_allowed(parts.netloc, full_path(parts))
+    return (a.get("rule") or "?") if a["allowed"] is False else None
+
+
 def listing(pages, limit):
-    """Walk the paginated listing. Returns (rows, read, anchor, raw, dups)."""
+    """Walk the paginated listing. Returns (rows, read, anchor, raw, dups, rule that stopped it)."""
     code, body = get(LIST)
     if code != 200:
         die(f"{LIST}: HTTP {code}")
@@ -212,9 +219,12 @@ def listing(pages, limit):
         note(f"the board declares {anchor} open positions, and cites {last} "
              f"pages. This count is the site's, not ours.")
 
-    seen, rows, raw, dups, read, n = {}, [], 0, [], 0, 1
+    seen, rows, raw, dups, read, n, rule = {}, [], 0, [], 0, 1, None
     while n <= (pages or last):
         if n > 1:
+            rule = closed_rule(PAGE % n)
+            if rule:
+                break
             code, body = get(PAGE % n)
             if code != 200:
                 note(f"page {n}: HTTP {code} — stopping, {read} pages read")
@@ -248,7 +258,7 @@ def listing(pages, limit):
         n += 1
         if limit and len(rows) >= limit:
             break
-    return rows, read, anchor, raw, dups
+    return rows, read, anchor, raw, dups, rule
 
 
 def cmd_list(a):
@@ -257,7 +267,7 @@ def cmd_list(a):
             "ends in `DDMMYY` and it matched `datePosted` on ONE advertisement "
             "— one is not a rule, so it is not used as a date.", EXIT_UNKNOWN)
 
-    rows, read, anchor, raw, dups = listing(a.pages, a.limit)
+    rows, read, anchor, raw, dups, rule = listing(a.pages, a.limit)
     if a.limit:
         rows = rows[:a.limit]
 
@@ -273,7 +283,10 @@ def cmd_list(a):
         note(f"{raw} rows read, all distinct. **This line prints either way**, "
              f"and the two counts are taken on different sides of the set.")
 
-    if anchor is not None:
+    if rule:
+        note(f"**PARTIAL: {len(rows)} of the {anchor if anchor is not None else '?'} the board declares.** Page {read + 1} is refused in "
+             f"writing — `Disallow: {rule}`, for every client and every route, a browser tab included. Nothing was requested there.")
+    elif anchor is not None:
         gap = anchor - len(rows)
         partial = bool(a.pages or a.limit)
         if partial:
@@ -299,6 +312,8 @@ def cmd_list(a):
                           "ads": [{"id": "rocken:" + i, "url": u,
                                    "category": c} for u, i, c in rows]},
                          ensure_ascii=False, indent=1))
+        if rule:
+            sys.exit(EXIT_PARTIAL)
         return
 
     kept, broken, incomplete = [], [], []
@@ -336,7 +351,7 @@ def cmd_list(a):
                       "ads": kept}, ensure_ascii=False, indent=1))
     if broken and not kept:
         sys.exit(EXIT_BROKEN)
-    if broken or incomplete:
+    if broken or incomplete or rule:
         sys.exit(EXIT_PARTIAL)
 
 

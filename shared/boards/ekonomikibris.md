@@ -106,3 +106,10 @@ GET https://www.ekonomikibris.com/is-ilanlari/   200 ×2 — see the content lin
 ```
 
 The adapter's first line: how the section pages, the notice as the ad (employer, post, deadline in the article's text).
+
+## Only what is open is emitted
+
+*(#2168, #2169)* On 2026-12-10 the 50 items of the feed had all been posted more than 60 days earlier, with no
+closing date: **none emitted**, the run says «0 open today» and dates the newest. An advert past its
+closing date is counted and never emitted; with no closing date, it stops 60 days after its posting
+(`--max-age`).

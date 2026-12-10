@@ -9,6 +9,11 @@
 <!-- witness: the portlet's own «Job &amp; Vacancy - 183 items», printed beside the emitted count on every run · 2026-09-21 -->
 <!-- route: http · 182 · 2026-09-21 -->
 
+**2026-12-10 (#2166) — a closed notice is no longer emitted by default.** It is counted and set
+aside; `--closing-after YYYY-MM-DD` moves the limit for who wants older notices, and the run then
+says how many are closed. Live run 08:22:29Z, three pages: 30 entries of the 190 stated, all past, 0
+emitted.
+
 **Found by the Myanmar search of #601 (a country never searched), measured
 2026-09-17 09:35–09:39 UTC by the declared client, the guard on the exact path
 first, `bin/fetch-body.py`, two reads of the root, two public resolvers on
@@ -55,10 +60,10 @@ identifier and **one address can carry two notices** (a call and its result
 both point at the same PDF).
 
 **The portal keeps closed notices**, and that is not a fault: 181 of the 182
-state a closing date already past, the oldest from 2018. They are emitted
-with their date and **counted in the run**; `--closing-after` filters on the
-date the entry itself states and says how many it dropped. *A board that
-silently dropped them would look smaller and cleaner than it is.*
+state a closing date already past, the oldest from 2018. **Since 2026-12-10
+(#2166) they are counted and not emitted**; `--closing-after` moves the limit
+on the date the entry itself states, and the run says how many it set aside.
+*A board that silently dropped them would look smaller and cleaner than it is.*
 
 **No document is downloaded** — a PDF under `/documents/`, a ministry's own
 site, or a `myanmarjob.gov.mm/job/view/<id>` page (the Labour Exchange
