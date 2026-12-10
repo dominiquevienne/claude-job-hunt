@@ -25,6 +25,16 @@
 **The recipe.** Open the list, read the offers, click «Próximos», or narrow it first with the page's own filters. No sign-in and no
 challenge were met. Over plain HTTP only the first 10 are reachable: the pager posts a form.
 
+## Why no script turns the pages
+
+Read on 2026-12-10, 20:20:19–20:20:52Z, with plain GETs only; the form was never sent.
+
+- The pager posts the whole search form, to an address that carries a `jsessionid` issued by the server.
+- **The form holds a trap field against robots** (`observacoes`, class `iefp-hp`, hidden from a person), and the page loads an
+  anti-bot script (`/TSPD/`). A publisher who sets a trap does not want the form sent by a program: it is not replayed.
+- In a tab, the page sends its own form on the click. That field is never filled in, and a challenge is a stop.
+- The same reading stated 5 065 offers, 10 of them in the HTML.
+
 **Ticket:** #2139 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.

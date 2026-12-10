@@ -72,6 +72,7 @@ class NszIsWalkedToItsLastPageAndVolunteeringIsSetApart(unittest.TestCase):
         self.asked, self.left = [], []
         mod.robots_allowed = lambda host, path, agents=None: (
             self.asked.append((host, path, agents)) or {"allowed": rules, "reason": "synthetic rules"})
+        self.addCleanup(setattr, mod._gated, "urlopen", mod._gated.urlopen)  # shared by every test: put it back
         mod._gated.urlopen = lambda *a, **k: self.left.append(a) or (_ for _ in ()).throw(AssertionError("a request left"))
         return mod
 

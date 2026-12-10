@@ -9,6 +9,9 @@
 <!-- witness: the pager closing under the reader — page 925 carries 50 group ids, 926 carries 17, 927 and 928 carry 0 — and the arithmetic lands on the page's `groupedOffersTotalCount` to the unit; the heading's «78 403» is the sum of two other keys on the same page, checked by addition · 2026-09-13 -->
 <!-- route: browser · 46267 · 2026-09-13 -->
 
+**The rules, read again on 2026-12-10 at 13:05:56Z** (`www.pracuj.pl/robots.txt`): the file now carries Cloudflare's managed block, which names `ClaudeBot`, `anthropic-ai` and `Claude-Web` and refuses them
+everything. `Claude-User` is not named and falls under `*`, which leaves the offers open. «Name no one», below, is the earlier state.
+
 **Poland's largest general board, the last #222 object without a
 measurement.** Measured 2026-09-13 16:20 UTC (the declared client, twice)
 and 16:21–16:22 UTC (a Claude-in-Chrome tab), the guard on the exact path

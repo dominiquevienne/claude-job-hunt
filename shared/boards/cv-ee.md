@@ -8,6 +8,9 @@
 <!-- content: measured · rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the transport answers 200: the search service states 1 426 by default and 3 853 with `showHidden=true`, the flag the page's own bundle adds; the 2 427 hidden ones are Töötukassa's mediated advertisements (91 of 91 sampled), none in `jobs-sitemap.xml`, which lists exactly the 1 426 own — «own 1 426, sitemap lists 1 426 — equal», «total 3 853 = own 1 426 + hidden 2 427» on 2026-09-12 12:09 UTC; 1 410 of the 1 426 own are EE, 16 elsewhere (FI 7, DE 6, LV 1, NO 1, by the site's own countries table) · 2026-09-12 12:10 UTC -->
 <!-- witness: the job sitemap against the service's default count, and the visible total against own + hidden — both printed by the adapter each run; a vacancy page's Next.js state for `ad` -->
 
+**The rules, read again on 2026-12-10 at 18:17:07Z** (`www.cv.ee/robots.txt`): the file is one line, `Sitemap: https://www.cv.ee/sitemap.xml`. The block that named and refused `ClaudeBot` is gone,
+and nothing is refused to anyone. What is said below of the rules is the earlier state.
+
 **Shipped 2026-09-12 — measured in lot 5 of #233 with two numbers that did
 not agree (3 853 / 1 426), explained before a line of adapter was written,
 and shipped the same hour.** Every fetch under the declared identity, the
