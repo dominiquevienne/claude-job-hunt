@@ -48,6 +48,7 @@ from _locations import matches_city
 
 from _ua import UA, browser_fallback
 from _open import Open, add_max_age, today_utc
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 API = "https://swissdevjobs.ch/api/jobsLight"
 SITE = "https://swissdevjobs.ch"
@@ -56,6 +57,14 @@ SITE = "https://swissdevjobs.ch"
 # #1398 T5 lot 5: what a `list` run must produce to count as working — measured LIVE on
 # 2026-12-07 06:12–06:16Z: title, url, ledger_id filled on every one of the 202 records it emitted.
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+
+REFUSED = {"board": "swissdevjobs", "host": "swissdevjobs.ch", "by": "terms", "clause": "§ 1.26",
+           "says": "Users, Customers and 3rd Parties are not permitted to use any automated tools (including but not "
+                   "limited to: scripts, bots, AI, repeaters, software) in order to access the website content or it's "
+                   "functionalities.",
+           "note": "the clause names AI",
+           "at": "https://static.swissdevjobs.ch/documents/Terms-And-Conditions-2026-current.pdf", "read": "2026-12-10"}
 
 
 def die(msg, code=2):
@@ -78,6 +87,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could
