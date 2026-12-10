@@ -1367,6 +1367,7 @@ address and its date are on the card):
 | `jobandtalent.md` | the list on content users provide |
 | `cvbankas.md` | the list of what users undertake |
 | `jobly.md` | the paragraph on rights |
+| `jobam.md` | § 7 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
