@@ -17,6 +17,10 @@ them, then refuses every path but `/`, `/sitemap.xml`, `/flokkur/<category>` and
 `/landssvaedi/<region>`. **Never asked:** `/go/<slug>` (the site's frame around another host's page),
 the sign-up and posting pages, the advert pages, any data address.
 
+**Terms of use:** <https://www.storf.is/skilmalar>, read 2026-12-10 13:28:05Z. Nothing on automated access. One clause restricts
+copying: «Allt efni og viðmót á vefnum Störf.is er verndað af ákvæðum höfundalaga og er dreifing efnis og eintakagerð óheimil nema
+með samþykki stjórnar.» So no advert text is kept or republished; a record holds the facts a match needs and the address.
+
 **The route:** the pages are server-rendered Next.js and carry their adverts as data. The front page
 holds the 24 newest and the promoted ones. Each category page holds its whole category, each region
 page its whole region, and the sitemap declares 29 and 7 of them: 37 pages, about 75 s. An advert is in
