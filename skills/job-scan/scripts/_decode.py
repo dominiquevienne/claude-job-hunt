@@ -103,6 +103,27 @@ def charset_of(headers=None, raw=b""):
     return None, None
 
 
+_GZIP = b"\x1f\x8b\x08"
+
+
+def _ungzip(raw):
+    """A gzip body nobody asked for, undone; anything else untouched (#2158).
+
+    Read from the BYTES, not from `Content-Encoding`: no text starts with these three, and a caller that has
+    already decompressed the body still passes the same headers. `999.md` sent its 133 553-byte sitemap as
+    7 028 bytes of gzip once, 2026-12-10 07:59:47Z, to a request that asks for no encoding, and plain
+    sixteen minutes later: read as text, it was reported as «the sitemap changed».
+    """
+    if not raw.startswith(_GZIP):
+        return raw
+    try:
+        return gzip.decompress(raw)
+    except (OSError, EOFError, zlib.error) as e:
+        _warn_once(f"the body is gzip and does not decompress ({type(e).__name__}: {e}) — **a cut or damaged answer, "
+                   f"not a change of the page**. What follows reads compressed bytes.")
+        return raw
+
+
 def decode_body(raw, headers=None):
     """`(text, encoding_used)` — never a silent replacement.
 
@@ -113,6 +134,7 @@ def decode_body(raw, headers=None):
     """
     if isinstance(raw, str):
         return raw, "str"
+    raw = _ungzip(raw)
     declared, _where = charset_of(headers, raw)
     tried = []
     for name in (declared, "utf-8", "cp1252"):
