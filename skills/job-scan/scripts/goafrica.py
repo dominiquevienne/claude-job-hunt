@@ -2,7 +2,7 @@
 """GoAfrica (`www.goafricaonline.com`) — the jobs section of the African business
 directory, one country at a time: the adverts STILL OPEN, read newest first.
 
-  goafrica.py jobs --country ne|ga|cg|dj|ml|bj|bi|tg|cm|gn|bf [--limit N] [--days N]
+  goafrica.py jobs --country ne|ga|cg|dj|ml|bj|bi|tg|cm|gn|bf|sn [--limit N] [--days N] [--max-age N]
 
 THE LIST AND ITS ORDER
 
@@ -36,8 +36,13 @@ were posted within 168 days, so the 180-day window keeps every one. Benin,
 keeps 6, and **the 10 it leaves were all posted more than 180 days ago** (up to
 595), closing between 2027 and 9999. That gap is declared, not hidden: a user who
 wants them passes `--days`. A card whose date does not read is not a stop: its
-advert page is read. An advert whose page declares no `validThrough` is not emitted
-(its openness is not known) and is counted apart.
+advert page is read.
+
+**AN ADVERT WITHOUT A DEADLINE** (no `validThrough`) is emitted only when it was posted at most
+`--max-age` days ago (60 by default), its `closes` null; the older ones are counted apart (pilot's
+ruling, 2026-12-10, #2051: the 180 days bound the WALK, the 60 days bound what is EMITTED). Until
+then no advert without a deadline was emitted, and the counts on the cards of before that date
+are under that rule.
 
 **A RUN THAT FINDS NOTHING OPEN SAYS «0 open today»** with the newest advert,
 its posting date and its deadline, and exits 0: a dormant section is the
@@ -76,9 +81,10 @@ from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.goafricaonline.com"
-COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML", "bj": "BJ", "bi": "BI", "tg": "TG", "cm": "CM", "gn": "GN", "bf": "BF"}   # the instances measured; others are not guessed
+COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML", "bj": "BJ", "bi": "BI", "tg": "TG", "cm": "CM", "gn": "GN", "bf": "BF", "sn": "SN"}   # the instances measured; others are not guessed
 PAGE_SIZE = 30                           # what the site's own pager steps by
 WINDOW_DAYS = 180                        # #1957: the walk stops at the first card posted before today − this
+MAX_AGE = 60                             # #2051: an advert without a deadline is emitted up to this age
 MONTHS = {"janv.": 1, "févr.": 2, "mars": 3, "avr.": 4, "mai": 5, "juin": 6, "juil.": 7, "août": 8,
           "sept.": 9, "oct.": 10, "nov.": 11, "déc.": 12}   # the abbreviations the cards write (fr)
 POSTED = re.compile(r"Posté le (\d{1,2}) (\S+) (\d{4})")
@@ -203,11 +209,11 @@ def record(jid, url, page, cc):
     }
 
 
-def walk(cc, get, today, limit=None, days=WINDOW_DAYS):
+def walk(cc, get, today, limit=None, days=WINDOW_DAYS, max_age=MAX_AGE):
     """Read the list newest first and each advert's page, up to the first card posted before
     today − `days`; return (open records, report)."""
     cut = today - datetime.timedelta(days=days)
-    rep = {"stated": None, "pages": 0, "read": 0, "expired": 0, "undated": 0, "undated_cards": 0,
+    rep = {"stated": None, "pages": 0, "read": 0, "expired": 0, "undated": 0, "undated_open": 0, "undated_cards": 0,
            "unreadable": 0, "newest": None, "newest_card": None, "stopped": None, "cut": cut, "days": days}
     out, page = [], 1
     while True:
@@ -249,9 +255,12 @@ def walk(cc, get, today, limit=None, days=WINDOW_DAYS):
                 rep["newest"] = rec
             closes = day(rec["closes"])
             if closes is None:
-                rep["undated"] += 1
-                continue
-            if closes < today:
+                since = day(rec["posted"]) or posted
+                if since is None or since < today - datetime.timedelta(days=max_age):
+                    rep["undated"] += 1
+                    continue
+                rep["undated_open"] += 1
+            elif closes < today:
                 rep["expired"] += 1
                 continue
             out.append(rec)
@@ -267,7 +276,8 @@ def walk(cc, get, today, limit=None, days=WINDOW_DAYS):
 def cmd_jobs(a):
     cc = a.country
     today = datetime.datetime.now(datetime.timezone.utc).date()
-    recs, rep = walk(cc, fetch, today, a.limit, a.days)
+    max_age = getattr(a, "max_age", MAX_AGE)
+    recs, rep = walk(cc, fetch, today, a.limit, a.days, max_age)
     for r in recs:
         print(json.dumps(r, ensure_ascii=False))
     n = rep["newest"]
@@ -276,10 +286,10 @@ def cmd_jobs(a):
               (f"no advert page read: the newest card, job-{rep['newest_card'][0]}, was posted "
                f"{rep['newest_card'][1]}, before the window" if rep["newest_card"] else "no advert page read"))
     head = (f"0 open today — {newest}. A zero is the section's state, not a failure."
-            if not recs else f"{len(recs)} open advert(s) emitted; {newest}.")
+            if not recs else f"{len(recs)} open advert(s) emitted, {rep['undated_open']} of them without a deadline; {newest}.")
     note(f"{head} The list states {rep['stated']} résultats (every date); {rep['pages']} list "
          f"page(s), {rep['read']} advert page(s) read: {rep['expired']} expired, {rep['undated']} "
-         f"without a deadline (not emitted), {rep['unreadable']} unreadable"
+         f"without a deadline and posted more than {max_age} days ago (not emitted), {rep['unreadable']} unreadable"
          + (f"; {rep['undated_cards']} card(s) without a readable date (read)" if rep["undated_cards"] else "")
          + (f"; stopped: {rep['stopped']}" if rep["stopped"] else "") + ".")
     if rep["unreadable"] and rep["unreadable"] == rep["read"]:
@@ -298,6 +308,8 @@ def main():
     j.add_argument("--limit", type=int)
     j.add_argument("--days", type=int, default=WINDOW_DAYS,
                    help=f"stop at the first card posted more than N days ago (default {WINDOW_DAYS})")
+    j.add_argument("--max-age", type=int, default=MAX_AGE,
+                   help=f"an advert without a deadline is emitted only up to this age in days (default {MAX_AGE})")
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args()
     a.fn(a)

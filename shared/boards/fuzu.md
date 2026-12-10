@@ -1,10 +1,11 @@
 # Board measurement — Fuzu, Hargeisa (`www.fuzu.com`, Somaliland): the East African board's Hargeisa page — the declared client gets a challenge, a connected tab is served the page directly, and it says «0 jobs found»; no route is written — a route to nothing is not a coverage
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.fuzu.com, fuzu.com -->
 <!-- script: none -->
 <!-- countries: SOL -->
+<!-- content: measured · **re-read in a tab on 2026-12-10 at 07:30:10 UTC: `/job/hargeisa` served with no challenge shown, «0 jobs found», «No suitable work found»** — still the board's state, so still no route · 2026-12-10 -->
 <!-- content: measured · **a connected tab, 2026-12-08 13:05:04Z, was served `/job/hargeisa` directly — no interstitial** (only Cloudflare's passive `/cdn-cgi/challenge-platform/scripts/jsd/main.js`, no page in front) — titled «Jobs in Hargeisa, Somaliland…» and stating **«0 jobs found»**, re-read after 4 s: still 0. **Control, 13:05:25Z: `/job` in the same tab states «1101 jobs found» and renders 10 adverts** — the list renders, so Hargeisa's zero is the board's state, not a rendering failure · 2026-12-08 -->
 <!-- witness: the page's own «0 jobs found», with the control «1101 jobs found» on `/job` — a statement of the board, not our count · 2026-12-08 -->
 <!-- content-2026-12-07: indeterminate · **`https://www.fuzu.com/job/hargeisa` 403 ×2 (5 512 B, the body varies), Cloudflare, «Just a moment...», `challenge-platform` in the body. Rules open for this path. A search showed one Hargeisa listing (apply by 12 Nov 2026)** · 2026-12-07 -->

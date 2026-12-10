@@ -13,7 +13,7 @@
 own pages name the host. The page carries `Copyright 2000-2026 Bayt.com, Inc.` and
 `baytGlobalObj`, and its `robots.txt` follows Bayt's template: **it is a Bayt white-label**. It is
 another host and another operator, under its own rules. The client is served with no challenge,
-so **it does not depend on Q40** (pilot, 2026-12-09).
+so **it never depended on Q40** (decided by the owner on 2026-12-10).
 
 **The rules (`*` group; Claude-User is not named):** the advert paths are allowed. **`/*/job-search/`
 and `/*/job-search-results/?` are refused**, so there is no paginated search for us. The scope is
@@ -50,5 +50,5 @@ only when its backslash is not itself escaped. A real specimen covers both direc
 - `bayt.com` appears only in the copyright line and a tracking comment.
 
 So no `same_as` is emitted, and the run line says why. Establishing it would need a Bayt page
-naming the same id, and Bayt is in the Q40 inventory.
+naming the same id; Bayt is read in a tab only.
 
