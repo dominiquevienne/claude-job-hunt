@@ -4,7 +4,6 @@
 
 <!-- hosts: www.alo.bg -->
 <!-- script: none -->
-<!-- route: none · non faisable — 3397 annoncées, liste non servie à la page nue, tri / ajax / pagination de recherche refusés par écrit (robots md5 692d379abb57, 09.12) ; décision du pilote du 09.12.2026 ; seul un `override_robots` posé par l'utilisateur rouvrirait la voie -->
 <!-- countries: BG -->
 <!-- content: measured · **the bare category `/obiavi/rabota/rabota-v-stranata-predlaga/` (200, 133 023 B, 18:35:47 UTC) carries the filters, the per-region counts and «Покажи обяви 3397», and 0 advert links; its script `/load.js?nc=…&from=listing` (the page's `<base href>` is the root; 200, 206 300 B, 18:37:03 UTC, read in read-only mode) is jQuery + Bootstrap + the site's code, with no list call; the only list addresses the page writes are its sort links `?order_by=…`, refused by `Disallow: /*?order_by=*`** · 2026-12-09 -->
 <!-- witness: the board's own «3397 обяви» on the bare category page; nothing emitted · 2026-12-09 -->
@@ -25,3 +24,11 @@ it (sort, ajax, search paging) is under a written `Disallow`, which binds every 
 read**.
 
 **Never:** `?order_by=`, `?ajax=`, `/searchq/…page=`, «Търсят работа», sign-in, an advert page.
+
+## `route: none` withdrawn, the same day
+
+A `route: none` line was written here on 2026-12-09 on the pilot's decision. **Taking a host out of
+the feasible belongs to the owner, per object**, as for `editus-lu.md`, so the line is withdrawn, at the
+pilot's own request. Every measure above stands, and so do the written `Disallow` lines: only an
+`override_robots` set by the user would reopen the list. The host stays in the feasible denominator,
+without an adapter, until the owner decides.

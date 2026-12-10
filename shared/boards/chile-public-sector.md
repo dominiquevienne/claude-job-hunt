@@ -154,11 +154,11 @@ The guards were read before 20:51:49 UTC.
   - Directores para Chile was served: «Convocatorias Abiertas 81 resultados encontrados», 81 rows. It
     now has its own card, `directoresparachile.md`, with a browser route.
   - Empleos Públicos was served: «280 Convocatorias», «Mostrando 12 de 280 resultados disponibles».
-    No route is declared here. `trabajaenelestado.md` already emits 255 addresses on this host as data,
+    No route is declared on this card. `trabajaenelestado.md` already emits 255 addresses on this host as data,
     from the Servicio Civil's index. A second tab (closed before 21:13:31 UTC) compared them:
     «Mostrando 24 de 280» after one scroll, ids 145024 to 145419, and **0 of the 24 is among those 255**
     (highest id 140734), which are all closed (#2080). So the live calls of this host are covered by no
-    adapter.
+    adapter. They now have a card and a tab recipe: `empleospublicos-cl.md`.
 - `www.practicasparachile.cl` answers 200 ×2 (16 112 B, md5 0050a75ac2e6). It lists internships,
   which are never mixed with adverts.
 - `sence.gob.cl`: its rules were read and the path is allowed. It is still not a board.
