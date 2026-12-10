@@ -83,6 +83,12 @@ class NoFluffJobsReadsTheAdvertsServedOnPlAndOnTheCategoriesItLinks(unittest.Tes
         self.assertIn("1 with no single country established, 1 with no salary shown", err)
         self.assertIn("1 page(s) with an empty list", err)
 
+    def test_an_unpaid_internship_keeps_its_zero(self):
+        """The site writes `from: 0` and shows «bezpłatny staż» (4 adverts on 2026-12-10)."""
+        mod = self._mod()
+        r = mod.record(self._offer("FREE", salary={"from": 0, "type": "intern", "currency": "PLN", "period": "Month"}))
+        self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"], r["contract"]), (0, None, "PLN", "intern"))
+
     def test_a_country_is_read_from_both_spellings_and_never_assumed(self):
         mod = self._mod()
         self.assertEqual(mod.country([{"country": {"code": "POL"}}, {"city": "Remote"}, {"country": {"code": "pl"}}]), "PL")

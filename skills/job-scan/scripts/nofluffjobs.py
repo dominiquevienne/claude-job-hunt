@@ -26,7 +26,7 @@ of the places, and `divs` the number of adverts, on all 7. The run line gives bo
 
 THE RECORD — FROM THE STATE: reference, title, employer, places, remote, category, seniority,
 salary when the site shows one, contract type, first posting and renewal dates. `salary_*` are None
-where the advert shows no amount. The site gives no deadline: an advert first posted more than
+where the advert shows no amount; 0 is the site's «bezpłatny staż» (unpaid internship). The site gives no deadline: an advert first posted more than
 `--max-age` days ago (60) is counted, never emitted, whatever its renewal date. 2 s between requests.
 """
 
