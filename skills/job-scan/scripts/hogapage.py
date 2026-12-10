@@ -44,6 +44,7 @@ from _decode import decode_body
 from _ldjson import label, one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
+from _site import declare
 from _ua import UA
 from _withheld import phone
 import _gated  # #1607: redirects follow only where the rules allow the target
@@ -59,7 +60,7 @@ CET = datetime.timezone(datetime.timedelta(hours=1))       # the board's day, an
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
-# The ONLY keys a record leaves with (#75: name what you emit, not what you drop).
+# The ONLY keys a record leaves with (#75: name what you emit, not what you drop), beside what `declare` says left them.
 KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "city", "region", "postal_code", "industry",
         "qualifications", "apprenticeship", "employment_type", "posted", "closes", "listed_on")
 
@@ -184,7 +185,7 @@ def cmd_list(a, get=None, today=None):
         countries[rec["country"] or "none written"] += 1
         for k in ("posted", "closes", "listed_on"):
             rec[k] = rec[k].isoformat() if rec[k] else None
-        print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
+        print(json.dumps(declare({k: rec.get(k) for k in KEEP}), ensure_ascii=False))
         emitted += 1
     left = len(adverts) - opened
     note(f"the jobs sitemap names {len(adverts)} advert(s)" + (f" and {other} other address(es)" if other else "") + f": {opened} opened, newest first, "
