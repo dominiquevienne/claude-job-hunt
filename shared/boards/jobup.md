@@ -123,6 +123,27 @@ and exits 6, while a handful of repeats is paid placement.
 refusing to conclude anything**, and only a plain `200` is parsed. Verified on
 all four.
 
+## 2026-12-10 — #2102: the pages of one search do not have the same age
+
+Read page by page, 07:44–07:45 UTC, with the adapter's own request, every answer a
+CloudFront `Hit` at `ZRH52-P1`:
+
+| term | page 1 | page 2 | page 3 |
+| :-- | --: | --: | --: |
+| `Chef de projet` | 48.8 h | 74.2 h | 74.2 h |
+| `Product Owner` | 48.8 h | 74.1 h | 48.8 h |
+| `Tech Lead` | 48.9 h | 74.2 h | 74.2 h |
+
+**So the oldest page does not bound the output.** The run used to print «Nothing
+published in the last N h can be in this output» with N taken from the oldest page; an
+advertisement 60 h old can be on page 1 and not on page 2. The run now names the age of
+every page, and the sentence about the whole output carries the age of the YOUNGEST one.
+When a page came from the origin, or from the cache with no readable `Age`, no
+whole-output sentence is said. Exit `5` is unchanged: one page older than 24 h is enough.
+
+On those nine pages, no card carried a `publicationDate` later than the moment its page
+was produced (reading time minus `Age`), so `Age` did bound each page taken alone.
+
 ## 2026-12-02 — #1390: the listing lost its JSON-LD, and the state object carries the cards
 
 **Since 2026-11-26 a listing page carries 0 `JobPosting` and 0 `ItemList`, on both
