@@ -119,6 +119,11 @@ def since_ok(lastmod, since):
     return not since or (lastmod or "")[:10] >= since
 
 
+def plain(v):
+    """The JSON-LD carries its text escaped («Housekeeping &amp; Pulizie»)."""
+    return " ".join(html_mod.unescape(v).split()) or None if isinstance(v, str) else None
+
+
 def record(slug, url, lastmod, page):
     jp = next((p for p in postings(page) if p.get("@type") == "JobPosting"), None)
     if jp is None:
@@ -132,9 +137,9 @@ def record(slug, url, lastmod, page):
     return {
         "source": "lavoroturismo", "country": "IT",
         "ledger_id": f"lavoroturismo:{slug}", "id": slug, "url": url, "lastmod": lastmod,
-        "title": (jp.get("title") or "").strip() or None,
-        "employer": (one(jp.get("hiringOrganization")).get("name") or None),
-        "location": addr.get("addressLocality") or None, "region": addr.get("addressRegion") or None,
+        "title": plain(jp.get("title")),
+        "employer": plain(one(jp.get("hiringOrganization")).get("name")),
+        "location": plain(addr.get("addressLocality")), "region": plain(addr.get("addressRegion")),
         "posted": (jp.get("datePosted") or "")[:10] or None, "closes": (jp.get("validThrough") or "")[:10] or None,
         "contract": jp.get("employmentType"),
         "salary_min": lo if isinstance(lo, (int, float)) else None,

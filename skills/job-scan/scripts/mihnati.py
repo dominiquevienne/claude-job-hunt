@@ -63,7 +63,7 @@ import urllib.request
 
 from _decode import decode_body
 from _ldjson import label, one, postings
-from _robots import allowed as robots_allowed
+from _robots import allowed as robots_allowed, full_path
 from _zero import empty_first_page, zero_note
 
 BASE = "https://www.mihnati.com"
@@ -102,6 +102,7 @@ def gate(path):
 
 def get(path):
     url = path if path.startswith("http") else BASE + path
+    gate(full_path(urllib.parse.urlsplit(url)))
     req = urllib.request.Request(url, headers={
         "User-Agent": UA,
         "Accept": "text/html,application/xhtml+xml",

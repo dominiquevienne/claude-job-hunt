@@ -45,6 +45,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.roberthalf.com"
@@ -70,6 +71,15 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "roberthalf-fr", "host": "www.roberthalf.com", "by": "terms", "clause": "§ 5 (f)",
+           "says": "utiliserait tout appareil, procédé ou mécanisme, tel que des robots, pour contrôler, récupérer, "
+                   "rechercher ou accéder au Site ou à quelque produit que ce soit sans l'accord exprès écrit et préalable "
+                   "de RHI",
+           "means": "the user may not use any device, process or mechanism, such as robots, to monitor, retrieve, search or "
+                   "access the site without the prior, express and written agreement of RHI",
+           "at": "https://www.roberthalf.com/fr/fr/conditions-utilisation", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -80,6 +90,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

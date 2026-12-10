@@ -7,6 +7,27 @@
 <!-- countries: PL -->
 <!-- content: measured · **`nofluffjobs.py list`, 2026-12-10 07:49:15–07:50:30Z, exit 0: sample 596, the site's selection, of 20516; the rest under `Disallow: /api/`. 38 pages read once each (`/pl` and the 37 categories it links), 0 unread, 101 repeats, 0 older than 60 days** · 2026-12-10 -->
 <!-- witness: `/pl`'s own state: `totalCount` 20516 (an advert counted once per place), `divs` 3187 (each advert once) · 2026-12-10 -->
+<!-- terms: forbids-automation · § 2 (9) · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 2 (9):
+
+> «Repeated or systematic downloading or re-publishing on the Internet and other telecommunications or computer networks of data provided by the Job Board that constitutes the database, in particular individual job advertisements, is prohibited.»
+
+<https://nofluffjobs.com/static/No_Fluff_Jobs_Terms_and_Conditions.pdf>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names the repeated downloading, not robots.
+
+The clause names no robot. It names the act a sweep performs, whoever performs it, and the doubt is read
+prudently: the board is off. The terms are those of 2026-11-17, in the site's own English text.
+
+**Off by default.** Until the user writes `boards.nofluffjobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `nofluffjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **This is not coverage.** The adapter emits the first page of `/pl` and of each category, as the site
 chose and ordered it. An advert that is absent from the run may well be on the site.

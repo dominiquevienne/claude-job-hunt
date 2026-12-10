@@ -18,6 +18,8 @@
 - Some posts are abroad: read the place.
 - `JobPosting` gives `datePosted` and `validThrough`.
 
+**Stopped on 2026-12-10: the terms of use.** Read that day at `https://www.apecita.com/mentions-legales`. It is forbidden to «copier, modifier, retranscrire, extraire, réutiliser» the site's elements without agreement, its databases included. Our reading (`shared/reading-terms.md`): the clause does not name robots, but it forbids extraction, which is close to what a sweep does: the cautious reading was kept. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
+
 **Ticket:** #2180 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.

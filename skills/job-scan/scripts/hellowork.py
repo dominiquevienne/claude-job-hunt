@@ -47,6 +47,7 @@ from _robots import allowed as robots_allowed, full_path
 BASE = "https://www.hellowork.com/fr-fr"
 AD_URL = BASE + "/emplois/{}.html"
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 # A facet page serves exactly this many, and pagination is a query string,
 # which robots.txt forbids. See the module docstring.
@@ -74,6 +75,16 @@ FACET_JOB_RE = re.compile(r'href="/fr-fr/emploi/metier_([a-z0-9-]+)\.html"')
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "hellowork", "host": "www.hellowork.com", "by": "terms", "clause": "§ 9.2",
+           "says": "l’utilisation de systèmes automatisés ou de logiciels pour extraire des données du Site, en particulier "
+                   "le Contenu et la CVthèque (« capture de données d’écran » / « screen scraping / web scraping» "
+                   "notamment), à quelques fins que ce soit, commerciales ou non, est strictement interdite, à moins que "
+                   "HELLOWORK n’ait conclu une convention de licence écrite…",
+           "means": "using automated systems or software to extract data from the site (screen scraping, web scraping), for "
+                   "any purpose, commercial or not, is strictly forbidden, unless HELLOWORK has signed a written licence",
+           "at": "https://www.hellowork-group.com/fr/legal/cgu-hellowork/", "read": "2026-12-10"}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -95,6 +106,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could

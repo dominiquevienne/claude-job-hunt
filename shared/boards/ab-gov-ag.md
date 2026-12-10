@@ -74,3 +74,9 @@ ordinal suffix not tolerated · the heading not required · the scan not bounded
 · the closed count silenced · the `--open-on` drop count silenced · the undated
 count silenced · the document marked downloaded · the scrub dropped · the host
 check dropped.
+
+## Only what is open is emitted
+
+*(#2168, #2169)* On 2026-12-10 the page listed three posts, all past their deadline: none emitted, and the run says
+so. An advert past its closing date is counted and never emitted; with no closing date, it stops 60
+days after its posting (`--max-age`).

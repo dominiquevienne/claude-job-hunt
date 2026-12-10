@@ -7,6 +7,26 @@
 <!-- countries: RS -->
 <!-- content: measured · **`infostud_rs.py list` walked `/oglasi-za-posao` to `?page=87`, 2026-12-09 14:13:21–14:16:14Z, exit 0: 2 602 distinct ads read against `totalPrimaryItems` 2 601 (1 over, a list that moves during the walk), 0 page unread, 0 past its `expirationDate`, 2 602 emitted.** ab's measurement of 14:05Z (2 596, 86 × 30 + 16, equal) is kept below. · 2026-12-09 -->
 <!-- witness: the list's own `totalPrimaryItems` · 2026-12-09 -->
+<!-- terms: forbids-automation · «Smernice», the list of what is not allowed · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Smernice», the list of what is not allowed:
+
+> «bilo koje automatsko korišćenje sistema, kao što je, ali ne ograničavajući se na korišćenje skripti za slanje slika ili video zapisa»
+
+In English: any automated use of the system, such as, but not limited to, using scripts to send pictures or videos.
+
+<https://nalog.infostud.com/privatnost-uslovi#uslovi-koriscenja>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Terms of 2026-08-14, which name `poslovi.infostud.com`; read in a tab, since a script draws the page.
+
+**Off by default.** Until the user writes `boards.infostud-rs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `infostud_rs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## Shipped 2026-12-09 (#1948): `infostud_rs.py`
 

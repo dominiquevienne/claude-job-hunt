@@ -1,13 +1,13 @@
-# Board adapter — Eleman.net (`www.eleman.net`, Türkiye): the old generalist of manual trades and the provinces, its server-rendered list open under rules that refuse the search — 243 pages of 30 stated by the pager on 2026-09-14, no total stated; the ad's JobPosting and boxes read, the masked «İletişim» block never
+# Board adapter — Eleman.net (`www.eleman.net`, Türkiye): the old generalist of manual trades and the provinces, its server-rendered list open under rules that refuse the search — 180 pages of 30 stated by the pager on 2026-12-10, no total stated; the ad's JobPosting and boxes read, the masked «İletişim» block never
 
-<!-- verified: 2026-09-14 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.eleman.net, eleman.net -->
 <!-- script: eleman.py -->
 <!-- host-forms: www.eleman.net -->
 <!-- host-forms-basis: read — every card's address and the pager's options are absolute on `www.eleman.net`; `eleman.py` names that host as a literal and refuses an ad address on any other · 2026-09-14 -->
 <!-- countries: TR -->
-<!-- content: measured · **`/is-ilanlari` (200, 284 279 B) prints 30 cards a page and a pager whose select reads «1 / 243» — the site's own page count; `?sy=243` answers 18 cards, so the list held about 7 278 postings, inferred from the pager, not stated; `/is-ilanlari/istanbul?sy=2` 30 cards, «2 / 125»** — read by the declared client, the guard on the exact path, 01:5x UTC; the rules (473 B, `*`) refuse the legacy `.asp/.html/.htm` addresses, the search and its parameters (`*?t=*`, `*?ilan_id=*`, `*?tip=*` …) and the application pages (`basvuru_yap.php`, `cv_guncelle.php`), nothing of the list, its `?sy=` pager or `/is-ilani/<slug>-i<id>`; no sitemap (`/sitemap.xml` 404, 2026-09-01); 90 read in 3 pages, 45 of them «Telefonla başvuru», 20 with a salary stated, 1 urgent; the ad (108 250 B) carries a JSON-LD JobPosting with `baseSalary` (`45000`, `unitText` MONTH) beside the box «Maaş: 45.000 TL», «Kişi Sayısı: 2», the gender wanted, the age range; **the «İletişim» block prints telephone numbers the site masks («0537 611 ** **») and unmasks to a signed-in account only — never read; one of four descriptions read carried a number in clear, scrubbed** · 2026-09-14 -->
+<!-- content: measured · **`/is-ilanlari` prints 30 cards a page and a pager whose select reads «1 / 180» — the site's own page count, 243 on 2026-09-14; no total is stated. `eleman.py list --pages 3`, 2026-12-10 08:21:12–08:21:17 UTC: 90 emitted over 3 of the 180 pages.** Since December 2026 each card's `<div>` carries `id="ilan_id_<id>"` after its class; the reader refused any attribute there and found no card on a page of 30. The card states no date; the ad carries `datePosted` and `validThrough`, and an ad past the second is not emitted. The rules refuse the search parameters (`*?t=*`, `*?ilan_id=*`, `*?tip=*` …) and the application pages, nothing of the list, its `?sy=` pager or `/is-ilani/<slug>-i<id>`; the «İletişim» block, whose telephone numbers the site masks, is never read; descriptions scrubbed · 2026-12-10 -->
 <!-- witness: the pager's own «N / 243» — the site's page count, printed beside every walk («90 emitted over 3 of the 243 page(s) the pager states … walked by request»); the site states no total, and the adapter says so rather than sum the pages; a 200 page without one card exits 6 · 2026-09-14 -->
 
 **Eleman.net is the Turkish generalist of the manual trades and the
@@ -126,3 +126,21 @@ parameter guard dropped, the highlighted card's class tail not matched,
 the pager's count not read, the thousands dot read as a decimal
 (bitten once the fixture carried a posting without `baseSalary`), the
 description not scrubbed, the positions box not read.
+
+## 2026-12-10 — an `id` on the card, and a reader that found none
+
+The site added `id="ilan_id_4823045"` to each card's `<div>`. The card
+expression closed the tag right after the class, so it matched nothing on a
+page of 30 and the run exited 6 — the reader's fault, not the site's. It now
+accepts whatever follows the class. Every field of the card is still filled:
+on the first page of the day, title, employer, place and snippet on 30 of 30,
+benefits on 27, «Telefonla başvuru» on 11, a stated salary on 11.
+
+```
+eleman.py list --pages 3        2026-12-10 08:21:12–08:21:17 UTC
+[eleman] 90 emitted over 3 of the 180 page(s) the pager states for /is-ilanlari, 30 a page — walked by request (--pages/--limit), not a shortfall; the site states no total.
+```
+
+`ad` refuses (exit 3) an ad past its own `validThrough`. **The list cannot: its
+cards print no date.** A third badge, «Engelli İş İlanı» (a post open to
+disabled applicants), appears on the page and is not emitted.

@@ -62,7 +62,8 @@ from _ua import UA
 from _withheld import present, taken, withheld_a_contact, is_date
 import _gated  # #1607: redirects follow only where the rules allow the target
 
-DOMAINS = ("factorial.es", "factorialhr.com", "factorial.pt", "factorial.de", "factorial.fr", "factorial.it", "factorial.mx", "factorial.com.br")
+DOMAINS = ("factorial.es", "factorialhr.com", "factorial.com", "factorial.pt", "factorial.de", "factorial.fr", "factorial.it", "factorial.mx", "factorial.com.br")
+CAREER_MARK = "factorial__"      # the class prefix of every career page read, openings or none (2026-12-10)
 NOT_TENANTS = ("www", "app", "api", "assets", "help", "static", "login", "admin", "docs", "status")
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -160,12 +161,14 @@ def when(s):
 
 
 def ad_of(href, host):
-    """A card's `data-job-postings-url` → (url on the tenant's host, id) or None."""
+    """A card's `data-job-postings-url` → (its url, id) or None. The same tenant under another of the vendor's domains is the tenant: `careers.factorialhr.com` links its jobs on `careers.factorial.com` (2026-12-10, #2266)."""
     parts = urllib.parse.urlsplit(htmlmod.unescape(href))
     m = AD_RE.match(parts.path)
-    if not m or parts.netloc.lower() not in ("", host):
+    at = parts.netloc.lower() or host
+    label, _, domain = at.partition(".")
+    if not m or (at != host and (label != host.partition(".")[0] or domain not in DOMAINS)):
         return None
-    return f"https://{host}{parts.path.rstrip('/')}", m.group(2)
+    return f"https://{at}{parts.path.rstrip('/')}", m.group(2)
 
 
 def cards_of(markup, host):
@@ -181,6 +184,7 @@ def cards_of(markup, host):
         out.append((got[1], {"url": got[0], "title": cells[0] if cells else None, "team": cells[1] if len(cells) > 1 else None,
                              "workplace": cells[2] if len(cells) > 2 else None, "contract": at.get("contract-type") or None,
                              "remote": {"true": True, "false": False}.get((at.get("is-remote") or "").lower()),
+                             "location": (text(at.get("location-key")) or "").partition(":")[2] or None,
                              "location_id": at.get("location-id") or None, "team_id": at.get("team-id") or None}))
     return out
 
@@ -191,7 +195,7 @@ def record(pid, f, host, stamp):
         "ledger_id": f"factorial:{host}:{pid}", "id": pid, "url": f.get("url"),
         "title": f.get("title"), "team": f.get("team"), "workplace": f.get("workplace"),
         "contract": f.get("contract"), "remote": f.get("remote"),
-        "location_id": f.get("location_id"), "team_id": f.get("team_id"),
+        "location": f.get("location"), "location_id": f.get("location_id"), "team_id": f.get("team_id"),
     }
 
 
@@ -204,10 +208,13 @@ def cmd_jobs(a):
         die(f"{url}: HTTP 404 — no such tenant", EXIT_GONE)
     if code != 200:
         die(f"{url}: HTTP {code}", EXIT_PARTIAL)
-    if "job-postings" not in body and "job-offer-item" not in body and "job_posting" not in body:
-        die(f"{url}: 200 without Factorial's career page (no `job-postings` controller) — not a tenant, or the page changed; not an empty board", EXIT_PARTIAL)
-    rows, seen = [], set()
-    for pid, f in cards_of(body, host):
+    if "job-postings" not in body and CAREER_MARK not in body:
+        die(f"{url}: 200 without Factorial's career page (neither a job card nor its `{CAREER_MARK}…` styles) — not a tenant, or the page changed; not an empty board", EXIT_PARTIAL)
+    rows, seen, cards = [], set(), cards_of(body, host)
+    linked = len(re.findall(r"data-job-postings-url=['\"][^'\"]", body))
+    if linked and not cards:
+        die(f"{url}: {th(linked)} job card(s) on the page and none links to {host} — the addresses moved; not an empty board", EXIT_PARTIAL)
+    for pid, f in cards:
         if pid in seen:
             continue
         seen.add(pid)
@@ -217,7 +224,8 @@ def cmd_jobs(a):
     if not rows:
         note(f"{host}: 0 positions — the career page renders no job card (200); not an error.")
     else:
-        note(f"{th(len(rows))} emitted, the {th(len(seen))} cards the page carries for {host} — no count is stated anywhere, the list is the board.")
+        note(f"{th(len(rows))} emitted, the {th(len(seen))} cards the page carries for {host} — no count is stated anywhere, the list is the board."
+             + (f" {th(linked - len(cards))} card(s) link to another host and are not emitted." if linked > len(cards) else ""))
     if stamp:
         note(f"country {stamp} is the user's stamp — the cards state no country.")
     note("the team section, streets and postal codes never emitted; texts scrubbed.")

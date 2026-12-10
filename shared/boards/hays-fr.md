@@ -3,6 +3,28 @@
 <!-- hosts: www.hays.fr -->
 <!-- script: hays.py -->
 <!-- countries: FR -->
+<!-- terms: forbids-automation · «Droits de propriété intellectuelle» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Droits de propriété intellectuelle»:
+
+> «Tout cadrage, collecte, aspiration ou autre manipulation du contenu de ce Site est interdit.»
+
+In English: any framing, collecting, harvesting or other handling of the content of this site is forbidden.
+
+<https://www.hays.fr/legal/conditions-generales-utilisation/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names the collecting, not robots.
+
+**Less direct than the others.** The clause names the collecting, not the robot.
+
+**Off by default.** Until the user writes `boards.hays-fr.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `hays.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **3 193 ads** from the job sitemap the site's `robots.txt` declares. Smaller
 than `crit.md` (16 175), `adecco.md` (13 293) and `randstad-fr.md` (6 755), and
