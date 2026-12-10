@@ -208,7 +208,6 @@ empleamas-hn.md
 empleate-ve.md
 empleate.md
 empleo-gob-mx.md
-empleoconecta.md
 empleos-hn.md
 empleos-pr.md
 empleosenuruguay.md
