@@ -123,7 +123,7 @@ class YoungCapitalReadsTheResultPagesAndTheSitemapDatesThem(unittest.TestCase):
             "title": "Weekend Verkoopmedewerker in Den Bosch & Tilburg", "employer": "LIFE", "agency": "YoungCapital",
             "place": "'s-Hertogenbosch", "employment": "Parttime (overdag), Weekendwerk", "hours": "0 - 16 uur per week",
             "salary": "€15,37 per uur", "category": "Commercieel / Verkoop / Inkoop, Winkelwerk / Retail / Detailhandel",
-            "updated": "2026-12-09", "posted": None, "withheld_fields": None}])
+            "updated": "2026-12-09", "posted": None, "withheld_fields": None, "contacts_withheld": None}])
         self.assertEqual(tuple(recs[0]), mod.KEEP)
         self.assertEqual(sent, ["/sitemap/job_openings.xml", "/sitemap/inactive_job_openings.xml", "/vacatures"])
         self.assertIn("in sitemap 1, **emitted 1**; the list states 1 on 1 page(s)", err)
@@ -185,9 +185,9 @@ class YoungCapitalReadsTheResultPagesAndTheSitemapDatesThem(unittest.TestCase):
         ad = self._ad(datePosted="2026-12-08T08:00:00+01:00", hiringOrganization={"@type": "Organization", "name": "Coolblue"})
         code, recs, err, sent = self._run(mod, {"/vacatures": self._page(bare), path: ad}, details=True)
         self.assertEqual((code, sent[-1]), (0, path))
-        self.assertEqual({k: recs[0][k] for k in ("country", "employer", "posted", "withheld_fields")},
+        self.assertEqual({k: recs[0][k] for k in ("country", "employer", "posted", "withheld_fields", "contacts_withheld")},
                          {"country": "NL", "employer": "Coolblue", "posted": "2026-12-08",
-                          "withheld_fields": ["recruiter:name"]})
+                          "withheld_fields": ["recruiter:name"], "contacts_withheld": None})
         self.assertNotIn("Vera Proef", json.dumps(recs) + err)
         self.assertNotIn("NLvoorelkaar", json.dumps(recs))
         _, recs, _, _ = self._run(mod, {"/vacatures": self._page(self.CARD), path: ad.replace('"Vera Proef"', "null")}, details=True)
