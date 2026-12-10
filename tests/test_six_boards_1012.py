@@ -119,5 +119,48 @@ class BdGovtJobKeepsEveryClosingDay(unittest.TestCase):
         self.assertEqual(run(load("bdgovtjob"), {}, pages=40)[2], 6)
 
 
+class KitaLulusOpensEachAdvertForItsDates(unittest.TestCase):
+    L = "https://www.kitalulus.com/lowongan"
+
+    def _row(self, slug, company="PT Contoh", **k):
+        return {"slug": slug, "positionName": slug.title(), "isClosed": False, "isHighlighted": True, "salaryLowerBound": 0,
+                "salaryUpperBound": 3500000, "typeStr": "Full-Time", "company": {"name": company}, "city": {"name": "Kota Bogor"},
+                "province": {"name": "Jawa Barat"}, **k}
+
+    def _list(self, *rows):
+        data = json.dumps('5:["x",{"vacancies":{"list":' + json.dumps(list(rows)) + ',"__typename":"V"}}]')
+        cut = data.index("positionName") - 2                  # the site cuts its data anywhere
+        return "".join(f"<script>self.__next_f.push([1,{p}])</script>" for p in (data[:cut] + '"', '"' + data[cut:]))
+
+    def test_the_first_page(self):
+        a = self.L + "/detail/"
+        web = {self.L: self._list(self._row("sales"), self._row("gone"), self._row("shut", isClosed=True), self._row("late"),
+                                  self._row("task", "Misi Seru - KitaLulus")),
+               a + "sales": posting(datePosted="2026-12-09T03:00:10.000Z", validThrough="2026-12-23T17:00:00.000Z", description="WA 0812-3456-7890"),
+               a + "gone": "<p>Lowongan ini tidak lagi menerima lamaran baru</p>",
+               a + "late": posting(datePosted="2026-11-01", validThrough="2026-12-09T17:00:00.000Z", description="x")}
+        rows, err, code, asked = run(load("kitalulus"), web, places=[], all=False)
+        self.assertEqual((code, [r["id"] for r in rows]), (0, ["sales"]))
+        r = rows[0]
+        self.assertEqual((r["posted"], r["closes"], r["location"], r["salary_min"], r["salary_max"], r["promoted"]),
+                         ("2026-12-09", "2026-12-23", "Kota Bogor, Jawa Barat", None, 3500000, True))
+        self.assertEqual(r["withheld_fields"], ["telephone"])
+        self.assertNotIn("3456", json.dumps(rows))
+        self.assertEqual(asked, [self.L, a + "sales", a + "gone", a + "late"])
+        self.assertIn("1 «Misi Seru» task(s) set aside", err)
+        self.assertIn("3 closed", err)
+
+    def test_an_advert_without_its_data_is_a_failure_and_not_a_closure(self):
+        rows, err, code, _ = run(load("kitalulus"), {self.L: self._list(self._row("sales")), self.L + "/detail/sales": "<p>x</p>"}, places=[], all=False)
+        self.assertEqual((rows, code), ([], 6))
+        self.assertIn("sales (HTTP 200)", err)
+
+    def test_a_province_is_asked_by_the_sites_own_address(self):
+        m, p = load("kitalulus"), self.L + "/in-provinsi-bali"
+        web = {m.PROVINCES: f"<urlset><url><loc>{p}</loc></url></urlset>", p: self._list(self._row("task", "Misi Seru"))}
+        self.assertEqual(run(m, web, places=["bali"], all=False)[3], [m.PROVINCES, p])
+        self.assertEqual(run(m, web, places=["atlantis"], all=False)[2:], (2, [m.PROVINCES]))
+
+
 if __name__ == "__main__":
     unittest.main()

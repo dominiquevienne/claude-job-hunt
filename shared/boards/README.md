@@ -1034,7 +1034,7 @@ board being covered and a card naming it.
 | DevNetJobsIndia (India) | `devnetjobsindia.md` | **Measured 2026-12-10: Jobs in development and NGOs — 398 adverts on one page, 684 in its sitemap, with closing dates, plain HTTP; ticket adapter #2289.** |
 | Faculty Hub (India) | `facultyhub.md` | **Measured 2026-12-10: School posts published by the schools — 20 openings stated on its home page; its terms refuse automated collection; ticket adapter #2298.** |
 | Karirhub, karirhub.kemnaker.go.id (Indonesia) | `karirhub.md` | **Measured 2026-12-08 (#1798): the public employment service blocks our client and a browser tab (Cloudflare) — blocked, every route, on 2026-12-08** | — |
-| KitaLulus (Indonesia) | `kitalulus.md` | **Measured 2026-12-10: A national board — 30 adverts on the list page, 194 files of adverts in its sitemap, plain HTTP; ticket adapter #2170.** |
+| KitaLulus (Indonesia) | `kitalulus.md` | **`kitalulus.py` (#2170, 2026-12-10): 30 adverts a list page, for the first page and each of 35 provinces, each opened for its dates; a part of the board, never the whole.** |
 | Dealls (Indonesia) | `dealls.md` | **Shipped 2026-12-10 (#2171), `dealls.py`: the 100 newest of 2 464 adverts by default; the sitemap runs oldest first, so it is read from its end.** |
 | Loker.id (Indonesia) | `loker-id.md` | **Measured 2026-12-10: A national board — 21 adverts a page, read in a real tab; our client gets a challenge page; ticket adapter #2228.** |
 | JobStreet Indonesia | `jobstreet-id.md` | **Route: the browser (#1799). A real tab of 2026-12-10 reads `/jobs`, 30 adverts a page, no challenge shown; no total read; our client gets Cloudflare's.** | — |
