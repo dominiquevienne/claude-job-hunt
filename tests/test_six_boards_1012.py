@@ -85,6 +85,31 @@ class SpaReadsItsPagerAndNotItsSentence(unittest.TestCase):
         self.assertIn("1 notice(s) read against 2 stated", err)
 
 
+class GraReadsTheClosingDateInTheText(unittest.TestCase):
+    U = "https://gra.gov.gy/careers/"
+
+    def _web(self, *adverts):
+        web = {self.U: '<a href="https://gra.gov.gy/careers/feed/">f</a>' + "".join(f'<a href="{self.U}{s}/">x</a>' * 2 for s, _, _ in adverts)}
+        for s, posted, text in adverts:
+            web[f"{self.U}{s}/"] = posting(title=s.title(), datePosted=posted, description=f"<p>{text}</p>")
+        return web
+
+    def test_open_closed_and_old(self):
+        rows, err, code, asked = run(load("gragy"), self._web(
+            ("clerk", "2026-11-27", "CVs to hr@example.gy no later than December 14, 2026 @ 15:00 hours"),
+            ("driver", "2026-11-27", "CVs no later than December 9, 2026"), ("guard", "2026-09-01", "Apply in person.")))
+        self.assertEqual((code, [(r["title"], r["closes"]) for r in rows]), (0, [("Clerk", "2026-12-14")]))
+        self.assertIn("1 closed by the advert's own date or word, 1 with no closing date", err)
+        self.assertEqual(len(asked), 4)
+        self.assertNotIn("example.gy", json.dumps(rows))
+        self.assertEqual((rows[0]["withheld_fields"], rows[0]["contacts_withheld"]), (["email"], True))
+
+    def test_no_opening_is_not_called_empty(self):
+        _, err, code, _ = run(load("gragy"), {self.U: "<h1>Careers</h1>"})
+        self.assertEqual(code, 6)
+        self.assertIn("not an empty board", err)
+
+
 class BdGovtJobKeepsEveryClosingDay(unittest.TestCase):
     U = "https://bdgovtjob.net/?deadline=active_deadline"
     P2 = "https://bdgovtjob.net/page/2/?deadline=active_deadline"
