@@ -1,8 +1,8 @@
-# Board measurement — SPA, Suruhanjaya Perkhidmatan Awam (`www.spa.gov.my`, Malaysia): the federal Public Service Commission — **6 notices, one a page, with the closing date, plain HTTP**
+# Board measurement — SPA, Suruhanjaya Perkhidmatan Awam (`spa.gov.my`, Malaysia): the federal Public Service Commission — **6 notices, one a page, with the closing date, plain HTTP**
 
 <!-- verified: 2026-12-10 -->
 
-<!-- hosts: www.spa.gov.my -->
+<!-- hosts: spa.gov.my -->
 <!-- script: none -->
 <!-- countries: MY -->
 <!-- content: measured · **`/informasi/iklan-kerjaya` (200, 08:13:07 UTC) gives one notice a page and a pager of 6; pages 1, 2 and 6 hold three different posts, each with its ministry, number of posts and closing date** · 2026-12-10 -->
