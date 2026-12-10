@@ -1389,7 +1389,7 @@ address and its date are on the card):
 | `worklinkcy.md` | § 3 |
 | `tumomopegas.md` | the paragraph before § 6 |
 | `ethiopiawork.md` | the list of what users undertake |
-| `999-md.md` | the rule on users' content; held until the rules are read in full |
+| `999-md.md` | the rule on users' content |
 | `jobbank-ca.md` | the terms for job seekers |
 | `jobtoday.md` | (iii) |
 | `jobandtalent.md` | the list on content users provide |

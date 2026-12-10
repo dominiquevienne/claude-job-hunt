@@ -22,8 +22,9 @@ In English: the prohibition covers any method of collecting data, including but 
 `allowed()` cannot see it.
 
 The text is TNET's, for all its platforms. The same article names job adverts among the information nobody may copy or collect
-without written consent. The saved copy stops at 65 000 characters of 186 000: the rules specific to Myjobs.ge, further down,
-were not read, and whether they set a sum of money for a breach was not checked.
+without written consent. The part specific to Myjobs.ge was read in a browser
+tab the same day: it says nothing of robots and sets no penalty. The sums the document names concern car rental, trains,
+plane tickets, payment by instalments and parcels.
 
 **Off by default.** Until the user writes `boards.myjobs-ge.terms_acknowledged: true` in their own `config.yml`
 (`shared/setup.md` 5j), `myjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
