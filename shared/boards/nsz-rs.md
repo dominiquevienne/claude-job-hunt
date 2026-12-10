@@ -5,8 +5,11 @@
 <!-- hosts: nsz.gov.rs -->
 <!-- script: nsz_rs.py -->
 <!-- countries: RS -->
+<!-- terms-read: no-clause · https://nsz.gov.rs/nsz/uslovi-i-prava-koriscenja/4098 · 2026-12-10 -->
 <!-- content: measured · **`nsz_rs.py list`, 2026-12-10 13:20:20–13:21:04Z, exit 0: 397 distinct adverts read over 20 pages against «Послови ( 397 )», 396 emitted, 1 volunteering set apart, 0 closed, 0 page unread.** Earlier measurement (ab, 08:17:40Z): 386 stated, 19 × 20 + 6 · 2026-12-10 -->
 <!-- witness: the list's own «Послови ( N )», reached exactly · 2026-12-10 -->
+
+**The terms**, read on 2026-12-10 at 18:09Z: The service keeps its copyright, and «Прeузимањe садржаjа вeсти, наjава, саoпштeња и других инфoрмациjа … je дoзвoљeнo уз навoђeњe извoра»: taking the information is allowed when the source is named. Quoted in the page’s own mixed letters.
 
 **What it is:** Serbia's public employment service. Europass links it.
 

@@ -5,8 +5,12 @@
 <!-- hosts: tourism.gov.bz -->
 <!-- script: none -->
 <!-- countries: BZ -->
+<!-- terms-read: none-found · https://tourism.gov.bz/ · 2026-12-10 -->
 <!-- content: indeterminate · **the path given answered 404 on 2026-12-07; on 2026-12-08 the ministry's own sitemap index lists eight content types and none is jobs, and its page sitemap lists 26 pages and none is a job page or links one: the portal is not on this host any more, and where it went is not known** · 2026-12-08 -->
 <!-- witness: none — no portal found at the path given · 2026-12-07 -->
+
+**No terms of use found**, 2026-12-10: The home page links no terms.
+
 **Found by the Belize search of #1366 (a country never searched) — the country
 page named no national host; two searches — measured 2026-12-07 07:34–07:35 UTC
 by the declared client, the guard on the exact path first, `bin/fetch-body.py`,

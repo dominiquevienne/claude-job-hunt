@@ -5,9 +5,13 @@
 <!-- hosts: www.51job.com, 51job.com -->
 <!-- script: none -->
 <!-- countries: CN -->
+<!-- terms-read: forbids-automation · https://we.51job.com/service · 2026-12-10 -->
 <!-- content: indeterminate · **every listing route goes through an Aliyun WAF challenge (2026-12-08): `jobs.51job.com` (rules path and a category page linked from the root) and `msearch.51job.com` (behind `m.51job.com` company lists) serve the challenge to our client; a real browser tab on `jobs.51job.com/xinmeitiyunying/` was carried through it — its document was loaded with the WAF's `?timestamp__1258=` token, the challenge solved by itself in the tab: bound 2, nothing read** · 2026-12-08 -->
 <!-- content: measured · **`/` 200 ×2 (173 360 / 173 319 B, md5 771a1b7ec010 / 5b2442caba50), nginx, «招聘网_人才网_找工作_求职_上前程无忧»; 364 `href` naming a job path. `/robots.txt` 200 with 29 593 B of HTML — `_robots.allowed` → open, `certain: False` (state `unrecognised`); #156 had read rules on 2026-09-04. No count stated** · 2026-12-07 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:51Z: «未经51Job事先书面同意，不允许全部或部分复制、转载、使用、修改、链接、汇编、发表、抓取或以其他任何方式使用». No script is shipped, and no request goes to this host (#2273).
+
 **Found by the China search of #1368 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 07:16–07:18 UTC by the declared client, the guard on the exact path first,

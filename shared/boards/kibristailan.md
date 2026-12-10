@@ -5,9 +5,12 @@
 <!-- hosts: www.kibristailan.com -->
 <!-- script: none -->
 <!-- countries: CYN -->
+<!-- terms-read: unreadable · https://www.kibristailan.com/ · 2026-12-10 -->
 <!-- content: indeterminate · **one tab `navigate` on 2026-12-10 at 07:22:49 UTC showed a challenge at first look («Un instant…», Cloudflare). It was still there 4 s later: stopped there, nothing clicked, no content used, no route** · 2026-12-10 -->
 <!-- content: measured · **`/29220/is-ilanlari` answers 403 on two reads (07:21:09–07:21:10 UTC; 5 743 B, md5 bb29acf238d8 / 724b65913a91 — the body moves, title «Just a moment...», the Cloudflare JavaScript challenge); nothing of the list read; `_robots.allowed` → open, `certain: False` (the rules file did not answer as one)** · 2026-09-18 -->
 <!-- witness: none — a challenge page was served, not the list · 2026-09-18 -->
+
+**The terms were not read**, 2026-12-10 at 18:52Z: 403 to our client; in a tab, a Cloudflare challenge. Nothing was clicked. Read them before any script.
 
 **Found by the Northern Cyprus search of #606 (a country never searched),
 measured 2026-09-18 07:20–07:22 UTC by the declared client, the guard on the

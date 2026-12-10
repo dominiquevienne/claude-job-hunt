@@ -5,8 +5,11 @@
 <!-- hosts: www.esi.mk -->
 <!-- script: none -->
 <!-- countries: MK -->
+<!-- terms-read: personal-use · https://www.esi.mk/Data/TermsAndConditions-mk.pdf · 2026-12-10 -->
 <!-- content: measured · **ZERO active advertisements, and the figure is the BOARD's own** — the listing `/mk/Ads` is server-rendered (200, 31 504 B, `h1` «Огласи за работа») and prints «0 активни огласи за работа пронајдени» in its served text. `bin/fetch-body.py https://www.esi.mk/` recorded `final_url: null`, so this host serves directly and no redirect is involved (`server: Microsoft-IIS/10.0`). The absence is a property of the OBJECT and not of the route: both `/` (200, 46 246 B) and `/mk/Ads` answer the declared client, the rules file is read and refuses nothing. 36 city facets — 35 municipalities plus «Странство», abroad — behind a `SearchAdvertisments()` search; advertisements are addressed by an `AdvertismentId` hidden field and applied to through `/Account/EasyApply`. No sitemap declared, and no `JobPosting`, no JSON-LD, no `__NEXT_DATA__`, no `data-page` and no `__doPostBack` on either page · 2026-10-21 -->
 <!-- witness: the board's own «0 активни огласи за работа пронајдени», printed on `/mk/Ads` — a count that is NOT our extraction, which is the discriminant this repository requires of a zero. There is no second enumerator to cross it against: no sitemap is declared · 2026-10-21 -->
+
+**The terms**, read on 2026-12-10 at 18:23Z: § 5: «не е допуштено никакво копирање, преземање или користење од трети лица без писмена согласност на Агенцијата». Copying, taking and use by third parties need the Agency’s written consent; no word names robots. Narrower than most: ask before shipping a script. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
 **Two requests, `bin/fetch-body.py` with the declared identity, 2026-10-21
 18:25:16Z and 18:27:15Z.** Guard taken on the exact host in a turn distinct
