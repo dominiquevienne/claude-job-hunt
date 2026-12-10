@@ -5,6 +5,7 @@
 <!-- hosts: colegios.es -->
 <!-- script: none -->
 <!-- countries: ES -->
+<!-- terms-read: forbids-automation · https://colegios.es/empleoprofesores/legal/ · 2026-12-10 -->
 <!-- content: measured · **`/empleoprofesores/` (200, 08:15:09 UTC) states «Total de ofertas: 66», 4 pages of 20; `?pagina=2` gives 20 others, none in common; `sitemap-ofertas-abiertas-1.xml` holds 66 addresses and the 40 listed** · 2026-12-10 -->
 <!-- witness: the site's 66 and the sitemap's 66 · 2026-12-10 -->
 
@@ -17,6 +18,7 @@
 - The `JobPosting` is in microdata, not in JSON-LD; it gives `datePosted` and `validThrough`.
 - Closed offers have their own sitemaps: not read as jobs.
 - **The teachers' own pages (`empleo-docentes`, `directorio-docentes`) are never read.**
+- **The terms forbid automated extraction, and extraction by hand** — <https://colegios.es/empleoprofesores/legal/>, read on 2026-12-10: the site names its job adverts as its own property and forbids their extraction «ya sea mediante medios manuales o automatizados», spiders and scraping named. Nothing in them speaks of AI. No adapter is written and nothing more is asked of the host.
 
 **Ticket:** #2178 (adapter).
 
