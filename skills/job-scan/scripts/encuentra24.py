@@ -96,6 +96,11 @@ AD_RE = re.compile(r"/(?P<prefix>[a-z-]+)/(?P<cat>[a-z0-9-]+)/"
                    r"(?P<slug>[a-z0-9-]+)/(?P<id>\d{5,})")
 
 
+# #2258: since 2026-12-10 the server refuses this client, and the list shows in an ordinary browser tab.
+TAB = ("; the rules allow this path, the server refused this client: not an empty board. The list shows in a browser tab, "
+       "https://www.encuentra24.com/panama-es/empleos-ofertas-de-trabajos (Panama; the other countries were not opened) — the steps are in `shared/boards/encuentra24.md`")
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -145,9 +150,7 @@ def get(path, timeout=45):
             return r.getcode(), decode_body(r.read(), r.headers)[0], r.geturl()
     except urllib.error.HTTPError as e:
         if e.code == 403:
-            die(f"{url}: HTTP 403. This host refuses a request without "
-                f"`Accept`/`Accept-Language`; if this script is sending them "
-                f"and is still refused, the sniffing changed.", EXIT_REFUSED)
+            die(f"{url}: HTTP 403" + TAB, EXIT_REFUSED)
         return e.code, "", url
     except (urllib.error.URLError, OSError) as e:
         die(f"{url}: {e}")
