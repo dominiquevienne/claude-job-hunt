@@ -83875,7 +83875,8 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         mod = self._mod()
         B = mod.BASE
         pages = {B + mod.FIRST: self.PAGER + self.PIN + self.CONSULTANCY + self.JOB,
-                 B + mod.PAGE.format(2): self.PAGER + self._row("45001") + self._row("45002"),
+                 B + mod.PAGE.format(2): self.PAGER + self._row("45001") + self._row("45002")
+                 + '<tr><td class="tdclass1"><a href="emploi-societe-45003_short.html">x</a></td><td>y</td></tr>',
                  B + mod.PAGE.format(3): self.PAGER + self._row("45002") + self._row("44932")}
         code, recs, err, sent = self._run(mod, pages)
         self.assertEqual(sent, [B + mod.FIRST, B + mod.PAGE.format(2), B + mod.PAGE.format(3)])
@@ -83883,7 +83884,8 @@ class MediacongoReadsTheJobTableNotThePinInACommentAndMarksConsultancies(unittes
         self.assertEqual([r["id"] for r in recs], ["45397", "45396", "45001", "45002", "44932"])
         self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
         self.assertIn("3 page(s) read, 0 unread; 5 distinct advert(s), newest id 45397, posted 2026-12-09 → 2026-12-09; "
-                      "1 titled as a consultancy (emitted, `kind`); **5 emitted**.", err)
+                      "1 titled as a consultancy (emitted, `kind`); set aside: 1 advert(s) pinned inside an HTML comment "
+                      "(not shown, not read), 1 job row(s) with fewer than 5 cells; **5 emitted**.", err)
         self.assertEqual(code, 0)
 
     def test_a_page_that_adds_nothing_ends_the_walk(self):
@@ -84014,6 +84016,1352 @@ class EveryRouteLineReadsByTheCountryPagesOwnPatterns(unittest.TestCase):
         self.assertIsNone(mod.route_of(by["prose-after-date"]))       # the silent «non déclaré» this guards
         self.assertEqual(mod.route_of(by["browser-ok"]), ("browser", 80, "2026-12-09"))
 
+
+
+class NjoftimeReadsTheCountryFromTheForumsOwnPlaceListAndNeverTheSeekersForum(unittest.TestCase):
+    """#1991, measured LIVE 2026-12-09 (Claude-User, `fetch-body.py`): `SELECT` is the forum's own
+    place select with its country separators, `ROW` a thread row and `PAGER` the link to the last
+    page, all VERBATIM from `/forums/ofroj-vende-pune.14/`. The pilot ruled the country is decided
+    from that place list; the row's snippet must never leave."""
+
+    SELECT = '<select name="custom_fields[field_3][]" multiple="multiple" class="field_field_3 input" data-xf-init="filter-select-box" placeholder="Qyteti">\n\t\t\t\t<option value="0">Qyteti?</option>\n<option value="Tirane">Tirane</option>\n<option value="Durres">Durres</option>\n<option value="Elbasan">Elbasan</option>\n<option value="Fier">Fier</option>\n<option value="Vlore">Vlore</option>\n<option value="Shkoder">Shkoder</option>\n<option value="_">------Plazh-Bregdet------</option>\n<option value="Plazh_Durres">Durres Plazh</option>\n<option value="GjiriLalezit">Gjiri Lalezit | Hamallaj</option>\n<option value="ShkembiKavajes">Shkembi Kavajes</option>\n<option value="Golem">Golem</option>\n<option value="MaliRobit">Mali Robit</option>\n<option value="Qerret">Qerret</option>\n<option value="Spille">Spille</option>\n<option value="Karpen">Karpen</option>\n<option value="Divjake">Divjake</option>\n<option value="Lungomare">Vlore - Lungomare</option>\n<option value="Orikum">Radhime - Orikum</option>\n<option value="Dhermi">Dhermi - Palase</option>\n<option value="Himare">Himare</option>\n<option value="Borsh">Borsh</option>\n<option value="Sarande">Sarande</option>\n<option value="Ksamil">Ksamil</option>\n<option value="Shengjin">Shengjin</option>\n<option value="Velipoje">Velipoje</option>\n<option value="__">------sipas alfabetit--------</option>\n<option value="Berat">Berat</option>\n<option value="Bulqize">Bulqize</option>\n<option value="Delvine">Delvine</option>\n<option value="Devoll">Devoll</option>\n<option value="Diber">Diber</option>\n<option value="Gjirokaster">Gjirokaster</option>\n<option value="Gramsh">Gramsh</option>\n<option value="Has">Has</option>\n<option value="Kavaje">Kavaje</option>\n<option value="Kolonje">Kolonje</option>\n<option value="Korce">Korce</option>\n<option value="Kruje">Kruje</option>\n<option value="FusheKruje">Fushe Kruje</option>\n<option value="Kucove">Kucove</option>\n<option value="Kukes">Kukes</option>\n<option value="Kurbin">Kurbin-Lac</option>\n<option value="Lezhe">Lezhe</option>\n<option value="Librazhd">Librazhd</option>\n<option value="Lushnje">Lushnje</option>\n<option value="MalesieMadhe">Malesi e Madhe</option>\n<option value="Mallakaster">Mallakaster</option>\n<option value="Mat">Mat</option>\n<option value="Mirdite">Mirdite</option>\n<option value="Peqin">Peqin</option>\n<option value="Permet">Permet</option>\n<option value="Peshkopi">Peshkopi</option>\n<option value="Pogradec">Pogradec</option>\n<option value="Puke">Puke</option>\n<option value="Rreshen">Rreshen</option>\n<option value="Rrogozhine">Rrogozhine</option>\n<option value="Skrapar">Skrapar</option>\n<option value="Tepelene">Tepelene</option>\n<option value="Tropoje">Tropoje</option>\n<option value="___">---Kosove---</option>\n<option value="Prishtine">Prishtine</option>\n<option value="Prizren">Prizren</option>\n<option value="Ferizaj">Ferizaj</option>\n<option value="Gjakove">Gjakove</option>\n<option value="Gjilan">Gjilan</option>\n<option value="Peje">Peje</option>\n<option value="Decan">Decan</option>\n<option value="Burim">Burim</option>\n<option value="Dragash">Dragash</option>\n<option value="FusheKosove">Fushe Kosove</option>\n<option value="Gllogovc">Gllogovc</option>\n<option value="Kacanik">Kacanik</option>\n<option value="Kamenice">Kamenice</option>\n<option value="Kline">Kline</option>\n<option value="Leposaviq">Leposaviq</option>\n<option value="Lipjan">Lipjan</option>\n<option value="Malisheve">Malisheve</option>\n<option value="Mitrovice">Mitrovice</option>\n<option value="NovoBerde">Novo Berde</option>\n<option value="Obiliq">Obiliq</option>\n<option value="Podujeve">Podujeve</option>\n<option value="Presheve">Presheve</option>\n<option value="Rahovec">Rahovec</option>\n<option value="Shterpce">Shterpce</option>\n<option value="Shtime">Shtime</option>\n<option value="Skenderaj">Skenderaj</option>\n<option value="Suhareke">Suhareke</option>\n<option value="Viti">Viti</option>\n<option value="Vushtrri">Vushtrri</option>\n<option value="ZubinPotok">Zubin Potok</option>\n<option value="Zveqan">Zveqan</option>\n<option value="4">---Maqedoni---</option>\n<option value="Shkup">Shkup</option>\n<option value="Tetove">Tetove</option>\n<option value="Gostivar">Gostivar</option>\n<option value="Kumanove">Kumanove</option>\n<option value="Oher">Oher</option>\n<option value="Struge">Struge</option>\n<option value="DibereMadhe">Diber e Madhe</option>\n<option value="5">---Mal i Zi---</option>\n<option value="Podgorice">Podgorice</option>\n<option value="Budva">Budva</option>\n<option value="Kotor">Kotor</option>\n<option value="Ulqin">Ulqin</option>\n<option value="Tivar">Tivar</option>\n<option value="Tuzi">Tuzi</option>\n\n\t\t\t</select>'
+    ROW = '<div class="structItem structItem--thread js-inlineModContainer js-threadListItem-715007" data-author="TELEMARKETING2023">\n\n\t\n\t\t\n\t\t\t<div class="structItem-cell structItem-cell--company-logo-mobile">\n\t\t\t\t<a href="/members/telemarketing2023.166704/" class="company-logo show-original"style=\'width: 65px; height: 40px;\'><img src="/attachments/166704-jpg-webp.3297282/" alt="TELEMARKETING2023" loading="lazy" /></a>\n\t\t\t</div>\n\t\t\n\t\n\n\t\n\n\t\t<div class="structItem-cell structItem-cell--main" data-xf-init="touch-proxy">\n\t\t\t\n\n\t\t\t<div class="structItem-title">\n\t\t\t\t\n\t\t\t\t\t<i class="fa--xf far fa-thumbtack u-muted "><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" ><use href="/data/local/icons/regular.svg?v=1796741341#thumbtack"></use></svg></i>\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t\n\t\t\t\t<a href="/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/" class="" data-tp-primary="on" data-xf-init="preview-tooltip" data-preview-url="/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/preview"\n\t\t\t\t\t>\n\t\t\t\t\tPo kërkojmë  Operatore  Invest Frengjisht, Spanjisht.\n\t\t\t\t</a>\n\t\t\t</div>\n\n\t\t\t<div class="structItem-minor">\n\t\t\t\t\n\n\t\t\t\t\n\t\t\t\t\t<ul class="structItem-parts">\n\t\t\t\t\t\t<li><a href="/members/telemarketing2023.166704/" class="username " dir="auto" data-user-id="166704" data-xf-init="member-tooltip">TELEMARKETING2023</a></li>\n\t\t\t\t\t\t<li class="structItem-startDate"><a href="/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/" rel="nofollow">\n\n\n<time class="js-quick-edit-auto-update-time u-dt" \n\t  dir="auto" \n\t  itemprop="datePublished">\n\t09.12.2026, 18:03\n</time></a></li>\n\n\t\t\t\t\t\t\n\t\t\t\t\t</ul>\n\n\t\t\t\t\t\n\t\t\t\t\n\t\t\t</div>\n\t\t\t\n\t\t\t\n\n\t\n\t\t<div class="structItem-custom-fields">\n\t\t\n\t\t\t\n\t\n\t\n\t\t<dl class="pairs pairs--columns pairs--fixedSmall pairs--customField" data-field="field-location">\n\t\t\t<dd>\n\t\t\t\tTirane\n\t\t\t</dd>\n\t\t</dl>\n\t\n\t\n\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\t<dl class="pairs pairs--columns pairs--fixedSmall pairs--customField" data-field="field_9_zona">\n\t\t\t\t\t<dt>Nr. Njesia - Zona me e afert?</dt>\n\t\t\t\t\t<dd>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t6 Pallati me Shigjeta | Delijorgji\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t</dd>\n\n\t\t\t\t</dl>\n\t\t\t\n\t\t\n\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\t<dl class="pairs pairs--columns pairs--fixedSmall pairs--customField" data-field="field_1_jobs">\n\t\t\t\t\t<dt>Tipi</dt>\n\t\t\t\t\t<dd>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t<ol class="listInline listInline--customField" data-field="field_1_jobs"><li>me orar te plote</li></ol>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t</dd>\n\n\t\t\t\t</dl>\n\t\t\t\n\t\t\n\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\t<dl class="pairs pairs--columns pairs--fixedSmall pairs--customField" data-field="field_7_profili">\n\t\t\t\t\t<dt>Fusha | Profili i punes</dt>\n\t\t\t\t\t<dd>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t<ol class="listInline listInline--customField" data-field="field_7_profili"><li>Call Center Operator/e</li><li>Call Center Financiar | RTN</li></ol>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t</dd>\n\n\t\t\t\t</dl>\n\t\t\t\n\t\t\n\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\t<dl class="pairs pairs--columns pairs--fixedSmall pairs--customField" data-field="field_8_gjuhe">\n\t\t\t\t\t<dt>Gjuha</dt>\n\t\t\t\t\t<dd>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\t<ol class="listInline listInline--customField" data-field="field_8_gjuhe"><li>italisht</li><li>gjermanisht</li><li>frengjisht</li><li>spanjisht</li></ol>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t</dd>\n\n\t\t\t\t</dl>\n\t\t\t\n\t\t\n\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\t<dl class="pairs pairs--columns pairs--fixedSmall pairs--customField" data-field="field_5_eksperienca">\n\t\t\t\t\t<dt>Eksperienca</dt>\n\t\t\t\t\t<dd>\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\tvetem me eksperience\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t\t\n\t\t\t\t\t</dd>\n\n\t\t\t\t</dl>\n\t\t\t\n\t\t\n\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\n\t\n\n\t\t\n\t\t</div>\n\t\n\n\t\t\t\n\t\t\t<div class="structItem-snippet contentRow-snippet">\n\t\t\t\t🚀 Koha për një fillim të ri!\n\nPo kërkojmë  Operatore  Invest për t&#039;iu bashkuar ekipit tonë.\nKerkohen Operatore ne gjuhet\n Frengjisht, Spanjisht...\n\t\t\t</div>\n\t\t\t\n\t\t\t\n\t\n\t\n\n\t<div class="dcListActions">\n\t\t\n\n\t\n\n\t\n\t\t<a href="/login/"\n\t\t   class="dcListActions-button dcListActions-button--icon bookmarkHeart"\n\t\t   title="Ruaj"\n\t\t   data-xf-click="overlay">\n\t\t\t<i class="fa--xf far fa-heart  bookmarkHeart-off"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" ><use href="/data/local/icons/regular.svg?v=1796741341#heart"></use></svg></i>\n\t\t\t<span class="u-srOnly">Ruaj</span>\n\t\t</a>\n\t\n\n\n\t\t<a href="https://www.njoftime.com/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/"\n\t\t   class="dcListActions-button dcListActions-button--icon"\n\t\t   title="Shpërndaj"\n\t\t   data-xf-click="dc-list-share"\n\t\t   data-title="Po kërkojmë  Operatore  Invest Frengjisht, Spanjisht."\n\t\t   data-track-url="/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/go-to-share"\n\t\t   data-share-href="/posts/715166/share"\n\t\t   rel="nofollow">\n\t\t\t<i class="fa--xf far fa-share-alt "><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" ><use href="/data/local/icons/regular.svg?v=1796741341#share-alt"></use></svg></i>\n\t\t\t<span class="u-srOnly">Shpërndaj</span>\n\t\t</a>\n\n\t\t<a href="/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/" class="dcListActions-button dcListActions-button--text">\n\t\t\tShiko më shumë\n\t\t</a>\n\n\t\t\n\t\t\n\t\t\t<a href="https://www.njoftime.com/threads/po-k%C3%ABrkojm%C3%AB-operatore-invest-frengjisht-spanjisht.715007/go-to-stats?data=eyJ1cmwiOiJodHRwczpcL1wvd2EubWVcLzM1NTY4NDM0MTY3Mj90ZXh0PVBlcnNoZW5kZXRqZSUyMFRFTEVNQVJLRVRJTkcyMDIzJTJDJTIwaW50ZXJlc29oZW0lMjBwZXIlMjBuam9mdGltaW4lM0ElMEFodHRwcyUzQSUyRiUyRnd3dy5uam9mdGltZS5jb20lMkZ0aHJlYWRzJTJGcG8tayUyNUMzJTI1QUJya29qbSUyNUMzJTI1QUItb3BlcmF0b3JlLWludmVzdC1mcmVuZ2ppc2h0LXNwYW5qaXNodC43MTUwMDclMkYiLCJ0eXBlIjoid2hhdHNhcHAiLCJ1c2VyX2lkIjowLCJkYXRlIjoxNzk2ODQwOTMzfQ%3D%3D.d65392a7c3d9a81da28b6642c00e0917e1997c8f3c0a18582813ab23072e7b11" class="dcListActions-button dcListActions-button--text" target="_blank" rel="nofollow noopener">\n\t\t\t\t<i class="fa--xf fab fa-whatsapp  dcListActions-whatsapp"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" ><use href="/data/local/icons/brands.svg?v=1796741341#whatsapp"></use></svg></i>\n\t\t\t\tApliko\n\t\t\t</a>\n\t\t\n\t</div>\n\n\t\t\n\t\t</div>\n\t\n\t\t\n\t\t\n\t\t\t\n\t\t\t\t<div class="structItem-cell structItem-cell--icon structItem-cell--iconEnd structItem-cell--company-logo-desktop">\n\t\t\t\t\t<div class="structItem-iconContainer">\n\t\t\t\t\t\t<a href="/members/telemarketing2023.166704/" class="company-logo show-original"style=\'width: 100%; height: auto;\'><img src="/attachments/166704-jpg-webp.3297282/" alt="TELEMARKETING2023" loading="lazy" /></a>\n\t\t\t\t\t</div>\n\t\t\t\t</div>\n\t\t\t\n\t\t\n\t\t\n\t\t\n\t\t\t\n\t\t\n\t</div>\n\n\t\t\t\t\t\t\t\t\n\t\t\t\t\t\t\t\t\t\n\n\t\n\n\t'
+    PAGER = '<a href="/forums/ofroj-vende-pune.14/page-132">132</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1991_nj", os.path.join(SCRIPTS, "njoftime.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _r(self, tid, place="Tirane", date="09.12.2026"):
+        r = self.ROW.replace(".715007/", "." + tid + "/").replace("js-threadListItem-715007", "js-threadListItem-" + tid)
+        r = re.sub(r'(data-field="field-location">\s*<dd>)\s*Tirane\s*(</dd>)', lambda m: m.group(1) + place + m.group(2), r)
+        return r.replace("09.12.2026, 18:03", date + ", 18:03")
+
+    def _run(self, mod, pages, full=False):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(full=full, pages=3, days=60, limit=None), get=get, today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_place_list_gives_the_country_by_its_own_separators(self):
+        mod = self._mod()
+        T = mod.place_table(self.SELECT)
+        self.assertEqual((T["Tirane"], T["Durres Plazh"], T["Berat"], T["Prishtine"], T["Zubin Potok"], T["Shkup"], T["Ulqin"]),
+                         ("AL", "AL", "AL", "XK", "XK", "MK", "ME"))
+        self.assertNotIn("Itali", T)
+        self.assertFalse([k for k in T if k.startswith("-")])
+
+    def test_each_thread_is_placed_dated_and_its_snippet_never_leaves(self):
+        mod = self._mod()
+        F14, F44 = mod.FORUMS
+        page = self.SELECT + self.ROW + self._r("2", "Prishtine") + self._r("3", "Shkup") + self._r("4", "Itali") + self._r("5", date="01.09.2026")
+        code, recs, err, sent = self._run(mod, {mod.BASE + F14: page, mod.BASE + F44: self.SELECT + self._r("6", "Vlore")})
+        self.assertEqual([(r["id"], r["country"], r["cities"]) for r in recs],
+                         [("715007", "AL", ["Tirane"]), ("2", "XK", ["Prishtine"]), ("6", "AL", ["Vlore"])])
+        self.assertEqual({k for r in recs for k in r}, set(mod.KEEP))
+        self.assertNotIn("Koha për një fillim", json.dumps(recs, ensure_ascii=False))
+        self.assertIn("set aside: older than the window or undated 1, placed in MK, not exercised 1, unplaced 1; **emitted AL 2, XK 1**", err)
+
+    def test_the_sample_stops_at_its_size_and_full_walks_what_the_pager_names(self):
+        mod = self._mod()
+        F14, F44 = mod.FORUMS
+        B = mod.BASE
+        pages = {B + F14: self.SELECT + self.PAGER + self.ROW, B + F44: self.SELECT + self._r("9")}
+        for n in range(2, 133):
+            pages[B + F14 + "page-%d/" % n] = self.SELECT + self._r(str(1000 + n))
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + F14, B + F14 + "page-2/", B + F14 + "page-3/", B + F44])
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(len(sent), 133)
+        self.assertFalse([u for u in sent if "kerkoj" in u])
+
+    def test_the_seekers_forum_is_refused_before_the_rules_are_asked(self):
+        spec = importlib.util.spec_from_file_location("_t1991_nj2", os.path.join(SCRIPTS, "njoftime.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.robots_allowed = lambda *a, **k: {"allowed": True, "reason": "stub"}
+        with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
+            mod.gate(mod.BASE + "/forums/kerkoj-vend-pune.35/")
+        self.assertEqual(e.exception.code, mod.EXIT_REFUSED)
+
+
+class VisiDarbiReadsASampleNamesItsSourcesAndDropsPastDeadlines(unittest.TestCase):
+    """#1977, measured LIVE 2026-12-09: `/darba-sludinajumi/kur:latvija` states «Atrastas 11499
+    vakances», writes `data-page` up to «Pēdējā» 822, and its «Avots» filter attributes the
+    11 499 to 9 sources. `CARD` (one card with no `long-title` class) and `AVOTS` are VERBATIM
+    from page 1, fetched 16:5xZ by `fetch-body.py` as Claude-User."""
+
+    CARD = '<div class="item premium big-item">\n        <a href="/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295" class="image" style="background-image: url(https://www.visidarbi.lv/media/cache/vacancies_list/images/vacancies/logos/5ca305416f8f9.png);" target="_blank"></a>\n\n        <div class="title">\n            <h3>\n                <a  href="/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295"  target="_blank">Pārdevējs-konsultants Ķekavā</a>\n                \n                                            </h3>\n                                                                        <a href="#" class="vd-btn-2 medium save" data-title-save="Saglabāt"\n                           data-title-saved="Saglabāta" data-id="17807194">\n                            <span>Saglabāt</span>\n                        </a>\n                                                        </div>\n        <div class="details">\n            <ul>\n                                    <li class="location">\n                        <span>Ķekavas novads</span>\n                    </li>\n                                    <li class="added">\n                        <span>pirms 1 stundas</span>\n                    </li>\n                                    <li class="salary">\n                        <span>no 5.7 / st. <small>(bruto)</small></span>\n                    </li>\n                                    <li class="company">\n                        <span>Drogas AS</span>\n                    </li>\n                                    <li class="duedate">\n                        <span>Termiņš <b>14.12</b></span>\n                    </li>\n                            </ul>\n</div></div>'
+    AVOTS = '<div class="filter-category filter-6 filter-source">\n                            <span class="category-head">Avots</span>\n                            <ul class="list clearfix">\n                                                                                                            <li>\n                                            <a href="#" data-id="1"\n                                               title="VisiDarbi.lv">\n                                                <span>VisiDarbi.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">157</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="3"\n                                               title="NVA.gov.lv">\n                                                <span>NVA.gov.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">3784</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="4"\n                                               title="SS.com">\n                                                <span>SS.com</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">3659</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="2"\n                                               title="CV.lv">\n                                                <span>CV.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">1804</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="5"\n                                               title="Prakse.lv">\n                                                <span>Prakse.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">1737</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="29"\n                                               title="Izglitiba.riga.lv">\n                                                <span>Izglitiba.riga.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">174</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="19"\n                                               title="Rimi.lv">\n                                                <span>Rimi.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">151</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="18"\n                                               title="Maxima.lv">\n                                                <span>Maxima.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">32</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                                                                <li>\n                                            <a href="#" data-id="13"\n                                               title="LikeIT.lv">\n                                                <span>LikeIT.lv</span>\n\n                                                <div class="pull-right">\n                                                    <i class="badge">1</i>\n                                                    <i class="delete-select"></i>\n                                                </div>\n                                            </a>\n                                        </li>\n                                                                                                </ul>'
+    TODAY = datetime.date(2026, 12, 9)
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1977_vd", os.path.join(SCRIPTS, "visidarbi.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        # the host's measured `Crawl-delay` (10 s), without asking the host for its rules
+        mod._PACE = types.SimpleNamespace(delay=10.0, source=lambda: "10s, asked for by www.visidarbi.lv", wait=lambda: 0.0)
+        return mod
+
+    def _card(self, cid, due="14.12"):
+        return self.CARD.replace("6b196de075295", cid).replace("<b>14.12</b>", f"<b>{due}</b>")
+
+    def _page(self, cards, last=3, stated=11499, pager=True):
+        nav = ('<a href="#" data-page="1">Pirmā</a><a href="#" data-page="2">2</a>'
+               f'<a href="#" data-page="{last}">Pēdējā</a>') if pager else ""
+        return (f'<h1>Atrastas <i class="number">{stated}</i> vakances</h1>' + self.AVOTS + nav
+                + '<main id="main-content">' + "".join(cards) + "</main>")
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(max_pages=kw.get("max_pages"), full=kw.get("full", False), limit=kw.get("limit"))
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_as_the_page_shows_it(self):
+        mod = self._mod()
+        recs = mod.cards(self.CARD, self.TODAY)
+        self.assertEqual(recs, [{"source": "visidarbi", "country": "LV", "ledger_id": "visidarbi:6b196de075295", "id": "6b196de075295",
+                                 "url": "https://www.visidarbi.lv/darba-sludinajums/pardevejs-konsultants-kekava/6b196de075295",
+                                 "title": "Pārdevējs-konsultants Ķekavā", "employer": "Drogas AS", "location": "Ķekavas novads",
+                                 "salary_as_shown": "no 5.7 / st. (bruto)", "added_as_shown": "pirms 1 stundas", "closes": "2026-12-14",
+                                 "aggregated_from": None}])
+
+    # #1977, LIVE 2026-12-09 18:4xZ, page 300, VERBATIM (logo URL replaced): an AGGREGATED card — plain
+    # `class="item"`, an ABSOLUTE link, «avots: ss.com». The first adapter read neither the plain class nor
+    # the absolute link: a full walk found 157 adverts and 4 204 unread titles.
+    AGG = '<div class="item">\n        <a href="https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563" class="image" style="background-image: url(logo.png);" target="_blank"></a>\n\n        <div class="title">\n            <h3>\n                <a  href="https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563"  target="_blank">Produktu marķētājs</a>\n                \n                                            </h3>\n                                                                        <a href="#" class="vd-btn-2 medium save" data-title-save="Saglabāt"\n                           data-title-saved="Saglabāta" data-id="17767569">\n                            <span>Saglabāt</span>\n                        </a>\n                                                        </div>\n        <div class="details">\n            <ul>\n                                    <li class="location">\n                        <span>Cēsu novads</span>\n                    </li>\n                                    <li class="company">\n                        <span>SIA Cēsu gaļas kombināts</span>\n                    </li>\n                                    <li class="added">\n                        <span>pirms 4 dienām</span>\n                    </li>\n                            </ul>\n                            <span class="source">avots: ss.com</span>\n                    </div>\n            </div>'
+
+    def test_a_real_aggregated_card_reads_and_names_its_source(self):
+        mod = self._mod()
+        page = self._page([self.CARD, self.AGG], last=1)
+        recs = mod.cards(page, self.TODAY)
+        self.assertEqual([r["id"] for r in recs], ["6b196de075295", "6b1340cb5f563"])
+        r = recs[1]
+        self.assertEqual((r["url"], r["title"], r["aggregated_from"]),
+                         ("https://www.visidarbi.lv/darba-sludinajums/produktu-marketajs/6b1340cb5f563", "Produktu marķētājs", "ss.com"))
+        self.assertIsNone(recs[0]["aggregated_from"])
+        self.assertNotIn("same_as", r)
+        code, out, err, sent = self._run(mod, {mod.LIST: page})
+        self.assertIn("0 card(s) without a readable title", err)
+        self.assertIn("Emitted by the source the card names: ", err)
+        self.assertIn("ss.com 1", err)
+        self.assertNotIn("The sample holds NO aggregated card", err)
+
+    def test_the_sources_are_the_pages_own_and_sum_to_its_count(self):
+        mod = self._mod()
+        src = mod.sources(self.AVOTS)
+        self.assertEqual(src[0], ("VisiDarbi.lv", 157))
+        self.assertEqual(sum(n for _, n in src), 11499)
+
+    def test_a_deadline_without_a_year(self):
+        mod = self._mod()
+        self.assertEqual(mod.deadline("Termiņš 08.01", self.TODAY), datetime.date(2027, 1, 8))
+        self.assertEqual(mod.deadline("Termiņš 30.11", self.TODAY), datetime.date(2026, 11, 30))   # past: not emitted
+        self.assertIsNone(mod.deadline("Termiņš", self.TODAY))
+
+    def test_the_sample_is_declared_and_full_walks_to_the_last_page(self):
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("a1"), self._card("b2", "30.11")]),
+                 L + "?page=2": self._page([self._card("c3"), self._card("a1")]),
+                 L + "?page=3": self._page([self._card("d4", "08.01")])}
+        code, recs, err, sent = self._run(mod, pages, max_pages=2)
+        self.assertEqual(sent, [L, L + "?page=2"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "c3"])
+        self.assertIn("2 page(s) read of 3 — a SAMPLE (`--full` reads all 3, about 0 min at 10s, asked for by www.visidarbi.lv)", err)
+        self.assertIn("3 distinct (1 repeated on a later page), 1 past their deadline (not emitted)", err)
+        self.assertIn("**2 emitted**, the page states 11499.", err)
+        self.assertIn("attributes its 11499 to 9 source(s) (VisiDarbi.lv 157, NVA.gov.lv 3784", err)
+        self.assertIn("Emitted by the source the card names: none named (VisiDarbi's own or premium) 2. No source id is written, so no `same_as`", err)
+        self.assertIn("The sample holds NO aggregated card", err)
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "c3", "d4"])
+        self.assertNotIn("SAMPLE", err)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+
+    def test_a_pager_the_page_no_longer_writes_is_not_composed(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("a1")], pager=False)})
+        self.assertEqual((code, recs, sent), (mod.EXIT_PARTIAL, [], [mod.LIST]))
+
+    def test_a_list_page_that_renders_empty_is_named_and_the_walk_goes_on(self):
+        # measured 2026-12-09: page 403 answered 200 with the site's shell and no card, twice; 404 held 12
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("a1")]), L + "?page=2": "<html><title>Darbs</title></html>",
+                 L + "?page=3": self._page([self._card("d4", "08.01")])}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(sent, [L, L + "?page=2", L + "?page=3"])
+        self.assertEqual([r["id"] for r in recs], ["a1", "d4"])
+        self.assertIn("?page=2: HTTP 200, no card — not read, named here", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_card_whose_title_does_not_read_is_counted_not_silent(self):
+        mod = self._mod()
+        broken = self._card("z9").replace("<h3>", "<h4>")
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("a1"), broken], last=1)})
+        self.assertIn("1 card(s) without a readable title", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+
+class Jobs4dzReadsTheFeedThenThePagesAndStopsWhereTheWindowEnds(unittest.TestCase):
+    """#1992. Specimens LIVE 2026-12-09, VERBATIM (images reduced to `<img>`): a feed item (bodies
+    removed), a page-1 card with a RELATIVE date and a page-20 card with an ABSOLUTE one."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    ITEM = '<item>\n\t\t<title>إعلان توظيف بالمدرسة الوطنية المتعددة التقنيات بقسنطينة 2026 (مهندسو دولة في هذه التخصصات)</title>\n\t\t<link>https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/</link>\n\t\t\t\t\t<comments>https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/#respond</comments>\n\t\t\n\t\t<dc:creator><![CDATA[محمد الامين]]></dc:creator>\n\t\t<pubDate>Wed, 09 Dec 2026 12:31:00 +0000</pubDate>\n\t\t\t\t<category><![CDATA[الوظيف العمومي]]></category>\n\t\t<category><![CDATA[توظيف حسب الولايات]]></category>\n\t\t<category><![CDATA[قسنطينة]]></category>\n\t\t<category><![CDATA[مدونة التوظيف 2026]]></category>\n\t\t<category><![CDATA[مسابقات التوظيف 2026]]></category>\n\t\t<category><![CDATA[مسابقات التوظيف ديسمبر 2026]]></category>\n\t\t<guid isPermaLink="false">https://www.jobs4dz.com/?p=113613</guid>\n\n\t\t\t\t\t\n\t\t\n\t\t\t\t\t<wfw:commentRss>https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/feed/</wfw:commentRss>\n\t\t\t<slash:comments>0</slash:comments>\n\t\t\n\t\t\n\t\t\t</item>'
+    CARD1 = '<li class="post-item  post-113613 post type-post status-publish format-standard has-post-thumbnail category-3 category-6 category-34 tag---2020 tag----2026 tie-standard">\n\n\t\n\t\t\t<a aria-label="إعلان توظيف بالمدرسة الوطنية المتعددة التقنيات بقسنطينة 2026 (مهندسو دولة في هذه التخصصات)" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/" class="post-thumb"><span class="post-cat-wrap"><span class="post-cat tie-cat-3">الوظيف العمومي</span></span><img></a>\n\t<div class="post-details">\n\n\t\t<div class="post-meta clearfix"><span class="author-meta single-author no-avatars"><span class="meta-item meta-author-wrapper meta-author-1"><span class="meta-author"><a href="https://www.jobs4dz.com/author/admin/" class="author-name tie-icon" title="محمد الامين">محمد الامين</a></span></span></span><span class="date meta-item tie-icon">منذ 7 ساعات</span><div class="tie-alignright"><span class="meta-comment tie-icon meta-item fa-before">0</span></div></div><!-- .post-meta -->\n\t\t\t\t<h2 class="post-title"><a href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/">إعلان توظيف بالمدرسة الوطنية المتعددة التقنيات بقسنطينة 2026 (مهندسو دولة في هذه التخصصات)</a></h2>\n\t\t\n\t\t\t\t\t\t<p class="post-excerpt">وزارة التعليم العالي والبحث العلمي المدرسة الوطنية المتعددة التقنيات بقسنطينة إعلان عن توظيف خارجي أعلنت المدرسة الوطنية المتعددة التقنيات بقسنطينة&hellip;</p>\n\t\t\t\t<a class="more-link button" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%a7%d9%84%d9%85%d8%af%d8%b1%d8%b3%d8%a9-%d8%a7%d9%84%d9%88%d8%b7%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d9%85%d8%aa%d8%b9%d8%af%d8%af/">أكمل القراءة &raquo;</a>\t</div>\n</li>'
+    CARD20 = '<li class="post-item  post-112375 post type-post status-publish format-standard has-post-thumbnail category-25 category----2023 category-6 tag------ccls tag---2020 tag----2026 tie-standard">\n\n\t\n\t\t\t<a aria-label="إعلان توظيف بتعاونية الحبوب والبقول الجافة عبر فرع وكالة التشغيل: سائق آلة شوكية وعون صيانة" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%aa%d8%b9%d8%a7%d9%88%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d8%a8%d9%88%d8%a8-%d9%88%d8%a7%d9%84%d8%a8%d9%82%d9%88%d9%84-%d8%a7/" class="post-thumb"><span class="post-cat-wrap"><span class="post-cat tie-cat-520">القطاع الاقتصادي</span></span><img></a>\n\t<div class="post-details">\n\n\t\t<div class="post-meta clearfix"><span class="author-meta single-author no-avatars"><span class="meta-item meta-author-wrapper meta-author-1"><span class="meta-author"><a href="https://www.jobs4dz.com/author/admin/" class="author-name tie-icon" title="محمد الامين">محمد الامين</a></span></span></span><span class="date meta-item tie-icon">نوفمبر 3, 2026</span><div class="tie-alignright"><span class="meta-comment tie-icon meta-item fa-before">0</span></div></div><!-- .post-meta -->\n\t\t\t\t<h2 class="post-title"><a href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%aa%d8%b9%d8%a7%d9%88%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d8%a8%d9%88%d8%a8-%d9%88%d8%a7%d9%84%d8%a8%d9%82%d9%88%d9%84-%d8%a7/">إعلان توظيف بتعاونية الحبوب والبقول الجافة عبر فرع وكالة التشغيل: سائق آلة شوكية وعون صيانة</a></h2>\n\t\t\n\t\t\t\t\t\t<p class="post-excerpt">الفرع الولائي للتشغيل: الجلفة الملحقة المحلية للتشغيل: الجلفة عرض عمل الهيئة المستخدمة: تعاونية الحبوب و البقول الجافة تاريخ التسجيل: 28/10/2026&hellip;</p>\n\t\t\t\t<a class="more-link button" href="https://www.jobs4dz.com/%d8%a5%d8%b9%d9%84%d8%a7%d9%86-%d8%aa%d9%88%d8%b8%d9%8a%d9%81-%d8%a8%d8%aa%d8%b9%d8%a7%d9%88%d9%86%d9%8a%d8%a9-%d8%a7%d9%84%d8%ad%d8%a8%d9%88%d8%a8-%d9%88%d8%a7%d9%84%d8%a8%d9%82%d9%88%d9%84-%d8%a7/">أكمل القراءة &raquo;</a>\t</div>\n</li>'
+    NAV = '<a class="page-numbers" href="https://www.jobs4dz.com/page/2/">2</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1992_j4", os.path.join(SCRIPTS, "jobs4dz.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _feed(self, *items):
+        return "<rss><channel>" + "".join(items) + "</channel></rss>"
+
+    def _page(self, *cards, nav=True):
+        return '<ul id="posts-container" class="posts-items">' + "".join(cards) + "</ul>" + (self.NAV if nav else "")
+
+    def _run(self, mod, pages, days=30):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(days=days, limit=None), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_cards_and_item_read_both_date_forms(self):
+        mod = self._mod()
+        it = mod.feed_items(self._feed(self.ITEM))[0]
+        self.assertEqual((it["id"], it["posted"]), ("113613", datetime.date(2026, 12, 9)))
+        c1, c20 = mod.list_items(self._page(self.CARD1, self.CARD20))
+        self.assertEqual((c1["id"], c1["url"]), ("113613", it["url"]))
+        self.assertEqual(mod.posted_of(c1["shown"], self.TODAY), datetime.date(2026, 12, 9))
+        self.assertEqual((c20["id"], c20["shown"]), ("112375", "نوفمبر 3, 2026"))
+        self.assertEqual(mod.posted_of(c20["shown"], self.TODAY), datetime.date(2026, 11, 3))
+        self.assertEqual(c20["title"], "إعلان توظيف بتعاونية الحبوب والبقول الجافة عبر فرع وكالة التشغيل: سائق آلة شوكية وعون صيانة")
+        self.assertEqual(mod.posted_of("جوان 5, 2026", self.TODAY), datetime.date(2026, 6, 5))
+
+    def test_the_walk_keeps_the_feeds_date_dedups_and_stops_past_the_window(self):
+        mod = self._mod()
+        B = mod.BASE
+        fresh = self.CARD20.replace("نوفمبر 3, 2026", "ديسمبر 1, 2026").replace("post-112375", "post-112376").replace("%d8%a7/\"", "%d8%a7-2/\"")
+        pages = {mod.FEED: self._feed(self.ITEM), B + "/": self._page(self.CARD1, fresh),
+                 # page 2 names page 3, so ONLY the window can stop the walk there
+                 B + "/page/2/": self._page(self.CARD20) + self.NAV.replace("/2/", "/3/").replace(">2<", ">3<"),
+                 B + "/page/3/": self._page(self.CARD20)}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.FEED, B + "/", B + "/page/2/"])
+        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("113613", "2026-12-09"), ("112376", "2026-12-01")])
+        self.assertIsNone(recs[0]["added_as_shown"])
+        self.assertEqual(recs[1]["added_as_shown"], "ديسمبر 1, 2026")
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertEqual(recs[0]["kind"], "notice")
+        self.assertIn("3 distinct post(s)", err)
+        self.assertIn("1 older than the window", err)
+        self.assertIn("**2 emitted**, newest 2026-12-09.", err)
+        self.assertEqual(code, 0)
+
+    def test_results_and_lists_are_set_aside_and_counted(self):
+        mod = self._mod()
+        B = mod.BASE
+        result = self.CARD1.replace(">إعلان توظيف بالمدرسة", ">نتائج مسابقة توظيف بالمدرسة")
+        code, recs, err, sent = self._run(mod, {mod.FEED: "", B + "/": self._page(result, self.CARD20, nav=False)})
+        self.assertEqual(recs, [])
+        self.assertIn("set aside: 1 result/list/convocation/roundup post(s)", err)
+        self.assertIn("www.jobs4dz.com/feed/: HTTP 200, no item — not read, named here", err)
+
+    def test_a_page_whose_dates_do_not_read_stops_the_walk_and_is_named(self):
+        mod = self._mod()
+        B = mod.BASE
+        blind = self.CARD20.replace("نوفمبر 3, 2026", "قبل قليل")
+        pages = {mod.FEED: self._feed(self.ITEM), B + "/": self._page(self.CARD1),
+                 B + "/page/2/": self._page(blind), B + "/page/3/": self._page(self.CARD20)}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.FEED, B + "/", B + "/page/2/"])
+        self.assertIn("/page/2/: no card date reads", err)
+        self.assertIn("1 with an unreadable date", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.FEED: self._feed(self.ITEM), mod.BASE + "/": "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
+
+class KaarobarWalksTheWrittenPagerAndDropsClosedAndImpossibleDates(unittest.TestCase):
+    """#1995. Specimens LIVE 2026-12-09, VERBATIM: the first card of `/` (19:3xZ) and the seven cards
+    of `?page=16` — whose close dates are written `2026-2-09`, `30-12-2025` and `2505-08-27`."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    CARD1 = '<li class="_li">\n                                    \n                                    \n                                            <span style="border: none;"><span class="label label-warning rounded pull-right">New</span></span>\n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/20044/design-engineering-intern">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                            <figure>\n                                                                <a href="/jobs/20044/design-engineering-intern"> <!-- Ensure you have the correct URL name -->\n                                                                    <img src="/static/assets/img/com.png" \n                                                                         class="img-responsive" \n                                                                         style="object-fit: cover;" \n                                                                         alt="Logo not available for Adroit Associates" \n                                                                         loading="lazy" \n                                                                         width="300" height="200"> <!-- Adjust dimensions as needed -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">8 hours ago</span>\n                                                <a href="/jobs/20044/design-engineering-intern">\n                                                <h6 style="font-size: 17px;">Design Engineering Intern</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                            <span data-toggle="tooltip" data-placement="top" title="Location">Kabul </span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 2026-12-17 \n                                                         | &nbsp;<i class="fa fa-user"></i> Male/Female\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="Adroit Associates">\n                                                        \n                                                        <a href="/companies/adroit-associates" style="text-decoration:underline;">Adroit Associates</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 8 hours ago</li> -->\n                                                '
+    P16 = ['<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/12925/position-title-provincial-positions-momp">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                        <figure>\n                                                            <a href="/jobs/12925/position-title-provincial-positions-momp"> \n                                                                <img src="/media/photos/1000092047.png" \n                                                                class="img-responsive" \n                                                                style="object-fit: cover;" \n                                                                alt="Photo of Ministry of Mines and Petroleum (MoMP)" \n                                                                loading="lazy" \n                                                                width="300" height="200"> <!-- Adjust width and height to match your design -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">11 months ago</span>\n                                                <a href="/jobs/12925/position-title-provincial-positions-momp">\n                                                <h6 style="font-size: 17px;"> Provincial Positions-MoMP</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                        <span data-toggle="tooltip" data-placement="top" title="Location">Multi Locations</span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 2026-2-09 \n                                                         | &nbsp;<i class="fa fa-user"></i> Male\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="Ministry of Mines and Petroleum (MoMP)">\n                                                        \n                                                        <a href="/companies/ministry-of-mines-and-petroleum" style="text-decoration:underline;">Ministry of Mines and Petroleum (MoMP)</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 11 months ago</li> -->\n                                                ', '<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/12770/position-title-Surveyor">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                        <figure>\n                                                            <a href="/jobs/12770/position-title-Surveyor"> \n                                                                <img src="/media/photos/NSIA.jpg" \n                                                                class="img-responsive" \n                                                                style="object-fit: cover;" \n                                                                alt="Photo of National Statistics and Information Authority" \n                                                                loading="lazy" \n                                                                width="300" height="200"> <!-- Adjust width and height to match your design -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">11 months ago</span>\n                                                <a href="/jobs/12770/position-title-Surveyor">\n                                                <h6 style="font-size: 17px;"> Surveyor</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                        <span data-toggle="tooltip" data-placement="top" title="Location">Multi Locations</span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 30-12-2025 \n                                                         | &nbsp;<i class="fa fa-user"></i> Male/female\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="National Statistics and Information Authority">\n                                                        \n                                                        <a href="/companies/National-Statistics-and-Information-Authority" style="text-decoration:underline;">National Statistics and Information Authority</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 11 months ago</li> -->\n                                                ', '<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/12769/position-title-inventory-enumerator-Listing-officer">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                        <figure>\n                                                            <a href="/jobs/12769/position-title-inventory-enumerator-Listing-officer"> \n                                                                <img src="/media/photos/NSIA.jpg" \n                                                                class="img-responsive" \n                                                                style="object-fit: cover;" \n                                                                alt="Photo of National Statistics and Information Authority" \n                                                                loading="lazy" \n                                                                width="300" height="200"> <!-- Adjust width and height to match your design -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">11 months ago</span>\n                                                <a href="/jobs/12769/position-title-inventory-enumerator-Listing-officer">\n                                                <h6 style="font-size: 17px;">Inventory Enumerator / Listin…</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                        <span data-toggle="tooltip" data-placement="top" title="Location">Multi Locations</span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 30-12-2025 \n                                                         | &nbsp;<i class="fa fa-user"></i> Male\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="National Statistics and Information Authority">\n                                                        \n                                                        <a href="/companies/National-Statistics-and-Information-Authority" style="text-decoration:underline;">National Statistics and Information Authority</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 11 months ago</li> -->\n                                                ', '<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/11582/position-title-female-english-instructor">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                            <figure>\n                                                                <a href="/jobs/11582/position-title-female-english-instructor"> <!-- Ensure you have the correct URL name -->\n                                                                    <img src="/static/assets/img/com.png" \n                                                                         class="img-responsive" \n                                                                         style="object-fit: cover;" \n                                                                         alt="Logo not available for Equal Rights Trust Organization (ERTO) موسسه باور به حقوق مساوی" \n                                                                         loading="lazy" \n                                                                         width="300" height="200"> <!-- Adjust dimensions as needed -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">1 year ago</span>\n                                                <a href="/jobs/11582/position-title-female-english-instructor">\n                                                <h6 style="font-size: 17px;"> Female English instructor</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                            <span data-toggle="tooltip" data-placement="top" title="Location">Kabul </span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 2026-12-31 \n                                                         | &nbsp;<i class="fa fa-user"></i> Male/Female\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="Equal Rights Trust Organization (ERTO) موسسه باور به حقوق مساوی">\n                                                        \n                                                        <a href="/companies/equal-rights-trust-organization-erto-mwssh-bwr-bh-hqwq-mswy" style="text-decoration:underline;">Equal Rights Trust Organization (ERTO) موسسه باور…</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 1 year ago</li> -->\n                                                ', '<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/9729/position-title-job-opportunity-dairy-plant-operator-mido-dairy">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                            <figure>\n                                                                <a href="/jobs/9729/position-title-job-opportunity-dairy-plant-operator-mido-dairy"> <!-- Ensure you have the correct URL name -->\n                                                                    <img src="/static/assets/img/com.png" \n                                                                         class="img-responsive" \n                                                                         style="object-fit: cover;" \n                                                                         alt="Logo not available for Dairy Production" \n                                                                         loading="lazy" \n                                                                         width="300" height="200"> <!-- Adjust dimensions as needed -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">1 year ago</span>\n                                                <a href="/jobs/9729/position-title-job-opportunity-dairy-plant-operator-mido-dairy">\n                                                <h6 style="font-size: 17px;"> Job Opportunity: Dairy Plant…</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                            <span data-toggle="tooltip" data-placement="top" title="Location">Kabul </span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 2028-12-25 \n                                                         | &nbsp;<i class="fa fa-user"></i> \n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="Dairy Production">\n                                                        \n                                                        <a href="/companies/dairy-production" style="text-decoration:underline;">Dairy Production</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 1 year ago</li> -->\n                                                ', '<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/9443/position-title-nurse">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                        <figure>\n                                                            <a href="/jobs/9443/position-title-nurse"> \n                                                                <img src="/media/photos/ACHRO.jpg" \n                                                                class="img-responsive" \n                                                                style="object-fit: cover;" \n                                                                alt="Photo of ACHRO" \n                                                                loading="lazy" \n                                                                width="300" height="200"> <!-- Adjust width and height to match your design -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">1 year ago</span>\n                                                <a href="/jobs/9443/position-title-nurse">\n                                                <h6 style="font-size: 17px;"> Nurse</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                            <span data-toggle="tooltip" data-placement="top" title="Location">Kandahar </span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 2505-08-27 \n                                                         | &nbsp;<i class="fa fa-user"></i> Female\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="ACHRO">\n                                                        \n                                                        <a href="/companies/achro" style="text-decoration:underline;">ACHRO</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 1 year ago</li> -->\n                                                ', '<li class="_li">\n                                    \n                                    \n                                    \n                                        <div class="d-flex m-b20">\n                                                    <a href="/jobs/5662/position-title-software-developer">\n                                                    <div class="job-post-company">\n                                                        \n                                                        \n                                                            <figure>\n                                                                <a href="/jobs/5662/position-title-software-developer"> <!-- Ensure you have the correct URL name -->\n                                                                    <img src="/static/assets/img/com.png" \n                                                                         class="img-responsive" \n                                                                         style="object-fit: cover;" \n                                                                         alt="Logo not available for Hushmand Shahar Information Technology" \n                                                                         loading="lazy" \n                                                                         width="300" height="200"> <!-- Adjust dimensions as needed -->\n                                                                </a>\n                                                            </figure>\n                                                            \n                                                        \n                                                        \n                                            </div>\n                                            </a>\n\n                                            \n                                            <div class="job-post-info">\n                                                <span style="font-size: 10px !important;background: rgba(0,136,255,0.12) !important;" class="text-primary">1 year ago</span>\n                                                <a href="/jobs/5662/position-title-software-developer">\n                                                <h6 style="font-size: 17px;"> Software Developer</h6>\n                                                </a>\n                                                <ul>\n\n\n                                                    <li data-toggle="tooltip" data-placement="top" title="Location">\n                                                        <i class="fa fa-globe"></i> \n                                                        \n                                                        <span data-toggle="tooltip" data-placement="top" title="Location">Multi Locations</span>\n                                                        \n                                                         | &nbsp;<i class="fa fa-calendar"></i> 2026-12-31 \n                                                         | &nbsp;<i class="fa fa-user"></i> Male/Female\n                                                    </li> \n                                                    \n                                                    <span data-toggle="tooltip" data-placement="top" title="Hushmand Shahar Information Technology">\n                                                        \n                                                        <a href="/companies/hushmand-shahar-information-technology" style="text-decoration:underline;">Hushmand Shahar Information Technology</a>\n                                                        \n                                                    </span>\n                                                    <!-- <li><i class="fa fa-clock-o"></i> 1 year ago</li> -->\n                                                ']
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1995_kb", os.path.join(SCRIPTS, "kaarobar.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _page(self, cards, named=()):
+        nav = "".join(f'<li class="page-item"><a class="page-link" href="?page={n}">{n}</a></li>' for n in named)
+        return '<ul class="post-job-bx">' + "".join(cards) + '</ul>\n</div>' + nav
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_as_the_page_shows_it(self):
+        mod = self._mod()
+        self.assertEqual(mod.cards(self._page([self.CARD1])), [{
+            "id": "20044", "url": "https://www.kaarobar.net/jobs/20044/design-engineering-intern",
+            "title": "Design Engineering Intern", "employer": "Adroit Associates",
+            "company_url": "https://www.kaarobar.net/companies/adroit-associates", "location": "Kabul",
+            "gender": "Male/Female", "posted_as_shown": "8 hours ago", "closes_as_shown": "2026-12-17"}])
+
+    def test_the_real_last_page_drops_closed_and_impossible_dates(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/": self._page(self.P16)})
+        self.assertEqual([(r["id"], r["closes"]) for r in recs],
+                         [("11582", "2026-12-31"), ("9729", "2028-12-25"), ("5662", "2026-12-31")])
+        self.assertIn("set aside: 3 past their close date, 1 with an unreadable one ('2505-08-27')", err)
+        self.assertIn("**3 emitted**, newest id 11582.", err)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertEqual(code, 0)
+
+    def test_the_walk_follows_only_the_pages_written_and_dedups(self):
+        mod = self._mod()
+        B = mod.BASE
+        other = self.CARD1.replace("20044", "20050")
+        pages = {B + "/": self._page([self.CARD1], named=(2, 16)), B + "/?page=2": self._page([self.CARD1, other], named=(1, 3)),
+                 B + "/?page=3": self._page([other], named=(2,)), B + "/?page=16": self._page(self.P16[3:4], named=(15,)),
+                 B + "/?page=15": self._page([other])}
+        code, recs, err, sent = self._run(mod, pages)
+        # page 15 is named only by page 16, so it is read after it
+        self.assertEqual(sent, [B + "/", B + "/?page=2", B + "/?page=3", B + "/?page=16", B + "/?page=15"])
+        self.assertEqual([r["id"] for r in recs], ["20044", "20050", "11582"])
+        self.assertIn("5 page(s) read as the pager wrote them, 0 unread; 3 distinct advert(s) (3 repeated)", err)
+        self.assertNotIn(B + "/?page=4", sent)
+
+    def test_a_card_without_a_title_is_counted_and_the_run_is_partial(self):
+        mod = self._mod()
+        broken = self.CARD1.replace("<h6", "<h5").replace("</h6>", "</h5>")
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/": self._page([self.CARD1, broken])})
+        self.assertEqual([r["id"] for r in recs], ["20044"])
+        self.assertIn("1 card(s) without a readable title", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/": "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
+
+class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
+    """#1996. Specimens LIVE 2026-12-09 19:4xZ, VERBATIM: an `/ar/` card with initials, an `/ar/` card
+    whose date span is EMPTY, a featured `/mx/` card shown on the AR list, a CR card whose TITLE holds
+    « · », the AR count heading and its pager link."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    AR_OWN = '<div data-row="1bb9wtpdRCRAcffOBP35" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/ar/empleos/abogada-1bb9wtpd" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><span aria-hidden="true" class="text-[0.95rem] font-bold text-text-2">A&amp;</span></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">abogada</span><span class="block text-[0.95rem] text-text-2 mt-0.5">Aramayo &amp; Asociados<!-- --> · <!-- -->Buenos Aires</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="text-text-3">Salario no publicado</span><span>Tiempo completo</span><span class="text-text-3">24 nov</span></span></span></a></div></div>'
+    AR_NODATE = '<div data-row="7glqhSoi3aJI7BcbzT45" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/ar/empleos/ventas-telemarketing-7glqhSoi" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><span aria-hidden="true" class="text-[0.95rem] font-bold text-text-2">SC</span></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">Ventas Telemarketing</span><span class="block text-[0.95rem] text-text-2 mt-0.5">SOLUTION CALL<!-- --> · <!-- -->Buenos Aires</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="font-extrabold text-text">700,000 ARS a 800,000 ARS</span><span>Medio tiempo</span><span class="text-text-3"></span></span></span></a></div></div>'
+    MX_FEATURED = '<div data-row="D5W3lCj4uxm4NKhgjHae" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/mx/empleos/especialista-en-ventas-e-incorporacion-de-clientes-sales-onb-D5W3lCj4" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><img src="https://www.gocreativestudios.com/apple-touch-icon.png" alt="Logo de Go Creative Studios" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain p-0.5"/></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">Sales &amp; Onboarding Specialist</span><span class="block text-[0.95rem] text-text-2 mt-0.5">Go Creative Studios<!-- --> · <!-- -->Remoto</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="inline-flex items-center gap-1 py-[2px] pr-[7px] pl-[5px] text-[0.72rem] rounded-[5px] bg-primary text-white font-extrabold tracking-[0.03em] leading-[1.5] cursor-default in-[a]:cursor-pointer in-[button]:cursor-pointer " title="TopTrabajo — vacante destacada"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap fill-current w-[1em] h-[1em] text-sun" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></svg>TopTrabajo</span><span class="text-text-3">Salario no publicado</span><span>Tiempo completo</span><span class="text-text-3"></span></span></span></a></div></div>'
+    CR_DOT = '<div data-row="LCJXtovgMwwWkX8K3k7q" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/cr/empleos/core-network-engineer-imshss-presencial-san-jose-LCJXtovg" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><img src="https://cdn.toptrabajos.com/company-logos/EBXGAtRfZhP5BAHvAc6u-1794308561358.png" alt="Logo de Niuro" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain p-0.5"/></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">Core Network Engineer (IMS/HSS) · Presencial San José</span><span class="block text-[0.95rem] text-text-2 mt-0.5">Niuro<!-- --> · <!-- -->San José</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="inline-flex items-center gap-1 py-[2px] pr-[7px] pl-[5px] text-[0.72rem] rounded-[5px] bg-primary text-white font-extrabold tracking-[0.03em] leading-[1.5] cursor-default in-[a]:cursor-pointer in-[button]:cursor-pointer " title="TopTrabajo — vacante destacada"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap fill-current w-[1em] h-[1em] text-sun" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></svg>TopTrabajo</span><span class="font-extrabold text-text">$2,500 a $3,000</span><span>Tiempo completo</span><span class="text-text-3">10 nov</span></span></span></a></div></div>'
+    HEAD = '<h2 class="font-extrabold tracking-[-0.038em] text-balance wrap-break-word text-text on-field:text-white text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.03]"><span class="text-primary on-field:text-sun">45</span> empleos encontrados</h2>'
+    NAV2 = '<a href="?pagina=2" class="inline-flex h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] px-3.5 text-[0.95rem] font-bold no-underline border-line-strong text-text hover:border-text">2</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1996_tt", os.path.join(SCRIPTS, "toptrabajos.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _page(self, cards, head=True, nav=()):
+        return ((self.HEAD if head else "") + '<div class="border-t-2 border-text">' + "".join(cards) + "</div>"
+                + "".join(self.NAV2.replace("pagina=2", f"pagina={n}") for n in nav))
+
+    def _run(self, mod, pages, country="AR"):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(country=country, limit=None), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_cards_read_whatever_their_shape(self):
+        mod = self._mod()
+        own, nodate, mx, cr = mod.cards(self._page([self.AR_OWN, self.AR_NODATE, self.MX_FEATURED, self.CR_DOT]), self.TODAY)
+        self.assertEqual((own["title"], own["employer"], own["location"], own["salary_as_shown"], own["contract_as_shown"],
+                          own["posted_as_shown"], own["posted"], own["featured"]),
+                         ("abogada", "Aramayo & Asociados", "Buenos Aires", "Salario no publicado", "Tiempo completo",
+                          "24 nov", "2026-11-24", False))
+        self.assertEqual((nodate["title"], nodate["salary_as_shown"], nodate["posted_as_shown"], nodate["posted"]),
+                         ("Ventas Telemarketing", "700,000 ARS a 800,000 ARS", None, None))
+        self.assertEqual((mx["cc"], mx["title"], mx["employer"], mx["featured"]),
+                         ("mx", "Sales & Onboarding Specialist", "Go Creative Studios", True))
+        self.assertEqual((cr["title"], cr["employer"], cr["location"], cr["salary_as_shown"], cr["posted"]),
+                         ("Core Network Engineer (IMS/HSS) · Presencial San José", "Niuro", "San José", "$2,500 a $3,000",
+                          "2026-11-10"))
+        self.assertEqual(mod.stated(self.HEAD), 45)
+        self.assertEqual(mod.posted("7 de dic", self.TODAY), datetime.date(2026, 12, 7))
+        self.assertEqual(mod.posted("Ayer", self.TODAY), datetime.date(2026, 12, 8))
+
+    def test_the_walk_keeps_its_instance_counts_the_others_and_follows_the_written_pager(self):
+        mod = self._mod()
+        E = mod.BASE + "/ar/empleos"
+        pages = {E: self._page([self.AR_OWN, self.MX_FEATURED], nav=(2,)),
+                 E + "?pagina=2": self._page([self.AR_NODATE, self.AR_OWN], nav=(3,)),
+                 E + "?pagina=3": self._page([self.MX_FEATURED]), E + "?pagina=4": self._page([self.CR_DOT])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [E, E + "?pagina=2", E + "?pagina=3"])
+        self.assertEqual([(r["country"], r["title"]) for r in recs], [("AR", "abogada"), ("AR", "Ventas Telemarketing")])
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertIn("AR: 3 page(s) read as the pager wrote them, 0 unread; 3 distinct card(s) (2 repeated); "
+                      "set aside: 1 of other instances (/mx/ 1)", err)
+        self.assertIn("1 with no readable date (emitted, `posted` null); **2 emitted**; the board states «45 empleos encontrados» "
+                      "(emitted + set aside = 3).", err)
+        self.assertEqual(code, 0)
+
+    def test_an_unknown_instance_is_refused_and_curriculum_is_never_asked(self):
+        mod = self._mod()
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None), get=lambda u: (200, ""), today=self.TODAY)
+        self.assertIn("unknown instance(s) ZZ", err.getvalue())
+        self.assertEqual(sorted(mod.INSTANCES), ["AR", "CR", "DO", "EC", "GT", "NI", "PE", "PY"])
+        spec = importlib.util.spec_from_file_location("_t1996_tt_g", os.path.join(SCRIPTS, "toptrabajos.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as cm:
+            raw.gate(raw.BASE + "/curriculum")
+        self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
+        mod = self._mod()
+        broken = self.AR_OWN.replace("<!-- --> · <!-- -->", " / ")
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/ar/empleos": self._page([self.AR_OWN.replace("1bb9wtpdRCRAcffOBP35", "x1"), broken])})
+        self.assertIn("1 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_list_without_a_total_says_so(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/gt/empleos": self._page([self.AR_OWN.replace("/ar/", "/gt/")], head=False)},
+                                          country="GT")
+        self.assertEqual(([r["country"] for r in recs], code), (["GT"], 0))
+        self.assertIn("**1 emitted**; the board states no total.", err)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/py/empleos": "<html></html>"}, country="PY")
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("PY: https://www.toptrabajos.com/py/empleos: HTTP 200, no card — the markup changed", err)
+
+
+class ElempleoWalksTheCoPagerItsHelperWritesAndReadsCrPageOneOnly(unittest.TestCase):
+    """#2003. Specimens LIVE 2026-12-09 19:5xZ, VERBATIM: the first CO card (with its hover copy), the
+    CO page state `data-pagination`, and the first CR card."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    CO = '<a class="text-ellipsis js-offer-title fw-bold text-decoration-none fs-5 two-lines titulo"\n                           href="/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071"\n                           title="Tramitador aeropuerto - bogota">\n                            Tramitador aeropuerto - bogota\n                        </a>\n                    </h2>\n                    <span class="hide">\n                        COP\n                    </span>\n                </div>\n                <div class="col-md-12 p-0 pt-md-4 pb-md-2 ps-md-3">\n                    <div class="d-none d-lg-block">\n                        <div class=" hidden-xs hidden-sm col-md-3 p-0 align-items-center d-flex h700px-50">\n                            <img class="img-responsive result-image d-flex align-items-center"\n                                 src="https://elempleo.blob.core.windows.net/empresasprd/1969.webp"\n                                 alt="Ofertas de empleo en DSV AIR &amp; SEA."\n                                 title="DSV AIR &amp; SEA" width="auto"\n                                 height="60" onerror="this.onerror=null;this.src=\'/resources/Content/images/logo_pordefecto.gif\';" loading="lazy">\n                        </div>\n                    </div>\n                    <div class="col-md-9 col-xs-7 p-0 ps-md-4 align-items-center d-flex hpx-50">\n                        <h3 class="company-name-text ee-mod">\n                            <span class="hide">\n                                industry\n                            </span>\n                            <span>\n                                <span class="info-company-name js-offer-company fs-6 two-lines text-blue-petrol-dark">\n                                    DSV AIR &amp; SEA\n                                </span>\n                            </span>\n                        </h3>\n                    </div>\n                    <div class="d-block d-lg-none d-flex justify-content-end align-items-center hpx-50">\n                        <img class="img-responsive result-image"\n                             src="https://elempleo.blob.core.windows.net/empresasprd/1969.webp"\n                             alt="Ofertas de empleo en DSV AIR &amp; SEA."\n                             title="DSV AIR &amp; SEA"\n                             height="60" onerror="this.onerror=null;this.src=\'/resources/Content/images/logo_pordefecto.gif\';this.style.maxWidth=\'50px\';" loading="lazy">\n                    </div>\n                </div>\n\n                \n                <div class="d-none d-lg-block">\n                    <div class="content-tags">\n                        <span class="rounded-pill px-3 info-publish-date pull-right js-offer-date mi-etiqueta">\n                            <i class="fa fa-clock-o icon" aria-hidden="true"></i>\n                            Hoy\n                        </span>\n                        \n                    </div>\n                </div>\n            </div>\n            <div class="border-vh col-md-4 pt-3 pt-lg-0 p-0 ps-md-3 w-auto">\n                <div class="small">\n                    \n                    <div class="text-blue-petrol-dark">\n                        Salario confidencial\n                    </div>\n                    <div class="small-text pb-2 text-medium-gray">\n                        Salario\n                    </div>\n                </div>\n                <div class="small">\n                    <div class="text-blue-petrol-dark">\n                        Indefinido\n                    </div>\n                    <div class="small-text pb-2 text-medium-gray">\n                        Tipo de contrato\n                    </div>\n                </div>\n                <div class="small">\n                    <div>\n                        <span>\n                            <span>\n                                <span class="info-city js-offer-city text-blue-petrol-dark">\nBogot&#225;                                </span>\n                                <span class="hide">\n                                    country\n                                </span>\n                            </span>\n                        </span>\n                    </div>\n                    <div class="small-text pb-2 text-medium-gray">\n                        Ubicaci&#243;n\n                    </div>\n                </div>\n                <div class="small">\n                    <div class="text-blue-petrol-dark">\n                        Presencial\n                    </div>\n                    <div class="small-text pb-2 text-medium-gray">\n                        Modalidad laboral\n                    </div>\n                </div>\n                <div class="d-block d-lg-none">\n                    <div class="content-tags">\n                        <span class="rounded-pill px-3 info-publish-date pull-right js-offer-date mi-etiqueta small">\n                            <i class="fa fa-clock-o icon" aria-hidden="true"></i>\n                            Hoy\n                        </span>\n                    </div>\n                </div>\n            </div>\n        </div>\n        <div class="hover-box bg-white">\n\n\n<div class="result-info-container fullsize-hover">\n    <div class="area-bind result-info-container-item fullsize-hover" data-url="/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071" data-ga4-offerdata="">\n        <div class="container-into-hover">\n            <div class="container-ul-hover w-100 ps-4">\n                <ul class="list-unstyled result-info result-info-hover m-0">\n                    <li>\n                        <div class="col-md-11 p-0">\n                            <h2 class="h4 Model-title  ee-mod">\n                                <a class="text-ellipsi js-offer-title fw-bold text-decoration-none fs-5 two-lines titulo"\n                                   href="/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071"\n                                   title="Tramitador aeropuerto - bogota">\n                                    Tramitador aeropuerto - bogota\n                                </a>\n                            </h2>\n                            <span class="hide">\n                                COP\n                            </span>\n                        </div>\n                        <div class="col-md-1 end-0 my-2 p-0">\n                            \n\n<div class="share-container d-flex align-items-center">\n    <a class="position-relative d-inline-flex shared text-decoration-none text-nowrap cursor-pointer me-2">\n        <i class="bi bi-share fs-6 me-md-2 ps-2"></i>\n        \n    </a>\n    <span class="custom-tooltip tooltip d-none">Enlace copiado</span>\n    <div class="d-none d-md-block">\n        <div class="share-menu shareMenu mt-2 end-0">\n            <div class="share-item">\n                <a class="cursor-pointer share-clipboard"\n                     data-share-url="https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071"   >\n                    <i class="fas fa-link text-midnight-ocean"></i>\n                    <span class="text-dark">Copiar enlace</span>\n                </a>\n            </div>\n\n            <div class="share-item">\n                <a href="https://web.whatsapp.com/send?text=https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071" target="_black"\n                   rel="nofollow"\n                   social-network="whatsapp">\n                    <i class="fab fa-whatsapp text-success"></i>\n                    <span class="text-dark">WhatsApp</span>\n                </a>\n            </div>\n            <div class="share-item">\n                <a href="javascript: void(0);"\n                   onclick="window.open(\'https://www.facebook.com/sharer/sharer.php?u=https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071&amp;title=TRAMITADOR AEROPUERTO - BOGOTA\', \'Compartir Oferta\', \'toolbar=0, status=0, width=650, height=450\');"\n                   rel="nofollow"\n                   social-network="facebook">\n                    <i class="fab fa-facebook text-secondary"></i>\n                    <span class="text-dark">Facebook</span>\n                </a>\n            </div>\n            <div class="share-item">\n                <a href="javascript: void(0);"\n                   onclick="window.open(\'https://twitter.com/intent/tweet?text=Vacante en @elempleocom  https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071\', \'Compartir Oferta\', \'toolbar=0, status=0, width=650, height=450\');"\n                   rel="nofollow"\n                   social-network="twitter">\n                    <i class="fab fa-x-twitter"></i>\n                    <span class="text-dark">X antes twitter</span>\n                </a>\n            </div>\n            <div class="share-item">\n                <a href="javascript: void(0);"\n                   onclick="window.open(\'https://www.linkedin.com/shareArticle?mini=true&amp;url=https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071&amp;title=TRAMITADOR AEROPUERTO - BOGOTA&amp;source=/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071\', \'Compartir Oferta\', \'toolbar=0, status=0, width=650, height=450\');"\n                   rel="nofollow"\n                   social-network="linkedin">\n                    <i class="fa-brands fa-linkedin-in text-secondary"></i>\n                    <span class="text-dark">LinkedIn</span>\n                </a>\n            </div>\n            <div class="share-item">\n                <a href="#"\n                   data-toggle="modal"\n                   data-target="#jobOfferShare"\n                   rel="nofollow"\n                   social-network="compartir anuncio"\n\n                   data-offer-id="1886808071"\n                   data-offer-title="TRAMITADOR AEROPUERTO - BOGOTA"\n                   data-offer-companyname="DSV AIR &amp; SEA"\n                   data-offer-publishcompanyname="True"\n                   data-offer-description="-Coordinar y asegurar la correcta ejecuci&#243;n de las operaciones de exportaci&#243;n, garantizando el cumplimiento de los est&#225;ndares y tiempos establecidos.\n-Gestionar la documentaci&#243;n y el registro de cada embarque, asegurando la trazabilidad y el control oportuno de la informaci&#243;n operativa.\n-Supervisar el estado de las cargas y mantener una comunicaci&#243;n proactiva sobre novedades, incidencias y avances del proceso.\n-Liderar el acompa&#241;amiento operativo durante la recepci&#243;n e inspecci&#243;n de mercanc&#237;as, facilitando una experiencia &#225;gil y eficiente para clientes y aliados estrat&#233;gicos."\n                   data-offer-url="https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071"\n                   data-offer-salary="Salario confidencial"\n                   data-offer-imageurl="">\n                    <i class="fas fa-envelope text-midnight-ocean"></i>\n                    <span class="text-dark">Correo</span>\n                </a>\n\n            </div>\n        </div>\n    </div>\n</div>\n                        </div>\n                    </li>\n\n                    <li class="result-info-hover-li-description result-info-hover-li-description-size pe-4">\n                        -Coordinar y asegurar la correcta ejecución de las operaciones de exportación, garantizando el cumplimiento de los estándares y tiempos establecidos.\n<br/>-Gestionar la documentación y el registro de cada embarque, asegurando la trazabilidad y el control oportuno de la información operativa.\n<br/>-Supervisar el estado de las cargas y mantener una comunicación proactiva sobre novedades, incidencias y avances del proceso.\n<br/>-Liderar el acompañamiento operativo durante la recepción e inspección de mercancías, facilitando una experiencia ágil y eficiente para clientes y aliados estratégicos.\n                    </li>\n                    <li class="wrapper-btn-Model hidden-xs result-info-hover-Postulate container-botton-hover pt-4">\n                        <div class="col-md-7 p-0">\n                                <button class="btn btn-primary btn-block shadow-none js-quickview-apply aplicar-oferta-resultados result-info-hover-Postulate-botton p-1 color"\n                                        data-joboffer-url="/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071"\n                                        data-joboffer-id="1886808071"\n                                        type="button">\n                                    Postularme\n                                    <i class="bi bi-arrow-right"></i>\n                                </button>\n                        </div>\n                        <div class="col-md-5 p-0">\n                            <a class=" btn btn-ghost-reverse btn-block js-view-offer result-info-hover-Postulate-quiewview"\n                               href="/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071"\n                               data-ga4-offerdata="">\n                                Ver oferta\n                                <i class="bi bi-arrow-right"></i>\n                            </a>\n                        </div>\n                    </li>\n\n                </ul>\n            </div>\n            <div>\n\n            </div>\n        </div>\n\n    </div>\n</div>\n        </div>\n    </div>\n<div class="col-md-12 result-item mb-3 bg-white" style="text-align: left;">\n    <div class="col-md-12 p-0 js-area-bind area-bind" data-url="/co/ofertas-trabajo/centenario-instrumentador-quirurgico-1886808070" data-ga4-offerdata="{&quot;section&quot;:&quot;SEARCH&quot;,&quot;id&quot;:1886808070,&quot;title&quot;:&quot;Centenario instrumentador quirurgico&quot;,&quot;company&quot;:&quot;Empresa confidencial&quot;,&quot;location&quot;:&quot;Bogot&#225;&quot;,&quot;salary&quot;:&quot;$3 a $3,5 millones&quot;,&quot;equivalentPositions&quot;:&quot;&quot;,&quot;tags&quot;:&quot;RESPONSABLE,HONEST,RESPETUOSO&quot;,&quot;position&quot;:2,&quot;list_id&quot;:&quot;resultado_ofertas&quot;,&quot;list_name&quot;:&quot;Resultado Ofertas&quot;}" style="position: relative;">\n            <div class="js-work-modality hide"></div>\n\n\n            <div class="col-md-7 p-0 list-unstyled result-info m-0">\n                <div class="col-md-12 p-0">\n                    <h2 class="h4 item-title ee-mod m-0">\n                        '
+    PAG = 'data-pagination="{&quot;pageIndex&quot;:1,&quot;pageSize&quot;:20,&quot;pageResultSize&quot;:20,&quot;totalPages&quot;:1193,&quot;totalRecords&quot;:23846,&quot;isLandingPage&quot;:false,&quot;resultsByPage&quot;:[20,50,100]}"'
+    CR = '<div class="js-area-bind area-bind" data-url="/cr/ofertas-trabajo/analista-de-mercadeo/880843">\n            <img class="hidden-xs img-responsive result-image"\n                 src="https://www.elempleo.com/costarica/Files/Companies/Logos/logo_pordefecto.gif"\n                 alt="Anuncios de empleo en Confidencial."\n                 title="Confidencial"\n                 width="130"\n                 height="60">\n\n            <ul class="list-unstyled result-info">\n                <li>\n                    <h2 class="h4 item-title ee-mod">\n                        <a class="text-ellipsis js-offer-title"\n                           href="/cr/ofertas-trabajo/analista-de-mercadeo/880843"\n                           title="Analista de mercadeo">\n                            Analista de mercadeo\n                        </a>\n                    </h2>\n                    <span class="hide">\n                        CRC\n                    </span>\n                </li>\n                <li>\n                    <h3 class="company-name-text ee-mod">\n                        <span class="hide">\n                            industry\n                        </span>\n                        <span>\n                            <span class="info-company-name js-offer-company">\n                                Empresa confidencial\n                            </span>\n                        </span>\n                    </h3>\n                </li>\n\n                <li>\n                    <span class="text-primary info-salary js-offer-salary" data-ws="False">\n                        Salario confidencial\n                    </span>\n                    <span>\n                        <span>\n                            <span class="info-city js-offer-city">\n                                <i class="fa fa-map-marker icon"></i>\n                                San Jos&#233;\n                            </span>\n                            <span class="hide">\n                                country\n                            </span>\n                        </span>\n                    </span>\n\n                    <span class="info-publish-date pull-right js-offer-date">\n                        <i class="fa fa-clock-o icon"></i>\n                        Publicado 9 Dic 2026\n                    </span>\n                </li>\n                <li>\n                    <div class="content-tags row">\n                    </div>\n                </li>\n            </ul>\n        </div>\n\n        <div class="wrapper-btn-item hidden-xs">\n            <button class="btn btn-ghost-reverse btn-block js-quickview"\n                    data-toggle="modal"\n                    data-joboffer="880843"\n                    type="button">\n                <i class="fa fa-eye"></i>\n                Vista r&#225;pida\n            </button>\n        </div>\n    </div>\n    <div class="result-item">\n        '
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2003_ee", os.path.join(SCRIPTS, "elempleo.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        mod._PACE = types.SimpleNamespace(delay=2.0, source=lambda: "2s, this adapter's own spacing", wait=lambda: 0.0)
+        return mod
+
+    def _co(self, *ids, pages=3):
+        pag = self.PAG.replace("&quot;totalPages&quot;:1193", f"&quot;totalPages&quot;:{pages}")
+        return "<div " + pag + ">" + "".join(self.CO.replace("1886808071", i) for i in ids) + "</div>"
+
+    def _run(self, mod, pages, country="CO", **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(country=country, max_pages=kw.get("max_pages"), full=kw.get("full", False), limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_cards_and_state_read(self):
+        mod = self._mod()
+        self.assertEqual(mod.cards_co(self.CO, self.TODAY), [{
+            "id": "1886808071", "url": "https://www.elempleo.com/co/ofertas-trabajo/tramitador-aeropuerto-bogota-1886808071",
+            "title": "Tramitador aeropuerto - bogota", "employer": "DSV AIR & SEA", "location": "Bogotá",
+            "salary_as_shown": "Salario confidencial", "contract_as_shown": "Indefinido", "modality_as_shown": "Presencial",
+            "posted_as_shown": "Hoy", "posted": "2026-12-09"}])      # the hover copy is not a second card
+        cr = mod.cards_cr(self.CR, self.TODAY)
+        self.assertEqual([(c["id"], c["title"], c["employer"], c["location"], c["posted"]) for c in cr],
+                         [("880843", "Analista de mercadeo", "Empresa confidencial", "San José", "2026-12-09")])
+        st = mod.state(self.PAG)
+        self.assertEqual((st["totalPages"], st["totalRecords"], st["pageResultSize"]), (1193, 23846, 20))
+
+    def test_co_reads_a_declared_sample_then_every_page_under_full(self):
+        mod = self._mod()
+        L = mod.BASE + "/co/ofertas-empleo/"
+        pages = {L: self._co("1", "2"), L[:-1] + "/2": self._co("2", "3"), L[:-1] + "/3": self._co("4")}
+        code, recs, err, sent = self._run(mod, pages, max_pages=2)
+        self.assertEqual(sent, [L, L[:-1] + "/2"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertIn("CO: 2 page(s) of 3 — a SAMPLE (`--full` reads all 3", err)
+        self.assertIn("3 distinct (1 repeated, dropped)", err)
+        self.assertIn("**3 emitted**; the page states `totalRecords` 23846.", err)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertEqual(sent, [L, L[:-1] + "/2", L[:-1] + "/3"])
+        self.assertNotIn("SAMPLE", err)
+        self.assertEqual(code, 0)
+
+    def test_three_server_errors_in_a_row_stop_the_walk_and_the_rest_is_counted_unread(self):
+        # measured 2026-12-09 (CO `--full`, 19:58–20:44Z): pages 501–1 193 all answered 500 or 504 while
+        # the pager wrote them; a 404 between readable pages does not start the count
+        mod = self._mod()
+        L = mod.BASE + "/co/ofertas-empleo/"
+        u = lambda n: L if n == 1 else L[:-1] + f"/{n}"
+        weeks = self.CO.replace("\n                            Hoy\n", "\n                            Hace 2 semanas\n")
+        self.assertIn("Hace 2 semanas", weeks)
+        pages = {u(1): self._co("1", pages=10), u(5): "<div " + self.PAG + ">" + weeks.replace("1886808071", "5") + "</div>"}
+        # a 404, two 500s, a readable page (the count starts again), then three in a row: the wall
+        codes = {u(2): 404, u(3): 500, u(4): 504, u(6): 500, u(7): 504, u(8): 500}
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (codes[url], "") if url in codes else ((200, pages[url]) if url in pages else (500, ""))
+        out, err = io.StringIO(), io.StringIO()
+        ns = argparse.Namespace(country="CO", max_pages=None, full=True, limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            mod.cmd_list(ns, get=get, today=self.TODAY)
+        err = err.getvalue()
+        self.assertEqual(sent, [u(n) for n in range(1, 9)])
+        self.assertIn("3 pages in a row answered a server error from page 6: pages 9–10 are NOT ASKED (2 page(s))", err)
+        self.assertIn("CO: 10 page(s) of 10, 8 unread;", err)
+        self.assertIn("1 with no readable date (emitted, `posted` null; 1 of them shown only in weeks", err)
+        self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
+
+    def test_cr_reads_page_one_only_because_its_pager_writes_no_address(self):
+        mod = self._mod()
+        L = mod.BASE + "/cr/ofertas-empleo/"
+        pag = self.PAG.replace("1193", "9")
+        code, recs, err, sent = self._run(mod, {L: "<div " + pag + ">" + self.CR, L[:-1] + "/2": self.CR}, country="CR", full=True)
+        self.assertEqual(sent, [L])
+        self.assertEqual([r["country"] for r in recs], ["CR"])
+        self.assertIn("CR: page 1 of 9 — the only page this instance's pager gives an ADDRESS to", err)
+
+    def test_the_never_paths_are_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2003_ee_g", os.path.join(SCRIPTS, "elempleo.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/co/iniciar-sesion", "/co/ofertas-trabajo/GetLoginUrlForOffer?id=1"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
+        mod = self._mod()
+        L = mod.BASE + "/co/ofertas-empleo/"
+        broken = self.CO.replace("-1886808071\"", "\"")
+        page = "<div " + self.PAG.replace("1193", "1") + ">" + self.CO.replace("1886808071", "7") + broken + "</div>"
+        code, recs, err, sent = self._run(mod, {L: page})
+        self.assertEqual([r["id"] for r in recs], ["7"])
+        self.assertIn("2 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+
+class WillhabenReadsPagesOneOnlyBecauseThePagerIsRefusedInWriting(unittest.TestCase):
+    """#2004. Two entries of `/jobs/suche`'s `__NEXT_DATA__`, LIVE 2026-12-09 20:0xZ, VERBATIM except
+    `description`: the real one names a recruiter and a phone, so a SYNTHETIC one stands in — it is
+    there to prove the field never leaves. The facet links are written in both forms the pages use
+    (relative on `/jobs/`, absolute on `/jobs/suche`)."""
+
+    ENTRIES = [{'id': 13293069, 'uuid': '02336a00-c380-4da8-ae8a-59456118d888', 'title': 'Betriebsleitung/Küchenleitung (m/w/d) in der Betriebsgastronomie - Graz', 'slugTitle': 'betriebsleitung-kuechenleitung-m-w-d-in-der-betriebsgastronomie-', 'creationDate': '2026-11-17T11:36:30.612786', 'firstPublishDate': '2026-11-17T11:36:29.747', 'lastReorderDate': '2026-12-08T01:50:00.038', 'isExpired': False, 'overpay': True, 'topJob': True, 'position': 'Leitung/Management', 'jobLocations': [{'name': 'Graz'}], 'description': 'Ihre Ansprechpartnerin: Erika Muster, Tel. +43 1 000 00 00 (synthetic — the real text names a recruiter)', 'company': {'id': 33445, 'title': 'Sodexo Service Solutions Austria GmbH', 'slugTitle': 'sodexo-service-solutions-austria-gmbh', 'logoUrl': 'https://www.willhaben.at/jobs/api/v1/images/public/9774271?resolution=480'}, 'lastModifiedDate': '2026-12-08T01:50:59.705524', 'salary': 3800, 'salaryTimeFrame': 'monatlich', 'employmentTime': 'ab sofort', 'employmentModes': ['Vollzeit'], 'brandNew': False, 'internalApplication': False}, {'id': 13295702, 'uuid': '620c79b3-f187-4122-b37b-8310ed784548', 'title': 'Koch/Köchin (m/w/d) - Bludenz', 'slugTitle': 'koch-koechin-m-w-d-bludenz', 'creationDate': '2026-11-24T16:16:29.686110', 'firstPublishDate': '2026-11-24T16:16:28.738', 'lastReorderDate': '2026-12-08T01:50:00.038', 'isExpired': False, 'overpay': True, 'topJob': True, 'position': 'Mitarbeiter:in', 'jobLocations': [{'name': 'Bludenz'}], 'description': 'Ihre Ansprechpartnerin: Erika Muster, Tel. +43 1 000 00 00 (synthetic — the real text names a recruiter)', 'company': {'id': 33445, 'title': 'Sodexo Service Solutions Austria GmbH', 'slugTitle': 'sodexo-service-solutions-austria-gmbh', 'logoUrl': 'https://www.willhaben.at/jobs/api/v1/images/public/9774271?resolution=480'}, 'lastModifiedDate': '2026-12-08T01:51:12.766656', 'salary': 2153, 'salaryTimeFrame': 'monatlich', 'employmentTime': 'ab sofort', 'employmentModes': ['Vollzeit'], 'brandNew': False, 'internalApplication': False}]
+    HEAD = {'adsPerPage': 30, 'selectedSorting': 'publish_date_desc', 'totalResults': 14184, 'currentPage': 1, 'searchCriteriaHeading': ''}
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2004_wh", os.path.join(SCRIPTS, "willhaben_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _page(self, entries, links=()):
+        nd = {"props": {"pageProps": {"jobsSearchResultRoot": {"data": dict(self.HEAD, entries=entries)}}}}
+        return ("".join(f'<a href="{l}">x</a>' for l in links)
+                + '<script id="__NEXT_DATA__" type="application/json">' + json.dumps(nd) + "</script>")
+
+    def _run(self, mod, pages):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_entry_reads_and_its_description_never_leaves(self):
+        mod = self._mod()
+        r = mod.record(self.ENTRIES[0])
+        self.assertEqual((r["id"], r["url"], r["employer"], r["locations"], r["salary"], r["salary_period"], r["top_job"], r["posted"]),
+                         ("13293069", "https://www.willhaben.at/jobs/job/betriebsleitung-kuechenleitung-m-w-d-in-der-betriebsgastronomie-/13293069",
+                          "Sodexo Service Solutions Austria GmbH", ["Graz"], 3800, "monatlich", True, "2026-11-17"))
+        B = mod.BASE
+        code, recs, err, sent = self._run(mod, {B + "/jobs/": "", B + "/jobs/suche": self._page(self.ENTRIES)})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertNotIn("Erika Muster", json.dumps(recs, ensure_ascii=False))
+        self.assertNotIn("+43", json.dumps(recs))
+
+    def test_the_facets_the_pages_write_are_read_once_and_deduplicated(self):
+        mod = self._mod()
+        B = mod.BASE
+        a, b = self.ENTRIES
+        gone = dict(b, id=1, slugTitle="weg", isExpired=True)
+        pages = {B + "/jobs/": '<a href="/jobs/suche/wien">W</a><a href="/jobs/suche/wien?page=2">2</a>',
+                 B + "/jobs/suche": self._page([a], links=["https://www.willhaben.at/jobs/suche/it-edv"]),
+                 B + "/jobs/suche/wien": self._page([a, b]), B + "/jobs/suche/it-edv": self._page([b, gone])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [B + "/jobs/", B + "/jobs/suche", B + "/jobs/suche/it-edv", B + "/jobs/suche/wien"])
+        self.assertEqual([r["id"] for r in recs], ["13293069", "13295702"])
+        self.assertIn("3 page(s) read (`/jobs/suche` and 2 facet(s) of 2 written)", err)
+        self.assertIn("3 distinct (2 repeated across facets), 1 expired (not emitted); **sample 2 of `totalResults` 14184**", err)
+        self.assertEqual(code, 0)
+
+    def test_a_query_on_the_search_is_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2004_wh_g", os.path.join(SCRIPTS, "willhaben_jobs.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for q in ("/jobs/suche?page=2", "/jobs/suche/wien?page=2&rows=30"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + q)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_facet_without_a_job_list_is_set_aside_and_named(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {B + "/jobs/": '<a href="/jobs/suche/firmen">F</a>', B + "/jobs/suche": self._page(self.ENTRIES),
+                 B + "/jobs/suche/firmen": "<html>Firmen</html>"}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertIn("1 set aside (/jobs/suche/firmen)", err)
+        self.assertEqual(code, 0)
+
+    def test_a_search_page_without_its_data_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/jobs/": "", mod.BASE + "/jobs/suche": "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
+
+class RecruitIrelandWalksTheWrittenPagerAndNeverEmitsTheExcerpt(unittest.TestCase):
+    """#2011. Specimens LIVE 2026-12-09 20:0xZ, VERBATIM: the first card of `/search/jobs`, its count
+    heading and its link to page 2."""
+
+    CARD = '<div class="rounded bg-2-grey-50 p-5 lg:p-10 space-y-5" onclick="window.location.href = \'https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993\' ">\n        <div class="flex md:items-center space-x-2.5 md:space-x-5">\n            <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993">\n                                    <div\n                        class="w-8 h-8 md:w-20 md:h-20 bg-white p-px aspect-square flex items-center rounded overflow-hidden">\n                        <img class="w-full" src="https://img.recruitireland.com/logos/EZK5aAM0ptGutwOT6juCwFYdTH2z0Ho1gChn1BzM.webp" srcset=" https://img.recruitireland.com/logos/EZK5aAM0ptGutwOT6juCwFYdTH2z0Ho1gChn1BzM.webp 1x,   https://img.recruitireland.com/logos/24orhgNeRs8zi0ynYLFf37hqVZJJVcikhGt2Jbz8.webp 2x " alt="CPL">\n                    </div>\n                            </a>\n\n            <h2 class="text-md md:text-2xl leading-5 font-bold text-2-gray-900 flex-grow">\n                <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993">\n                    Talent Acquisition Analyst\n                </a>\n            </h2>\n            <div class="hidden md:inline-block space-x-5 shrink-0">\n                <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993" class="button button-uwide">View job</a>\n                <div class="inline-flex"\n          >\n                    <a href="https://www.recruitireland.com/account/job/33993/save"                class="button button-gray" x-html="saved ? \'Saved\' : \'Save job\'">                    Save job\n                </a>\n            </div>\n            </div>\n        </div>\n        <div class="hidden md:inline-block">\n            <p class="line-clamp-2">Talent Acquisition Senior AnalystLocation: Limerick or Cork, Ireland (onsite)Love finding great people? Come and help shape who joins our client’s business. This is a hands-on, high-impact role for a talent acquisition professional who wants to be a true strategic partner, not just a recruiter.About...</p>\n        </div>\n        <div class="md:flex items-center md:space-x-5">\n                                        <div class="inline-flex md:items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-location text-md pt-1 md:pt-0"></i>\n                    <span class="text-sm">Cork, Co. Cork</span>\n                </div>\n                                        <div class="inline-flex md:items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-building text-md pt-1 md:pt-0"></i>\n                    <span class="text-sm">At the office</span>\n                </div>\n                                        <div class="inline-flex items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-briefcase text-md"></i>\n                    <span class="text-sm">Full time</span>\n                </div>\n            \n                            <div class="inline-flex items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-money text-md"></i>\n                    <span class="text-sm"> Negotiable </span>\n                </div>\n                                        <div class="flex items-center space-x-2.5 mb-2.5 md:mb-0 mr-2.5 md:mr-0">\n                    <i class="icon-calendar text-md"></i>\n                    <span class="text-sm">1 hour ago</span>\n                </div>\n                    </div>\n        <div class="md:hidden flex space-x-5">\n            <a href="https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993"\n               class="button button-uwide flex-grow">View job</a>\n            <div class="inline-flex"\n          >\n                    <a href="https://www.recruitireland.com/account/job/33993/save"                class="button button-gray" x-html="saved ? \'Saved\' : \'Save job\'">                    Save job\n                </a>\n            </div>\n        </div>\n    </div>\n</div>\n                            '
+    HEAD = '<span>321 jobs found</span>'
+    NAV2 = '<a href="https://www.recruitireland.com/search/jobs?query=&amp;page=2"\n                               class="leading-loose text-center text-2-grey-500 uppercase border-transparent hover:text-2-grey-700 hover:border-0-brand-primary-300 border-t-2 pt-6 px-4 inline-flex items-center"\n                               aria-label="Go to page 2">\n                                2\n                            </a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2011_ri", os.path.join(SCRIPTS, "recruitireland.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _card(self, i):
+        return self.CARD.replace("33993", i)
+
+    def _page(self, cards, named=()):
+        return (self.HEAD + "".join(cards)
+                + "".join(self.NAV2.replace("page=2", f"page={n}") for n in named))
+
+    def _run(self, mod, pages, codes=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            if codes and url in codes:
+                return (codes[url], "")
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None), get=get)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_and_its_excerpt_never_leaves(self):
+        mod = self._mod()
+        self.assertEqual(mod.cards(self.CARD), [{
+            "id": "33993", "url": "https://www.recruitireland.com/company/cpl/job/talent-acquisition-analyst-33993",
+            "title": "Talent Acquisition Analyst", "employer": "CPL", "location": "Cork, Co. Cork",
+            "workplace_as_shown": "At the office", "hours_as_shown": "Full time", "salary_as_shown": "Negotiable",
+            "posted_as_shown": "1 hour ago"}])
+        self.assertEqual(mod.stated(self.HEAD), 321)
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self.CARD])})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertNotIn("Love finding great people", json.dumps(recs, ensure_ascii=False))
+
+    def test_the_walk_follows_only_the_pages_written_and_names_a_refused_one(self):
+        mod = self._mod()
+        L = mod.LIST
+        pages = {L: self._page([self._card("1"), self._card("2")], named=(2, 3)),
+                 L + "?query=&page=2": self._page([self._card("2"), self._card("3")], named=(1, 3, 4)),
+                 L + "?query=&page=4": self._page([self._card("4")]), L + "?query=&page=5": self._page([self._card("5")])}
+        code, recs, err, sent = self._run(mod, pages, codes={L + "?query=&page=3": 429})
+        self.assertEqual(sent, [L, L + "?query=&page=2", L + "?query=&page=3", L + "?query=&page=4"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
+        self.assertIn("page=3: HTTP 429, no card — not read, named here", err)
+        self.assertIn("4 page(s) read as the pager wrote them, 1 unread; 4 distinct (1 repeated)", err)
+        self.assertIn("the pages SHOW 4 distinct advert(s) (save links); **4 emitted**, the page states «321 jobs found».", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_account_and_employer_paths_are_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2011_ri_g", os.path.join(SCRIPTS, "recruitireland.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/account/job/33993/save", "/employer/login"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
+        mod = self._mod()
+        broken = self._card("9").replace("<h2", "<h3").replace("</h2>", "</h3>")
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1"), broken])})
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("1 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_an_advert_shown_but_not_read_as_a_card_is_named(self):
+        mod = self._mod()
+        odd = '<div class="featured"><a href="https://www.recruitireland.com/account/job/777/save">Save job</a></div>'
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1")]) + odd})
+        self.assertEqual([r["id"] for r in recs], ["1"])
+        self.assertIn("1 advert(s) shown (save link) but not read as a card: 777", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.LIST: "<html></html>"})
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("the markup changed", err)
+
+
+class NearjobsOpensEachPostForItsClosingDateAndStopsWhereTheWindowEnds(unittest.TestCase):
+    """#2012. Specimens LIVE 2026-12-09 20:2xZ, VERBATIM: a `/jobs/` card and its page-2 link; from three
+    post pages, the title, the JSON-LD `datePublished` and the table holding «Closing Date» — one with a
+    date (2026-12-14), one with «Closing Date –» and nothing, one with an «Open Date» only."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    S = {'open': {'h1': '<h1 class="entry-title">Management Assistant &#8211; Ministry of Transport Job Vacancies</h1>', 'pub': '"datePublished":"2026-12-09T07:49:36+00:00"', 'frag': '<table style="width: 100%; border-collapse: collapse; font-family: sans-serif;"><tbody></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Ministry of Transport Job Vacancies &#8211; English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #0073aa; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/view-job-advertisement/?pdf_url=https://nearjobs.lk/dl/2026/12/Management%20Assistant%2C%20Office%20Assistant%20-%20Ministry%20of%20Transport%20Job%20Vacancies.pdf" target="_blank" rel="noopener">View</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/12/Management%20Assistant%2C%20Office%20Assistant%20-%20Ministry%20of%20Transport%20Job%20Vacancies.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download Application</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/12/Management%20Assistant%2C%20Office%20Assistant%20-%20Ministry%20of%20Transport%20Job%20Vacancies%20Application.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Closing Date</strong></td><td style="padding: 10px; text-align: center; color: red;"><span style="color: #ff0000;"><strong>2026-12-14</strong></span></td></tr><tr><td style="padding: 10px;"><strong>Source</strong></td><td style="padding: 10px; text-align: center;"><b><strong>uda.gov.lk (2026.12.04)</strong>\xa0</b></td></tr></tbody></table>'}, 'blank': {'h1': '<h1 class="entry-title">HR Internship &#8211; Siyapatha Finance Job Vacancies in Colombo</h1>', 'pub': '"datePublished":"2026-12-06T05:36:39+00:00"', 'frag': '<table style="width: 100%; border-collapse: collapse; font-family: sans-serif;"><tbody></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Siyapatha Finance Job Vacancies &#8211; English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #0073aa; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/view-job-advertisement/?pdf_url=https://nearjobs.lk/dl/2026/11/HR%20Internship%20-%20Siyapatha%20Finance%20Job%20Vacancies.pdf" target="_blank" rel="noopener">View</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/11/HR%20Internship%20-%20Siyapatha%20Finance%20Job%20Vacancies.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Apply Now</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #2ecc71; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://siyapatha.minthrm.com/ThirdParty/WebAdd/?id=85426da0f8dadcb8a601589b28915c6a" target="_blank" rel="noopener">Click Here</a></td></tr><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Closing Date</strong></td><td style="padding: 10px; text-align: center; color: red;"><span style="color: #ff0000;"><strong>&#8211;</strong></span></td></tr><tr><td style="padding: 10px;"><strong>Source</strong></td><td style="padding: 10px; text-align: center;"><b> siyapatha.lk (2026/12/06)</b></td></tr></tbody></table>'}, 'none': {'h1': '<h1 class="entry-title">SLBFE Israel Job Vacancies For Sri Lankans</h1>', 'pub': '"datePublished":"2026-12-03T08:10:13+00:00"', 'frag': '<table style="width: 100%; border-collapse: collapse; font-family: sans-serif;"><tbody></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>SLBFE Israel Job Vacancies For Sri Lankans &#8211; English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #0073aa; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/view-job-advertisement/?pdf_url=https://nearjobs.lk/dl/2026/12/Israel%20Job%20Vacancies%20For%20Sri%20Lankans.pdf" target="_blank" rel="noopener">View</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Download English Advertisement</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #e67e22; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://nearjobs.lk/dl/2026/12/Israel%20Job%20Vacancies%20For%20Sri%20Lankans.pdf" target="_blank" rel="noopener" download="">Download</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Official Registration Portal\xa0</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #2ecc71; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://services.slbfe.lk/Israel/WebPortal_Home" target="_blank" rel="noopener">Click Here</a></td></tr><p></p><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Main Bureau Website\xa0</strong></td><td style="padding: 10px; text-align: center;"><a style="background-color: #2ecc71; color: white; padding: 6px 12px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: bold; font-size: 13px;" href="https://www.slbfe.lk/" target="_blank" rel="noopener">Click Here</a></td></tr><tr style="border-bottom: 1px solid #ccc;"><td style="padding: 10px;"><strong>Open Date</strong></td><td style="padding: 10px; text-align: center; color: red;"><span style="color: #ff0000;"><strong>2026-12-04</strong></span></td></tr><tr><td style="padding: 10px;"><strong>Source</strong></td><td style="padding: 10px; text-align: center;"><b> slbfe.lk (2026/12/03)</b></td></tr></tbody></table>'}, 'card': '<div class="post-35565 post type-post status-publish format-standard has-post-thumbnail hentry category-company-job category-jobs category-jobs-by-city category-lyceum-international-school-job-vacancies category-teaching-job-vacancies category-wattala-job-vacancies"><figure class="post-featured-image mnp-post-image-wrap magazinenp-parts-item">\n<a title="Lyceum International School Part Time Teachers Job Vacancies in Wattala" href="https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/" class="mnp-post-image"\n           style="background-image: url(\'https://nearjobs.lk/wp-content/uploads/Lyceum-International-School-Part-Time-Teaching-Job-Vacancies-in-Wattala.jpg\');"></a></figure><header class="entry-header magazinenp-parts-item"><h2 class="entry-title"><a href="https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/" rel="bookmark">Lyceum International School Part Time Teachers Job Vacancies in Wattala</a></h2></header></div>', 'nav': '<a class="page-numbers" href="https://nearjobs.lk/jobs/page/2/">2</a>'}
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2012_nl", os.path.join(SCRIPTS, "nearjobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _post(self, kind, published=None):
+        p = self.S[kind]
+        pub = p["pub"] if published is None else f'"datePublished":"{published}T08:00:00+00:00"'
+        return '<script type="application/ld+json">{' + pub + '}</script>' + p["h1"] + p["frag"]
+
+    def _card(self, pid, url):
+        return self.S["card"].replace("35565", pid).replace(
+            "https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/", url)
+
+    def _list(self, cards, named=()):
+        return "".join(cards) + "".join(self.S["nav"].replace("/page/2/", f"/page/{n}/").replace(">2<", f">{n}<") for n in named)
+
+    def _run(self, mod, pages, **kw):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(max_pages=kw.get("max_pages"), full=kw.get("full", False), days=30, limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_posts_read_their_three_closing_forms(self):
+        mod = self._mod()
+        self.assertEqual(mod.read_post(self._post("open")),
+                         ("Management Assistant – Ministry of Transport Job Vacancies", datetime.date(2026, 12, 9),
+                          "2026-12-14", "uda.gov.lk (2026.12.04)"))
+        self.assertEqual(mod.read_post(self._post("blank"))[2:], (None, "siyapatha.lk (2026/12/06)"))
+        self.assertEqual(mod.read_post(self._post("none"))[2:], (None, "slbfe.lk (2026/12/03)"))
+        self.assertEqual(mod.list_posts(self.S["card"]), [("35565",
+            "https://nearjobs.lk/company-job/lyceum-international-school-part-time-teachers-job-vacancies-in-wattala/")])
+        self.assertEqual(mod.a_date("14th December 2026"), datetime.date(2026, 12, 14))
+
+    def test_closed_old_and_set_aside_posts_are_counted_and_the_walk_stops_past_the_window(self):
+        mod = self._mod()
+        B = mod.BASE
+        u = lambda s: f"{B}/government-jobs/{s}/"
+        closed = self._post("open").replace("2026-12-14", "2026-12-01")
+        pages = {mod.FEED: "<rss><item><link>" + u("a") + "</link></item></rss>",
+                 mod.LIST: self._list([self._card("5", u("a")), self._card("4", u("b")), self._card("3", f"{B}/examination/x/")], named=(2, 3)),
+                 B + "/jobs/page/2/": self._list([self._card("2", u("c")), self._card("5", u("a"))], named=(3,)),
+                 B + "/jobs/page/3/": self._list([self._card("1", u("d"))]),
+                 u("a"): self._post("open"), u("b"): closed, u("c"): self._post("none", published="2026-10-01")}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertNotIn(B + "/examination/x/", sent)
+        self.assertNotIn(B + "/jobs/page/3/", sent)            # page 2 was wholly older than the window
+        self.assertEqual([(r["id"], r["closes"], r["section"]) for r in recs], [("5", "2026-12-14", "government-jobs")])
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertIn("4 distinct post(s); set aside: 1 examination/tools/news post(s), 1 published before the 30-day window, "
+                      "1 past their closing date", err)
+        self.assertIn("**1 emitted**, newest 2026-12-09.", err)
+        self.assertEqual(code, 0)
+
+    def test_the_sample_is_declared_and_a_missing_closing_date_is_emitted_and_counted(self):
+        mod = self._mod()
+        B = mod.BASE
+        u = lambda s: f"{B}/bank-job/{s}/"
+        pages = {mod.FEED: "", mod.LIST: self._list([self._card("9", u("x"))], named=(2,)),
+                 B + "/jobs/page/2/": self._list([self._card("8", u("y"))]), u("x"): self._post("blank"), u("y"): self._post("open")}
+        code, recs, err, sent = self._run(mod, pages, max_pages=1)
+        self.assertNotIn(B + "/jobs/page/2/", sent)
+        self.assertEqual([(r["id"], r["closes"]) for r in recs], [("9", None)])
+        self.assertIn("1 list page(s) of 2 — a SAMPLE", err)
+        self.assertIn("1 emitted without a readable closing date", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)               # the feed answered nothing: named
+
+    def test_the_never_sections_are_refused_before_any_request(self):
+        spec = importlib.util.spec_from_file_location("_t2012_nl_g", os.path.join(SCRIPTS, "nearjobs.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/examination/x/", "/tools/y/"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+
+class PngJobSeekWithholdsAHonorificLedNameAndKeepsARoleAddress(unittest.TestCase):
+    """#1934, decision 2 of 2026-12-08. Measured LIVE 2026-12-09 20:37–20:40Z on all 83 adverts,
+    names never printed: two shapes, both led by an honorific — «Authorized by:⏎Ms. ‹two words›⏎Governor»
+    (4) and «to the ‹function›, Mr ‹two words›, at ‹e-mail›» (1). The rule took exactly those 5 and
+    nothing else. The fixtures keep the measured STRUCTURE around a SYNTHETIC stand-in name; a role
+    address without a name (8 adverts) is the negative, word for word."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1934_png", os.path.join(SCRIPTS, "pngjobseek.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _ad(self, mod, req_cells, desc_cells=("Seeking an officer.",)):
+        import contextlib
+        page = ('<html><body><a>Back to Jobs</a><h1>ICT Operations Manager</h1><span>Bank of Papua New Guinea</span>'
+                '<span>Port Moresby</span><span>Banking</span><span>Not Disclosed</span><span>4 December 2026</span>'
+                '<h3>Job Description</h3>' + "".join(f"<p>{c}</p>" for c in desc_cells)
+                + '<h3>Requirements</h3>' + "".join(f"<p>{c}</p>" for c in req_cells) + '<button>Apply Now</button></body></html>')
+        mod.get = lambda u: (200, page)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            mod.cmd_ad(argparse.Namespace(url="https://www.pngjobseek.com/jobs/18762"))
+        return json.loads(out.getvalue())
+
+    def test_the_authorized_by_block_loses_the_name_and_keeps_the_function(self):
+        d = self._ad(self._mod(), ("Only shortlisted applicants will be contacted for interviews", "Authorized by:",
+                                   "Ms. Aname Bname", "Governor"))
+        self.assertEqual(d["requirements"], "Only shortlisted applicants will be contacted for interviews\nAuthorized by:\n"
+                                            "Ms. [name withheld]\nGovernor")
+        self.assertEqual(d["withheld_fields"], ["contact:name"])
+        self.assertNotIn("contacts_withheld", d)          # a name alone reaches no one: `_withheld` classes it «other»
+        self.assertNotIn("Aname", json.dumps(d))
+
+    def test_the_inline_shape_stops_at_the_comma(self):
+        d = self._ad(self._mod(), ("A cover letter.",),
+                     desc_cells=("Send your CV, experience and referees to the DP Academic, Mr Cname Dname, at hr@example.org .",))
+        self.assertEqual(d["description"], "Send your CV, experience and referees to the DP Academic, Mr [name withheld], at hr@example.org .")
+        self.assertEqual(d["withheld_fields"], ["contact:name"])
+
+    def test_a_role_address_without_a_name_stays_word_for_word_and_nothing_is_declared(self):
+        req = ("Applications must be addressed to:", "The Manager", "Human Resource Department", "Bank of Papua New Guinea",
+               "P.O. Box 121", "Port Moresby, National Capital District", "Proficient in MS Word and Excel", "Dr Street, Lae")
+        d = self._ad(self._mod(), req)
+        self.assertEqual(d["requirements"], "\n".join(req))
+        self.assertNotIn("withheld_fields", d)
+        self.assertNotIn("contacts_withheld", d)
+
+
+class ArbeitsagenturWithholdsANameAfterAnHonorificOrAContactLeadIn(unittest.TestCase):
+    """#1934, decision 2 of 2026-12-08. Measured LIVE 2026-12-09 20:58–20:59Z on 200 descriptions (`read`,
+    Berlin and München, 100 each), names never printed: the rule took 25 names in 25 ads. The fixtures keep
+    the measured STRUCTURES around SYNTHETIC stand-in names; German capitalises every noun, so the negatives
+    are the lead-ins followed by ordinary capitalised words."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1934_aa", os.path.join(SCRIPTS, "arbeitsagentur.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _card(self, mod, desc):
+        return mod.card({"referenznummer": "10000-1234567890-S", "stellenangebotsTitel": "Sachbearbeiter (m/w/d)"},
+                        {"stellenangebotsBeschreibung": desc})
+
+    def test_the_measured_shapes_lose_the_name_and_keep_lead_in_and_function(self):
+        mod = self._mod()
+        cases = {
+            "Ansprechpartner: Anna Beispiel Telefon: 030 1234567":
+                "Ansprechpartner: [name withheld] Telefon: 030 1234567",
+            "Bereich Ansprechpartner Recruiting Anna Beispiel Bewerbung unter Kennziffer: 25/2-11":
+                "Bereich Ansprechpartner Recruiting [name withheld] Bewerbung unter Kennziffer: 25/2-11",
+            "Bereich Ansprechpartner Marketing Anna Beispiel Bewerbung unter Kennziffer: 26/2-17":
+                "Bereich Ansprechpartner Marketing [name withheld] Bewerbung unter Kennziffer: 26/2-17",
+            "Kontakt Anna Beispiel HR Business Partner +49 (89) 1234-567":
+                "Kontakt [name withheld] HR Business Partner +49 (89) 1234-567",
+            "Kontakt Anna Beispiel Sourcing Consultant Telefon: +49 89 1234":
+                "Kontakt [name withheld] Sourcing Consultant Telefon: +49 89 1234",
+            "Ihre Ansprechpartnerin: Anna Beispiel Musterfirma GmbH & Co. KG":
+                "Ihre Ansprechpartnerin: [name withheld] Musterfirma GmbH & Co. KG",
+            "Karriere Info: Frau Beispiel - BE X B 225 Telefon: 030/ 123":
+                "Karriere Info: Frau [name withheld] - BE X B 225 Telefon: 030/ 123",
+            "Gerne steht Ihnen Herr Anna Beispiel für Rückfragen zur Verfügung.":
+                "Gerne steht Ihnen Herr [name withheld] für Rückfragen zur Verfügung.",
+            "an Musterfirma GmbH Frau Anna Beispiel, Musterstraße 14, 80333 München":
+                "an Musterfirma GmbH Frau [name withheld], Musterstraße 14, 80333 München",
+            "Ansprechpartner Henning Beispiel Telefon: 1": "Ansprechpartner [name withheld] Telefon: 1",
+        }
+        for src, want in cases.items():
+            d = self._card(mod, src)
+            self.assertEqual(d["description"], want, src)
+            self.assertEqual(d["withheld_fields"], ["contact:name"], src)
+            self.assertNotIn("contacts_withheld", d)      # a name alone reaches no one: `_withheld` classes it «other»
+            self.assertNotIn("Beispiel", json.dumps(d), src)
+
+    def test_a_lead_in_followed_by_ordinary_capitalised_words_stays_and_nothing_is_declared(self):
+        mod = self._mod()
+        for src in ("Kontakt: Bitte senden Sie Ihre Bewerbung bis 31.12.", "Kontakt Bitte Bewerben Sie sich online",
+                    "Kontakt: Bewerben auch Sie sich", "Kontakt: Unsere erfahrenen Berater begleiten Sie",
+                    "Wir freuen uns auf Ihre Bewerbung! Das Team Personal", "Frau und Mann gleichermaßen willkommen"):
+            d = self._card(mod, src)
+            self.assertEqual(d["description"], src, src)
+            self.assertNotIn("withheld_fields", d, src)
+
+    def test_a_search_record_without_a_description_declares_nothing(self):
+        mod = self._mod()
+        d = mod.card({"referenznummer": "10000-1234567890-S"})
+        self.assertNotIn("withheld_fields", d)
+        self.assertIs(d["detail_read"], False)
+
+
+class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
+    """#2019. Specimens LIVE 2026-12-09 21:0xZ, VERBATIM: the first card of `/jobs/all`, its count line and its
+    `rel="next"` link."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    CARD = '<div class="company"><div class="company_header"><div class="company_kicker"><span class="company_number">01</span></div><h3><a href="/job/16100/Operations_Agent">Operations Agent</a></h3><div class="address"><span class="v v4 jobs_employer_badge"><b>JOB BY</b></span> <strong><a href="/company/64697/kantipurjobcom">Kantipurjob.com</a></strong></div></div><div class="cont desc">Lead and supervise daily call center operations.Monitor team performance, KPIs, and productivity.Handle customer escalations and ensure service quality....</div><div class="cont listing_stats"><div class="listing_stats_scroll scroller"><div class="s"><i class="listing_icon fa-calendar" aria-hidden="true"></i><span>5 days ago</span></div><div class="s"><i class="fa fa-suitcase" aria-hidden="true"></i><span>Employee</span></div><div class="s"><i class="fa fa-clock-o" aria-hidden="true"></i><span>Full Time</span></div><div class="clear"></div></div></div><div class="clear"></div><div class="company_btns company_btns_one"><a href="/job/16100/Operations_Agent"><i class="listing_icon fa-long-arrow-right" aria-hidden="true"></i>View Job</a></div></div>'
+    HEAD = '<div class="pages_container_top">We found <b>40</b> job offers</div>'
+    NEXT = '<a href="/jobs/all/2" class="pages_arrow" rel="next">'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2019_nyp", os.path.join(SCRIPTS, "nepalyp.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _card(self, i, age="5 days ago", poster=None):
+        c = self.CARD.replace("16100", i).replace("<span>5 days ago</span>", f"<span>{age}</span>")
+        if poster:
+            c = c.replace(">Kantipurjob.com<", f">{poster}<").replace("/company/64697/kantipurjobcom", "/company/1/other")
+        return c
+
+    def _page(self, cards, nxt=None):
+        return self.HEAD + "".join(cards) + (self.NEXT.replace("/jobs/all/2", nxt) + "</a>" if nxt else "") + "</main>"
+
+    def _run(self, mod, pages, max_age=60):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=None, max_age=max_age), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_card_reads_and_its_excerpt_never_leaves(self):
+        mod = self._mod()
+        self.assertEqual(mod.cards(self.CARD), [{
+            "id": "16100", "url": "https://www.nepalyp.com/job/16100/Operations_Agent", "title": "Operations Agent",
+            "poster": "Kantipurjob.com", "poster_url": "https://www.nepalyp.com/company/64697/kantipurjobcom",
+            "posted_as_shown": "5 days ago", "kind_as_shown": "Employee", "hours_as_shown": "Full Time"}])
+        self.assertEqual(mod.stated(self.HEAD), 40)
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self.CARD])})
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertEqual(recs[0]["posted"], "2026-12-04")
+        self.assertNotIn("call center operations", json.dumps(recs).lower())
+
+    def test_the_three_age_forms(self):
+        mod = self._mod()
+        T = self.TODAY
+        self.assertEqual(mod.posted("23 days ago", T), (datetime.date(2026, 11, 16), 23))
+        self.assertEqual(mod.posted("1 month(s) ago", T), (None, 59))        # the top of the span, 30–59
+        self.assertEqual(mod.posted("2 month(s) ago", T), (None, 89))
+        self.assertEqual(mod.posted("13 Jun, 2026", T), (datetime.date(2026, 6, 13), 179))
+        self.assertEqual(mod.posted("whenever", T), (None, None))
+
+    def test_sixty_days_is_the_default_cut_strict_and_the_user_can_widen_it(self):
+        mod = self._mod()
+        page = self._page([self._card("1", "10 Oct, 2026"), self._card("2", "9 Oct, 2026"), self._card("3", "1 month(s) ago"),
+                           self._card("4", "2 month(s) ago"), self._card("5", "whenever")])
+        code, recs, err, sent = self._run(mod, {mod.LIST: page})            # 10 Oct is 60 days old, 9 Oct is 61
+        self.assertEqual([r["id"] for r in recs], ["1", "3", "5"])
+        self.assertIn("2 set aside as older than 60 days (`--max-age`; the board writes no close date), 1 emitted without "
+                      "a readable age", err)
+        self.assertEqual(code, 0)
+        code, recs, err, sent = self._run(mod, {mod.LIST: page}, max_age=200)
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4", "5"])
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("4", "2 month(s) ago")])})
+        self.assertEqual((recs, code), ([], 0))
+        self.assertIn("0 open today: every advert read is older than 60 days", err)
+
+    def test_the_walk_follows_rel_next_and_counts_posters_and_old_adverts(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {mod.LIST: self._page([self._card("1"), self._card("2", "3 month(s) ago")], nxt="/jobs/all/2"),
+                 B + "/jobs/all/2": self._page([self._card("2"), self._card("3", "24 Jul, 2026", poster="Acme Pvt. Ltd.")])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.LIST, B + "/jobs/all/2"])
+        self.assertEqual([(r["id"], r["posted"]) for r in recs], [("1", "2026-12-04")])
+        self.assertIn("2 page(s) read by rel=\"next\", 0 unread; 3 distinct (1 repeated)", err)
+        self.assertIn("2 set aside as older than 60 days", err)
+        self.assertIn("by poster account, all read: Kantipurjob.com 2, Acme Pvt. Ltd. 1 (2 account(s)); **1 emitted**, "
+                      "the page states «We found 40 job offers».", err)
+        self.assertEqual(code, 0)
+
+    def test_a_card_that_does_not_read_is_counted_and_never_paths_are_refused(self):
+        mod = self._mod()
+        broken = self._card("9").replace("<h3>", "<h4>")
+        code, recs, err, sent = self._run(mod, {mod.LIST: self._page([self._card("1"), broken])})
+        self.assertIn("1 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        spec = importlib.util.spec_from_file_location("_t2019_nyp_g", os.path.join(SCRIPTS, "nepalyp.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        for path in ("/jobs/post-a-job", "/create-business-listing"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                raw.gate(raw.BASE + path)
+            self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+
+class JobnowNgEmitsSinglePostsCountsRoundupsAndPrintsAnEmployerDisagreement(unittest.TestCase):
+    """#2020. Specimens LIVE 2026-12-09 21:1xZ, VERBATIM (images dropped): three list cards — a single post
+    (227311), a round-up (226632), and the post whose title and tags disagree (227309). The post bodies keep
+    the real markup and values, cut at «How to Apply» (what follows can hold an address)."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    SINGLE = '<article id="post-227311" class="post-227311 post type-post status-publish format-standard category-customer-care-receptionist-jobs tag-customer-service-representative tag-linkway-electronics-limited"><div class="post-outer"><div class="post-inner"><header class="entry-header"><div class="meta-category"><ul class="post-categories"><li><a href="https://jobnow.ng/category/customer-care-receptionist-jobs/" rel="category tag">Customer Care/Receptionist Jobs</a></li></ul></div><h2 class="entry-title"><a href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-4/" rel="bookmark">Customer Service Representative at Linkway Electronics Limited</a></h2><ul class="post-meta"><li class="meta-date">December 9, 2026</li></ul></header><div class="entry-excerpt">\nLinkway Electronics Limited is a leading Nigerian electronics and household appliances company, serving a wide customer base with&hellip;</div><div class="entry-details"><div class="entry-more">\n<a class="button cs-link-more" href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-4/">\nApply Now\t\t\t\t\t\t\t</a></div></div></div></div></article>'
+    ROUNDUP = '<article id="post-226632" class="post-226632 post type-post status-publish format-standard sticky category-customer-care-receptionist-jobs category-hot-nigerian-jobs tag-call-centre tag-call-centre-vacancies tag-customer-service tag-customer-service-jobs tag-front-desk tag-front-desk-jobs tag-front-desk-vacancies tag-receptionist tag-receptionist-jobs tag-receptionist-recruitment tag-receptionist-sales tag-receptionist-vacancies tag-secretary tag-secretary-jobs tag-secretary-recruitment tag-secretary-vacancies"><div class="post-outer"><div class="post-inner"><header class="entry-header"><div class="meta-category"><ul class="post-categories"><li><a href="https://jobnow.ng/category/customer-care-receptionist-jobs/" rel="category tag">Customer Care/Receptionist Jobs</a></li><li><a href="https://jobnow.ng/category/hot-nigerian-jobs/" rel="category tag">Hot Nigerian Jobs</a></li></ul></div><h2 class="entry-title"><a href="https://jobnow.ng/470-active-customer-service-receptionist-call-centre-vacancies-december-week-1/" rel="bookmark">470+ Active Customer Service, Receptionist &#038; Call Centre Vacancies &#8211; December Week 1</a></h2><ul class="post-meta"><li class="meta-date">December 6, 2026</li></ul></header><div class="entry-excerpt">\nAt Jobnow Nigeria, our mission is to empower your career search with reliable opportunities that bring financial stability,&hellip;</div><div class="entry-details"><div class="entry-more">\n<a class="button cs-link-more" href="https://jobnow.ng/470-active-customer-service-receptionist-call-centre-vacancies-december-week-1/">\nApply Now\t\t\t\t\t\t\t</a></div></div></div></div></article>'
+    CONFLICT = '<article id="post-227309" class="post-227309 post type-post status-publish format-standard category-collection-officer tag-cashxpress-nigeria-limited tag-collection-specialist"><div class="post-outer"><div class="post-inner"><header class="entry-header"><div class="meta-category"><ul class="post-categories"><li><a href="https://jobnow.ng/category/collection-officer/" rel="category tag">Collection Officer</a></li></ul></div><h2 class="entry-title"><a href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-3/" rel="bookmark">Customer Service Representative at Linkway Electronics Limited</a></h2><ul class="post-meta"><li class="meta-date">December 9, 2026</li></ul></header><div class="entry-excerpt">\nCashXpress Nigeria Limited is a Nigerian fintech and digital lending company based in Lagos, operating under the brand&hellip;</div><div class="entry-details"><div class="entry-more">\n<a class="button cs-link-more" href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-3/">\nApply Now\t\t\t\t\t\t\t</a></div></div></div></div></article>'
+    U = "https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-"
+
+    @staticmethod
+    def _post(intro, role, closing, after=""):
+        return ('<div class="entry-content"><p>' + intro + '</p><p><strong>Job Title: ' + role + '</strong></p>'
+                '<p><strong>Location:</strong> Lagos</p><div><p><strong>Application Closing Date</strong><br /> ' + closing
+                + '.</p><p><strong>How to Apply: </strong>' + after + '</p></div>')
+
+    @staticmethod
+    def _feed(pid, body):
+        return (f'<item><guid isPermaLink="false">https://jobnow.ng/?p={pid}</guid>'
+                f'<content:encoded><![CDATA[{body}]]></content:encoded></item>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2020_jn", os.path.join(SCRIPTS, "jobnow_ng.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, pages, full=False):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(max_pages=None, full=full, max_age=60, limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _card(self, i, date="December 9, 2026"):
+        c = self.SINGLE.replace("227311", i).replace("limited-4/", f"limited-n{i}/").replace("December 9, 2026", date)
+        self.assertIn(self.U + f"n{i}/", c)
+        self.assertIn(date, c)
+        return c
+
+    def test_a_single_is_emitted_a_roundup_counted_and_a_disagreement_printed(self):
+        mod = self._mod()
+        pages = {mod.FEED: self._feed("227311", self._post("Linkway Electronics Limited is a company.",
+                                                           "Customer Service Representative", "29th December, 2026")),
+                 mod.LIST: self.ROUNDUP + self.SINGLE + self.CONFLICT,
+                 self.U + "3/": self._post("CashXpress Nigeria Limited is a lender.", "Collection Specialist",
+                                           "14th December, 2026", after="related: Linkway Electronics Limited")}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.FEED, mod.LIST, self.U + "3/"])   # the feed's text spares 227311; the round-up is never opened
+        one, two = recs
+        self.assertEqual((one["id"], one["employer"], one["employer_conflict"], one["closes"], one["location"], one["posted"]),
+                         ("227311", "Linkway Electronics Limited", False, "2026-12-29", "Lagos", "2026-12-09"))
+        self.assertEqual((two["id"], two["employer"], two["employer_in_title"], two["employer_conflict"], two["tags"],
+                          two["job_title_in_post"]),
+                         ("227309", None, "Linkway Electronics Limited", True,
+                          ["cashxpress-nigeria-limited", "collection-specialist"], "Collection Specialist"))
+        self.assertEqual(set(one), set(mod.KEEP))
+        self.assertIn("**single posts emitted 2 · round-ups set aside 1**", err)
+        self.assertIn("title/post employer disagreements: 1 (227309)", err)
+        self.assertIn("post 227309: the title says «Linkway Electronics Limited», but neither its tags", err)
+        self.assertEqual(code, 0)
+
+    def test_the_employer_is_confirmed_by_a_tag_or_the_text_never_by_the_role(self):
+        E = self._mod().employer_of
+        jv = "a Reputable Hospitality Company – Jobvet Services"
+        self.assertEqual(E("Receptionist at " + jv, ["hotel-receptionist", "jobvet-services"], ""), (jv, jv, False))
+        self.assertEqual(E("Agent at Acme Ltd (35 Openings)", [], "Acme is hiring"), ("Acme Ltd", "Acme Ltd", False))
+        self.assertEqual(E("Electronics Technician at Linkway Electronics Limited", ["electronics-technician", "other-ltd"], ""),
+                         (None, "Linkway Electronics Limited", True))
+        self.assertEqual(E("Baker Hughes LEAD Field Engineer Development Program 2027", ["baker-hughes"], ""), (None, None, False))
+
+    def test_a_roundup_is_told_by_its_title_and_a_single_is_not(self):
+        mod = self._mod()
+        for t in ("89+ Graduate Trainee, Internship & Multinational Vacancies – December Week 1",
+                  "Verified Work-From-Home Remote Jobs Available for December Week 1"):
+            self.assertTrue(mod.is_roundup(t), t)
+        for t in ("Graduate Trainee Field Officers at Careers Verified Limited (35 Openings)", "2 Jobs Coordinators at Acme",
+                  "Baker Hughes LEAD Field Engineer Development Program 2027", "Dangote Vacancies"):
+            self.assertFalse(mod.is_roundup(t), t)
+
+    def test_closed_posts_and_old_undated_ones_are_set_aside_and_full_stops_past_the_cut(self):
+        mod = self._mod()
+        B = mod.BASE
+        nav = lambda *n: "".join(f'<a class="page-numbers" href="https://jobnow.ng/page/{k}/">{k}</a>' for k in n)
+        body = lambda c: self._post("Linkway Electronics Limited is a company.", "Agent", c)
+        pages = {mod.FEED: self._feed("999", body("Not Specified")),
+                 mod.LIST: self._card("11") + self._card("12") + nav(2, 9),
+                 B + "/page/2/": self._card("13", "October 10, 2026") + self._card("14", "October 9, 2026") + nav(3, 9),
+                 B + "/page/3/": self._card("15", "October 1, 2026") + nav(4, 9),
+                 B + "/page/4/": self._card("16") + nav(9),
+                 self.U + "n11/": body("8th December, 2026"), self.U + "n12/": body("9th December, 2026"),
+                 self.U + "n13/": body("Not Specified"), self.U + "n14/": body("Not Specified"),
+                 self.U + "n15/": body("31st December, 2026")}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertNotIn(B + "/page/4/", sent)                   # page 3 is wholly older than 60 days
+        # 12 closes today; 13 is exactly 60 days old with no date; 15 is old but open by its own date
+        self.assertEqual([r["id"] for r in recs], ["12", "13", "15"])
+        self.assertIn("1 past their closing date · 1 with no closing date and older than 60 days", err)
+        self.assertNotIn("SAMPLE", err)
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertNotIn(B + "/page/2/", sent)
+        self.assertIn("1 list page(s) of 9 — a SAMPLE", err)
+
+
+class TradeMeJobsReadsFirstPagesOnlyAndNeverAPager(unittest.TestCase):
+    """#1962, measured LIVE 2026-12-09: `/a/jobs` states «We have 7,293 jobs», links its lists;
+    each list embeds its cards in `<script id="frend-state">`. The `*` group refuses
+    `/a/*page=`. Shapes INVENTED on those measured; no real name, number or address."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1962_tm", os.path.join(SCRIPTS, "trademe_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _item(lid, title, end="2027-01-02", path=None):
+        return {"listingId": lid, "title": title, "company": "Firm Ltd", "region": "Wellington", "district": "Wellington",
+                "jobType": "FT", "priceDisplay": "$80K - $90K annually", "startDate": "__date__:2026-12-02T01:00:00.000Z",
+                "endDate": f"__date__:{end}T10:59:59.000Z", "body": "Call 021 000 0000",
+                "jobApplicationDetails": {"contactName": "A Person", "phoneNumber": "021 000 0000"},
+                "canonicalPath": path or f"/jobs/accounting/accountants/wellington/wellington/full-time/listing/{lid}"}
+
+    def _page(self, links, items=(), stated=None):
+        st = {"x": {"b": {"NGRX_STATE": {"listing": {"cachedSearchResults": {"entities": {
+            str(i["listingId"]): {"item": i} for i in items}}}}}}}
+        head = f"<p>We have {stated:,} jobs across New Zealand</p>" if stated else ""
+        return (head + "".join(f'<a href="{l}">x</a>' for l in links)
+                + f'<script id="frend-state" type="application/json">{json.dumps(st)}</script>')
+
+    def _run(self, mod, pages, allow, limit=None, full=True, max_pages=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            v = pages.get(url, 404)
+            return (200, v) if isinstance(v, str) else (v, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=limit, max_pages=max_pages, full=full), get=get, allow=allow,
+                             today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _site(self, mod):
+        B = mod.BASE
+        pages = {mod.ROOT: self._page(["/a/jobs/accounting", "/a/jobs/salary-guide", "/a/jobs/profile/start"], stated=7293),
+                 B + "/a/jobs/accounting": self._page(["/a/jobs/accounting/accountants", "/a/jobs/accounting?page=2"],
+                                                       [self._item(1, "Accountant"), self._item(2, "Old", end="2026-12-01")]),
+                 B + "/a/jobs/accounting/accountants": self._page([], [self._item(1, "Accountant"), self._item(3, "Auditor")])}
+        exact = {mod.ROOT, B + "/a/jobs/accounting", B + "/a/jobs/accounting/accountants"}
+        return pages, (lambda u: mod.never_paged(u) and u in exact)
+
+    def test_the_walk_follows_exact_lists_and_emits_open_cards_once(self):
+        mod = self._mod()
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow)
+        self.assertEqual(sent, [mod.ROOT, mod.BASE + "/a/jobs/accounting", mod.BASE + "/a/jobs/accounting/accountants"])
+        self.assertEqual([r["id"] for r in recs], ["1", "3"])
+        self.assertEqual((recs[0]["closes"], recs[0]["posted"], recs[0]["work_type"]), ("2027-01-02", "2026-12-02", "full-time"))
+        self.assertTrue(recs[0]["url"].startswith("https://www.trademe.co.nz/a/jobs/") and recs[0]["url"].endswith("/listing/1"))
+        self.assertIn("**2 emitted**, 1 past their endDate", err)
+        self.assertIn("**3 distinct advert(s) read of 7,293 stated by the site**; every permitted list", err)
+        self.assertNotIn("SAMPLE", err)
+        self.assertEqual(code, 0)
+
+    def test_a_dead_link_is_counted_apart_and_a_network_error_does_not_end_the_walk(self):
+        """The walk of 2026-12-09: 758 links answered 404, and one reset connection lost the rest of the run."""
+        mod = self._mod()
+        B = mod.BASE + "/a/jobs/"
+        pages = {mod.ROOT: self._page(["/a/jobs/a", "/a/jobs/b", "/a/jobs/c"], stated=7293),
+                 B + "b": None, B + "c": self._page([], [self._item(7, "Nurse")])}
+        code, recs, err, sent = self._run(mod, pages, mod.never_paged)
+        self.assertEqual([r["id"] for r in recs], ["7"])
+        self.assertIn("1 dead link(s) (404)", err)
+        self.assertIn("1 unread", err)
+        self.assertIn("/a/jobs/b: no answer", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        pages = {mod.ROOT: self._page([f"/a/jobs/{x}" for x in "abcde"], stated=7293), B + "a": self._page([], [self._item(7, "Nurse")]),
+                 B + "b": None, B + "c": None, B + "d": None, B + "e": self._page([], [self._item(8, "Cook")])}
+        code, recs, err, sent = self._run(mod, pages, mod.never_paged)
+        self.assertNotIn(B + "e", sent)
+        self.assertIn("3 requests in a row without an answer", err)
+        self.assertIn("1 permitted list(s) already seen were not read", err)
+        pages.update({B + "c": self._page([], [self._item(9, "Clerk")]), B + "d": None})      # b, then d: never three in a row
+        pages[mod.ROOT] = self._page([f"/a/jobs/{x}" for x in "abcdfe"], stated=7293)
+        pages[B + "f"] = None
+        code, recs, err, sent = self._run(mod, pages, mod.never_paged)
+        self.assertEqual([r["id"] for r in recs], ["7", "9", "8"])
+        self.assertIn("3 unread", err)
+
+    def test_the_default_is_a_declared_sample(self):
+        mod = self._mod()
+        mod.SAMPLE_PAGES = 2
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow, full=False)
+        self.assertEqual(len(sent), 2)
+        self.assertIn("1 permitted list(s) already seen were not read — a SAMPLE", err)
+        self.assertEqual(len(self._run(mod, pages, allow, full=False, max_pages=1)[3]), 1)
+
+    def test_no_query_string_is_ever_sent_even_if_a_guard_says_yes(self):
+        mod = self._mod()
+        pages, _ = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, lambda u: True)
+        self.assertFalse([u for u in sent if "?" in u or "page=" in u], sent)
+        self.assertFalse(mod.never_paged(mod.BASE + "/a/jobs/accounting?page=2"))
+        self.assertFalse(mod.permitted(mod.BASE + "/a/jobs/accounting?page=2"))
+
+    def test_no_advert_is_fetched(self):
+        mod = self._mod()
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow)
+        self.assertFalse([u for u in sent if "/listing/" in u])
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        blob = json.dumps(recs, ensure_ascii=False)
+        for leak in ("021 000", "A Person", "Call "):
+            self.assertNotIn(leak, blob)
+
+    def test_the_guard_asks_as_claude_user_under_star(self):
+        self.assertEqual(self._mod().AGENTS, ("claude-user",))
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

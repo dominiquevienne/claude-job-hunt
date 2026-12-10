@@ -69,6 +69,23 @@ when the employer gives one)**, date — then «Job Description» and
 «Requirements» blocks read as text up to «Apply Now». No JSON-LD; no
 contacts of a recruiter are read.
 
+**A name in prose leaves (#1934, owner's decision 2 of 2026-12-08).** Measured
+live on 2026-12-09 between 20:37 and 20:40Z, `list` then `ad` on all 83 adverts.
+Names were never printed, only shapes. The names that appear sit in the text
+blocks, and in both shapes found they follow an honorific:
+- «Authorized by:⏎Ms. ‹two words›⏎Governor», in 4 adverts;
+- «to the ‹function›, Mr ‹two words›, at ‹e-mail›», in 1.
+
+The rule: `Mr`, `Mrs`, `Ms` or `Miss` (dot optional, case-sensitive), then one
+to three capitalised words **on the same line**. The name becomes
+«[name withheld]», the honorific and the function on the next line stay, and
+the record declares `contact:name` in `withheld_fields`. On the 83 adverts it
+took exactly those 5 names and changed nothing else. A role addressed without
+a name («The Manager⏎Human Resource Department», in 8 adverts) stays word for
+word. «Dr» is not taken: on a board that prints postal addresses it is also
+«Drive». A name alone reaches no one, so `contacts_withheld` is not set
+(`_withheld` classes `contact:name` as «other»).
+
 ## What this card is, and is not
 
 - **An adapter, shipped** — `list` for the paged enumeration with the
