@@ -1361,6 +1361,7 @@ address and its date are on the card):
 | `myanmarjoblink.md` | the paragraph on what users agree not to do |
 | `worklinkcy.md` | § 3 |
 | `tumomopegas.md` | the paragraph before § 6 |
+| `999-md.md` | the rule on users' content |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
