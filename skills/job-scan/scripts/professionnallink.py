@@ -193,7 +193,7 @@ def cmd_list(a):
         if newest:
             n = newest[0]
             note(f"0 open today — the newest card, «{n['title']}», published {n['posted']}, closed {n['closes']}: "
-                 "the board's state, not a failure.")
+                 "the board's state, not a failure." + (f" 0 open today among the {len(closed)} read." if closed else ""))
 
 
 def main():

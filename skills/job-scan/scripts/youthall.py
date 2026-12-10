@@ -76,7 +76,8 @@ EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 AD_RE = re.compile(r"^/tr/(?P<company>[A-Za-z0-9_.-]+)/(?P<slug>[A-Za-z0-9_.-]+?)_(?P<n>\d+)/?$")
-BLOCK_RE = re.compile(r"<h2[^>]*>\s*Tüm İlanlar\s*</h2>(.*?)(?:<h2[^>]*>|$)", re.S)
+_IN_H2 = r"(?:(?!</h2>).)*"
+BLOCK_RE = re.compile(rf"<h2[^>]*>{_IN_H2}Tüm İlanlar{_IN_H2}</h2>(.*?)(?:<h2[^>]*>|$)", re.S)   # since 2026-12-10 the heading is a link (#2161)
 CARD_RE = re.compile(r'<div class="jobs">\s*<a href="(?P<url>https://www\.youthall\.com/tr/[^"]+)">(?P<body>.*?)</a>\s*</div>', re.S)
 LOGO_RE = re.compile(r'class="jobs-content-logo"\s+alt="([^"]*?)\s*logo"')
 H5_RE = re.compile(r"<h5>(.*?)</h5>", re.S)

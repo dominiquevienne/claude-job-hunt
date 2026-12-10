@@ -2,7 +2,7 @@
 """SociumJob (`sociumjob.com`, Senegal and West Africa) — its sitemap, then each advert's JobPosting.
 
   sociumjob.py discover [--since YYYY-MM-DD]
-  sociumjob.py search   [--since YYYY-MM-DD] [--limit N] [--with-expired]
+  sociumjob.py search   [--since YYYY-MM-DD] [--limit N] [--with-expired] [--max-age 60]
 
 THE ENUMERATOR
 
@@ -19,8 +19,10 @@ Its oldest entries date from 2022. `search` reads each advert's JSON-LD
 JobPosting and **skips those whose `validThrough` is past**, counting them;
 `--with-expired` emits them too, flagged. **An advert with NO `validThrough`
 cannot be told apart**: the 2023 «Administrateurs Systèmes» still shows
-«Postuler» and no closing date (2026-12-08). It is emitted with `closes: null`
-and counted as undated; no age threshold is invented. `--since` filters on
+«Postuler» and no closing date (2026-12-08). So such an advert is emitted, with
+`closes: null` and counted, only while its `datePosted` is at most `--max-age`
+days old (60; #2167); an older one is counted and set aside. An advert whose
+`validThrough` is still ahead is kept whatever its age. `--since` filters on
 `lastmod` before any advert is fetched — each page weighs up to about 1.8 MB.
 
 THE RECORD
@@ -40,7 +42,6 @@ THE RULES are Cloudflare's managed file: `*` gets `Allow: /` with
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
-import datetime as dt
 import html as html_mod
 import json
 import re
@@ -54,6 +55,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "sociumjob.com"
@@ -164,13 +166,13 @@ def cmd_discover(a):
          + ". **The board states no total, and the sitemap keeps expired adverts** — `search` tells them apart.")
 
 
-def cmd_search(a):
+def cmd_search(a, today=None):
+    o = Open(today or today_utc(), max_age=a.max_age)
     got, locs = read_sitemap()
     todo = [g for g in got if since_ok(g[2], a.since)]
     if a.limit:
         todo = todo[:a.limit]
-    emitted, gone, bad, expired, undated = 0, 0, 0, 0, 0
-    today = dt.date.today().isoformat()
+    emitted, gone, bad, undated = 0, 0, 0, 0
     for slug, url, lastmod in todo:
         code, page = fetch(url)
         if code in (404, 410):
@@ -178,25 +180,26 @@ def cmd_search(a):
             continue
         if code != 200:
             note(f"{url}: HTTP {code} — stopped here.")
-            bad += len(todo) - emitted - gone - bad
+            bad += len(todo) - emitted - gone - bad - o.old - (0 if a.with_expired else o.closed)
             break
         rec = record(slug, url, lastmod, page)
         if rec is None or not rec["title"]:
             bad += 1
             continue
-        undated += not rec["closes"]
-        if rec["closes"] and rec["closes"] < today:
-            expired += 1
-            if not a.with_expired:
+        if not o.keep(rec["closes"], rec["posted"]):
+            if not (rec["closes"] and a.with_expired):
                 continue
             rec["expired"] = True
+        undated += not rec["closes"]
         print(json.dumps(rec, ensure_ascii=False))
         emitted += 1
-    note(f"the sitemap lists {len(got)}; {len(todo)} asked" + (f" since {a.since}" if a.since else "")
-         + f"; {emitted} emitted, {expired} past their validThrough" + ("" if a.with_expired else " (skipped)")
-         + f", {undated} with no validThrough (state unknown, emitted)"
-         + f", {gone} gone (404/410), {bad} without a readable JobPosting or not read.")
-    if todo and not emitted and not expired:
+    note(("**0 open today** among the adverts asked; " if not emitted and (o.closed or o.old) else "")
+         + f"the sitemap lists {len(got)}; {len(todo)} asked" + (f" since {a.since}" if a.since else "")
+         + f"; {emitted} emitted, {o.closed} past their validThrough" + ("" if a.with_expired else " (skipped)")
+         + f", {undated} with no validThrough (state unknown, emitted), {o.old} without one and older than --max-age {a.max_age} days (set aside)"
+         + f", {gone} gone (404/410), {bad} without a readable JobPosting or not read."
+         + (f" 0 open today among the {o.closed + o.old} read." if not emitted and (o.closed or o.old) else ""))
+    if todo and not emitted and not (o.closed or o.old):
         sys.exit(EXIT_BROKEN)
     if bad:
         sys.exit(EXIT_PARTIAL)
@@ -212,6 +215,7 @@ def main():
     s.add_argument("--since")
     s.add_argument("--limit", type=int)
     s.add_argument("--with-expired", action="store_true", help="emit adverts past their validThrough too, flagged")
+    add_max_age(s)
     s.set_defaults(fn=cmd_search)
     a = p.parse_args()
     a.fn(a)

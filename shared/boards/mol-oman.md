@@ -1,0 +1,22 @@
+# Board measurement — Ministry of Labour, Oman: job service (`www.mol.gov.om`, Oman): the labour ministry's job service — **both job pages answer «Request Rejected» with a 200 code: 0 adverts read**
+
+<!-- verified: 2026-12-10 -->
+
+<!-- hosts: www.mol.gov.om -->
+<!-- script: none -->
+<!-- countries: OM -->
+<!-- content: indeterminate · **`/job/gjob` (08:39:24 UTC) and `/job/GTawtheefJobs` (08:39:35 UTC), linked from gov.om, answer 200 with the same kind of 246-byte «Request Rejected» page; the home page opens** · 2026-12-10 -->
+<!-- witness: none: no list was served · 2026-12-10 -->
+
+**What it is:** The Omani labour ministry's vacancies, private and public sector, in no card and no issue before.
+
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+
+**Traps:**
+- **A 200 that says «Request Rejected» is a refusal**, not an empty list.
+- gov.om says the service asks for a sign-in: never opened.
+- The next measure is one real tab: does the list display without a sign-in or a visible challenge?
+
+**Ticket:** #2240 (adapter).
+
+**Never:** an account, a CV or a job-seeker section, a contact.

@@ -158,7 +158,7 @@ def cmd_list(a):
     if not rows:
         newest = max(closed, key=lambda n: n["closes"])
         note(f"0 open today — the newest notice, «{newest['title']}», closed {newest['closes']}: "
-             "the Commission's state, not a failure.")
+             f"the Commission's state, not a failure. 0 open today among the {len(closed)} read.")
 
 
 def main():
