@@ -85237,5 +85237,131 @@ class JobnowNgEmitsSinglePostsCountsRoundupsAndPrintsAnEmployerDisagreement(unit
         self.assertNotIn(B + "/page/2/", sent)
         self.assertIn("1 list page(s) of 9 — a SAMPLE", err)
 
+
+class TradeMeJobsReadsFirstPagesOnlyAndNeverAPager(unittest.TestCase):
+    """#1962, measured LIVE 2026-12-09: `/a/jobs` states «We have 7,293 jobs», links its lists;
+    each list embeds its cards in `<script id="frend-state">`. The `*` group refuses
+    `/a/*page=`. Shapes INVENTED on those measured; no real name, number or address."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1962_tm", os.path.join(SCRIPTS, "trademe_jobs.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    @staticmethod
+    def _item(lid, title, end="2027-01-02", path=None):
+        return {"listingId": lid, "title": title, "company": "Firm Ltd", "region": "Wellington", "district": "Wellington",
+                "jobType": "FT", "priceDisplay": "$80K - $90K annually", "startDate": "__date__:2026-12-02T01:00:00.000Z",
+                "endDate": f"__date__:{end}T10:59:59.000Z", "body": "Call 021 000 0000",
+                "jobApplicationDetails": {"contactName": "A Person", "phoneNumber": "021 000 0000"},
+                "canonicalPath": path or f"/jobs/accounting/accountants/wellington/wellington/full-time/listing/{lid}"}
+
+    def _page(self, links, items=(), stated=None):
+        st = {"x": {"b": {"NGRX_STATE": {"listing": {"cachedSearchResults": {"entities": {
+            str(i["listingId"]): {"item": i} for i in items}}}}}}}
+        head = f"<p>We have {stated:,} jobs across New Zealand</p>" if stated else ""
+        return (head + "".join(f'<a href="{l}">x</a>' for l in links)
+                + f'<script id="frend-state" type="application/json">{json.dumps(st)}</script>')
+
+    def _run(self, mod, pages, allow, limit=None, full=True, max_pages=None):
+        sent = []
+        def get(url):
+            sent.append(url)
+            v = pages.get(url, 404)
+            return (200, v) if isinstance(v, str) else (v, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(limit=limit, max_pages=max_pages, full=full), get=get, allow=allow,
+                             today=datetime.date(2026, 12, 9))
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _site(self, mod):
+        B = mod.BASE
+        pages = {mod.ROOT: self._page(["/a/jobs/accounting", "/a/jobs/salary-guide", "/a/jobs/profile/start"], stated=7293),
+                 B + "/a/jobs/accounting": self._page(["/a/jobs/accounting/accountants", "/a/jobs/accounting?page=2"],
+                                                       [self._item(1, "Accountant"), self._item(2, "Old", end="2026-12-01")]),
+                 B + "/a/jobs/accounting/accountants": self._page([], [self._item(1, "Accountant"), self._item(3, "Auditor")])}
+        exact = {mod.ROOT, B + "/a/jobs/accounting", B + "/a/jobs/accounting/accountants"}
+        return pages, (lambda u: mod.never_paged(u) and u in exact)
+
+    def test_the_walk_follows_exact_lists_and_emits_open_cards_once(self):
+        mod = self._mod()
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow)
+        self.assertEqual(sent, [mod.ROOT, mod.BASE + "/a/jobs/accounting", mod.BASE + "/a/jobs/accounting/accountants"])
+        self.assertEqual([r["id"] for r in recs], ["1", "3"])
+        self.assertEqual((recs[0]["closes"], recs[0]["posted"], recs[0]["work_type"]), ("2027-01-02", "2026-12-02", "full-time"))
+        self.assertTrue(recs[0]["url"].startswith("https://www.trademe.co.nz/a/jobs/") and recs[0]["url"].endswith("/listing/1"))
+        self.assertIn("**2 emitted**, 1 past their endDate", err)
+        self.assertIn("**3 distinct advert(s) read of 7,293 stated by the site**; every permitted list", err)
+        self.assertNotIn("SAMPLE", err)
+        self.assertEqual(code, 0)
+
+    def test_a_dead_link_is_counted_apart_and_a_network_error_does_not_end_the_walk(self):
+        """The walk of 2026-12-09: 758 links answered 404, and one reset connection lost the rest of the run."""
+        mod = self._mod()
+        B = mod.BASE + "/a/jobs/"
+        pages = {mod.ROOT: self._page(["/a/jobs/a", "/a/jobs/b", "/a/jobs/c"], stated=7293),
+                 B + "b": None, B + "c": self._page([], [self._item(7, "Nurse")])}
+        code, recs, err, sent = self._run(mod, pages, mod.never_paged)
+        self.assertEqual([r["id"] for r in recs], ["7"])
+        self.assertIn("1 dead link(s) (404)", err)
+        self.assertIn("1 unread", err)
+        self.assertIn("/a/jobs/b: no answer", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        pages = {mod.ROOT: self._page([f"/a/jobs/{x}" for x in "abcde"], stated=7293), B + "a": self._page([], [self._item(7, "Nurse")]),
+                 B + "b": None, B + "c": None, B + "d": None, B + "e": self._page([], [self._item(8, "Cook")])}
+        code, recs, err, sent = self._run(mod, pages, mod.never_paged)
+        self.assertNotIn(B + "e", sent)
+        self.assertIn("3 requests in a row without an answer", err)
+        self.assertIn("1 permitted list(s) already seen were not read", err)
+        pages.update({B + "c": self._page([], [self._item(9, "Clerk")]), B + "d": None})      # b, then d: never three in a row
+        pages[mod.ROOT] = self._page([f"/a/jobs/{x}" for x in "abcdfe"], stated=7293)
+        pages[B + "f"] = None
+        code, recs, err, sent = self._run(mod, pages, mod.never_paged)
+        self.assertEqual([r["id"] for r in recs], ["7", "9", "8"])
+        self.assertIn("3 unread", err)
+
+    def test_the_default_is_a_declared_sample(self):
+        mod = self._mod()
+        mod.SAMPLE_PAGES = 2
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow, full=False)
+        self.assertEqual(len(sent), 2)
+        self.assertIn("1 permitted list(s) already seen were not read — a SAMPLE", err)
+        self.assertEqual(len(self._run(mod, pages, allow, full=False, max_pages=1)[3]), 1)
+
+    def test_no_query_string_is_ever_sent_even_if_a_guard_says_yes(self):
+        mod = self._mod()
+        pages, _ = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, lambda u: True)
+        self.assertFalse([u for u in sent if "?" in u or "page=" in u], sent)
+        self.assertFalse(mod.never_paged(mod.BASE + "/a/jobs/accounting?page=2"))
+        self.assertFalse(mod.permitted(mod.BASE + "/a/jobs/accounting?page=2"))
+
+    def test_no_advert_is_fetched(self):
+        mod = self._mod()
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow)
+        self.assertFalse([u for u in sent if "/listing/" in u])
+
+    def test_only_the_keep_keys_leave(self):
+        mod = self._mod()
+        pages, allow = self._site(mod)
+        code, recs, err, sent = self._run(mod, pages, allow)
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        blob = json.dumps(recs, ensure_ascii=False)
+        for leak in ("021 000", "A Person", "Call "):
+            self.assertNotIn(leak, blob)
+
+    def test_the_guard_asks_as_claude_user_under_star(self):
+        self.assertEqual(self._mod().AGENTS, ("claude-user",))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
