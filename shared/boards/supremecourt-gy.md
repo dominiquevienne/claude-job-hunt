@@ -5,8 +5,11 @@
 <!-- hosts: supremecourt.gy -->
 <!-- script: none -->
 <!-- countries: GY -->
+<!-- terms-read: none-found · https://supremecourt.gy/ · 2026-12-10 -->
 <!-- content: measured · **`/vacancies` (200, 07:22:59 UTC) lists 9 vacancies in an HTML table, every one marked «Open»; the adverts are PDF files, not opened** · 2026-12-10 -->
 <!-- witness: none — the page states no total; the 9 are all it lists · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10: The home page links no terms.
 
 **What it is:** The judiciary's own vacancies: one public employer, not a board.
 

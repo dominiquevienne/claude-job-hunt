@@ -5,10 +5,13 @@
 <!-- hosts: iefponline.iefp.pt -->
 <!-- script: none -->
 <!-- countries: PT -->
+<!-- terms-read: none-found · https://www.iefp.pt/politica-de-privacidade-de-dados-pessoais · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:12:04 UTC: the page's own button «Próximos» turns the page; pages 1 and 2 hold 10 offers each, none in common. 5056 is the total the page stated over HTTP at 07:22:14 UTC** · 2026-12-10 -->
 <!-- content: measured · **`/IEFP/pesquisas/search.do?cat=ofertaEmprego` (200, 07:22:14 UTC) states 5056 offers, 5041 in Portugal and 15 abroad, and carries 10 in its HTML; the next pages go through a form the page posts by script** · 2026-12-10 -->
 <!-- witness: the page's own 5056 · 2026-12-10 -->
 <!-- route: browser · 5056 · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10: The one legal link is a privacy page.
 
 **What it is:** Portugal's public employment service (Instituto do Emprego e Formação Profissional), linked from www.iefp.pt. Its rules path answers 404: no rules.
 

@@ -5,10 +5,13 @@
 <!-- hosts: www.suk.gov.rs -->
 <!-- script: none -->
 <!-- countries: RS -->
+<!-- terms-read: personal-use · https://www.suk.gov.rs/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:27:57 UTC: the table shows 10 rows a page, newest first; pages 1 and 2 hold 20 competitions whose closing date is not past, page 3 holds none; the pager ends at 434. Each row gives the institution, the post, the posting date and the closing date** · 2026-12-10 -->
 <!-- content: indeterminate · **`/konkursi/170` (200, 08:17:57 UTC) carries the column heads (institution, post, published, expires) and 0 rows; the host has no rules file (404)** · 2026-12-10 -->
 <!-- witness: none — no competition was read · 2026-12-10 -->
 <!-- route: browser · 20 · 2026-12-10 -->
+
+**The terms**, read on 2026-12-10 at 19:01Z: No terms page; the footer puts the site under Creative Commons BY-NC-ND 3.0 (RS): no commercial use, no derivative work. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
 **What it is:** The Serbian government's human-resources service, which publishes civil-service competitions. In no card and no issue before.
 

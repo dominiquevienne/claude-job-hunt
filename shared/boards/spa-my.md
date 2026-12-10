@@ -5,8 +5,11 @@
 <!-- hosts: spa.gov.my -->
 <!-- script: none -->
 <!-- countries: MY -->
+<!-- terms-read: no-clause · https://spa.gov.my/?view=article&id=48:terma-syarat&catid=2 · 2026-12-10 -->
 <!-- content: measured · **`/informasi/iklan-kerjaya` (200, 08:13:07 UTC) gives one notice a page and a pager of 6; pages 1, 2 and 6 hold three different posts, each with its ministry, number of posts and closing date** · 2026-12-10 -->
 <!-- witness: the pager's 6 pages; the site states no total · 2026-12-10 -->
+
+**The terms**, read on 2026-12-10 at 18:10Z: They limit the commission’s liability and its right to change the service; nothing on robots or on copying.
 
 **What it is:** The commission that recruits for the Malaysian federal civil service, in no card and no issue before.
 

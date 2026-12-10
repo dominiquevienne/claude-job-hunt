@@ -5,8 +5,12 @@
 <!-- hosts: www.naukrigulf.com -->
 <!-- script: none -->
 <!-- countries: LY -->
+<!-- terms-read: forbids-automation · https://www.naukrigulf.com/terms-and-conditions · 2026-12-10 -->
 <!-- content: indeterminate · **`https://www.naukrigulf.com/jobs-in-libya`: `TimeoutError: The read operation timed out` on two reads at 25 s (08:20 UTC), and again on two reads at 60 s (14:48 and 14:51 UTC, #1562); the rules file times out too (`no-rules-timeout`, `certain: False`). Four reads, four timeouts, two different limits: the host does not answer this client — indeterminate, not closed** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 19:00Z: «Using or attempting to use any automated program, software or system or any similar or equivalent process (including spiders, robots, crawlers etc.) to access, navigate, search, copy, monitor, download, scrape, crawl or otherwise extract in any manner, any data or content». No script is shipped, and no request goes to this host (#2273).
+
 **Remeasured 2026-12-07 for #1562 — still no answer.** By the declared
 client, `bin/fetch-body.py --timeout 60`, two reads:
 

@@ -5,8 +5,11 @@
 <!-- hosts: empleoconecta.hn, www.careers-page.com -->
 <!-- script: none -->
 <!-- countries: HN -->
+<!-- terms-read: none-found · https://empleoconecta.hn/ · 2026-12-10 -->
 <!-- content: measured · **`www.careers-page.com/cohep` (200, 07:24:22 UTC) states «1782 Puestos vacantes» and gives 10 adverts; its `?page=2` gives 10 others, none in common. `empleoconecta.hn` shows the same stock with the employer and the date, 12 on the home page** · 2026-12-10 -->
 <!-- witness: the page's own 1782; the home pager of empleoconecta.hn would reach 54 × 12 = 648 at most, unexplained · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10: The home page links no terms.
 
 **What it is:** EmpleoConecta is the board of the COHEP (Honduran Council of Private Enterprise), named by El Heraldo and Radio América. Its adverts live on Manatal's `careers-page.com`.
 

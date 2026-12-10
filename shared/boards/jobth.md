@@ -5,8 +5,11 @@
 <!-- hosts: www.jobth.com -->
 <!-- script: none -->
 <!-- countries: TH -->
+<!-- terms-read: none-found · https://www.jobth.com/ · 2026-12-10 -->
 <!-- content: measured · **`/newjobtoday.php` (200, 08:17:54 UTC) gives 103 category links and no advert; one category (200, 08:19:28 UTC) gives 50 adverts and no pager** · 2026-12-10 -->
 <!-- witness: none established: the site advertises «100,000», which nothing read supports · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10 at 19:00Z: In a tab, 387 links: none to terms of use.
 
 **What it is:** A Thai board, in no card and no issue before.
 

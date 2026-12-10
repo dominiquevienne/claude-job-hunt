@@ -5,8 +5,11 @@
 <!-- hosts: www.mol.gov.om -->
 <!-- script: none -->
 <!-- countries: OM -->
+<!-- terms-read: personal-use · https://www.mol.gov.om/pages/Terms-And-Conditions · 2026-12-10 -->
 <!-- content: indeterminate · **`/job/gjob` (08:39:24 UTC) and `/job/GTawtheefJobs` (08:39:35 UTC), linked from gov.om, answer 200 with the same kind of 246-byte «Request Rejected» page; the home page opens** · 2026-12-10 -->
 <!-- witness: none: no list was served · 2026-12-10 -->
+
+**The terms**, read on 2026-12-10 at 18:22Z: No republication without the ministry’s written leave; copying unchanged is allowed for personal use: «يجوز نسخ المحتوى دون تغيير لغرض الاستخدام الشخصي». No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
 **What it is:** The Omani labour ministry's vacancies, private and public sector, in no card and no issue before.
 

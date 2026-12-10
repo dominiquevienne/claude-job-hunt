@@ -5,8 +5,11 @@
 <!-- hosts: jobsintimorleste.com -->
 <!-- script: none -->
 <!-- countries: TL -->
+<!-- terms-read: unreadable · https://jobsintimorleste.com/ · 2026-12-10 -->
 <!-- content: indeterminate · **the root answers HTTP 403, 6 887 B, md5 5c040f4f3c99 identical on two reads — «Checking search engine crawler... Javascript required», a script that computes a hash before the site is served (a hosting anti-bot, not Cloudflare's) — under the declared identity; the rules file could not be read (absence of rules, `certain: False`); nothing of the board was read** · 2026-09-18 -->
 <!-- witness: none — nothing was served · 2026-09-18 -->
+
+**The terms were not read**, 2026-12-10 at 18:53Z: **In a tab, the address now leads to jobsintimorleste.wordpress.com, titled «Private Site»**: the board is closed to visitors. 403 to our client. Read them before any script.
 
 **Found by the Timor-Leste search of #612 (a country never searched),
 measured 2026-09-18 06:33–06:36 UTC by the declared client, the guard on the

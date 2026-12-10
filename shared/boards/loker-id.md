@@ -5,9 +5,12 @@
 <!-- hosts: www.loker.id -->
 <!-- script: none -->
 <!-- countries: ID -->
+<!-- terms-read: personal-use · https://www.loker.id/disclaimer · 2026-12-10 -->
 <!-- content: measured · **a real tab, 08:27:31 UTC: `/cari-lowongan-kerja` displays without a challenge and gives 21 adverts, with its own link to `/cari-lowongan-kerja/page/2`. Our client had been answered 403 twice (08:12:20 and 08:12:33 UTC)** · 2026-12-10 -->
 <!-- witness: none: no total was read on the page · 2026-12-10 -->
 <!-- route: browser · 21 · 2026-12-10 -->
+
+**The terms**, read on 2026-12-10 at 18:30Z: «Tidak diperkenankan mereproduksi, memodifikasi, menyalin atau mendistribusikan atau menggunakan untuk tujuan komersial setiap materi atau Konten LokerID». No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
 **What it is:** An Indonesian board, in no card and no issue before.
 

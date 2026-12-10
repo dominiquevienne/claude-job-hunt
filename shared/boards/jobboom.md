@@ -5,8 +5,11 @@
 <!-- hosts: www.jobboom.com -->
 <!-- script: none -->
 <!-- countries: CA -->
+<!-- terms-read: unreadable · https://www.jobboom.com/ · 2026-12-10 -->
 <!-- content: indeterminate · **one tab `navigate` to `/en/` on 2026-12-10 at 08:28:46 UTC showed a challenge at first look («Un instant…»); our client had been answered 403 by the same kind of page: 0 adverts read, stopped there, nothing clicked** · 2026-12-10 -->
 <!-- witness: none — no list was read · 2026-12-10 -->
+
+**The terms were not read**, 2026-12-10 at 18:28Z: 403 to our client; in a tab, a Cloudflare challenge. Nothing was clicked. Read them before any script.
 
 **What it is:** A Québec private board, in no card and no issue before.
 

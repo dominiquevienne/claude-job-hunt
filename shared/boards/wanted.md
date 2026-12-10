@@ -5,10 +5,14 @@
 <!-- hosts: www.wanted.co.kr, wanted.co.kr -->
 <!-- script: none -->
 <!-- countries: KR -->
+<!-- terms-read: forbids-automation · https://www.wanted.co.kr/terms · 2026-12-10 -->
 <!-- content: indeterminate · **re-measured 2026-12-09 (level 5, one read): guard on `/sitemap.xml` `*`, allowed, certain; `https://www.wanted.co.kr/sitemap.xml` 403, 919 B, md5 1797911b6282 (19:04:14Z) — the sitemap is now refused at the transport; the list routes stay under the written `Disallow: /api/`** · 2026-12-09 -->
 <!-- content: indeterminate · **no open route lists the postings (2026-12-08): the list routes the front calls sit under `Disallow: /api/` and `/search` (written, certain); `/wdlist` carries no `/wd/<id>` link; the one declared sitemap answers 403 — to our client (CloudFront `Error from cloudfront`, 919 B) AND to a real browser tab at 14:34:45 UTC («ERROR: The request could not be satisfied», 981 B): refused to everyone, not to the client. Wanted's postings reach the plugin through Work24 (#1466), provider named** · 2026-12-08 -->
 <!-- content: measured · **`/` 200 ×2 (212 627 B, md5 70a7b530ad45 / 0f2fe01c151c), Next.js (`__NEXT_DATA__`), no count in the markup. `/robots.txt` 200 (718 B), `*` open on `/`, `Sitemap: https://www.wanted.co.kr/sitemap.xml`** · 2026-12-07 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:23Z: The terms name automated means (macro programs, robots, spiders, scrapers) and forbid, without the company’s prior leave, collecting what is posted on the service: «자동화된 수단(예: 매크로 프로그램, 로봇(봇), 스파이더, 스크래퍼 등)을 이용하여 … 서비스에 게재된 다른 회원의 아이디(ID), 게시물 등을 수집». No script is shipped, and no request goes to this host (#2273).
+
 **Found by the Korea search of #1376 (a country never searched) — the hosts
 the country page already named first, then two searches — measured 2026-12-07
 06:18–06:32 UTC by the declared client, the guard on the exact path first,

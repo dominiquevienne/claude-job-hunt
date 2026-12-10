@@ -5,8 +5,11 @@
 <!-- hosts: www.jobsportal.fi -->
 <!-- script: none -->
 <!-- countries: FI -->
+<!-- terms-read: none-found · https://www.jobsportal.fi/about/ · 2026-12-10 -->
 <!-- content: measured · **`/` (200, 34 298 B, 07:21:19 UTC) shows 10 adverts; `Disallow: /*?page=` closes the rest of the list to us** · 2026-12-10 -->
 <!-- witness: none — no total is stated · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10 at 18:24Z: The site links «About» and «Contact» only.
 
 **What it is:** A Finnish board, in no card and no issue before.
 

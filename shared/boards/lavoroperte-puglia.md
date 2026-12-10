@@ -5,9 +5,12 @@
 <!-- hosts: lavoroperte.regione.puglia.it -->
 <!-- script: none -->
 <!-- countries: IT -->
+<!-- terms-read: unreadable · https://www.regione.puglia.it/note-legali · 2026-12-10 -->
 <!-- content: measured · **a real tab, 08:26:29 UTC: `/offerte-lavoro/vacancy/cerca` states «896 risultati», 180 pages; pages 1 and 2 hold 5 offers each, none in common** · 2026-12-10 -->
 <!-- witness: the site's own 896; 180 pages of 5 agree with it · 2026-12-10 -->
 <!-- route: browser · 896 · 2026-12-10 -->
+
+**The terms were not read**, 2026-12-10: The terms address did not answer in time. Read them before any script.
 
 **What it is:** The regional employment service (ARPAL Puglia), in no card and no issue before. Same software as Emilia-Romagna's (`lavoroperte-it`), whose route is a tab too.
 
