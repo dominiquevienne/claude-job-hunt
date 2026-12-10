@@ -1,20 +1,30 @@
-# Board measurement — ilan.gov.tr (`www.ilan.gov.tr`, Turkey): the official notices portal (Basın İlan Kurumu) — **an application shell; 3 of its 4 declared sitemaps answer 404**
+# Board measurement — ilan.gov.tr (`www.ilan.gov.tr`, Turkey): the official notices portal (Basın İlan Kurumu) — **159 public and academic recruitment notices, read in a real tab, 12 a page**
 
 <!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.ilan.gov.tr -->
 <!-- script: none -->
 <!-- countries: TR -->
+<!-- content: measured · **a real tab, 2026-12-10 08:38:18 UTC: the home page's own link «Kamu-Akademik Personel» leads to a list that states «Toplam 159 ilan»; pages 1 and 2 hold 12 notices each, none in common** · 2026-12-10 -->
 <!-- content: indeterminate · **`/` (200, 7 966 B, 07:19:42 UTC) is an Angular shell; 3 of the 4 sitemaps its rules declare answer 404 (07:20:36–07:21:03 UTC). No list was read** · 2026-12-10 -->
 <!-- witness: none — nothing but the shell was read · 2026-12-10 -->
+<!-- route: browser · 159 · 2026-12-10 -->
 
 **What it is:** The press-advertising agency's portal of official notices. Staff recruitment is one category among tenders, court and property notices.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first. No tab was opened.
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.
 
 **Traps:**
 - Only the recruitment category would be read; everything else is set aside.
 - The next measure is one real tab on the page's own link to that category.
+
+## The tab of 2026-12-10
+
+**The recipe.** Open the home page, click «Kamu-Akademik Personel», read the cards, follow the numbered pager.
+
+- **Never open `/ilan/tum-ilanlar/personel-alimi` directly**: it ignores the category and shows all 28127 notices, land sales first.
+- One notice recruits for several posts: the number is a field, never adverts.
+- Corrections and exam calls share the category: count them apart.
 
 **Ticket:** #2129 (adapter).
 
