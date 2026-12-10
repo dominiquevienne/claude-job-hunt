@@ -5,8 +5,11 @@
 <!-- hosts: kariyerkapisi.gov.tr -->
 <!-- script: none -->
 <!-- countries: TR -->
+<!-- terms-read: none-found · https://kariyerkapisi.gov.tr/ · 2026-12-10 -->
 <!-- content: indeterminate · **`/isealim` (200, 18 791 B, 07:19:45 UTC) carries 0 notices in its HTML: the list is filled by script. `/RSS/RssLinkiAl` is a form that builds feed addresses, not a feed** · 2026-12-10 -->
 <!-- witness: none — no notice was read · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10 at 18:54Z: The page is drawn in a tab with no link at all.
 
 **What it is:** The Turkish State's recruitment portal (Human Resources Office of the Presidency).
 

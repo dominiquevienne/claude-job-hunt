@@ -5,8 +5,11 @@
 <!-- hosts: moh.gov.om -->
 <!-- script: none -->
 <!-- countries: OM -->
+<!-- terms-read: none-found · https://moh.gov.om/ar/ · 2026-12-10 -->
 <!-- content: indeterminate · **the notices page (200, 08:38:45 UTC) gives 8 a page over 24 pages, `?p=2` gives 8 others, none in common; the newest is dated 18 August 2025, so 0 recent notices** · 2026-12-10 -->
 <!-- witness: none: no open vacancy was established · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10: The home page links an open-data policy on another government host (opendata.gov.om), which redirected our client and was not read; no terms for this site.
 
 **What it is:** The Omani health ministry's notices, in no card and no issue before.
 

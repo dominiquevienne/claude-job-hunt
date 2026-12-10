@@ -5,9 +5,12 @@
 <!-- hosts: servicos.mte.gov.br -->
 <!-- script: none -->
 <!-- countries: BR -->
+<!-- terms-read: unreadable · https://servicos.mte.gov.br/ · 2026-12-10 -->
 <!-- content: indeterminate · **re-checked 2026-12-09 ~19:00 UTC (level 5): the guard on `/` returns `no-rules-tls` — the TLS handshake still fails; not probed, never bypassed** · 2026-12-09 -->
 <!-- content: indeterminate · **2 reads, 2 `TLS_ALERT_HANDSHAKE_FAILURE`** on `/` (21:04:48Z, 21:05:30Z), rules unread (`certain: False`); `openssl s_client` connects in TLS 1.2 with `AES256-GCM-SHA384` — an RSA key-exchange cipher without forward secrecy, which Python's default context refuses: a cipher mismatch, not a refusal of our client. gov.br describes the vacancies as shown **in the worker's own registration** (portal, Carteira de Trabalho Digital app, SINE offices) · 2026-12-08 -->
 <!-- witness: none read — no answer came past the TLS handshake · 2026-12-08 -->
+
+**The terms were not read**, 2026-12-10: The TLS handshake failed; nothing was bypassed. Read them before any script.
 
 **Two obstacles, stated apart.**
 

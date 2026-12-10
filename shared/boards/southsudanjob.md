@@ -5,9 +5,12 @@
 <!-- hosts: www.southsudanjob.com, southsudanjob.com -->
 <!-- script: none -->
 <!-- countries: SS -->
+<!-- terms-read: forbids-automation · https://www.southsudanjob.com/terms-conditions-use · 2026-12-10 -->
 <!-- content: measured · **97 distinct advertisement addresses** over `/job-vacancies-search-south-sudan?page=0…` (25 + 25 + 25 + 22; the next page empty), read from a connected browser tab, **against «97 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «97 Job ads found», read on every page of the walk and printed beside the distinct count («97 emitted, site states 97 — equal») · 2026-09-13 -->
 <!-- route: browser · 97 · 2026-09-13 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:53Z: «Not to use bots or alike». No script is shipped, and no request goes to this host (#2273).
 
 **Measured 2026-09-13 at 10:22:12Z UTC for #233, lot 8 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

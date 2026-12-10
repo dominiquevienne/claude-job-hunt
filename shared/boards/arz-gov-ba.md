@@ -5,9 +5,13 @@
 <!-- hosts: arz.gov.ba, www.arz.gov.ba -->
 <!-- script: none -->
 <!-- countries: BA -->
+<!-- terms-read: none-found · https://arz.gov.ba/bs · 2026-12-10 -->
 <!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 10.12.2026, par OBJET et non par classe (§2 sexies), Q29 — the State agency publishes no vacancy on this host (measured 2026-12-08, #1507) · 2026-12-10 -->
 <!-- content: measured · **no vacancy list on this host (2026-12-08): its «Oglasi» menu leads to four pages — two bilateral programmes (Slovenia, Germany: agreements, procedure PDFs, a contact person), and «Zapošljavanje u Srbiji» and «Konkursi u Agenciji» served EMPTY; the vacancies are the entities' services' (#1508, #1509)** · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
+
+**No terms of use found**, 2026-12-10 at 19:01Z: In a tab, 50 links: none to terms.
+
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
 searched) — the hosts the country page already named first, then a search —
 measured 2026-12-07 07:12–07:14 UTC by the declared client, the guard on the

@@ -5,10 +5,13 @@
 <!-- hosts: portal.isoss.gov.cz -->
 <!-- script: none -->
 <!-- countries: CZ -->
+<!-- terms-read: unreadable · https://portal.isoss.gov.cz/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:13:03 then 08:14:20 UTC: the home page's button «Najít volné pozice» opens the list, «Našli jsme 181 nabídek»; 10 cards on the first view, each with the office, the pay grade, the place and «Žádosti do dne» (the closing date)** · 2026-12-10 -->
 <!-- content: indeterminate · **`/` (200, 25 499 B, 07:23:15 UTC) is an Angular shell with 0 vacancies in its HTML; its rules file answers 403 (an absence of rules, not certain). No data address was looked for** · 2026-12-10 -->
 <!-- witness: none — nothing but the shell was read · 2026-12-10 -->
 <!-- route: browser · 181 · 2026-12-10 -->
+
+**The terms were not read**, 2026-12-10: No answer to our client, and a tab never finished loading. Read them before any script.
 
 **What it is:** The portal where the Czech State service publishes its selection procedures. The Ministry of the Interior's page on vacancies links it.
 
