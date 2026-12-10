@@ -84957,5 +84957,67 @@ class PngJobSeekWithholdsAHonorificLedNameAndKeepsARoleAddress(unittest.TestCase
         self.assertNotIn("withheld_fields", d)
         self.assertNotIn("contacts_withheld", d)
 
+
+class ArbeitsagenturWithholdsANameAfterAnHonorificOrAContactLeadIn(unittest.TestCase):
+    """#1934, decision 2 of 2026-12-08. Measured LIVE 2026-12-09 20:58–20:59Z on 200 descriptions (`read`,
+    Berlin and München, 100 each), names never printed: the rule took 25 names in 25 ads. The fixtures keep
+    the measured STRUCTURES around SYNTHETIC stand-in names; German capitalises every noun, so the negatives
+    are the lead-ins followed by ordinary capitalised words."""
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1934_aa", os.path.join(SCRIPTS, "arbeitsagentur.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def _card(self, mod, desc):
+        return mod.card({"referenznummer": "10000-1234567890-S", "stellenangebotsTitel": "Sachbearbeiter (m/w/d)"},
+                        {"stellenangebotsBeschreibung": desc})
+
+    def test_the_measured_shapes_lose_the_name_and_keep_lead_in_and_function(self):
+        mod = self._mod()
+        cases = {
+            "Ansprechpartner: Anna Beispiel Telefon: 030 1234567":
+                "Ansprechpartner: [name withheld] Telefon: 030 1234567",
+            "Bereich Ansprechpartner Recruiting Anna Beispiel Bewerbung unter Kennziffer: 25/2-11":
+                "Bereich Ansprechpartner Recruiting [name withheld] Bewerbung unter Kennziffer: 25/2-11",
+            "Bereich Ansprechpartner Marketing Anna Beispiel Bewerbung unter Kennziffer: 26/2-17":
+                "Bereich Ansprechpartner Marketing [name withheld] Bewerbung unter Kennziffer: 26/2-17",
+            "Kontakt Anna Beispiel HR Business Partner +49 (89) 1234-567":
+                "Kontakt [name withheld] HR Business Partner +49 (89) 1234-567",
+            "Kontakt Anna Beispiel Sourcing Consultant Telefon: +49 89 1234":
+                "Kontakt [name withheld] Sourcing Consultant Telefon: +49 89 1234",
+            "Ihre Ansprechpartnerin: Anna Beispiel Musterfirma GmbH & Co. KG":
+                "Ihre Ansprechpartnerin: [name withheld] Musterfirma GmbH & Co. KG",
+            "Karriere Info: Frau Beispiel - BE X B 225 Telefon: 030/ 123":
+                "Karriere Info: Frau [name withheld] - BE X B 225 Telefon: 030/ 123",
+            "Gerne steht Ihnen Herr Anna Beispiel für Rückfragen zur Verfügung.":
+                "Gerne steht Ihnen Herr [name withheld] für Rückfragen zur Verfügung.",
+            "an Musterfirma GmbH Frau Anna Beispiel, Musterstraße 14, 80333 München":
+                "an Musterfirma GmbH Frau [name withheld], Musterstraße 14, 80333 München",
+            "Ansprechpartner Henning Beispiel Telefon: 1": "Ansprechpartner [name withheld] Telefon: 1",
+        }
+        for src, want in cases.items():
+            d = self._card(mod, src)
+            self.assertEqual(d["description"], want, src)
+            self.assertEqual(d["withheld_fields"], ["contact:name"], src)
+            self.assertNotIn("contacts_withheld", d)      # a name alone reaches no one: `_withheld` classes it «other»
+            self.assertNotIn("Beispiel", json.dumps(d), src)
+
+    def test_a_lead_in_followed_by_ordinary_capitalised_words_stays_and_nothing_is_declared(self):
+        mod = self._mod()
+        for src in ("Kontakt: Bitte senden Sie Ihre Bewerbung bis 31.12.", "Kontakt Bitte Bewerben Sie sich online",
+                    "Kontakt: Bewerben auch Sie sich", "Kontakt: Unsere erfahrenen Berater begleiten Sie",
+                    "Wir freuen uns auf Ihre Bewerbung! Das Team Personal", "Frau und Mann gleichermaßen willkommen"):
+            d = self._card(mod, src)
+            self.assertEqual(d["description"], src, src)
+            self.assertNotIn("withheld_fields", d, src)
+
+    def test_a_search_record_without_a_description_declares_nothing(self):
+        mod = self._mod()
+        d = mod.card({"referenznummer": "10000-1234567890-S"})
+        self.assertNotIn("withheld_fields", d)
+        self.assertIs(d["detail_read"], False)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
