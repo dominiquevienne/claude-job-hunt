@@ -5,6 +5,7 @@
 <!-- hosts: jobwebuganda.com -->
 <!-- script: jobwebuganda.py -->
 <!-- countries: UG -->
+<!-- terms-read: none-found · https://jobwebuganda.com/ · 2026-12-10 -->
 <!-- content: measured · **`jobwebuganda.py list` (default sample), 2026-12-10 07:33:51–07:49:53Z, exit 0: 3 list pages of 61, 30 rows read and 30 adverts opened, 0 unread: 15 emitted, 15 closed set aside (7 by the advert's own text, 8 by `validThrough` alone), 0 of any other class; 576 of the 606 rows stated were not read.** Of the 15 emitted, 12 state their closing date in the text · 2026-12-10 -->
 <!-- witness: the site states «Today: 606 Jobs» on every page. Pages 1, 30 and 61 read the same number, page 30 holds adverts of June 2020 and page 61, the last, 4 adverts of March 2020: it counts the published archive, never the open adverts, so it is printed and not compared as equal · 2026-12-10 -->
 
@@ -14,6 +15,9 @@ bodies, a batch of about 10 to 20 every few days. JobWeb Rwanda has its own card
 **The rules:** `robots.txt` is two lines, `User-agent: *` and `Crawl-delay: 30`. Nothing is refused. The
 delay is a written directive and the script keeps it. `/submit-job/`, the application form under each
 advert and `admin-ajax.php` are never requested.
+
+**The terms:** none found on 2026-12-10 (13:47Z). The home page links a privacy policy and an «About Us» page;
+both were read and neither says anything about automated access or copying.
 
 **The route:** `/jobs/`, then the `/jobs/page/N/` each page writes: 10 cards a page, newest first, with
 the title, the URL and the date. The closing date is only on the advert, so each advert costs one

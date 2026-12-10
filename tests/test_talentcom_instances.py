@@ -87,16 +87,6 @@ class EachCountryReadsItsOwnHostAndFranceIsUnchanged(unittest.TestCase):
         self.assertIn("AO / Luanda: 1, US / Midland: 1", err)
         self.assertIn("https://ao.talent.com/sitemaps/view-pt/sitemap.xml", asked)
 
-    def test_the_run_says_when_one_employer_repeats_its_titles(self):
-        """Mutated: the line removed -> this case."""
-        ads = {f"10000{i}": self._ad("2026-12-01", "ao", town, "Clubshop | US") for i, town in enumerate(("Luanda", "Uige", "Soyo"))}
-        ads["200001"] = self._ad("2026-12-01", "ao", "Luanda", "BOURBON")
-        rows, err, _, _ = self._run("ao", ads)
-        self.assertEqual(len(rows), 4)
-        self.assertIn("2 of the 4 emitted repeat the title and employer of another", err)
-        self.assertIn("«Clubshop | US», has 3 row(s) for 1 title(s)", err)
-        self.assertNotIn("repeat the title", self._run("ao", {"1": ads["100000"], "2": ads["200001"]})[1])
-
     def test_france_is_the_default_and_keeps_no_age_limit(self):
         rows, err, code, asked = self._run("fr", {"100001": self._ad("2024-01-01", "fr", "Lyon")})
         self.assertEqual([(r["country"], r["url"]) for r in rows], [("FR", "https://fr.talent.com/view?id=100001")])

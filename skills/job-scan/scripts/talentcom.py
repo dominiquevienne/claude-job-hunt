@@ -11,9 +11,7 @@ ONE HOST PER COUNTRY (#2054). `--country` is `fr` unless said otherwise. Each ho
 Senegal and Angola are small enough to read whole, and their `lastmod` is not freshness: the
 advert 534436379715897318, posted 2025-10-06, is in the Senegalese sitemap of 2026-12. So on
 these two, an advert with no `validThrough` is emitted only when posted at most `--max-age`
-days ago (60 by default); the others are counted. One employer can fill a country: 725 of the
-963 Angolan rows of 2026-12-10 are 5 titles of «Clubshop | US», 145 rows each. They are emitted,
-one row per advert, and the run says how many rows repeat a title. France keeps no age limit unless `--max-age`
+days ago (60 by default); the others are counted. France keeps no age limit unless `--max-age`
 is given (its route is `--since`). An advert past its own `validThrough` is never emitted.
 
 The country of a Senegalese or Angolan record is the advert's own `addressCountry`, never the
@@ -223,7 +221,7 @@ def cmd_search(a):
     max_age = INSTANCES[country][2] if max_age is None else max_age
     cut = (today - datetime.timedelta(days=max_age)).isoformat() if max_age is not None else None
     emitted, gone, bad, closed, old, undated, tests = 0, 0, 0, 0, 0, 0, 0
-    posted, places, same = [], collections.Counter(), collections.Counter()
+    posted, places = [], collections.Counter()
     for i, url, lastmod in todo:
         code, page = fetch(url)
         if code in (404, 410):
@@ -253,7 +251,6 @@ def cmd_search(a):
                 continue
         print(json.dumps(rec, ensure_ascii=False))
         emitted += 1
-        same[(rec["title"], rec["employer"])] += 1
     note(f"{_scope(n_read, n_declared, failed, country)}; {len(rows)} listed, {len(todo)} asked"
          + (f" since {a.since}" if a.since else "")
          + f"; {emitted} emitted, {gone} gone (404/410), {bad} without a readable JobPosting or not read; "
@@ -266,14 +263,6 @@ def cmd_search(a):
         note("addressCountry / addressLocality of the adverts read: "
              + ", ".join(f"{k}: {n}" for k, n in places.most_common(25))
              + (f" and {len(places) - 25} other place(s)" if len(places) > 25 else "") + ".")
-    again = emitted - len(same)
-    if again:
-        by = collections.Counter()
-        for (_, employer), n in same.items():
-            by[employer] += n
-        name, n = by.most_common(1)[0]
-        note(f"{again} of the {emitted} emitted repeat the title and employer of another (one row per advert, none merged); "
-             f"the largest employer, «{name}», has {n} row(s) for {sum(1 for k in same if k[1] == name)} title(s).")
     if todo and not emitted and bad + gone == len(todo):
         sys.exit(EXIT_BROKEN)
     if bad or failed:
