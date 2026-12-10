@@ -132,6 +132,7 @@ class JobnetDenmarkIsCutByFacetBecauseOneListStopsAtTenThousandInSilence(unittes
         for body in ("<html>", json.dumps({"jobAds": []}), json.dumps({"jobAds": [], "totalJobAdCount": 7})):
             code, recs, err = self._run(mod, lambda url: (200, body))
             self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []), body)
+            self.assertIn("a misreading", err)
         code, recs, err = self._run(mod, self._board(mod, ads, {}))
         self.assertEqual((code, recs), (mod.EXIT_PARTIAL, []))
         self.assertIn("no occupation area", err)
