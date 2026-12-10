@@ -71,6 +71,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.visidarbi.lv"
@@ -97,6 +98,15 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "loc
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "visidarbi", "host": "www.visidarbi.lv", "by": "terms", "clause": "the paragraph on the database, before § 2.6",
+           "says": "Lietotājs nav tiesīgs izveidot nekādus Datubāzes izrakstus vai kopijas vai izmantot to jebkādiem citiem "
+                   "nolūkiem, tajā skaitā, bet ne tikai, izmantojot jebkādas datorprogrammas (lietotnes, šifrus, "
+                   "komandrindu pieprasījumus utt.).",
+           "means": "users may not make any extract or copy of the database, nor use it for any other purpose, by any "
+                   "computer program (applications, ciphers, command-line requests and so on) among other means",
+           "at": "https://www.visidarbi.lv/dokuments/lietosanas-noteikumi-un-privatuma-politika", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -107,6 +117,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:

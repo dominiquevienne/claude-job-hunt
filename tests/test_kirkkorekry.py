@@ -174,6 +174,7 @@ class KirkkoRekryIsKuntarekrysTemplateAndItsOpenApplicationsAreCountedApart(unit
             spec.loader.exec_module(mod)
             asked, left = [], []
             mod.robots_allowed = lambda host, path, **k: asked.append((host, path)) or {"allowed": rules, "reason": "synthetic rules"}
+            self.addCleanup(setattr, mod._gated, "urlopen", mod._gated.urlopen)  # shared by every test: put it back
             mod._gated.urlopen = lambda *a, **k: left.append(a)
             with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
                 mod.request(LIST + "sivu2/")

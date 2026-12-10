@@ -1,4 +1,4 @@
-# Board adapter — Hello Work (`www.hellowork.mhlw.go.jp`, Japan): the public employment service's own search form, walked by its fields — 1 082 197 stated, a filter at a time, no contact ever emitted
+# Board adapter — Hello Work (`www.hellowork.mhlw.go.jp`, Japan): the public employment service's own search form, walked by its fields — 1 082 197 stated, a filter at a time, no contact row ever emitted
 
 <!-- verified: 2026-09-13 -->
 

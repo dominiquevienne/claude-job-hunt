@@ -1237,6 +1237,16 @@ us.** Where the block appears, we obey it.
 > still names the record that closed `ClaudeBot`. A refusal by `*` is
 > untouched: nothing names us, everybody is refused, the sweep stays closed.
 
+### The request goes out under the name that is allowed
+
+**Owner, 2026-12-10: the more permissive of our two names decides, and the
+request carries that name.** When the rules open a path to `ClaudeBot` and
+close it to `Claude-User`, `allowed()` says yes and the request leaves as
+`ClaudeBot`. Everywhere else it leaves as `Claude-User`. `_gated.py` writes the
+name on every request and every redirect, from the rules the guard has read, so
+an adapter has nothing to do. The name is chosen before the request: a 403
+received under one name is never retried under the other.
+
 ### What this section settles, and what it deliberately does not
 
 - **The block is recognised on sight** rather than read as a bespoke policy.

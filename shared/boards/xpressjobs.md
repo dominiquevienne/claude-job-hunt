@@ -10,6 +10,24 @@
 <!-- hosts-source: `xpressjobs.lk` named on Sri Lanka's country page 2026-09-02; it redirects, and the guard reports the rules as read from `xpress.jobs` · 2026-09-08 -->
 <!-- content: measured · **2 761 distinct advertisements** read over 219 pages of `/api/jobs/searchJobs` on 2026-09-08. The board's own `recordCount` says **4 364**, and that figure counts ROW SLOTS: the pager served exactly 4 364 of them and **1 603 were repeats**. The two agree on slots and neither counts the board · 2026-09-08 -->
 <!-- witness: `recordCount`, the board's own field, carried on every row — but it attests SLOTS and not advertisements, and this card says so rather than quoting it as a total · 2026-09-08 -->
+<!-- terms: forbids-automation · «Prohibited Uses» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Prohibited Uses»:
+
+> «to spam, phish, pharm, pretext, spider, crawl, or scrape»
+
+<https://xpress.jobs/termsconditions>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The text says that prohibited uses will end in legal action.
+
+**Off by default.** Until the user writes `boards.xpressjobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `xpressjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Sri Lanka's country page listed this host as *«à instruire»* on 2026-09-02.
 It is instructed: open, reachable, and not readable over HTTP.**

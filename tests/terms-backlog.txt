@@ -142,7 +142,6 @@ colejobs.md
 computrabajo.md
 comunidadmadrid.md
 concorsando.md
-connectjobs-ca.md
 cornerstone.md
 cscsomaliland.md
 cubisima.md
@@ -200,7 +199,6 @@ empleamas-hn.md
 empleate-ve.md
 empleate.md
 empleo-gob-mx.md
-empleoconecta.md
 empleosenuruguay.md
 empleospanama.md
 empleospublicos-cl.md
@@ -302,7 +300,6 @@ govsomaliland.md
 gowork-pl.md
 gozambiajobs.md
 gpc-ps.md
-gpl-gy.md
 gra-gy.md
 grafton-cz.md
 grafton-sk.md
@@ -464,7 +461,6 @@ jobslebanon.md
 jobslin.md
 jobslinking.md
 jobsnassaubahamas.md
-jobsportal-fi.md
 jobsseychelles.md
 jobsstlucia.md
 jobsstvincent.md
@@ -784,10 +780,8 @@ subito.md
 successfactors.md
 sudancareers.md
 sudanjobsearch.md
-suk-rs.md
 suli.md
 superjob.md
-supremecourt-gy.md
 svgjobsonline.md
 taasuka.md
 taiwanjobs.md
@@ -886,7 +880,6 @@ workday.md
 workforce-australia.md
 worki-mn.md
 worki.md
-workinfinland.md
 workinnonprofits.md
 worklinkcy.md
 worknet-ge.md

@@ -7,6 +7,28 @@
 <!-- countries: CN -->
 <!-- content: measured · **2026-12-08: `liepin.py jobs --path /city-bj/career/10101/` read 10 pages, 400 distinct adverts (248 by employers, 152 by headhunters), 0 repeated, 0 unreadable, between 08:16:29 and 08:17:01Z; page 10 links no further page. The list states no total. Query strings are refused by the rules (`Disallow: /*?*`) and never written; the API behind `/zhaopin/` needs the page's security tokens and is not taken (#1519).** Earlier: `/` 200 ×2 (372 071 B), rules 178 B, no sitemap · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
+<!-- terms: forbids-automation · § 4.4 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 4.4:
+
+> «非法抓取（采用程序或者非正常浏览等技术或其他手段获取内容数据的行为，包括但不限于采用“蜘蛛”程序、爬虫程序、拟人程序等非真实用户»
+
+In English: forbidden: unlawful capture, that is, obtaining content data with programs, abnormal browsing or other technical means, «spider» programs, crawlers, programs that imitate a person and other users who are not real included.
+
+<https://wow.liepin.com/t1008237/index.html?agreementType=A0001>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Spaces left by the page between characters are removed from the quotation. § 6.2 also forbids using data taken from the
+platform to design algorithms or to generate, train or optimise AI models, which this plugin does not do.
+
+**Off by default.** Until the user writes `boards.liepin.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `liepin.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 **Found by the China search of #1368 (a country never searched) — the hosts
 the country page already named first, then a search — measured 2026-12-07
 07:16–07:18 UTC by the declared client, the guard on the exact path first,

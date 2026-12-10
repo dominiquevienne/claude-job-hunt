@@ -8,6 +8,29 @@
 <!-- route: http -->
 <!-- content: measured · **`myjobs.py list` (default `--pages 10`) on 2026-12-09 08:27:44–08:28:04 UTC: 10 pages, 100 distinct ads against «total 679»; title, employer, category, employment type, job type, published date and duration on 100 of 100, city on 99 (Tbilisi 57, Batumi 9, Rustavi 5), experience levels on 87, a salary shown on 17; all 100 in Georgia; no e-mail address in the output, where the API's first page serves 27** — a declared sample; the stated total is printed, never the denominator · 2026-12-09 -->
 <!-- witness: the board's `meta.total` printed beside the pages read — never this run's denominator · 2026-12-09 -->
+<!-- terms: forbids-automation · article 19 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 19:
+
+> «აკრძალვა ვრცელდება მონაცემთა შეგროვების ნებისმიერ მეთოდზე, რაც მოიცავს, მაგრამ არ შემოიფარგლება: ნებისმიერი სახის რობოტის (robot), ვებ-ობობას (spider), სკრეპერის (scraper), ქროულერის (crawler) ან სხვა ავტომატური მოწყობილობის, ალგორითმისა თუ პროგრამის გამოყენებას მონაცემების მოსაპოვებლად (Data Scraping / Web Crawling / Data Extraction).»
+
+In English: the prohibition covers any method of collecting data, including but not limited to any robot, spider, scraper, crawler or other automatic device, algorithm or program used to obtain data.
+
+<https://auth.tnet.ge/ka/rules>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The text is TNET's, for all its platforms. The same article names job adverts among the information nobody may copy or collect
+without written consent. The part specific to Myjobs.ge was read in a browser
+tab the same day: it says nothing of robots and sets no penalty. The sums the document names concern car rental, trains,
+plane tickets, payment by instalments and parcels.
+
+**Off by default.** Until the user writes `boards.myjobs-ge.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `myjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Georgia's fourth adapter, for the country's level 3. Measured 2026-12-09 08:25–08:28 UTC;
 issue #1899.** Named by the Georgia page. The public service, Worknet (`worknet-ge.md`, #1898),

@@ -9,6 +9,26 @@
 <!-- content: measured · **`/darba-sludinajumi/kur:latvija?page=2` (200, 278 646 B, 2026-12-09 15:42:19 UTC, Claude-User, no extra header): the same page with page 2 active, 16 adverts of which 13 not on page 1; guard on the exact URL `*`, token `claude-user` (ClaudeBot under `*` too)** · 2026-12-09 -->
 <!-- content: measured · **`/darba-sludinajumi/kur:latvija` (200, 278 793 B, 2026-12-09 15:36:15 UTC, Claude-User, no challenge marker): «Atrastas 11516 vakances», 17 adverts `/darba-sludinajums/<slug>`, no pager link — «Vairāk iespēju» buttons only; `*` group allows root and list** · 2026-12-09 -->
 <!-- witness: the board's own «11516» — an aggregate that overlaps the other Latvian boards · 2026-12-09 -->
+<!-- terms: forbids-automation · the paragraph on the database, before § 2.6 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on the database, before § 2.6:
+
+> «Lietotājs nav tiesīgs izveidot nekādus Datubāzes izrakstus vai kopijas vai izmantot to jebkādiem citiem nolūkiem, tajā skaitā, bet ne tikai, izmantojot jebkādas datorprogrammas (lietotnes, šifrus, komandrindu pieprasījumus utt.).»
+
+In English: users may not make any extract or copy of the database, nor use it for any other purpose, by any computer program (applications, ciphers, command-line requests and so on) among other means.
+
+<https://www.visidarbi.lv/dokuments/lietosanas-noteikumi-un-privatuma-politika>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The paragraph lets users read the adverts to contact employers and apply.
+
+**Off by default.** Until the user writes `boards.visidarbi.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `visidarbi.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **What it is:** EURES names VisiDarbi among Latvia's boards. It gathers vacancies from other
 sites, so its count overlaps cv-lv, cvmarket-lv and cvvp-lv. Any adapter names the source of an

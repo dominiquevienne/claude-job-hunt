@@ -427,6 +427,11 @@ def _fetch(host):
     return got
 
 
+def rules_read(host):
+    """Has this process already asked `host` for its rules? Sends nothing."""
+    return (host, _FETCH) in _CACHE
+
+
 def _fetch_live(host):
     """Read one host's file, and report **which host actually answered**.
 

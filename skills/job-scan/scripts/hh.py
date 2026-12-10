@@ -247,7 +247,7 @@ def cmd_ad(a):
     area_id = str((j.get("area") or {}).get("id", "")) if isinstance(j.get("area"), dict) else ""
     r = row(j, area_id)
     r["country"] = r["country"] or None
-    # **No contact leaves this adapter**: the vacancy's `contacts` (name, e-mail, phones) and anything named like one is dropped and listed
+    # **No contact FIELD leaves this adapter** (an address typed in the description is left to the candidate, #1959): the vacancy's `contacts` (name, e-mail, phones) and anything named like one is dropped and listed
     dropped = contact_keys(j)
     r.update({"description": text(j.get("description"))[:20000] or None,
               "key_skills": [k.get("name") for k in (j.get("key_skills") or []) if isinstance(k, dict) and k.get("name")],

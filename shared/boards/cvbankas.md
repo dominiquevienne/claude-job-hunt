@@ -7,6 +7,26 @@
 <!-- countries: LT -->
 <!-- content: measured · the transport answers 200: the root is the listing, «Rodoma 9 113 skelbimų», page 1 carries 142 VIP cards, pages 2–181 carry 50 each and the last 21 — 142 + 179 × 50 + 21 = 9 113, exactly the stated figure; the advertisement page carries a JobPosting in microdata. Rules read twice and certain — the only Anthropic names refused are `anthropic-ai` and `Claude-Web`, names no request from here carries; `*` refused ten account and social paths and nothing of the board; `identity()` answers `claude-user`, `verdict()` sweeps · 2026-09-12 12:32 UTC -->
 <!-- witness: the listing's own «Rodoma N skelbimų», read on every page and printed beside the distinct count — the full walk of 181 pages, 2026-09-12 12:40:29–12:59:59 UTC: «9 111 emitted, site states 9 113 — 2 short» — and the page arithmetic 142 + 179 × 50 + 21 = 9 113 measured on pages 1, 2, 3 and 181 -->
+<!-- terms: forbids-automation · the list of what users undertake · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list of what users undertake:
+
+> «nenaudoti automatizuotų priemonių, įskaitant interneto robotais (angl. bots ), duomenų nuskaitymo (angl. scraping ), indeksavimo ar bet kokio kito tipo kompiuterinėmis programomis, skirtomis kopijuoti, apdoroti, analizuoti, saugoti ar perkelti Svetainių turinį»
+
+In English: users undertake not to use automated means, bots, scraping, indexing or any other kind of computer program included, meant to copy, process, analyse, store or move the content of the sites.
+
+<https://www.cvbankas.lt/naudojimosi-taisykles.html>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+The same list also forbids using the content for text and data mining and to build, train or test AI systems.
+
+**Off by default.** Until the user writes `boards.cvbankas.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `cvbankas.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Shipped 2026-09-12 — measured in lot 6 of #233, shipped the same hour.**
 Every fetch under the declared identity, the guard on the exact path first,
