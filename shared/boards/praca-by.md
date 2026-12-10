@@ -5,8 +5,11 @@
 <!-- hosts: praca.by -->
 <!-- script: none -->
 <!-- countries: BY -->
+<!-- terms-read: forbids-automation · https://praca.by/info/soglasheniye-ob-ispolzovanii-portala/ · 2026-12-10 -->
 <!-- content: indeterminate · **2026-12-08 15:03–15:54 UTC: the root 200 (105 KB, «Работа в Беларуси | Поиск свежих вакансий»); `/search/vacancies` and `/region/vacancies` refused by `*`; `/vacancies/` 404; `/catalogue/vacancies/` 200 («Каталог вакансий», categories only, no count)** — no open list of the whole board, and no sum of categories stands for one · 2026-12-08 -->
 <!-- witness: none — no count stated on the root or the catalogue · 2026-12-08 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 19:10Z: § 7.7: «Не допускается использование программных средств (скриптов, роботов) для считывания или сбора информации (данных) из Системы.» The user agreement says the same at § 5.1.11. No script is shipped, and no request goes to this host (#2273).
 
 **Named by the Belarus page («Généraliste biélorusse de second rang»), measured
 2026-12-08 by the declared client, the guard on the exact path first,

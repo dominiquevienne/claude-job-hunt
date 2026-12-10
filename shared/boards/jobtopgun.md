@@ -5,8 +5,11 @@
 <!-- hosts: www.jobtopgun.com -->
 <!-- script: none -->
 <!-- countries: TH -->
+<!-- terms-read: forbids-automation · https://www.jobtopgun.com/term · 2026-12-10 -->
 <!-- content: measured · **`/th/jobs` (200, 08:17:43 UTC) states 7,517 positions and gives 30; `?page=2` gives 30 others, none in common; the sitemap index holds 156 snapshot files, the first of which lists 637 adverts in Thai and in English** · 2026-12-10 -->
 <!-- witness: the list's own 7 517; the home page claims «more than 100,000», which the list does not support · 2026-12-10 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:09Z: § 3.3: «ห้ามผู้ใช้บริการใช้โปรแกรมดึงข้อมูล (Screen Scraping) การทำเหมืองข้อมูล (Data Mining) โรบอต (Robots) หรือเทคนิคการรวบรวมข้อมูล (Data Gathering) ในลักษณะเดียวกันหรือใกล้เคียง …», without prior written consent. No script is shipped, and no request goes to this host (#2273).
 
 **What it is:** A Thai board, in no card and no issue before.
 

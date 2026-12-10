@@ -5,8 +5,12 @@
 <!-- hosts: www.gov.sz, gov.sz -->
 <!-- script: none -->
 <!-- countries: SZ -->
+<!-- terms-read: unreadable · https://www.gov.sz/ · 2026-12-10 -->
 <!-- content: indeterminate · **`https://www.gov.sz/`: `URLError: timed out` on two reads at 25 s (09:00–09:04 UTC), and again on two reads at 60 s (14:57 and 15:00 UTC, #1582); the rules file times out too (`no-rules-timeout`, `certain: False`). Four reads, four timeouts: the portal does not answer this client — indeterminate, not closed. A search returned adverts under `/images/Public Service/` and `/images/CSC/` as `.doc` files (dated 2025)** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
+
+**The terms were not read**, 2026-12-10: No answer: a tab never finished loading either. Read them before any script.
+
 **Remeasured 2026-12-07 for #1582 — still no answer.** By the declared
 client, `bin/fetch-body.py --timeout 60`, two reads:
 

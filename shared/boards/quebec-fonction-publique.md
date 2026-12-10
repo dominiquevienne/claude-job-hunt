@@ -5,9 +5,12 @@
 <!-- hosts: emplois.carrieres.gouv.qc.ca -->
 <!-- script: none -->
 <!-- countries: CA -->
+<!-- terms-read: forbids-automation · https://emplois.carrieres.gouv.qc.ca/plateforme-emploi/conditions-utilisations · 2026-12-10 -->
 <!-- content: measured · **a real tab, 08:29:53 UTC: `/plateforme-emploi` states «281 résultats», 12 pages; 25 rows, each with the closing date, the kind of offer, the title, the ministry and the number** · 2026-12-10 -->
 <!-- witness: the site's own 281; 12 pages of 25 agree with it · 2026-12-10 -->
 <!-- route: browser · 281 · 2026-12-10 -->
+
+**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:30Z: «extraction de données non autorisées». No script is shipped, and no request goes to this host (#2273).
 
 **What it is:** The recruitment platform of Québec's civil service, linked by quebec.ca. In no card and no issue before; not the public employment service, which has its own card.
 
