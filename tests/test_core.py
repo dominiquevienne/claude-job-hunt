@@ -46668,6 +46668,7 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
             "_wlc", os.path.join(SCRIPTS, "worklinkcy.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        mod.today_utc = lambda: datetime.date(2025, 11, 17)     # the last day of the fixture's `validThrough`
         return mod
 
     B = "https://www.worklinkcy.com"
@@ -46736,6 +46737,16 @@ class AFeedThatIsNotTheInventoryAndACurrencyWithoutAnAmount(unittest.TestCase):
             sys.stdout, sys.stderr = vrai_out, vrai_err
         lignes = [json.loads(l) for l in out.getvalue().splitlines() if l.strip()]
         return rc, lignes, err.getvalue(), demandes
+
+    def test_an_advert_past_its_own_valid_through_is_counted_and_not_emitted(self):
+        mod = self._mod()
+        rc, lignes, err, _ = self._run(mod, self._pages())
+        self.assertEqual((rc, len(lignes)), (0, 3), "the last day itself is still open")
+        mod.today_utc = lambda: datetime.date(2025, 11, 18)
+        rc, lignes, err, _ = self._run(mod, self._pages())
+        self.assertEqual((rc, lignes), (0, []), err)
+        self.assertIn("3 closed by the advert's own date", err)
+        self.assertIn("0 open today among the 3 read", err)
 
     def _pages(self, enonce=3, clampe=True, **kw):
         """Pager: {staff, nail}. Flux: {barber, staff}. Union: 3, intersection 1."""
