@@ -64,9 +64,11 @@ of the 349 on the day. `--estado` takes the site's three states or
 
 **There is no `ad` command: the listing is the record.** No address is
 fetched, whatever its host; `url_not_fetched` says so on a record whose
-address is on `www.empleospublicos.cl`. That host published `User-agent: * /
-Disallow: /` in September 2026 (`chile-public-sector.md`); on 2026-12-09
-its `robots.txt` answered 403, an absence of rules (#283).
+address is on `www.empleospublicos.cl`. That host's `robots.txt` has two
+dated readings:
+- 2026-09-03: `User-agent: * / Disallow: /` (`chile-public-sector.md`);
+- 2026-12-09, before 20:51:49 UTC: HTTP 403, so no rule is read
+  (`no-rules-403`, `certain: False`, an absence of rules under #283).
 
 ## `Estado: postulacion` does not mean open (#2080)
 
