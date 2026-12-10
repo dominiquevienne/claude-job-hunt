@@ -1,4 +1,4 @@
-# Board adapter — Talent.com Angola (`ao.talent.com`, Angola): the aggregator's Angolan adverts — `talentcom.py --country ao`, **995 in the sitemap on 2026-12-10, 963 emitted, but 725 of them are five work-from-home titles of one employer, «Clubshop | US», repeated over 145 towns**
+# Board adapter — Talent.com Angola (`ao.talent.com`, Angola): the aggregator's Angolan adverts — `talentcom.py --country ao`, **995 in the sitemap on 2026-12-10, 963 emitted, but 725 of them are five work-from-home titles of one employer, «Clubshop | US», 145 rows each**
 
 <!-- verified: 2026-12-10 -->
 
@@ -12,7 +12,8 @@
 Senegal have `view-fr`.
 
 **The count is not 963 different jobs.** 725 rows are five titles of «Clubshop | US» («Trabalho a partir de
-casa (Part-time) – Assistente de Investigação de Mercado Remoto»…), each in 145 towns. 727 rows repeat the
+casa (Part-time) – Assistente de Investigação de Mercado Remoto»…), 145 rows for each title, over 110
+distinct places in all. 727 rows repeat the
 title and employer of another. Each is an advert with its own id, so each is one row and nothing is merged.
 The run prints how many rows repeat a title, and the largest employer. **Without them, 238 rows remain.**
 

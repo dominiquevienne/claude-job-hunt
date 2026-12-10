@@ -12,7 +12,7 @@ Senegal and Angola are small enough to read whole, and their `lastmod` is not fr
 advert 534436379715897318, posted 2025-10-06, is in the Senegalese sitemap of 2026-12. So on
 these two, an advert with no `validThrough` is emitted only when posted at most `--max-age`
 days ago (60 by default); the others are counted. One employer can fill a country: 725 of the
-963 Angolan rows of 2026-12-10 are 5 titles of «Clubshop | US» in 145 towns. They are emitted,
+963 Angolan rows of 2026-12-10 are 5 titles of «Clubshop | US», 145 rows each. They are emitted,
 one row per advert, and the run says how many rows repeat a title. France keeps no age limit unless `--max-age`
 is given (its route is `--since`). An advert past its own `validThrough` is never emitted.
 
