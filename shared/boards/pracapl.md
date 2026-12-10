@@ -12,6 +12,11 @@
 writes no `Crawl-delay`. `/api/`, `/apply/`, `/localization/`, `/employer/` and the account paths are
 disallowed and never asked. No challenge was met.
 
+**Terms of use:** <https://www.praca.pl/regulamin.html> and the version of 2026-11-06 it links (PDF, 31 pages), read 2026-12-10
+13:28:04Z and 13:28:22Z. Nothing on automated access. The site's footer restricts copying: «Powielanie, drukowanie, kopiowanie
+lub rozpowszechnianie w jakikolwiek sposób materiałów zawartych na stronach Praca.pl jest zabronione.» So no advert text is
+kept or republished; a record holds the facts a match needs and the address.
+
 **The route:** `/oferty-pracy.html`, then `/oferty-pracy_N.html` to the last page the pager names
 (172 on 2026-12-10), about 50 cards a page, newest first. Past the end the site answers 200 with «Nie
 znaleźliśmy ofert pracy», which the adapter reads as the end. A page with neither a card nor that
