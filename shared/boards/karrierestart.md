@@ -5,6 +5,7 @@
 <!-- hosts: karrierestart.no, www.karrierestart.no -->
 <!-- script: none -->
 <!-- countries: NO -->
+<!-- terms-read: none-found · https://karrierestart.no/ · 2026-12-10 -->
 <!-- content: measured · **9 809 advertisements stated by the site** — «20794 ledige stillinger i 9809 annonser» on `/jobb` (20 794 positions in 9 809 advertisements: a headcount and an ad count, both stated, the second the one to count), 20 `/ledig-stilling/<id>` per page; page 1 read from a connected browser tab; no JobPosting on the advertisement page; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own sentence «20794 ledige stillinger i 9809 annonser» on the listing — two figures, and the card says which is which; the walk to confirm 9 809 was not made · 2026-09-13 -->
 <!-- route: browser · 9809 · 2026-09-13 -->

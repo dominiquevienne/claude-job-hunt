@@ -5,6 +5,7 @@
 <!-- hosts: kirkkorekry.fi -->
 <!-- script: kuntarekry.py -->
 <!-- countries: FI -->
+<!-- terms-read: none-found · https://kirkkorekry.fi/fi/tietoa-sivustosta/ · 2026-12-10 -->
 <!-- content: measured · **`kuntarekry.py search --host kirkkorekry`, 2026-12-10 13:24:10–13:24:21Z, exit 0: 54 postings read over 5 pages of 5 against the site's count of 54, 46 emitted, 8 open applications set apart, 0 closed, 0 page unread.** Earlier measurement (ab, 07:21–07:22Z): 50 ids on the same 5 pages · 2026-12-10 -->
 <!-- witness: the site's own counter, `?view=count&format=json`, «{"count":54}», reached exactly · 2026-12-10 -->
 

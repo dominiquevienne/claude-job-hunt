@@ -5,6 +5,7 @@
 <!-- hosts: www.itewiki.fi -->
 <!-- script: none -->
 <!-- countries: FI -->
+<!-- terms-read: none-found · https://www.itewiki.fi/ · 2026-12-10 -->
 <!-- content: indeterminate · **the rules refuse `/list/` to everyone; the declared `write/sitemaps/jobs.xml` (200, 07:21:09 UTC) holds 2 502 addresses. No advert was opened, so how many are open is not known** · 2026-12-10 -->
 <!-- witness: none — 2 502 is the number of addresses, not of open jobs · 2026-12-10 -->
 

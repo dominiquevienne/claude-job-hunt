@@ -12,9 +12,7 @@ aboutsvg.md
 acbar.md
 accessgambia.md
 adecco-es.md
-adecco-fi.md
 adecco-it.md
-adecco-no.md
 adem-lu.md
 adpworkforcenow.md
 afghanjobfinder.md
@@ -29,7 +27,6 @@ ajira.md
 akhtaboot.md
 albaniajobs.md
 alberta-public-service.md
-alfred.md
 algeriejob.md
 allasportal.md
 alljobs.md
@@ -49,7 +46,6 @@ avature.md
 az-government-bg.md
 bakeca.md
 barbadosjobregister.md
-barona.md
 bast-af.md
 batiactu.md
 bayt.md
@@ -283,9 +279,7 @@ ish-mehnat-uz.md
 isinolsun.md
 iskibris.md
 iskur.md
-island-is.md
 isoss.md
-itewiki.md
 itjobs.md
 jadarat.md
 job-alio.md
@@ -345,7 +339,6 @@ jobsinyangon.md
 jobsireland.md
 jobslebanon.md
 jobsnassaubahamas.md
-jobsportal-fi.md
 jobsseychelles.md
 jobsstlucia.md
 jobsstvincent.md
@@ -376,14 +369,12 @@ karirhub.md
 kariyer-kapisi.md
 kariyer.md
 karriere-at.md
-karrierestart.md
 kawader-tamkeen-bh.md
 kazibongo.md
 kenjo.md
 kenyajob.md
 khmer24.md
 kibristailan.md
-kirkkorekry.md
 kitalulus.md
 kktcportal.md
 kor-tj.md
@@ -556,7 +547,6 @@ simuweb-tl.md
 sine-bh.md
 sine-emprega-brasil.md
 sine-mg.md
-sjob-gl.md
 skilledguyanese.md
 skillingpakistan.md
 skywalker-gr.md
