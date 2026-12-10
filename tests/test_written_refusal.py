@@ -21,6 +21,7 @@ SCRIPTS = os.path.join(ROOT, "skills", "job-scan", "scripts")
 BOARDS = os.path.join(ROOT, "shared", "boards")
 sys.path.insert(0, SCRIPTS)
 
+import _cards  # noqa: E402
 import _refusal  # noqa: E402
 import _robots  # noqa: E402
 import checked_run  # noqa: E402
@@ -251,7 +252,7 @@ class OneWarningForAllOfThemAndNothingTicked(unittest.TestCase):
                      "c": {"enabled": "true", "terms_acknowledged": "false"}, "d": {"enabled": "false"}, "f": {"enabled": "true"}}
         self.where = " in /w/config.yml"
         _refusal.board_value = lambda b, k: (self.conf.get(b, {}).get(k), f"boards.{b}.{k}{self.where}")
-        self.refused = {b: dict(R, board=b, host=b + ".example") for b in "abcde"}
+        self.refused = {b: dict(R, board=b, host=b + ".example", at=f"https://{b}.example/terms") for b in "abcde"}
         self.addCleanup(setattr, _refusal, "declared", _refusal.declared)
         _refusal.declared = lambda: self.refused
 
@@ -268,7 +269,7 @@ class OneWarningForAllOfThemAndNothingTicked(unittest.TestCase):
         _rc, out, _err = self.said()
         self.assertEqual(re.findall(r"(?m)^- `(\w+)`", out), ["a", "d"])
         self.assertIn("**2 board(s) are off", out)
-        for needed in ("d.example refuses", "«Keine Roboter.»", R["at"], "read 2026-12-10", "refusal stands", "own responsibility",
+        for needed in ("d.example refuses", "«Keine Roboter.»", "https://d.example/terms", "read 2026-12-10", "refusal stands", "own responsibility",
                        "automation too", "None is chosen in advance", "no answer means off", "terms_acknowledged: true", "terms_acknowledged: false"):
             self.assertIn(needed, out)
 
@@ -284,6 +285,14 @@ class OneWarningForAllOfThemAndNothingTicked(unittest.TestCase):
         self.assertEqual(re.findall(r"(?m)^- `(\w+)`:", out), ["d"])
         self.assertIn("`a` stays off whatever the answer: not settled", out)
 
+    def test_one_publisher_of_several_boards_is_quoted_once(self):
+        self.conf["d"]["enabled"] = "true"
+        self.refused["d"]["at"] = self.refused["a"]["at"]
+        out = self.said()[1]
+        self.assertIn("**2 board(s) are off", out)
+        self.assertIn("- `a`, `d`: a.example, d.example refuses", out)
+        self.assertEqual(out.count("«Keine Roboter.»"), 1)
+
     def test_a_board_about_to_be_enabled_is_named_before_it_is(self):
         self.assertEqual(re.findall(r"(?m)^- `(\w+)`", self.said("d", "e", "f")[1]), ["d", "e"])
         self.assertIn("No board to ask about", self.said("f")[1])
@@ -298,7 +307,124 @@ class OneWarningForAllOfThemAndNothingTicked(unittest.TestCase):
 class TheWarningReadsTheRealAdapters(unittest.TestCase):
     def test_every_declaration_is_found_one_entry_per_card(self):
         owed = {b for r in declaring().values() for b in r.get("boards", {r["host"]: r["board"]}).values()}
-        self.assertEqual(set(_refusal.declared()), owed)
+        found = _refusal.declared()
+        self.assertEqual(set(found) & owed, owed)
+        for board in set(found) - owed:         # the others are stated by a card, and no adapter serves them
+            with open(os.path.join(BOARDS, board + ".md"), encoding="utf-8") as fh:
+                self.assertIsNone(_cards.card_script(fh.read()), board)
+
+    def test_no_card_states_a_refusal_the_gate_does_not_know(self):
+        stated = set()
+        for path in glob.glob(os.path.join(BOARDS, "*.md")):
+            with open(path, encoding="utf-8") as fh:
+                if re.search(r"(?m)^<!-- terms: forbids-automation ", fh.read()):
+                    stated.add(os.path.basename(path)[:-3])
+        self.assertGreaterEqual(len(stated), 43)
+        self.assertEqual(stated, set(_refusal.declared()))
+
+    def test_a_board_read_in_a_tab_is_quoted_from_its_card_whole(self):
+        found = _refusal.declared()
+        scripts = {b for r in declaring().values() for b in r.get("boards", {r["host"]: r["board"]}).values()}
+        tabs = set(found) - scripts
+        self.assertGreaterEqual(len(tabs), 6)
+        for board in tabs:
+            with self.subTest(board):
+                r = found[board]
+                self.assertEqual([f for f in _refusal.FIELDS if not r.get(f)], [])
+                self.assertNotIn("the sentence is on the card", r["says"])
+                self.assertTrue(r["at"].startswith("https://"), r["at"])
+                with open(os.path.join(BOARDS, board + ".md"), encoding="utf-8") as fh:
+                    src = fh.read()
+                self.assertIn(f"boards.{board}.terms_acknowledged", src)
+                self.assertEqual("means" in r, "\nIn English: " in src)
+                self.assertEqual("note" in r, "\nScope: " in src)
+        self.assertIn("2026-09-14", found["trabajopolis"]["read"])
+
+
+CARD = """# A board
+
+<!-- hosts: www.t.example, t.example -->
+<!-- script: none -->
+<!-- terms: forbids-automation · § 9 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+> «Pas de « robots » ici.»
+
+In English: no «robots»
+here.
+
+<https://t.example/cgu>, read 2026-12-10.
+
+Scope: narrow.
+
+## Next
+
+> «another sentence»
+"""
+
+
+class NoTabIsOpenedOnABoardThatRefusesInWords(_Keyed):
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.boards, self.log = tmp.name, os.path.join(tmp.name, "board-health", "runs.jsonl")
+        self.card("t-board", CARD)
+        self.card("open-board", "# B\n\n<!-- script: none -->\n<!-- terms-read: no-clause · https://o.example · 2026-12-10 -->\n")
+
+    def card(self, name, text):
+        with open(os.path.join(self.boards, name + ".md"), "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+    def tab(self, board):
+        err = io.StringIO()
+        rc = checked_run.tab(board, log=self.log, err=err, boards=self.boards)
+        return rc, err.getvalue(), checked_run.entries(self.log)
+
+    def test_without_the_line_the_tab_is_off_and_the_report_names_the_board(self):
+        rc, err, log = self.tab("t-board")
+        self.assertEqual(rc, 9)
+        for needed in (_refusal.STOPPED, "«Pas de « robots » ici.»", "no «robots» here", "https://t.example/cgu", "§ 9", "www.t.example refuses",
+                       "Scope: narrow", "boards.t-board.terms_acknowledged: true", "open no tab"):
+            self.assertIn(needed, err)
+        self.assertNotIn("another sentence", err)
+        self.assertEqual((len(log), log[0]["verified"], log[0]["class"], log[0]["exit"]), (1, False, None, 9))
+        rows = checked_run.disclaimers(self.log, "2026-01-01", "stopped")
+        self.assertEqual([r[0] for r in rows], ["t-board.browser"])
+        self.assertIn("t-board.browser", checked_run.stopped_block(rows))
+        self.assertEqual(checked_run.disclaimers(self.log, "2026-01-01"), [])
+        self.assertEqual(checked_run.last_verified(self.log), {})
+
+    def test_with_the_line_the_tab_opens_and_the_report_says_the_clause(self):
+        self.key("true")
+        rc, err, _log = self.tab("t-board")
+        self.assertEqual(rc, 0)
+        self.assertIn(_refusal.CROSSED, err)
+        self.assertEqual([r[0] for r in checked_run.disclaimers(self.log, "2026-01-01")], ["t-board.browser"])
+        self.assertEqual(checked_run.disclaimers(self.log, "2026-01-01", "stopped"), [])
+
+    def test_a_board_without_a_refusal_opens_and_an_unknown_one_does_not(self):
+        rc, err, log = self.tab("open-board")
+        self.assertEqual((rc, log, self.asked), (0, [], []))
+        self.assertIn("no written refusal", err)
+        self.assertNotIn(self.tab("no-such-card")[0], (0, 9))
+
+    def test_a_card_whose_section_is_missing_still_keeps_the_tab_closed(self):
+        self.card("t-board", CARD.split("## Refused")[0])
+        rc, err, _log = self.tab("t-board")
+        self.assertEqual(rc, 9)
+        self.assertIn("the sentence is on the card, shared/boards/t-board.md", err)
+
+    def test_a_board_with_a_script_is_held_to_the_same_answer_in_a_tab(self):
+        err = io.StringIO()
+        self.assertEqual(checked_run.tab("jobup", log=self.log, err=err), 9)
+        self.assertIn(_refusal.STOPPED, err.getvalue())
+
+    def test_the_scan_asks_before_its_first_tab(self):
+        with open(os.path.join(ROOT, "skills", "job-scan", "SKILL.md"), encoding="utf-8") as fh:
+            skill = fh.read()
+        self.assertLess(skill.index('checked_run.py" tab <card>'), skill.index('checked_run.py" browser <card>'))
 
 
 class TheLauncherKeepsItAndTheReportSaysIt(unittest.TestCase):

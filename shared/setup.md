@@ -1326,6 +1326,11 @@ address and its date are on the card):
 | `jobberman.md` | § 22 |
 | `posao-hr.md` | article 10 |
 | `ess-gov-si.md` | «Splošni pogoji» |
+| `karriere-at.md` | the terms for applicants |
+| `jobteaser-fr.md` | preamble of the members' terms |
+| `emploi-collectivites.md` | «Web Scraping» |
+| `cadremploi.md` | article 4 |
+| `figaro-emploi.md` | article 4 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
@@ -1350,7 +1355,7 @@ the adapter had shipped.
 2. **That the refusal stands.** The user's answer does not lift it: they go past it
    in their own name.
 3. **Where the reading happens** — by the board's own script, as before, from the
-   user's address; for a card without a script (`trabajopolis.md`), **in the user's
+   user's address; for a card without a script (`trabajopolis.md`, `karriere-at.md`), **in the user's
    own browser**, from a tab the plugin drives. **A tab that Claude drives is
    automation too.**
 4. **Whose responsibility it is** — **the user's**. The plugin states the
@@ -1361,7 +1366,8 @@ the adapter had shipped.
 
 **One message for all of them.** Before enabling boards, run
 `python3 "$S/_refusal.py" <board> <board>…`; before a scan, `python3 "$S/_refusal.py"`
-(`$S`: `skills/job-scan/scripts`). It sends nothing, reads the config, and prints one text
+(`$S`: `skills/job-scan/scripts`). It sends nothing, reads the config, and prints one text,
+the boards read in a tab included (#2315: their card states the refusal, since no script can),
 with every enabled board the user has not answered about. Show it whole, in the user's
 language, and let them name the boards they keep.
 

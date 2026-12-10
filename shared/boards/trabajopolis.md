@@ -10,6 +10,24 @@
 <!-- route: browser · 1141 · 2026-09-14 -->
 <!-- terms: forbids-automation · clause V.2 · 2026-09-14 -->
 
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, clause V.2:
+
+> «nuestros términos de uso, en su cláusula V inciso 2, prohíben explícitamente el acceso a Trabajopolis.bo mediante bots, arañas o cualquier medio automático»
+
+In English: our terms of use, clause V item 2, explicitly forbid access to Trabajopolis.bo by bots, spiders or
+any automatic means.
+
+<https://www.trabajopolis.bo/buscar-trabajos>, read 2026-09-14.
+
+Scope: the sentence is the one its challenge page writes about its own terms.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the
+user writes `boards.trabajopolis.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j),
+`checked_run.py tab trabajopolis` answers «off»: no tab is opened on it, and the scan report names it as not read, with the
+clause. With the line it is read as before, in the user's name. The refusal stands either way (#2315).
+
 **What was measured, and what was not tried.** Issue #428 was opened
 under #411 (Bolivia, never searched) on the root's «115.000 ofertas» — a
 claim of the front page, not a list. On 2026-09-14, the declared client,
