@@ -181,5 +181,102 @@ class JobbkkStoreIsReadUnderItsNewKeys(unittest.TestCase):
         self.assertIn("this reader did not find", err)
 
 
+class EezyServesItsListingPageByPage(unittest.TestCase):
+    NOW = datetime.datetime(2026, 12, 10, 8, 0, tzinfo=datetime.timezone.utc)
+    OPTIONS = '<select name="location"><option value="lappi" >Lappi</option><option value="rovaniemi" >Rovaniemi</option></select>'
+
+    @staticmethod
+    def _card(ident, slug, employer="Caverion Suomi Oy", closes="2026-12-20T23:59:59+02:00", title="Kokki"):
+        item = json.dumps({"item_id": ident, "item_name": title, "item_category2": "lappi,rovaniemi"}).replace('"', "&quot;")
+        fact = '<div class="f"> <dt class="screen-reader-text">%s</dt> <dd> <img src="x.svg" alt=""> <span>%s</span> </dd> </div>'
+        return ('<article class="pureblocks-job-highlights__card" data-analytics-job="%s" data-job-deadline="1"> <h3 class="pureblocks-job-highlights__title">'
+                '<a href="https://tyopaikat.eezy.fi/tyopaikat/%s/">%s</a></h3> <p class="pureblocks-job-highlights__employer"> <span>%s</span> '
+                '<span class="pureblocks-job-highlights__industry">Ravitsemuspalvelut (HoReCa)</span> </p> <dl>%s%s%s</dl>%s</article>'
+                % (item, slug, title, employer, fact % ("Sijainti", "Rovaniemi +1"), fact % ("Työaika", "Kokoaikainen"), fact % ("Työsuhde", "Määräaikainen"),
+                   '<footer><p>Haku päättyy <time datetime="%s">x</time></p></footer>' % closes if closes else ""))
+
+    def _page(self, cards, total, more=False):
+        return ('<h2>Suodata työpaikkoja <span data-job-total>(%d)</span></h2>' % total + self.OPTIONS + '<div data-job-results>' + "".join(cards) + "</div>"
+                + ('<button type="button" class="next page-numbers" data-job-page="2">Seuraava</button>' if more else ""))
+
+    AD = ('<main><h1>Kokki</h1><aside class="pureblocks-job-content__sidebar"><dl><div><dt>Työaika</dt> <dd>Kokoaikainen</dd></div><div><dt>Työsuhde</dt> <dd>Määräaikainen</dd></div></dl>'
+          '<div class="pureblocks-job-content__application wp-block-button"> <a class="b" href="https://talent.core.eezy.example/jobapply?id=ZzSecret">Hae</a></div></aside>'
+          '<section class="pureblocks-job-content__contact"> <h2>Yhteyshenkilö</h2> <p class="pureblocks-job-content__contact-name">Saara Saalo</p> '
+          '<a href="mailto:saara@eezy.example">saara@eezy.example</a> <a href="tel:+358401836260">+358401836260</a></section></main>')
+
+    def _ad(self, ident="core:-nQSUc--PfQ", employer="confidential", **kw):
+        ld = dict({"@context": "https://schema.org", "@type": "JobPosting", "title": "Kokki", "description": "<p>Kokkaat.</p>\n<p>Lisätietoja antaa Saara Saalo p. 040 183 6260.</p>",
+                   "datePosted": "2026-12-10T00:00:00+02:00", "hiringOrganization": {"name": employer}, "identifier": {"value": ident}, "industry": "Ravitsemuspalvelut (HoReCa)",
+                   "jobLocation": [{"address": {"addressLocality": "Rovaniemi", "addressRegion": "Lappi"}}]}, **kw)
+        return '<script type="application/ld+json" class="yoast">{"@graph":[]}</script><script type="application/ld+json">' + json.dumps(ld) + "</script>" + self.AD
+
+    def _run(self, served, cmd="list", **kw):
+        mod = load("eezy")
+        self.asked = []
+
+        def request(url):
+            self.asked.append(url)
+            return served.get(url, (404, ""))
+        mod.request, mod.utc_now = request, lambda: self.NOW
+        a = argparse.Namespace(**dict(dict(limit=None, max_age=60), **kw))
+        return run(mod.cmd_list if cmd == "list" else mod.cmd_ad, a)
+
+    L = "https://tyopaikat.eezy.fi/tyopaikat/"
+
+    def test_the_pages_are_walked_by_their_address_and_every_id_keeps_its_case(self):
+        one = self._page([self._card("core:A-BJqx", "a-bjqx"), self._card("core:-nQSUc--PfQ", "nqsuc-pfq", employer="Eezy")], 3, more=True)
+        two = self._page([self._card("talentadore_personell:MlbvL", "mlbvl", employer="Recticel &amp; Co")], 3)
+        code, rows, err = self._run({self.L: (200, one), self.L + "?page=2": (200, two)})
+        self.assertIsNone(code, err)
+        self.assertEqual(self.asked, [self.L, self.L + "?page=2"])
+        self.assertEqual([(r["ledger_id"], r["url"], r["company"], r["company_hidden"], r["feed"]) for r in rows],
+                         [("eezy:A-BJqx", self.L + "a-bjqx/", "Caverion Suomi Oy", False, "Core"), ("eezy:-nQSUc--PfQ", self.L + "nqsuc-pfq/", None, True, "Core"),
+                          ("eezy:MlbvL", self.L + "mlbvl/", "Recticel & Co", False, "Personnel")])
+        self.assertEqual((rows[0]["place"], rows[0]["places"], rows[0]["places_stated"], rows[0]["work_time"], rows[0]["employment_type"], rows[0]["valid_through"], rows[0]["fields"]),
+                         ("Rovaniemi", ["Lappi", "Rovaniemi"], 2, "Kokoaikainen", "Määräaikainen", "2026-12-20", ["Ravitsemuspalvelut (HoReCa)"]))
+        self.assertIn("3 emitted over 2 page(s); the listing states 3 — every one accounted for", err)
+
+    def test_a_closed_ad_and_an_old_one_without_a_date_on_its_card_are_set_aside(self):
+        page = self._page([self._card("core:Aaaa", "aaaa", closes="2026-12-09T23:59:59+02:00"), self._card("core:Bbbb", "bbbb", closes=None), self._card("core:Cccc", "cccc", closes=None)], 4)
+        served = {self.L: (200, page), self.L + "bbbb/": (200, self._ad("core:Bbbb", datePosted="2026-06-22T14:00:00+03:00")), self.L + "cccc/": (200, self._ad("core:Cccc"))}
+        code, rows, err = self._run(served)
+        self.assertEqual([(r["id"], r["posted"], r["valid_through"]) for r in rows], [("Cccc", "2026-12-10", None)])
+        self.assertIn("1 emitted over 1 page(s); the listing states 4 — 1 not met on any page. Set aside: 1 past their closing date, 1 without one", err)
+
+    def test_a_page_without_its_count_or_without_its_cards_is_a_fault_and_a_stated_zero_is_not(self):
+        for page, want in (("<html>moved</html>", 6), (self._page([], 262), 6), (self._page([], 0), None)):
+            code, rows, err = self._run({self.L: (200, page)})
+            self.assertEqual((code, rows), (want, []), err)
+
+    def test_the_ad_is_read_from_its_posting_and_the_recruiter_never_leaves(self):
+        url = self.L + "nqsuc-pfq/"
+        code, rows, err = self._run({url: (200, self._ad())}, cmd="ad", url="https://tyopaikat.eezy.fi/fi/tyopaikat/-nQSUc--PfQ")   # the old address of the same id
+        self.assertIsNone(code, err)
+        r = rows[0]
+        self.assertEqual((r["ledger_id"], r["url"], r["company"], r["company_hidden"], r["work_time"], r["employment_type"], r["places"], r["posted"], r["apply_host"], r["description"]),
+                         ("eezy:-nQSUc--PfQ", url, None, True, "Kokoaikainen", "Määräaikainen", ["Rovaniemi", "Lappi"], "2026-12-10", "talent.core.eezy.example", "Kokkaat.\n[contact withheld]"))
+        self.assertEqual((r["withheld_fields"], r["contacts_withheld"]), (["recruiter:email", "recruiter:name", "recruiter:telephone", "telephone"], True))
+        for secret in ("Saalo", "saara", "183 6260", "401836260", "ZzSecret"):
+            self.assertNotIn(secret, json.dumps(rows, ensure_ascii=False) + err)
+
+    def test_the_declaration_is_absent_when_nothing_was_there(self):
+        mod = load("eezy")
+        body = self._ad()
+        ld = dict(mod.posting(body), description="<p>Kokkaat.</p>")
+        r = mod.record(ld, "<main></main>", "u")
+        self.assertIsNone(r["withheld_fields"])
+        self.assertNotIn("contacts_withheld", r)
+        named = '<section class="pureblocks-job-content__contact"><p class="pureblocks-job-content__contact-name">Saara</p></section>'
+        r = mod.record(ld, named, "u")
+        self.assertEqual(r["withheld_fields"], ["recruiter:name"])
+        self.assertNotIn("contacts_withheld", r, "a name identifies, it does not reach")
+
+    def test_a_closed_ad_another_ad_and_a_404_are_not_emitted(self):
+        url = self.L + "aaaa/"
+        for served, want in (((200, self._ad("core:Aaaa", validThrough="2026-12-09T23:59:59+02:00")), 3), ((200, self._ad("core:Other")), 6), ((404, ""), 3)):
+            code, rows, err = self._run({url: served}, cmd="ad", url=url)
+            self.assertEqual((code, rows), (want, []), err)
+
+
 if __name__ == "__main__":
     unittest.main()
