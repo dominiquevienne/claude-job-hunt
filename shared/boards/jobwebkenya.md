@@ -20,7 +20,8 @@
 - The place is often just «Kenya».
 
 **No script yet: the terms are not read.** The home page links no terms, only `/privacy-policy/`, which answered 403 to our client
-between 13:55Z and 13:57Z, 60 s after a home page in 200. A tab reads it first.
+between 13:55Z and 13:57Z, 60 s after a home page in 200. A tab opened once at 17:47:37Z got the same answer:
+«Error 403 - Forbidden. You don't have permission to access the requested resource.» No other page was opened.
 
 **Ticket:** #2210 (adapter).
 

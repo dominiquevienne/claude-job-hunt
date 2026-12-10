@@ -22,6 +22,10 @@ One request a second (no `Crawl-delay` written): about nine minutes a run.
 *What it never gives:* `/api/*`, contacts (scrubbed from the text), and a
 vacancy the sitemap does not name yet.
 
+**Since 2026-12-10 (#2169): no deadline and posted more than 60 days ago is not emitted** (`--max-age`).
+That day it set aside 13 vacancies and 43 general applications. The run line counts them apart, and the
+comparison with the board's `totalCount` still includes the old vacancies, because the board counts them.
+
 ## Before the adapter — the country search that found it
 
 **Found by the Iceland search of #1373 (a country never searched) — the hosts

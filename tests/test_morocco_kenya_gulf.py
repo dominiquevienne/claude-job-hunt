@@ -312,6 +312,8 @@ class TwoRepairsOfTheSameDay(unittest.TestCase):
                 m.cmd_jobs(argparse.Namespace(from_file=None, pages=1, all=False))
             self.assertEqual(e.exception.code, code)
             self.assertIn(word, err.getvalue())
+            if code == 7:       # a tab met the same check: no browser route may be promised (Q40)
+                self.assertIn("no browser route", err.getvalue())
 
 
 if __name__ == "__main__":

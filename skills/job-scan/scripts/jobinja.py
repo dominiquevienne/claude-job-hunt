@@ -187,8 +187,8 @@ CHALLENGE_RE = re.compile(r"(?i)checking your browser before accessing")
 def challenged(body, url):
     if CHALLENGE_RE.search(body or ""):
         die(f"{url}: the host's CDN served its browser check instead of the page. Our client stops here and tries nothing past it. "
-            "Open the list in a browser tab (`shared/boards/jobinja.md`): if the tab shows adverts, read them there; if it shows a "
-            "check too, stop and click nothing.", EXIT_REFUSED)
+            "On 2026-12-10 a browser tab got the same check (`shared/boards/jobinja.md`), so there is no browser route to offer: "
+            "nothing to click, try the board again another day.", EXIT_REFUSED)
 
 
 def clean_url(u):
