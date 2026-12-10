@@ -1,6 +1,6 @@
 # Board adapter — Jobberman and BrighterMonday (ROAM Africa: `www.jobberman.com` Nigeria, `www.brightermonday.co.ke` Kenya, `www.brightermonday.co.ug` Uganda): one template, a sitemap of category files, a listing that states its count, and a pager the rules stop at page 10
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.jobberman.com, jobberman.com, www.brightermonday.co.ke, brightermonday.co.ke, www.brightermonday.co.ug, brightermonday.co.ug -->
 <!-- script: jobberman.py -->
@@ -79,8 +79,8 @@ Job summary · Min Qualification · Experience Level · Experience Length · Lan
 `ad` reads the breadcrumb anchors (function, industry, location, type),
 the title and employer, the salary line, the labelled facts, the summary
 and the description up to «Log In and Apply»; the safety tips are not
-part of the advertisement. **No contact is on the page** — applications
-are behind a login — and none is read.
+part of the advertisement. Applications are behind a login; a contact can still
+be written in the text (see 2026-12-10 below).
 
 ## Configuration
 
@@ -143,3 +143,30 @@ page simply added nothing new**, which ends the loop one branch earlier.
 plainly that the walk **did not** end by the rules and that why it ended is not
 established. *Naming the ending honestly is cheaper than guessing it, and the
 guard now builds a page-2-repeats-page-1 case to hold it there.*
+
+## 2026-12-10 (#2104) — the cards changed on every host, and `recent` filled the wrong fields
+
+Found while adding Ghana (#2063). Each card now keeps its fields in separate blocks: the employer
+under the title, badges («Featured», «Posted 2 days ago»), a `description-tile` (the function as a
+link, then the excerpt), then place, job type and salary. The reader of the earlier layout still
+found 16 cards a page, so no run failed: it gave the employer as the place, no job type, no salary,
+and the badges with the excerpt as the function. **When the layout changed is not established**: the
+last live reading of a card on this page is of 2026-09-13.
+
+`cards` now reads the tiles when the card has one, and keeps the earlier reader otherwise.
+`recent`, ten pages, 2026-12-10 07:26:06–07:27:03Z, exit 0 on each host:
+
+```
+www.jobberman.com           160 of 10 445 stated   place, type, badge on all · function on 160 · a salary on 117
+www.brightermonday.co.ke    160 of  4 673 stated   place, type, badge on all · function on 145 · a salary on  24
+www.brightermonday.co.ug    160 of  1 825 stated   place, type, badge on all · function on 149 · a salary on  63
+```
+
+«Confidential» is no salary. «KSh Less than 15,000» gives a maximum and no minimum. The sign is
+local (`KSh`, `USh`); the record carries the host's ISO currency. Some tiles write no function link:
+`function` is then null. `sitemap` and `ad` did not depend on the cards; `ad` was checked on one page.
+
+**A contact can be in the text.** This card said «no contact is on the page». On the cards of
+2026-12-10, one excerpt in Kenya held an e-mail, and one in Ghana an e-mail and a number. Both leave
+the excerpt, and the summary and description that `ad` prints; `withheld_fields` says so. A person's
+name written in that text is not recognised and can still pass.
