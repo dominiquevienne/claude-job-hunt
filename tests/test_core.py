@@ -85123,5 +85123,119 @@ class NepalYpWalksRelNextAndCountsEachPosterAccount(unittest.TestCase):
                 raw.gate(raw.BASE + path)
             self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
 
+
+class JobnowNgEmitsSinglePostsCountsRoundupsAndPrintsAnEmployerDisagreement(unittest.TestCase):
+    """#2020. Specimens LIVE 2026-12-09 21:1xZ, VERBATIM (images dropped): three list cards — a single post
+    (227311), a round-up (226632), and the post whose title and tags disagree (227309). The post bodies keep
+    the real markup and values, cut at «How to Apply» (what follows can hold an address)."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    SINGLE = '<article id="post-227311" class="post-227311 post type-post status-publish format-standard category-customer-care-receptionist-jobs tag-customer-service-representative tag-linkway-electronics-limited"><div class="post-outer"><div class="post-inner"><header class="entry-header"><div class="meta-category"><ul class="post-categories"><li><a href="https://jobnow.ng/category/customer-care-receptionist-jobs/" rel="category tag">Customer Care/Receptionist Jobs</a></li></ul></div><h2 class="entry-title"><a href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-4/" rel="bookmark">Customer Service Representative at Linkway Electronics Limited</a></h2><ul class="post-meta"><li class="meta-date">December 9, 2026</li></ul></header><div class="entry-excerpt">\nLinkway Electronics Limited is a leading Nigerian electronics and household appliances company, serving a wide customer base with&hellip;</div><div class="entry-details"><div class="entry-more">\n<a class="button cs-link-more" href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-4/">\nApply Now\t\t\t\t\t\t\t</a></div></div></div></div></article>'
+    ROUNDUP = '<article id="post-226632" class="post-226632 post type-post status-publish format-standard sticky category-customer-care-receptionist-jobs category-hot-nigerian-jobs tag-call-centre tag-call-centre-vacancies tag-customer-service tag-customer-service-jobs tag-front-desk tag-front-desk-jobs tag-front-desk-vacancies tag-receptionist tag-receptionist-jobs tag-receptionist-recruitment tag-receptionist-sales tag-receptionist-vacancies tag-secretary tag-secretary-jobs tag-secretary-recruitment tag-secretary-vacancies"><div class="post-outer"><div class="post-inner"><header class="entry-header"><div class="meta-category"><ul class="post-categories"><li><a href="https://jobnow.ng/category/customer-care-receptionist-jobs/" rel="category tag">Customer Care/Receptionist Jobs</a></li><li><a href="https://jobnow.ng/category/hot-nigerian-jobs/" rel="category tag">Hot Nigerian Jobs</a></li></ul></div><h2 class="entry-title"><a href="https://jobnow.ng/470-active-customer-service-receptionist-call-centre-vacancies-december-week-1/" rel="bookmark">470+ Active Customer Service, Receptionist &#038; Call Centre Vacancies &#8211; December Week 1</a></h2><ul class="post-meta"><li class="meta-date">December 6, 2026</li></ul></header><div class="entry-excerpt">\nAt Jobnow Nigeria, our mission is to empower your career search with reliable opportunities that bring financial stability,&hellip;</div><div class="entry-details"><div class="entry-more">\n<a class="button cs-link-more" href="https://jobnow.ng/470-active-customer-service-receptionist-call-centre-vacancies-december-week-1/">\nApply Now\t\t\t\t\t\t\t</a></div></div></div></div></article>'
+    CONFLICT = '<article id="post-227309" class="post-227309 post type-post status-publish format-standard category-collection-officer tag-cashxpress-nigeria-limited tag-collection-specialist"><div class="post-outer"><div class="post-inner"><header class="entry-header"><div class="meta-category"><ul class="post-categories"><li><a href="https://jobnow.ng/category/collection-officer/" rel="category tag">Collection Officer</a></li></ul></div><h2 class="entry-title"><a href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-3/" rel="bookmark">Customer Service Representative at Linkway Electronics Limited</a></h2><ul class="post-meta"><li class="meta-date">December 9, 2026</li></ul></header><div class="entry-excerpt">\nCashXpress Nigeria Limited is a Nigerian fintech and digital lending company based in Lagos, operating under the brand&hellip;</div><div class="entry-details"><div class="entry-more">\n<a class="button cs-link-more" href="https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-3/">\nApply Now\t\t\t\t\t\t\t</a></div></div></div></div></article>'
+    U = "https://jobnow.ng/customer-service-representative-at-linkway-electronics-limited-"
+
+    @staticmethod
+    def _post(intro, role, closing, after=""):
+        return ('<div class="entry-content"><p>' + intro + '</p><p><strong>Job Title: ' + role + '</strong></p>'
+                '<p><strong>Location:</strong> Lagos</p><div><p><strong>Application Closing Date</strong><br /> ' + closing
+                + '.</p><p><strong>How to Apply: </strong>' + after + '</p></div>')
+
+    @staticmethod
+    def _feed(pid, body):
+        return (f'<item><guid isPermaLink="false">https://jobnow.ng/?p={pid}</guid>'
+                f'<content:encoded><![CDATA[{body}]]></content:encoded></item>')
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t2020_jn", os.path.join(SCRIPTS, "jobnow_ng.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _run(self, mod, pages, full=False):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        ns = argparse.Namespace(max_pages=None, full=full, max_age=60, limit=None)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(ns, get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def _card(self, i, date="December 9, 2026"):
+        c = self.SINGLE.replace("227311", i).replace("limited-4/", f"limited-n{i}/").replace("December 9, 2026", date)
+        self.assertIn(self.U + f"n{i}/", c)
+        self.assertIn(date, c)
+        return c
+
+    def test_a_single_is_emitted_a_roundup_counted_and_a_disagreement_printed(self):
+        mod = self._mod()
+        pages = {mod.FEED: self._feed("227311", self._post("Linkway Electronics Limited is a company.",
+                                                           "Customer Service Representative", "29th December, 2026")),
+                 mod.LIST: self.ROUNDUP + self.SINGLE + self.CONFLICT,
+                 self.U + "3/": self._post("CashXpress Nigeria Limited is a lender.", "Collection Specialist",
+                                           "14th December, 2026", after="related: Linkway Electronics Limited")}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [mod.FEED, mod.LIST, self.U + "3/"])   # the feed's text spares 227311; the round-up is never opened
+        one, two = recs
+        self.assertEqual((one["id"], one["employer"], one["employer_conflict"], one["closes"], one["location"], one["posted"]),
+                         ("227311", "Linkway Electronics Limited", False, "2026-12-29", "Lagos", "2026-12-09"))
+        self.assertEqual((two["id"], two["employer"], two["employer_in_title"], two["employer_conflict"], two["tags"],
+                          two["job_title_in_post"]),
+                         ("227309", None, "Linkway Electronics Limited", True,
+                          ["cashxpress-nigeria-limited", "collection-specialist"], "Collection Specialist"))
+        self.assertEqual(set(one), set(mod.KEEP))
+        self.assertIn("**single posts emitted 2 · round-ups set aside 1**", err)
+        self.assertIn("title/post employer disagreements: 1 (227309)", err)
+        self.assertIn("post 227309: the title says «Linkway Electronics Limited», but neither its tags", err)
+        self.assertEqual(code, 0)
+
+    def test_the_employer_is_confirmed_by_a_tag_or_the_text_never_by_the_role(self):
+        E = self._mod().employer_of
+        jv = "a Reputable Hospitality Company – Jobvet Services"
+        self.assertEqual(E("Receptionist at " + jv, ["hotel-receptionist", "jobvet-services"], ""), (jv, jv, False))
+        self.assertEqual(E("Agent at Acme Ltd (35 Openings)", [], "Acme is hiring"), ("Acme Ltd", "Acme Ltd", False))
+        self.assertEqual(E("Electronics Technician at Linkway Electronics Limited", ["electronics-technician", "other-ltd"], ""),
+                         (None, "Linkway Electronics Limited", True))
+        self.assertEqual(E("Baker Hughes LEAD Field Engineer Development Program 2027", ["baker-hughes"], ""), (None, None, False))
+
+    def test_a_roundup_is_told_by_its_title_and_a_single_is_not(self):
+        mod = self._mod()
+        for t in ("89+ Graduate Trainee, Internship & Multinational Vacancies – December Week 1",
+                  "Verified Work-From-Home Remote Jobs Available for December Week 1"):
+            self.assertTrue(mod.is_roundup(t), t)
+        for t in ("Graduate Trainee Field Officers at Careers Verified Limited (35 Openings)", "2 Jobs Coordinators at Acme",
+                  "Baker Hughes LEAD Field Engineer Development Program 2027", "Dangote Vacancies"):
+            self.assertFalse(mod.is_roundup(t), t)
+
+    def test_closed_posts_and_old_undated_ones_are_set_aside_and_full_stops_past_the_cut(self):
+        mod = self._mod()
+        B = mod.BASE
+        nav = lambda *n: "".join(f'<a class="page-numbers" href="https://jobnow.ng/page/{k}/">{k}</a>' for k in n)
+        body = lambda c: self._post("Linkway Electronics Limited is a company.", "Agent", c)
+        pages = {mod.FEED: self._feed("999", body("Not Specified")),
+                 mod.LIST: self._card("11") + self._card("12") + nav(2, 9),
+                 B + "/page/2/": self._card("13", "October 10, 2026") + self._card("14", "October 9, 2026") + nav(3, 9),
+                 B + "/page/3/": self._card("15", "October 1, 2026") + nav(4, 9),
+                 B + "/page/4/": self._card("16") + nav(9),
+                 self.U + "n11/": body("8th December, 2026"), self.U + "n12/": body("9th December, 2026"),
+                 self.U + "n13/": body("Not Specified"), self.U + "n14/": body("Not Specified"),
+                 self.U + "n15/": body("31st December, 2026")}
+        code, recs, err, sent = self._run(mod, pages, full=True)
+        self.assertNotIn(B + "/page/4/", sent)                   # page 3 is wholly older than 60 days
+        # 12 closes today; 13 is exactly 60 days old with no date; 15 is old but open by its own date
+        self.assertEqual([r["id"] for r in recs], ["12", "13", "15"])
+        self.assertIn("1 past their closing date · 1 with no closing date and older than 60 days", err)
+        self.assertNotIn("SAMPLE", err)
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertNotIn(B + "/page/2/", sent)
+        self.assertIn("1 list page(s) of 9 — a SAMPLE", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
