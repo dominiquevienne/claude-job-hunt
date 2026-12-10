@@ -100,6 +100,7 @@ REFUSED = {"board": "999-md", "host": "999.md", "by": "terms", "clause": "the ru
            "means": "without the agreement of 999.md, using the content its users generate is forbidden by any means and for "
                    "any purpose, extraction from the database, collection, recording, sorting, transfer, distribution, "
                    "copying and reproduction included",
+           "held": "its terms have not been read again in full, so nobody can say whether they set a penalty against the user",
            "note": "the clause names no robot: it names the act a sweep performs, and the doubt is read prudently",
            "at": "https://999.md/ro/info/rules", "read": "2026-12-10"}
 
