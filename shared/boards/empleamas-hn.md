@@ -5,10 +5,13 @@
 <!-- hosts: empleamas.fedecamarahn.org, app.fedecamarahn.org -->
 <!-- script: none -->
 <!-- countries: HN -->
+<!-- terms-read: none-found · https://empleamas.fedecamarahn.org/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:14:09 UTC: `/offers_public_available` shows 7 pages, 138 offers (6 × 20 + 18), newest first; 36 are 30 days old or less, 55 are 60 days old or less, and the oldest is 786 days old** · 2026-12-10 -->
 <!-- content: indeterminate · **`app.fedecamarahn.org/offers_public_available`, linked from the home page (200, 1 681 B, 07:22:51 UTC), carries 0 offers: the list is filled by script. The app's rules path serves the same shell, so no rules were read** · 2026-12-10 -->
 <!-- witness: none — no offer was read · 2026-12-10 -->
 <!-- route: browser · 55 · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10 at 19:01Z: In a tab, 15 links: none to terms. The vacancies are on the application host, whose sign-up was not opened.
 
 **What it is:** The job exchange of the Honduran Federation of Chambers of Commerce.
 

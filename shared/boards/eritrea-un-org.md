@@ -5,8 +5,11 @@
 <!-- hosts: eritrea.un.org -->
 <!-- script: none -->
 <!-- countries: ER -->
+<!-- terms-read: personal-use · https://www.un.org/en/about-us/terms-of-use · 2026-12-10 -->
 <!-- content: indeterminate · **`/en/jobs` 200 (19:35:30Z, 42 524 B), rules certain and the path allowed: the Drupal view `view-jobs` renders its form and no row, while its own «Closing date» filter lists December 2026, January 2027 and August 2027 — the index holds jobs the page does not render; the filter links (`/en/jobs?f%5B0%5D=closing_date%3A…`) are refused to everyone by `Disallow: /*?f%5B0%5D=*` and were not asked; the page's JavaScript loads no rows, and its filter widget navigates to the refused address — the rows exist only on a path refused to everyone (bound 1)** · 2026-12-08 -->
 <!-- witness: the facet `closing_date`'s three options, in the page served to the declared client · 2026-12-08 -->
+
+**The terms**, read on 2026-12-10 at 18:31Z: The United Nations lets a visitor download and copy the materials «for the User’s personal, non-commercial use»; the filter over the 10 890 characters found no word on robots. No robot is named. Read for one user’s own search; keep the link and the facts, not the text of the advert.
 
 **Found by the coverage order of 2026-12-08** (Eritrea has one adapter, `eritreajobsearch.py`):
 a web search names this page among the sources for Asmara. GoAfrica has no job section for

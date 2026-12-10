@@ -5,8 +5,11 @@
 <!-- hosts: e.pef.ps -->
 <!-- script: none -->
 <!-- countries: PS -->
+<!-- terms-read: none-found · https://e.pef.ps/ · 2026-12-10 -->
 <!-- content: measured · **`/ar/Jobs` and `/ar/Jobs?type=Jobs` 200 (37 015 / 37 043 B) at 14:42 UTC: «قائمة فرص التشغيل», ONE entry — «خريجين وفنيين وعمال - قطاع غزة», الصندوق الفلسطيني للتشغيل, posted 2024-12-02, closing 2026-12-31, «عدد الشواغر: 0»; the pager names page 1 only** · 2026-12-08 -->
 <!-- witness: the entry's own «عدد الشواغر: 0» (vacancies: 0) · 2026-12-08 -->
+
+**No terms of use found**, 2026-12-10 at 18:24Z: The footer links «عن المنصة» only, a text on the fund’s mission.
 
 **Found by the search of the countries at zero (the pilot's list of 2026-12-08),
 measured 2026-12-08 14:40–14:42 UTC by the declared client, the guard on the exact

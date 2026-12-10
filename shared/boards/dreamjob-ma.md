@@ -5,9 +5,12 @@
 <!-- hosts: www.dreamjob.ma -->
 <!-- script: none -->
 <!-- countries: MA -->
+<!-- terms-read: none-found · https://www.dreamjob.ma/ · 2026-12-10 -->
 <!-- content: measured · **a real tab, 08:29:16 UTC: `/emploi/casablanca/` gives 28 notices and a pager to 551; page 2 displays too (08:30:06 UTC), no challenge on either. Over plain HTTP page 1 answered 200, then page 2 and the sitemap 403** · 2026-12-10 -->
 <!-- witness: none: no total is stated, and 551 pages are an archive · 2026-12-10 -->
 <!-- route: browser · 28 · 2026-12-10 -->
+
+**No terms of use found**, 2026-12-10 at 19:02Z: In a tab, 297 links: a privacy policy and no terms.
 
 **What it is:** A Moroccan site that writes up recruitments and public competitions, in no card and no issue before.
 

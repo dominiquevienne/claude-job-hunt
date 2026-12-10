@@ -5,11 +5,14 @@
 <!-- hosts: www.halooglasi.com, halooglasi.com -->
 <!-- script: none -->
 <!-- countries: RS -->
+<!-- terms-read: no-clause · https://www.halooglasi.com/pravila-i-uslovi · 2026-12-10 -->
 <!-- content: measured · **317 advertisements stated by the site** — «Prikaži 317 oglasa» on `/posao`, read in a real browser tab 2026-12-08 14:23:50 UTC: served directly (navigate, 200, no redirect, title «Posao | Halo oglasi Posao»), no interstitial, no Turnstile widget rendered (the page loads Cloudflare's script, none is placed). Our client: `/posao` 403 «Just a moment...» ×2 at 02:24 UTC the same day · 2026-12-08 -->
 <!-- content: measured · **476 advertisements stated by the site** — the search form's own button «Prikaži 476 oglasa» on `/posao`, the listing `/posao/ponuda-poslova-pretraga` with `/posao/<category>/<slug>/<id>?kid=4` addresses (41 on its first page) and a map note «only the first 300 results are shown on the map»; read from a connected browser tab; no JobPosting on the listing (an Organization only); the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own «Prikaži 476 oglasa» — the count its search button carries with no filter set; the walk to confirm it was not made · 2026-09-13 -->
 <!-- route: browser · 317 · 2026-12-08 -->
 <!-- route: browser · 476 · 2026-09-13 -->
+
+**The terms**, read on 2026-12-10 at 18:32Z: The rules are about what may be advertised; the search found no word on robots, copying or the database.
 
 ## Remeasured 2026-12-08 (#1672): HTTP still refused, the tab served
 
