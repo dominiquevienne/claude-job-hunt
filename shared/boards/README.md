@@ -1031,7 +1031,7 @@ board being covered and a card naming it.
 | Prakse.lv — internships and jobs (Latvia) | `prakse-lv.md` | **Shipped 2026-12-09 (#1978), `prakse_lv.py`: `/vacancies/N` as the list writes its next address — 129 emitted against «129 results», equal; 96 internships and 33 jobs, both kept.** | `prakse_lv.py` |
 | National Career Service, ncs.gov.in (India) | `ncs-in.md` | **Measured 2026-12-08 (#1794): the public employment service's search API accepts only payloads the page encrypts — a page's encryption is not reproduced (the pilot), no route** | — |
 | Naukri.com (India) | `naukri.md` | **Measured 2026-12-08 (#1795): rules and root time out to our client; no tab opened, to be remeasured** | — |
-| DevNetJobsIndia (India) | `devnetjobsindia.md` | **Measured 2026-12-10: Jobs in development and NGOs — 398 adverts on one page, 684 in its sitemap, with closing dates, plain HTTP; ticket adapter #2289.** |
+| DevNetJobsIndia (India) | `devnetjobsindia.md` | **`devnetjobsindia.py` (#2289, 2026-12-10): 424 «highlighted» adverts in one request, the calls for proposals set aside; a part of the board.** |
 | Faculty Hub (India) | `facultyhub.md` | **Measured 2026-12-10: School posts published by the schools — 20 openings stated on its home page; its terms refuse automated collection; ticket adapter #2298.** |
 | Karirhub, karirhub.kemnaker.go.id (Indonesia) | `karirhub.md` | **Measured 2026-12-08 (#1798): the public employment service blocks our client and a browser tab (Cloudflare) — blocked, every route, on 2026-12-08** | — |
 | KitaLulus (Indonesia) | `kitalulus.md` | **`kitalulus.py` (#2170, 2026-12-10): 30 adverts a list page, for the first page and each of 35 provinces, each opened for its dates; a part of the board, never the whole.** |
