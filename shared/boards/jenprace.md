@@ -5,6 +5,7 @@
 <!-- hosts: www.jenprace.cz -->
 <!-- script: jenprace.py -->
 <!-- countries: CZ DE -->
+<!-- terms-read: no-clause · https://www.jenprace.cz/obchodni-podminky-pro-uzivatele · 2026-12-10 -->
 <!-- content: measured · **`jenprace.py list` (default sample), 2026-12-10 08:31:59–08:38:41Z, exit 0: 2 list pages, 199 distinct adverts, all the board's own, all opened, 199 emitted, 0 past their closing date, 0 unread (197 in Czechia, 2 in Germany). `jenprace.py list --full --no-open`, 2026-12-10 08:22:38–08:31:14Z, exit 0: 258 pages to the last, 25 699 distinct adverts (5 545 own, 20 154 marked «not-important») and 2 shown twice; 16 804 emitted from their cards (5 545 + 11 259), 8 895 of the second kind older than 60 days and counted apart** · 2026-12-10 -->
 <!-- witness: the site's own total: «25 701» on the first page of the full walk, and 25 699 distinct + 2 shown twice = 25 701 read · 2026-12-10 -->
 

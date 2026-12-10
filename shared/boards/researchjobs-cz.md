@@ -5,6 +5,7 @@
 <!-- hosts: www.researchjobs.cz -->
 <!-- script: researchjobs_cz.py -->
 <!-- countries: CZ -->
+<!-- terms-read: none-found · https://www.researchjobs.cz/ · 2026-12-10 -->
 <!-- content: measured · **`researchjobs_cz.py list`, 2026-12-10 12:56:35–13:16:13Z, exit 0: the sitemap names 234 adverts, 234 opened, 0 unread; 204 emitted (129 posts, 73 doctoral positions, 2 internships), 202 of them with a closing date; set aside: 30 without one and older than 60 days, 0 past their closing date** · 2026-12-10 -->
 <!-- witness: the sitemap's own 234 `/job/` addresses, each opened; the list page states no total · 2026-12-10 -->
 

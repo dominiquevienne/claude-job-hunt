@@ -5,6 +5,7 @@
 <!-- hosts: www.hogapage.de -->
 <!-- script: hogapage.py -->
 <!-- countries: DE AT CH -->
+<!-- terms-read: personal-use · https://www.hogapage.de/%C3%BCber-uns/agb · 2026-12-10 -->
 <!-- content: measured · **`hogapage.py list` (default sample), 2026-12-10 08:20:45–08:25:47Z, exit 0: the jobs sitemap names 4 978 adverts; 150 opened, 150 emitted (5 apprenticeships, counted apart; 146 in Germany, 4 in Switzerland), 0 past their closing date, 0 unread, 4 828 not opened.** Every one of the 150 states a closing date. One advert in Vienna was read by hand at 08:17:05Z: the board writes `AT` on it · 2026-12-10 -->
 <!-- witness: the sitemap's own 4 978 entries, 4 978 distinct ids; the site states no total on a page we may read · 2026-12-10 -->
 
