@@ -55,6 +55,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.pngjobseek.com"
@@ -85,6 +86,12 @@ def scrub_names(s):
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "pngjobseek", "host": "www.pngjobseek.com", "by": "terms", "clause": "§ 2.6",
+           "says": "use data mining, robots, screen scraping or other data gathering or extraction tools to gather our "
+                   "information",
+           "at": "https://www.pngjobseek.com/terms", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -95,6 +102,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

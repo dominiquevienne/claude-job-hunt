@@ -82,6 +82,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _robots                                                  # noqa: E402
 import _provenance                                              # noqa: E402
 from _withheld import withheld_a_contact                         # noqa: E402
@@ -127,6 +128,14 @@ DROP = (
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobtoday", "host": "jobtoday.com", "by": "terms", "clause": "(iii)",
+           "says": "use any “deep-link”, “robot”, “spider”, “page-scrape” or other automatic device, programme, algorithm "
+                   "or methodology, or any similar or equivalent manual process, to access, acquire, copy or monitor any "
+                   "portion of the Platform, Profiles or any User Content",
+           "note": "the sentence opens on copying «for your own commercial purposes», so its reach can be discussed; the doubt is read prudently",
+           "at": "https://jobtoday.com/us/legal/tos", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"[jobtoday] {msg}", file=sys.stderr)
     sys.exit(code)
@@ -143,6 +152,7 @@ def facet_url(host, country, city, page=1):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     """The rules, on the EXACT path — `_robots` answers for the host that replied."""
     parts = urllib.parse.urlsplit(url)
     v = _robots.allowed(parts.netloc, parts.path or "/")

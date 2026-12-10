@@ -80,6 +80,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 # front -> (country, listing path); read on 2026-09-13, one page each
@@ -149,6 +150,17 @@ def declare(r):
     return r
 
 
+REFUSED = {"board": "buscojobs", "host": "ve.buscojobs.com", "by": "terms", "clause": "§ 8",
+           "says": "Queda expresamente prohibido el uso de robots, spiders, scrapers, crawlers, scripts automatizados, o "
+                   "cualquier otro sistema, mecanismo o procedimiento automatizado para acceder, indexar, recopilar, "
+                   "extraer, descargar, almacenar o reproducir, total o parcialmente, los contenidos del Portal",
+           "means": "robots, spiders, scrapers, crawlers, automated scripts or any other automated system, mechanism or "
+                   "procedure to access, index, collect, extract, download, store or reproduce the contents of the portal, "
+                   "in whole or in part, are expressly forbidden",
+           "note": "read on the Venezuelan site only; the other countries of this card are the same publisher's and go off with it",
+           "at": "https://ve.buscojobs.com/paginas/terminos", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -170,6 +182,7 @@ def front(host):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

@@ -51,6 +51,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "999.md"
@@ -92,6 +93,18 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
+REFUSED = {"board": "999-md", "host": "999.md", "by": "terms", "clause": "the rule on users' content",
+           "says": "Fără acordul 999.md, este interzisă utilizarea (inclusiv extragerea din baza de date, colectarea, "
+                   "înregistrarea, sistematizarea, transferul, distribuirea, copierea, reproducerea) conținutului generat "
+                   "de către utilizatori […] prin orice mijloace și în orice scopuri",
+           "means": "without the agreement of 999.md, using the content its users generate is forbidden by any means and for "
+                   "any purpose, extraction from the database, collection, recording, sorting, transfer, distribution, "
+                   "copying and reproduction included",
+           "held": "only excerpts of its rules were read, so whether they set a penalty against the user is not known",
+           "note": "the clause names no robot: it names the act a sweep performs, and the doubt is read prudently",
+           "at": "https://999.md/ro/info/rules", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -102,6 +115,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

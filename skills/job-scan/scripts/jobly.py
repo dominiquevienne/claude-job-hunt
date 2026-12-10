@@ -65,6 +65,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARDS = {
@@ -104,6 +105,16 @@ ITEM_RE = re.compile(r'<div class="field__item [^"]*">([^<]*)')   # the items ar
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "jobly", "host": "www.jobly.fi", "by": "terms", "clause": "the paragraph on rights",
+           "says": "käyttää manuaalisia tai automatisoituja ohjelmistoja, koneita, algoritmejä, hakurobotteja tai "
+                   "muunlaisia teknisiä apuvälineitä (mm. ”robot-”, ”spider”, ”scraper-” ja ”offline reader-” ohjelmistot) "
+                   "tiedonhakuun",
+           "means": "without the provider's prior written consent, users have no right to use manual or automated software, "
+                   "machines, algorithms, search robots or other technical aids (robot, spider, scraper and offline reader "
+                   "software among them) to retrieve information",
+           "at": "https://www.almamedia.fi/markkinapaikkaehdot/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -115,6 +126,8 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    if parts.netloc in ("www.jobly.fi", "jobly.fi"):      # the clause is Alma Media's; CVOnline Hungary has another publisher
+        _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

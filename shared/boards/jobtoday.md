@@ -10,6 +10,27 @@
 <!-- content: measured · **48 adverts arrive per facet page and every one of the 48 names a PERSON: `company.hiringManager` is present on 48 of 48 and carries `name`, `image` and `lastOnline`, while `addressInfo.coordinates` gives `lat`/`lng` and `ghash` on 48 of 48 — and the same payload holds ZERO e-mail address and not one key matching phone, email or tel. So an expurgation rule written around contact shapes finds nothing here and would record «nothing withheld» on a board that ships a named individual, their photograph and their presence timestamp with every advert; that is the mirror of declaring a withholding nobody deposited, and it is worse, because the honest-looking output is the silent one. THE DECLARED ENUMERATOR CONTAINS NO ADVERT: `robots.txt` declares TWO sitemaps and they enumerate DIFFERENT KINDS of object — `/sitemap.xml` (63 196 B) holds 478 `<loc>` for 477 distinct and they are BLOG POSTS, while `/sitemaps/sitemap_index.xml` (4 610 B) is a real index of 32 `Positions` children split by country (us 16; gb 12; es 4). The four Spanish children total 168 921 `<loc>` for 168 854 distinct, are PAIRWISE DISJOINT (all 67 duplicates lie within files, none across them), and every one of the 168 854 has exactly three segments, begins `/es/trabajos`, and carries NO identifier — no four-digit run, no UUID. They are a cross product of 6 714 categories or employers by 1 306 cities, 8 768 484 theoretical cells at 1.9 % density. A count of `<loc>` is not a count of adverts, and here it is a count of generated landing pages. WHERE THE ADVERTS ARE: a facet page such as `/es/trabajos/madrid` (403 511 B) ships a Next.js `__NEXT_DATA__` of 173 205 B whose `feed.sections[2].items` holds 48 records of `type: job`, each keyed by `key` (48 of 48 present and distinct) and addressed by `canonicalUrl` of the form `/es/trabajo/<role>-<key>` — SINGULAR `trabajo`, one letter from the plural the facets use. NO TOTAL EXISTS ANYWHERE IN THE PAYLOAD: `pagination.pages` carries 20 entries and the page's own title states «1000+ ofertas», a FLOOR and not a count, so about 960 adverts are reachable per facet and the board's size is not established. THE SALARY IS STRUCTURED AND THE BOARD FLAGS ITS OWN VALIDITY: the field is present on 28 of 48 and `isValid` is true on 26, so `if x` would count 28; the 26 valid ones all carry `currencyCode: EUR`, both `from` and `to`, and a `period` that is MONTHLY on 14, YEARLY on 9 and HOURLY on 3 — three periods on one page, so a figure without its period means nothing — and the 2 invalid ones carry no amount at all, which is what makes honouring `isValid` cost nothing. FRESHNESS: `postedSecondsAgo` spans 73 seconds to 2 172 758 seconds, about 603 hours. METHOD: guard on each host form and each exact path in turns distinct from the retrievals, `bin/fetch-body.py` throughout, no `Crawl-delay` written so the 2 s of our own pace apply** · 2026-10-05 -->
 
 <!-- witness: none — the payload carries NO integer total; `pagination.pages` has 20 entries and the page title says «1000+ ofertas de trabajo en Madrid», which is a floor. 168 854 is the count of Spanish facet URLs in the declared sitemap and is NOT a count of adverts; 48 is the adverts on one page and 20 the reachable pages, so about 960 per facet is a reach and not an inventory · 2026-10-05 -->
+<!-- terms: forbids-automation · (iii) · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, (iii):
+
+> «use any “deep-link”, “robot”, “spider”, “page-scrape” or other automatic device, programme, algorithm or methodology, or any similar or equivalent manual process, to access, acquire, copy or monitor any portion of the Platform, Profiles or any User Content»
+
+<https://jobtoday.com/us/legal/tos>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the sentence opens on copying «for your own commercial purposes», so its reach can be discussed; the doubt is read prudently.
+
+Only the American version was read. The same text also forbids reaching the platform by any means other than the
+interface JobToday provides.
+
+**Off by default.** Until the user writes `boards.jobtoday.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobtoday.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## Measured 2026-10-05 — 48 adverts a page, each naming a person, and 168 854 sitemap URLs that are not adverts
 

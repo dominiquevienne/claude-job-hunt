@@ -9,6 +9,27 @@
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1010): the offers host links five country fronts; each front's feed calls `GET /job_opportunities?page=N&per_page=25&countryCode=CC&sort_by=start_date&sort_order=asc` (header `X-Organization: Jobandtalent`), whose `meta` states `totalCount` and `totalPages`. `jobandtalent.py list`, 02:16:02–02:16:26 UTC: ES 121 read / 121 stated (1 582 posts), GB 92 / 92 (1 758 posts), SE, US and CO 0 / 0 — the fronts themselves state 0, the board's state today. 213 adverts, 3 340 posts (one advert offers 300). `hideCompanyInfo` is now SET on 51 of 213 — the employer is withheld on those. `validThrough` earlier than `endDate` on 212 of 213. Never emitted: street, number, postal code, coordinates, hidden location, description.** Earlier: **117 adverts are stated by the board and they are 149 POSTS on the 25 read, which are two counts answering two questions: `jobs.jobandtalent.com/es/` (261 349 B) carries an HTML-ESCAPED JSON hydration payload of 97 181 escaped characters holding `csrfToken` and `defaultState`, whose `totalNumber` is 117 and `perPage` is 25 — five pages — while the 25 `jobOpportunities` records sum `vacancies_total` to 149 with one advert carrying 50. So an advert is not a post here, and neither figure may be published as the other. THE OFFERS ARE ON A THIRD HOST AND THE TWO OBVIOUS ONES ARE BOTH WRONG: `www.jobandtalent.es` and `www.jobandtalent.com` serve rules files identical except for the sitemap each declares (ES against US), and the ES one holds 120 `<loc>` of which NOT ONE is an advert or a listing — `/empresas` 65, `/noticias` 38, `/legal` 9 and `/candidatos` only 2, the second being `descarga-app`; `/empleo` and `/trabajo` both answer 404 at 19 684 B. The candidate page names «Ofertas de trabajo» and points it at `https://jobs.jobandtalent.com/es/`, a host neither rules file mentions and whose rules bind separately. AND THE QUERY-STRING RULE I MEASURED BELONGS TO THE WRONG HOST: the corporate hosts write `Disallow: /*?*` with five `Allow` exceptions in `?page=*` form, and the guard refuses `/empleo?page=2` and `/trabajo?page=2` while permitting `/emprego?page=2` — a Portuguese word in a list shipped unchanged to every country front. On the offers host none of that applies, and the advert links carry `?locale=es`, which `/*?*` would have refused. THE FIELDS, on 25 records: `salary` is non-empty on 25 and names its currency AND its period on 25 (`13.17 EUR hourly`; hourly 24, monthly 1), and `pay_rate` adds `base_salary`, `base_salary_period` and `currency_code` filled on 25 while `variable_pay` and `expenses` are empty on 25, so `if x` on `pay_rate` counts twenty-five and only the subfields decide. FOUR DATE FIELDS THAT ARE NOT THE SAME QUANTITY: `created_at` 9 distinct over 2026-09-04 to 2026-10-05; `start_date` 5 distinct; `end_date` 15 distinct reaching 2027-01-31; `valid_through` 5 distinct and STRICTLY BELOW `end_date` on 24 of 25 — so `valid_through` is a deadline to apply and `end_date` the contract's end, and treating either as the other would be wrong on nearly every advert. THE ADDRESS IS COMPLETE AND MUST NOT BE EMITTED: `geodatum` carries `street`, `street_number`, `postal_code` and `coordinates` on 25 of 25 plus `formatted_hidden_location` on 25, and `formatted_location` holds a five-digit postcode on 25 of 25 and a street number on 19. `company_name` is filled on 25 and `hide_company_info` is FALSE on 25 — the board owns a flag to conceal the employer and never sets it on this page. Zero e-mail addresses and no key matching phone, email or tel. METHOD: guard on each of the three host forms and each exact path in turns distinct from the retrievals, `bin/fetch-body.py` throughout, the 404s kept only under `--allow-refusal`, no `Crawl-delay` written anywhere so 2 s are ours** · 2026-10-05 -->
 
 <!-- witness: per front, the feed's `meta.totalCount` against the distinct ids read (ES 121 = 121, GB 92 = 92, SE/US/CO 0 = 0); posts summed apart from adverts · 2026-12-08 -->
+<!-- terms: forbids-automation · the list on content users provide · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the list on content users provide:
+
+> «uses any manual or automated means, including agents, robots, scripts or spiders to monitor or copy the J&T Platform and/or Service or the content contained therein»
+
+<https://www.jobandtalent.com/legal/terms-of-use-candidates>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the sentence stands in the list about content users provide, so its reach can be discussed; the doubt is read prudently.
+
+The British and Spanish versions, read the same day, say the same. The Colombian and Swedish versions were not read.
+Another clause forbids collecting or harvesting any information or data from Job & Talent's systems.
+
+**Off by default.** Until the user writes `boards.jobandtalent.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobandtalent.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## Measured 2026-10-05 — 117 adverts that are 149 posts, on a third host neither rules file names
 

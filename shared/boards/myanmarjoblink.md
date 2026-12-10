@@ -8,6 +8,22 @@
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`) and writes NO Crawl-delay (2 s are ours); it declares no sitemap and `/sitemap.xml` answers 404, so there is no published enumerator and the list is walked; `/find-jobs` 200, 159 415 B, **15 distinct adverts**, the pager naming 2 3 4 5 6 and **27**; server-rendered throughout — no `__NEXT_DATA__`, no `JobPosting`; the list carries title, reference, employer, salary, place, date and an excerpt, so no advert page need be fetched** · 2026-09-25 -->
 <!-- witness: 15 adverts on page 1 against a bound of 27 named by the pager — the board sits in [391, 405] if every page holds 15, and the last page's count pins it · 2026-09-25 -->
+<!-- terms: forbids-automation · the paragraph on what users agree not to do · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, the paragraph on what users agree not to do:
+
+> «Users agree not to do data mining, programmed robots, or extraction activities.»
+
+<https://www.myanmarjoblink.com/terms-services>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.myanmarjoblink.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `myanmarjoblink.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Measured 2026-09-25 18:3x UTC by the declared client, the guard on the exact
 path; the adapter exercised against the host with `--max-pages 1` (15 emitted)
