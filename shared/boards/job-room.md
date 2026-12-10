@@ -7,6 +7,30 @@
 <!-- countries: CH -->
 <!-- overlap: sozialinfo.md · 27 ads in common across 26 distinct employers; sozialinfo holds 720 read against a stated 729 (2026-09-02) and job-room's own size is not established · 2026-09-03 -->
 <!-- overlap: solique.md · 24 Solique ADS shared — **not tenants: solique documents 6 in all** — found in a 2 800-ad job-room FETCH, which is a fetched count and not either board's size, so no share is computable · 2026-09-03 -->
+<!-- terms: forbids-automation · comment in robots.txt · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in a comment of its `robots.txt`:
+
+> «Do not crawl Job Adverts»
+
+<https://api.job-room.ch/robots.txt>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the sentence is ambiguous: it stands above `Disallow: /job-search/`, a path this adapter never asks, and may only be the heading of that rule.
+
+**This one is ambiguous.** The sentence stands above `Disallow: /job-search/`, on both `www.` and `api.`. Read
+as a heading, it covers that one path, which this adapter never asks. Read as a sentence, it covers what the
+adapter does: read the adverts. The board is off like
+the others, and the warning says the sentence is ambiguous.
+
+**Off by default.** Until the user writes `boards.job-room.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobroom.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
+
 **Re-verified 2026-09-02**: a keyword search returned 50 cards on the documented route.
 
 Switzerland's **public employment service portal**, run by SECO. It carries the

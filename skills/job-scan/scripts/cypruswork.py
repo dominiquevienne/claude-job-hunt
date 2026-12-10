@@ -76,6 +76,11 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("url", "ledger_id"), "sweep": ("sitemap",)}
 
 
+# #2258: since 2026-12-10 the server refuses this client, and the list shows in an ordinary browser tab.
+TAB = ("; the rules allow this path, the server refused this client: not an empty board. The list shows in a browser tab, "
+       "https://www.cypruswork.com/jobs/ — the steps are in `shared/boards/cypruswork.md`")
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -140,7 +145,7 @@ def site_count(body):
 def cmd_sitemap(a):
     code, xml = get(SITEMAP)
     if code != 200:
-        die(f"{SITEMAP}: HTTP {code}", EXIT_PARTIAL)
+        die(f"{SITEMAP}: HTTP {code}" + (TAB if code == 403 else ""), EXIT_PARTIAL)
     raw, unmatched, rows, seen = 0, 0, [], set()
     # the <lastmod> beside each advertisement <loc>, measured this run and not
     # assumed: one distinct value is a rebuild stamp, more would be a date
@@ -205,7 +210,7 @@ def cmd_ad(a):
     if code == 404:
         die(f"{a.url}: HTTP 404", EXIT_GONE)
     if code != 200:
-        die(f"{a.url}: HTTP {code}. **A readable body is not an answer — the code decides.**")
+        die(f"{a.url}: HTTP {code}. **A readable body is not an answer — the code decides.**" + (TAB if code == 403 else ""))
     found = postings(body)
     if not found:
         why = absent_reason(body)

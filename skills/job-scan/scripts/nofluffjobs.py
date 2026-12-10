@@ -45,6 +45,7 @@ from _iso3 import alpha2
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "nofluffjobs.com"
@@ -67,6 +68,14 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "pla
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "nofluffjobs", "host": "nofluffjobs.com", "by": "terms", "clause": "§ 2 (9)",
+           "says": "Repeated or systematic downloading or re-publishing on the Internet and other telecommunications or "
+                   "computer networks of data provided by the Job Board that constitutes the database, in particular "
+                   "individual job advertisements, is prohibited.",
+           "note": "the clause names the repeated downloading, not robots",
+           "at": "https://nofluffjobs.com/static/No_Fluff_Jobs_Terms_and_Conditions.pdf", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -77,6 +86,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:

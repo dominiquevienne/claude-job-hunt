@@ -58,6 +58,7 @@ from _ldjson import one, postings
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 # #2054: {country: (host, the sitemap family its robots.txt declares, default --max-age)}
@@ -78,6 +79,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "talent-com-fr", "host": "fr.talent.com", "by": "terms", "clause": "the list of prohibited uses",
+           "says": "duplicar, reproduzir, distribuir ou divulgar qualquer parte dos Serviços em qualquer meio, incluindo, "
+                   "sem limitação, através de qualquer \"raspagem\" automatizada ou não automatizada para qualquer fim",
+           "means": "to duplicate, reproduce, distribute or disclose any part of the Services in any medium, including, "
+                   "without limitation, by any automated or non-automated \"scraping\" for any purpose",
+           "boards": {"fr.talent.com": "talent-com-fr", "sn.talent.com": "talent-com-sn"},
+           "note": "read on the Angolan edition of the terms; those of this country were not read",
+           "at": "https://ao.talent.com/terms-of-service", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -89,6 +100,7 @@ def note(msg):
 
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED, parts.netloc)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

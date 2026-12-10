@@ -142,6 +142,7 @@ SITES = {
 from _ua import UA
 from _withheld import present, withheld_a_contact
 import _cache_age
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 DEFAULT_SITE = "jobup"
@@ -257,6 +258,16 @@ def age_bound(fraicheur):
     return f"Age by page: {par_page}. {dit}"
 
 
+REFUSED = {"board": "jobup", "host": "www.jobup.ch", "by": "terms", "clause": "article 7",
+           "says": "utiliser des outils d’automatisation, des scripts, des bots ou d’autres outils pour automatiser des "
+                   "processus ou accéder aux services (sauf via les outils officiels fournis par JobCloud)",
+           "means": "users must never use automation tools, scripts, bots or other tools to automate processes or to access "
+                   "the services, except JobCloud's own official tools",
+           "boards": {"www.jobup.ch": "jobup", "www.jobs.ch": "jobs-ch"},
+           "note": "the same list in German for jobs.ch: https://www.jobs.ch/de/nutzungsbedingungen/",
+           "at": "https://www.jobup.ch/fr/conditions-utilisation/", "read": "2026-12-10"}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -293,6 +304,7 @@ def gate(url):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return
+    _refusal.stop(REFUSED, parts.netloc)
     a = robots_allowed(parts.netloc, full_path(parts))
     # An unknown is not a refusal, and `not None` is `True` for both.
     if a["allowed"] is None:
@@ -561,6 +573,7 @@ def cmd_search(a):
         note(said)
     _TAG = a.site
     site = SITES[a.site]
+    _refusal.stop(REFUSED, site["host"])       # before the rules file is read
     v = robots_verdict(site["host"])
     if not v["sweep"]:
         die(f"{site['host']}: {v['reason']}", 8 if v["sweep"] is None else 7)
@@ -846,6 +859,7 @@ def cmd_ad(a):
         if cfg["host"] == host:
             _TAG = name
             break
+    _refusal.stop(REFUSED, host)       # before the rules file is read
     v = robots_verdict(host)
     if not v["sweep"]:
         die(f"{host}: {v['reason']}", 8 if v["sweep"] is None else 7)

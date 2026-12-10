@@ -7,6 +7,27 @@
 <!-- countries: FI -->
 <!-- content: measured · rules read twice and certain (8 576 B: `User-agent: *` / `Disallow: /`, then sixteen agents named and let in with eighteen refused paths each — **`Claude-User` among them**, beside Googlebot, Bingbot, ChatGPT-User, GPTBot; `identity()` answers `claude-user`, `verdict()` sweeps under it) — and the transport answers 200 under that name: `/sitemap.xml` indexes `sitemap-jobentry.xml?p=1..92`, 200 a page, **18 298 slots holding 16 152 distinct ids** because consecutive pages overlap by 56–61 URLs when fetched seconds apart; `/tyopaikat` states «Löysimme 18 302 työpaikkaa» and pages to `?sivu=916` — «16 152 emitted, site states 18 302 — 2 150 short», the gap being the paging's; a `JobPosting` on the advertisement whose `title` is the normalised occupation, and a recruiter's address in the description's prose, withheld · 2026-09-13 18:07 UTC -->
 <!-- witness: the listing's own «Löysimme 18 302 työpaikkaa» on `/tyopaikat` (2026-09-13 18:07 UTC; the sentence's second figure, «joista 5 993 on julkaistu viimeisen …», is a week's window and is never read) beside the 16 152 distinct ids of the 92 sitemap pages — printed by `duunitori.py list` with the 2 146 repeated slots named, never merged -->
+<!-- terms: forbids-automation · «Sisällön käyttö» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Sisällön käyttö»:
+
+> «Käyttäjä ei saa tallentaa, arkistoida, skrapata tai muutoin järjestelmällisesti kopioida Palvelun sisältöä tai olennaista osaa siitä, paitsi siltä osin kuin se on teknisesti välttämätöntä Palvelun valtuutettua käyttöä varten.»
+
+In English: the user may not store, archive, scrape or otherwise systematically copy the content of the service or a substantial part of it, except as technically necessary for its authorised use.
+
+<https://duunitori.fi/compliance/kayttoehdot>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Terms of 2026-11-13. They bind every user, candidates included, and cover Duunitori Oy (FI), JobbSafari AB (SE) and
+Jobbland AS (NO).
+
+**Off by default.** Until the user writes `boards.duunitori.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `duunitori.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Shipped 2026-09-13 under #374 — Finland's first adapter, and the third
 board of the series that names an Anthropic agent to let it in.** Every

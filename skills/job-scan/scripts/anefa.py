@@ -51,6 +51,7 @@ from _robots import allowed as robots_allowed, full_path
 BASE = "https://www.lagriculture-recrute.org"
 LIST = BASE + "/rechercher/offres"
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 PER_PAGE = 20
 
@@ -71,6 +72,15 @@ TITLE_RE = re.compile(r"Retour aux offres\s+(.{5,140}?)\s+Modalités")
 # #1398 T5 lot 6: what a `search` run must produce to count as working — measured LIVE on
 # 2026-12-07 06:26Z (`search --departement 75 --pages 1`): title, url, ledger_id filled on every one of the 10 records.
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
+
+REFUSED = {"board": "anefa", "host": "www.lagriculture-recrute.org", "by": "terms", "clause": "§ 6",
+           "says": "l’ANEFA interdit le téléchargement de la totalité ou d’une partie quantitativement substantielle de "
+                   "cette base par utilisation de robots ou de tout autre procédé d’extraction automatique.",
+           "means": "ANEFA forbids downloading the whole, or a quantitatively substantial part, of this base with robots or "
+                   "any other automatic extraction process",
+           "note": "it covers the whole base or a substantial part of it, not a narrow search",
+           "at": "https://www.lagriculture-recrute.org/conditions-generales-utilisation", "read": "2026-12-10"}
 
 
 def die(msg, code=2):
@@ -94,6 +104,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could

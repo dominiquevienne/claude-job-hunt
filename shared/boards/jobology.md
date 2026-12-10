@@ -3,6 +3,9 @@
 <!-- hosts: www.clicandearth.fr, www.clicandpower.fr, www.clicandsea.fr, www.clicandsport.fr, www.clicandtour.fr, www.distrijob.fr, www.jobtransport.com, www.jobvitae.fr, www.supply-chain.fr -->
 <!-- script: jobology.py -->
 <!-- countries: FR -->
+<!-- content: measured · **a real tab, 2026-12-10 13:23:16 UTC: `www.jobvitae.fr/emploi/infirmier.aspx` states «Infirmier : 3557 emplois trouvés» and displays at least 10 adverts with their dates, without a challenge; our client gets a Cloudflare challenge there, 403 (#2258). One site of the nine was opened** · 2026-12-10 -->
+<!-- witness: the page's own «Infirmier : 3557 emplois trouvés», read in the tab · 2026-12-10 -->
+<!-- route: browser · 10 · 2026-12-10 -->
 Jobology runs **nine French sector job boards** on one platform. They share a
 URL contract, a `robots.txt` and a page structure, so one adapter reaches all
 nine — the same leverage as `taleez.md`, `flatchr.md` and `digitalrecruiters.md`,
@@ -213,3 +216,13 @@ the `robots.txt` closes, at the volume one person's job search needs.
 
 Only `jobvitae.fr` was read; the eight other sites of the network were not, and nothing is concluded about them. **Nothing is declared closed** — that is the owner's. `jobology.py search --site jobvitae.fr` will fail at the transport until the host serves the client again; the other sites are unaffected by this measurement.
 
+## The tab of 2026-12-10
+
+Our client gets a 403 since 2026-12-10 (#2258); the rules allow the path. Q40, decided on 2026-12-10, allows the browser
+route when a tab displays the list without a visible challenge, and it did at first look.
+
+**The recipe.** Open the trade's page on the site, read the cards (title, employer, place, contract, date), go on with the page's
+own pagination, open the adverts the user wants. If a challenge shows one day, stop and click nothing.
+
+- **Only `www.jobvitae.fr` was opened**, twice (13:19:54 and 13:23:16 UTC). Nothing is concluded about the eight other sites.
+- The 10 is a floor: the adverts counted from the links read, not the length of the page.

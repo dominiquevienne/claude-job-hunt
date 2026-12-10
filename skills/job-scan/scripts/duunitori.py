@@ -67,6 +67,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import count as sitemap_count, count_says, locs as sitemap_locs
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "duunitori.fi"
@@ -103,6 +104,15 @@ def declare(r):
     return r
 
 
+REFUSED = {"board": "duunitori", "host": "duunitori.fi", "by": "terms", "clause": "«Sisällön käyttö»",
+           "says": "Käyttäjä ei saa tallentaa, arkistoida, skrapata tai muutoin järjestelmällisesti kopioida Palvelun "
+                   "sisältöä tai olennaista osaa siitä, paitsi siltä osin kuin se on teknisesti välttämätöntä Palvelun "
+                   "valtuutettua käyttöä varten.",
+           "means": "the user may not store, archive, scrape or otherwise systematically copy the content of the service or "
+                   "a substantial part of it, except as technically necessary for its authorised use",
+           "at": "https://duunitori.fi/compliance/kayttoehdot", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -113,6 +123,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
