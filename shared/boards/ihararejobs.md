@@ -9,6 +9,22 @@
 <!-- countries: ZW -->
 <!-- content: measured · 6 295 advertisements in one sitemap of 6 503 `<loc>`, all distinct, all carrying the board's id; the other 208 are category pages · 2026-09-07 -->
 <!-- witness: none found — the site states no total; 6 503 is the file's own length and 6 295 is what remains once the category pages are named · 2026-09-07 -->
+<!-- terms: forbids-automation · «User Conduct» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «User Conduct»:
+
+> «You agree not to engage in any activity that may harm iHararejobs.com or its users, such as spamming, scraping, or using automated systems to access our platform.»
+
+<https://ihararejobs.com/terms_conditions_privacy/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.ihararejobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `ihararejobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **Zimbabwe's only reachable board.** The country's rank-1 answers HTTP 500, so
 without this there is nothing.

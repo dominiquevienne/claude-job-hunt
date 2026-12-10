@@ -1318,6 +1318,7 @@ address and its date are on the card):
 | `jobup.md` | article 7 |
 | `jobs-ch.md` | article 7 |
 | `job-room.md` | comment in robots.txt |
+| `ihararejobs.md` | «User Conduct» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
