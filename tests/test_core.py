@@ -11397,6 +11397,15 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         self.assertEqual([r["section"] for r in rows], ["mauritania/en"])
         self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
 
+    def test_the_mauritius_section_is_the_address_maurice_links(self):
+        """2026-12-10 (#2083): `https://africarrieres.com/maurice/en` links `/mauritius/en/emplois`. MU is not MR."""
+        B = "https://africarrieres.com/mauritius/en/emplois"
+        rows, err, seen = self._run({B: '<p>1 jobs found</p><a href="%s/agent-dinclusion-du-scholars-program">x</a>' % B,
+                                     B + "/agent-dinclusion-du-scholars-program": self._offer("Scholars Program Inclusion Agent", "2099-02-05")}, country="MU")
+        self.assertEqual(seen[0], B)
+        self.assertEqual([r["section"] for r in rows], ["mauritius/en"])
+        self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
+
 
 class ProfessionnalLinkWalksACountryPageInsideItsWindow(unittest.TestCase):
     """**`professionnallink.py`, 2026-12-07 (#1573).** A page per country, newest first, ten a
@@ -84147,7 +84156,7 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
         return ((self.HEAD if head else "") + '<div class="border-t-2 border-text">' + "".join(cards) + "</div>"
                 + "".join(self.NAV2.replace("pagina=2", f"pagina={n}") for n in nav))
 
-    def _run(self, mod, pages, country="AR"):
+    def _run(self, mod, pages, country="AR", max_age=60):
         sent = []
         def get(url):
             sent.append(url)
@@ -84156,7 +84165,7 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
         code = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             try:
-                mod.cmd_list(argparse.Namespace(country=country, limit=None), get=get, today=self.TODAY)
+                mod.cmd_list(argparse.Namespace(country=country, limit=None, max_age=max_age), get=get, today=self.TODAY)
             except SystemExit as e:
                 code = e.code or 0
         return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
@@ -84198,15 +84207,24 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
     def test_an_unknown_instance_is_refused_and_curriculum_is_never_asked(self):
         mod = self._mod()
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
-            mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None), get=lambda u: (200, ""), today=self.TODAY)
+            mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None, max_age=60), get=lambda u: (200, ""), today=self.TODAY)
         self.assertIn("unknown instance(s) ZZ", err.getvalue())
-        self.assertEqual(sorted(mod.INSTANCES), ["AR", "CR", "DO", "EC", "GT", "NI", "PE", "PY"])
+        self.assertEqual(sorted(mod.INSTANCES), ["AR", "BO", "CR", "DO", "EC", "GT", "NI", "PE", "PY", "SV"])
         spec = importlib.util.spec_from_file_location("_t1996_tt_g", os.path.join(SCRIPTS, "toptrabajos.py"))
         raw = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(raw)
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as cm:
             raw.gate(raw.BASE + "/curriculum")
         self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_an_advert_past_the_max_age_is_counted_and_not_emitted(self):
+        mod = self._mod()                                           # AR_OWN was posted on 24 nov, 15 days before TODAY
+        for country, max_age, n, old in (("SV", 15, 1, 0), ("BO", 14, 0, 1)):
+            cc = country.lower()
+            page = self._page([self.AR_OWN.replace("/ar/", f"/{cc}/"), self.MX_FEATURED], head=False)
+            code, recs, err, sent = self._run(mod, {f"{mod.BASE}/{cc}/empleos": page}, country=country, max_age=max_age)
+            self.assertEqual([r["country"] for r in recs], [country] * n)
+            self.assertIn(f"set aside: 1 of other instances (/mx/ 1), {old} posted more than {max_age} days ago, ", err)
 
     def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
         mod = self._mod()
