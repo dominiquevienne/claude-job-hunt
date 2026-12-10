@@ -20,7 +20,7 @@ GET https://ua.trud.com/             403 ×2 «Just a moment...»
 GET https://ua.trud.com/robots.txt   403
 ```
 
-## A tab meets the challenge too (bound 2)
+## A tab meets the challenge too
 
 **Tab check for #1495, 2026-12-08 12:58:2x UTC** (minute read, seconds not).
 
