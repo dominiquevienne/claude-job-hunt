@@ -1,7 +1,8 @@
 """infoPraca (#2046): `skills/job-scan/scripts/infopraca.py`. No network.
 
-`CARD`, `GROUP`, `COUNT`, `LD` and `PAGER` are VERBATIM from pages served on 2026-12-10 to Claude-User
-(`/praca` at 07:16:18Z, `/praca?pg=300` at 07:16:34Z), with three cuts: drawings the script does not
+`CARD`, `GROUP`, `COUNT`, `REGION`, `LD` and `PAGER` are VERBATIM from pages served on 2026-12-10 to
+Claude-User (`/praca` at 07:16:18Z, `/praca?pg=300` at 07:16:34Z, `/praca?rg=podlaskie` at 07:37:40Z;
+`REGION` is the region filter's entry for podlaskie), with three cuts: drawings the script does not
 read are emptied, blank lines are dropped, and `LD` keeps the first of its 10 adverts. They name no
 person, telephone or e-mail, so nothing was replaced."""
 
@@ -21,7 +22,27 @@ sys.path.insert(0, SCRIPTS)
 COUNT = """<h2 class="search-page__results-count">
             15544 oferty pracy
           </h2>"""
-PAGER = """<a class="button-group__btn" aria-label="Page 556" href="/praca?pg=556">"""
+REGION = """<a href="/praca?rg=podlaskie"
+     class="search-page__filter-dropdown-item">
+    <span class="checkbox size-sm">
+      <input type="checkbox"
+             class="checkbox__input"
+             id="provinces_filter_16"
+             name="rg"
+             value="podlaskie"
+             data-action="filter-accordion#submitFilter"
+             data-url-checked="/praca?rg=podlaskie"
+             data-url-unchecked="/praca" />
+      <span class="checkbox__control">
+        <span class="checkbox__control-icon">
+          <svg></svg>
+        </span>
+      </span>
+    </span>
+    <span class="search-page__filter-dropdown-label">podlaskie</span>
+      <span class="badge color-gray">433</span>
+  </a>"""
+PAGER = """<a class="button-group__btn" aria-label="Page 25" href="/praca?pg=25&amp;rg=podlaskie">"""
 LD = """<script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","numberOfItems":15544,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"JobPosting","title":"Projektant / Projektantka sieci elektroenergetycznych ","description":"Stanowisko: Projektant / Projektantka sieci elektroenergetycznych. Wynagrodzenie: 9000.00 - 14000.00 PLN miesięcznie. Korzyści: system premiowy, możliwość zdobycia praktyki zawodowej, udział w szkoleniach branżowych, wyjazdy integracyjne, dofinansowanie karty MultiSport, ubezpieczenie grupowe.","datePosted":"2026-11-20T07:46:38+01:00","validThrough":"2026-12-11T07:46:38+01:00","employmentType":"Pełny etat","hiringOrganization":{"@type":"Organization","name":"JAMP Elektroenergetyka Sp. z o.o. "},"jobLocation":{"@type":"Place","address":{"@type":"PostalAddress","addressLocality":"Warszawa","addressRegion":"mazowieckie","addressCountry":"PL"}},"directApply":true,"url":"https://www.infopraca.pl/praca/projektant-projektantka-sieci-elektroenergetycznych/warszawa/18337152","occupationalCategory":"Energetyka / Odnawialne źródła energii","baseSalary":{"@type":"MonetaryAmount","currency":"PLN","value":{"@type":"QuantitativeValue","minValue":"9000.0","maxValue":"14000.0","unitText":"MONTHLY"}}}}]}</script>"""
 CARD = """<article class="job-card"
      data-controller="job-card"
@@ -421,9 +442,15 @@ def card(n, title=None, place=None, updated=None, cut=None):
     return out
 
 
-def page(*cards, last=1, stated=None, ld=""):
+def page(*cards, last=1, stated=None, ld="", rg="podlaskie"):
     return (COUNT.replace("15544", str(stated if stated is not None else 15544)) + ld + "".join(cards)
-            + (PAGER.replace("556", str(last)) if last > 1 else ""))
+            + (PAGER.replace("pg=25", f"pg={last}").replace("podlaskie", rg) if last > 1 else ""))
+
+
+def home(stated=None, **counts):
+    """`/praca` as the script reads it: the total, the region filter, and cards it must not take from here."""
+    return (page(card(999), last=1, stated=sum(counts.values()) if stated is None else stated)
+            + "".join(REGION.replace("podlaskie", k).replace("433", str(n)) for k, n in counts.items()))
 
 
 class InfoPraca(unittest.TestCase):
@@ -431,16 +458,21 @@ class InfoPraca(unittest.TestCase):
     def setUp(self):
         self.m = load()
 
-    def run_list(self, bodies, served=None, **kw):
-        """`bodies`: {n: html or HTTP code}; `served`: {n: the page number that really answers}."""
+    def run_list(self, bodies, served=None, first=None, count=433, **kw):
+        """One region, podlaskie. `bodies`: {n: html or HTTP code}, or {(region, n): …} with `first` as the home page;
+        `served`: {n: the page number that really answers}."""
         sent = []
 
         def get(url):
             sent.append(url)
-            n = int(url.split("pg=")[1]) if "pg=" in url else 1
+            q = dict(kv.split("=") for kv in url.split("?")[1].split("&")) if "?" in url else {}
+            if not q:
+                body = home(podlaskie=count) if first is None else first
+                return (200, body, url) if isinstance(body, str) else (body, "", url)
+            n = int(q.get("pg", 1))
             at = (served or {}).get(n, n)
-            body = bodies.get(at, 404)
-            final = self.m.BASE + "/praca" + (f"?pg={at}" if at > 1 else "")
+            body = bodies.get((q["rg"], at), bodies.get(at, 404))
+            final = self.m.BASE + "/praca?" + (f"pg={at}&" if at > 1 else "") + "rg=" + q["rg"]
             return (200, body, final) if isinstance(body, str) else (body, "", final)
         args = argparse.Namespace(**{"max_age": 60, "pages": None, "limit": None, **kw})
         out, err, code = io.StringIO(), io.StringIO(), 0
@@ -452,7 +484,7 @@ class InfoPraca(unittest.TestCase):
         return code, [json.loads(l) for l in out.getvalue().splitlines()], err.getvalue(), sent
 
     def test_the_real_card_and_its_jobposting_read_exactly(self):
-        code, recs, err, _ = self.run_list({1: page(CARD, stated=1, ld=LD)})
+        code, recs, err, _ = self.run_list({1: page(CARD, ld=LD)}, count=1)
         self.assertEqual(recs, [{
             "source": "infopraca", "country": "PL", "ledger_id": "infopraca:18337152", "id": "18337152",
             "url": "https://www.infopraca.pl/praca/projektant-projektantka-sieci-elektroenergetycznych/warszawa/18337152",
@@ -462,17 +494,17 @@ class InfoPraca(unittest.TestCase):
             "updated": "2026-12-10", "posted": "2026-11-20", "closes": "2026-12-11"}])
         self.assertEqual(tuple(recs[0]), self.m.KEEP)
         self.assertEqual(code, 0)
-        self.assertIn("**1 emitted** over 1 page(s), 1 card(s) and 1 distinct advert(s); the site states 1;", err)
-        self.assertNotIn("never shown", err)
+        self.assertIn("**1 emitted** over 1 page(s) of 1 region(s), 1 card(s) and 1 distinct advert(s); the site states 1;", err)
+        self.assertNotIn("not met", err)
 
     def test_an_advert_without_a_jobposting_is_emitted_and_takes_no_neighbours_dates(self):
-        code, recs, err, _ = self.run_list({1: page(CARD, card(2), stated=2, ld=LD)})
+        code, recs, err, _ = self.run_list({1: page(CARD, card(2), ld=LD)}, count=2)
         self.assertEqual([(r["id"], r["posted"], r["closes"]) for r in recs],
                          [("18337152", "2026-11-20", "2026-12-11"), ("2", None, None)])
         self.assertEqual(recs[1]["employer"], "JAMP Elektroenergetyka Sp. z o.o.")
 
     def test_every_place_of_a_grouped_card_is_its_own_advert(self):
-        code, recs, err, _ = self.run_list({1: page(GROUP, stated=5)})
+        code, recs, err, _ = self.run_list({1: page(GROUP)}, count=5)
         self.assertEqual([(r["id"], r["place"], r["country"]) for r in recs], [
             ("18343438", "Niemcy, zagranica", "DE"), ("18343439", "Szczecin, zachodniopomorskie", "PL"),
             ("18343440", "Poznań, wielkopolskie", "PL"), ("18343441", "Gorzów Wielkopolski, lubuskie", "PL"),
@@ -493,84 +525,104 @@ class InfoPraca(unittest.TestCase):
             self.assertEqual(self.m.country_of(place), want, place)
         abroad = CARD.replace("Warszawa, mazowieckie", "Utrecht, zagranica")
         self.assertIn('"addressCountry":"PL"', LD)
-        code, recs, err, _ = self.run_list({1: page(abroad, stated=1, ld=LD)})
+        code, recs, err, _ = self.run_list({1: page(abroad, ld=LD)}, count=1)
         self.assertEqual((recs[0]["country"], recs[0]["posted"]), (None, "2026-11-20"))
         self.assertIn("no country established: 1;", err)
 
-    def test_the_walk_follows_the_pager_of_each_page_and_counts_repeats_once(self):
-        code, recs, err, sent = self.run_list({1: page(card(1), card(2), last=2, stated=4),
-                                               2: page(card(2), card(3), last=3, stated=4),
-                                               3: page(card(4), last=3, stated=4)})
-        self.assertEqual(sent, ["https://www.infopraca.pl/praca", "https://www.infopraca.pl/praca?pg=2",
-                                "https://www.infopraca.pl/praca?pg=3"])
-        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4"])
-        self.assertIn("1 repeat(s) of an id already read", err)
+    def test_every_region_is_walked_by_its_own_pager_and_repeats_are_counted_once(self):
+        code, recs, err, sent = self.run_list({
+            ("zagranica", 1): page(card(1), card(2), last=2, rg="zagranica"), ("zagranica", 2): page(card(2), card(3), last=3, rg="zagranica"),
+            ("zagranica", 3): page(card(4), last=3, rg="zagranica"), ("podlaskie", 1): page(card(4), card(5))},
+            first=home(zagranica=40, podlaskie=2))
+        B = "https://www.infopraca.pl/praca"
+        self.assertEqual(sent, [B, B + "?rg=zagranica", B + "?pg=2&rg=zagranica", B + "?pg=3&rg=zagranica", B + "?rg=podlaskie"])
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3", "4", "5"])
+        self.assertIn("over 4 page(s) of 2 region(s)", err)
+        self.assertIn("2 repeat(s) of an id already read", err)
         self.assertEqual(code, 0)
 
+    def test_a_pager_for_another_region_is_not_this_ones(self):
+        code, recs, err, sent = self.run_list({1: page(card(1), last=9, rg="lubelskie")})
+        self.assertEqual((code, len(sent)), (self.m.EXIT_PARTIAL, 2))
+        self.assertIn("the pager changed", err)
+
+    def test_a_region_beyond_the_window_is_said_to_be_cut(self):
+        code, recs, err, _ = self.run_list({1: page(card(1), last=2), 2: page(card(2), last=2)}, count=10001)
+        self.assertEqual((code, len(recs)), (self.m.EXIT_PARTIAL, 2))
+        self.assertIn("podlaskie: states 10001, and the site serves no list beyond 10000 cards", err)
+        code, recs, err, _ = self.run_list({1: page(card(1), last=2), 2: page(card(2), last=2)}, count=10000)
+        self.assertEqual(code, 0)
+
+    def test_regions_that_do_not_add_up_to_the_total_are_said(self):
+        code, recs, err, _ = self.run_list({1: page(card(1))}, first=home(stated=9, podlaskie=1))
+        self.assertIn("the 1 regions state 1 in sum and the whole list 9", err)
+        self.assertIn("the site states 9", err)
+        self.assertIn("8 stated advert(s) not met on the pages read", err)
+
+    def test_an_empty_region_is_not_an_unread_one(self):
+        code, recs, err, _ = self.run_list({("opolskie", 1): page(stated=0), ("podlaskie", 1): page(card(1))},
+                                           first=home(opolskie=0, podlaskie=1))
+        self.assertEqual((code, len(recs)), (0, 1))
+
     def test_a_last_page_that_redirects_to_the_one_before_is_the_end(self):
-        pages = {1: page(card(1), last=3, stated=2), 2: page(card(2), last=3, stated=2)}
+        pages = {1: page(card(1), last=3), 2: page(card(2), last=3)}
         code, recs, err, sent = self.run_list(pages, served={3: 2})
-        self.assertEqual((code, len(recs), len(sent)), (0, 2, 3))
-        self.assertIn("page 3 redirects to page 2, already read: the end of the list", err)
+        self.assertEqual((code, len(recs), len(sent)), (0, 2, 4))
+        self.assertIn("podlaskie page 3 redirects to page 2, already read: the end of this list", err)
         self.assertIn("0 repeat(s)", err)
 
     def test_a_redirect_further_back_is_not_the_end(self):
         pages = {1: page(card(1), last=4), 2: page(card(2), last=4)}
         code, recs, err, sent = self.run_list(pages, served={3: 1})
-        self.assertEqual((code, len(recs), len(sent)), (self.m.EXIT_PARTIAL, 2, 3))
-        self.assertIn("unread: 1 page(s) [3]", err)
-
-    def test_fewer_than_stated_says_so_and_names_both_totals(self):
-        code, recs, err, _ = self.run_list({1: page(card(1), last=2, stated=9), 2: page(card(2), last=2, stated=7)})
-        self.assertIn("the site states 7 (it stated 9 on page 1)", err)
-        self.assertIn("5 stated advert(s) never shown to this walk", err)
+        self.assertEqual((code, len(recs), len(sent)), (self.m.EXIT_PARTIAL, 2, 4))
+        self.assertIn("unread: 1 page(s) ['podlaskie page 3']", err)
 
     def test_no_stated_total_is_said(self):
-        code, recs, err, _ = self.run_list({1: card(1) + PAGER.replace("556", "1")})
+        code, recs, err, _ = self.run_list({1: page(card(1))}, first=REGION.replace("433", "1"))
         self.assertEqual((code, len(recs)), (0, 1))
         self.assertIn("no total is stated", err)
 
     def test_closed_old_and_undated(self):
         closed = LD.replace("2026-12-11T", "2026-12-09T")
-        code, recs, err, _ = self.run_list({1: page(CARD, stated=1, ld=closed)})
+        code, recs, err, _ = self.run_list({1: page(CARD, ld=closed)}, count=1)
         self.assertEqual(recs, [])
         self.assertIn("1 closed by their own date", err)
-        code, recs, err, _ = self.run_list({1: page(CARD, stated=1, ld=LD.replace("2026-12-11T", "2026-12-10T"))})
+        code, recs, err, _ = self.run_list({1: page(CARD, ld=LD.replace("2026-12-11T", "2026-12-10T"))}, count=1)
         self.assertEqual(len(recs), 1)      # closing today is still open
         time_tag = CARD[CARD.index('<time class="job-card__date"'):CARD.index("</time>") + 7]
         code, recs, err, _ = self.run_list({1: page(card(1, updated="2026-10-10"), card(2, updated="2026-10-11"),
-                                                    card(3, cut=time_tag), card(4, updated="2026-13-45"), stated=4)})
+                                                    card(3, cut=time_tag), card(4, updated="2026-13-45"))}, count=4)
         self.assertEqual([(r["id"], r["updated"]) for r in recs], [("2", "2026-10-11"), ("3", None), ("4", None)])
         self.assertIn("1 with no closing date and not updated since 2026-10-11", err)
         self.assertIn("emitted undated: 2;", err)
 
     def test_an_open_closing_date_keeps_an_advert_last_updated_long_ago(self):
         old = CARD.replace('datetime="2026-12-10T', 'datetime="2026-08-01T')
-        code, recs, err, _ = self.run_list({1: page(old, stated=1, ld=LD)})
+        code, recs, err, _ = self.run_list({1: page(old, ld=LD)}, count=1)
         self.assertEqual([r["updated"] for r in recs], ["2026-08-01"])
 
     def test_titles_that_are_not_jobs_are_counted_apart_and_jobs_about_them_are_kept(self):
         out = ["Przetarg nieograniczony na dostawy", "Stypendium doktoranckie", "Szukam pracy jako kierowca",
                "Modelka - czat erotyczny"]
         kept = ["Specjalista ds. przetargów", "Doradca ds. dotacji", "Szukamy kierowcy", "Opiekunka w Essex", "Grantobiorca"]
-        code, recs, err, _ = self.run_list({1: page(*[card(i + 1, title=t) for i, t in enumerate(out + kept)], stated=9)})
+        code, recs, err, _ = self.run_list({1: page(*[card(i + 1, title=t) for i, t in enumerate(out + kept)])}, count=9)
         self.assertEqual([r["title"] for r in recs], kept)
         self.assertIn("1 by title (adult), 1 by title (grant), 1 by title (looking for work), 1 by title (tender)", err)
 
     def test_an_unread_page_is_partial_named_and_passed_over(self):
         code, recs, err, sent = self.run_list({1: page(card(1), last=3), 2: 500, 3: page(card(3), last=3)})
-        self.assertEqual((code, [r["id"] for r in recs], len(sent)), (self.m.EXIT_PARTIAL, ["1", "3"], 3))
-        self.assertIn("page 2: HTTP 500, no card read; not read", err)
-        self.assertIn("unread: 1 page(s) [2]", err)
+        self.assertEqual((code, [r["id"] for r in recs], len(sent)), (self.m.EXIT_PARTIAL, ["1", "3"], 4))
+        self.assertIn("podlaskie page 2: HTTP 500, no card read; not read", err)
+        self.assertIn("unread: 1 page(s) ['podlaskie page 2']", err)
 
     def test_the_walk_stops_at_a_refusal_and_after_three_pages_in_a_row(self):
         code, recs, err, sent = self.run_list({1: page(card(1), last=9), 2: 403})
-        self.assertEqual((code, len(sent)), (self.m.EXIT_PARTIAL, 2))
-        self.assertIn("stopped at page 2 of 9: the host refuses", err)
+        self.assertEqual((code, len(sent)), (self.m.EXIT_PARTIAL, 3))
+        self.assertIn("stopped at podlaskie page 2: the host refuses", err)
         code, recs, err, sent = self.run_list({1: page(card(1), last=9), 2: 0, 3: 0, 4: 0})
-        self.assertEqual((code, len(sent)), (self.m.EXIT_PARTIAL, 4))
+        self.assertEqual((code, len(sent)), (self.m.EXIT_PARTIAL, 5))
         self.assertIn("3 pages in a row unread", err)
-        code, recs, err, sent = self.run_list({1: 403})
+        code, recs, err, sent = self.run_list({}, first=403)
         self.assertEqual((code, recs), (self.m.EXIT_REFUSED, []))
 
     def test_changed_markup_is_a_misreading_never_an_empty_board(self):
@@ -578,31 +630,29 @@ class InfoPraca(unittest.TestCase):
                        "<html></html>"):
             code, recs, err, _ = self.run_list({1: broken})
             self.assertEqual((code, recs), (self.m.EXIT_PARTIAL, []))
-            self.assertIn("a misreading, not an empty board", err)
-        self.assertEqual(self.run_list({1: 500})[0], self.m.EXIT_BROKEN)
+            self.assertIn("podlaskie page 1: HTTP 200, no card", err)
+        code, recs, err, _ = self.run_list({}, first=page(CARD))
+        self.assertEqual((code, recs), (self.m.EXIT_PARTIAL, []))
+        self.assertIn("a misreading, not an empty board", err)
+        self.assertEqual(self.run_list({}, first=500)[0], self.m.EXIT_BROKEN)
 
     def test_an_advert_linked_in_an_unknown_shape_is_named(self):
-        code, recs, err, _ = self.run_list({1: page(card(1), '<a href="/praca/spawacz/lodz/77">Spawacz</a>', stated=2)})
+        code, recs, err, _ = self.run_list({1: page(card(1), '<a href="/praca/spawacz/lodz/77">Spawacz</a>')}, count=2)
         self.assertEqual((code, len(recs)), (self.m.EXIT_PARTIAL, 1))
         self.assertIn("unread: 0 page(s), 1 advert(s)", err)
-
-    def test_a_first_page_without_its_pager_is_partial(self):
-        code, recs, err, _ = self.run_list({1: page(card(1), stated=15544)})
-        self.assertEqual((code, len(recs)), (self.m.EXIT_PARTIAL, 1))
-        self.assertIn("the pager changed", err)
 
     def test_limit_and_pages_are_said_as_stops(self):
         pages = {1: page(card(1), card(2), last=2), 2: page(card(3), last=2)}
         code, recs, err, sent = self.run_list(pages, limit=1)
-        self.assertEqual((code, len(recs), len(sent)), (0, 1, 1))
-        self.assertIn("stopped by --limit 1 on page 1, the pager names 2", err)
+        self.assertEqual((code, len(recs), len(sent)), (0, 1, 2))
+        self.assertIn("stopped by --limit 1 in podlaskie page 1", err)
         code, recs, err, sent = self.run_list(pages, pages=1)
-        self.assertEqual((code, len(recs), len(sent)), (0, 2, 1))
-        self.assertIn("stopped by --pages 1, the pager names 2", err)
+        self.assertEqual((code, len(recs), len(sent)), (0, 2, 2))
+        self.assertIn("stopped by --pages 1 in podlaskie, page 2", err)
 
     def test_a_missing_employer_is_emitted_and_counted(self):
         code, recs, err, _ = self.run_list({1: page(card(1), card(2, cut='<p class="job-card__company">JAMP Elektroenergetyka '
-                                                                        'Sp. z o.o. </p>'), stated=2)})
+                                                                        'Sp. z o.o. </p>'))}, count=2)
         self.assertIsNone(recs[1]["employer"])
         self.assertIn("emitted without title: 0, employer: 1, place: 0", err)
 
