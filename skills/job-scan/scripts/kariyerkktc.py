@@ -164,7 +164,7 @@ def cmd_list(a):
         print(json.dumps(r, ensure_ascii=False))
     when = f"the newest posting its feed knows is dated {last} ({items} in the feed)" if last else f"its feed gave no date (HTTP {code})"
     if not rows:
-        note(f"0 open today — the archive states {total if total is not None else 'no count'}; {when}. "
+        note(f"0 open today{f' among the {items} read in its feed' if items else ''} — the archive states {total if total is not None else 'no count'}; {when}. "
              "A zero is the board's state, not a failure.")
     else:
         note(f"the job archive, {page} page(s): **{len(rows)} distinct posting(s) emitted**"

@@ -160,7 +160,8 @@ def cmd_jobs(a, get=fetch, today=None):
         print(json.dumps(rec, ensure_ascii=False))
         emitted += 1
     pager = sorted(set(PAGER.findall(page)))
-    head = "0 open today (the portal's zero)" if not got else f"{emitted} open vacanc{'y' if emitted == 1 else 'ies'} emitted"
+    # `checked_run.py` takes a zero for the board's state only with the number of adverts read beside it
+    head = "0 open today (the portal's zero)" if not got else f"0 open today among the {expired} read" if expired and not emitted else f"{emitted} open vacanc{'y' if emitted == 1 else 'ies'} emitted"
     note(f"{head}. {len(got)} row(s) in the table: {expired} past their own `Expires`, {undated} without "
          f"a readable one (not emitted), {bad} unreadable"
          + (f". **The page links {len(pager)} more page(s), not read: {', '.join(pager)}**" if pager else "")

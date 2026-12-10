@@ -192,6 +192,19 @@ Then give the user the route that works right now, because there is one:
 and I'll score it and write the documents without any of this."* Never leave
 them at a dead end because a board is not configured.
 
+**Then the boards whose publisher refuses automated access in writing**, in one
+message (`shared/setup.md` 5j):
+
+```bash
+python3 "$S/_refusal.py"        # no request: the enabled boards refused in words, not answered yet
+```
+
+It prints nothing to ask about, or ONE text naming them all, each with its sentence, address
+and date. Give it whole, translated if the conversation is. The user names the boards they
+keep; never tick one for them, never advise. Write `terms_acknowledged: true` or `false` under
+each board they answered about. With no answer, or in a scan nobody attends, they stay off: no
+request, no tab, and the report names them. If it exits 1, say that the list is unknown.
+
 For each board that *is* enabled, read its adapter — `shared/boards/<board>.md`
 — **before the first browser call.** The adapter owns its config keys, the URL
 recipe, the card extraction, the description reading and the ad-URL rebuild;
@@ -220,7 +233,9 @@ this skill owns the scoring, the ledger and the reporting.
   host gone, access refused, route closed, structure changed, partial
   degradation, method stale, our own defect) and is handled as the next
   bullet says, whatever the class; 9 means the run did not happen here
-  (paced, or the browser's route). The class is a hypothesis, never a
+  (paced, or the browser's route, or «&nbsp;off&nbsp;»: the publisher refuses
+  automated access in writing and the user has not acknowledged it — the board was not
+  read, its zero is not a result, and the `disclaimers` of the report say it). The class is a hypothesis, never a
   reason to stay quiet.
   On every such exit it has ALREADY written the `board-request` report
   (`$JOB_HUNT_HOME/board-requests/<adapter>-broken-<date>.md`, or
@@ -245,6 +260,16 @@ this skill owns the scoring, the ledger and the reporting.
   the `board-request` report and prints its `REPORT` line, exactly as a
   script run does. LinkedIn's health check (`shared/boards/linkedin.md`) runs
   first; this line records its outcome.
+- **The list is older than the sweep** — the adapter exits `5`, which
+  `checked_run.py` classes `partial_degradation`. Keep the rows, and take the
+  fresh route its card gives. jobup has one: the same searches in the user's
+  Chrome (`shared/boards/jobup.md`, *When the list is stale*). Without Chrome,
+  **tell the user in the report** how old the list is, that the latest
+  advertisements of that board are missing, and that jobs.ch does not cover
+  them. This state of jobup is documented (#2102): do not file it again.
+- **A `[cache age]` line on stderr** — any adapter prints it, exit code unchanged,
+  when a page it read came from a cache more than 24 h old. Give the board's
+  name and the oldest age in the report: its latest advertisements may be missing.
 - **Adapter present but the board fails anyway** — the search page loads and
   nothing extracts, a selector no longer matches, a login wall or consent gate
   appeared, the URL recipe 404s → **skip that board, keep sweeping the others,
@@ -402,8 +427,9 @@ published the answer on the same row. #136.
 
 ### Two brands, one platform: expand the id before you compare it
 
-**`jobup.ch` and `jobs.ch` are one platform under two names, and they publish
-the same posting under the same UUID.** One adapter serves both; the ledger id
+**`jobup.ch` and `jobs.ch` are one platform under two names, and a posting that
+is on both carries the same UUID.** Neither contains the other: 59.7 % of jobup's
+advertisements were on jobs.ch on 2026-12-10 (`shared/boards/jobup.md`). One adapter serves both; the ledger id
 is `<brand>:<uuid>`, so the *same advertisement* reaches step 3 as
 
 ```
@@ -771,6 +797,31 @@ while the repository was at 1.85.1, reproduced a board failure fixed 53
 releases earlier, and **nothing in the run said which code had produced it**.
 A board failure observed on stale code is not evidence about the board. Issue
 #78.
+
+**Then the written refusals this scan crossed** — the user enabled each one
+(`boards.<board>.override_robots: true`), and the owner's rule is that they are
+told on every run, in the report and not only on stderr (2026-12-10, Q39: «&nbsp;le
+plugin doit offrir à l'utilisateur la possibilité de passer outre mais doit lui
+afficher un disclaimer&nbsp;»):
+
+```bash
+python3 "$S/checked_run.py" disclaimers --since <when this scan started, UTC>
+```
+
+**Paste its output whole, translated if the report is, never summarised**: it
+names the site, the rule refused, the date that rule was read, whose address may
+be blocked, and how to stop. It reads the runs log, so it also covers a board
+that crossed a refusal and then failed. If it exits 1, say that the crossings of
+this scan are unknown.
+
+**The same command names the boards that were enabled and NOT read** because their
+publisher refuses automated access in words, in its terms of use or in a comment of
+its `robots.txt` (`shared/setup.md` 5j), and the user has not written
+`terms_acknowledged`. Such a board may have run for months before its sentence was
+found: the user must learn here that it stopped, why, and which line would have it
+read again. Never report it as a board that found nothing. A board skipped
+because a `Disallow` refuses its route and the key is absent belongs to the
+«&nbsp;not done this run&nbsp;» block below, with the key to write.
 
 **Then the accounting, per `shared/never-fail-silently.md`.** Give the counts as
 *n of m*, never as a bare total: searches run of searches planned, descriptions

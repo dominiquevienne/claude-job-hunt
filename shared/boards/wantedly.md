@@ -5,6 +5,7 @@
 <!-- hosts: www.wantedly.com -->
 <!-- script: none -->
 <!-- countries: JP -->
+<!-- terms-read: forbids-automation · https://service-terms.wantedly.com/user_terms/ja_JP · 2026-12-10 -->
 <!-- content: measured · **`/projects` (200, 03:10:59 UTC, `bin/fetch-body.py`) lists 10 adverts a page under «187,702件の募集を掲載中», with a written pager; sorted by recency, pages 1 and 2 are in descending date order and share 0 ids. The total counts adverts posted, not adverts proven open** · 2026-12-10 -->
 <!-- witness: the site's own total, which moves between pages: 187 702, then 189 370 and 191 376 on the recency sort · 2026-12-10 -->
 
@@ -27,6 +28,20 @@ window.
 - **An advert names team members. They are never emitted.**
 - `/projects/*/show_supplement.js` is refused in writing. The GraphQL gateway is not used.
 - `/projects.xml`, linked in September, answered 404.
+
+**No script: the terms of use forbid what a sweep does with the adverts.** `service-terms.wantedly.com/user_terms/ja_JP`
+(200, read 2026-12-10 13:27:56 UTC) lists two prohibited acts side by side:
+
+> «本サービスまたはその一部のコンテンツを、機械学習モデルまたは AI モデルに取り込む行為»
+
+(feeding the service or part of its content into a machine-learning or AI model), and crawling or scraping by an
+automated system, «AI またはエージェント型 AI 等を含みます» (AI and agentic AI included), without prior consent, **except**
+crawling «robots.txt ファイルに定める範囲においてのみ» (only within the range its `robots.txt` sets). *The reading*
+(`shared/reading-terms.md`): the second clause would let the list be read, since `robots.txt` leaves it open. The first
+has no exception, and scoring an advert is handing it to a model. A reading that gets round that is strained, so the
+answer is the restrictive one. **The terms were read too late:** an adapter had been written and the list read for it; it was withdrawn before any
+merge, and no advert is read since. Opening it needs the publisher's written consent or a decision by the owner of
+this repository.
 
 **Ticket:** #2095 (adapter).
 

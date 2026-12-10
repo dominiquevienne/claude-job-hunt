@@ -1,0 +1,25 @@
+# Board measurement — WorkInNonProfits.ca (`workinnonprofits.ca`, Canada): non-profit jobs — **216 stated and read in a real tab, 20 a page**
+
+<!-- verified: 2026-12-10 -->
+
+<!-- hosts: workinnonprofits.ca -->
+<!-- script: none -->
+<!-- countries: CA -->
+<!-- content: measured · **a real tab, 08:30:05 UTC: the search page's own button «find matching jobs» leads to `/jobs/list?page=1`, «216 matching jobs», 20 adverts and a numbered pager** · 2026-12-10 -->
+<!-- witness: the site's own 216, the same on the search page and on the list · 2026-12-10 -->
+<!-- route: browser · 216 · 2026-12-10 -->
+
+**What it is:** A Canadian non-profit board, in no card and no issue before.
+
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-10, the guard on each path first.
+
+**The recipe.** Open `/jobs/search`, choose the filters, click «find matching jobs», read the cards, follow the pager.
+
+**Traps:**
+- Over plain HTTP the list was not in the HTML read. The host declares a feed and a sitemap, not read: that may be a plainer route.
+- **Volunteer jobs have their own search**: only the paid ones are read.
+- Calls for proposals (RFP) and summer student posts are types of their own: count them apart.
+
+**Ticket:** #2223 (adapter).
+
+**Never:** an account, a CV or a job-seeker section, a contact.

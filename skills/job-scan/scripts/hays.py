@@ -57,6 +57,7 @@ BASE = "https://www.hays.fr"
 SITEMAP = BASE + "/sitemap/fr-FR/job-sitemap.xml"
 from _pace import Pace
 from _ua import UA, browser_fallback
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 # **A `<loc>` can be wrapped in CDATA**, and this one is:
@@ -97,6 +98,13 @@ def use_board(host):
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "hays-fr", "host": "www.hays.fr", "by": "terms", "clause": "«Droits de propriété intellectuelle»",
+           "says": "Tout cadrage, collecte, aspiration ou autre manipulation du contenu de ce Site est interdit.",
+           "means": "any framing, collecting, harvesting or other handling of the content of this site is forbidden",
+           "note": "the clause names the collecting, not robots",
+           "at": "https://www.hays.fr/legal/conditions-generales-utilisation/", "read": "2026-12-10"}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -117,6 +125,8 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    if (parts.hostname or "").endswith("hays.fr"):       # the clause is the French site's; `www.hays.es` is another text, not read
+        _refusal.stop(REFUSED)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could
@@ -162,8 +172,8 @@ def pace_for(host, own=0.0):
 
 
 def get(url, gone_is_ok=False, retries=2):
+    _robots_gate(url, 'hays')           # first: the pacer reads the rules file too (#2273)
     pace_for(urllib.parse.urlsplit(url).netloc, own=0.5).wait()
-    _robots_gate(url, 'hays')
     p = urllib.parse.urlsplit(url)
     safe = urllib.parse.urlunsplit(
         (p.scheme, p.netloc, urllib.parse.quote(p.path, safe="/%"),

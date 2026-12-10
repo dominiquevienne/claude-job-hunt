@@ -11,6 +11,10 @@
 <!-- witness: none — no count is stated anywhere, which the 2026-09-18 line already said. *What IS established is that the two enumerators NEST: all 30 front cards are in the sitemap, difference empty, so the sitemap is a genuine superset and not a partly disjoint second view.* So the 1 304 is the adapter's own extraction with nothing corroborating it, and the 15 open on 2026-11-09 is a reading of the front page and not of the board · 2026-11-09 -->
 <!-- witness: none — the front states no count · 2026-09-18 -->
 
+**2026-12-10 (#2166) — `timorwork.py listing` no longer emits a vacancy past its deadline.** The
+front keeps them among its 30 cards; they are counted and set aside, the last day itself still open.
+Live run 08:19:56Z: 30 cards, 21 past, 9 emitted.
+
 **Found by the Timor-Leste search of #612 (a country never searched),
 measured 2026-09-18 06:33–06:36 UTC by the declared client, the guard on the
 exact path first, `bin/fetch-body.py`, two reads.** The method is written

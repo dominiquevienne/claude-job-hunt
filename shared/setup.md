@@ -1216,7 +1216,8 @@ the user's — for that board, in their own workspace, in their own name.*
 2. **That the key exists** — `boards.<board>.override_robots: true` — and
    what it does: the run reads the refused route anyway, says so on every
    run (the banner of `shared/robots-policy.md`, what is crossed before what
-   it costs), one request at a time, and stops on the first block.
+   it costs), repeats it in the report of every scan that crosses the
+   refusal, one request at a time, and stops on the first block.
 3. **That the user sets it in their own name** — the address that gets
    blocked is theirs; the act contradicts the site's rules file, and they
    answer for it. **The flow does not recommend it, does not pre-tick it,
@@ -1278,7 +1279,45 @@ card to carry it is `trabajopolis.md` (clause V.2, read 2026-09-14). A
 `terms:` line means the site's own conditions of use forbid access
 «&nbsp;mediante bots, arañas o cualquier medio automático&nbsp;» — by bots,
 spiders or any automatic means — while its `robots.txt` leaves the route
-open: the refusal is written, only somewhere else.
+open: the refusal is written, only somewhere else. Since 2026-12-10 (#2273) the same line is
+written when the sentence stands in a **comment** of `robots.txt`, which no
+directive repeats and `allowed()` cannot see.
+
+**The boards it covers, with the clause to quote** (the sentence itself, its
+address and its date are on the card):
+
+| Card | Clause |
+| :-- | :-- |
+| `trabajopolis.md` | clause V.2 |
+| `subito.md` | comment in robots.txt |
+| `willhaben-jobs.md` | comment in robots.txt |
+| `elempleo.md` | comment in robots.txt |
+| `trademe-jobs.md` | § 3.3 |
+| `infostud-rs.md` | «Smernice», the list of what is not allowed |
+| `nofluffjobs.md` | § 2 (9) |
+| `talent-com-fr.md` | the list of prohibited uses |
+| `talent-com-sn.md` | the list of prohibited uses |
+| `duunitori.md` | «Sisällön käyttö» |
+| `arbeidsplassen.md` | «Vilkår og retningslinjer» |
+| `rabota-md.md` | the section on unauthorised automated collection, a) |
+| `jobfind-gr.md` | § 4.2 (ε) |
+| `gulftalent.md` | «Terms» |
+| `nationalevacaturebank.md` | the rules of conduct of DPG Media |
+| `hellowork.md` | § 9.2 |
+| `jobijoba-fr.md` | § 8.2 |
+| `wttj.md` | § 10 |
+| `letudiant-fr.md` | § 6 |
+| `lesjeudis.md` | § 6.3 |
+| `jooble-fr.md` | § 4 m) |
+| `roberthalf-fr.md` | § 5 (f) |
+| `sozialinfo.md` | § 2 |
+| `swatchgroup.md` | § 4.2 |
+| `swissdevjobs.md` | § 1.26 |
+| `hays-fr.md` | «Droits de propriété intellectuelle» |
+| `anefa.md` | § 6 |
+| `jobup.md` | article 7 |
+| `jobs-ch.md` | article 7 |
+| `job-room.md` | comment in robots.txt |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
@@ -1287,38 +1326,62 @@ route, with a disclaimer to the user at the moment they subscribe to the
 board. The same form as 5h: a line the user writes in their own name, never
 set by the flow, never on by default.*
 
+**And for the boards that have a script, the owner's decision of 2026-12-10**
+(#2273), asked to choose between keeping these boards off for good, off until the
+user accepts in writing and then read as before, or on: «&nbsp;B&nbsp;», the second.
+Their publishers forbid automated access in writing, and the sentence was found after
+the adapter had shipped.
+
 **What the flow says, in this order, and nothing it does not:**
 
-1. **What the terms forbid** — the clause quoted from the card, with the
-   date it was read: *«&nbsp;`trabajopolis.bo`'s terms of use, clause V.2
-   (read 2026-09-14), forbid access by bots, spiders or any automatic means;
-   its `robots.txt` does not refuse the list&nbsp;»*.
-2. **Where the reading happens** — **in the user's own browser**, from a
-   tab the plugin drives, under the user's own account and address; the
-   plugin never sends a request of its own to a route the terms forbid.
-3. **Whose responsibility it is** — **the user's**. The plugin states the
+1. **What the terms forbid** — the sentence, its clause, its address and the date
+   it was read, as the card gives them: *«&nbsp;`trabajopolis.bo`'s terms of use,
+   clause V.2 (read 2026-09-14), forbid access by bots, spiders or any automatic
+   means; its `robots.txt` does not refuse the list&nbsp;»*. When the card says the
+   sentence is ambiguous or narrower than its neighbours, that is said too.
+2. **That the refusal stands.** The user's answer does not lift it: they go past it
+   in their own name.
+3. **Where the reading happens** — by the board's own script, as before, from the
+   user's address; for a card without a script (`trabajopolis.md`), **in the user's
+   own browser**, from a tab the plugin drives. **A tab that Claude drives is
+   automation too.**
+4. **Whose responsibility it is** — **the user's**. The plugin states the
    clause and the fact; it does not assess a risk, does not recommend, does
    not pre-tick, does not set the key. **This is a disclaimer, not a risk
    assessment** — the owner's words on hh (#337, «&nbsp;ce n'est pas de notre
    ressort&nbsp;») apply here too.
 
+**One message for all of them.** Before enabling boards, run
+`python3 "$S/_refusal.py" <board> <board>…`; before a scan, `python3 "$S/_refusal.py"`
+(`$S`: `skills/job-scan/scripts`). It sends nothing, reads the config, and prints one text
+with every enabled board the user has not answered about. Show it whole, in the user's
+language, and let them name the boards they keep.
+
 **Three answers, no default:** the user writes
 `boards.<board>.terms_acknowledged: true` in `config.yml` themselves (or
-asks the flow to write exactly that line after saying yes), leaves the
-board off, or decides later — a refusal is a hard off, never raised again
-for that board. **Absent or false, the board is skipped and the skip says
-why** (`never-fail-silently.md`), naming the clause and the key.
+asks the flow to write exactly that line after saying yes); refuses, and the line is
+`false`, never raised again for that board; or does not answer, and the board
+stays off. **Absent or false, the board is skipped and the skip says
+why** (`never-fail-silently.md`), naming the clause and the key. A board its script
+declares `held` stays off whatever the line says, and the message gives the reason:
+it is told, not offered.
 
 ```yaml
 boards:
-  trabajopolis:
+  jobup:
     enabled: true
     terms_acknowledged: true    # the user's line, in the user's name — absent or false → skipped, with the clause and this key named
 ```
 
-**What 5j is not:** a way to read the board without a browser (the route
-stays a browser route — the site's challenge is never defeated and nobody
-is asked to defeat it), a licence to be expensive, or a reading of
+**Without the line the script sends nothing to that host, not even for `robots.txt`**
+(`_refusal.py`), no tab is opened on it either, and the scan report names the board as
+not read. A user who had the board enabled keeps `enabled: true`: the board stops, they
+are told at their next scan, and it is never a silent zero. **With it, the script
+runs exactly as before**, its `robots.txt` guard included, and quotes the clause in the
+report of each scan.
+
+**What 5j is not:** a way past a site's challenge (it is never defeated and nobody
+is asked to defeat it; a browser route stays one), a licence to be expensive, or a reading of
 `robots.txt` — a `Disallow` in the rules is 5h's matter and is honoured by
 every route; 5j is about a refusal written in the conditions of use. **The
 guard `ACardThatDeclaresForbiddingTermsIsSaidToTheUserAtEnabling` reddens

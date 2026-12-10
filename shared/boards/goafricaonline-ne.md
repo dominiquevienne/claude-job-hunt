@@ -29,7 +29,7 @@ the live share is the next measure.
 
 `goafrica.py jobs --country ne` reads the list newest first and each advert's own `JobPosting`.
 It emits an advert only while its `validThrough` is today or later; an advert with no deadline is
-counted and not emitted. **It does not stop at the first expired advert**, because the list is
+emitted up to 60 days after its posting (`--max-age N`), and counted past that. **It does not stop at the first expired advert**, because the list is
 ordered by posting date and not by deadline (`job-20149`, newer, closed on 18 May; `job-20146`,
 older, on 23 May): it stopped (until 2026-12-09, see below) after 10 expired adverts in a row, a declared bound. On 2026-12-08 the
 section had nothing open, and the run says so and exits 0, as `kariyerkktc.py` does.

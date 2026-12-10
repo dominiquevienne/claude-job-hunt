@@ -88,3 +88,22 @@ day showed that rule losing open adverts behind runs of expired ones (Guinea: 76
 rule stopped at 14). **The walk now stops at the first list card whose «Posté le» is more than
 180 days old** (`--days N` widens it). Remeasured under it, `goafrica.py jobs --country ga`,
 17:06:52–17:07:04Z, exit 0: 0 open today — the first advert of the list (newest first), job-21039, posted 2026-07-14, closing None. A zero is the section's state, not a failure. The list states 24 résultats (every date); 1 list page(s), 5 advert page(s) read: 0 expired, 5 without a deadline (not emitted), 0 unreadable; stopped: the first card posted before 2026-06-12 (job-17919, 2026-03-18), a window of 180 days.
+
+## Adverts without a deadline are emitted up to 60 days, 2026-12-10 (#2051)
+
+Until 2026-12-10 an advert that writes no deadline was never emitted. It now is, when posted at most
+60 days ago (`--max-age N`), with `closes: null`. **Over the eleven sections shipped before that day,
+this adds 38 adverts: 132 emitted instead of 94.** One run per section, 2026-12-10 07:48:44–08:11:48Z, each exit 0:
+
+| Section | Open, emitted | Of which without a deadline (new) |
+| :-- | --: | --: |
+| Benin (`bj`) | 41 | **35** |
+| Togo (`tg`) | 4 | 2 |
+| Guinea (`gn`) | 77 | 1 |
+| Mali (`ml`) | 5 | 0 |
+| Burkina Faso (`bf`) | 3 | 0 |
+| Cameroon (`cm`) | 2 | 0 |
+| Niger, Gabon, Congo, Djibouti, Burundi | 0 | 0 |
+
+**Whether those 38 are still open is not established:** the advert gives no date, and 60 days is our limit, not
+the site's. Senegal was shipped under this rule and is on its own card.

@@ -1,6 +1,6 @@
 # Board measurement — Work Link (`www.worklinkcy.com`, Northern Cyprus): **a CLAMPED pager of 12 and a FEED of 20 overlapping in four — and their union is exactly the 28 the board states.** A currency on an amount that does not exist, and two sources whose dates disagree by five months. Adapter `worklinkcy.py` (#722)
 
-<!-- verified: 2026-10-01 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.worklinkcy.com -->
 <!-- script: worklinkcy.py -->
@@ -11,6 +11,13 @@
 
 <!-- content: measured · **`/tr/jobs` (200, 357 323 B, md5 bd546ef2f6ab / 1faa6d672fd0 — a rendered element moves) lists ads as `/tr/jobs/<slug>` (10 distinct on the first page), a pager `?page=2`, `?page=3`, and a feed `/tr/feed/jobs`; no count stated, no JobPosting; `_robots.allowed('www.worklinkcy.com','/tr/jobs')` → open, certain** · 2026-09-18 -->
 <!-- witness: none — the list states no count · 2026-09-18 -->
+
+**2026-12-10 (#2163): the site was redone.** Addresses lost their language (`/jobs/<slug>`, `/jobs?page=N`,
+`/feed/jobs`) and the pager, clamped on 2026-10-01, now advances. Live run at 08:20Z: 32 adverts over 3 pages,
+the 32 the board states; the feed's 20 are all among them. 17 adverts still carry two dates that differ.
+**Closed adverts are set aside since 2026-12-10 (#2163): 2 emitted of 32, 30 past their own `validThrough`** (live, 13:03Z).
+That date is the day of publication plus 45 on 30 of the 32: the site fills it in, and the page never shows it. The
+choice matters little: 28 of the 30 were also posted more than 60 days before. `--max-age` is for adverts without the date.
 
 ## Adapter delivered 2026-10-01 — and this closes a form met three times in three days
 

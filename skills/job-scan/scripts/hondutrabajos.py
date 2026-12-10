@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """HonduTrabajos (`www.hondutrabajos.com`, Honduras) — the list paged at the root, «+4,017 ofertas laborales activas» printed beside every walk; the ad page's own JobPosting; the recruiter's address in the prose withheld. Issue #438.
 
-  hondutrabajos.py list [--pages N | --all] [--limit N]
+  hondutrabajos.py list [--pages N | --all] [--limit N] [--max-age DAYS]
   hondutrabajos.py ad --url <https://www.hondutrabajos.com/empleo/<slug>-<key>>
 
 THE ROUTE IS THE ROOT, PAGED. `/?page=<p>` serves twelve `div.job-card`
@@ -23,6 +23,16 @@ list's own «+N ofertas laborales activas»** — the number the pager
 agrees with (335 pages of 12); the «818» of the day before was the stat
 box, which now shows the same 4 017; the banner's «Más de 115» is a
 lower bound written by hand and is printed, not compared.
+
+THE CARD'S LINK LOST ITS `title` ATTRIBUTE (read 2026-12-10), and this reader asked for it:
+every card was dropped and a page of twelve read as zero. The title is now the link's own
+text. A page that states ads and yields no card is a fault, never a zero.
+
+AGE. The list carries no closing date, only «hace N días», and it goes back eleven months
+(its last page, 2026-12-10). An ad older than `--max-age` days (60; the phrase counted at its
+oldest: «hace 2 meses» is 89) is set aside and counted; the list is newest first, so the walk
+stops at the first page wholly older. `--max-age 0` keeps everything. The count compared with
+the site's is what was READ, not what was emitted. The closing date is on the ad page.
 
 THE AD PAGE carries a `JobPosting` in JSON-LD (title, description,
 datePosted, validThrough, employmentType, hiringOrganization,
@@ -58,7 +68,7 @@ PAGE_SIZE = 12
 DEFAULT_PAGES = 10
 AD_RE = re.compile(r"^https?://www\.hondutrabajos\.com/empleo/([^/?#]+)$")
 CARD_RE = re.compile(r'<div\s+class="job-card[^"]*"(.*?)toggleSave\((\d+)\)', re.S)
-LINK_RE = re.compile(r'<a href="(https://www\.hondutrabajos\.com/empleo/([^"]+))"[^>]*title="([^"]*)"')
+LINK_RE = re.compile(r'<h3\b.*?<a href="(https://www\.hondutrabajos\.com/empleo/([^"]+))"[^>]*>(.*?)</a>', re.S)
 EMP_RE = re.compile(r'<a href="https://www\.hondutrabajos\.com/empresa/[^"]+"[^>]*>\s*(.*?)\s*</a>', re.S)
 LOC_RE = re.compile(r'<span class="truncate">(.*?)</span>', re.S)
 MODE_RE = re.compile(r'hidden sm:inline">\s*(Remoto|Oficina|Híbrido|Hibrido|Presencial)\s*<', re.S)
@@ -72,6 +82,10 @@ LD_RE = re.compile(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', re.S)
 EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = _withheld.phone(r"\+?\d[\d\s().-]{6,}\d")
 TECH = {"UBICACIÓN EXACTA": "location", "CONTRATO": "contract", "MODALIDAD": "modality", "VACANTES": "positions", "EXPERIENCIA": "experience", "REQUISITOS ADICIONALES": "requirements"}
+
+AGE_RE = re.compile(r"hace\s+(\d+)\s+(segundo|minuto|hora|día|dia|semana|mes|año)", re.I)
+UNIT_DAYS = {"segundo": 0, "minuto": 0, "hora": 0, "día": 1, "dia": 1, "semana": 7, "mes": 30, "año": 365}
+MAX_AGE = 60
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -154,6 +168,15 @@ def num(s):
     return int(re.sub(r"[^\d]", "", s or "") or 0)
 
 
+def age_days(phrase):
+    """«hace N <unidad>» at its OLDEST, in days — «hace 1 semana» 13, «hace 2 meses» 89; None when the phrase is not one of these."""
+    m = AGE_RE.search(phrase or "")
+    if not m:
+        return None
+    unit = UNIT_DAYS[m.group(2).lower()]
+    return int(m.group(1)) * unit + max(unit - 1, 0)
+
+
 def stated(body):
     m = STATED_RE.search(body or "")
     return num(m.group(1)) if m else None
@@ -190,7 +213,10 @@ def cmd_list(a):
     if a.pages is not None and a.pages < 1:
         die("--pages must be at least 1 (or use --all).")
     limit_pages = None if a.all else (a.pages or DEFAULT_PAGES)
-    seen, emitted, page, site, last, banner, dups = set(), 0, 0, None, None, None, 0
+    seen, emitted, page, site, last, banner, dups, old = set(), 0, 0, None, None, None, 0, 0
+
+    def tally():
+        return f"{th(len(seen))} read over {page} page(s), {th(old)} set aside as older than {a.max_age} days, {th(emitted)} emitted"
     while True:
         page += 1
         url = f"{BASE}/" + (f"?page={page}" if page > 1 else "")
@@ -204,31 +230,43 @@ def cmd_list(a):
             last = last_page(body)
             b = BANNER_RE.search(body)
             banner = num(b.group(1)) if b else None
-            note(f"site states {th(site)} active ads; pager's last page {last} ({PAGE_SIZE} a page); banner «Más de {th(banner) if banner else '?'} vacantes activas» — a hand-written floor, not compared.")
+            note(f"site states {th(site)} active ads; pager's last page {last} ({PAGE_SIZE} a page)"
+                 + (f"; banner «Más de {th(banner)} vacantes activas» — a hand-written floor, not compared." if banner else "."))
         rows = cards(body)
-        new = 0
+        if page == 1 and site and not rows:
+            die(f"{url}: the page states {th(site)} active ads and carries no card this reader knows ({len(body)} characters) — the markup changed, not an empty board.", EXIT_PARTIAL)
+        new = fresh = 0
         for r in rows:
             if r["key"] in seen:
                 dups += 1   # a live list shifts under a long walk: a key seen twice is counted once, and the tally says how many
                 continue
             seen.add(r["key"])
+            new += 1
+            age = age_days(r["posted_relative"])
+            if a.max_age and age is not None and age > a.max_age:
+                old += 1
+                continue
+            fresh += 1
             print(json.dumps(declare(r), ensure_ascii=False))
             emitted += 1
-            new += 1
             if a.limit and emitted >= a.limit:
                 break
         if a.limit and emitted >= a.limit:
-            note(f"{th(emitted)} emitted over {page} page(s), site states {th(site)} — walk bounded by request (--limit), not compared.")
+            note(f"{tally()}; site states {th(site)} — walk bounded by request (--limit), not compared.")
             return
-        if not rows or new == 0 or emitted >= site or (last and page >= last):
+        if not rows or new == 0 or len(seen) >= site or (last and page >= last):
             break
-        if limit_pages is not None and page >= limit_pages:
-            note(f"{th(emitted)} emitted over {page} page(s), site states {th(site)} — walk bounded by request (--pages {limit_pages}; --all walks to the count), not compared.")
+        if not fresh:
+            note(f"{tally()}; site states {th(site)} — stopped at the first page wholly older than that, the list being newest first; not compared (--max-age 0 --all walks to the count).")
             return
-    if emitted == site:
-        note(f"{th(emitted)} emitted over {page} page(s), site states {th(site)} — equal.")
+        if limit_pages is not None and page >= limit_pages:
+            note(f"{tally()}; site states {th(site)} — walk bounded by request (--pages {limit_pages}; --all walks to the count), not compared.")
+            return
+    read = len(seen)
+    if read == site:
+        note(f"{tally()}; site states {th(site)} — equal.")
     else:
-        note(f"{th(emitted)} emitted over {page} page(s), site states {th(site)} — {th(abs(site - emitted))} {'short' if emitted < site else 'over'}"
+        note(f"{tally()}; site states {th(site)} — {th(abs(site - read))} {'short' if read < site else 'over'}"
              f"{f' ({dups} key(s) seen twice across pages: the list moved under the walk)' if dups else ''}.")
         sys.exit(EXIT_PARTIAL)
 
@@ -283,6 +321,7 @@ def main():
     g.add_argument("--pages", type=int, default=None, help=f"pages to read (default {DEFAULT_PAGES}, bounded and said so)")
     g.add_argument("--all", action="store_true", help="walk to the count the site states, and compare")
     l.add_argument("--limit", type=int, default=0, help="stop after N rows (bounded, not compared)")
+    l.add_argument("--max-age", type=int, default=MAX_AGE, metavar="DAYS", help=f"set aside ads posted longer ago than this, counted (default {MAX_AGE}; 0 keeps all)")
     l.set_defaults(fn=cmd_list)
     d = sub.add_parser("ad", help="one ad by its public URL")
     d.add_argument("--url", required=True)

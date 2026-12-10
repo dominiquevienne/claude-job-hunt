@@ -11,6 +11,22 @@
 <!-- content: measured · **read 2026-10-06: `/annunci-italia/vendita/offerte-lavoro/` answers 200 with 347 378 B (md5 `708509b70d60`)** and is the richest Italian listing of this tranche: a Next.js `__NEXT_DATA__`, **42 `<article>` elements**, and — the part that matters — **a total of 42 172 STATED IN THE PAYLOAD ITSELF, which is a witness that is not our extraction.** *A board that states its own count is the case this repository keeps asking for and rarely gets.* Rules `state: read`, `certain: True` on both host forms, no refusal naming us, **no `Crawl-delay`**, so the 2 s of our own pace apply. What is NOT established: whether 42 172 counts employment adverts or the whole classifieds section, the pagination, and the advert shape — **so 42 172 is recorded as the host's statement and never as a count of jobs** · 2026-10-06 -->
 <!-- witness: 42 306 stated by the host for the employment section, and **ATTRIBUTED** — the reserve this card carried («whether it counts the employment section or the whole site is the first thing to establish, and until then it bounds nothing») is LIFTED. *The discriminant is a SECOND section: `offerte-lavoro` answers `total` 42 306 with `totalPages` 1 411, `informatica` answers 298 478 with 9 950 — so `total` TRACKS THE QUERY and counts the section interrogated, not the site.* **And the host's own two fields check each other: 42 306 / 1 411 = 29.98 and 298 478 / 9 950 = 30.00, the same 30 per page on both** — a consistency that belongs to the host and not to our extraction. **The figure MOVES: this card recorded 42 172 this morning and the same key reads 42 306 at 17:26 UTC, +134 in a few hours** — so it is a reading with an hour and never a board size · 2026-10-06 -->
 <!-- witness: the payload's own stated total, 42 172 — **not our extraction, and not yet attributed**: whether it counts the employment section or the whole site is the first thing to establish, and until then it bounds nothing · 2026-10-06 -->
+<!-- terms: forbids-automation · comment in robots.txt · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in a comment of its `robots.txt`:
+
+> «It is expressively forbidden to use search robots or other automatic methods to access Subito.it. Only if Subito.it has given such permission can be accepted.»
+
+<https://www.subito.it/robots.txt>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.subito.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `subito.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 ## The pagination is closed to everyone — measured 2026-12-07 (#1452)
 

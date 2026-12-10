@@ -99,3 +99,5 @@ bytes of HTML to a browser identity — **that has not been re-verified here,
 and checking it would mean presenting a second identity after a first
 verdict**, which the policy forbids. *The fact stands consigned and unchecked,
 which is the honest state.*
+
+**Cache, 2026-12-10:** both sitemaps came from the origin; 5 of 15 advertisement pages were 24.0 to 24.3 h old. No stale list established.

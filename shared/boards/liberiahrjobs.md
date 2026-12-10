@@ -41,3 +41,8 @@ at 132 reads instead of 615, and it is the repository's convention for a window.
 candidate pages, and contacts. **Not covered:** an advert still open whose `lastmod` is older than
 the window. The site states no open count, so the run's line names what it read and set aside.
 
+## Repaired after the health check (2026-12-10)
+
+The JSON-LD writes its text escaped («Legal &#038; Regulatory», «PSD Liberia (M/W) &#8211; …»), and
+5 of 15 rows carried the entities as they stood (#2233). Title, employer and place are now decoded:
+0 of 15 on the run of 2026-12-10.

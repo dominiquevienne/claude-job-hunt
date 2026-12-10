@@ -14,8 +14,8 @@ token `claude-user` (ClaudeBot is refused by its own group, which does not bind 
 
 **The walk (since 2026-12-09):** the list's cards newest first, each advert's own page read for
 its `validThrough`, **stopping at the first card whose «Posté le» is more than 180 days old**
-(`--days N` widens it). Only open adverts are emitted; an advert without a deadline is counted,
-not emitted. «586 résultats» counts every advert ever posted, so it is not a count of open ones.
+(`--days N` widens it). Only open adverts are emitted; an advert without a deadline is
+emitted up to 60 days after its posting (`--max-age N`), and counted past that. «586 résultats» counts every advert ever posted, so it is not a count of open ones.
 
 **The full walk, and why the window replaced the old bound.** With no bound at all (15:32:46–15:53:59Z),
 the walk read 585 advert pages and found **76 open**, where the old rule (stop after 10 expired in

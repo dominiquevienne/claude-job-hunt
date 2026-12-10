@@ -35,8 +35,8 @@ the filter dropped — never a total it did not read.
 **The page keeps closed posts**, and that is the department's filing: on 2026-09-22 the page lists
 three, **one open** (2026-10-03) and two whose deadline passed (2026-07-06, 2026-03-31). *The
 reading of 2026-09-18 found two, both closed, and this issue was opened on that — «rien d'ouvert le
-18.09». A month with nothing open is not a page that publishes nothing.* They are emitted with
-their date and counted, never dropped in silence.
+18.09». A month with nothing open is not a page that publishes nothing.* They are counted
+on every run and, since #2168, never emitted.
 
 **The advertisement is the PDF**: it is NAMED, never downloaded. **WITHHELD:** e-mail addresses and
 telephone numbers in a title or a department name; `contacts_withheld` only when a marker says a contact was withheld (#1321).
@@ -63,6 +63,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact, is_date
+from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "ab.gov.ag"
@@ -220,12 +221,14 @@ def cmd_jobs(a):
     found = entries_of(body)
     if found is None:
         die(f"{PAGE}: 200 without its «Current Vacancies» heading — the page changed; not an empty list", EXIT_PARTIAL)
-    rows, seen, dropped, undated = [], set(), 0, 0
+    rows, seen, dropped, undated, opened = [], set(), 0, 0, Open(today_utc(), max_age=getattr(a, "max_age", 60))
     for employer, title, doc, deadline in found:
         r = record(employer, title, doc, deadline, stamp)
         if r["id"] in seen:
             continue
         seen.add(r["id"])
+        if not opened.keep(r["deadline"]):
+            continue
         if not r["deadline"]:
             undated += 1
         if on and r["deadline"] and r["deadline"] < on:
@@ -234,14 +237,13 @@ def cmd_jobs(a):
         rows.append(r)
     for r in rows:
         print(json.dumps(r, ensure_ascii=False))
-    today = time.strftime("%Y-%m-%d", time.gmtime())
-    closed = sum(1 for r in rows if r["deadline"] and r["deadline"] < today)
     note(f"{th(len(rows))} post(s) emitted ({th(len(seen))} read); **the page states no count** — what it lists is the board.")
     if dropped:
         note(f"{th(dropped)} post(s) whose deadline is before {on} not emitted — OUR filter, on the date the page states.")
     if undated:
         note(f"{th(undated)} post(s) state no deadline; they are emitted with `deadline: null` rather than dropped.")
-    note(f"{th(closed)} of the emitted post(s) state a deadline already past on {today} (UTC) — the department's own filing, never dropped in silence.")
+    note(f"{th(opened.closed)} post(s) state a deadline already past on {opened.today} (UTC) — the page keeps them, they are counted and not emitted (#2168).")
+    note(opened.said())
     note("the advertisement is the PDF the department publishes: NAMED, never downloaded.")
     if stamp:
         note(f"country {stamp} is the user's stamp — the page states no country.")
@@ -253,6 +255,7 @@ def main(argv=None):
     j = sub.add_parser("jobs", help="the page (1 request)")
     j.add_argument("--open-on", dest="open_on", metavar="YYYY-MM-DD", help="keep only the posts whose stated deadline is on or after this day (OUR filter)")
     j.add_argument("--country-code", dest="country_code", metavar="ISO2", help="STAMP a country on every record (the page states none)")
+    add_max_age(j)
     j.set_defaults(fn=cmd_jobs)
     a = p.parse_args(argv)
     a.fn(a)

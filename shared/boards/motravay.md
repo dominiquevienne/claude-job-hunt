@@ -10,6 +10,11 @@
 <!-- witness: 8 · **the list page's own line «8 results», read by `motravay.py` on the page it extracts from; 8 against 8 emitted on 2026-11-26** · 2026-11-26 -->
 <!-- witness: none — the root is a front · 2026-09-18 -->
 
+**2026-12-10 (#2166) — an ad past the «Valid until» of its own page is no longer emitted.** The list
+keeps such ads. `motravay.py jobs` reads each ad's `validThrough`, counts the past ones and sets
+them aside; its last day is still open, and with `--no-details` no date is read. Live run 08:19:56Z:
+8 cards, all past, 0 emitted.
+
 **Found by the Mauritius search of #618 (a country never searched),
 measured 2026-09-18 06:45–06:47 UTC by the declared client, the guard on the
 exact path first, `bin/fetch-body.py`, two reads.** The method is written

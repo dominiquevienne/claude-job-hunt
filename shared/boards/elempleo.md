@@ -1,12 +1,28 @@
 # Board adapter — elempleo.com (`www.elempleo.com`, Colombia and Costa Rica): shipped as `elempleo.py` — **CO: the pages its own pager helper writes, `/co/ofertas-empleo/N`, a 5-page sample by default and `--full` for the 1 193; CR: page 1 only, because its pager writes no address; repeats dropped and counted**
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.elempleo.com -->
 <!-- script: elempleo.py -->
 <!-- countries: CO CR -->
-<!-- content: measured · **`elempleo.py list --country CO --full`, 2026-12-09 19:58:53–20:44:01Z, exit 6: 1 193 pages, 693 unread (501–1 193, HTTP 500 ×687 and 504 ×6 — no page past 500 is served); 8 172 distinct, 1 828 repeated and dropped, 8 172 emitted, 6 629 of them dated only in weeks (`posted` null); `totalRecords` 23 846.** **`elempleo.py list --country CO,CR`, 2026-12-09 19:58:32–19:58:43Z, exit 0: CO 5 pages of 1 193 (a sample), 77 distinct, 23 repeated and dropped, 77 emitted, `totalRecords` 23 846; CR page 1 of 9, 50 emitted, `totalRecords` 445.** Earlier (ab, #2003): **`/co/ofertas-empleo/` (200, 731 460 B, 16:30:26 UTC) and `/co/ofertas-empleo/2` (200, 730 797 B, 16:34:53 UTC), plain GETs by `fetch-body.py` as Claude-User with no other header: 20 adverts each, server-rendered, `pageIndex` 2, `pageResultSize` 20, `totalPages` 1188, `totalRecords` 23749; page 2's address is a link the page itself writes in its rendered pager; 11 of page 2's 20 were already on page 1 read 4 min earlier — cause not established** · 2026-12-09 -->
+<!-- content: measured · **`elempleo.py list --country CO,CR`, 2026-12-10 07:59:07–08:01:19Z (one run after the other for the three boards of the 60-day cut), exit 0: CO 5 pages of 1 202 (a sample), 87 distinct, 87 emitted, `totalRecords` 24 036; CR page 1 of 9, 50 emitted; 0 posted more than 60 days ago on either.** **`elempleo.py list --country CO --full`, 2026-12-09 19:58:53–20:44:01Z, exit 6: 1 193 pages, 693 unread (501–1 193, HTTP 500 ×687 and 504 ×6 — no page past 500 is served); 8 172 distinct, 1 828 repeated and dropped, 8 172 emitted, 6 629 of them dated only in weeks (`posted` null); `totalRecords` 23 846.** **`elempleo.py list --country CO,CR`, 2026-12-09 19:58:32–19:58:43Z, exit 0: CO 5 pages of 1 193 (a sample), 77 distinct, 23 repeated and dropped, 77 emitted, `totalRecords` 23 846; CR page 1 of 9, 50 emitted, `totalRecords` 445.** Earlier (ab, #2003): **`/co/ofertas-empleo/` (200, 731 460 B, 16:30:26 UTC) and `/co/ofertas-empleo/2` (200, 730 797 B, 16:34:53 UTC), plain GETs by `fetch-body.py` as Claude-User with no other header: 20 adverts each, server-rendered, `pageIndex` 2, `pageResultSize` 20, `totalPages` 1188, `totalRecords` 23749; page 2's address is a link the page itself writes in its rendered pager; 11 of page 2's 20 were already on page 1 read 4 min earlier — cause not established** · 2026-12-10 -->
 <!-- witness: the board's own «23754 ofertas de empleo» (tab, 16:33 UTC) and `totalRecords` 23749 (page 2, 16:34 UTC) · 2026-12-09 -->
+<!-- terms: forbids-automation · comment in robots.txt · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in a comment of its `robots.txt`:
+
+> «Use of any device, tool, or process designed to data mine or scrape the content, using automated means, it is prohibited without prior written permission from ELEMPLEO»
+
+<https://www.elempleo.com/robots.txt>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.elempleo.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `elempleo.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **What it is:** named in search results as Colombia's largest job search engine, a member of the
 Servicio Público de Empleo network.
@@ -68,4 +84,6 @@ weeks («Hace 2 semanas») gives no day, so `posted` stays null** with the text 
 6 629 of the 8 172 in the full walk, and the run line counts them apart. It never uses the
 `data-ga4-offerdata` analytics. Each CO card is rendered twice (the card and a hover copy), and is
 read once. The list moves while it is read: in the 5-page sample, 23 cards came back on a later page;
-they are dropped and counted. No close date is written, so a listed advert is taken as open.
+they are dropped and counted. No close date is written, so an advert posted more than `--max-age`
+days ago (60 by default) is counted apart and not emitted. «Hace N semanas» is read as 7N days, its most recent
+reading. In the full walk of 2026-12-09 the oldest age shown was «Hace 3 semanas», so the cut sets nothing aside there.

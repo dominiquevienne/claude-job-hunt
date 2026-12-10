@@ -15,9 +15,10 @@ carries **one `JobPosting` per card**, wrapped in an `ItemList`:
          "item": {"@type": "JobPosting", …}}, …]}
 
 and those carry **title, employer, date, employment type, url, identifier and
-the location** — `addressLocality` filled on 13 of 20. **The ad page's own
-`jobLocation` is empty on 12 of 12**, so the geography lives on the listing and
-only there. A sweep that reads ad pages for location loses it.
+the location** — `addressLocality` filled on 13 of 20. The ad page was then read
+as carrying no location (`addressLocality` empty on 12 of 12). **It does carry one
+since measured (#2102, 2026-12-10): the town is in `addressLocality` or in
+`addressRegion`, one of the two on 20 ads out of 20.**
 
 *(`_ldjson.py` unwraps `ItemList` because of this: it previously saw zero
 postings on a page holding twenty.)*
@@ -140,6 +141,8 @@ SITES = {
 }
 from _ua import UA
 from _withheld import present, withheld_a_contact
+import _cache_age
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 DEFAULT_SITE = "jobup"
@@ -210,6 +213,61 @@ def cache_age(headers):
     return sec, "hit" in (champ("X-Cache") or "").lower()
 
 
+# The listing route that was fresh while this one was not (#2102), per site: measured on
+# jobup only, so jobs.ch names none.
+FRESH_ROUTE = {
+    "jobup": "shared/boards/jobup.md § «When the list is stale: read it in the browser»",
+}
+
+
+def fresh_route(site):
+    """The sentence that sends a stale run to the route that works, or `""`. #2102."""
+    where = FRESH_ROUTE.get(site)
+    return (f" **A fresh list is readable in a browser tab**: {where}." if where else "")
+
+
+def age_bound(fraicheur):
+    """What the cache ages of the pages READ allow one to say of the WHOLE output. #2102.
+
+    `fraicheur` is `[(page, seconds or None, hit)]`. **The pages of one search do not
+    have the same age**: measured 2026-12-10 on three terms out of three, page 1 at
+    48.8 h beside page 2 at 74.2 h. An advertisement published 60 h ago can then be on
+    the first and not on the second, so the OLDEST age bounds its own page only, and
+    what bounds the output is the YOUNGEST. A page that came from the origin has age 0;
+    a page from the cache with no readable `Age` is unknown, and then nothing bounds
+    the output: in both cases no whole-output sentence is said.
+    """
+    ages = [(p, (a or 0) if (a is not None or not h) else None)
+            for p, a, h in fraicheur]
+    par_page = ", ".join(
+        f"page {p} " + ("unknown" if a is None else
+                        f"{a / 3600.0:.1f} h" if a else "from the origin")
+        for p, a in ages)
+    borne = (None if not ages or any(a is None for _p, a in ages)
+             else min(a for _p, a in ages))
+    if borne:
+        dit = (f"**Nothing published in the last {borne / 3600.0:.1f} h can be in "
+               f"this output**")
+        if len({a for _p, a in ages}) > 1:
+            dit += (" — the age of the YOUNGEST page; an older page also lacks "
+                    "whatever was published since its own age")
+    else:
+        dit = ("**No single bound holds for the whole output**: a page served from "
+               "the cache lacks what was published since its own age, and the "
+               "other page(s) do not share that limit")
+    return f"Age by page: {par_page}. {dit}"
+
+
+REFUSED = {"board": "jobup", "host": "www.jobup.ch", "by": "terms", "clause": "article 7",
+           "says": "utiliser des outils d’automatisation, des scripts, des bots ou d’autres outils pour automatiser des "
+                   "processus ou accéder aux services (sauf via les outils officiels fournis par JobCloud)",
+           "means": "users must never use automation tools, scripts, bots or other tools to automate processes or to access "
+                   "the services, except JobCloud's own official tools",
+           "boards": {"www.jobup.ch": "jobup", "www.jobs.ch": "jobs-ch"},
+           "note": "the same list in German for jobs.ch: https://www.jobs.ch/de/nutzungsbedingungen/",
+           "at": "https://www.jobup.ch/fr/conditions-utilisation/", "read": "2026-12-10"}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -246,6 +304,7 @@ def gate(url):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return
+    _refusal.stop(REFUSED, parts.netloc)
     a = robots_allowed(parts.netloc, full_path(parts))
     # An unknown is not a refusal, and `not None` is `True` for both.
     if a["allowed"] is None:
@@ -319,9 +378,9 @@ def card(site, p):
         "url": p.get("url"),
         "title": p.get("title"),
         "company": org.get("name"),
-        # The ad page's own jobLocation is empty on every ad measured; this is
-        # the only place the town appears.
-        "location_text": addr.get("addressLocality"),
+        # The ad page fills `addressLocality` OR `addressRegion` with the town, 12 and 8
+        # of 20 ads on 2026-12-10; reading the first alone lost the place (#2102).
+        "location_text": addr.get("addressLocality") or addr.get("addressRegion"),
         "country": addr.get("addressCountry"),
         "posted": p.get("datePosted"),
         "employment_type": label(p.get("employmentType")),
@@ -514,6 +573,7 @@ def cmd_search(a):
         note(said)
     _TAG = a.site
     site = SITES[a.site]
+    _refusal.stop(REFUSED, site["host"])       # before the rules file is read
     v = robots_verdict(site["host"])
     if not v["sweep"]:
         die(f"{site['host']}: {v['reason']}", 8 if v["sweep"] is None else 7)
@@ -690,8 +750,7 @@ def cmd_search(a):
             "most** (#67)" if "json-ld" in sources else
             " — the state object carries `salary: null` where none is stated")
          + ". "
-         f"location: {located} of {len(rows)}; the ad page does not carry it "
-         f"at all, so this is the only source. "
+         f"location: {located} of {len(rows)}. "
          f"listing read from: {', '.join(sorted(sources)) or 'nothing'}"
          + (" (the JSON-LD fallback — the state object was not readable)"
             if sources == {"json-ld"} else "")
@@ -736,6 +795,7 @@ def cmd_search(a):
     # Meme famille que `traj_muette` et `_prov` dans `garde.sh` : des enonces sur
     # l INSTRUMENT, exemptes du silence precisement parce qu ils ne pretendent
     # pas trancher.
+    _cache_age.clear()          # said here, page by page: the shared line would repeat it
     lus = [(p, a) for p, a, _h in fraicheur if a is not None and a > 0]
     vieux = [(p, a) for p, a in lus if a > MAX_BODY_AGE]
     muets = [p for p, a, h in fraicheur if a is None and h]
@@ -758,8 +818,8 @@ def cmd_search(a):
         # *(specimen RAPPORTE par un pair, mesure sur deux clefs du meme terme.)*
         pv = max(lus, key=lambda pa: pa[1])
         note(f"cache age: page {pv[0]} came from the edge's cache with "
-             f"`Age: {pv[1]}` s = {pv[1] / 3600.0:.1f} h. **Nothing published "
-             f"in the last {pv[1] / 3600.0:.1f} h can be in this output** — a "
+             f"`Age: {pv[1]}` s = {pv[1] / 3600.0:.1f} h. "
+             f"{age_bound(fraicheur)} — a "
              f"statement about this reading, not about the board, which may "
              f"legitimately have published nothing in that window.")
     if vieux:
@@ -768,15 +828,16 @@ def cmd_search(a):
              f"SWEEP ITSELF.** Page {pire[0]} came from the edge's cache with "
              f"`Age: {pire[1]}` s = {pire[1] / 3600.0:.1f} h, and "
              f"{len(vieux)} of {len(fraicheur)} page(s) read exceeded "
-             f"{MAX_BODY_AGE / 3600.0:.0f} h. **Nothing published in the last "
-             f"{pire[1] / 3600.0:.1f} h can be in this output**, so this run "
+             f"{MAX_BODY_AGE / 3600.0:.0f} h. "
+             f"{age_bound(fraicheur)}. So this run "
              f"is not a day's worth of reading whatever the counts above say — "
              f"the three ends, the totals and the board's own figure all "
              f"describe that body. Exit {EXIT_STALE} rather than 0. **It does "
              f"NOT say the rows are wrong:** a quiet term can be served old "
              f"and be identical to fresh, which is true BY CONSTRUCTION and "
              f"needs no specimen: if nothing was published for N hours, a "
-             f"snapshot N hours old equals the fresh one.")
+             f"snapshot N hours old equals the fresh one."
+             f"{fresh_route(a.site)}")
         # Deux codes ne peuvent pas sortir par la meme porte. Les deux FAITS se
         # disent sur stderr, et c est le plus fondamental qui prend le code : la
         # pagination d une lecture dont on vient d etablir qu elle est bornee
@@ -798,6 +859,7 @@ def cmd_ad(a):
         if cfg["host"] == host:
             _TAG = name
             break
+    _refusal.stop(REFUSED, host)       # before the rules file is read
     v = robots_verdict(host)
     if not v["sweep"]:
         die(f"{host}: {v['reason']}", 8 if v["sweep"] is None else 7)

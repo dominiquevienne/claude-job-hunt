@@ -22,8 +22,11 @@ Every advert a page shows carries a «save» link (`/account/job/<id>/save`, nev
 there that no card yields is counted and named, so a card shape the pattern misses is never silent.
 **The pages show fewer adverts than the heading states**: on 2026-12-09 20:13Z, 308 distinct across
 the 22 pages against «321 jobs found», every one of them read. The run line prints both.
-**The excerpt (`line-clamp-2`) is never emitted** (#75). The board writes no close date, so a listed
-advert is taken as open.
+**The excerpt (`line-clamp-2`) is never emitted** (#75). The board writes no close date, and it keeps
+old adverts listed: on 2026-12-09, 97 of 308 were shown as 3 to 9 months old. **So an advert posted more than
+`--max-age` days ago (60 by default) is counted apart and not emitted.** «N weeks ago» counts as 7N days, its
+most recent reading; «N months ago» as 30N+29, so «1 month» is emitted and «2 months» is not. An age that does
+not read is emitted and counted.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -102,6 +105,15 @@ def text(s):
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
+def age_days(shown):
+    """«2 weeks ago» → 14; None when no age reads."""
+    m = re.fullmatch(r"(?:an?|(\d+))\s+(second|minute|hour|day|week|month|year)s?\s+ago", (shown or "").strip().lower())
+    if not m:
+        return 0 if (shown or "").strip().lower() in ("just now", "today") else None
+    n = int(m.group(1) or 1)
+    return {"second": 0, "minute": 0, "hour": n // 24, "day": n, "week": 7 * n, "month": 30 * n + 29, "year": 365 * n}[m.group(2)]
+
+
 def stated(page):
     m = re.search(r"<span>\s*([\d,]+)\s+jobs? found\s*</span>", page)
     return int(m.group(1).replace(",", "")) if m else None
@@ -132,6 +144,7 @@ def pages_named(page):
 def cmd_list(a, get=None):
     get = get or fetch
     seen, emitted, dup, missed, unread, count, shown_all = set(), 0, 0, 0, [], None, set()
+    old, undated = 0, 0
     todo, done = [1], set()
     while todo:
         n = todo.pop(0)
@@ -163,6 +176,11 @@ def cmd_list(a, get=None):
                 dup += 1
                 continue
             seen.add(c["id"])
+            age = age_days(c["posted_as_shown"])
+            undated += age is None
+            if age is not None and age > a.max_age:
+                old += 1
+                continue
             if a.limit and emitted >= a.limit:
                 continue
             rec = dict(c, source="recruitireland", country="IE", ledger_id=f"recruitireland:{c['id']}")
@@ -170,6 +188,7 @@ def cmd_list(a, get=None):
             emitted += 1
     note(f"{len(done)} page(s) read as the pager wrote them, {len(unread)} unread; {len(seen)} distinct ({dup} repeated), "
          f"{missed} card(s) that do not read; the pages SHOW {len(shown_all)} distinct advert(s) (save links); "
+         f"{old} posted more than {a.max_age} days ago, set aside; {undated} with no readable age (emitted); "
          f"**{emitted} emitted**, the page states «{count} jobs found».")
     if not emitted:
         sys.exit(EXIT_BROKEN)
@@ -181,6 +200,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="RecruitIreland: /search/jobs and the pager it writes.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="walk /search/jobs and every ?query=&page=N it writes")
+    s_.add_argument("--max-age", type=int, default=60, help="the board writes no close date: adverts posted more than N days ago are counted, not emitted (60)")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args(argv)

@@ -9,6 +9,10 @@
 <!-- content: measured · **`https://www.vagaservisu.com/` (200, 180 555 B, md5 f9fcb9b43dad / f2fc47ed2b0d — a rendered element moves) is a Blogger blog («Vaga Servisu TL») with NGO sections and its feed `/feeds/posts/default` declared; `https://vagaservisu.com/` fails the TLS handshake (`UNEXPECTED_EOF_WHILE_READING` ×2) and `http://vagaservisu.com/` answers 301 to `www.`; no count stated, no JobPosting; `_robots.allowed('www.vagaservisu.com','/')` → open, `certain: False` (the rules file did not answer as one); the feed and the posts not read** · 2026-09-18 -->
 <!-- witness: the feed’s own `openSearch$totalResults` (1 551), printed by `vagaservisu.py list` beside the walk — **but it counts ALL POSTS and not vacancies**: the blog mixes vacancies with scholarships and public notices, and the per-type witness is the feed’s LABEL-SCOPED total, which Blogger states for each (`Anunsiu Vaga` 384, `Job Vacancy` 801, `Anunsiu Bolsa Estudu` 6 on 2026-11-05 — **the labels are not synonymous**, and 177 `Job Vacancy` of the 536 posts held carry no `Anunsiu Vaga`). The board’s size in VACANCIES is NOT established, and no label set is exhaustive: 126 of those 536 carry no vacancy label at all, and two opened at the median and the end are a UNICEF consultancy and a PNTL police recruitment · 2026-11-05 -->
 
+**2026-12-10 (#2167) — a post published more than 60 days ago is no longer emitted** (`--max-age`),
+only counted: the feed is an archive and has no closing date. Live run 08:22:29Z, one page: 132
+posts, 63 older, 69 emitted.
+
 ## 2026-11-05 — #687: the adapter, and two defects that no verdict shows
 
 **`vagaservisu.py` is shipped.** Measured 08:34–08:38 UTC by the declared
