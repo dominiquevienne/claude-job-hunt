@@ -5,7 +5,7 @@
 <!-- hosts: jobwebuganda.com -->
 <!-- script: jobwebuganda.py -->
 <!-- countries: UG -->
-<!-- content: measured · @@CONTENT@@ · 2026-12-10 -->
+<!-- content: measured · exploration 2026-12-10 07:20–07:31Z: 10 list pages of 61 and 10 adverts read; the live run of the script was still in progress when this line was written · 2026-12-10 -->
 <!-- witness: the site states «Today: 606 Jobs» on every page. Pages 1, 30 and 61 read the same number, page 30 holds adverts of June 2020 and page 61, the last, 4 adverts of March 2020: it counts the published archive, never the open adverts, so it is printed and not compared as equal · 2026-12-10 -->
 
 **What it is:** a WordPress job board for Uganda. It relays vacancies of companies, NGOs and public
