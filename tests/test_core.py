@@ -2808,19 +2808,14 @@ class FiveAdaptersThatSaidItUnderAPrivateKeyNowDeclareThroughTheSharedPoint(unit
         with self.assertRaises(ValueError):
             mod.withheld_rows({"謎の欄": "x"})
 
-    def test_cubisima_a_sweep_names_what_the_api_filled_and_ad_withholds_nothing(self):
+    def test_cubisima_names_what_the_page_printed_and_nothing_when_it_printed_none(self):
         mod = self._load("cubisima")
-        rec = {"Contacto": "Ana", "Correo": "ana@x.cu", "Telefono": "-", "Movil": "53000000", "WhatsApp": "", "Web": "", "DireccionContacto": "Calle 1"}
-        r = mod.row("1!2", rec, with_contact=False)
-        self.assertEqual(r["withheld_fields"], ["poster:address", "poster:e-mail", "poster:name", "poster:telephone"])
+        d = {"@type": "JobPosting", "title": "Cocinero", "description": "Cocina."}
+        r = mod.row("1!2", "https://www.cubisima.com/empleos/oferta/x-1", d, ["poster:telephone", "poster:name"])
+        self.assertEqual(r["withheld_fields"], ["poster:name", "poster:telephone"])
         self.assertIs(r["contacts_withheld"], True)
-        for k in ("Correo", "Movil", "DireccionContacto"):
-            self.assertNotIn(k, json.dumps(r["withheld_fields"]))
-        r = mod.row("1!2", {k: "-" for k in rec}, with_contact=False)
+        r = mod.row("1!2", "https://www.cubisima.com/empleos/oferta/x-1", d, [])
         self.assertIsNone(r["withheld_fields"])
-        self.assertNotIn("contacts_withheld", r)
-        r = mod.row("1!2", rec, with_contact=True)
-        self.assertEqual((r["email"], r["withheld_fields"]), ("ana@x.cu", None))
         self.assertNotIn("contacts_withheld", r)
 
 

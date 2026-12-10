@@ -737,6 +737,7 @@ def join_state(url):
     items, its pagination and its aggregations, and an ad page carries
     `initialState.job` in full. Returns None on 404 — an ad that was pulled.
     """
+    gate(url)      # #2265: this provider never went through `fetch`, so it was the one never asked
     try:
         r = _gated.urlopen(urllib.request.Request(
             url, headers={"User-Agent": UA, "Accept": "text/html"}), timeout=60)

@@ -113,6 +113,7 @@ def get_json(url):
 
 
 def head_status(url):
+    _robots_gate(url, 'swissdevjobs')
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
     try:
         return _gated.urlopen(req, timeout=30).status

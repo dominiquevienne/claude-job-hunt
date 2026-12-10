@@ -32,7 +32,7 @@ Cualquier_municipio_%28La_Habana%29   779 stated · 26 pages · 779 read (2026-1
 
 **So the ids cost one request per thirty and the fields one request each.**
 `list` gives the cards (title, url, employer, place, relative date); `--fetch`
-calls the advertisement API per id. A sweep that stops before the total — at
+reads each advert's own page. A sweep that stops before the total — at
 `--limit`, or because the pager ended first — says how many it read against how
 many the page states.
 
@@ -44,8 +44,7 @@ many the page states.
 /empleos                          linked from the home page
 /empleos/por-provincias           linked from /empleos
 /empleos/ofertas/-/<place>        linked from /empleos/por-provincias   (199 places)
-/empleos/empleo-api/<id>!<type>   the page's own click handler:
-                                  fetch(`…/empleos/empleo-api/${guid}`)
+/empleos/oferta/<slug>-<id>       the link of each card
 ```
 
 The `-` in the listing path is **the site's own wildcard for «any category»**,
@@ -73,66 +72,43 @@ matches. *The 9 486 is recorded here because it is the national figure and it
 was obtained by accident; it is not offered as a flag, because no national
 listing URL is declared.*
 
-## The contact details are on `ad` and never in a sweep
+## The advert is read on its own page; the API is refused
 
-The API returns the poster's **e-mail, mobile, WhatsApp number and street
-address**. `ad` emits them — that is the advertisement a person is about to
-answer. **`list --fetch` withholds them at any size**, and says so in a
-`contact_withheld` field rather than silently dropping them.
+`robots.txt` now writes `Disallow: /empleos/empleo-api/` for everyone (read 2026-12-10, 13:05Z).
+`ad` and `list --fetch` used that address and stopped (#2265); the adapter no longer builds it.
+The page each card links to, `/empleos/oferta/<slug>-<id>`, is open and carries one
+`JobPosting`. Run of 2026-12-10: 15 read, 15 emitted, title, employer, category, contract, date
+published and closing date on all 15; the province on 11.
 
-*The board publishes them either way; the difference is between a person
-reading one advertisement and this project accumulating a contact list for a
-country.* **A field being available is not a reason to carry it.**
+The page also prints the poster's name, telephone, WhatsApp and e-mail. **None is emitted, by
+`ad` or by a sweep**; `withheld_fields` names what the page carried, and each row gives the
+advert's address.
+
+An advert past its closing date is set aside and counted.
 
 ## The card's date is relative, so `--since` requires `--fetch`
 
 The card says *«Hoy»*, *«Ayer»*. **Turning that into a date at read time would
 bake this run's clock into the row**, and a row keeps its value long after the
-run. `Fecha` from the API is a real timestamp — `2026-09-07 10:20:26.000` —
+run. `datePosted` on the advert's page is a real date,
 and `--since` filters on that.
 
 The card field is emitted as `posted_relative`, named for what it is.
 
-## What the API carries, and what is dropped
-
-43 fields, of which 15 are emitted by name and the rest are internal codes —
-`CodigoTipoEmpleo`, `IsConfirmed`, `Visible`, `Destacado` — that mean nothing
-outside the site. **Passing them through would invite filtering on them.**
-
-```
-title · role · employer · category · province · municipality · contract
-level · schedule · shift · salary_text · requirements · details
-employer_activity · views · posted
-```
-
-`salary_text` is free text (`8 500 a 12 000 cup`) and is named for that: there
-is no numeric salary field on this board, and parsing one out of the string
-would manufacture a precision the source does not have.
-
-## No structured data, and none needed
-
-`ld+json` and `JobPosting` are absent from every page here. **The API
-supersedes them**, and it is the site's own — not a third-party schema
-partially filled in.
-
-## An unknown advertisement answers 400, not 404
-
-Empty body, HTTP 400. Treated as **gone** (exit 3) rather than broken: the
-request was well formed and the advertisement is not there. *Mutated both
-ways — an invented id exits 3, a real one exits 0.*
-
 ## What was exercised, 2026-09-07
+
+The API was still open that day; the `ad` lines below are history.
 
 ```
 places                                    199 places, from the site's links
 list --place la_habana                    6 068 ids · 30 cards (the array, gone since 2026-12)
 list --place la_habana --fetch --limit 3  3 read · 3 kept · 0 unreadable
                                           contact fields absent
-ad --id 38600!2                           contact fields present
+one advertisement by its number            read on the API, refused since
 list --since without --fetch              exit 2, and it says why
 list --fetch --since 2027-01-01 --limit 4 4 read · 0 kept · 4 dropped
 list --place zzz_pas_un_lieu              exit 2 — before the fix, 9 486 ads
-ad --id 99999999!9                        exit 3
+an invented number                         exit 3
 ```
 
 **The two other Cuban hosts were measured the same evening**, and neither
