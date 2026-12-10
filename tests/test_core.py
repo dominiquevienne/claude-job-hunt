@@ -84401,5 +84401,111 @@ class KaarobarWalksTheWrittenPagerAndDropsClosedAndImpossibleDates(unittest.Test
         self.assertEqual(code, mod.EXIT_PARTIAL)
         self.assertIn("the markup changed", err)
 
+
+class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
+    """#1996. Specimens LIVE 2026-12-09 19:4xZ, VERBATIM: an `/ar/` card with initials, an `/ar/` card
+    whose date span is EMPTY, a featured `/mx/` card shown on the AR list, a CR card whose TITLE holds
+    « · », the AR count heading and its pager link."""
+
+    TODAY = datetime.date(2026, 12, 9)
+    AR_OWN = '<div data-row="1bb9wtpdRCRAcffOBP35" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/ar/empleos/abogada-1bb9wtpd" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><span aria-hidden="true" class="text-[0.95rem] font-bold text-text-2">A&amp;</span></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">abogada</span><span class="block text-[0.95rem] text-text-2 mt-0.5">Aramayo &amp; Asociados<!-- --> · <!-- -->Buenos Aires</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="text-text-3">Salario no publicado</span><span>Tiempo completo</span><span class="text-text-3">24 nov</span></span></span></a></div></div>'
+    AR_NODATE = '<div data-row="7glqhSoi3aJI7BcbzT45" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/ar/empleos/ventas-telemarketing-7glqhSoi" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><span aria-hidden="true" class="text-[0.95rem] font-bold text-text-2">SC</span></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">Ventas Telemarketing</span><span class="block text-[0.95rem] text-text-2 mt-0.5">SOLUTION CALL<!-- --> · <!-- -->Buenos Aires</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="font-extrabold text-text">700,000 ARS a 800,000 ARS</span><span>Medio tiempo</span><span class="text-text-3"></span></span></span></a></div></div>'
+    MX_FEATURED = '<div data-row="D5W3lCj4uxm4NKhgjHae" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/mx/empleos/especialista-en-ventas-e-incorporacion-de-clientes-sales-onb-D5W3lCj4" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><img src="https://www.gocreativestudios.com/apple-touch-icon.png" alt="Logo de Go Creative Studios" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain p-0.5"/></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">Sales &amp; Onboarding Specialist</span><span class="block text-[0.95rem] text-text-2 mt-0.5">Go Creative Studios<!-- --> · <!-- -->Remoto</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="inline-flex items-center gap-1 py-[2px] pr-[7px] pl-[5px] text-[0.72rem] rounded-[5px] bg-primary text-white font-extrabold tracking-[0.03em] leading-[1.5] cursor-default in-[a]:cursor-pointer in-[button]:cursor-pointer " title="TopTrabajo — vacante destacada"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap fill-current w-[1em] h-[1em] text-sun" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></svg>TopTrabajo</span><span class="text-text-3">Salario no publicado</span><span>Tiempo completo</span><span class="text-text-3"></span></span></span></a></div></div>'
+    CR_DOT = '<div data-row="LCJXtovgMwwWkX8K3k7q" class="scroll-mt-[calc(60px+var(--bar-h,66px)+12px)]"><div class="relative"><a class="grid grid-cols-[56px_minmax(0,1fr)] gap-3.5 py-4 pl-3 pr-[58px] border-b border-line no-underline text-text hover:bg-bg " href="/cr/empleos/core-network-engineer-imshss-presencial-san-jose-LCJXtovg" data-discover="true"><span class="grid size-14 flex-none place-items-center overflow-hidden rounded-sm border border-line bg-surface"><img src="https://cdn.toptrabajos.com/company-logos/EBXGAtRfZhP5BAHvAc6u-1794308561358.png" alt="Logo de Niuro" width="56" height="56" loading="lazy" decoding="async" class="size-full object-contain p-0.5"/></span><span class="block min-w-0"><span class="block font-bold text-[1.08rem] leading-snug [overflow-wrap:anywhere]">Core Network Engineer (IMS/HSS) · Presencial San José</span><span class="block text-[0.95rem] text-text-2 mt-0.5">Niuro<!-- --> · <!-- -->San José</span><span class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.88rem] text-text-2"><span class="inline-flex items-center gap-1 py-[2px] pr-[7px] pl-[5px] text-[0.72rem] rounded-[5px] bg-primary text-white font-extrabold tracking-[0.03em] leading-[1.5] cursor-default in-[a]:cursor-pointer in-[button]:cursor-pointer " title="TopTrabajo — vacante destacada"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap fill-current w-[1em] h-[1em] text-sun" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></svg>TopTrabajo</span><span class="font-extrabold text-text">$2,500 a $3,000</span><span>Tiempo completo</span><span class="text-text-3">10 nov</span></span></span></a></div></div>'
+    HEAD = '<h2 class="font-extrabold tracking-[-0.038em] text-balance wrap-break-word text-text on-field:text-white text-[clamp(1.6rem,2.6vw,2.2rem)] leading-[1.03]"><span class="text-primary on-field:text-sun">45</span> empleos encontrados</h2>'
+    NAV2 = '<a href="?pagina=2" class="inline-flex h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] px-3.5 text-[0.95rem] font-bold no-underline border-line-strong text-text hover:border-text">2</a>'
+
+    def _mod(self):
+        spec = importlib.util.spec_from_file_location("_t1996_tt", os.path.join(SCRIPTS, "toptrabajos.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.gate = lambda url: None
+        return mod
+
+    def _page(self, cards, head=True, nav=()):
+        return ((self.HEAD if head else "") + '<div class="border-t-2 border-text">' + "".join(cards) + "</div>"
+                + "".join(self.NAV2.replace("pagina=2", f"pagina={n}") for n in nav))
+
+    def _run(self, mod, pages, country="AR"):
+        sent = []
+        def get(url):
+            sent.append(url)
+            return (200, pages[url]) if url in pages else (404, "")
+        out, err = io.StringIO(), io.StringIO()
+        code = 0
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                mod.cmd_list(argparse.Namespace(country=country, limit=None), get=get, today=self.TODAY)
+            except SystemExit as e:
+                code = e.code or 0
+        return code, [json.loads(l) for l in out.getvalue().splitlines() if l.strip()], err.getvalue(), sent
+
+    def test_the_real_cards_read_whatever_their_shape(self):
+        mod = self._mod()
+        own, nodate, mx, cr = mod.cards(self._page([self.AR_OWN, self.AR_NODATE, self.MX_FEATURED, self.CR_DOT]), self.TODAY)
+        self.assertEqual((own["title"], own["employer"], own["location"], own["salary_as_shown"], own["contract_as_shown"],
+                          own["posted_as_shown"], own["posted"], own["featured"]),
+                         ("abogada", "Aramayo & Asociados", "Buenos Aires", "Salario no publicado", "Tiempo completo",
+                          "24 nov", "2026-11-24", False))
+        self.assertEqual((nodate["title"], nodate["salary_as_shown"], nodate["posted_as_shown"], nodate["posted"]),
+                         ("Ventas Telemarketing", "700,000 ARS a 800,000 ARS", None, None))
+        self.assertEqual((mx["cc"], mx["title"], mx["employer"], mx["featured"]),
+                         ("mx", "Sales & Onboarding Specialist", "Go Creative Studios", True))
+        self.assertEqual((cr["title"], cr["employer"], cr["location"], cr["salary_as_shown"], cr["posted"]),
+                         ("Core Network Engineer (IMS/HSS) · Presencial San José", "Niuro", "San José", "$2,500 a $3,000",
+                          "2026-11-10"))
+        self.assertEqual(mod.stated(self.HEAD), 45)
+        self.assertEqual(mod.posted("7 de dic", self.TODAY), datetime.date(2026, 12, 7))
+        self.assertEqual(mod.posted("Ayer", self.TODAY), datetime.date(2026, 12, 8))
+
+    def test_the_walk_keeps_its_instance_counts_the_others_and_follows_the_written_pager(self):
+        mod = self._mod()
+        E = mod.BASE + "/ar/empleos"
+        pages = {E: self._page([self.AR_OWN, self.MX_FEATURED], nav=(2,)),
+                 E + "?pagina=2": self._page([self.AR_NODATE, self.AR_OWN], nav=(3,)),
+                 E + "?pagina=3": self._page([self.MX_FEATURED]), E + "?pagina=4": self._page([self.CR_DOT])}
+        code, recs, err, sent = self._run(mod, pages)
+        self.assertEqual(sent, [E, E + "?pagina=2", E + "?pagina=3"])
+        self.assertEqual([(r["country"], r["title"]) for r in recs], [("AR", "abogada"), ("AR", "Ventas Telemarketing")])
+        self.assertEqual(set(recs[0]), set(mod.KEEP))
+        self.assertIn("AR: 3 page(s) read as the pager wrote them, 0 unread; 3 distinct card(s) (2 repeated); "
+                      "set aside: 1 of other instances (/mx/ 1)", err)
+        self.assertIn("1 with no readable date (emitted, `posted` null); **2 emitted**; the board states «45 empleos encontrados» "
+                      "(emitted + set aside = 3).", err)
+        self.assertEqual(code, 0)
+
+    def test_an_unknown_instance_is_refused_and_curriculum_is_never_asked(self):
+        mod = self._mod()
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None), get=lambda u: (200, ""), today=self.TODAY)
+        self.assertIn("unknown instance(s) ZZ", err.getvalue())
+        self.assertEqual(sorted(mod.INSTANCES), ["AR", "CR", "DO", "EC", "GT", "NI", "PE", "PY"])
+        spec = importlib.util.spec_from_file_location("_t1996_tt_g", os.path.join(SCRIPTS, "toptrabajos.py"))
+        raw = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(raw)
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as cm:
+            raw.gate(raw.BASE + "/curriculum")
+        self.assertEqual(cm.exception.code, raw.EXIT_REFUSED)
+
+    def test_a_card_that_does_not_read_is_counted_and_the_run_is_partial(self):
+        mod = self._mod()
+        broken = self.AR_OWN.replace("<!-- --> · <!-- -->", " / ")
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/ar/empleos": self._page([self.AR_OWN.replace("1bb9wtpdRCRAcffOBP35", "x1"), broken])})
+        self.assertIn("1 card(s) that do not read", err)
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+
+    def test_a_list_without_a_total_says_so(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/gt/empleos": self._page([self.AR_OWN.replace("/ar/", "/gt/")], head=False)},
+                                          country="GT")
+        self.assertEqual(([r["country"] for r in recs], code), (["GT"], 0))
+        self.assertIn("**1 emitted**; the board states no total.", err)
+
+    def test_a_first_page_without_a_card_is_a_misreading(self):
+        mod = self._mod()
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/py/empleos": "<html></html>"}, country="PY")
+        self.assertEqual(code, mod.EXIT_PARTIAL)
+        self.assertIn("PY: https://www.toptrabajos.com/py/empleos: HTTP 200, no card — the markup changed", err)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
