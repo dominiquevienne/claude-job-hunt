@@ -7,6 +7,25 @@
 <!-- countries: LT -->
 <!-- content: measured · **`cvmarket.py list` (the default sample, 5 pages) read `/darbo-skelbimai` and `?start=25…100` on 2026-12-08 23:11:10–23:11:19 UTC: 125 rows, 125 distinct ads** — title, employer and place on all 125, pay on 123, a date on 124 (110 on 2026-12-08, 14 on 2026-12-07); Vilnius 44, Kaunas 27, Šiauliai 9 · 2026-12-08 -->
 <!-- witness: none stated — the page shows no count; the pager's last page starts at `?start=3400`, a bound read from the pager and printed as such, never the denominator of the sample · 2026-12-08 -->
+<!-- terms: forbids-automation · article 2.10 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, article 2.10, and sets a penalty for it:
+
+> «Naudotojas įsipareigoja nenaudoti Internetinės svetainės per programinę įrangą ar prietaisus, leidžiančius atlikti automatinius tyrimus be žmonių dalyvavimo. Pažeidus šią sąlygą, CV Keskus OU filialas turi teisę reikalauti iš kiekvieno pažeidėjo sumokėti 10 000 eurų baudą už kiekvieną pažeidimą. Kiekvienas šios nuostatos sąlygas pažeidžiantis tyrimas laikomas atskiru (individualiu) pažeidimu.»
+
+In English: the user may not use the site with software or devices that make automatic queries without a person; for a breach the company may claim 10 000 euros from each offender for each violation, and every query that breaks this rule counts as a separate violation.
+
+<https://www.cvmarket.lt/agreements.php>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the same article 2.10, with the same penalty, stands on the three sites of this company, each in its own language: https://www.cvmarket.lt/agreements.php, https://www.cvmarket.lv/agreements.php and https://www.cvkeskus.ee/agreements.php.
+
+**Off, and held.** The penalty is 10 000 euros for each violation, and each query is one. `cvmarket.py` sends nothing to this site, not
+even for `robots.txt`, and no tab is opened on it. The line `boards.cvmarket-lt.terms_acknowledged: true` does not change that for now:
+the publisher sets a penalty for each violation, and what to do about it is a question put to the owner (Q51). The scan report names the board as not read, with the clause. What follows was measured before
+the sentence was found (#2273).
 
 **Second in the order for Lithuania, after the public service, which gives our client
 Cloudflare's challenge (`uzt-lt.md`, #1849). Named on the Lithuania page; measured

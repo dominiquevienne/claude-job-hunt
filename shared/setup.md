@@ -1300,6 +1300,9 @@ address and its date are on the card):
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
+| `cvmarket-lt.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
+| `cvmarket-lv.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
+| `cvkeskus.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
 | `jobfind-gr.md` | § 4.2 (ε) |
 | `gulftalent.md` | «Terms» |
 | `nationalevacaturebank.md` | the rules of conduct of DPG Media |
