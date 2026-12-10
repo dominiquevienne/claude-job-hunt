@@ -9,7 +9,7 @@ THE RULES (#1816): `bdjobs.com`, `www.` and `jobs.` write `User-agent: *` / `Dis
 
 THE DATA is on another host, `api.bdjobs.com`, which has no robots.txt (404). **That is not read as a permission:**
 it is the same publisher's data, and the publisher wrote «no» on its site. So `gate` asks the site's own rules
-first, and the user's key is needed for the API too.
+too, and the user's key is needed for the API too.
 
 **NEVER RUN BY THIS PROJECT.** No page and no API address was requested to write this file. The shape comes from a
 public program, `speedyapply/JobSpy` (`jobspy/bdjobs`), read on 2026-12-10: `GET
@@ -76,9 +76,9 @@ def note(msg):
 
 
 def gate(url):
-    """The SITE's rules first, then the address's own host: the API's missing file does not undo the site's «no»."""
+    """The exact address, then the SITE's rules, both before any request: the API's missing file does not undo the site's «no»."""
     parts = urllib.parse.urlsplit(url)
-    for host, path in ((SITE, "/"), (parts.netloc, full_path(parts))):
+    for host, path in ((parts.netloc, full_path(parts)), (SITE, "/")):
         a = robots_allowed(host, path, board=BOARD)
         if a["allowed"] is None:
             die(f"{host}{path}: {a['reason']}", EXIT_UNKNOWN)

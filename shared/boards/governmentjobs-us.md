@@ -30,7 +30,7 @@ boards:
 governmentjobs.py search --keyword "librarian"     # 2 search pages, about 40 adverts, 5 s between requests
 ```
 
-## Never run: what rests on others
+## Never run against the site: what rests on others
 
 No page of this host was requested to write the adapter. Its shape comes from two public programs, read on
 2026-12-10:

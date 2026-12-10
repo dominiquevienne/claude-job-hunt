@@ -32,7 +32,7 @@ bdjobs.py list --keyword accountant   # one search
 bdjobs.py list --full                 # every page the list states
 ```
 
-## Never run: what rests on others
+## Never run against the site: what rests on others
 
 No page and no API address was requested to write the adapter. Its shape comes from a public program,
 `speedyapply/JobSpy` (`jobspy/bdjobs`), read on 2026-12-10: the address, 50 jobs a page, the page count
