@@ -3,6 +3,7 @@
 <!-- hosts: www.lagriculture-recrute.org -->
 <!-- script: anefa.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.lagriculture-recrute.org/conditions-generales-utilisation · 2026-12-10 -->
 <!-- terms: forbids-automation · § 6 · 2026-12-10 -->
 
 ## Refused in writing by the publisher

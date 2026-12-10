@@ -4,6 +4,7 @@
 <!-- script: randstadfr.py -->
 <!-- 2026-09-14: the same platform on two more fronts — Czechia and Hungary by `--host cz|hu` (`randstad-cz.md`, `randstad-hu.md`, #357, #363); and a correction: the description is now scrubbed of the consultant's e-mail and telephone it names (`contacts_withheld`), on this front too -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.randstad.fr/mentions-legales/ · 2026-12-10 -->
 
 **6 755 ads** — the second French interim network here, after `adecco.md`. Half
 its sibling's volume, and **better data on every axis that matters**.

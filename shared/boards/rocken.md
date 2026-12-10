@@ -5,6 +5,7 @@
 <!-- hosts: rocken.jobs, www.rocken.jobs, de.rocken.jobs -->
 <!-- script: rocken.py -->
 <!-- countries: CH -->
+<!-- terms-read: no-clause · https://rocken.jobs/impressum/ · 2026-12-10 -->
 <!-- content: measured · 6 105 advertisements, the number the site states in its own `<title>` (`Stellensuche Schweiz - 6104 offene Stellen auf Rocken.jobs`), and the pager closes on it exactly — 610 full pages of 10 plus a last page of 5 · 2026-09-08 -->
 <!-- witness: 6 105, and it is the site's figure rather than a reader's; the count moved from 6 104 to 6 105 during the measurement itself -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: www.fed-group.fr -->
 <!-- script: fedgroup.py -->
 <!-- countries: FR -->
+<!-- terms-read: personal-use · https://www.fed-group.fr/conditions-generales-utilisateur · 2026-12-10 -->
 <!-- content: measured · **`fedgroup.py jobs` read 1 220 distinct offers of the 1 220 `/offres` states, 102 pages of 12, 2026-12-09 13:01:35–13:05:00Z, exit 0.** The rules (`User-agent: *`) refuse `/admin` and every filter and sort parameter (`brand=`, `query=`, `location=`, `order=`, `sort=`…, and `page=1` at the end), no `Crawl-delay`: the walk sends none of them. 425 of the 1 220 advert paths carry no `-jo-<id>` number and are keyed by their slug. · 2026-12-09 -->
 <!-- witness: robots-verdict · state read · certain True · https://www.fed-group.fr/robots.txt · 200, 415 B · 2026-12-09 — fetched 12:52:35Z under the declared identity; `_robots.allowed("www.fed-group.fr", "/offres", agents=("claude-user",))` True. -->
 <!-- witness: the list's own «1220 résultats» (2026-12-09), printed beside the count emitted · 2026-12-09 -->

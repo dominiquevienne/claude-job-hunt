@@ -5,6 +5,7 @@
 <!-- hosts: www.randstad.de, randstad.de -->
 <!-- script: randstadfr.py -->
 <!-- countries: DE -->
+<!-- terms-read: no-clause · https://www.randstad.de/nutzungsbedingungen/ · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `randstadfr.py discover --host de` listed 12 796 adverts from the three job-detail files (02:14:05Z); `search --host de --limit 20` read 20 of 20 JobPosting (to 02:14:30Z), and 80 more showed no telephone and no e-mail in their descriptions (02:14:44–02:16:03Z).** Earlier: read 2026-10-06 — `/sitemaps/sitemap.xml` answers 200 with 2 513 B and names 15 files of which THREE match `sitemap-jobdetails*`, the exact predicate `randstadfr.py` applies to an index; no language twin is present, so the FRENCH predicate is the right one and not the Czech or Hungarian variant. The first advert file answers 200 with 768 297 B and 5 000 `<loc>` ALL DISTINCT, all under `/jobs`, and the first, median and last opened are real German vacancies. `randstadfr.py` REFUSES this country before any request, so `script: none` is this country's true state and the fix is one table entry · 2026-10-07 -->
 <!-- witness: the board states no total of its own here; 5 000 is OUR count in ONE of its three advert files, and the other two are UNREAD, so no board size is claimed · 2026-10-07 -->
 

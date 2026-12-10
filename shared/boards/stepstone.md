@@ -4,6 +4,7 @@
 <!-- script: stepstone.py -->
 <!-- verified: 2026-09-08 -->
 <!-- countries: DE AT BE NL GB IE -->
+<!-- terms-read: competing-use · https://www.stepstone.de/wp-content/uploads/2025/11/Nutzungsbedingungen_Stepstone_06.11.2025.pdf · 2026-12-10 -->
 
 **One platform, eleven domains, six inventories, six countries.** Totaljobs,
 Jobsite, Caterer, IrishJobs, NIJobs, Jobs.ie and StepStone DE/AT/BE/NL are the same
@@ -433,3 +434,21 @@ is behaviour, and this card's board is not this session's to re-specify.**
 
 *Nothing here says the board is empty or the adapter is broken* — it says the
 platform did not answer us today, twice, at two speeds.
+
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+Read for `stepstone.de` only; the other countries' terms were not read. § 4.3.4 forbids:
+
+> «Scraping- oder vergleichbare Techniken zu benutzen, um Inhalte zu erfassen und für einen anderen Zweck zu verwenden, wieder zu veröffentlichen oder auf andere Art als den vorgesehenen Zweck der Dienstleistungen zu nutzen»
+
+In English: using scraping or similar techniques to collect content and use it for another purpose, publish it again,
+or use it otherwise than for the intended purpose of the services. § 1.2 gives that purpose:
+
+> «nur für die individuelle Arbeitssuche natürlicher Personen»
+
+In English: only for the individual job search of natural persons. § 4.3.5 names bots and scripts, for faking user
+activity. **The reading applied:** the clause is about the use, and the use here is one person's own job search. `stepstone.py`
+does emit the full text of an advert it opens, to that person and to nobody else; nothing is published. **It can be
+disputed**: scraping is named.

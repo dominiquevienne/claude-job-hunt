@@ -5,6 +5,7 @@
 <!-- hosts: www.moovijob.com -->
 <!-- script: none -->
 <!-- countries: LU -->
+<!-- terms-read: personal-use · https://www.moovijob.com/page/informations-legales/conditions-generales-dutilisation · 2026-12-10 -->
 <!-- content: measured · **«4464 résultat(s)» stated by `/offres-emploi/jobs-luxembourg` in a real browser tab, served without a click and without any challenge widget (only Cloudflare's passive `/cdn-cgi/challenge-platform/scripts/jsd/main.js` in the page), 11:57:50–11:58:25 UTC; the list shows 30 adverts `/offres-emploi/<employer>/<slug>`, and pages by path `/offres-emploi/jobs-luxembourg/page-N` up to `page-149`. The declared client still gets 403 «Just a moment...» at 11:57:38Z (5 485 B ×2, md5 moving)** · 2026-12-08 -->
 <!-- content: indeterminate · **`/` 403 ×2 (5 482 / 5 481 B, md5 c66b6f5c753d / 879b076c6426, moving), `server: cloudflare`, title «Just a moment...», ten `cf_chl` markers — a JavaScript challenge, not a written refusal: the 2 320-byte rules file has one `*` group refusing administrative and event paths only, and `_robots.allowed('www.moovijob.com', '/')` → open, certain** · 2026-12-07 -->
 <!-- witness: the list's own «4464 résultat(s)» · 2026-12-08 -->

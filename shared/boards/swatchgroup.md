@@ -5,6 +5,7 @@
 <!-- hosts: www.swatchgroup.com, swatchgroup.com -->
 <!-- script: swatchgroup.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://www.swatchgroup.com/de/nutzungsbedingungen · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **2026-12-08: `swatchgroup.py discover` listed 1 137 `/en/job/<id>` of the 1 990 `<loc>` of `/sitemap.xml` (02:25:53Z); `search --since 2026-12-01 --limit 20` read 14 JobPosting and found 6 adverts gone (404), to 02:26:57Z.** The JobPosting names the hiring company of the group, the date posted and a place («33126 Miami FL»), and no country · 2026-12-08 -->
 <!-- witness: the site states no total; 1 137 is OUR count of the sitemap's job addresses, and the sitemap keeps adverts that are gone (6 of 20 read answered 404), so it is an upper bound, not a count of open adverts · 2026-12-08 -->

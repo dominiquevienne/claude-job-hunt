@@ -5,6 +5,7 @@
 <!-- hosts: swissdevjobs.ch -->
 <!-- script: swissdevjobs.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://static.swissdevjobs.ch/documents/Terms-And-Conditions-2026-current.pdf · 2026-12-10 -->
 <!-- terms: forbids-automation · § 1.26 · 2026-12-10 -->
 
 ## Refused in writing by the publisher

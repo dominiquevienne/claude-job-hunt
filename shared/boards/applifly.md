@@ -4,6 +4,7 @@
 <!-- script: applifly.py -->
 <!-- verified: 2026-12-07 -->
 <!-- countries: CH -->
+<!-- terms-read: none-found · https://jobs.meanquest.ch/jobs.php?language=fr · 2026-12-10 -->
 
 A Swiss applicant-tracking system. **Employers front it with their own vanity
 domain** — `jobs.<employer>.ch` — so **the host never says Applifly and the
