@@ -246,7 +246,7 @@ FLOOR = 64
 OWED = {"jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
         "jobstore": ["--country", "in"], "jobvite": ["--tenant", "x"],
-        "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "founditgulf": ["--host", "www.foundit.com.ph"]}     # what a sweep of this adapter cannot start without
+        "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "jobtoday": ["--city", "madrid"], "founditgulf": ["--host", "www.foundit.com.ph"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 
