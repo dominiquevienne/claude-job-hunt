@@ -1315,6 +1315,8 @@ address and its date are on the card):
 | `swissdevjobs.md` | § 1.26 |
 | `hays-fr.md` | «Droits de propriété intellectuelle» |
 | `anefa.md` | § 6 |
+| `jobup.md` | article 7 |
+| `jobs-ch.md` | article 7 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
