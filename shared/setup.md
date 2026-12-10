@@ -1363,6 +1363,7 @@ address and its date are on the card):
 | `tumomopegas.md` | the paragraph before § 6 |
 | `999-md.md` | the rule on users' content |
 | `jobbank-ca.md` | the terms for job seekers |
+| `jobtoday.md` | (iii) |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
