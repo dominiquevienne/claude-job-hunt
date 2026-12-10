@@ -1,10 +1,11 @@
-# Board measurement — OCC Mundial (`www.occ.com.mx`, Mexico): **our client gets Cloudflare's «Just a moment...» (403 ×2)**; Q40 class, so no route while Q40 is open
+# Board measurement — OCC Mundial (`www.occ.com.mx`, Mexico): **our client gets Cloudflare's «Just a moment...» (403 ×2), and a real tab shows the challenge too** (2026-12-10): no route
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.occ.com.mx -->
 <!-- script: none -->
 <!-- countries: MX -->
+<!-- content: indeterminate · **one tab `navigate` on 2026-12-10 at 07:22:01 UTC showed a challenge at first look («Un instant…», Cloudflare). It lifted by itself within seconds, which does not make it less visible: stopped there, nothing clicked, no content used, no route** · 2026-12-10 -->
 <!-- content: indeterminate · **our client: `https://www.occ.com.mx/empleos/en-mexico/temporal/` (a list named in search results) 403 ×2 «Just a moment...» (5 611 B, md5 aa8f6867d336 / 897d32085ad0, moving) at 19:52:03 and 19:52:10 UTC; the guard read no rules (`no-rules-403`, an absence of rules under #283). This is the Q40 case (a challenge to the client): no route and no tab until the owner answers Q40 (pilot, 2026-12-09)** · 2026-12-09 -->
 <!-- witness: none — no list was served to our client · 2026-12-09 -->
 
@@ -14,7 +15,7 @@ schedule and level under `/empleos/…`, as search results show.
 **Measured 2026-12-09, level 5 for Mexico.** A list was read twice and returned the same Cloudflare
 interstitial both times, with the md5 moving (two reads before bound 0). **Recorded, never defeated.**
 
-**Q40:** listed in the Q40 inventory (a challenge to the client). The route stays undeclared until the
-owner answers Q40.
+**Q40, decided.** The owner answered Q40 on 2026-12-10 («40: oui»): when our client is challenged, the browser route is allowed if the tab displays **without a visible challenge**; if the tab shows one, stop and click nothing.
+This tab showed one. A later dated re-read may differ.
 
 **Never:** any attempt past the challenge, sign-in, the CV.

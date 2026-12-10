@@ -27,6 +27,7 @@ import sys
 import urllib.parse
 import urllib.request
 
+import _cache_age
 import _robots
 from _robots import full_path
 
@@ -91,7 +92,8 @@ def gated_opener(context=None, *handlers, allow=None):
                             f"already follows 30x, 308 included")
     https = (urllib.request.HTTPSHandler(context=context) if context is not None
              else urllib.request.HTTPSHandler())
-    return urllib.request.build_opener(GatedRedirect(allow), https, *handlers)
+    return urllib.request.build_opener(GatedRedirect(allow), _cache_age.Watch(),
+                                       https, *handlers)
 
 
 # `urllib.request.urlopen` as it was when this module loaded. No script ever assigns it

@@ -3,6 +3,7 @@
 
     python3 "$S/checked_run.py" run "$S/jobup.py" search --site jobup --term developpeur
     python3 "$S/checked_run.py" last-verified          # {adapter: last run that HELD}
+    python3 "$S/checked_run.py" disclaimers --since 2026-12-10T06:00:00Z   # for the scan report
 
 **WHY THIS EXISTS.** jobup.ch lost its JSON-LD on 2026-11-26 and `jobup.py search` exited 6
 on every term for six daily scans before anyone opened an issue (#1390). The owner,
@@ -26,6 +27,14 @@ l'utilisateur », and « le silent failure ne doit jamais faire partie des optio
   first failure, the number of failing runs and the date of the last success, and an
   alternation between failure and green « est un signal en soi » — all of which a
   last-state table would erase. `last_verified()` reads it.
+
+**A WRITTEN REFUSAL CROSSED IS SAID IN THE REPORT** (owner, 2026-12-10, Q39: «le plugin doit
+offrir à l'utilisateur la possibilité de passer outre mais doit lui afficher un disclaimer»).
+Under the user's own `boards.<board>.override_robots: true`, the child prints the refusal it
+crosses on stderr, where a user never looks. This launcher keeps that line in the run's log
+entry (`crossed`), whatever the run's outcome, and `disclaimers --since <start of the scan>`
+prints them all, ready to paste. It exits 1 when the log cannot be read: a scan whose
+crossings are unknown must not report that there were none.
 
 **THE INVARIANT, tested:** this launcher exits 0 **only** when the child exited 0 and the
 contract held. A child's non-zero exit is never turned into a zero — the one exception is 9
@@ -61,6 +70,7 @@ import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
 from _contract import CLASSES, DEFAULT_SWEEP, check, classify, code, declared, sweeps  # noqa: E402
 from _decode import decode_body  # noqa: E402
 from _failure_report import write as write_report  # noqa: E402
+from _robots import CROSSED_MARK  # noqa: E402
 
 EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
 SWEEP_COMMANDS = DEFAULT_SWEEP   # when the adapter declares no `sweep` of its own
@@ -143,6 +153,16 @@ def records_of(stdout):
                 out.append(obj)
 
 
+# What an adapter writes when it READ adverts and none of them is open (`_open.Open.said()`). The number
+# read is in the sentence and is never 0: a broken adapter that only says «0 open today» stays a failure.
+ZERO_READ = re.compile(r"(?<!\d)0 open today among the [1-9]\d* read\b")
+
+
+def zero_said(count, stderr):
+    """A run that emitted nothing and says why: the board's state, not a broken adapter (#2166)."""
+    return count == 0 and ZERO_READ.search(stderr or "") is not None
+
+
 def verdict(returncode, stdout, stderr, contract, sweep):
     """`(class or None, records, empty_fields, verified)` for one finished run.
 
@@ -155,7 +175,7 @@ def verdict(returncode, stdout, stderr, contract, sweep):
         return None, count, empty, False
     kw = observed(returncode, stderr)
     if returncode == 0:
-        if not sweep:
+        if not sweep or zero_said(count, stderr):
             return None, count, empty, False
         classe = classify(records=count, empty_fields=empty, **kw)
         return classe, count, empty, classe is None
@@ -169,6 +189,43 @@ def verdict(returncode, stdout, stderr, contract, sweep):
     if classe is None:
         classe = "own_defect"       # a code outside the adapters' convention, or 1 with no words
     return classe, count, empty, False
+
+
+def crossed(stderr):
+    """The announcements of a crossed refusal in a child's stderr, in order, each once."""
+    out = []
+    for line in (stderr or "").splitlines():
+        line = line.strip()
+        if CROSSED_MARK in line and line not in out:
+            out.append(line)
+    return out
+
+
+def disclaimers(log, since):
+    """`[(adapter, line, first run's date)]`: every refusal crossed by a run dated `since` or later."""
+    seen, out = set(), []
+    for e in entries(log):
+        if (e.get("at") or "") < since:
+            continue
+        for line in e.get("crossed") or []:
+            if (e.get("adapter"), line) not in seen:
+                seen.add((e.get("adapter"), line))
+                out.append((e.get("adapter"), line, e["at"]))
+    return out
+
+
+def disclaimer_block(rows, since):
+    """What the scan report carries, as it stands: the act first, then each refusal in its own words."""
+    if not rows:
+        return f"No written refusal was crossed by a run since {since}."
+    lines = ["**Robots refusals crossed in this scan, because you enabled them.** The sites below "
+             "refuse this route in writing. The requests left from your address: if a site blocks "
+             "someone, it blocks you."]
+    for adapter, line, at in rows:
+        dated = "" if "rules read" in line or "date the rules were read" in line else \
+            " (This adapter's own announcement carries no date for the rules: its card has it.)"
+        lines.append(f"- **{adapter}**, run of {at}: {line}{dated}")
+    return "\n".join(lines)
 
 
 def _site(argv):
@@ -220,6 +277,11 @@ def run(script, args, log=None, now=None, out=None, err=None):
              "contract": "declared" if contract else "undeclared",
              "verified": verified,
              "unverified": child.returncode == EXIT_UNVERIFIED}
+    over = crossed(stderr)
+    if over:
+        entry["crossed"] = over
+        err.write(f"DISCLAIMER {adapter}: this run crossed {len(over)} written refusal(s) under the "
+                  f"user's own key. The scan report must say so: `checked_run.py disclaimers`.\n")
     if classe:
         exit_code = code(classe)
         _num, action, decider, kind = CLASSES[classe]
@@ -235,6 +297,10 @@ def run(script, args, log=None, now=None, out=None, err=None):
         what = ("fields " + ",".join(contract["fields"]) + " filled") if contract \
             else "count only, no RUN_CONTRACT declared yet"
         err.write(f"CONTRACT {adapter}: held — {count} record(s), {what}.\n")
+    elif sweep:
+        exit_code = 0
+        err.write(f"CONTRACT {adapter}: nothing open — the adapter says «{ZERO_READ.search(stderr).group(0)}». "
+                  f"Not a failure, and not counted as a verified run: no field was seen.\n")
     else:
         exit_code = 0
         err.write(f"CONTRACT {adapter}: not a sweep ({entry['command']}) — exit 0, "
@@ -375,6 +441,9 @@ def main(argv=None):
     r.add_argument("script")
     r.add_argument("args", nargs=argparse.REMAINDER)
     sub.add_parser("last-verified", help="the last verified run of each adapter, as JSON")
+    d = sub.add_parser("disclaimers", help="the written refusals crossed since a date, for the scan report")
+    d.add_argument("--since", required=True, metavar="YYYY-MM-DDTHH:MM:SSZ",
+                   help="when the scan started, in UTC")
     b = sub.add_parser("browser", help="a browser sweep: check the contract on its FIRST advert (#1398 T6)")
     b.add_argument("card", help="the card's slug, `shared/boards/<card>.md`")
     b.add_argument("--listed", type=int, required=True, help="adverts the list page showed")
@@ -398,6 +467,15 @@ def main(argv=None):
     if not log:
         print("no workspace resolved (JOB_HUNT_HOME unset): nothing to read", file=sys.stderr)
         return 3
+    if a.cmd == "disclaimers":
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\dZ)?", a.since):
+            p.error("--since is a UTC date: 2026-12-10 or 2026-12-10T06:00:00Z")
+        if not os.path.exists(log):
+            print(f"{log} does not exist: no run was recorded, so the refusals crossed are UNKNOWN, "
+                  f"not none.", file=sys.stderr)
+            return 1
+        print(disclaimer_block(disclaimers(log, a.since), a.since))
+        return 0
     print(json.dumps(last_verified(log), ensure_ascii=False, indent=1, sort_keys=True))
     return 0
 

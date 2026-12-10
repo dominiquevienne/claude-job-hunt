@@ -1,6 +1,6 @@
 # Board adapter — Youthall (`www.youthall.com`, Türkiye — internships, young-graduate programmes and entry jobs): the listing walked page after page to its empty page, the job sitemap as the second enumeration — 28 emitted, 28 listed, equal on 2026-09-20; the advert's own JobPosting
 
-<!-- verified: 2026-09-20 -->
+<!-- verified: 2026-12-10 -->
 
 <!-- hosts: www.youthall.com, youthall.com -->
 <!-- script: youthall.py -->
@@ -10,6 +10,9 @@
 <!-- content: measured · **28 emitted over 2 pages by `youthall.py jobs` (14:44 UTC), `sitemap.tr-jobs.xml` lists 28 — equal; 27 on 2026-09-13 (the issue's count). Rules (`/robots.txt`, 3 626 B, 17 groups): `Claude-User` and `Claude-SearchBot` Allow: / by name, `ClaudeBot` and `anthropic-ai` Disallow: / by name, `*` Allow: / with `?v331`, `?trk`, `?hl`, `/youth/login/`, `/crm-sales` closed, no Crawl-delay — the plugin's own distinction written by the site. Listing `/tr/is-ilanlari/` 200 ×2 (286 751 B, md5 moving — a rendered element), `?page=2` 200 (13 cards), `?page=3` 200 (0 cards); every card carries an employer, a title, a type, a closing date and a city (28 of 28 filled); one advert read twice (4 260 859 B, two base64 images), its JobPosting complete** · 2026-09-20 -->
 <!-- witness: the page states no count — the job sitemap is the second enumeration, read after the walk and compared address by address: «N emitted, the sitemap lists M — equal», or the two differences named (in the sitemap not on the pages, on the pages not in the sitemap); `--no-sitemap` says the sitemap was not read; the walk ends on the first page without a card (page 3 on 2026-09-20) or a page of repeats only, and says so when `--max-pages` cut it · 2026-09-20 -->
 <!-- route: http · 28 · 2026-09-20 -->
+
+**2026-12-10 (#2161): the heading «Tüm İlanlar» is now a link inside its `<h2>`.** Live: 25 adverts; the
+sitemap lists 24 of them.
 
 **Issue #387 (bloc C of #291 — the country pages' boards without a card:
 this one is born with the adapter).** The Turkey page (01.09) named the

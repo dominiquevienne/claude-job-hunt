@@ -675,6 +675,13 @@ a board switched on with no adapter behind it reads as a bug.
 > this project's. To stop: remove the override from config.yml. See
 > shared/robots-policy.md`
 
+**«&nbsp;The output the user reads&nbsp;» is the scan report, and stderr is not it**
+(owner, 2026-12-10, Q39). `checked_run.py` keeps the banner of every run in its
+log, and `checked_run.py disclaimers --since <start of the scan>` gives them to
+`job-scan`'s report. The banner names the host, the rule, the date the rules were
+read and whose address may be blocked. An adapter that reads through
+`_robots.allowed()` gets all of it and declares nothing.
+
 **The order is the point, and it is not cosmetic.** *A banner that opens on the
 consequence — «&nbsp;you might get blocked&nbsp;» — asks the reader to accept a
 risk they run. A banner that opens on the refusal asks them to accept an act

@@ -20,7 +20,8 @@ advert (id 34626, a 2025 posting) inside `<!--- ici---- … --- end ici--->`: co
 not shown, and so not read.
 
 DATES: the advert page states only «Publiée le DD/MM/YYYY» (checked on the oldest row,
-2026-12-09); no deadline is written, so the record carries `posted` only, and the run line
+2026-12-09); no deadline is written, so the record carries `posted` only, an advert posted more than
+`--max-age` days ago (60 by default) is counted apart and not emitted, and the run line
 prints the newest id and the oldest and newest posting days.
 
 CONSULTANCIES: many adverts are consultancies («Consultant individuel chargé de…»). They are
@@ -30,6 +31,7 @@ or a consultancy, else null. 2 s between requests.
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import datetime
 import html as htmlmod
 import json
 import re
@@ -136,9 +138,10 @@ def pages_named(page):
     return {int(n) for n in re.findall(r'href="emplois-search--tri-offres_recentes-page-(\d+)\.html"', uncomment(page))}
 
 
-def cmd_list(a, get=None):
+def cmd_list(a, get=None, today=None):
     get = get or fetch
     seen, emitted, consult, unread, dates = set(), 0, 0, [], []
+    today, old = today or datetime.date.today(), 0
     pinned, short = set(), 0
     n_pages, last, n = 0, 1, 1
     while True:
@@ -161,6 +164,9 @@ def cmd_list(a, get=None):
             seen.add(rec["id"])
             if rec["posted"]:
                 dates.append(rec["posted"])
+                if (today - datetime.date.fromisoformat(rec["posted"])).days > a.max_age:
+                    old += 1
+                    continue
             if a.limit and emitted >= a.limit:
                 continue
             print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
@@ -174,7 +180,7 @@ def cmd_list(a, get=None):
     newest = max(seen, key=int) if seen else None
     note(f"{n_pages} page(s) read, {len(unread)} unread; {len(seen)} distinct advert(s), newest id {newest}, posted "
          f"{min(dates) if dates else '?'} → {max(dates) if dates else '?'}; {consult} titled as a consultancy (emitted, `kind`); "
-         f"set aside: {len(pinned - seen)} advert(s) pinned inside an HTML comment (not shown, not read), {short} job row(s) "
+         f"set aside: {old} posted more than {a.max_age} days ago, {len(pinned - seen)} advert(s) pinned inside an HTML comment (not shown, not read), {short} job row(s) "
          f"with fewer than 5 cells; **{emitted} emitted**. Tenders and classifieds are never asked; no deadline is written.")
     if not emitted:
         sys.exit(EXIT_BROKEN)
@@ -186,6 +192,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Mediacongo: the job table of emplois.html and its pager.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="walk emplois.html and the pages it writes")
+    s_.add_argument("--max-age", type=int, default=60, help="the board writes no close date: adverts posted more than N days ago are counted, not emitted (60)")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args(argv)

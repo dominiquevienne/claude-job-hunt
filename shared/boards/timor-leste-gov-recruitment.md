@@ -9,6 +9,10 @@
 <!-- witness: none — the category states no count; `timorlestegov.py jobs` prints the entries read, the pages walked and how the walk ended · 2026-09-21 -->
 <!-- route: http · 25 · 2026-09-21 -->
 
+**2026-12-10 (#2167) — an entry published more than 60 days ago is no longer emitted**
+(`--max-age`), only counted: the category is an archive and writes no closing date. Live run
+08:22:29Z, one page: 10 entries, all older, 0 emitted.
+
 **Found by the Timor-Leste search of #612 (a country never searched),
 measured 2026-09-18 06:33–06:36 UTC by the declared client, the guard on the
 exact path first, `bin/fetch-body.py`, two reads.** The method is written
