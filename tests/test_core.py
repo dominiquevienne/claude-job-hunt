@@ -21604,7 +21604,6 @@ class ASecondBranchOnAnotherPageIsComparedToTheUnit(unittest.TestCase):
         spec.loader.exec_module(mod)
         return mod
 
-    INDEX = "<sitemapindex><sitemap><loc>https://www.green-japan.com/sitemap/jobs.xml</loc></sitemap></sitemapindex>"
     JOBS = ("<urlset>" + "".join(f"<url><loc>https://www.green-japan.com/company/{c}/job/{i}</loc></url>"
                                  for c, i in ((2, 301424), (24, 256642), (2, 301424)))
             + "<url><loc>https://www.green-japan.com/company/9</loc></url></urlset>")
@@ -21614,7 +21613,7 @@ class ASecondBranchOnAnotherPageIsComparedToTheUnit(unittest.TestCase):
 
     def _sitemap(self, mod, search_html):
         import contextlib
-        served = iter([(200, self.INDEX), (200, self.JOBS), (200, search_html)])
+        served = iter([(200, self.JOBS), (200, search_html)])   # no index first: it answers 404 since 2026-12-10, see test_sante_lecteurs_b.py
         mod.get = lambda url: next(served)
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
