@@ -63996,6 +63996,56 @@ class AnInpaDetailPageCarriesItsVacancyAndTwoMotifsWalkIntoItsMarkup(unittest.Te
             self.assertIsNone(mod.AD_RE.match(other), other)
 
 
+class ANewPushCancelsOnlyItsOwnPullRequest(unittest.TestCase):
+    """**`core.yml`, #2351.** The checks of a pull request's previous head are cancelled by its next push. **A run on
+    `main` or one started by hand never is**: the release reads it. The two expressions are read in the file and worked
+    out on events of each kind; PyYAML is not available, so the block is read as text."""
+
+    DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows")
+
+    def _block(self, name):
+        with io.open(os.path.join(self.DIR, name), encoding="utf-8") as fh:
+            src = fh.read()
+        blocks = re.findall(r"(?m)^ *concurrency:.*\n((?:[ ]+.*\n)+)", src)
+        self.assertEqual(len(blocks), 1, f"{name}: one concurrency block, at the top level")
+        self.assertIn("\nconcurrency:\n", src, f"{name}: the block belongs to the workflow, not to a job")
+        return dict(line.strip().split(": ", 1) for line in blocks[0].splitlines())
+
+    def _core(self, event, number, run):
+        """`(group, cancels)` of one run, worked out from the two expressions of the file."""
+        block = self._block("core.yml")
+        terms = {"github.event.pull_request.number": number, "github.run_id": run}
+
+        def either(m):
+            names = [t.strip() for t in m.group(1).split("||")]
+            return str(next(terms[n] for n in names if terms[n]))       # an unknown name is a KeyError, on purpose
+        group = re.sub(r"\$\{\{(.*?)\}\}", either, block["group"])
+        cancel = block["cancel-in-progress"]
+        if cancel in ("true", "false"):
+            return group, cancel == "true"
+        m = re.fullmatch(r"\$\{\{ github\.event_name == '(\w+)' \}\}", cancel)
+        self.assertTrue(m, f"an expression this test cannot work out: {cancel}")
+        return group, event == m.group(1)
+
+    def test_the_next_push_to_a_pull_request_cancels_the_last_one(self):
+        first, second = self._core("pull_request", 12, 1001), self._core("pull_request", 12, 1002)
+        self.assertEqual(first[0], second[0])
+        self.assertTrue(second[1])
+
+    def test_two_pull_requests_do_not_touch_each_other(self):
+        self.assertNotEqual(self._core("pull_request", 12, 1001)[0], self._core("pull_request", 13, 1002)[0])
+
+    def test_a_run_outside_a_pull_request_is_alone_in_its_group_and_cancels_nothing(self):
+        for event in ("push", "workflow_dispatch"):
+            with self.subTest(event):
+                first, second = self._core(event, None, 1001), self._core(event, None, 1002)
+                self.assertNotEqual(first[0], second[0], "a queued run is dropped by a newer one of the same group")
+                self.assertFalse(second[1])
+
+    def test_a_release_under_way_is_never_cancelled(self):
+        self.assertEqual(self._block("release.yml"), {"group": "release", "cancel-in-progress": "false"})
+
+
 @unittest.skipUnless(os.name == "posix", "the step under test runs on "
                      "`runs-on: ubuntu-latest` and nowhere else, so a POSIX-only "
                      "bank covers the whole domain of the object -- this is a "

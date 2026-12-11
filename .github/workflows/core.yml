@@ -18,6 +18,16 @@ on:
 permissions:
   contents: read
 
+# **A new push to a pull request cancels the checks of its previous head**
+# (#2351): they hold machines, macOS ones above all, for a commit nobody will
+# merge. **A run on `main`, or one started by hand, is never cancelled**: the
+# release reads it. Outside a pull request the group is the run's own id, so
+# it is alone there -- `cancel-in-progress: false` would not be enough, since
+# GitHub drops a QUEUED run when a newer one enters the same group.
+concurrency:
+  group: core-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   tests:
     name: ${{ matrix.os }} · python ${{ matrix.python }}
