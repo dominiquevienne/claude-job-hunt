@@ -9,11 +9,28 @@
 <!-- content: measured · **a connected tab, 2026-12-08 13:07:05Z (`/`) and 13:07:31Z (`/job-vacancies-search-liberia`), was served both pages directly — no interstitial**, while the five AfricaWork siblings tried the same minutes (`emploi.ma`, `ghanajob.com`, `namijob.com`, `southsudanjob.com`, `emploiburkina.com`) answered «Un instant…»; the list states **«72 Job ads found»**, 25 adverts on page 1 under `/job-vacancies-liberia/…-<id>`. `Crawl-delay: 10` honoured between the two pages. The declared client got a Cloudflare 403 the same morning (00:19Z, #1664) · 2026-12-08 -->
 <!-- witness: the page's own «72 Job ads found», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
 <!-- route: browser · 72 · 2026-12-08 -->
+<!-- terms: forbids-automation · § 3 «Conduct Rules» · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Conduct Rules»:
+
+> «Not to use bots or alike»
+
+<https://www.liberiawork.com/terms-conditions-use>, read 2026-12-10.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.liberiawork.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab liberiawork`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
+
 <!-- content-2026-09-13: measured · **48 distinct advertisement addresses** over `/job-vacancies-search-liberia?page=0…` (25 + 23; the next page empty), read from a connected browser tab, **against «48 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness-2026-09-13: the page's own «48 Job ads found», read on every page of the walk and printed beside the distinct count («48 emitted, site states 48 — equal») · 2026-09-13 -->
 <!-- route-2026-09-13: browser · 48 · 2026-09-13 -->
-
-**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:54Z: «Not to use bots or alike». No script is shipped, and no request goes to this host (#2273).
 
 **Measured 2026-09-12 at 12:22:49Z UTC for #233, lot 6 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

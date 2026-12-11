@@ -5,6 +5,7 @@
 <!-- hosts: dailypostjobs.vu -->
 <!-- script: dailypostjobs.py -->
 <!-- countries: VU -->
+<!-- terms-read: none-found · https://dailypostjobs.vu/ · 2026-12-10 -->
 <!-- content: measured · **`dailypostjobs.py list` read `/` on 2026-12-09 04:33:20 UTC: 36 cards, 36 distinct ads, equal to «36 vacancies»** — title, employer, place, type, category, `posted` and `closes` on 36 of 36; 8 featured; full-time 26, contract 8, temporary 1, other 1; posted 2026-10-28 → 2026-12-08, closing up to 2027-02-15; contacts withheld on 0 · 2026-12-09 -->
 <!-- content: measured · **against Wok i Kik's run of 04:24:47 UTC (`wokikik.md`): 24 of the 36 are there as «Open DP»; of the other 12, 5 carry a title Wok i Kik shows under another source (LinkPS, or posted on the site itself), and 7 titles are not found in it — «Daerekta Koporet Sevis», «Directeur des services généraux», «Resident Pastor – Efate, Vanuatu», «DIGITAL PRODUCT DEVELOPMENT OFFICER», and three provident-fund managers whose wording may differ there** · 2026-12-09 -->
 <!-- witness: «36 vacancies» in `data-result-count`, read equal · 2026-12-09 -->

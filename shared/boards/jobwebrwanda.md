@@ -146,3 +146,8 @@ already told you why, unless you threw it away.**
 is of 2026-06-24): none emitted, and the run says «0 open today». `--live` is kept for older calls
 and changes nothing. An advert past its closing date is counted and never emitted; with no closing
 date, it stops 60 days after its posting (`--max-age`).
+
+## The terms of use have not been read
+
+Not read (2026-12-11, #2273): the home page answered 302 towards its own login page, whose address repeats itself at each
+turn. Nothing was followed. Not read is not forbidden.

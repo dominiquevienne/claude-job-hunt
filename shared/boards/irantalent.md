@@ -5,6 +5,7 @@
 <!-- hosts: www.irantalent.com -->
 <!-- script: irantalent.py -->
 <!-- countries: IR -->
+<!-- terms-read: personal-use · https://www.irantalent.com/en/terms-and-conditions · 2026-12-11 -->
 <!-- content: measured · **2026-09-22 08:09–08:20 UTC, le client déclaré, la garde sur le chemin exact. Règles : trois agents nommés (LinkedInBot, TelegramBot, WhatsAppBot) sont AUTORISÉS `*?*` ; le groupe `*`, qui est le nôtre, porte `Disallow: *?*`, `*utm_*`, `/jobs-search/`, `/jobs-search*`, `/*result`, `/*?keyword=`, `/*job-fair`, `/admin-panel/` — **être nommé ailleurs ne change rien : notre groupe est `*`, et aucune chaîne de requête n'est jamais envoyée**. `/jobs` 200 (929 874 B) énonce **«آگهی استخدام 1744 نتیجه»** (1 745 une heure plus tard : liste vivante) et rend 32 liens d'annonce ; **aucun lien de pager dans le HTML** (front Angular), et `/jobs/page/2` comme `/jobs/2` répondent une page sans annonce : le reste est derrière la requête refusée. Le sitemap du site (`/sitemap.xml`) déclare `fa|en/sitemap.xml` (pages), `company/sitemap.xml` et **`fa/job-filter/sitemap.xml` — 6 726 pages de filtre, toutes en chemins simples sous `/jobs/`** (banking-investment-jobs, agriculture-…-jobs), chacune rendant ses propres annonces (22 et 4 sur les deux lues). `irantalent.py jobs --filters 6` en direct : **90 émis** (32 de la liste + le reste des six filtres). L'annonce (`/job/<slug>/<id>`, 397 901 B) porte un `JobPosting` — titre, `identifier.value`, `datePosted`, `employmentType`, `hiringOrganization.name` (+ logo, `sameAs`), `jobLocation.address` (région, pays — **et une rue et un code postal, retenus**), `baseSalary` — **avec `description: null`** ; un id absent → 404 (exit 3)** · 2026-09-22 -->
 <!-- witness: le compte que la liste énonce elle-même, «آگهی استخدام 1744 نتیجه», lu dans le TEXTE de la page (les deux mots vivent dans deux balises différentes, une recherche sur le HTML brut ne trouve rien) ; une marche bornée par `--filters` le DIT et n'est PAS comparée à ce compte · 2026-09-22 -->
 <!-- route: http · 1744 · 2026-09-22 -->
@@ -70,3 +71,13 @@ the first line of the adapter, as every `adapter` issue of #291 says.
 Nothing about the board's markup, its ids or its contacts — not read.
 Nothing about the operator's intention beyond the rules file, which refuses
 nothing on `/`. *A host served today is a host served today.*
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header, in a tab, the text for candidates: the paragraphs that forbid or limit something, not every line.
+
+> «This authorizes you to view and download a single copy of the material on the Site solely for your personal, non-commercial use.»
+
+Storing the site's data in a network for more than one user, and extracting the adverts for advertising or dealing, are
+forbidden too. No robot is named. **The reading applied:** one person, their own search, nothing published. The general
+rules in Persian, on the same page, were read whole and hold no such clause.

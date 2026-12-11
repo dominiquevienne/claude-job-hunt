@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `uzjobs.py:BASE`, a single literal; `www.uzjobs.uz` serves the same rules and is never fetched · 2026-09-08 -->
 <!-- script: uzjobs.py -->
 <!-- countries: UZ -->
+<!-- terms-read: no-clause · https://uzjobs.uz/r/pages-2.html · 2026-12-11 -->
 <!-- content: measured · 21 advertisements from one request to `/rss_vak.cgi`, each carrying employer, region, salary and both ends of its posting period; **this is the feed's window and not the board**, whose vacancy list paginates through an unexercised form and whose identifiers run to 33951 · 2026-09-08 -->
 <!-- witness: none — the site publishes no total, and 21 is the length of a feed rather than a count of anything · 2026-09-08 -->
 
@@ -153,3 +154,14 @@ ad --id 99999999            exit 3, soft 404 detected
 `mehnat.uz` moved into `gov.uz`; `ish.mehnat.uz` times out; `ishga.uz` has an
 off-topic certificate and redirects to a *Coming Soon* template; `bandlik.uz`
 has been reassigned to an application called *FITCITY*.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+Point 6 of what users must not do: use the adverts
+
+> «для целей не соответствующих тематике Сайта (поиск работы и обучения, подбор специалистов, получение информации о рынке труда и образовательных услуг)»
+
+In English: for purposes outside the subject of the site, which is looking for work and training, among others. Looking for
+work is what this plugin does. Any reuse of the material must link to the site. No robot is named.

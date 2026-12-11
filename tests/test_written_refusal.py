@@ -277,7 +277,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 83
+FLOOR = 85
 
 OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
@@ -285,7 +285,7 @@ OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", 
         "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "jobtoday": ["--city", "madrid"],
         "mellikar": ["--category", "manual-worker"], "bumeran": ["--site", "bumeran.com.ar"],
         "liepin": ["--path", "/city-bj/career/10101/"], "founditgulf": ["--host", "www.foundit.com.ph"],
-        "toptrabajos": ["--country", "AR"]}     # what a sweep of this adapter cannot start without
+        "toptrabajos": ["--country", "AR"], "zhaopin": ["--position", "java"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 
@@ -467,6 +467,22 @@ class NoTabIsOpenedOnABoardThatRefusesInWords(_Keyed):
         rc, err, _log = self.tab("t-board")
         self.assertEqual(rc, 9)
         self.assertIn("the sentence is on the card, shared/boards/t-board.md", err)
+
+    def test_a_card_that_only_records_the_reading_keeps_the_tab_closed_too(self):
+        self.card("t-board", "# B\n\n<!-- hosts: www.t.example -->\n<!-- script: none -->\n"
+                             "<!-- terms-read: forbids-automation · https://t.example/cgu · 2026-12-11 -->\n")
+        rc, err, log = self.tab("t-board")
+        self.assertEqual((rc, len(log)), (9, 1))
+        for needed in (_refusal.STOPPED, "www.t.example refuses", "shared/boards/t-board.md", "https://t.example/cgu", "read 2026-12-11"):
+            self.assertIn(needed, err)
+        self.key("true")                        # the user can still go past it, in their own name
+        self.assertEqual(self.tab("t-board")[0], 0)
+
+    def test_the_other_readings_of_the_terms_close_nothing(self):
+        for result in ("competing-use", "personal-use", "no-clause", "none-found", "unreadable"):
+            with self.subTest(result):
+                self.card("t-board", f"# B\n\n<!-- script: none -->\n<!-- terms-read: {result} · https://t.example/cgu · 2026-12-11 -->\n")
+                self.assertEqual(self.tab("t-board")[0], 0)
 
     def test_a_board_with_a_script_is_held_to_the_same_answer_in_a_tab(self):
         err = io.StringIO()

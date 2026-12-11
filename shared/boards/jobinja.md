@@ -101,3 +101,8 @@ the first line of the adapter, as every `adapter` issue of #291 says.
 Nothing about the board's markup, its ids or its contacts — not read.
 Nothing about the operator's intention beyond the rules file, which refuses
 nothing on `/`. *A host served today is a host served today.*
+
+## The terms of use have not been read
+
+Not read (2026-12-11, #2273): in a tab the home page showed a visible check for robots, and the reading stopped there. The
+address of the terms is not known. Not read is not forbidden.

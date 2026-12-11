@@ -5,6 +5,7 @@
 <!-- hosts: www.mustakbil.com, rss.mustakbil.com -->
 <!-- script: mustakbilpk.py -->
 <!-- countries: PK -->
+<!-- terms-read: forbids-automation · https://www.mustakbil.com/about/terms · 2026-12-10 -->
 <!-- content: measured · **`mustakbilpk.py list` read `https://rss.mustakbil.com/jobs-rss` and `/jobs/pakistan` on 2026-12-08 22:46:25–22:46:28 UTC: 500 items, 322 `country: Pakistan`, 322 distinct jobs emitted**, posted 2026-11-22 to 2026-12-08; title, employer, city, category and date on all 322; 246 employers; Lahore 143, Karachi 88, Islamabad 46, Rawalpindi 15 · 2026-12-08 -->
 <!-- witness: the list page's own «1,139 open jobs in Pakistan» (`totalCount: 1139` in its transfer state) — printed beside the feed's 322, never their denominator: the feed is a window of the 500 newest ads across every Mustakbil country · 2026-12-08 -->
 <!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->

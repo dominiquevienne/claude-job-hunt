@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `ihararejobs.py:BASE`, a single literal; `ihararejobs.co.zw` appears as `sameAs` in the schema and is never fetched · 2026-09-07 -->
 <!-- script: ihararejobs.py -->
 <!-- countries: ZW -->
+<!-- terms-read: forbids-automation · https://ihararejobs.com/terms_conditions_privacy/ · 2026-12-10 -->
 <!-- content: measured · 6 295 advertisements in one sitemap of 6 503 `<loc>`, all distinct, all carrying the board's id; the other 208 are category pages · 2026-09-07 -->
 <!-- witness: none found — the site states no total; 6 503 is the file's own length and 6 295 is what remains once the category pages are named · 2026-09-07 -->
 <!-- terms: forbids-automation · «User Conduct» · 2026-12-10 -->

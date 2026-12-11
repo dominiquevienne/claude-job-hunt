@@ -5,6 +5,7 @@
 <!-- hosts: shramsansar.gov.np, api.shramsansar.gov.np -->
 <!-- script: shramsansar.py -->
 <!-- countries: NP -->
+<!-- terms-read: no-clause · https://shramsansar.gov.np/terms-condition · 2026-12-11 -->
 <!-- route: http -->
 <!-- content: measured · **`shramsansar.py list` on 2026-12-09 08:11:45–08:11:57 UTC: 6 pages, 60 distinct domestic ads against «totalElements 60» — the whole list; title, location, job type, position type and BS deadline on 60 of 60, employer on 59, a salary range on 41 (19 «0 / 0» or absent, emitted null); 40 posted through an agency. `--foreign` at 08:11:14–08:11:35 UTC: 10 pages, 100 distinct foreign-employment ads against «totalElements 7558»; every field filled; work countries UAE 58, Kuwait 17, Qatar 11, Saudi Arabia 5, Cyprus 4** — the foreign list a declared sample · 2026-12-09 -->
 <!-- witness: the portal's `totalElements` printed beside the pages read — never this run's denominator · 2026-12-09 -->
@@ -39,3 +40,10 @@ recruiting jurisdiction; the place of work of a foreign ad is its `work_country`
 
 **Exit codes:** 2 — page 0 failed or carried no `data.content`, after one re-read; 6 — a later
 page failed, or an ad could not be read (the rest is printed).
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header, in a tab: the whole text, in Nepali.
+
+It is a list of undertakings by jobseekers, employers, agencies and trainers about what they publish. Employers and
+agencies promise not to pass a jobseeker's information on without written consent. Nothing on copying or on robots.

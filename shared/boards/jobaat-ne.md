@@ -5,6 +5,7 @@
 <!-- hosts: jobaat.com -->
 <!-- script: none -->
 <!-- countries: NE -->
+<!-- terms-read: none-found · https://jobaat.com/ · 2026-12-11 -->
 <!-- content: indeterminate · **`https://jobaat.com/ne/sitemaps.xml`: a read timeout, then 200 (477 B, md5 546f91db7631) with four members, `pages`, `categories`, `cities`, `posts`. `/ne/sitemaps/posts.xml`: 503 (468 B), then a read timeout. Rules open. The country page had read 10 posts on 2026-09-04, the latest of 2026-06-24. Same host as cards jobaat-dj and jobaat-ly, issue #1539** · 2026-12-07 -->
 <!-- witness: the index's own members · 2026-12-07 -->
 **Found by the Niger search of #1382 (a country never searched) — the hosts

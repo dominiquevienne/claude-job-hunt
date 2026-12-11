@@ -5,6 +5,7 @@
 <!-- hosts: psc.gov.vu -->
 <!-- script: psc_vu.py -->
 <!-- countries: VU -->
+<!-- terms-read: none-found · https://psc.gov.vu/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1587): `https://psc.gov.vu/index.php/vacancies` (Joomla, SP Page Builder) lists the Commission's notices as a timeline — «Deadline 18th March 2026», a title, a PDF (`/images/2026/Vacancy/Advert.pdf`). `psc_vu.py list` (14:46 UTC): one notice, past its own deadline — 0 open emitted, and the run says «0 open today — the newest notice … closed 2026-03-18». Only notices whose deadline is today or later are emitted; the PDF is their address and is never read. Rules open. Other ministries publish on their own `*.gov.vu` hosts, not read here** · 2026-12-07 -->
 <!-- witness: none stated — the notices on the page against the open ones emitted, the newest deadline printed on a zero: 1 notice, 0 open on 2026-12-07 14:46 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1587.** Measured 14:42–14:48 UTC by the declared

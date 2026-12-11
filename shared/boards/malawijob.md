@@ -5,10 +5,29 @@
 <!-- hosts: www.malawijob.com -->
 <!-- script: none -->
 <!-- countries: MW -->
+<!-- terms-read: forbids-automation · https://www.malawijob.com/terms-conditions-use · 2026-12-11 -->
 <!-- content: measured · **a real tab, 2026-12-10: `/` served at 07:26:28 UTC with no challenge shown; its own link to `/job-vacancies-search-malawi` states «95 Job ads found»; page 1 holds 25 adverts, the pager goes to 4, and page 4 (07:28:43 UTC) holds 20, none in common — 3 × 25 + 20 = 95.** The 20 of the last page are dated 29.09.2026; the root's «1118 Open Positions» counts something else · 2026-12-10 -->
 <!-- content: indeterminate · **the root answers HTTP 403, 5 536 B, md5 37a9a02e5d8d / c0d9c5104ada — «Just a moment...», a Cloudflare managed challenge — under the declared identity, twice; the rules file could not be read (absence of rules, `certain: False`); nothing of the board was read** · 2026-09-17 -->
 <!-- witness: none — nothing was served · 2026-09-17 -->
 <!-- route: browser · 95 · 2026-12-10 -->
+<!-- terms: forbids-automation · § 3 «Conduct Rules» · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Conduct Rules»:
+
+> «Not to use bots or alike»
+
+<https://www.malawijob.com/terms-conditions-use>, read 2026-12-11 in a tab.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.malawijob.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab malawijob`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Found by the Malawi search of #622 (a country never searched), measured
 2026-09-17 16:49–16:52 UTC by the declared client, the guard on the exact path

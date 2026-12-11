@@ -5,6 +5,7 @@
 <!-- hosts: api.mycareersfuture.gov.sg, www.mycareersfuture.gov.sg -->
 <!-- script: mycareersfuture.py -->
 <!-- countries: SG -->
+<!-- terms-read: personal-use · https://www.mycareersfuture.gov.sg/terms-of-use · 2026-09-02 -->
 <!-- witness: the board's own reported total — 96 778 advertisements read against 96 869 reported, 0.09 % apart · 2026-09-05 -->
 Singapore's national job portal, run by the **Skills and Workforce Development
 Agency (SWDA)** — Workforce Singapore renamed, which is why `wsg.gov.sg` now

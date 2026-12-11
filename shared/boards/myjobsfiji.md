@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `myjobsfiji.py:BASE`, a single literal; `www.` serves the same rules and is never fetched · 2026-09-07 -->
 <!-- script: myjobsfiji.py -->
 <!-- countries: FJ SB -->
+<!-- terms-read: forbids-automation · https://myjobsfiji.com/terms-of-use/ · 2026-12-10 -->
 <!-- countries-basis: measured — `FJ` from the board's jurisdiction, `SB` because 1 of 10 sampled advertisements declares `addressCountry: "Solomon Islands"` and the adapter reads the country from the advertisement rather than the board · 2026-09-07 -->
 <!-- content: measured · 190 advertisements inside a sitemap of 3 152 URLs; the other 2 962 are 2 790 company pages, 45 blog posts, 37 categories, 34 job-search pages, 23 cities, 14 states, 11 countries and 8 more · 2026-09-07 -->
 <!-- overlap: ejobsfiji.md · 6 shared advertisements, title match confirmed on the employer 6 of 6; 9 read on ejobsfiji and 190 on myjobsfiji, both from their own sitemaps · 2026-09-07 -->

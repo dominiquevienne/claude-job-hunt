@@ -5,6 +5,7 @@
 <!-- hosts: worki.mn, graphql.worki.mn, api.worki.mn -->
 <!-- script: worki_mn.py -->
 <!-- countries: MN -->
+<!-- terms-read: forbids-automation · https://worki.mn/term · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`worki_mn.py list` on 2026-12-09 09:19:27–09:19:32 UTC: 3 pages, 43 distinct ads against the 43 `totalElements` states — equal; title, employer, position type, level, places and expiry on 43 of 43, a salary figure on 24, «negotiable» on 19; places: Улаанбаатар on 43; FULL_TIME 41, SHIFT 2** — the whole list on the day · 2026-12-09 -->
 <!-- witness: page 1's `totalElements`, printed beside the ads read — never this run's denominator · 2026-12-09 -->

@@ -5,6 +5,7 @@
 <!-- siblings: emploitic.com 2026-09-04 agree -->
 <!-- script: emploitic.py -->
 <!-- countries: DZ -->
+<!-- terms-read: forbids-automation · https://emploitic.com/termes-et-conditions · 2026-12-10 -->
 <!-- content: measured · 4 237 advertisements — every `<loc>` of `sitemap-jobs.xml`, and the adapter's output is SET-IDENTICAL to the raw file (0 in the sitemap and not returned, 0 returned and not in the sitemap); the tool's own partition sums to it, 890 under `/offres-d-emploi/` + 3 347 under `/entreprises/<company>/offres-d-emploi/` = 4 237 · 2026-09-08 -->
 <!-- witness: 4 237, and the adapter was RUN rather than read — both halves of the route, the listing and one advertisement, which returned company, title, region, employment_type and valid_through · 2026-09-08 -->
 <!-- terms: forbids-automation · the list of what is forbidden to users · 2026-12-10 -->

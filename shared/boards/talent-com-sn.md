@@ -5,6 +5,7 @@
 <!-- hosts: sn.talent.com -->
 <!-- script: talentcom.py -->
 <!-- countries: SN -->
+<!-- terms-read: forbids-automation · https://ao.talent.com/terms-of-service · 2026-12-10 -->
 <!-- content: measured · **`talentcom.py search --country sn`, 2026-12-10 07:20:14–07:25:12Z, exit 6: 1 of the 1 view-fr file read; 147 listed, 147 asked; 86 emitted, 1 gone (404/410), 6 without a readable JobPosting; 0 past their validThrough; 54 with no validThrough and posted more than 60 days ago.** `datePosted` of the 140 dated adverts read: 2025-10-06 to 2026-12-09; `addressCountry` SN on all 140 · 2026-12-10 -->
 <!-- witness: the 147 addresses of the `view-fr` sitemap the host's rules declare; the host states no other total that was read · 2026-12-10 -->
 <!-- terms: forbids-automation · the list of prohibited uses · 2026-12-10 -->

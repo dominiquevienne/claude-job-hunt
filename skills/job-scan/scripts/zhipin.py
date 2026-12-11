@@ -41,6 +41,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 
 HOST = "www.zhipin.com"
 ROOT = f"https://{HOST}/"
@@ -66,6 +67,16 @@ RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 SCOPE = "a DECLARED SAMPLE: the home page's showcase, neither a list nor an order"
 
 
+REFUSED = {"board": "zhipin", "host": "www.zhipin.com", "by": "terms", "clause": "articles 4, 7.5 and 7.7",
+           "says": "未经BOSS直聘公司的许可自行或授权、允许、协助任何第三人对平台内的任何信息内容进行非法获取；“非法获取”是指采"
+                   "用包括但不限于“蜘蛛”(spider)程序、爬虫程序、拟人程序等非真实用户或避开、破坏技术措施等非正常浏览的手段"
+                   "、方式，读取、复制、转存、获得数据和信息内容的行为",
+           "means": "forbidden: unlawfully obtaining any content of the platform without its permission, that is,"
+                    " reading, copying, storing or obtaining data with spider programs, crawlers, programs that "
+                    "imitate a person and other users who are not real, or by ways other than normal browsing",
+           "at": "https://about.zhipin.com/agreement?id=registerprotocol", "read": "2026-12-11"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -76,6 +87,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

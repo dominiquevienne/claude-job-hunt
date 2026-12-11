@@ -5,6 +5,7 @@
 <!-- hosts: employment.kg -->
 <!-- script: employment_kg.py -->
 <!-- countries: KG -->
+<!-- terms-read: no-clause · https://employment.kg/pages/pravila-publikacii-vakansii · 2026-12-11 -->
 <!-- content: measured · **`employment_kg.py list` read `/ajax/vacancies?query=&city_id=&scope_id=&busyness_id=&page=1…3` on 2026-12-09 04:00:12–04:00:17 UTC: 59 rows, 59 distinct ads, equal to the hidden «59 вакансий»** — title, salary, city, employment type and age label on 59 of 59, employer on 58 (the board's card for 33654 carries none); 57 «Опубликована», 2 «Обновлена»; dated to the day: 23 `posted`, 1 `updated`; 35 kept as labels (9 «1 неделю», 9 «2 недели», 9 «3 недели», 6 «4 недели», 2 «1 месяц»); Бишкек 40, Каракол 8, Ош 6; contacts withheld on 0 · 2026-12-09 -->
 <!-- content: measured · **with the window (`--max-age 60`, the default, a coarse form at its MAXIMAL age), 2026-12-09 04:06:32–04:06:36 UTC: 59 read = 59 stated; 59 emitted — the oldest form, «1 месяц назад», spans at most 59 days; 0 older** · 2026-12-09 -->
 <!-- witness: «Всего 59 вакансий» on `/vacancies` and `<div class="total">59 вакансий` in the call's answer, read equal; `show_load_more` 1, 1, 0 on pages 1–3 · 2026-12-09 -->
@@ -52,3 +53,9 @@ as shown («от 43000 сом до 87450 сом», «зарплата не ук�
 **Exit codes.** 2: the first call in error (never retried with the header), or no card and
 no stated zero (an empty answer is read twice, ten seconds apart). 6: a later page in error;
 the rows read are printed. 7/8: the rules refuse or cannot be read.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: both pages of conditions were read whole, the one for adverts and the one for CVs.
+
+They govern what employers and candidates publish. Neither speaks of copying or of robots.

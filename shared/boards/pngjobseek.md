@@ -5,6 +5,7 @@
 <!-- hosts: www.pngjobseek.com, pngjobseek.com -->
 <!-- script: pngjobseek.py -->
 <!-- countries: PG -->
+<!-- terms-read: forbids-automation · https://www.pngjobseek.com/terms · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (3 695 B, Cloudflare's managed block naming `ClaudeBot`, `*` open bar the operator's paths; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/jobs` states «31 jobs found — Showing 1 – 25 of 31», `?page=2` carries the last 6; no JSON-LD on any page; the adapter reads the card's rendered cells and printed «31 emitted, site states 31 — equal» on 2026-09-13 14:54 UTC; 31 of 31 with a place, a date and an employer · 2026-09-13 -->
 <!-- witness: the page's own «N jobs found», read on page 1 and printed beside the distinct count after the walk — «31 emitted, site states 31 — equal» on 2026-09-13 14:54 UTC; «6 short» eleven minutes earlier, when the card's tag was tested on a byte window -->
 <!-- terms: forbids-automation · § 2.6 · 2026-12-10 -->

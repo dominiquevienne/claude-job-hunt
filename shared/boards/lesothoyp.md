@@ -5,6 +5,7 @@
 <!-- hosts: www.lesothoyp.com -->
 <!-- script: none -->
 <!-- countries: LS -->
+<!-- terms-read: forbids-automation · https://www.lesothoyp.com/terms-of-use · 2026-12-11 -->
 <!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 08.12.2026 (« 10-12 oui », question Q10, verbatim relayé par le pilote), par OBJET et non par classe (§2 sexies) — a business directory and not a job board: `https://www.lesothoyp.com/` answered 200 ×2 (25 701 B, Cloudflare), titled «Lesotho Business Directory», its front offering listing plans with «Job offers 10 / 30 / 100» per plan and no job list (measured 2026-12-07, #1378) · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.lesothoyp.com/` 200 ×2 (25 701 B, the body varies), Cloudflare, «Business Platform for Growth - Lesotho Business Directory - Lesotho YP»; the front offers listing plans with «Job offers 10 / 30 / 100» per plan and no job list. Rules open** · 2026-12-07 -->
 <!-- witness: none — no job list read · 2026-12-07 -->
@@ -28,3 +29,14 @@ own is the next measure.
 feasible set. Reason, dated: a business directory and not a job board: `https://www.lesothoyp.com/` answered 200 ×2 (25 701 B, Cloudflare), titled «Lesotho Business Directory», its front offering listing plans with «Job offers 10 / 30 / 100» per plan and no job list (measured 2026-12-07, #1378). The `content:` line above is the measurement the decision
 rests on, kept as it was; the `route: none` line carries the decision, and `bin/country-boards.py`
 reads it first.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+The user must not:
+
+> «access Lesotho Business Directory Website through any automated means (including, without limitation, through the use of scripts or webcrawlers)»
+
+Only search engines are allowed automated access. An adapter for this board would ship off by default, like
+every board refused in writing (`shared/setup.md` 5j).

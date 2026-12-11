@@ -113,3 +113,8 @@ page); `--no-site-total` makes it one.
 
 `greenjapan.py sitemap`: 28 284 distinct, site states 28 284 — equal.
 `ad` on 301424: the fields above, `validThrough` and `YEN` flagged.
+
+## The terms of use have not been read
+
+The terms exist, at <https://www.green-japan.com/contents/terms>, but `robots.txt` closes that address to everyone
+(`Disallow: /contents/terms`), so this project has not opened them (2026-12-11, #2273). Not read is not forbidden.

@@ -5,6 +5,7 @@
 <!-- hosts: newsimuweb.sefope.gov.tl -->
 <!-- script: none -->
 <!-- countries: TL -->
+<!-- terms-read: personal-use · https://newsimuweb.sefope.gov.tl/cms/terms-of-use · 2026-12-11 -->
 <!-- content: measured · **`/jobs` (200, 45 673 B, 2026-12-09 10:06:23 UTC): «Showing Jobs : - Total 0», no ad link and no pager; `/` (200, 73 784 B): «Featured Jobs» and «Latest Jobs» empty, every featured company «0 Open Jobs»** — a zero is the board's state on the day · 2026-12-09 -->
 <!-- witness: the list's own «Total N» · 2026-12-09 -->
 
@@ -18,3 +19,11 @@ nothing refused.
 **Why no adapter yet:** with no ad, there is no record shape to build an allow-list on and no
 real specimen to test against. The candidate side (`/register`, CVs) is never read. A
 re-measure that finds an ad opens the adapter under #1923.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+> «You agree not to reproduce, duplicate, copy, sell, trade, resell, or exploit for any commercial purposes, any portion of the Service»
+
+No robot is named. **The reading applied:** it is about commercial use; one person reads for their own search.

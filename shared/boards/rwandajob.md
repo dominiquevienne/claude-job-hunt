@@ -5,6 +5,7 @@
 <!-- hosts: www.rwandajob.com, rwandajob.com -->
 <!-- script: none -->
 <!-- countries: RW -->
+<!-- terms-read: unreadable · https://www.rwandajob.com/ · 2026-12-11 -->
 <!-- content: measured · **84 distinct advertisement addresses** over `/job-vacancies-search-rwanda?page=0…` (25 + 25 + 25 + 9; the next page empty), read from a connected browser tab, **and the page states «84 Job ads found» — equal**; the pager is zero-based, as on `ghanajob.md` and `namijob.md` · 2026-09-12 -->
 <!-- witness: the page's own «84 Job ads found», read on every page of the walk and printed beside the distinct count («84 emitted, site states 84 — equal») · 2026-09-12 -->
 <!-- route: browser · 84 · 2026-09-12 -->
@@ -53,3 +54,7 @@ N»** → the JobPosting read tolerantly → close.
 - **The JobPosting's full field set** — head fields only.
 - **Whether the count moves within the day** — one read.
 - **No script ships.** The route is a browser tab and fetches from it.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). In a tab the home page showed a security check, and the reading stopped there. Not read is not forbidden: they are to be read before any script.

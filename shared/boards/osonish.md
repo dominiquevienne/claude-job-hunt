@@ -5,6 +5,7 @@
 <!-- hosts: osonish.uz -->
 <!-- script: osonish.py -->
 <!-- countries: UZ -->
+<!-- terms-read: none-found · https://osonish.uz/ · 2026-12-11 -->
 <!-- content: measured · **`osonish.py list` read `/vacancies` and the 14 `/vacancies/by-region/<slug>` pages it links on 2026-12-08 19:45:37–19:46:02 UTC: 296 distinct rows (4 repeats across pages)** — title, employer, pay, region and district, sector badge and date on all 296; a declared sample: every further page comes from `/api/v1`, `Disallow: /api/` · 2026-12-08 -->
 <!-- witness: each page's own stated figure (its `<meta name="description">`), printed beside its rows — national 14 957, and the 14 regional figures summed to 14 957 on 2026-12-08; compared with nothing · 2026-12-08 -->
 
@@ -32,3 +33,10 @@ No advert page is opened, and `/resumes/` is never touched. The place is the car
 region and district (no street was printed on the 296 cards of 2026-12-08). Title and
 employer are scrubbed of contacts; none was found on the run of 2026-12-08. An employer
 can be a sole trader («… YATT»), named as the registry names the business.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: no terms are published.
+
+The footer names a user agreement («Foydalanuvchi kelishuvi») and a privacy policy, but both links lead to `#`: in a
+tab, a click opens nothing. There is no text to read.

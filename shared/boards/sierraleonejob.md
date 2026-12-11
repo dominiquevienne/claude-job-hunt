@@ -5,9 +5,28 @@
 <!-- hosts: www.sierraleonejob.com, sierraleonejob.com -->
 <!-- script: none -->
 <!-- countries: SL -->
+<!-- terms-read: forbids-automation · https://www.sierraleonejob.com/terms-conditions-use · 2026-12-11 -->
 <!-- content: measured · **52 distinct advertisement addresses** over `/job-vacancies-search-sierra-leone?page=0…` (25 + 25 + 2; the next page empty), read from a connected browser tab, **and the page states «52 Job ads found» — equal**; the pager is zero-based, as on `ghanajob.md` and `namijob.md` · 2026-09-12 -->
 <!-- witness: the page's own «52 Job ads found», read on every page of the walk and printed beside the distinct count («52 emitted, site states 52 — equal») · 2026-09-12 -->
 <!-- route: browser · 52 · 2026-09-12 -->
+<!-- terms: forbids-automation · § 3 «Conduct Rules» · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Conduct Rules»:
+
+> «Not to use bots or alike»
+
+<https://www.sierraleonejob.com/terms-conditions-use>, read 2026-12-11 in a tab.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.sierraleonejob.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab sierraleonejob`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Sierra Leone's AfricaWork board — the family's managed template, the family's
 25-byte refusal to the declared client, and its own dated reading.**

@@ -9,8 +9,24 @@
 <!-- content: measured · **144 distinct advertisement addresses** over `/job-vacancies-search-namibia?page=0…5` (5 × 25 + 19; `?page=6` empty), read from a connected browser tab, **and the page states «144 Job ads found» — equal**; a walk from `?page=1` finds 119 — the pager is zero-based · 2026-09-12 -->
 <!-- witness: the page's own «144 Job ads found», read on every page and printed beside the distinct count («144 emitted, site states 144 — equal»); the same two traps as `ghanajob.md`, measured the same minute · 2026-09-12 -->
 <!-- route: browser · 144 · 2026-09-12 -->
+<!-- terms: forbids-automation · § 3 «Conduct Rules» · 2026-12-10 -->
 
-**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:53Z: «Not to use bots or alike». No script is shipped, and no request goes to this host (#2273).
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Conduct Rules»:
+
+> «Not to use bots or alike»
+
+<https://www.namijob.com/terms-conditions-use>, read 2026-12-10.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.namijob.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab namijob`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Namibia's AfricaWork board — the family's template, the family's
 refusal, and its own dated reading.** Measured 2026-09-12 12:26–12:29 UTC:

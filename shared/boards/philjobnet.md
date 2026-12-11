@@ -177,3 +177,7 @@ does advance.
 > separates a deployment from an intermittence*, and one run in four is neither
 > a defect to fix nor a figure to publish. **A later session seeing exit 6 here
 > should re-run before concluding anything.**
+
+## The terms of use have not been read
+
+Not read (2026-12-11, #2273): the only attempt ended when the host cut the secure connection. Not read is not forbidden.

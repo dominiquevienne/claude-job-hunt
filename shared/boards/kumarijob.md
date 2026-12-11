@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `kumarijob.py:BASE` is a literal and no tenant or country is substituted into it · 2026-09-07 -->
 <!-- script: kumarijob.py -->
 <!-- countries: NP -->
+<!-- terms-read: forbids-automation · https://www.kumarijob.com/terms-condition · 2026-12-10 -->
 <!-- content: measured · 167 advertisements in `sitemap-jobs.xml`, raw 167 / distinct 167, 0 duplicates, across 106 distinct employers; 3 of 3 ads read carry a full `JobPosting` with `validThrough` · 2026-09-07 -->
 <!-- witness: none found — the site serves no total, and the two neighbouring files whose names say "job" are facets rather than a second count · 2026-09-07 -->
 <!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->

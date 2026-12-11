@@ -5,6 +5,7 @@
 <!-- hosts: www.ethiopiawork.com, ethiopiawork.com -->
 <!-- script: africatalents.py -->
 <!-- countries: ET -->
+<!-- terms-read: forbids-automation · https://www.ethiopiawork.com/terms-conditions-use · 2026-12-10 -->
 <!-- content: measured · **over plain HTTP, `africatalents.py jobs --host et` read 122 of the 122 «Job ads found» on `/job-vacancies-search-ethiopia`, five pages, 2026-12-08 00:22:18–00:22:58Z, at the host's `Crawl-delay: 10`.** In September: **87 distinct advertisement addresses** over `/job-vacancies-search-ethiopia?page=0…` (25 + 25 + 25 + 12; the next page empty), read from a connected browser tab, **against «87 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «87 Job ads found», read on every page of the walk and printed beside the distinct count («87 emitted, site states 87 — equal») · 2026-09-13 -->
 <!-- route: browser · 87 · 2026-09-13 -->

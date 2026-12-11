@@ -5,6 +5,7 @@
 <!-- hosts: www.careerone.com.au -->
 <!-- script: careerone.py -->
 <!-- countries: AU -->
+<!-- terms-read: forbids-automation · https://www.careerone.com.au/terms · 2026-12-10 -->
 <!-- content: measured · **`careerone.py list` (the default sample, 5 pages) read `/jobs/in-australia` and `?page=2…5` on 2026-12-08 22:30:18–22:30:28 UTC: 100 rows, 79 distinct jobs** — 21 rows were sponsored jobs repeated from an earlier page; title, employer, place, state and category on all 79, pay on 75, posted 2026-11-15 to 2026-12-08; VIC 24, QLD 19, NSW 16, WA 12 · 2026-12-08 -->
 <!-- witness: the page's own «95602 jobs» (and `jobCount: 95602` in its data), pager to `?page=4781` — printed beside the sample, never the denominator of the rows not read; every job of the data is matched to a `/jobview/detail/<uuid>` link of its own page (0 unmatched) · 2026-12-08 -->
 <!-- terms: forbids-automation · (j) · 2026-12-10 -->

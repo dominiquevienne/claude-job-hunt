@@ -5,6 +5,7 @@
 <!-- hosts: www.liepin.com, liepin.com -->
 <!-- script: liepin.py -->
 <!-- countries: CN -->
+<!-- terms-read: forbids-automation · https://wow.liepin.com/t1008237/index.html?agreementType=A0001 · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `liepin.py jobs --path /city-bj/career/10101/` read 10 pages, 400 distinct adverts (248 by employers, 152 by headhunters), 0 repeated, 0 unreadable, between 08:16:29 and 08:17:01Z; page 10 links no further page. The list states no total. Query strings are refused by the rules (`Disallow: /*?*`) and never written; the API behind `/zhaopin/` needs the page's security tokens and is not taken (#1519).** Earlier: `/` 200 ×2 (372 071 B), rules 178 B, no sitemap · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
 <!-- terms: forbids-automation · § 4.4 · 2026-12-10 -->

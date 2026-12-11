@@ -5,6 +5,7 @@
 <!-- hosts: somalijobs.com -->
 <!-- script: none -->
 <!-- countries: SOL SO -->
+<!-- terms-read: unreadable · https://somalijobs.com/terms-of-use · 2026-12-11 -->
 <!-- content: measured · **a real tab, 2026-12-10 07:46:47 then 07:47:55 UTC: `/jobs` shows 20, 40, then 58 distinct `/jobs/<place>/<id>/<slug>` links, stable over two more scrolls, twice.** By the place in the address: Hargeisa 5, Erigavo 1, «somaliland» 1, «somalia-and-somaliland» 3; Mogadishu 12, «somalia» 7, other Somali towns and Puntland; about 18 in Kenya, Ethiopia, Djibouti, Egypt or «east-africa» · 2026-12-10 -->
 <!-- content: measured · **`https://somalijobs.com/` 200 ×2 (48 291 B, the body varies), Cloudflare, «Home - Somali Jobs»; 8 mentions of Somaliland or Hargeisa against 6 of Somalia or Mogadishu. `/jobs` 200 ×2 (41 115 B), no offer link in the HTML. The rules path answers 400, no rules read (`certain: False`). The country page had recorded HTTP 400 on 2026-09-04** · 2026-12-07 -->
 <!-- witness: none — no total is stated; the list stopped at 58 on both passes · 2026-12-10 -->
@@ -38,3 +39,7 @@ GET https://somalijobs.com/jobs   200 ×2 — an application shell
 ```
 
 The application's own data call needs a value the page hands out: the tab replaces it.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The page of terms, linked by the site, answered HTTP 400 on the only attempt. Not read is not forbidden: they are to be read before any script.

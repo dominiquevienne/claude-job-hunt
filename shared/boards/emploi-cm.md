@@ -5,9 +5,30 @@
 <!-- hosts: www.emploi.cm, emploi.cm -->
 <!-- script: none -->
 <!-- countries: CM -->
+<!-- terms-read: forbids-automation · https://www.emploi.cm/conditions-generales-utilisation · 2026-12-11 -->
 <!-- content: measured · **a Cloudflare challenge to a real browser** — the tab on `/` renders «Un instant…» (28 580 characters of interstitial) and is still on it 10 s later, 16:35 UTC; nothing of the board was read by any client; the declared client's 25-byte 403 on the same path as on the 11th; the rules as on the 11th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230; the fifth of the five AfricaWork hosts read that day, the only one to challenge a browser — the tab was not asked to wait past ten seconds · 2026-09-13 -->
 <!-- witness: the site's own «405 Offres d'emploi trouvées» on `/recherche-jobs-cameroun`, read from a connected tab (no interstitial today, 2026-09-14 09:58 UTC) — 25 a page, a zero-based pager to `?page=16` carrying 5: 16 × 25 + 5 = 405, equal; the front page's «3637 postes ouverts» is another figure (positions), not this count; nothing is served to the declared client (403, 25 B) · 2026-09-14 -->
 <!-- route: browser · 405 · 2026-09-14 -->
+<!-- terms: forbids-automation · «Code de bonne conduite» · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Code de bonne conduite»:
+
+> «ne pas recourir à l’utilisation de logiciels robot ou similaires»
+
+In English: not to resort to robot software or the like.
+
+<https://www.emploi.cm/conditions-generales-utilisation>, read 2026-12-11 in a tab.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.emploi-cm.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab emploi-cm`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Measured 2026-09-11 at 22:10:46Z UTC for #233, lot 1 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared
@@ -83,4 +104,3 @@ id from the address tail, the count the page prints beside the walk, the
 repaired JobPosting). The declared client still gets the provider's
 25-byte 403. The interstitial of 2026-09-13 was a reading of that day, not
 a property of the host.
-
