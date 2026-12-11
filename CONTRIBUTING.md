@@ -136,6 +136,9 @@ any but the developer's macOS. It also checks that `bin/*.sh` survive a
 Windows checkout as LF, which is the only place the `.gitattributes` guard can
 actually be exercised.
 
+A new push to a pull request cancels the run of its previous head, so only the last
+commit's run says whether the pull request is green. A run on `main` is never cancelled.
+
 **A new adapter writes its guard in its own file, `tests/test_<board>.py`** (#2096) — never at the end of
 `tests/test_core.py`, where each merge put every other open branch in conflict. The file stands alone: its
 own imports, its own path to `skills/job-scan/scripts`, nothing imported from another test file (its classes
