@@ -1,4 +1,4 @@
-# Board measurement — Mantu (`careers.mantu.com`, worldwide): the careers site of one group, Amaris and its other brands — **its terms forbid scraping, so no advert was read; no script**
+# Board measurement — Mantu (`careers.mantu.com`, worldwide): the careers site of one group, Amaris and its other brands — **its terms forbid scraping, so no advert was read; no adapter yet**
 
 <!-- verified: 2026-12-11 -->
 
@@ -19,15 +19,17 @@ The publisher refuses automated access in its terms of use, «Obligations of the
 <https://careers.mantu.com/terms-of-service>, read 2026-12-11. No directive of `robots.txt` repeats it, so
 `allowed()` cannot see it.
 
-The terms were read whole. They cover `www.mantu.com` «and all its related websites and sections». They set no sum; the
-same section says that the user «will cover all our losses and costs resulting from the breach of this clause». They allow
+Scope: the terms set no sum, but the same section says that the user «will cover all our losses and costs resulting from the breach of this clause».
+
+The terms were read whole. They cover `www.mantu.com` «and all its related websites and sections». They allow
 displaying the content, or printing one copy, «for your own personal, non-commercial use». No clause speaks of artificial
 intelligence. The privacy policy says nothing of robots.
 
-**Off by default.** No adapter reads this board, and a tab that Claude drives is automation too. Until the user writes
-`boards.mantu.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab mantu`
-answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. The refusal stands
-either way (#2349).
+**Off by default, and there is no adapter yet.** Until the user writes `boards.mantu.terms_acknowledged: true` in their
+own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab mantu` answers «off»: no tab is opened on it, since a tab that
+Claude drives is automation too, and the scan report names it as not read, with the clause. **With the line, no script
+reads it either: none exists, and no tab route was measured.** The line only lifts the stop; the adapter is #2349. The
+refusal stands either way.
 
 **What it is:** the careers site of the Mantu group, the parent of Amaris. It holds the posts of one group's brands, in
 several countries; which ones was not measured, so `countries:` says worldwide and not a list.
