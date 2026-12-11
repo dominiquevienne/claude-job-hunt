@@ -32,6 +32,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.adorio.hr"
@@ -63,7 +64,21 @@ def note(msg):
     print(f"[adorio_hr] {msg}", file=sys.stderr)
 
 
+REFUSED = {"board": "adorio-hr", "host": "www.adorio.hr", "by": "terms", "clause": "article 2.8",
+           "says": "Svako drugo pretraživanje i vađenje podataka kojim se zaobilazi redovna procedura ulaska u "
+                   "zaštićenu bazu podataka web servisa (putem programa za brzo vađenje velikog broja podataka u "
+                   "kratkom vremenskom intervalu i sl.), predstavlja povredu zaštićenog prava za što se odgovara "
+                   "materijalno, kazneno i/ili prekršajno",
+           "means": "any other search and extraction of data that goes round the regular way into the protected database "
+                    "(by programs that extract a large number of data quickly in a short time, and the like) breaches a "
+                    "protected right, with civil, criminal or administrative liability",
+           "note": "the article first says that the content is available only through an individual user's search and "
+                   "only for the amount such a search gives",
+           "at": "https://www.adorio.hr/uvjeti.php", "read": "2026-12-11"}
+
+
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:

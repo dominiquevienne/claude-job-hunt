@@ -5,6 +5,7 @@
 <!-- hosts: www.adecco.com -->
 <!-- script: adecco.py -->
 <!-- countries: IT -->
+<!-- terms-read: personal-use · https://www.adecco.com/it-it/terms-of-use · 2026-12-11 -->
 <!-- route: http -->
 
 <!-- content: measured · **7 719 annonces déclarées** par le sitemap que l'index du site déclare lui-même, et **l'adaptateur les lit désormais** — une entrée de `BOARDS`, comme cette fiche l'annonçait, et la RÉSERVE EST LEVÉE PAR LA MESURE&nbsp;: trois annonces récupérées aux trois FORMES d'identifiant, et l'adaptateur EXÉCUTÉ contre l'hôte vivant par `search --host it --all --limit 2`. **ET TROIS CHIFFRES DE CETTE FICHE ONT BOUGÉ, DONC C'ÉTAIENT DES LECTURES DATÉES&nbsp;:** le sitemap déclare **7 719** `<loc>` contre 6 260 le 12.10 — **+1 459 en vingt-cinq jours** — l'index en déclare **60** enfants contre 59 dans la docstring, et le fichier italien y est **DÉCLARÉ** quand la fiche le donnait pour deviné depuis la forme des trois autres. **L'IDENTIFIANT A TROIS FORMES ET NON UNE&nbsp;:** UUID **5 559**, `xxxx-xxxx` **1 246**, `xxxx-xxx` **744** — donc un motif ancré sur l'UUID manquerait **2 190 sur 7 719, soit 28 %** — et la fixture norvégienne en porte une quatrième (`ts-f7697975`). Le code est immune parce qu'il clefe sur le **dernier segment de l'URL** et d'une seule source&nbsp;: **`jobId` est en MAJUSCULES quand l'URL porte le même identifiant en minuscules, et 0 des 7 719 derniers segments du sitemap portent une majuscule**, donc une clef prise sur `jobId` et comparée à l'URL ne se joindrait pas pour les 72 % en forme UUID. **ET CE QUE LES FICHES SŒURS PRÉDISAIENT EST RÉFUTÉ SUR DEUX POINTS&nbsp;: les salaires italiens sont RÉELS** — 1 979,3 / 25 000 / 27 500 EUR avec `unitText` `mensile`, `giornaliero`, `Annui` — là où FR/NO/FI portent des zéros, **et ZERO contact ne voyage dans la prose** — aucun courriel, aucun téléphone sur **7 959 caractères** de description. La sentinelle `"null"` n'apparaît que sur UNE des trois, les deux autres portant un `industryTypeTitle` réel. `clean()` et `money()` absorbent la forme italienne sans retouche&nbsp;: `"null"` → `None`, espaces de fin rognés, zéros annulés · 2026-10-31 -->
@@ -95,3 +96,15 @@ together say opposite things.*
 - **Whether the FR `JobPosting` shape holds here is unmeasured.** The sibling cards
   record «the agency as `hiringOrganization`, «null» strings, zero salaries» for
   FR/NO/FI; a shared sitemap shape predicts the ROUTE, not the extraction.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header, which the country's home page links: the paragraphs that forbid or
+limit something, not every line.
+
+> «L'utente non deve ottenere o tentare di ottenere alcun Contenuto con mezzi o procedure diversi da quelli che sono stati messi a disposizione dell'utente dal Sito Web.»
+
+In English: the user may not obtain any content, or try to, by means or procedures other than those the site has made available to them.
+The next sentences forbid reproducing, extracting or reusing any part of the site. No robot is named. **The reading
+applied**, the same as on `adecco.md`: public pages and the sitemap that `robots.txt` declares are means the site offers, and a
+person reads them for their own search. **It can be disputed.**
