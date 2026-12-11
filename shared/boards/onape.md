@@ -10,6 +10,8 @@
 <!-- witness: none found — /offres-demploi/ answers 404 and no counter was located -->
 <!-- hosts-source: named by the search result for Chad's public employment service · 2026-09-04 -->
 
+**No terms of use were found (2026-12-10).** `/pages/terms-conditions/` has the name of such a page, but it is a guide to writing a CV.
+
 **Chad's Office National pour la Promotion de l'Emploi.** A public employment
 service on WordPress, and it names its own files: `/wp-sitemap.xml` separates
 `job_listing` from `company`, `testimonial`, `tribe_venue` and the taxonomies.

@@ -12,11 +12,9 @@ adpworkforcenow.md
 afghanjobfinder.md
 afgjobs.md
 africajobboard.md
-africareers.md
 afriqueemplois.md
 agencias-es.md
 aircotedivoire.md
-ajira.md
 albaniajobs.md
 algeriejob.md
 allasportal.md
@@ -78,7 +76,6 @@ cliclavoro-it.md
 cliclavoroveneto-it.md
 colejobs.md
 computrabajo.md
-concorsando.md
 cornerstone.md
 cscsomaliland.md
 cv-ee.md
@@ -107,7 +104,6 @@ dou-jobs.md
 dpm-pg.md
 drhfpnc.md
 duapune.md
-dubizzle.md
 duunitori.md
 dvinci.md
 dypa.md
@@ -251,7 +247,6 @@ jobly.md
 jobmada.md
 jobmali.md
 jobmatch-ps.md
-jobo.md
 jobs-af.md
 jobs-beim-staat.md
 jobs-bg.md
@@ -297,7 +292,6 @@ karieri.md
 karirhub.md
 kariyer.md
 karriere-at.md
-kawader-tamkeen-bh.md
 kazibongo.md
 kenjo.md
 kenyajob.md
@@ -306,7 +300,6 @@ kktcportal.md
 kor-tj.md
 kosovajob.md
 kozszolgallas-hu.md
-kpss-digital.md
 kumarijob.md
 l-frii.md
 labour-gov-bb.md
@@ -382,7 +375,6 @@ pageup.md
 paperpk.md
 pasifikihr.md
 paylocity.md
-pepe-iefp.md
 persmind.md
 pes-cy.md
 philjobnet.md
@@ -477,11 +469,9 @@ talentlyft.md
 talentsoft.md
 taleo.md
 teamtailor.md
-techcareer-net.md
 techghil.md
 tecnoempleo.md
 tecoloco.md
-ticonsiglio.md
 timor-work.md
 tmcars.md
 tootukassa.md
@@ -532,7 +522,6 @@ worki-mn.md
 worklinkcy.md
 worknet-ge.md
 worknet-kr.md
-wuzzuf.md
 xpressjobs.md
 yellocu.md
 yemenjobs-org.md
