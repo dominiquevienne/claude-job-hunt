@@ -5,7 +5,7 @@
 <!-- hosts: selekcija.gov.hr -->
 <!-- script: none -->
 <!-- countries: HR -->
-<!-- terms-read: no-clause · https://selekcija.gov.hr/opci-uvjeti-koristenja · 2026-12-10 -->
+<!-- terms-read: no-clause · https://selekcija.gov.hr/opci-uvjeti-koristenja · 2026-12-11 -->
 <!-- content: measured · **one tab, 2026-12-10 about 21:00Z: `/natjecaji/objavljeni-natjecaji` shows «1 - 30 od 213 zapisa», 30 competitions a page, each with its posting day and its last day; one opened. Plain HTTP gets an empty shell (1 536 B)** · 2026-12-10 -->
 <!-- witness: the page's own «1 - 30 od 213 zapisa»; only the first page was read · 2026-12-10 -->
 <!-- route: browser · 213 · 2026-12-10 -->
@@ -16,8 +16,9 @@ and digital transformation, and linked by gov.hr. Ministries, courts, prosecutor
 **The rules:** the address of `robots.txt` serves the same empty shell, so no rule could be read. That is an absence of
 rules, and the guard says it is not certain.
 
-**The terms:** <https://selekcija.gov.hr/opci-uvjeti-koristenja>, searched on 2026-12-10: no clause on automated reading or
-copying was found.
+**The terms:** <https://selekcija.gov.hr/opci-uvjeti-koristenja>, read whole in a tab on 2026-12-11 at 05:54Z: no
+clause on automated reading, copying or the reuse of the content. Their «Korisnik» is a person with an account; article 5 says that some of
+the site can be viewed without signing in.
 
 ## What a session does, from a tab
 
