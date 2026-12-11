@@ -5,8 +5,27 @@
 <!-- hosts: www.toptrabajos.com -->
 <!-- script: toptrabajos.py -->
 <!-- countries: AR CR DO EC NI PE PY GT SV BO -->
+<!-- terms-read: forbids-automation · https://www.toptrabajos.com/blog/terminos-del-servicio/ · 2026-12-10 -->
 <!-- content: measured · **`toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT,SV,BO`, 2026-12-10 07:33:04–07:34:39Z, exit 0 — emitted / set aside (other instances) / stated: AR 23 / 22 / 45; CR 7 / 23 / 30; DO 44 / 23 / 67; EC 14 / 23 / 37; NI 85 / 23 / 108; PE 126 / 23 / 149; PY 6 / 23 / 29; GT 130 / 22 / 152; SV 188 / 19 / 207; BO 5 / 23 / 28. 628 emitted; 0 unread pages, 0 cards that do not read, 0 posted more than 60 days ago; 27 cards with no date (emitted, `posted` null).** The day before, the first eight gave 434 (19:47:10–19:51:30Z) · 2026-12-10 -->
 <!-- witness: the board's own «N empleos encontrados» on each instance — met exactly by emitted + set aside, on all ten · 2026-12-10 -->
+<!-- terms: forbids-automation · Sección 9 · 2026-12-10 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, Sección 9:
+
+> «se prohíbe el uso del sitio o su contenido: […] Para generar correo no deseado, suplantación de identidad o rastreo automatizado no autorizado.»
+
+In English: it is forbidden to use the site or its content […] to produce spam, identity theft or unauthorised automated crawling.
+
+<https://www.toptrabajos.com/blog/terminos-del-servicio/>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+**Off by default.** Until the user writes `boards.toptrabajos.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `toptrabajos.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. What follows was measured before the
+sentence was found (#2273).
 
 **What it is:** a Latin American job board with one instance per country (`/<cc>/empleos`).
 Many visible titles are at-home gigs («… a domicilio independiente …»). They are emitted as the

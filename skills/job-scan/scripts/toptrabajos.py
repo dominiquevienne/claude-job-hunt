@@ -46,6 +46,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.toptrabajos.com"
@@ -66,6 +67,14 @@ KEEP = ("source", "country", "ledger_id", "id", "url", "title", "employer", "loc
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 
+REFUSED = {"board": "toptrabajos", "host": "www.toptrabajos.com", "by": "terms", "clause": "Sección 9",
+           "says": "se prohíbe el uso del sitio o su contenido: […] Para generar correo no deseado, suplantación de "
+                   "identidad o rastreo automatizado no autorizado.",
+           "means": "it is forbidden to use the site or its content […] to produce spam, identity theft or unauthorised "
+                   "automated crawling",
+           "at": "https://www.toptrabajos.com/blog/terminos-del-servicio/", "read": "2026-12-10"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -76,6 +85,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     if parts.path.startswith("/curriculum"):
         die(f"{url}: /curriculum is never asked (#1996)", EXIT_REFUSED)
