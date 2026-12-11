@@ -26,10 +26,33 @@ permissive of our two names, and the request goes out under THAT name).** `allow
 answers yes when the rules open a path to `ClaudeBot` alone, while every adapter sends
 `Claude-User`: the request then went out under the name the rules refuse. `NameSent`
 puts the open name on the request, redirects included, before it leaves.
+
+**A 403 OR A 429 STOPS THE REQUESTS TO THAT HOST, AND SO DOES A SILENCE (#2327).** A host that refuses, or no longer answers, is not
+asked for the rest of a list. From then on, in this process, a request to the same host is not sent: the caller receives the same kind
+of failure it has just handled -- the same HTTP code, or a `URLError` -- and counts the page as not read, as it did before. Other hosts
+are not touched, nor is a 404, a 410 or a 5xx.
+
+**A delay that runs out, or a connection cut on the way, is not a refusal**: the same request is sent once more, 10 seconds later (or
+after the host's own `Crawl-delay` when that is longer). A second one in a row stops the host. A connection refused, a name that is not
+found and a certificate that is not valid stop it at once. A script's own retry after a stop is not sent: it asks `stopped(host)` before it waits.
+
+The host is the one of the address asked, never the proxy the request goes through.
+
+**The run says it is partial.** When the process ends, one line per host still stopped, `PARTIAL RUN`, gives the page and how many requests
+were not sent; `checked_run.py` never calls such a run held or empty, and the scan report repeats the line.
+
+`stopped(host)` says why a host is stopped; a script whose first 403 is an ordinary answer of a public interface, and not a refusal, calls
+`go_on(host)` with its reason in a comment.
 """
 
+import atexit
+import io
+import re
 import socket
+import ssl
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -57,6 +80,115 @@ class RedirectRefused(SystemExit):
                 f"{self.target}, and the rules of {host} say: "
                 f"{self.decision.get('reason')} **The redirect was not followed: "
                 f"no request went to the target.**")
+
+
+STOPS = (403, 429)
+PARTIAL = "PARTIAL RUN"     # `checked_run.py` looks for it
+RETRY_WAIT = 10.0
+_STOPPED = {}       # host -> the HTTP code, or the text of the network failure
+_WHERE = {}         # host -> [the page it stopped on, how many requests were not sent after it]
+_sleep = time.sleep
+
+
+def stopped(host):
+    """Why nothing more is sent to `host` in this process, or None."""
+    return _STOPPED.get(host)
+
+
+def go_on(host):
+    """Ask `host` again after a stop. The caller writes why beside the call."""
+    _STOPPED.pop(host, None)
+    _WHERE.pop(host, None)
+
+
+def _page(url):
+    """The address without what could be a key: of the query, only short numbers keep their value."""
+    p = urllib.parse.urlsplit(url)
+    q = "&".join(f"{k}={v if re.fullmatch('[0-9]{1,5}', v) else '…'}" for k, v in urllib.parse.parse_qsl(p.query, keep_blank_values=True))
+    return f"{p.scheme}://{p.netloc.rpartition('@')[2]}{p.path}" + (f"?{q}" if q else "")
+
+
+def _host(req):
+    """The host asked. `req.host` is the proxy's once a proxy has taken the request."""
+    return urllib.parse.urlsplit(req.full_url).netloc
+
+
+def _stop(req, why):
+    _STOPPED[_host(req)] = why
+    _WHERE[_host(req)] = [_page(req.full_url), 0]
+
+
+def partial():
+    """One sentence per host still stopped."""
+    return [f"{PARTIAL} — {host}: {f'HTTP {why}' if isinstance(why, int) else why} on {_WHERE[host][0]}. {_WHERE[host][1]} later request(s) to this host "
+            f"were not sent: what was not read is NOT READ, neither absent nor zero." for host, why in _STOPPED.items()]
+
+
+@atexit.register
+def _say_partial():
+    for line in partial():
+        print(line, file=sys.stderr)
+
+
+def _passing(e):
+    """A delay that ran out or a connection cut on the way, as opposed to one refused, never found or not to be trusted."""
+    e = getattr(e, "reason", e) if isinstance(e, urllib.error.URLError) else e
+    if isinstance(e, ssl.SSLError):
+        return isinstance(e, (ssl.SSLEOFError, ssl.SSLZeroReturnError, socket.timeout)) or "EOF occurred" in str(e) or "UNEXPECTED_EOF" in str(e)
+    return isinstance(e, (TimeoutError, socket.timeout, ConnectionResetError, ConnectionAbortedError, BrokenPipeError))
+
+
+def _wait(host):
+    """10 seconds, or the host's own `Crawl-delay`, read from what this process already holds: nothing is asked for it."""
+    body = (_robots._CACHE.get((host, _robots._FETCH)) or {}).get("body")
+    return max(RETRY_WAIT, (_robots.delay_for(body) if isinstance(body, str) else None) or 0.0)
+
+
+class StopAtRefusal(urllib.request.BaseHandler):
+    """Send nothing to a host that refused or fell silent; note the first refusal."""
+
+    handler_order = 90      # before the error processor, which raises on a 403
+
+    def https_request(self, req):
+        why = _STOPPED.get(_host(req))
+        if why:
+            _WHERE[_host(req)][1] += 1
+        if isinstance(why, int):
+            raise urllib.error.HTTPError(req.full_url, why, "not sent: this host refused an earlier request of this run", {}, io.BytesIO(b""))
+        if why:
+            raise urllib.error.URLError(f"not sent: this host did not answer an earlier request of this run ({why})")
+        return req
+
+    def https_response(self, req, response):
+        if response.status in STOPS:
+            _stop(req, response.status)
+        return response
+
+    http_request, http_response = https_request, https_response
+
+
+def _watched(base, name):
+    """`base` with its opening method asking once more after a failure that may pass, and noting a failure before it goes on to the caller."""
+    def opened(self, req):
+        for last in (False, True):
+            try:
+                return getattr(base, name)(self, req)
+            except (urllib.error.URLError, OSError) as e:
+                if last or not _passing(e):
+                    _stop(req, f"no answer, asked twice ({e})" if last else f"no answer ({e})")
+                    raise
+            wait = _wait(_host(req))
+            print(f"[slow] {_host(req)}: no answer in the time allowed, or the connection was cut; asked once more in {wait:.0f} s.", file=sys.stderr)
+            _sleep(wait)
+    return type("Watched" + base.__name__, (base,), {name: opened})
+
+
+_HTTPS, _HTTP = _watched(urllib.request.HTTPSHandler, "https_open"), _watched(urllib.request.HTTPHandler, "http_open")
+
+
+def stop_handlers():
+    """For the opener of a script that follows no redirect at all and so does not use `gated_opener`."""
+    return StopAtRefusal(), _HTTP(), _HTTPS()
 
 
 class GatedRedirect(urllib.request.HTTPRedirectHandler):
@@ -124,10 +256,9 @@ def gated_opener(context=None, *handlers, allow=None):
         if issubclass(k, urllib.request.HTTPRedirectHandler):
             raise TypeError(f"{k.__name__} is a redirect handler; the gated one "
                             f"already follows 30x, 308 included")
-    https = (urllib.request.HTTPSHandler(context=context) if context is not None
-             else urllib.request.HTTPSHandler())
-    return urllib.request.build_opener(GatedRedirect(allow), NameSent(), _cache_age.Watch(),
-                                       https, *handlers)
+    https = _HTTPS(context=context) if context is not None else _HTTPS()
+    return urllib.request.build_opener(GatedRedirect(allow), NameSent(), _cache_age.Watch(), StopAtRefusal(),
+                                       _HTTP(), https, *handlers)
 
 
 # `urllib.request.urlopen` as it was when this module loaded. No script ever assigns it

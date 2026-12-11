@@ -40,6 +40,7 @@ from _locations import drop_report, matches_city
 
 BASE = "https://hiringcafe.com/"
 from _ua import UA
+import _gated
 from _gated import gated_opener  # #1607
 # dateFetchedPastNDays is an ENUM, not a number of days. An unlisted value is
 # silently accepted and WIDENS the result set. Verified live on 2026-08-27.
@@ -194,8 +195,9 @@ def get(url, attempts=3, first_wait=20.0, waived=False):
                 # again is asking the wall to open.
                 raise Challenged(f"HTTP {e.code}, {len(refused)} bytes, "
                                  f"«Just a moment...» — an anti-robot challenge page")
-            if attempt == attempts:
-                raise Throttled(f"HTTP {e.code} after {attempts} attempts")
+            # A 403 or a 429 stops this host for the run (#2327): waiting would end on a request that is not sent.
+            if attempt == attempts or _gated.stopped(urllib.parse.urlsplit(url).netloc):
+                raise Throttled(f"HTTP {e.code} after {attempt} attempt(s)")
             # **A claim about a site is dated or it is not made.** This line
             # read *"this site throttles by pages requested; waiting works
             # where retrying does not"* in the present tense. That was
@@ -215,7 +217,7 @@ def get(url, attempts=3, first_wait=20.0, waived=False):
             time.sleep(wait)
             wait *= 2
         except urllib.error.URLError as e:
-            if attempt == attempts:
+            if attempt == attempts or _gated.stopped(urllib.parse.urlsplit(url).netloc):
                 raise Throttled(f"{e}")
             time.sleep(wait)
             wait *= 2

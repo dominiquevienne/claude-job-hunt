@@ -70,6 +70,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+import _gated
 from _decode import decode_body
 from _microdata import items as md_items
 from _robots import allowed as robots_allowed, full_path
@@ -146,7 +147,7 @@ class Client:
         # back looking like a parameter mistake — exit 2 where exit 3 was
         # true. Measured while writing this, and it is the `-L` trap of
         # `shared/plausible-and-false.md` in its silent, no-flag form.
-        self._opener = urllib.request.build_opener(_NoRedirect)
+        self._opener = urllib.request.build_opener(_NoRedirect, *_gated.stop_handlers())
 
     def url(self, path, source=True, **params):
         q = {"language": self.language}

@@ -97,6 +97,9 @@ def fetch(url):
             urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
+        if e.code == 403:
+            # The platform's ordinary answer for ONE advert that was closed or withdrawn (`cmd_check`), not a refusal of the host.
+            _gated.go_on(urllib.parse.urlsplit(url).netloc)
         return e.code, ""
     except Exception as e:  # noqa: BLE001 - network shape varies by platform
         die(f"could not reach {urllib.parse.urlsplit(url).netloc}: {e}")
