@@ -152,7 +152,7 @@ def get(url, retries=2):
                     "Content-Type", "")
         except urllib.error.HTTPError as exc:
             if exc.code == 429:
-                if attempt == retries:
+                if attempt == retries or _gated.stopped(urllib.parse.urlsplit(url).netloc):     # nothing more is sent (#2327)
                     die(f"{url}: HTTP 429, rate limited. Personio throttles "
                         "per host; wait and retry rather than parallelising.")
                 time.sleep(5.0 * (attempt + 1))
@@ -161,7 +161,7 @@ def get(url, retries=2):
                 die(f"{url}: HTTP {exc.code}")
             time.sleep(1.5 * (attempt + 1))
         except (urllib.error.URLError, OSError) as exc:
-            if attempt == retries:
+            if attempt == retries or _gated.stopped(urllib.parse.urlsplit(url).netloc):
                 die(f"{url}: {exc}")
             time.sleep(1.5 * (attempt + 1))
     return "", ""

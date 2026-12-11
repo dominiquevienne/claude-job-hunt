@@ -77,6 +77,7 @@ from _decode import decode_body  # noqa: E402
 from _failure_report import write as write_report  # noqa: E402
 import _refusal  # noqa: E402
 from _refusal import CROSSED, EXIT_REFUSED, STOPPED  # noqa: E402
+from _gated import PARTIAL  # noqa: E402
 from _robots import CROSSED_MARK  # noqa: E402
 
 EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
@@ -181,6 +182,10 @@ def verdict(returncode, stdout, stderr, contract, sweep):
     if returncode == EXIT_UNVERIFIED:
         return None, count, empty, False
     kw = observed(returncode, stderr)
+    cut = partial(stderr)
+    if returncode == 0 and cut:     # the adapter went to its end over pages that were never sent (#2327)
+        codes = [int(a or b) for line in cut for a, b in _STATUS.findall(line)]
+        return classify(**({"status": codes[0]} if codes else {"error": kw.get("error", "connection")})), count, empty, False
     if returncode == 0:
         if not sweep or zero_said(count, stderr):
             return None, count, empty, False
@@ -196,6 +201,20 @@ def verdict(returncode, stdout, stderr, contract, sweep):
     if classe is None:
         classe = "own_defect"       # a code outside the adapters' convention, or 1 with no words
     return classe, count, empty, False
+
+
+def partial(stderr):
+    """The sentences of a run that a refusal or a silence cut short (`_gated.py`), in order."""
+    return [x.strip() for x in (stderr or "").splitlines() if x.strip().startswith(PARTIAL)]
+
+
+# «120 of the 1 336», «3 of 27 page(s)»: the adapter's own count against the number the site states.
+_OF = re.compile(r"\d[\d\s.,']* (?:\S+ ){0,3}?of (?:the |about )?\d")
+
+
+def said_of(stderr):
+    """The adapter's own last sentence that sets what it read against a stated number, or None."""
+    return next((x.strip() for x in reversed((stderr or "").splitlines()) if _OF.search(x) and PARTIAL not in x), None)
 
 
 def crossed(stderr):
@@ -217,7 +236,7 @@ def stopped(returncode, stderr):
 
 def disclaimers(log, since, field="crossed"):
     """`[(adapter, line, first run's date)]`: every refusal crossed by a run dated `since` or later;
-    with `field="stopped"`, every one that kept its board from being read."""
+    with `field="stopped"`, every one that kept its board from being read; with `field="partial"`, every run cut short."""
     seen, out = set(), []
     for e in entries(log):
         if (e.get("at") or "") < since:
@@ -236,6 +255,15 @@ def stopped_block(rows):
     return "\n".join(["**Boards you enabled that were NOT read: their publisher refuses automated access in writing.** "
                       "They found nothing because nothing was asked. Whether they are read is your decision; "
                       "each line gives what to write."]
+                     + [f"- **{adapter}**, run of {at}: {line}" for adapter, line, at in rows])
+
+
+def partial_block(rows):
+    """The boards read in part only, or nothing: neither complete nor empty."""
+    if not rows:
+        return ""
+    return "\n".join(["**Boards read IN PART only: the site refused or stopped answering, and the run stopped there.** "
+                      "Their adverts are missing from this report beyond what is counted below."]
                      + [f"- **{adapter}**, run of {at}: {line}" for adapter, line, at in rows])
 
 
@@ -305,6 +333,13 @@ def run(script, args, log=None, now=None, out=None, err=None):
     kept_out = stopped(child.returncode, stderr)
     if kept_out:
         classe, entry["class"], entry["unverified"], entry["stopped"] = None, None, True, [kept_out]
+    cut = partial(stderr)
+    if cut:
+        own = said_of(stderr)
+        tail = f" {count} record(s) emitted. " + (f"The adapter's own count: «{own}»" if own else "The adapter states no total.")
+        entry["partial"] = [line + tail for line in cut]
+        err.write(f"PARTIAL {adapter}: this run was cut short, {count} record(s) emitted. "
+                  f"The scan report must say so: `checked_run.py disclaimers`.\n")
     over = crossed(stderr)
     if over:
         entry["crossed"] = over
@@ -544,6 +579,9 @@ def main(argv=None):
         off = stopped_block(disclaimers(log, a.since, "stopped"))
         if off:
             print("\n" + off)
+        cut = partial_block(disclaimers(log, a.since, "partial"))
+        if cut:
+            print("\n" + cut)
         return 0
     print(json.dumps(last_verified(log), ensure_ascii=False, indent=1, sort_keys=True))
     return 0

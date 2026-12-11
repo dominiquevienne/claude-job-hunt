@@ -130,6 +130,7 @@ def fetch(url, _sleep=None):
                 wait = _retry_after(e.headers)
                 note(f"{url}: HTTP 429 — waiting {wait:.0f} s as the host asks, then once more.")
                 sleep(wait)
+                _gated.go_on(urllib.parse.urlsplit(url).netloc)     # once, after the wait the host itself asked for
                 continue
             return e.code, ""
         except (urllib.error.URLError, OSError) as e:

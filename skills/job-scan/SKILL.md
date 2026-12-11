@@ -829,7 +829,14 @@ publisher refuses automated access in words, in its terms of use or in a comment
 its `robots.txt` (`shared/setup.md` 5j), and the user has not written
 `terms_acknowledged`. Such a board may have run for months before its sentence was
 found: the user must learn here that it stopped, why, and which line would have it
-read again. Never report it as a board that found nothing. A board skipped
+read again. Never report it as a board that found nothing.
+
+**And it names the boards read IN PART only** (#2327): the site refused a page, or
+stopped answering, and the run stopped there. The line gives the host, the page,
+how many records came out and the number the site states, when the adapter has it.
+Keep the rows; never write that such a board was read whole, nor that it is empty.
+
+A board skipped
 because a `Disallow` refuses its route and the key is absent belongs to the
 «&nbsp;not done this run&nbsp;» block below, with the key to write.
 
