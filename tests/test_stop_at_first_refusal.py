@@ -6,15 +6,18 @@ import http.client
 import http.server
 import importlib.util
 import io
+import json
 import os
 import re
 import shutil
 import socket
 import ssl
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -278,6 +281,66 @@ print({said!r}.format(n=n), file=sys.stderr)
         code, err, report, entry, _ = self.through("/200/1", "/404/2", "/200/3")
         self.assertEqual((code, entry["verified"], "partial" in entry), (0, True, False))
         self.assertNotIn("IN PART", report)
+
+
+
+class ThroughAChildProcess(unittest.TestCase):
+    """A script that sends its requests through a child keeps the child's stderr: the line of a cut run must still reach the caller."""
+    LINE = "PARTIAL RUN — fake.example: HTTP 429 on https://fake.example/list?page=2. 0 later request(s)"
+
+    def ran(self, code, stdout=""):
+        return lambda *a, **k: subprocess.CompletedProcess(a, code, stdout, "[fake] one\n" + self.LINE + "\n")
+
+    def said(self, fn, code, stdout=""):
+        err = io.StringIO()
+        with unittest.mock.patch.object(subprocess, "run", self.ran(code, stdout)), contextlib.redirect_stderr(err):
+            out = fn()
+        return out, err.getvalue().splitlines()
+
+    def test_the_five_that_fetch_each_page_in_a_child_repeat_its_line(self):
+        for name in ("dom767", "jobtoday", "lesjeudis", "ntchito", "onlinejobmw"):
+            with self.subTest(name):
+                m = importlib.import_module(name)
+                with unittest.mock.patch.object(m, "gate", lambda url: None), unittest.mock.patch("time.sleep", lambda s: None):
+                    (body, _), err = self.said(lambda: m.fetch("https://fake.example/list?page=2"), 1)
+                self.assertIsNone(body)
+                self.assertEqual(err, [self.LINE])      # its own line, at the start: `checked_run.py` reads it there
+
+    def test_a_child_cut_short_that_exits_0_is_repeated_and_its_rows_are_kept(self):
+        child = importlib.import_module("_child")
+        out, err = self.said(lambda: child.run(["x"], self.fail, "fake"), 0, "{}\n")
+        self.assertEqual((out, err), ("{}\n", [self.LINE]))
+
+    def test_a_list_cut_on_its_second_page_by_a_child_exits_0_and_is_not_verified(self):
+        m = importlib.import_module("onlinejobmw")
+        pages = [[{"id": 1, "slug": m.JOB_SLUGS[0], "name": "Jobs", "count": 150}], [{"id": i, "job-category": [1]} for i in range(m.PER_PAGE)]]
+
+        def child(cmd, **k):
+            if pages:
+                with open(cmd[-1], "w", encoding="utf-8") as fh:
+                    json.dump(pages.pop(0), fh)
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+            with open(cmd[-1] + ".provenance.json", "w", encoding="utf-8") as fh:
+                json.dump({"status": 429}, fh)
+            return subprocess.CompletedProcess(cmd, 6, "", self.LINE + "\n")
+        err, out = io.StringIO(), io.StringIO()
+        patch = unittest.mock.patch
+        with patch.object(m, "gate", lambda url: None), patch("time.sleep", lambda s: None), patch.object(subprocess, "run", child), \
+                patch.object(m, "row", lambda r, t: {"id": r["id"]}), patch.object(sys, "argv", ["onlinejobmw.py", "list"]), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            code = m.main()
+        self.assertEqual((code, len(out.getvalue().splitlines())), (0, m.PER_PAGE))
+        self.assertEqual(checked_run.partial(err.getvalue()), [self.LINE])
+
+    def test_every_script_that_runs_another_repeats_its_line(self):
+        text = {}
+        for n in os.listdir(SCRIPTS):
+            if n.endswith(".py"):
+                with open(os.path.join(SCRIPTS, n), encoding="utf-8") as fh:
+                    text[n] = fh.read()
+        runs = {n for n, s in text.items() if re.search(r"(?m)^[^#`\n]*subprocess\.(?:run|Popen|check_\w+)\(", s)}
+        self.assertGreaterEqual(len(runs), 8)
+        self.assertEqual({n for n in runs if "_gated.relay(" not in text[n]}, {"checked_run.py"})      # it passes the whole stderr on
 
 
 if __name__ == "__main__":

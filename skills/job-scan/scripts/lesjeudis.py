@@ -53,6 +53,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import _gated
 import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
 import _robots  # noqa: E402
 import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
@@ -149,6 +150,7 @@ def fetch(url):
     try:
         p = subprocess.run([sys.executable, tool, url, "-o", tmp],
                            capture_output=True, text=True)
+        _gated.relay(p.stderr)
         if p.returncode != 0:
             err = (p.stderr or p.stdout).strip()
             # the STATUS comes from the record the tool WRITES, never parsed

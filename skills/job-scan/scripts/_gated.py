@@ -124,6 +124,14 @@ def partial():
             f"were not sent: what was not read is NOT READ, neither absent nor zero." for host, why in _STOPPED.items()]
 
 
+def relay(stderr):
+    """Repeat the `PARTIAL RUN` lines of a child process on this one's stderr. A script that sends its requests through a child keeps the
+    child's stderr for itself: without this, a list cut at page 3 ends like a list read whole (#2327)."""
+    for line in (stderr or "").splitlines():
+        if line.startswith(PARTIAL):
+            print(line, file=sys.stderr)
+
+
 @atexit.register
 def _say_partial():
     for line in partial():
