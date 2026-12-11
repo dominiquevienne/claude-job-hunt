@@ -5,6 +5,7 @@
 <!-- hosts: www.guyanaindex.com -->
 <!-- script: guyanaindex.py -->
 <!-- countries: GY -->
+<!-- terms-read: forbids-automation · https://www.guyanaindex.com/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-11-26 (#708): `guyanaindex.py jobs` walks `/jobs/all`, `/jobs/all/2`, `/jobs/all/3` — 20, 20, 8 — then a page with no ad: 48 distinct `/job/<id>/<slug>` against the list's own «We found 48 job offers». `/jobs/all?page=2` to `?page=7` returned the SAME bytes six times (one md5), so the query form is ignored and the tool refuses any query. Not a mirror of SkilledGuyanese, measured member by member the same evening: 3 shared normalised titles out of 42 and 167, at three distinct employers. The card carries title, employer, excerpt, a relative date and two fields named by their icons; the place and the absolute date are in each ad's JobPosting.** · 2026-11-26 -->
 <!-- content: measured · **`/jobs` (200, 12 203 B, md5 c421d797c26a identical on two reads) lists 8 «Latest Job Vacancies» as `/job/<id>/<slug>` (ids around 32066) with sector links `/jobs/<sector>`; `/jobs/all` (200, 23 650 B, 06:56 UTC) lists 20 ads and a pager `/jobs/all/2` … `/jobs/all/6` — at most 120 ads, not stated; no JobPosting; `_robots.allowed('www.guyanaindex.com','/jobs')` → open, certain** · 2026-09-18 -->
 <!-- witness: 48 · **the list's own «We found 48 job offers», read by `guyanaindex.py` on the page it walks; 48 against 48 emitted on 2026-11-26** · 2026-11-26 -->

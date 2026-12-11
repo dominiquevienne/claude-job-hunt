@@ -84,6 +84,7 @@ INDEX = BASE + "/sitemaps/sitemap.xml"
 from _ua import UA
 from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 # French 06 12 34 56 78 / +33 6 …, Czech +420 778 532 370 / 778 532 370, Hungarian +36 70 654 6330 / 06 30 …
 PHONE_RE = re.compile(r"(?<![\d+])(?:\+33[\s ]?\(?0?\)?[\s ]?\d(?:[\s .-]?\d{2}){4}|0\d(?:[\s .-]?\d{2}){4}|(?:\+420[\s ]?|00420[\s ]?)?\d{3}[\s ]?\d{3}[\s ]?\d{3}|(?:\+36|06)[\s /-]?\(?\d{1,2}\)?[\s /-]?\d{3}[\s /-]?\d{3,4})(?!\d)")
@@ -140,6 +141,19 @@ MOD_RE = re.compile(r"<lastmod>([^<]*)")
 DEPT_RE = re.compile(r"^(?:\d{2}|2[AB])$")
 
 
+REFUSED = {"board": "randstad-cz", "host": "www.randstad.cz", "by": "terms", "clause": "§ 3.3",
+           "says": "Jakékoliv užití těchto Webových stránek jinak než v souladu s článkem 3.2 (včetně zveřejňování, kopírování "
+                   "jinak než prohlížením stránek náležejících k webovým stránkám, spam, útoky DoS, automatické vyhledávání, "
+                   "spidering, užívání inteligentních nástrojů, cokoliv co může snížit výkonnost webových stránek, sběr, úpravy, "
+                   "rámování, přenos nebo distribuci) (i) je zakázáno bez předchozího souhlasu",
+           "means": "any use outside article 3.2 (publishing, copying other than by viewing the pages, spam, denial of service, "
+                    "automatic searching, spidering, the use of intelligent tools, collecting, changing, framing, passing on) is "
+                    "forbidden without prior consent",
+           "note": "only the Czech site is off; the French, Hungarian, Italian and German sites of the same script are "
+                   "read as before",
+           "at": "https://www.randstad.cz/legislativa/podminky-uziti/", "read": "2026-12-11"}
+
+
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -161,6 +175,8 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
+    if parts.netloc == REFUSED["host"]:
+        _refusal.stop(REFUSED)       # the Czech terms only: the other fronts have their own
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could

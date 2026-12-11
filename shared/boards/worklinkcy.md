@@ -5,6 +5,7 @@
 <!-- hosts: www.worklinkcy.com -->
 <!-- script: worklinkcy.py -->
 <!-- countries: CYN -->
+<!-- terms-read: forbids-automation · https://www.worklinkcy.com/disclaimer-legal-notice · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`) on `/`, `/tr/jobs` and `/tr/feed/jobs` and writes no Crawl-delay — 2 s are ours. THE PAGER IS CLAMPED: `?page=2`, `?page=3`, `?page=4` each return the SAME 12 slugs and the same «Showing 1 – 12 of 28 results», though the page renders pager links — a pager one can SEE is not a pager that advances. AND THE FEED IS NOT THE INVENTORY: `/tr/feed/jobs` is RSS 2.0 with 20 `<item>`, holding 20 of 28 and missing 8 that page 1 carries. pager 12, feed 20, intersection 4, union 28. The advert (86 376 B) carries THREE `ld+json` blocks — `BreadcrumbList`, `WebSite`, `JobPosting` — so the block is chosen by `@type`; its `baseSalary` reads `{currency: EUR, minValue: null, maxValue: null}` and the rendered page prints NO salary** · 2026-10-01 -->
 <!-- witness: the board's own «of 28», and the union of the two enumerators is exactly 28 — so completeness is VERIFIED here, where Lambda (#661) and İş Kıbrıs (#719) stated no total and could only report that their size was not established. Neither enumerator alone reaches it · 2026-10-01 -->

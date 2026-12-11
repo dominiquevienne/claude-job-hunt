@@ -7,6 +7,7 @@
 <!-- host-forms: landing.jobs -->
 <!-- host-forms-basis: read — `landingjobs.py:BASE`, a single literal; the sitemap serves its addresses on the apex · 2026-09-12 -->
 <!-- countries: PT -->
+<!-- terms-read: forbids-automation · http://landing.jobs/tos · 2026-12-10 -->
 <!-- content: measured · 55 distinct advertisement addresses in `sitemap.xml` (55 `/at/<company>/<slug>` among 2 168 `<loc>`, beside 13 employer pages, 1 505 facet pages, 567 blog posts), **and the open listing `/jobs` states «55 results» — equal**; `landingjobs.py sitemap` at 11:26 UTC · 2026-09-12 -->
 <!-- witness: the listing's own count on a second page — `/jobs`, `js-jobAds-count` «55 results», read in the same run and printed beside the sitemap's count («55 emitted, site states 55 — equal»; «k short» when they part) · 2026-09-12 -->
 <!-- terms: forbids-automation · (vii) · 2026-12-10 -->

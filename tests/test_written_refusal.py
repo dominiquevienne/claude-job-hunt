@@ -214,6 +214,17 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
                 self.assertEqual((got, reached), (7, []), err[-400:])
                 self.assertIn(f"[{board}] {_refusal.STOPPED}", err)
 
+    def test_randstad_czechia_off_leaves_the_other_fronts_on(self):
+        m = load("randstadfr")
+        m.robots_allowed = lambda *a, **k: {"allowed": True, "reason": "the test's rule"}
+        for host in ("www.randstad.fr", "www.randstad.hu", "www.randstad.it", "www.randstad.de"):
+            m._robots_gate(f"https://{host}/x-1", "x")
+        self.assertEqual(self.asked, [], "each front has its own terms: their boards are not asked about")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            m._robots_gate("https://www.randstad.cz/x-1", "x")
+        self.assertEqual(e.exception.code, 7)
+        self.assertIn("only the Czech site is off", _refusal.answer(m.REFUSED)[1])
+
     def run_it(self, stem, argv):
         """`(exit, stderr, what was reached)`; nothing can leave: the rules, the transport and any child are cut."""
         m, reached, undo = load(stem), [], []
@@ -277,7 +288,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 85
+FLOOR = 87
 
 OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
@@ -285,7 +296,8 @@ OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", 
         "buscojobs": ["--host", "ve.buscojobs.com"], "harri": ["--tenant", "x"], "jobtoday": ["--city", "madrid"],
         "mellikar": ["--category", "manual-worker"], "bumeran": ["--site", "bumeran.com.ar"],
         "liepin": ["--path", "/city-bj/career/10101/"], "founditgulf": ["--host", "www.foundit.com.ph"],
-        "toptrabajos": ["--country", "AR"], "zhaopin": ["--position", "java"]}     # what a sweep of this adapter cannot start without
+        "toptrabajos": ["--country", "AR"], "zhaopin": ["--position", "java"],
+        "randstadfr": ["--host", "cz", "--limit", "1"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 

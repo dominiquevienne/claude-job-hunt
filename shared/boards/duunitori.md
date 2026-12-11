@@ -5,6 +5,7 @@
 <!-- hosts: duunitori.fi, www.duunitori.fi -->
 <!-- script: duunitori.py -->
 <!-- countries: FI -->
+<!-- terms-read: forbids-automation · https://duunitori.fi/compliance/kayttoehdot · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (8 576 B: `User-agent: *` / `Disallow: /`, then sixteen agents named and let in with eighteen refused paths each — **`Claude-User` among them**, beside Googlebot, Bingbot, ChatGPT-User, GPTBot; `identity()` answers `claude-user`, `verdict()` sweeps under it) — and the transport answers 200 under that name: `/sitemap.xml` indexes `sitemap-jobentry.xml?p=1..92`, 200 a page, **18 298 slots holding 16 152 distinct ids** because consecutive pages overlap by 56–61 URLs when fetched seconds apart; `/tyopaikat` states «Löysimme 18 302 työpaikkaa» and pages to `?sivu=916` — «16 152 emitted, site states 18 302 — 2 150 short», the gap being the paging's; a `JobPosting` on the advertisement whose `title` is the normalised occupation, and a recruiter's address in the description's prose, withheld · 2026-09-13 18:07 UTC -->
 <!-- witness: the listing's own «Löysimme 18 302 työpaikkaa» on `/tyopaikat` (2026-09-13 18:07 UTC; the sentence's second figure, «joista 5 993 on julkaistu viimeisen …», is a week's window and is never read) beside the 16 152 distinct ids of the 92 sitemap pages — printed by `duunitori.py list` with the 2 146 repeated slots named, never merged -->
 <!-- terms: forbids-automation · «Sisällön käyttö» · 2026-12-10 -->

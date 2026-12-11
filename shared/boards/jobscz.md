@@ -119,3 +119,8 @@ dropped, the search token kept on the address, the contact block read as
 the employer, the phone scrub dropped (a first M3, «the no-break space
 not stripped in `num()`», was equivalent — `text()` normalises it before
 any figure is read — and was replaced, not counted).
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The site links its terms to `almacareer.com`, which redirects to `www.almacareer.legal`. The rules of that host say
+`ai-input=no`: the publisher asks that its pages not be read into an AI system. Seen on the sister site pracezarohem.cz; nothing was asked for this one. Not read is not forbidden.

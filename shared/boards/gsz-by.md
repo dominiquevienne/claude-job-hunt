@@ -5,6 +5,7 @@
 <!-- hosts: gsz.gov.by -->
 <!-- script: gsz.py -->
 <!-- countries: BY -->
+<!-- terms-read: none-found · https://gsz.gov.by/registration/legal-information/public/list/ · 2026-12-11 -->
 <!-- content: measured · **`gsz.py list` (the default sample) read `/registration/vacancy-search/?paginate_by=50&page=1…4` on 2026-12-08 15:05:34–15:05:41 UTC: 200 distinct rows of the 1 629 pages the pager names (≤ 81 450 rows)** — title, pay, employer, rate, positions, education and place on all 200, the profession on 130 (70 rows carry none); 567 positions; Minsk city 49, Grodno region 39, Minsk region 30 · 2026-12-08 -->
 <!-- witness: the bare search page states «Количество заявленных вакансий: 124833» (15:03:39 UTC) — neither the row count the pager gives (≤ 81 450) nor a sum of positions (186 on one page of 50); printed beside the run, compared with nothing · 2026-12-08 -->
 

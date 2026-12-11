@@ -5,6 +5,7 @@
 <!-- hosts: www.bestjobs.eu -->
 <!-- script: bestjobs_ro.py -->
 <!-- countries: RO -->
+<!-- terms-read: forbids-automation · https://www.bestjobs.eu/legal/terms · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`bestjobs_ro.py list` (default `--ads 20`) on 2026-12-09 07:07:01–07:07:43 UTC: 2 151 ad URLs in `sitemap.jobs.ro.xml`, the first 20 asked in sitemap order, 20 read, 0 gone; title, employer, workplace, locations (all in Romania) and vacancies filled on 20 of 20, employment types on 10, career levels on 3, the board's estimated salary on 11** — a declared sample; no date is on the ads · 2026-12-09 -->
 <!-- witness: the sitemap's URL count against the ads read, gone and unreadable — printed by every run · 2026-12-09 -->

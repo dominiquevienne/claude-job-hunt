@@ -6,6 +6,7 @@
 <!-- script: none -->
 <!-- route: browser · 165 · 2026-12-09 -->
 <!-- countries: AT -->
+<!-- terms-read: forbids-automation · https://www.karriere.at/agb-bewerber · 2026-12-10 -->
 <!-- content: measured · **SAMPLE, not the board: one tab, 2026-12-09 16:33–16:34 UTC, `/jobs` rendered with no challenge and no sign-in, 15 adverts; «Weitere Jobs anzeigen» clicked 10 times (the first a real click, then `click()` on the site's own button, 1.5 s pause) — 15 → 30 → … → 165 distinct `/jobs/<id>` out of the «12.700+ freie Stellen» the page states; the site's selection (its default order), never the whole board** · 2026-12-09 -->
 <!-- witness: the board's own «12.700+ freie Stellen» in its title · 2026-12-09 -->
 <!-- terms: forbids-automation · the terms for applicants · 2026-12-10 -->

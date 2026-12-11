@@ -1407,6 +1407,8 @@ address and its date are on the card):
 | `pngjobseek.md` | § 2.6 |
 | `myjobs-ge.md` | article 19 |
 | `liepin.md` | § 4.4 |
+| `randstad-cz.md` | § 3.3 |
+| `apec.md` | § 7 |
 | `quebec-fonction-publique.md` | the conditions of use |
 | `workinnonprofits.md` | the list of what the user agrees not to do, o) |
 | `emploiburkina.md` | «Code de bonne conduite» |

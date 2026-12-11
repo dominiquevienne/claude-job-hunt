@@ -5,6 +5,7 @@
 <!-- hosts: www.jobteaser.com, jobteaser.com -->
 <!-- script: none -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.jobteaser.com/fr/about/terms-for-members · 2026-12-10 -->
 <!-- content: measured · **a connected tab, 2026-12-08 13:08:59Z, was served `/fr/job-offers?locale=fr` directly — no interstitial, no login wall** — stating **«13 010 offres»**, 22 advert links `/fr/job-offers/<id-slug>` on the page. The declared client got Cloudflare's «Security checkup» (403, 224 384 B) the same morning (01:34Z, #1118). Rules unchanged (763 B, md5 `5e9f87bdd614`), `Allow: /*/job-offers?locale=*` · 2026-12-08 -->
 <!-- witness: the list's own «13 010 offres», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
 <!-- route: browser · 13010 · 2026-12-08 -->

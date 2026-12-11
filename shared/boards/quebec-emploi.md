@@ -5,6 +5,7 @@
 <!-- hosts: www.quebecemploi.gouv.qc.ca -->
 <!-- script: quebecemploi.py -->
 <!-- countries: CA -->
+<!-- terms-read: forbids-automation · https://www.quebecemploi.gouv.qc.ca/conditions-d-utilisation · 2026-12-10 -->
 <!-- content: measured · **`--full` run 05:14:37–06:12:46Z: 5 836 distinct read against «5768 postes actuellement offerts»** — 4 683 on the 577 list pages, 1 153 more on their own page from the sitemap's 5 816 (8 of them withdrawn since: 404); 5 789 emitted, 47 past their deadline, 0 unreadable, 0 field withheld. The first run, pager only (04:48:48–05:08:16Z), had read 4 973 of 5 816 · 2026-12-09 -->
 <!-- witness: the «N postes actuellement offerts» of the first page, held against the distinct adverts of a `--full` run (≥ 99 %) · 2026-12-09 -->
 <!-- terms: forbids-automation · «Utilisation des services en ligne» · 2026-12-10 -->

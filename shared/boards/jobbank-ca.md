@@ -5,6 +5,7 @@
 <!-- hosts: www.jobbank.gc.ca -->
 <!-- script: jobbankca.py -->
 <!-- countries: CA -->
+<!-- terms-read: forbids-automation · https://www.jobbank.gc.ca/termsofuseseeker · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1781): `jobbankca.py jobs --keywords nurse --province ON` at 16:00:27Z read 9 pages of `/jobsearch/jobsearch?searchstring=nurse&fprov=ON&sort=D&page=N`, the page stating 217 results: 217 distinct, 217 emitted, 0 unreadable.** The whole board states 62,130 results (43 320 posted on Job Bank, 18 810 from external boards, the page's own facets); at the declared `Crawl-delay: 5` that is ≈ 2 485 pages, so a run reads ONE scope · 2026-12-08 -->
 <!-- witness: the «N results» the page states for the scope, printed beside the distinct count; 25 `<article id="article-N">` a page · 2026-12-08 -->
 <!-- terms: forbids-automation · the terms for job seekers · 2026-12-10 -->

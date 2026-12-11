@@ -5,7 +5,31 @@
 <!-- hosts: www.apec.fr -->
 <!-- script: apec.py -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.apec.fr/infos-legales/infos-cgu.html · 2026-12-11 -->
 <!-- witness: none found — the 77 023 comes from a search API rather than an enumeration; the site publishes no total; and `sitemap_offres_search_engine.xml.gz` holds 1 288 URLs that are search FACETS, not advertisements, so counting this board by its declared sitemap publishes 1 288 — sixty times too few · 2026-09-05 -->
+<!-- terms: forbids-automation · § 7 · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 7, among what a user must not do:
+
+> «Utiliser, pour naviguer sur le site Apec.fr, un logiciel robot ou tout autre procédé ou outil automatisé équivalent.»
+
+In English: among what is forbidden: browsing the site with robot software, or any equivalent automated process or tool.
+
+<https://www.apec.fr/infos-legales/infos-cgu.html>, read 2026-12-11.
+
+The rules file says the opposite to crawlers (its comment is «All robots will spider the domain»). The terms are addressed to
+whoever uses the site, so they are the ones followed. They were read in a tab; no sum and no clause on artificial intelligence
+was found in what was searched.
+
+**Off by default.** Until the user writes `boards.apec.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md`
+5j), `apec.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the scan report names the board
+as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way. What follows was
+measured before the sentence was found (#2273).
+
+## What was measured
+
 **Re-verified 2026-09-02**: a `--mots-cles developpeur` search returned **50 cards of 3 286 matching**, and every card still carries a teaser rather than the ad — the constraint this file is built on.
 
 The **Association pour l'emploi des cadres** — France's public-interest agency

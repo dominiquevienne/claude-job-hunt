@@ -5,6 +5,7 @@
 <!-- hosts: www.delucru.md, delucru.md -->
 <!-- script: delucru.py -->
 <!-- countries: MD -->
+<!-- terms-read: forbids-automation · https://www.delucru.md/terms-conditions · 2026-12-10 -->
 <!-- content: measured · **2026-12-08 09:07:03Z: `delucru.py jobs` read page 1 of `/jobs` — 118 adverts, 0 unreadable, of the 14 430 the front states («Astăzi pe site»); every further page is `?page=N`, refused by the rules, and is not read. A DECLARED SAMPLE: the newest page (115 «Publicat azi», 3 «Ieri» at 09:06Z), 31 VIP.** Earlier, 2026-12-07: `/` 200 ×2, rules refusing every query string · 2026-12-08 -->
 <!-- witness: the front states «14 436 Locuri de muncă» · 2026-12-07 -->
 <!-- terms: forbids-automation · the section on the platform's security · 2026-12-10 -->

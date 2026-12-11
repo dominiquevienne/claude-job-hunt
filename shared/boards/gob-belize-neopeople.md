@@ -5,6 +5,7 @@
 <!-- hosts: gobjobs.neopeople.bz, jobs.publicservice.gov.bz -->
 <!-- script: gob_belize.py -->
 <!-- countries: BZ -->
+<!-- terms-read: forbids-automation · https://gobjobs.neopeople.bz/termsofuse.php · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1533): `https://gobjobs.neopeople.bz/` (where `jobs.publicservice.gov.bz` redirects) serves one table — title, ministry, department, places with their openings, total openings, work type, closing date, `apply.php?id=<n>&ftoken=<hash>`. `gob_belize.py list` (13:52 UTC): five rows, five postings (ids 40–44), seven openings between them, no pagination; one posting spans two places (Orange Walk, Toledo). The detail page is never fetched. `gobjobs.neopeople.bz/robots.txt` 404 (absent, certain). The newer address `https://gob.neopeople.bz/jobs/` refuses everyone in writing — `User-agent: *` / `Disallow: /` — and was not fetched** · 2026-12-07 -->
 <!-- witness: none stated for postings — each row prints its own openings; the adapter prints rows read, distinct posting ids emitted and the openings summed, «5 row(s) read, 5 distinct posting id(s) emitted, 7 opening(s)» on 2026-12-07 13:52 UTC · 2026-12-07 -->
 <!-- terms: forbids-automation · § 3 (4) · 2026-12-10 -->

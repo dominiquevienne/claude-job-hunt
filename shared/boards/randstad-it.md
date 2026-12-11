@@ -5,6 +5,7 @@
 <!-- hosts: www.randstad.it, randstad.it -->
 <!-- script: randstadfr.py -->
 <!-- countries: IT -->
+<!-- terms-read: none-found · https://www.randstad.it/ · 2026-12-11 -->
 <!-- content: measured · **2026-12-08: `randstadfr.py discover --host it` listed 9 998 adverts from `sitemaps/jobs/it/sitemap-jobdetails.xml` and `-2.xml` (01:05:23Z); `search --host it --since 2026-12-06` read 20 of 20 JobPosting (01:06:24–01:06:43Z). The list page states «mostra 10576 offerte» the same night.** Earlier: read 2026-10-06 — `/sitemaps/sitemap.xml`, the index that `randstadfr.py` reads on its three known fronts, answers 404 on this host, so Italy is NOT the same route; the rules are read and open on both host forms with no rule touching our paths, and `randstadfr.py` refuses this country before any request, so the route here is UNESTABLISHED and not merely unwritten · 2026-10-06 -->
 <!-- witness: the FR front answers the SAME `sitemaps_for()` emptiness as this one, so that instrument cannot separate them and is not used as evidence here · 2026-10-06 -->
 

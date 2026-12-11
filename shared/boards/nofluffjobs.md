@@ -5,6 +5,7 @@
 <!-- hosts: nofluffjobs.com -->
 <!-- script: nofluffjobs.py -->
 <!-- countries: PL -->
+<!-- terms-read: forbids-automation · https://nofluffjobs.com/static/No_Fluff_Jobs_Terms_and_Conditions.pdf · 2026-12-10 -->
 <!-- content: measured · **`nofluffjobs.py list`, 2026-12-10 07:49:15–07:50:30Z, exit 0: sample 596, the site's selection, of 20516; the rest under `Disallow: /api/`. 38 pages read once each (`/pl` and the 37 categories it links), 0 unread, 101 repeats, 0 older than 60 days** · 2026-12-10 -->
 <!-- witness: `/pl`'s own state: `totalCount` 20516 (an advert counted once per place), `divs` 3187 (each advert once) · 2026-12-10 -->
 <!-- terms: forbids-automation · § 2 (9) · 2026-12-10 -->

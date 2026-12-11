@@ -5,6 +5,7 @@
 <!-- hosts: www.cliclavoroveneto.it, cliclavoroveneto.it, cpi-lavoratore.cliclavoroveneto.it -->
 <!-- script: cliclavoroveneto.py -->
 <!-- countries: IT -->
+<!-- terms-read: personal-use · https://www.cliclavoroveneto.it/note-legali · 2026-12-11 -->
 <!-- content: measured · **`cliclavoroveneto.py jobs` read 1 003 of the 1 003 «Risultati trovati» on `cpi-lavoratore.cliclavoroveneto.it/cpi/ricercaOfferte`, 84 pages of 12, 2026-12-08 00:41:01–00:43:48Z; that host's rules are `User-agent: *` / `Disallow:` (24 B).** Earlier: **the root answers 200 with 95 409 B (md5 44d1b382ef50)** under the declared identity, `state: read`, `certain: True`, no refusal that names us and **no `Crawl-delay`**, so the 2 s of our own pace apply. It names «offerte» or «vacanze» **10 times** and carries no `JobPosting`, no `ld+json` and no `<article>`: *the words are there and the structure is not, which is what a prose page looks like and also what a JavaScript listing looks like from here — the two are not separated by this reading.* **A regional portal, so the owner's rule of 2026-09-18 covers it exactly as it covers a national one: extended to the regional case on 2026-10-06, verbatim «oui, c'est la même règle».** What remains: the listing path, its pagination and any count · 2026-10-06 -->
 <!-- witness: none — the root states no count; 10 is a count of two WORDS in the prose and not of offers · 2026-10-06 -->
 
@@ -31,3 +32,11 @@ the issue carries it as its reserve.
 
 **Each card**: `/cpi/ricercaOfferte/show/<id>` (the ledger key; the `ret=` query dropped), the occupation as the title, the place and its province code, «Pubblicato il». Nothing else is read, so no contact can be carried.
 
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+> «i materiali contenuti in questo sito sono liberamente riproducibili per uso personale, con l'unico obbligo di citare la fonte»
+
+In English: the material of this site may be freely reproduced for personal use, provided the source is named. Not for profit.
+No robot is named. **The reading applied:** one person, their own search, with the address of each advert.

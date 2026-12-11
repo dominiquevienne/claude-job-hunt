@@ -5,6 +5,7 @@
 <!-- hosts: www.umana.it, umana.it -->
 <!-- script: umana.py -->
 <!-- countries: IT -->
+<!-- terms-read: forbids-automation · https://www.umana.it/condizioni-d-uso-del-sito/ · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `jobs-sitemap.xml` lists 1 149 advert addresses; `umana.py search --since 2026-12-07` read 79 of the 79 with that lastmod, every field filled, 01:03:49–01:06:33Z.** Earlier: read 2026-10-06 — the root answers 200 with 126 528 B and 6 415 characters of text outside any script, so it is served and not a shell; but of its 171 `href` NOT ONE sits under a vacancy path, the top segments being `per-le-imprese` and `per-le-persone`, so the enumerator of this board is elsewhere and remains to be found · 2026-10-06 -->
 <!-- witness: none measured — no board-stated total was read, and the absence of advert links is a statement about the ROOT and never about what the board publishes · 2026-10-06 -->
 <!-- terms: forbids-automation · «Condizioni d’uso del sito» · 2026-12-10 -->

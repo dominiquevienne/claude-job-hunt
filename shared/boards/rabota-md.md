@@ -5,6 +5,7 @@
 <!-- hosts: www.rabota.md, rabota.md, ejobs.md, www.jobs.md, jobs.md -->
 <!-- script: rabotamd.py -->
 <!-- countries: MD -->
+<!-- terms-read: forbids-automation · https://www.rabota.md/ro/rules · 2026-12-10 -->
 <!-- content: measured · **`/ro/jobs-moldova` states «6486 joburi», forty cards a page by `/page-N`; `rabotamd.py jobs` at 2 s read 678 distinct on 19 pages, then the load balancer (`awselb/2.0`) answered a 118-byte HTTP 403 on page 20, 2026-12-07 23:56:29–23:57:08Z.** Earlier the same day: **`https://www.rabota.md/` redirects to `/ro/`, 200 ×2 (856 518 B, md5 b03aec7e0fa8 / f8dee0127c34), nginx, title «Lucru în Moldova - 15 557 job|15 557 joburi|15 557 joburi în Chișinău pe site-ul de joburi — Rabota.md». `https://ejobs.md/` and `https://www.jobs.md/` land on the same `/ro/` page (856 518 B). Rules 531 B, `*` open on `/ro/`** · 2026-12-07 -->
 <!-- witness: the title states «15 557 joburi» · 2026-12-07 -->
 <!-- terms: forbids-automation · the section on unauthorised automated collection, a) · 2026-12-10 -->

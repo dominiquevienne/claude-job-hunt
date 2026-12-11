@@ -5,6 +5,7 @@
 <!-- hosts: job.am -->
 <!-- script: jobam.py -->
 <!-- countries: AM -->
+<!-- terms-read: forbids-automation · https://job.am/terms · 2026-12-10 -->
 <!-- content: measured · 1 172 `<loc>`, 1 172 distinct, across 26 dates 2026-08-10 → 2026-09-08 — **a rolling window and not the size of the board**, the oldest day leaving entire · 2026-09-08 -->
 <!-- witness: none found — the site publishes facet counts that overlap and do not sum to a total -->
 <!-- terms: forbids-automation · § 7 · 2026-12-10 -->

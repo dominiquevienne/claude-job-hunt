@@ -101,3 +101,8 @@ its texts scrubbed, no name, number or address in the output. Two tests;
 six mutations on a detached worktree (`python3 -B`), six red — the
 host's listing path not used, the key not on the record, `numFound` not
 read, «od» read as a range, the recruiter emitted, the text not scrubbed.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The site links its terms to `almacareer.com`, which redirects to `www.almacareer.legal`. The rules of that host say
+`ai-input=no`: the publisher asks that its pages not be read into an AI system. The redirect was not followed. Not read is not forbidden.

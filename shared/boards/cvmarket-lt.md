@@ -5,6 +5,7 @@
 <!-- hosts: www.cvmarket.lt, cvmarket.lt -->
 <!-- script: cvmarket.py -->
 <!-- countries: LT -->
+<!-- terms-read: forbids-automation · https://www.cvmarket.lt/agreements.php · 2026-12-10 -->
 <!-- content: measured · **`cvmarket.py list` (the default sample, 5 pages) read `/darbo-skelbimai` and `?start=25…100` on 2026-12-08 23:11:10–23:11:19 UTC: 125 rows, 125 distinct ads** — title, employer and place on all 125, pay on 123, a date on 124 (110 on 2026-12-08, 14 on 2026-12-07); Vilnius 44, Kaunas 27, Šiauliai 9 · 2026-12-08 -->
 <!-- witness: none stated — the page shows no count; the pager's last page starts at `?start=3400`, a bound read from the pager and printed as such, never the denominator of the sample · 2026-12-08 -->
 <!-- terms: forbids-automation · article 2.10 · 2026-12-10 -->

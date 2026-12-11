@@ -5,6 +5,7 @@
 <!-- hosts: api.job-room.ch, www.job-room.ch -->
 <!-- script: jobroom.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://api.job-room.ch/robots.txt · 2026-12-10 -->
 <!-- overlap: sozialinfo.md · 27 ads in common across 26 distinct employers; sozialinfo holds 720 read against a stated 729 (2026-09-02) and job-room's own size is not established · 2026-09-03 -->
 <!-- overlap: solique.md · 24 Solique ADS shared — **not tenants: solique documents 6 in all** — found in a 2 800-ad job-room FETCH, which is a fetched count and not either board's size, so no share is computable · 2026-09-03 -->
 <!-- terms: forbids-automation · comment in robots.txt · 2026-12-10 -->

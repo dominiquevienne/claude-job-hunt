@@ -6,6 +6,7 @@
 <!-- script: empregoxunta.py -->
 <!-- host-forms: emprego.xunta.gal -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://emprego.xunta.gal/gl/aviso-legal · 2026-12-11 -->
 <!-- host-forms-basis: read — `emprego.xunta.gal` serves rules (`state: read`, `certain: True`, 2 027 B, md5 96ef753f2731) and they are DRUPAL'S STOCK FILE unmodified; `emprego.xunta.es` is a DIFFERENT address (85.91.64.81 against 85.91.64.105) and serves NONE (`state: no-rules`, `certain: False`); `www.emprego.xunta.gal` does not resolve on either 1.1.1.1 or 8.8.8.8; `xunta.gal` serves its own 433 B of rules with 16 `Disallow` — four forms, four different answers, and the one that matters is the first · 2026-10-05 -->
 <!-- content: measured · 286 offers read by `empregoxunta.py jobs` on 2026-12-07 in ONE post of the page's own form (GET 200, POST 200, 739 269 B of Drupal commands), 286 distinct identifiers, every row with its detail; 286 records with a contact withheld — 242 a telephone medium, 31 an e-mail medium, 13 an address or number inside «Detalles»; dates printed 2026-10-21 → 2026-12-07; 297 offers on 2026-10-05 · 2026-12-07 -->
 
@@ -200,3 +201,12 @@ GET  /robots.txt · /sitemap.xml · /gl/buscar-emprego-en-galicia          200
 GET  /  ->  301 http://…/gl  ->  301 http://…/gl/  ->  400
 POST /gl/demandantes/busca-emprego/busca-emprego-en-galicia?ajax_form=1  200, 777 851 B
 ```
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+> «é susceptible de reutilización, quedando autorizada a súa reprodución total ou parcial, modificación, distribución e comunicación, para usos comerciais e non comerciais»
+
+In English: the information may be reused, reproduced, changed and distributed, commercially or not, with the source named and
+without distorting it. No robot is named.

@@ -7,6 +7,7 @@
 <!-- host-forms: www.intermediair.nl, intermediair.nl -->
 <!-- host-forms-basis: read — `nationalevacaturebank.py:BOARDS["intermediair"]` is `www.intermediair.nl`; the sitemap index sends its one file to the apex `intermediair.nl` and the guard is taken there on the exact path; every `<loc>` and every page carries `www.` · 2026-09-14 -->
 <!-- countries: NL -->
+<!-- terms-read: forbids-automation · https://privacy.dpgmedia.nl/nl/document/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **2 160 distinct advertisement uuids in the declared sitemap (`/cdn/sitemaps/vacature.xml` → one file on the apex host, index lastmod 2026-09-14T00:21:16Z) — and of 10 drawn spread over the file, 10 served with a JobPosting whose validThrough is on or after the day**; `nationalevacaturebank.py sitemap --host intermediair --sample 10` by the declared client, 00:36–00:37 UTC (2 495 and 19 of 20 on the 13th at 16:16 UTC); **the site states no figure by HTTP** — its «2.361 banen» (a tab, 16:19 UTC on the 13th) is rendered from the API behind the search the rules refuse, never copied into the adapter; the same DPG template as `nationalevacaturebank.md`, the same rules to the line · 2026-09-14 -->
 <!-- witness: the sample — 19 of 20 served open (a proportion that predicts ≈ 2 370 live of 2 495, and the tab's «2.361» sits inside it), the index's lastmod an hour before the read; the tab's figure is read once, never copied into an adapter · 2026-09-13 -->
 <!-- terms: forbids-automation · the rules of conduct of DPG Media · 2026-12-10 -->

@@ -5,6 +5,7 @@
 <!-- hosts: www.superjob.ru -->
 <!-- script: superjob.py -->
 <!-- countries: RU -->
+<!-- terms-read: forbids-automation · https://www.superjob.ru/info/applicant_oferta.html · 2026-12-10 -->
 <!-- content: measured · **`superjob.py list` read `/vacancy/search/` once on 2026-12-08 at 15:48:46 UTC: 40 cards** — title, pay and place on all 40, the employer on 39; Moscow 11, Moscow region 2, the rest metro stations · 2026-12-08 -->
 <!-- witness: the page title states «Поиск работы в Москве. 11212 вакансий» (15:47:11 and 15:48:46 UTC) — printed beside the 40 read; the rules refuse the next page, so the 40 are a sample, never a ratio of coverage · 2026-12-08 -->
 <!-- terms: forbids-automation · «Лицензиат не вправе» · 2026-12-10 -->

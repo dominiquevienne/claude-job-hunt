@@ -5,6 +5,7 @@
 <!-- hosts: www.emploi-collectivites.fr -->
 <!-- script: none -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.emploi-collectivites.fr/esp_divers/mentions-legales.htm · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 08:37:57 UTC: the search button without any filter leads to `/offres-emploi-territorial-mobilite`, 15 adverts with the employer, the place, the category and the trade; no pager was found and no total is stated. Our client gets 403 («Access Denied»)** · 2026-12-10 -->
 <!-- content: indeterminate · **a real tab, 08:29:08 then 08:29:56 UTC: the page's title displays («Offres d’emploi Fonction Publique») without a challenge, and 0 advert links were found in it; our client gets 403 (456 bytes, «Access Denied»)** · 2026-12-10 -->
 <!-- witness: none — no advert was read · 2026-12-10 -->

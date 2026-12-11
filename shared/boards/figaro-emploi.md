@@ -4,6 +4,7 @@
 
 <!-- hosts: emploi.lefigaro.fr -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://emploi.lefigaro.fr/infos/condition-generale-utilisation · 2026-12-10 -->
 <!-- route: browser · 264617 · 2026-09-19 -->
 <!-- witness: none possible by script today — the host answers 403 on its own `robots.txt` (an absence of rules since #283, 2026-09-13) and a Cloudflare challenge on the root (5 517 B, moving md5, twice on 2026-09-13: borne 2); the 244 815 figure was taken when it replied (2026-09-05) and is not reproducible by this client — a fact about the number's future, not about the board -->
 <!-- terms: forbids-automation · article 4 · 2026-12-10 -->
