@@ -1344,6 +1344,7 @@ address and its date are on the card):
 | `swissdevjobs.md` | § 1.26 |
 | `hays-fr.md` | «Droits de propriété intellectuelle» |
 | `hays-es.md` | «Derechos de propiedad intelectual» |
+| `mantu.md` | «Obligations of the user» |
 | `anefa.md` | § 6 |
 | `jobup.md` | article 7 |
 | `jobs-ch.md` | article 7 |
