@@ -57,7 +57,7 @@ decides the value of the fix:
 | :-- | :-- | :-- |
 | `n` tiles | `n` cards, and «`n` emitted, page states `N`» | 0 |
 | **no tile, no stated total** | **INDETERMINATE — a tenant that sends a shell, or a markup we have not met: read the page and say which** | **6** |
-| the same, on a tenant of `BROWSER_ONLY` | **NOT READ — the host answered, and its list exists only in a browser; the line says what is still open on that route** | **9** |
+| the same, on a tenant of `BROWSER_ONLY` | **NOT READ — the host answered, and its list exists only in a browser; the line gives the address to open there** | **9** |
 | no tile, the page states «0 offres» | a real zero | 0 |
 
 **Both were exit 8 until #2103 (2026-12-11)**, which `checked_run.py` reads as «the rules could not be read» and files as
@@ -134,13 +134,25 @@ why `list --host jobs.bcv.ch` lists nothing and exits 9. **Rendered ≠ served**
 the adapter's business.
 
 **The shell was measured again on 2026-12-11** (06:14:39Z, as Claude-User): HTTP 200, 66 530 bytes, 0 `/job/` links.
-The rendered page was not: the figures above are still those of 2026-10-05.
 
-**This employer's terms exist and we could not read them** (2026-12-11, 06:14:48Z). The page links «Conditions
-d'utilisation» to a `.docx` on `performancemanager5.successfactors.eu`, whose `robots.txt` says `Disallow: /` to everyone.
-**Terms existing, unreadable to us.** Nobody here knows whether they allow automated access, so the route above is a dated
-measure and **not a route to offer**: open no tab on this host, and report the employer as not read, with this reason. The text:
-`https://performancemanager5.successfactors.eu/doc/custom/BCV/Disclaimer+site+RH+publie.docx`.
+**The browser route was measured again the same day** (17:31:32Z, one tab, the list alone, no form, no click): the list
+shows without a login and without a challenge. The page states **«1 à 10 sur 39 résultats»** and carries **10 `/job/` links, 10
+distinct ids**, read five seconds after loading. So the links are still the thing to read, and one page is **10 of 39**.
+
+**How to read it in a scan.** `checked_run.py tab successfactors` first; then `https://jobs.bcv.ch/search/?q=<word>&locale=fr_FR`,
+one word of the user's search at a time, in one tab; read `a[href*="/job/"]`, deduplicate by id, and report «n read of N stated».
+`&startrow=` repeated page 1 on 2026-10-05, so a word that states more than 10 is read in part: say so, or narrow the word.
+Open no `/services/` address: the rules refuse it. Stop if a challenge shows.
+
+**This employer's terms were read** on 2026-12-11: the page links «Conditions d'utilisation» to
+`https://performancemanager5.successfactors.eu/doc/custom/BCV/Disclaimer+site+RH+publie.docx`. Our tools may not fetch it (that
+host's `robots.txt` says `Disallow: /` to everyone), so the user opened it in their own browser and gave us the text.
+
+- **The clause:** «Sauf accord écrit de la BCV, l'utilisation sous quelque forme que ce soit de ce Site à des fins publiques ou
+  commerciales est interdite.» It also forbids framing the site and inline links to it without written consent.
+- **The reading:** `personal-use`. Nothing names robots, scraping, extraction or automatic means, and no sum of money is set. One
+  person's own job search is neither public nor commercial. Keep what is read on the user's machine and publish none of it.
+- **It is BCV's, not the platform's.** Each SuccessFactors employer has its own terms, so this result is not in this card's header.
 
 **And the template predicts the ROUTE, not the PARSING.** Re-measured on
 `jobs.sicpa.com` the same day: `/search/` in a browser carries **40** `/job/` links for
