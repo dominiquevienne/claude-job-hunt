@@ -7,6 +7,7 @@
 <!-- host-forms: www.empregoxl.com -->
 <!-- host-forms-basis: read — `empregoxl.py:HOST`, a single literal; the apex serves the same rules and every address the site writes carries `www.` (guard taken on both, 2026-09-12) · 2026-09-12 -->
 <!-- countries: PT -->
+<!-- terms-read: no-clause · https://www.empregoxl.com/condicoes/ · 2026-12-10 -->
 <!-- content: measured · 84 876 distinct advertisement ids in `sitemap.xml` (ids 486 946 → 580 784, no `<lastmod>`), **and the footer states «84876 Ofertas de Emprego» — equal, and both count the archive**: id 520 128 (10-11-2022) is still served, labelled «mais de 90 dias»; the live window is read from the dated listing — 53 cards on the three newest pages, all 10–12 Sep; `empregoxl.py sitemap` at 11:41 UTC · 2026-09-12 -->
 <!-- witness: the footer's own count, read in the same run and printed beside the sitemap's («84 876 emitted, site states 84 876 — equal; both count the archive») — and its drift: 84 875 / 84 875 at 11:35 UTC, 84 876 / 84 876 at 11:41, one advertisement posted between the two reads and both figures moved with it · 2026-09-12 -->
 

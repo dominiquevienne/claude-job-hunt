@@ -5,6 +5,7 @@
 <!-- hosts: www.njoftime.com -->
 <!-- script: njoftime.py -->
 <!-- countries: AL -->
+<!-- terms-read: no-clause · https://www.njoftime.com/help/terms/ · 2026-12-10 -->
 <!-- content: measured · **`njoftime.py list` (default sample, 3 pages a forum), 2026-12-09 18:35:16–18:35:27Z, exit 0: 6 pages, 247 threads, 17 unplaced, emitted AL 230, XK 0. `njoftime.py list --full`, 18:35:33–18:40:14Z, exit 0: 141 pages (132 + 9), 0 unread; 4 261 distinct threads; 997 older than the 60-day window, 91 unplaced; emitted AL 3 172, XK 1 (one «Prishtine» thread, started 2026-10-16).** Earlier measurement (#1991): `/` 200, 138 518 B, 16:05:17Z; forum 14 200, 655 234 B, 16:05:26Z, Claude-User, no challenge marker · 2026-12-09 -->
 <!-- witness: none — the forums state no total; the pager names 132 and 9 pages · 2026-12-09 -->
 

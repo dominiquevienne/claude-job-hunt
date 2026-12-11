@@ -7,6 +7,7 @@
 <!-- host-forms: www.caribbeanjobsonline.com -->
 <!-- host-forms-basis: read — `caribbeanjobsonline.py:HOST`, a single literal; the 28 territory lists are paths under it · 2026-09-14 -->
 <!-- countries: AG AW BS BB BM KY GY HT JM LC SR TT -->
+<!-- terms-read: personal-use · https://www.caribbeanjobsonline.com/terms-and-conditions · 2026-12-10 -->
 <!-- content: measured · **28 territory lists read on 2026-09-14 00:39–00:44 UTC, twelve carry cards and state a page count, fifteen carry none and state nothing; Bahamas walked — 34 emitted over 4 pages, site states 4 pages, equal; Jamaica walked — 128 emitted over 13 pages, site states 13 pages, equal (00:41–00:42 UTC); one ad read** · 2026-09-14 -->
 <!-- witness: the list page's own `page_max_count` («Page 1 of N») — a PAGE count, the site states no item count — read on the first page of every walk and printed beside the emitted count: «N emitted over P page(s), site states P page(s) — pages equal», exit 6 when a stated page comes back empty; the default walk is bounded (`--pages 10`) and says so, `--all` walks to the stated pages · 2026-09-14 -->
 

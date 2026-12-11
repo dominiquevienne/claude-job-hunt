@@ -5,6 +5,7 @@
 <!-- hosts: www.praca.pl -->
 <!-- script: pracapl.py -->
 <!-- countries: PL -->
+<!-- terms-read: no-clause · https://www.praca.pl/regulamin.html · 2026-12-10 -->
 <!-- content: measured · **`pracapl.py list`, 2026-12-10 07:32:21–07:38:06Z, exit 0: 8 483 emitted over 172 pages, linking 13 056 advert pages; 112 repeats of an id, 2 of them fuller and kept instead; 0 set aside, 0 undated, 0 misread, 0 unread; the home page states 13 264 offers** · 2026-12-10 -->
 <!-- witness: the home page's «Zobacz wszystkie 13 258 ofert» (2026-12-10 07:17:08Z; 13 262 to 13 264 in the runs), which counts each region of a card as one offer · 2026-12-10 -->
 

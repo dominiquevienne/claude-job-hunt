@@ -5,6 +5,7 @@
 <!-- hosts: www.camhr.com, camhr.com, api.camhr.com -->
 <!-- script: camhr.py -->
 <!-- countries: KH -->
+<!-- terms-read: none-found · https://www.camhr.com/ · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`camhr.py list` (default `--pages 10`) on 2026-12-09 07:34:15–07:34:35 UTC: 10 pages, 100 distinct ads against «totalCount 1071»; title, employer, category, industry, term, salary label, locations and expiry on 100 of 100, level on 96, vacancies on 78, first publication on 88; locations all in Cambodia (Phnom Penh 127 mentions, Takeo 6, Siem Reap 4, Preah Sihanouk 4)** — a declared sample; the stated total is printed, never the denominator · 2026-12-09 -->
 <!-- content: indeterminate · **`/robots.txt` read (200, 154 B, 2026-12-09 07:18:27 UTC): `*` refuses `/cgi-bin/` and `/pages/` only, declares `Sitemap: https://camhr.com/sitemap.xml`; that sitemap answers HTTP 404 (07:26:00 UTC); `/` (200, 466 455 B) is a Nuxt app whose `__NUXT__` state carries no job, links `/a/job`, and names no API address** — no list read · 2026-12-09 -->

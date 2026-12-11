@@ -7,6 +7,7 @@
 <!-- host-forms: publicapi.jobbnorge.no, id.jobbnorge.no, www.jobbnorge.no -->
 <!-- host-forms-basis: read — the search page writes `apiUrl = 'https://publicapi.jobbnorge.no/'` and the posting page `api: { url: 'https://id.jobbnorge.no/api/' }`; `jobbnorge.py` names all three as literals and the API's own `link` field carries `www.jobbnorge.no` · 2026-09-14 -->
 <!-- countries: NO -->
+<!-- terms-read: none-found · https://www.jobbnorge.no/ · 2026-12-10 -->
 <!-- content: measured · **`/v1/jobs/count` states 2 321 and `/v3/jobs?language=1` carries 1 078 postings whose `positionCount` sums to 2 321 — equal** — read by the declared client through the two requests the search page itself makes, 00:52 UTC; NTNU 73, Universitetet i Oslo 51, Indre Østfold kommune 50, Bodø kommune 43 among the employers; 6 postings abroad, 35 with a department shown as the employer; the rules — `www.jobbnorge.no` (60 B) refuses the posting PDF and nothing else, `publicapi.` and `id.` write no rule; **the ad's data route (`id.jobbnorge.no/api/joblisting?jobId=`) carries `contacts` — name, telephone, title — never emitted; the text scrubbed** · 2026-09-14 -->
 <!-- witness: the site's own `/v1/jobs/count` — a count of POSITIONS, which the page itself replaces by the sum of `positionCount` — printed beside the postings emitted and the positions summed on every walk; «equal» when the sum is the count · 2026-09-14 -->
 

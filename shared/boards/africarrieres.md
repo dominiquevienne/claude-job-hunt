@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com, www.africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: DJ -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1540): each country section's list `/<country>/<lang>/emplois` states its own count above the cards; each card links an offer page carrying a full `JobPosting` (title, employer, `addressCountry`, `datePosted`, `validThrough`). `africarrieres.py list --country DJ` (14:10 UTC): «1 offres trouvées», 1 offer read, equal, 1 emitted — «Directeur Financier (H/F) – Fonds Souverain de Djibouti», AfricSearch, valid through 2026-12-25. The same adapter read `eswatini/en` the same minutes («1 jobs found», 1 read, 1 emitted). `emplois/comparer` is the comparison tool, never read. Rules 8 155 B open the sections to `*`** · 2026-12-07 -->
 <!-- witness: the list's own «N offres trouvées / jobs found» against the distinct offers read — «1 distinct offer(s) read, the list states 1 — equal» for DJ on 2026-12-07 14:10 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1540.** Measured 14:04–14:12 UTC by the declared

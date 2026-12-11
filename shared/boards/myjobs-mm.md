@@ -5,6 +5,7 @@
 <!-- hosts: myjobs.com.mm -->
 <!-- script: myjobsmm.py -->
 <!-- countries: MM -->
+<!-- terms-read: personal-use · https://myjobs.com.mm/terms-of-use · 2026-12-10 -->
 <!-- route: http · 177 · 2026-09-23 -->
 <!-- content: measured · **177 emitted over 15 pages of 12, and THREE figures agree that were checked before a line was written: the home page names 30 categories summing to 177; `/jobs` pages twelve and its pager names 15 on page 1, so 15 × 12 = 180 bounds the walk; and 177 implies the last page carries 177 − 14 × 12 = 9 — it carried 9, and page 16 carried none. 30 of 30 per-category counts are the counts the cards give. Root 200 ×2 (812 162 B), `/jobs` 200 ×2 (523 096 B, 12 adverts), `/jobs?page=15` 200 (9 adverts), `/jobs?page=16` 200 (none), `/jobs/category/sales-business-development` 200 (12, pager on `?functionalAreaId=`). Salary «Hidden» on 30, «Negotiable» on 32, a figure written on 115; 2 cards carry no employer and 1 no employment type, counted. Exercised 2026-09-23: `jobs --country-code MM` → **177 emitted, they agree, 30 of 30 categories agree** · 2026-09-23 -->
 <!-- witness: the home page's own thirty category counts (177 together) AND the pager's largest page read on page 1, three figures that predict one another and are checked on every unfiltered run · 2026-09-23 -->

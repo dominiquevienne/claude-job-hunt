@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: TD -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --section chad/en` reads `https://africarrieres.com/chad/en/emplois` (2026-12-09 15:11:51–15:12:47Z, exit 0): 54 distinct offers over 3 page(s), the list states 54, equal, 54 emitted, 0 closed; every record's JobPosting writes `addressCountry` TD.** Valid through 2026-12-09 → 2027-02-05. · 2026-12-09 -->
 <!-- witness: the list's own «N jobs found» against the distinct offers read — equal on 2026-12-09 · 2026-12-09 -->
 

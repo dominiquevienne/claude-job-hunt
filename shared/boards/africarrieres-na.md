@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: NA -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --section namibia/en` reads `https://africarrieres.com/namibia/en/emplois` (2026-12-09 15:12:47–15:13:40Z, exit 0): 50 distinct offers over 3 page(s), the list states 50, equal, 50 emitted, 0 closed; every record's JobPosting writes `addressCountry` NA.** Valid through 2026-12-12 → 2027-02-06. · 2026-12-09 -->
 <!-- witness: the list's own «N jobs found» against the distinct offers read — equal on 2026-12-09 · 2026-12-09 -->
 

@@ -7,6 +7,7 @@
 <!-- host-forms: tyomarkkinatori.fi -->
 <!-- host-forms-basis: read — `tyomarkkinatori.py:HOST`, a single literal; the widget's own `baseURL: "/api"` is relative to it and the site writes no `www.` · 2026-09-13 -->
 <!-- countries: FI -->
+<!-- terms-read: no-clause · https://tyomarkkinatori.fi/tietoa-palvelusta/tietosuoja-ja-kayttoehdot/kayttoehdot · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (639 B, `*` refused 15 paths — **`/api/` and `/*/api/`**, `/.rest/errorlog`, the signed-in areas in three languages —, no agent named, no Sitemap line; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200 on the pages: `/henkiloasiakkaat/avoimet-tyopaikat` (163 056 B) is a shell that loads the widget `TmtTyopaikkaHakuV2` (1 500 919 B of JavaScript, served), whose axios client has `baseURL: "/api"` and POSTs the search to `/api/jobpostingfulltext/search/v2/search` and GETs a posting from `/api/jobposting-new/v1/public/jobpostings/<id>` — every advertisement, listed or read, passes through the prefix the rules refuse; `/sitemap.xml` is the site's own 404; 0 advertisement links in the HTML; the open-data portal `avoindata.fi` answers a static 403 to this client · 2026-09-13 17:58 UTC -->
 <!-- witness: none reachable by a permitted path — the count lives in the search response (`totalElements`) under `/api/`; nothing was requested there -->
 <!-- route: http -->

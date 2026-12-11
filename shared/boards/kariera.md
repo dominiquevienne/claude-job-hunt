@@ -7,6 +7,7 @@
 <!-- host-forms: kariera.zoznam.sk -->
 <!-- host-forms-basis: read — `kariera.py:HOST`, a single literal · 2026-09-14 -->
 <!-- countries: SK -->
+<!-- terms-read: no-clause · https://kariera.zoznam.sk/obchodne-podmienky · 2026-12-10 -->
 <!-- content: measured · **8 159 emitted over 272 pages by `kariera.py list --all` (02:17–02:30 UTC, 3 s between requests), the offers sitemap lists 8 159 — equal, and the two id sets are identical (0 walk-only, 0 sitemap-only); the pager ends at `?od=8130` (page 272 of 30, 8 160 at most); an employer and a date on every row, a salary text on 7 557, «Top» on 814; one ad read; the public employment service republishes this board with the same ad ids — 194 of 202 kariera rows in three pages of its all-sources list are in this sitemap** · 2026-09-14 -->
 <!-- witness: the site states no count in words — its offers sitemap (`/sitemap-29052025/offers`, one request, `lastmod` per ad) is read before every walk and its distinct count printed beside the emitted count, with the pager's last page beside both: «N emitted over P page(s), sitemap lists N — equal», exit 6 on a gap; `sitemap` enumerates the file and says whether the pager's end is consistent with it; the default walk is bounded (`--pages 10`) and says so, `--all` walks the pager · 2026-09-14 -->
 

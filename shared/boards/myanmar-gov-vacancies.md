@@ -5,6 +5,7 @@
 <!-- hosts: myanmar.gov.mm -->
 <!-- script: myanmargov.py -->
 <!-- countries: MM -->
+<!-- terms-read: no-clause · https://myanmar.gov.mm/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **the portlet walked by the declared client, 2026-09-21 15:0x–15:2x UTC, the guard on the exact path, two reads of page 1 and one of each other page: `/vacancies` 200 ×2 (225 332 B, md5 c9711170b6d4 — a news block moves) carries the asset publisher whose heading states **«Job &amp; Vacancy - 183 items»**, 10 entries a page, and a pager naming the portlet's INSTANCE token (`idasset460` on the day, READ from the page, never composed); page 19 200 (222 430 B) carries 3 — 18 × 10 + 3 = 183, the stated total to the unit. The walk emitted **182 over 19 pages and said «1 short»**: one card carries no address or no title, and the run counts it. An entry is a `div.col-md-12.smallcardstyle` — a link, a Burmese `h2` title, «Agency:» and «Closing Date::» read as labels; the link is a PDF under `/documents/`, a ministry's own site (mopf 39, surveydepartment 8, mol 7…) or a `myanmarjob.gov.mm/job/view/<id>` page, and none is downloaded. The portal keeps closed notices — 181 of the 182 state a date already past, the oldest 2018 — which is the ministries' filing, not a fault. Exercised: `jobs --country-code MM` → **182 emitted, «the portlet states 183 — 1 short» and «181 closed» said** · 2026-09-21 -->
 <!-- witness: the portlet's own «Job &amp; Vacancy - 183 items», printed beside the emitted count on every run · 2026-09-21 -->
 <!-- route: http · 182 · 2026-09-21 -->

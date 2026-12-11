@@ -5,6 +5,7 @@
 <!-- hosts: jobnet.dk -->
 <!-- script: jobnet_dk.py -->
 <!-- countries: DK -->
+<!-- terms-read: none-found · https://jobnet.dk/ · 2026-12-10 -->
 <!-- content: measured · **`jobnet_dk.py list`, 2026-12-10 07:36:15–07:46:01Z, exit 0: 20 486 emitted from 21 002 distinct adverts on 293 pages; 516 set aside (no deadline, published more than 60 days before), 0 closed, 0 page unread.** A first walk the same morning (07:25:56–07:35:58Z, exit 6): 20 474 emitted from 20 990 read, 516 set aside, one page lost to an HTTP 500 · 2026-12-10 -->
 <!-- witness: the list's own `totalJobAdCount`, 21 002 in this run · 2026-12-10 -->
 

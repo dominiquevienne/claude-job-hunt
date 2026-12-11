@@ -5,6 +5,7 @@
 <!-- hosts: intellecta.is -->
 <!-- script: intellecta.py -->
 <!-- countries: IS -->
+<!-- terms-read: none-found · https://intellecta.is/ · 2026-12-10 -->
 <!-- content: measured · **`intellecta.py list`, 2026-12-10 07:17:55–07:18:06Z, exit 0: `/storf/` shows 5 positions, 5 emitted, 0 closed, 0 without a readable deadline, 0 adverts unread.** Earlier measurement (#2043): `/en/storf/` 200, 190 733 B, 2026-12-09 18:41:28Z, 6 adverts · 2026-12-10 -->
 <!-- witness: none — the site states no total; the six-advert English list is the only other cut, and it is not read · 2026-12-10 -->
 

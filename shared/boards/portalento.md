@@ -7,6 +7,7 @@
 <!-- host-forms: www.portalento.es -->
 <!-- host-forms-basis: read — `portalento.py:BASE`, a single literal; the sitemap's own `<loc>` are all on `www.` · 2026-12-07 -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://www.portalento.es/Aviso-Legal.aspx · 2026-12-10 -->
 <!-- content: measured · 608 of 608 sitemap adverts read by `portalento.py jobs --include-closed` on 2026-12-07 22:16–22:36Z: 608 open by their own deadline, 0 past it, 0 without one; 0 gone, 0 unreadable; 594 in `/Candidatos/`, 14 in `/Universitarios/`; 555 placed by «Inserta Empleo» with the employer left empty, 53 naming an employer; 596 with a salary in € on the page; oldest `datePosted` 2025-06-24; 582 adverts in the sitemap on 2026-10-05 · 2026-12-07 -->
 
 <!-- witness: none — the board states no count anywhere, and the listing that would state one is a WebForms search page that returns no result without a postback; 608 is the sitemap's extent in distinct adverts · 2026-12-07 -->

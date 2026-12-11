@@ -5,6 +5,7 @@
 <!-- hosts: pick.jobs -->
 <!-- script: pickjobs.py -->
 <!-- countries: HR -->
+<!-- terms-read: no-clause · https://pick.jobs/me/info/pravne-napomene/uvjeti-i-odredbe · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1449): `/hr/poslovi` pages through `gotoFeedPage(n)`, which asks the same path with `?page=n&last_page=0` and an XHR header; the answer is JSON `{html, pagination, page, total_pages}`. `pickjobs.py list` (22:08–22:23 UTC): 5731 cards over 412 pages, 4087 distinct ad ids — 412 pages walked, the list states 412, equal. One promoted ad shows on every page and consecutive pages overlap by three cards; ids count once. Every card filled title, employer, category, place («…, Hrvatska») and the closing date («Otvoren do», 2026-12-17 to 2027-02-05). The Croatian job sitemap holds 5753 addresses at 22:07 UTC, more than the live list — printed, not compared. No contact on the card. Only the Croatian instance is exercised** · 2026-12-07 -->
 <!-- witness: the pages walked against the `total_pages` the list returns, and the distinct ad ids read · 2026-12-07 -->
 **Shipped 2026-12-07 for #1449.** Measured 22:06–22:23 UTC by the declared

@@ -5,6 +5,7 @@
 <!-- hosts: career.habr.com -->
 <!-- script: habr_career.py -->
 <!-- countries: RU -->
+<!-- terms-read: no-clause · https://career.habr.com/info/legal/agreement · 2026-12-10 -->
 <!-- content: measured · **`habr_career.py list`, 2026-12-09 16:18:54–16:21:06Z, exit 0: 66 pages of 66 (`meta.totalPages`), 0 unread, 1 639 list entries, 0 repeated, 1 archived, 1 638 emitted, against `meta.totalResults` 1851 — 213 short, and the cause is the list's: `totalPages` 66 × `perPage` 25 = 1 650, and `/vacancies?page=67&type=all` (200, 16:17Z) answers an empty list, `totalResults: 0`.** Moscow 781, Saint Petersburg 142; 434 remote; a salary shown on 123. ab's measurement of 14:52Z (1 854, 25 a page) is kept below. · 2026-12-09 -->
 <!-- witness: the list's own `meta.totalResults`, and the home page's «Сейчас на сайте 1854 вакансии» · 2026-12-09 -->
 

@@ -7,6 +7,7 @@
 <!-- host-forms: valtiolle.fi -->
 <!-- host-forms-basis: read — `kuntarekry.py:BOARDS["valtiolle"]` is `valtiolle.fi`; the `www.` host redirects to the apex (the root read went `www.` → apex) and answers its home page to a rules request, an absence; every card link is root-relative on the apex · 2026-09-14 -->
 <!-- countries: FI -->
+<!-- terms-read: none-found · https://valtiolle.fi/ · 2026-12-10 -->
 <!-- content: measured · **«count: 212» stated by the site's own counter (`/fi/tyopaikat/?view=count&format=json`), 212 emitted over 9 pages of 24 — equal** — read by the declared client through `kuntarekry.py search --host valtiolle`, 00:59 UTC; Puolustusvoimat 16, Ulosottolaitos 14, Helsingin poliisilaitos 10, Rikosseuraamuslaitos 7 among the employers; no promoted card; the rules on the apex `*` Allow: / with two sitemaps that are HTML pages; **the same template as `kuntarekry.md` — `<job-card>`, `<ip-pagination>`, the counter, the JobPosting on the ad — and the same contact block on every ad, withheld** · 2026-09-14 -->
 <!-- witness: the site's own counter, asked once per walk on the same path as the walk and printed beside the emitted count; the pager's `current`/`total` checked after every turn · 2026-09-14 -->
 

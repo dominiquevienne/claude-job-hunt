@@ -5,6 +5,7 @@
 <!-- hosts: www.job-maldives.com, www.blogger.com -->
 <!-- script: jobmaldives.py -->
 <!-- countries: MV -->
+<!-- terms-read: personal-use · http://www.job-maldives.com/p/terms-and-conditions-for-job-maldivescom.html · 2026-12-10 -->
 <!-- content: measured · **`jobmaldives.py list` read the summary feed on 2026-12-08 20:01:56–20:03:22 UTC: 85 pages, 849 posts published 2026-11-09 → 2026-12-08** — title, posted, address on all 849, employer on 842 before the «Opportunities at» form was read (848 after, on the same rows); no contact in any title · 2026-12-08 -->
 <!-- witness: the feed's own `openSearch:totalResults` (80 073), printed, compared with nothing — the archive since the blog's first year, posts never expire; not a denominator · 2026-12-08 -->
 

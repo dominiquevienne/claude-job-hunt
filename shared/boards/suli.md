@@ -7,6 +7,7 @@
 <!-- host-forms: suli.gl -->
 <!-- host-forms-basis: read — `suli.py:BASE`, a single literal; `sulisussat.gl` redirects to it (robots.txt and /da/jobs/ both land on suli.gl, canonical https://suli.gl/da/jobs/) · 2026-09-12 -->
 <!-- countries: GL -->
+<!-- terms-read: none-found · https://suli.gl/ · 2026-12-10 -->
 <!-- content: measured · 392 distinct advertisement ids in `sitemap.xml?culture=en` (392 job `<loc>` of 528, `<lastmod>` on all 392; 353 slugs carry the first 8 hex of the job GUID, 39 do not — all 39 last modified 2026-07-08), and the `da` and `kl` files hold 392 each with the same 353 keys; `suli.py sitemap` at 11:00 UTC · 2026-09-12 -->
 <!-- witness: the other two culture files, read in the same run and printed beside the count — «en 392 · da 392 · kl 392 — equal; 353 keys shared by all three cultures»; the site's own listing count is behind `/api/`, which its rules refuse, so no page states a number this adapter may read · 2026-09-12 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: jobber.md, www.jobber.md, api.jobber.md -->
 <!-- script: jobber_md.py -->
 <!-- countries: MD -->
+<!-- terms-read: no-clause · https://jobber.md/terms-conditions/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1504): `/en/jobs/` carries one dehydrated react-query result (36 jobs, `total: 1342`, `totalPages: 38`), and `?page=N` and `/en/jobs/N/` both serve that same page one — the rest is fetched by the client from `https://api.jobber.md`, the `API_URL` of the site's own bundle, `GET /jobs/filters?page=N&limit=L`. `jobber_md.py list` asks it 200 a page: 7 requests, 1342 jobs, 1342 distinct ids, equal to the API's `total` 1342 (run 11:52 UTC). The rules of «jobber.md» name `Claude-User` in its own group with `Allow: /` (the `*` group's `Disallow: /api/*` is not addressed to us; `allowed()` open, certain); `api.jobber.md/robots.txt` is a 404 (no rules, certain). The title's «3996 current vacancies» is neither the API's `total` (1342) nor the job sitemap's 1412 ids: not used. Each job: title, employer, place, city, category, date, salary (`salaryMin: 1` on 86 of the first 200 is a placeholder). `contactEmail` and `contactPhoneNumber` are fields of the list itself (256 of 1342 records carried one): never emitted, declared in `withheld_fields`** · 2026-12-07 -->
 <!-- witness: the API's own `total`, printed by `jobber_md.py` beside the distinct ids — «1 342 emitted, the board states 1 342 — equal» on 2026-12-07 11:52 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1504.** Measured 11:49–11:53 UTC by the declared

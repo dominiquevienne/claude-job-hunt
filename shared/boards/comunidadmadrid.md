@@ -7,6 +7,7 @@
 <!-- host-forms: oficinavirtualempleo.comunidad.madrid -->
 <!-- host-forms-basis: read — `oficinavirtualempleo.comunidad.madrid/robots.txt` answers 404, state `absent`, `certain: True`: no rules and no `Crawl-delay` on this host, so the 2 s are ours; the portal `www.comunidad.madrid` (95 `Disallow`, `Crawl-delay: 10`) never names it; `comunidadmadrid.py:HOST`, a single literal · 2026-12-07 -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · http://comunidad.madrid/servicios/informacion-atencion-ciudadano/aviso-legal-privacidad · 2026-12-10 -->
 <!-- content: measured · 159 offers read by `comunidadmadrid.py jobs` on 2026-12-07 23:06Z in one GET, 159 distinct identifiers, 0 unreadable; 62 of them in the Sistema Nacional de Empleo's Madrid PDF the same evening (`sne.py`); 314 rows on 2026-10-05 · 2026-12-07 -->
 
 <!-- witness: none — the page states no total; the table is paged in the browser, so 159 is what was served, not a count the host confirms · 2026-12-07 -->

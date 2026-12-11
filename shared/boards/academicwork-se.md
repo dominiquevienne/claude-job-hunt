@@ -5,6 +5,7 @@
 <!-- hosts: www.academicwork.se -->
 <!-- script: academicwork.py -->
 <!-- countries: SE -->
+<!-- terms-read: no-clause · https://www.academicwork.se/om-oss/anvndarvillkor · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`academicwork.py list --host se --limit 20` on 2026-12-09 06:32:19–06:33:02 UTC: 20 emitted of the 399 the site states on `/lediga-jobb` («399 lediga jobb», `totalItems` 399), 399 job rows in the sitemap, 0 gone; title, place, role, category, extent, dates and texts filled on 20 of 20, `contacts_withheld` on 20 of 20 (`owningCm` on every advert), no «@» in the output** — the 20 walked by request; a full run reads the 399 at 2 s · 2026-12-09 -->
 <!-- witness: emitted against the listing's `totalItems` and the sitemap's job rows — printed by every run · 2026-12-09 -->

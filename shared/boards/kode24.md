@@ -7,6 +7,7 @@
 <!-- host-forms: kodejobb.no -->
 <!-- host-forms-basis: read — `kode24.py:HOST`, a single literal; `www.kode24.no` is the newspaper that links here and `www.kodejobb.no` redirects to the bare host · 2026-09-14 -->
 <!-- countries: NO -->
+<!-- terms-read: none-found · https://kodejobb.no/ · 2026-12-10 -->
 <!-- content: measured · **16 emitted over 1 page by `kode24.py list` (02:55 UTC), the menu states «Alle stillinger 16» — equal; every card carries a title, an employer, at least one place and a deadline; one ad read (JobPosting + 6 015 characters of prose)** · 2026-09-14 -->
 <!-- witness: the list page's own menu badge «Alle stillinger N», read on the one page and printed beside the emitted count — «N emitted over 1 page, site states N — equal», exit 6 on a gap · 2026-09-14 -->
 

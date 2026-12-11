@@ -5,6 +5,7 @@
 <!-- hosts: mycareer.gov.mv, jobcenter.mv -->
 <!-- script: mycareer.py -->
 <!-- countries: MV -->
+<!-- terms-read: personal-use · https://mycareer.gov.mv/en/terms · 2026-12-10 -->
 <!-- content: measured · 102 advertisements under the active filter, against **12 pages the site declares itself** · 2026-09-08 -->
 <!-- witness: served by the site — its home page states «&nbsp;109 Active Jobs&nbsp;» and its filtered paginator declares 13 pages. **Both are the same host**, so this corroborates the site with itself; the adapter's own walk returned 109 rows and 107 distinct addresses · 2026-09-08 -->
 <!-- hosts-source: `jobcenter.mv`, named by the country page of 2026-09-03, redirects here · 2026-09-08 -->

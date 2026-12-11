@@ -5,6 +5,7 @@
 <!-- hosts: www.easy-prace.cz, easy-prace.cz -->
 <!-- script: easyprace.py -->
 <!-- countries: CZ -->
+<!-- terms-read: no-clause · https://www.easy-prace.cz/vop · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (90 B: `Allow: /` and one Sitemap line, no agent named; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: the index names two advertisement files, `easyprace-aktivni-easy.xml` (1 829 519 B, **10 121** `/nabidka/<slug>/<id>`, the board's own) and `easyprace-aktivni-up.xml` (4 196 733 B, **24 546** `/volne-misto/<slug>/<id>`, the Úřad práce ČR republished) — 34 667 rows keyed by store, two ids colliding across the stores; `/nabidka-zamestnani` states «34 575 výsledků» (34 578 three minutes earlier) and pages to `/strana/865` — 92 more emitted than stated, two witnesses never merged; no JSON-LD on the advertisement, one template for both stores, a contact person named on the page and never read · 2026-09-13 17:31 UTC -->
 <!-- witness: the listing page's own «34 575 výsledků» on `/nabidka-zamestnani` (2026-09-13 17:31 UTC; 34 578 at 17:29) beside the 34 667 rows of the two sitemaps — «34 667 emitted, site states 34 575 — 92 more emitted than the site states», printed by `easyprace.py list` and never merged; a single-store run is not compared, since the listing counts both -->
 

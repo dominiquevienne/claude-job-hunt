@@ -8,6 +8,10 @@
 not be established (8), and on an address outside the host. A network failure is `(0, "")`, counted by the
 caller as not read.
 
+**The first silence, 403 or 429 stops the requests**: the host no longer answers or no longer wants us, and the rest of a
+list is a burden to it. `get` then answers `(0, "")` to every address without sending anything, so the caller emits what it has
+read, counts the rest as not read and ends on 6.
+
 `scrub` takes an e-mail or a telephone out of a string and leaves a marker, which `declare` reads back: a
 record says what left IT, never what the board carries in general.
 """
@@ -30,6 +34,7 @@ from _withheld import withheld_a_contact
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
+STOPS = (403, 429)
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().\-/]{6,}\d", seven=True)
@@ -41,6 +46,7 @@ _MOD = re.compile(r"(?s)<(?:\w+:)?lastmod>\s*(?:<!\[CDATA\[)?\s*([^\s<\]]+)")
 class Site:
     def __init__(self, name, host, lang="en", own=2.0):
         self.name, self.host, self.lang, self.own, self._pace = name, host, lang, own, None
+        self.stopped = None         # why nothing more is sent, once the host was silent or refused
 
     def note(self, msg):
         print(f"[{self.name}] {msg}", file=sys.stderr)
@@ -60,18 +66,28 @@ class Site:
             self.die(f"{url}: {a['reason']}", EXIT_REFUSED)
         return a
 
-    def get(self, url):
+    def _stop(self, url, why):
+        self.stopped = why
+        self.note(f"{url}: {why} — the run sends nothing more to {self.host}; what it has not read is counted as such.")
+
+    def get(self, url, form=None, query=None):
+        """`form`, or `query` sent as JSON: what the page itself sends by POST for its list; the rules and the stops are the same."""
+        if self.stopped:
+            return 0, ""
         self.gate(url)
         self._pace = self._pace or Pace(self.host, own=self.own)
         self._pace.wait()
-        req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept-Language": self.lang})
+        req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept-Language": self.lang, **({"Content-Type": "application/json"} if query is not None else {})},
+                                     data=json.dumps(query).encode() if query is not None else None if form is None else urllib.parse.urlencode(form).encode())
         try:
             with _gated.urlopen(req, timeout=90) as r:
                 return r.getcode(), decode_body(maybe_gunzip(r.read()), r.headers)[0]
         except urllib.error.HTTPError as e:
+            if e.code in STOPS:
+                self._stop(url, f"HTTP {e.code}")
             return e.code, ""
         except (urllib.error.URLError, OSError) as e:
-            self.note(f"{url}: {type(e).__name__}: {e}")
+            self._stop(url, f"{type(e).__name__}: {e}")
             return 0, ""
 
 

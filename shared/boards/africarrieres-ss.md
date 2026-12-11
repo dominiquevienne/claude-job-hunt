@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: SS -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **`africarrieres.py list --section south-sudan/en` reads `https://africarrieres.com/south-sudan/en/emplois` (2026-12-09 15:13:40–15:13:43Z, exit 0): 2 distinct offers over 1 page(s), the list states 2, equal, 2 emitted, 0 closed; every record's JobPosting writes `addressCountry` SS.** Valid through 2027-01-29 → 2027-02-05. · 2026-12-09 -->
 <!-- witness: the list's own «N jobs found» against the distinct offers read — equal on 2026-12-09 · 2026-12-09 -->
 
