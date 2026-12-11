@@ -2,6 +2,8 @@
 
 One case per cause, on the shape read that day. No network. `jobvision`'s members are tested beside
 its other cases, in `test_core.py`."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import importlib
 import json
 import os

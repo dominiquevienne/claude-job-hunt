@@ -3,6 +3,8 @@ at 60 days. Twelve adapters that open each advert's page, driven on the same fiv
 yesterday, closing today, no closing date and 60 days old, the same at 61 days, closing far ahead and
 years old. No network: the enumeration, the page and the day are given. Before 2026-12-10 the first of
 the five left every one of them unless `--live` was typed."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

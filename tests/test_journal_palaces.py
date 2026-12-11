@@ -1,5 +1,7 @@
 """Le Journal des Palaces (#2182): the feed gives the posting date, so the age decides."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

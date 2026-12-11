@@ -1,4 +1,6 @@
 """`africarrieres.py`: the Zimbabwe (#2027) and Senegal (#2052) sections. No test here reaches the network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

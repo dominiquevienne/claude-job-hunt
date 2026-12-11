@@ -1,6 +1,8 @@
 """Seven boards whose page changed under their adapter, found by the health sweep of 2026-12-10 (#2159 to #2165).
 
 SYNTHETIC adverts in the markup each site served that day; the older markup is read beside it where fronts still serve it."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import importlib.util

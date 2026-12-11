@@ -1,5 +1,7 @@
 """hospital-jobs.ch (#2201): every field from the card, no closing date, newest first."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

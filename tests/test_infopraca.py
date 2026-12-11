@@ -6,6 +6,8 @@ Claude-User (`/praca` at 07:16:18Z, `/praca?pg=300` at 07:16:34Z, `/praca?rg=pod
 read are emptied, blank lines are dropped, and `LD` keeps the first of its 10 adverts. They name no
 person, telephone or e-mail, so nothing was replaced."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

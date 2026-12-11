@@ -1,5 +1,7 @@
 """What `successfactors.py` learnt on 2026-12-10 from two Canadian provinces (#2219, #2220). No request leaves: each page is the
 shape read that day, with invented names, addresses and numbers."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

@@ -125,6 +125,11 @@ depend on third-party sites, and **testing those in CI would mean sweeping the
 web on every commit**, which is the thing this project teaches people not to
 do.
 
+**Every test file starts with `import _offline`**, its first import: it cuts every
+lookup and every connection out of the machine, and fails the test that tried. The
+full suite and one file run alone are covered alike (#2356). A child process is not:
+a test that starts a script owes its own stub.
+
 **Most of these cases already existed as prose.** `_robots.py`'s group grammar
 was corrected twice in one day against exactly these inputs, typed into a
 shell and then read afterwards. **A case that is not executed is a comment**,
@@ -139,7 +144,7 @@ actually be exercised.
 **A new adapter writes its guard in its own file, `tests/test_<board>.py`** (#2096) — never at the end of
 `tests/test_core.py`, where each merge put every other open branch in conflict. The file stands alone: its
 own imports, its own path to `skills/job-scan/scripts`, nothing imported from another test file (its classes
-would run twice). Run the whole suite before you push: that is also what cuts the network (#282). A guard
+would run twice), `_offline` apart, which holds no test. Run the whole suite before you push. A guard
 reddens on a file `discover` would not pick up.
 
 **Add a case when you fix a parser.** The rule is not coverage; it is that a

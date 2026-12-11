@@ -1,4 +1,6 @@
 """`concorsando.py`, Concorsando, Italy (#2206). No test here reaches the network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

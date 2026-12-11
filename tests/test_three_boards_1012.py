@@ -1,5 +1,7 @@
 """Ish-bor, INTERNSG and JobTH (#2285, #2290, #2194).
 No request leaves: each page is the shape read on 2026-12-10, with invented names, addresses and numbers."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

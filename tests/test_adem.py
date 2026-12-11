@@ -1,4 +1,6 @@
 """ADEM JobBoard (#1423): a list refused in writing, read only under the user's own key. SYNTHETIC answers, in the shape the page's own code reads."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

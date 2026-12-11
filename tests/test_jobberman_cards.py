@@ -1,4 +1,6 @@
 """The cards of `jobberman.py` in the layout its hosts serve since 2026-12 (no test here reaches the network)."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import argparse
 import importlib.util

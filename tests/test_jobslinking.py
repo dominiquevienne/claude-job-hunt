@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """JobsLinking (#2030): job posts only, closed ones counted, the country read in the post."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

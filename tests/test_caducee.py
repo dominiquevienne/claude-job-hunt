@@ -1,5 +1,7 @@
 """Caducee.net (#2183): dated notices are jobs, undated small ads are not."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

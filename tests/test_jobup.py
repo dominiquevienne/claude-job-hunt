@@ -5,6 +5,8 @@ pages of one search do not have the same age, which is how the host serves them:
 2026-12-10, three terms out of three, page 1 at 48.8 h beside page 2 at 74.2 h.
 """
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import io

@@ -1,6 +1,8 @@
 """One advert whose address the user gives, on a site whose publisher refuses automated access in words: one notice, and the
 reading goes on (#2310). The notice is `_refusal.py --advert <URL>`; nothing here makes a request."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import functools
 import io

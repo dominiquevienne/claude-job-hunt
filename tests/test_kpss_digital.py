@@ -1,4 +1,6 @@
 """`kpss_digital.py`, KPSS Digital, Turkey (#2127). No test here reaches the network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

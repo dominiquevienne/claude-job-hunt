@@ -2,6 +2,8 @@
 5 000 euros; AllJobs, 1 000 shekels, read in a tab. Each is off until the user writes its line, opens with it, and both
 sentences say the sum on its own and who would owe it. No key keeps a board off whatever the user writes."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import glob
 import importlib.util
