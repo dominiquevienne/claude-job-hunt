@@ -3,6 +3,8 @@
 The cards, counts and pagers are copied VERBATIM from the pages served on 2026-12-10 between 13:14Z and 13:16Z; only the
 summary (never read), the star button, the `noscript` copy of the logo and the 1-pixel `data:` images are cut, and runs of
 blanks reduced. No fixture carries a person's name, telephone or e-mail; the titles with a contact are synthetic."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

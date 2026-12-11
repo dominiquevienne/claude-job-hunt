@@ -4,6 +4,8 @@ Driven in a child process against a local server, through `_gated.urlopen`: the 
 printed when the process ends, and a stubbed opener would not prove the handler is wired.
 """
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import datetime
 import http.server
 import os

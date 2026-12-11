@@ -5,6 +5,8 @@
 Fixtures are cut from the pages read that day; names, addresses and numbers of
 persons are invented. No network.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

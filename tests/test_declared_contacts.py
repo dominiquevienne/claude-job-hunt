@@ -8,6 +8,8 @@ in its own test file.
 
 No request leaves: each advert is fabricated, with a structured contact at `.invalid` and another address in its text.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import glob
 import importlib.util

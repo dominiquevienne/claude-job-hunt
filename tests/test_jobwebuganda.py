@@ -3,6 +3,8 @@
 Standalone: nothing here reaches the network. `gate` is a no-op and `get` is a dictionary.
 """
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

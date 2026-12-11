@@ -1,6 +1,8 @@
 """Le Forem (#1877): an open-data export on a path refused in writing, read only under the user's own key.
 
 SYNTHETIC adverts, in the field names and types read ONCE, 2026-12-10 08:08:52Z, with the owner's leave (Q45)."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

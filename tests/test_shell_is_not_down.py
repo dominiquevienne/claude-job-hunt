@@ -3,6 +3,8 @@
 The whole chain runs here, without the network: the adapter's own `list_html`, its exit code and its words, then
 `checked_run.verdict` on them. Three hosts that list nothing, three different answers.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import importlib.util

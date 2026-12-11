@@ -1,5 +1,7 @@
 """sozjobs.ch (#2200): 100 s between two requests, so a small sample that says it is one."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

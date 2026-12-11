@@ -3,6 +3,8 @@
 No test here makes a request: the rules reader and the transport raise if they are reached. Every
 adapter that declares `REFUSED` is found by its source, so the next board is held to this on arrival.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import ast
 import contextlib
 import glob

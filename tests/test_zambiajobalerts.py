@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """#2029, Zambia Job Alerts. Standalone: no test here reaches the network."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

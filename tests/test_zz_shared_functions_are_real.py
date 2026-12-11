@@ -6,6 +6,8 @@ does not put it back hands its stub to every test after it. 2026-12-10: `test_ki
 leaves a module, names the module at fault and puts the function back; this file sorts last, so its
 test reads the whole run."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import os
 import sys
 import types

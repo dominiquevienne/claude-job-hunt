@@ -1,4 +1,6 @@
 """A gzip body nobody asked for is undone where bodies are decoded, and never read as a charset fault (#2158)."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import gzip
 import io

@@ -1,5 +1,7 @@
 """`bin/robots-notices.py` (#2263): the refusals written as comments in a robots.txt, and what is not one."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import importlib.util
 import io
 import json

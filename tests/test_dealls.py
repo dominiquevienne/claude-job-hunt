@@ -1,5 +1,7 @@
 """Dealls (#2171): the sitemap runs oldest first, and a closed advert says so in words."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

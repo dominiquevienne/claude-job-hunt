@@ -3,6 +3,8 @@
 The JobPosting blocks and the sitemap entry are copied VERBATIM from the pages served on 2026-12-10 between 13:17Z and
 13:21Z, the advert's text cut. No fixture carries a person's name, telephone or e-mail; the titles with a contact are
 synthetic."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

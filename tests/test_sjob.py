@@ -1,4 +1,6 @@
 """SJOB (#1951): a list refused in writing, read only under the user's own key. SYNTHETIC adverts, in the shapes the portal's own pages and code show."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime
