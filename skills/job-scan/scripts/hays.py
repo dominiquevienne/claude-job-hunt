@@ -102,6 +102,13 @@ REFUSED = {"board": "hays-fr", "host": "www.hays.fr", "by": "terms", "clause": "
            "says": "Tout cadrage, collecte, aspiration ou autre manipulation du contenu de ce Site est interdit.",
            "means": "any framing, collecting, harvesting or other handling of the content of this site is forbidden",
            "note": "the clause names the collecting, not robots",
+           "boards": {"www.hays.fr": "hays-fr", "www.hays.es": "hays-es"},
+           "words": {"www.hays.es": {
+               "clause": "«Derechos de propiedad intelectual»",
+               "says": "No está permitido ningún tipo de extracción, recopilación, eliminación o c"
+                       "ualquier tipo de manipulación del contenido del Sitio.",
+               "means": "no kind of extraction, collection, removal or handling of any sort of the content of the site is permitted",
+               "at": "https://www.hays.com/es-ES/legal/terminos-de-uso", "read": "2026-12-11"}},
            "at": "https://www.hays.fr/legal/conditions-generales-utilisation/", "read": "2026-12-10"}
 
 
@@ -125,8 +132,7 @@ def _robots_gate(url, tag, exit_code=7):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None
-    if (parts.hostname or "").endswith("hays.fr"):       # the clause is the French site's; `www.hays.es` is another text, not read
-        _refusal.stop(REFUSED)
+    _refusal.stop(REFUSED, BOARD["host"])       # each front has its own terms, and its own line in config.yml (#2309)
     a = robots_allowed(parts.netloc, full_path(parts))
     # **An unknown is not a refusal, and `not None` is `True` for both.**
     # Exit 7 says *the rules refuse this path*; exit 8 says *the rules could

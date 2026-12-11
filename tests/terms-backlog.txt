@@ -182,7 +182,6 @@ gulftalent.md
 gupy.md
 guyanaindex.md
 harri.md
-hays-es.md
 haystack.md
 hellojob.md
 helloworld-rs.md
