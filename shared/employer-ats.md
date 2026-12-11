@@ -68,7 +68,7 @@ was observed.
 
 **AND THERE IS A THIRD STATE, FOUND BY EXERCISING AND NOT BY DESIGN: `indeterminate`.**
 *Point 1 offered `live` or `dead`, and that vocabulary cannot hold what the
-exercise actually returned.* `successfactors / jobs.bcv.ch` answers **exit 8** and
+exercise actually returned.* `successfactors / jobs.bcv.ch` answered **exit 8** (9 since #2103) and
 says so itself: *«This is NOT an empty board and NOT a zero, and it does not say
 what this host serves — only what we failed to recognise in it.»* **Writing that row
 `dead` would put at the centre of the registry the exact false zero the registry
@@ -216,7 +216,7 @@ carries (`claude-user`) and never with the set.
 | workday | `lombardodier.wd3.myworkdayjobs.com` | `--host lombardodier.wd3.myworkdayjobs.com --tenant lombardodier --site lombard_odier_careers` | Lombard Odier (CH) | live | 2026-10-08 | `workday.py list --host lombardodier.wd3.myworkdayjobs.com --tenant lombardodier --site lombard_odier_careers` → **20 on the first page**, first *Collaborateur/-trice Trésor, Caisse* |
 | workday | `sunrise.wd3.myworkdayjobs.com` | `--host sunrise.wd3.myworkdayjobs.com --tenant sunrise --site sunrise` | Sunrise (CH) | live | 2026-10-08 | `workday.py list --host sunrise.wd3.myworkdayjobs.com --tenant sunrise --site sunrise` → **20 on the first page**, first *Sales Agent Spreitenbach 20-40%* |
 | workday | `weforum.wd3.myworkdayjobs.com` | `--host weforum.wd3.myworkdayjobs.com --tenant weforum --site Forum_Careers` | World Economic Forum (CH) | live | 2026-10-08 | `workday.py list --host weforum.wd3.myworkdayjobs.com --tenant weforum --site Forum_Careers` → **14**, first *Senior Manager, Grant Governance* |
-| successfactors | `jobs.bcv.ch` | `--host jobs.bcv.ch` | Banque Cantonale Vaudoise (CH) | indeterminate + `recheck_after: 2026-11-08` | 2026-10-08 | `successfactors.py list --host jobs.bcv.ch` → **exit 8**. Its rules refuse `/services/` in writing, so the adapter took the permitted HTML route (`/search/`, `/job/`) and recognised **no tile in either markup**. Its own words: *«This is NOT an empty board and NOT a zero… only what we failed to recognise in it.»* **Not `dead`.** |
+| successfactors | `jobs.bcv.ch` | `--host jobs.bcv.ch` | Banque Cantonale Vaudoise (CH) | indeterminate + `recheck_after: 2027-01-11` | 2026-12-11 | `successfactors.py list --host jobs.bcv.ch` → **exit 9**, «NOT READ». Its rules refuse `/services/` in writing; the permitted `/search/` answers 200 with a shell of 66 530 bytes and no vacancy; its list exists only in a browser, and its terms could not be read (`shared/boards/successfactors.md`). **Not `dead`.** |
 | umantis | `jobs.bobst.com` | `--host jobs.bobst.com` | Bobst (CH) | live | 2026-10-08 | `umantis.py list --host jobs.bobst.com` → **10**, first *Dessinateur bâtiment et technique* |
 
 ### Three things the EXERCISE taught the format, which point 1 could not have guessed
