@@ -27,7 +27,8 @@ serves 0 `/job/` links on `/search/` (66 kB shell, 2026-09-09); `jobs.fr.ch`
 serves 25 tiles a page and states «133 offres» (378 kB, 2026-09-11). So when
 the HTML route returns no tile, the adapter does not print zero — it says that
 THIS tenant does not serve its list to a plain client and that `/services/` is
-refused to it: an INDETERMINATE, exit 8, a browser route to document.
+refused to it: an INDETERMINATE, exit 6. A tenant already known to send a shell
+(`BROWSER_ONLY`) exits 9 instead, and names the card's section to follow (#2103).
 
 The locale is the trap on the API route. Get it wrong and the board comes back
 EMPTY with no error at all — see `locale`, which reads the right one off the
@@ -56,16 +57,24 @@ from _open import Open, add_max_age, day, today_utc
 from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
-from _ua import UA
+from _ua import EXIT_NEEDS_BROWSER, UA
+from _zero import EXIT_INDETERMINATE
 import _gated  # #1607: redirects follow only where the rules allow the target
 API = "/services/recruiting/v1/jobs"
 PAGE = 10          # fixed by the service; pageNumber is 0-indexed
 # #1398 T5: what a `list` run must produce to count as working — measured LIVE on 2026-12-07
 # 21:45:19–21:45:21Z (`list --host jobs.fr.ch --pages 6`): title, url, ledger_id filled on every
 # one of the 132 records, the whole total the page states; and on 20 of 20 on `jobs.sicpa.com`.
-# `jobs.bcv.ch` answered exit 8 the same evening, as documented above: it serves its list
+# `jobs.bcv.ch` listed nothing the same evening, as documented above (exit 9 since #2103): it serves its list
 # client-side only and `/services/` is refused to it — an indeterminate, not a broken contract.
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
+
+# **Tenants that answer, and answer with a shell** (#2103): the page is read, and its list exists only once a browser
+# has run it. host -> (the day the shell was last measured, what is still open on its browser route). Exit 8 said «the host did not answer normally», so every
+# sweep filed `jobs.bcv.ch` as a server that is down. Add a host only after reading its list in a browser.
+BROWSER_ONLY = {"jobs.bcv.ch": ("2026-12-11", "No browser route is offered for it yet: its terms of use exist and we could not "
+                                "read them, so nobody here knows whether they allow it.")}
+BROWSER_SECTION = "shared/boards/successfactors.md, «The browser route for `jobs.bcv.ch`»"
 
 SEARCH = "/search/"
 JOB = "/job/"
@@ -467,7 +476,8 @@ def posting_of(body):
 def list_html(a, why):
     """The HTML route: tiles from `/search/`, then — with `--with-description`
     — each vacancy's own `JobPosting`. Three states, not two (#202):
-    `n` tiles → cards; **no tile at all → INDETERMINATE, exit 8**, because on
+    `n` tiles → cards; **no tile at all → INDETERMINATE, exit 6** (9 for a
+    tenant of `BROWSER_ONLY`), because on
     this route a shell with no tile and a board with nothing open look the
     same to a plain client — and `/services/`, which would have told them
     apart, is refused; the page's own «0 offres» → a real zero."""
@@ -515,6 +525,13 @@ def list_html(a, why):
                   f"itself states 0 offers: a real zero for this query.",
                   file=sys.stderr)
             return
+        if host.lower() in BROWSER_ONLY:
+            measured, pending = BROWSER_ONLY[host.lower()]
+            die(f"[successfactors:{host}] NOT READ — this host answered, and {SEARCH} is a shell without a vacancy "
+                f"({anchor}), as last measured on {measured}: its list exists only once a browser has run the page. "
+                f"**Not a server that is down, NOT an empty board and NOT a zero**; running this again will not help. "
+                f"{pending} Say in the report that this employer was not read, and why: {BROWSER_SECTION}.",
+                EXIT_NEEDS_BROWSER)
         # **The state that was missing** — the false zero of #181 and #202.
         # **La phrase dit ce que NOTRE outil n'a pas trouve, jamais ce que l'hote ne
         # fait pas — #989.** Elle accusait le locataire de ne pas servir sa liste : vrai
@@ -531,7 +548,7 @@ def list_html(a, why):
             f"links, 2026-10-05), and a THIRD markup we have not met. "
             f"`{API}`, which would have listed it, is refused by its rules. "
             f"INDETERMINATE — read the page and say which, before reading this "
-            f"as a closed board.", code=8)
+            f"as a closed board.", code=EXIT_INDETERMINATE)
     # **`rows_read` beside `kept`, and the pages** — a tile seen on two pages
     # is dropped by `seen`, and without this line the drop is invisible: on
     # `jobs.fr.ch` three pages of 25 emitted 73, and only this said why.

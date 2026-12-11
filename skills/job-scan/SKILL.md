@@ -242,6 +242,9 @@ this skill owns the scoring, the ledger and the reporting.
   `finding-…` for a route that changed) and printed its path on a `REPORT`
   line: take that file into `board-request` §3–4 — duplicate search, then
   comment or offer to file — instead of writing a second one.
+- **A line `NOT READ` on stderr, exit 9** (#2103) — the host answered, and its list exists only in a browser. Say in the
+  report that this employer was not read, with the reason the line gives. It is **not a board that is down**: do not report
+  it so, do not run the command again, and open no tab on it while the line says that its route is still open to question.
 - **Before the first tab on ANY board, ask whether it may be opened** (#2315), and again for a board
   whose script sends you to the browser:
 

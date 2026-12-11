@@ -2442,14 +2442,14 @@ class ATenantThatEmitsNoJobTileLiIsNotATenantThatServesNothing(unittest.TestCase
         code = None
         try:
             with contextlib.redirect_stderr(err):
-                hw.list_html(argparse.Namespace(host="jobs.bcv.ch", pages=1, keywords=None),
+                hw.list_html(argparse.Namespace(host="t.example", pages=1, keywords=None),
                              why="test")
         except SystemExit as e:
             code = e.code
         finally:
             hw.get = vrai
         sortie = err.getvalue()
-        self.assertEqual(code, 8, sortie)
+        self.assertEqual(code, 6, sortie)
         self.assertIn("carried no tile in either markup we read", sortie)
         self.assertIn("what we failed to recognise", sortie)
         self.assertIn("a THIRD markup we have not met", sortie)
@@ -19615,7 +19615,7 @@ class ARefusedRouteIsNotAnEmptyBoard(unittest.TestCase):
         not an empty board and the adapter must not print one."""
         mod = self._sf()
         code, out, err = self._list(mod, [self._page([])])
-        self.assertEqual(code, 8, "an unknown is exit 8, not a count")
+        self.assertEqual(code, 6, "an unknown is exit 6, not a count")
         self.assertEqual(out, "", "nothing on stdout — no zero to misread")
         for word in ("INDETERMINATE", "NOT an empty board", "/services/"):
             self.assertIn(word, err)

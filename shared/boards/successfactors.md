@@ -56,10 +56,14 @@ decides the value of the fix:
 | what `/search/` served | what `list` says | exit |
 | :-- | :-- | :-- |
 | `n` tiles | `n` cards, and «`n` emitted, page states `N`» | 0 |
-| **no tile, no stated total** | **INDETERMINATE — this tenant does not serve its list to a plain client, and `/services/` is refused to it: a browser route to document** | **8** |
+| **no tile, no stated total** | **INDETERMINATE — a tenant that sends a shell, or a markup we have not met: read the page and say which** | **6** |
+| the same, on a tenant of `BROWSER_ONLY` | **NOT READ — the host answered, and its list exists only in a browser; the line says what is still open on that route** | **9** |
 | no tile, the page states «0 offres» | a real zero | 0 |
 
-**Measured 2026-09-11 11:39–11:40 UTC, the same invocation on the three:**
+**Both were exit 8 until #2103 (2026-12-11)**, which `checked_run.py` reads as «the rules could not be read» and files as
+`server_down`: `jobs.bcv.ch` was reported down on every sweep while it answered 200. Exit 8 is now the unreadable rules only.
+
+**Measured 2026-09-11 11:39–11:40 UTC, the same invocation on the three (exit codes of that day):**
 
 ```
 list --host jobs.fr.ch    --pages 6   exit 0   133 emitted, page states 133; 133 tiles on 6 pages (25+25+25+25+25+8), 0 repeated
@@ -126,8 +130,17 @@ agree id for id where both work, which is what makes either trustworthy.
 
 **The browser is still required here, and that is a separate fact from the links.** The
 server sends a 66 kB shell with **0** `/job/` links to a plain client (2026-10-05), which is
-why `list --host jobs.bcv.ch` still exits 8. **Rendered ≠ served**, and only the second is
+why `list --host jobs.bcv.ch` lists nothing and exits 9. **Rendered ≠ served**, and only the second is
 the adapter's business.
+
+**The shell was measured again on 2026-12-11** (06:14:39Z, as Claude-User): HTTP 200, 66 530 bytes, 0 `/job/` links.
+The rendered page was not: the figures above are still those of 2026-10-05.
+
+**This employer's terms exist and we could not read them** (2026-12-11, 06:14:48Z). The page links «Conditions
+d'utilisation» to a `.docx` on `performancemanager5.successfactors.eu`, whose `robots.txt` says `Disallow: /` to everyone.
+**Terms existing, unreadable to us.** Nobody here knows whether they allow automated access, so the route above is a dated
+measure and **not a route to offer**: open no tab on this host, and report the employer as not read, with this reason. The text:
+`https://performancemanager5.successfactors.eu/doc/custom/BCV/Disclaimer+site+RH+publie.docx`.
 
 **And the template predicts the ROUTE, not the PARSING.** Re-measured on
 `jobs.sicpa.com` the same day: `/search/` in a browser carries **40** `/job/` links for
