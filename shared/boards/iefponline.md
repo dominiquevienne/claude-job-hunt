@@ -1,6 +1,6 @@
 # Board measurement — IEFP Online, ofertas de emprego (`iefponline.iefp.pt`, Portugal): the public employment service — **«OFERTA DE EMPREGO (5056)» stated, 10 offers in the HTML, the pager a script**
 
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-11 -->
 
 <!-- hosts: iefponline.iefp.pt -->
 <!-- script: none -->
@@ -27,6 +27,23 @@
 
 **The recipe.** Open the list, read the offers, click «Próximos», or narrow it first with the page's own filters. No sign-in and no
 challenge were met. Over plain HTTP only the first 10 are reachable: the pager posts a form.
+
+## Are the offers still open? A sample of 20
+
+Read in a tab on 2026-12-11, 05:55–05:58Z: the list's first two pages, each offer opened with the page's own buttons.
+
+| | Offers |
+|---|---:|
+| `validThrough` still ahead (17 December 2026 to 31 December 2027) | 20 |
+| `validThrough` passed | 0 |
+| No closing date | 0 |
+| Not a job | 0 |
+
+**A sample of the top of the list, not of the board**: 20 offers in five trades, out of 5 052 stated. Read `validThrough` on each
+offer all the same: the list's card does not show it. The total moved from 5 052 to 5 037 during the reading.
+
+**The one offer seen without a planned start (589462363) carried the day of the visit as its `datePosted`**: one more reason
+never to take that field for a posting date.
 
 ## Why no script turns the pages
 
