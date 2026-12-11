@@ -5,6 +5,7 @@
 <!-- hosts: skilledguyanese.com -->
 <!-- script: skilledguyanese.py -->
 <!-- countries: GY -->
+<!-- terms-read: none-found · https://skilledguyanese.com/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-11-26 (#704): `skilledguyanese.py jobs` walks `/?page=N`, 50 cards a page — 50, 50, 50, 50, 6, then an empty page — 206 distinct `/job/<opaque id>`, against the header's own «206 Jobs». It is NOT a mirror of GuyanaIndex, measured member by member the same evening: `guyanaindex.com/jobs/all/<n>` carried 48 ads over 3 pages, and the two share 3 normalised titles out of 167 and 42 (accountant, executive assistant, sales representative), whose SkilledGuyanese employers are three distinct companies. The card carries title, employer (`/company/<id>`), place, contract type and «Expire <date>»; `ad <id>` reads the JobPosting body with contacts taken out and named.** · 2026-11-26 -->
 <!-- content: measured · **the root (200, 573 310 B, md5 ff368ec36569 / 11ff8f6cf187 — a rendered element moves) is a Nuxt app rendered on the server: 50 distinct `/job/<opaque id>` links in `job-list__item` cards (titles «Human Development Officer», «Terminal Clerk»; places Berbice, Georgetown), a «Next» control, `?page=2` in the search results' second page; no count stated, no JobPosting; `_robots.allowed('skilledguyanese.com','/')` → open, certain** · 2026-09-18 -->
 <!-- witness: 206 · **the list header's own «206 Jobs», read by `skilledguyanese.py` on the page it walks; 206 against 206 emitted on 2026-11-26** · 2026-11-26 -->

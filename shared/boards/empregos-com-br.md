@@ -5,6 +5,7 @@
 <!-- hosts: www.empregos.com.br -->
 <!-- script: empregos.py -->
 <!-- countries: BR -->
+<!-- terms-read: no-clause · https://www.empregos.com.br/contrato · 2026-12-10 -->
 <!-- content: measured · `/vagas/ajudante-geral` (21:16:41Z) and `/vagas/auxiliar-administrativo` + page 2 (live run 21:46:34–21:46:38Z): a server-rendered Nuxt page, 20 adverts a page in `__NUXT_DATA__`, the board's own `rel=next` `/vagas/<term>/N`; 39 emitted on 2 pages (one id repeated across pages, read once), 0 not flagged active, 0 unreadable. Every object carries `active`, `status`, `createdAt`, `lastUpdatedAt` and **no expiry**; the advert page `/vaga/<id>/<slug>` (21:45:21Z, 200) carries a JSON-LD `JobPosting` with `datePosted` and **no `validThrough`** · 2026-12-08 -->
 <!-- witness: the page title's own total («52.620 vagas de emprego para Ajudante Geral em todo o Brasil», «103.272» for «auxiliar administrativo») · 2026-12-08 -->
 

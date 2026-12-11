@@ -5,6 +5,7 @@
 <!-- hosts: www.perutrabajos.com -->
 <!-- script: perutrabajos.py -->
 <!-- countries: PE -->
+<!-- terms-read: none-found · https://www.perutrabajos.com/ · 2026-12-10 -->
 <!-- content: measured · **`perutrabajos.py list`, 2026-12-10 07:25:58–07:34:14Z, exit 0: the home page lists 247 calls, 247 opened, 0 unread; 2 373 open blocks read, 332 of them identical to another of the same call and folded, so 2 041 profiles emitted from 246 calls; 7 blocks past their date set aside; 3 298 positions declared; 8 profiles take the call's date, none is without one.** Null: academic profile 11, salary 40, place in the post 43. Closing dates 2026-12-10 to 2027-01-08. No e-mail address and no phone number in the records · 2026-12-10 -->
 <!-- witness: none — the board states no total; the 247 calls are those its home page lists, the only list it writes · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: dpi.gov.gy -->
 <!-- script: dpigovgy.py -->
 <!-- countries: GY -->
+<!-- terms-read: none-found · https://dpi.gov.gy/ · 2026-12-10 -->
 <!-- content: measured · **the category walked by the declared client, 2026-09-22 08:0x–08:3x UTC, the guard on the exact path: `/category/government-adverts/vacancies/` 200 (307 102 B, md5 a3a231007eee) renders ten `div.item` blocks inside `div.fn-archive-content`, each an `.item-title` link and an `.item-date`; **the theme prints NO pager link**, and `/page/N/` answers anyway — page 2 (305 664 B) ten, page 20 ten, page 60 ten — while `/page/100/`, `/page/120/`, `/page/150/` and `/page/300/` answer **404** (241 022 B, the theme's own not-found page). The walk read **746 notices over 75 pages and ended on the 404 of page 76**; nothing on the site states a count. Dated 2021-02-18 to 2026-09-18 (2026: 100, 2025: 107, 2024: 144, 2023: 101, 2022: 159, 2021: 135). A notice's body is the ADVERT itself — a PDF in the post's `algori-pdf-viewer` iframe (the address in its `?file=` parameter) or the post's image — and the site's REST answers `[]` for the category AND for a post read from the HTML, so the HTML is the route. Exercised: `jobs --country-code GY` → **746 emitted, «page 76 answered 404 — the end of the category» said**; `ad --url …/bureau-of-statistics-vacancy-human-resources-clerk/` → the PDF named · 2026-09-22 -->
 <!-- witness: none — the category states no count; `dpigovgy.py jobs` prints the entries read, the pages walked and how the walk ended · 2026-09-22 -->
 <!-- route: http · 746 · 2026-09-22 -->

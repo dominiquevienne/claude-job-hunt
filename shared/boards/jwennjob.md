@@ -10,6 +10,7 @@
 <!-- hosts: jwennjob.com -->
 <!-- script: none -->
 <!-- countries: HT -->
+<!-- terms-read: personal-use · https://jwennjob.com/privacy/ · 2026-12-10 -->
 <!-- content: measured · **the root (200, 92 698 B, md5 df8719056b52 identical on two reads) and `/jobs/` (200, 59 243 B, 12:16 UTC) are a Next.js app (`self.__next_f`, hashed chunks) — the list page renders «Trouvez le job qui vous ressemble vraiment … Chargement» and sector links `/jobs/?q=Commercial|Communication|Data|Développeur|Finance|Graphiste`, no ad, no count, no `/api/` or API host in the markup; no JobPosting; `_robots.allowed('jwennjob.com', '/jobs/')` → open, certain (the rules file is a 404)** · 2026-09-20 -->
 <!-- witness: none — a shell · 2026-09-20 -->
 

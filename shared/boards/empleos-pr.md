@@ -7,6 +7,7 @@
 <!-- host-forms: www.empleos.pr.gov -->
 <!-- host-forms-basis: read — `empleos_pr.py:HOST`, a single literal; the page's own links are root-relative (`/convocatorias/<slug>`, `?<key>_page=N`) and the detail's canonical names `www.empleos.pr.gov` · 2026-09-13 -->
 <!-- countries: PR -->
+<!-- terms-read: none-found · https://www.empleos.pr.gov/ · 2026-12-10 -->
 <!-- content: measured · 127 calls read over 7 pages (20 a page, 7 on the last), every page walked; 2 past their closing date set aside, **125 emitted**, 70 of them «Hasta Nuevo Aviso»; `empleos_pr.py list`, 08:21:07–08:21:25 UTC; the site no longer states a number of pages, nor a total · 2026-12-10 -->
 <!-- content: measured · **«Page 1 of 12» stated by the register's own pager, 144 emitted over the 12 pages, 12 a page — every page walked** — read by the declared client through plain GETs (`/`, `/?205b2a0f_page=N`), 23:30–23:31 UTC; page 2 answered «Page 2 of 12», page 12 «Page 12 of 12» with 12 rows; the site states no total, the pages are the witness; 79 of the 144 close «Hasta Nuevo Aviso», the rest on a printed date; the rules — `www.empleos.pr.gov` writes no robots.txt rule (an absence, `certain: False`), no Crawl-delay; **the entity is the employer** (UPR, the Departamento de la Familia, municipalities, the courts) and the OATRH's own footer address is dropped · 2026-09-13 -->
 <!-- witness: none stated by the site since 2026-12-10 — «Page N of M» is gone; the walk ends at the page whose own pager has no «Next Page» link, and a page that brings nothing new is a fault · 2026-12-10 -->

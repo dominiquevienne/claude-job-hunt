@@ -7,6 +7,7 @@
 <!-- host-forms: clasipar.paraguay.com -->
 <!-- host-forms-basis: read — `clasipar.py:HOST`, a single literal · 2026-09-14 -->
 <!-- countries: PY -->
+<!-- terms-read: no-clause · https://clasipar.paraguay.com/advertencia-legal · 2026-12-10 -->
 <!-- content: measured · **one pass over the 23 pages by `clasipar.py list --all --mode all` (01:55–02:06 UTC, the site answering in ~25 s a page) read 570 cards and 364 distinct ids — 142 «Busco» (employers looking) and 222 «Ofrezco» (workers offering) — against the category page's «Búsqueda y postulación de Empleos (562)»: 198 short, exit 6, because every page is a fresh random draw (page 3 read twice five seconds apart shares one card of 25); the menu says «Empleos (1.248)» on the category page and «Empleos (900)» on the list — printed, not compared; one ad read** · 2026-09-14 -->
 <!-- witness: the category page's own «Búsqueda y postulación de Empleos (N)», read before the walk and printed beside the distinct count — «N read over P page(s), category states N (… «busco» emitted, … «ofrezco» passed over) — equal / short», exit 6 on a gap with the cause named; the default walk is bounded (`--pages 10`) and says so, `--all` walks the pager, `--passes N` walks it N times and grows the union · 2026-09-14 -->
 
