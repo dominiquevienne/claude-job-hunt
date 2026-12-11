@@ -1,6 +1,6 @@
 # Board measurement — YEP (`www.yep.gm`, Gambia): named by the country page, already non-feasible there on 2026-09-04 — **the name resolves on no resolver today (`nodename nor servname provided`, two reads)**; nothing read; indeterminate, a measure to redo; no adapter yet
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-11 -->
 
 <!-- hosts: www.yep.gm, yep.gm -->
 <!-- script: none -->
@@ -16,6 +16,9 @@ host names. *A measurement, not an adapter.*
 ```
 GET https://www.yep.gm/   URLError: nodename nor servname provided ×2
 ```
+
+**Read again on 2026-12-11 at 18:42 UTC, once: the same answer**, `nodename nor servname provided`. Four days apart, the name did not
+resolve either time.
 
 **A name that does not resolve is neither a refusal nor a closure.** Whether
 it leaves the feasible set is the owner's decision; a control read is due.

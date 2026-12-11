@@ -5,7 +5,7 @@
 <!-- hosts: www.cypruswork.com, cypruswork.com -->
 <!-- script: cypruswork.py -->
 <!-- countries: CY -->
-<!-- terms-read: no-clause · https://www.cypruswork.com/terms-of-use/ · 2026-12-10 -->
+<!-- terms-read: personal-use · https://www.cypruswork.com/terms-of-use/ · 2026-12-11 -->
 <!-- content: measured · **a real tab, 2026-12-10 13:19:52 UTC: `/jobs/` lists 20 adverts and states «1398 Jobs in Cyprus», without a challenge; our client gets Cloudflare's block page, 403 (#2258)** · 2026-12-10 -->
 <!-- witness: the listing's `<h1>1398 Jobs in Cyprus</h1>`, beside 20 distinct `/job/<id>` links · 2026-12-10 -->
 <!-- route: browser · 20 · 2026-12-10 -->
@@ -122,3 +122,13 @@ route when a tab displays the list without a visible challenge, and it did at fi
 challenge shows one day, stop and click nothing.
 
 - The sitemap that `cypruswork.py` reads is refused to our client too; the tab reads the listing, not the sitemap.
+
+## What the terms of use say
+
+Read in full on 2026-12-11, at the address in this card's header, in a tab. Under «Website Use»:
+
+> «It is prohibited to use any text or images from CyprusWork.com for personal or commercial use.»
+
+No robot, program or automatic means is named. **The reading applied** (`shared/reading-terms.md`): the clause restricts what is kept
+and published, not the reading of a public page. `cypruswork.py ad` hands the advert's text to the scoring; the ledger keeps the
+identifier, the address and the fields a match is scored on, never that text. **It can be disputed**: taken word for word, it leaves a job seeker no use at all.
