@@ -92,6 +92,7 @@ class WhichCardAnswers(_Said):
         self.dir = tmp.name
         self.card("a", "www.a.example, a.example", REFUSES.format(h="a.example"))
         self.card("a-free", "jobs.a.example", "<!-- terms-read: no-clause · https://jobs.a.example/t · 2026-12-10 -->")
+        self.card("z-free", "z.a.example", "")       # read after `a`: the longest host wins whatever the order
 
     def card(self, name, hosts, terms):
         with open(os.path.join(self.dir, name + ".md"), "w", encoding="utf-8") as fh:
@@ -104,7 +105,7 @@ class WhichCardAnswers(_Said):
     def test_the_site_its_subdomains_and_no_other(self):
         for url, board in (("https://www.a.example/1", "a"), ("http://a.example/1?x=2", "a"), ("a.example/1", "a"), ("https://fr.a.example/1", "a"),
                            ("https://WWW.A.EXAMPLE:443/1", "a"), ("https://nota.example/1", None), ("https://a.example.org/1", None),
-                           ("https://jobs.a.example/1", None), ("https://b.example/?u=https://a.example", None)):
+                           ("https://jobs.a.example/1", None), ("https://z.a.example/1", None), ("https://b.example/?u=https://a.example", None)):
             with self.subTest(url):
                 self.assertEqual(self.of(url), board)
 
