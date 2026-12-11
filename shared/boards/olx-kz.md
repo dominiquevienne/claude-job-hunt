@@ -5,9 +5,13 @@
 <!-- hosts: www.olx.kz, olx.kz -->
 <!-- script: none -->
 <!-- countries: KZ -->
+<!-- terms-read: unreadable · https://help.olx.kz/hc/ru/articles/360044361194-%D0%9F%D1%80%D0%B0%D0%B2%D0%B8%D0%BB%D0%B0-%D0%B2%D0%B5%D0%B1-%D1%81%D0%B0%D0%B9%D1%82%D0%B0-OLX-kz · 2026-12-10 -->
 <!-- content: measured · **a browser tab is served — `/rabota/` 200, 52 advertisement links a page, the page states «Мы нашли более 1 000 объявлений» (a floor) and its pager stops at 25; the 28 category links on the same page carry counts summing to 15 290 — a sum of categories, an upper bound, not the board's size**; the declared client gets a 403 (919 B, md5 moving) on the same path; tab 16:28 UTC · 2026-09-13 -->
 <!-- witness: the page's own «более 1 000» and pager (25 × 52), page 25 read by `fetch()`; the category counts are the site's own per-category figures, summed here — a bound · 2026-09-13 -->
 <!-- route: browser · 1000 · 2026-09-13 -->
+
+**Terms of use**, read on 2026-12-10: not readable without signing in. The address sends both our client and a browser tab to a login page; nothing was entered there.
+
 **In the #222 candidate list from the Kazakhstan country page as a «403
 to the plain client, browser not measured».** *A measurement and not an
 adapter, and a short one: the guard closed the question at the rules

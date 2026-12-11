@@ -5,10 +5,14 @@
 <!-- hosts: angajat.md, www.angajat.md, api.angajat.md -->
 <!-- script: angajat_md.py -->
 <!-- countries: MD -->
+<!-- terms-read: competing-use · https://angajat.md/terms · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1498): `POST https://api.angajat.md/Search/GetJobOffers` — the route the public `jobOffers` chunk calls, its host named by the app's own `constants.json` — with the page's own status filter, `pageFrom` a record offset, 100 per request. `angajat_md.py list` (09:37–09:41 UTC): 94 requests, 9 347 distinct offers, the search's `rowCount` 9 347 — equal; 19 834 posts over them; 7 125 relayed from another system (Rabota.md 6 713, Cariere.gov.md 412), their own `jobOfferLink` emitted as given, and the 6 713 Rabota.md relays carry `duplicate_of: rabotamd:<n>` — the id `rabotamd.py` (#1500) keys them on. Pay bounds on 5 451, kind as the front classifies it (fixed 5 438, negotiable 3 908, by agreement 1). Contacts (`companyEmail`, `companyPhone`, `email`, `companyWebsite`) and both description texts are never emitted. `api.angajat.md/robots.txt` 404 — no rules, certain** · 2026-12-08 -->
 <!-- content: measured · **`https://angajat.md/` 200 ×2 (7 059 B, md5 996d95213aee identical), nginx, title «app», «We're sorry but app doesn't work properly without JavaScript enabled»; `/robots.txt` answers the same 7 059-byte shell — `_robots.allowed` → open, `certain: False` (state `unrecognised`)** · 2026-12-07 -->
 <!-- witness: the search's own `rowCount` against the distinct offer ids read — 9 347 = 9 347 · 2026-12-08 -->
 <!-- witness: none read · 2026-12-07 -->
+
+**Terms of use**, read on 2026-12-10: 4.7: «sunteți de acord să nu folosiți niciun program, aplicație sau orice alt mijloc de accesare automată a site-ului, în vederea spamming-ului, flood-ului, furtului de date, modificării sau alterării website-ului». The ban is tied to spam, flooding, data theft and altering the site. 6.5.8: «Site-ul se va utiliza doar în interes personal și non-comercial»: one person's own search is that use. This reading can be disputed; the site stays on with the clause quoted. Read in a tab.
+
 **Shipped 2026-12-08 for #1498.** Measured 09:34–09:41 UTC by the declared
 client, `bin/fetch-body.py` for the shell and the bundle, then the adapter
 itself, through `_gated` (#1607):

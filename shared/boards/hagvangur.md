@@ -5,6 +5,7 @@
 <!-- hosts: www.hagvangur.is, hagvangur.is -->
 <!-- script: hagvangur.py -->
 <!-- countries: IS -->
+<!-- terms-read: none-found · https://www.hagvangur.is/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1460): `/jobs/` («Laus störf – Hagvangur») server-renders every vacancy as a `job-item-short` card, no pager; the front page's slider carries them again. `hagvangur.py list` (22:40 UTC): 12 cards — 11 vacancies and «Almenn umsókn», the open application, emitted with `kind: general_application` — and the slider carries the same 12 addresses, equal. The card gives title, address and a short text; the employer appears only as a logo image (and in some titles after «–»), never as text, so no employer field is emitted. Two cards are talent pools («Vegna fjölda fyrirspurna…»), kept as vacancies. No contact on the card. Rules 117 B, only `/wp-admin/` refused; the declared `wp-sitemap.xml` has no job type** · 2026-12-07 -->
 <!-- witness: the set of addresses on `/jobs/` against the set the front page's slider carries — two lists kept by the site itself; no count stated · 2026-12-07 -->
 **Shipped 2026-12-07 for #1460.** Measured 22:30–22:40 UTC by the declared

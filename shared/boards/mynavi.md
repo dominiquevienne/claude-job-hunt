@@ -7,6 +7,7 @@
 <!-- host-forms: tenshoku.mynavi.jp -->
 <!-- host-forms-basis: read — `mynavi.py:BASE`, a single literal; every address comes from the sitemap as served · 2026-09-11 -->
 <!-- countries: JP -->
+<!-- terms-read: no-clause · https://tenshoku.mynavi.jp/rules/member/ · 2026-12-10 -->
 <!-- content: measured · 77 504 distinct advertisement ids across the 7 `sitemap_jobs_NN.xml.gz` files (346 385 `<loc>`, up to six facet variants of one id), `<lastmod>` per entry from 2024-02-27 to 2026-09-08 — **against 掲載求人数 61 989 件 stated on the home page the same day: the sitemap is a superset of the board, closed advertisements still declared**; `mynavi.py sitemap` at 18:44 UTC · 2026-09-11 -->
 <!-- witness: second source on a different question — the home page's 掲載求人数 61 989 件 (advertisements listed) against the sitemap's 77 504 distinct ids; it REFUTES «sitemap = board» rather than confirming a figure, and the adapter prints both side by side on every full run · 2026-09-11 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: www.bestjobmyanmar.com -->
 <!-- script: bestjobmyanmar.py -->
 <!-- countries: MM -->
+<!-- terms-read: personal-use · https://www.bestjobmyanmar.com/terms-of-use · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **Joomla + DJ-Classifieds (`com_djclassifieds`), server-rendered — no `__NEXT_DATA__`, no `data-page`, no JSON carrier; the root answers 200, 63 062 B, md5 f12de9a76dc3 then 41de5c313125 on two reads — the fingerprint MOVES, so no md5 comparison means anything here; `/find-jobs-in-myanmar` 200, 73 726 B, states no count and carries no pager; `/jobs` 404; `/sitemap.xml` 404; the feed `/find-jobs-in-myanmar?format=feed&type=rss` 200, 3 176 B, 3 items; a connected tab shows the same three, so nothing hides behind JavaScript; `_robots.allowed('www.bestjobmyanmar.com','/jobs')` → open, certain, `state: read`, and NO Crawl-delay is written (2 s are ours)** · 2026-09-25 -->
 <!-- witness: 3 adverts emitted against 3 `<item>` stated by the site's own feed; the category select names exactly three categories (Customer Service 24, Engineering/Technology 106, Sale 51) under the parent «Jobs» (110) — one advert each · 2026-09-25 -->

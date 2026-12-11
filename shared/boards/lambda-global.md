@@ -5,6 +5,7 @@
 <!-- hosts: lambda.global, www.lambda.global -->
 <!-- script: lambdaglobal.py -->
 <!-- countries: MN -->
+<!-- terms-read: no-clause · https://lambda.global/terms-of-use · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`), writes NO Crawl-delay (2 s are ours) and declares its sitemap on `lambda.global` — WITHOUT `www`, a host the guard had not seen; `/sitemap.xml` is an INDEX pointing at `/sitemap-0.xml` (200, 245 876 B — 1 412 `<loc>`, 1 403 with a `lastmod`, of which 50 under `/jobs`, 1 152 `/salary`, 77 `/ai`, 51 `/companies`); `/jobs` answers 200, 849 452 B, links 30 adverts, has no pager and states no count; the advert page (362 485 B) renders navigation only and its single `ld+json` is an `Organization` — the advert itself is a `JobPosting` inside the `self.__next_f` RSC payload, readable only after a `unicode_escape` AND a `latin-1` to `utf-8` round trip** · 2026-09-29 -->
 <!-- witness: none established — the two enumerators (sitemap 50, listing 30) intersect in 2 and neither states a count, so the board's size is NOT established by this route; what the walk asserts instead is `emitted + unreachable + withdrawn + unread == named` over their union (78 distinct on 2026-09-29: 47 emitted, 31 withdrawn) · 2026-09-29 -->

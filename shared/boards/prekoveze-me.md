@@ -5,6 +5,7 @@
 <!-- hosts: prekoveze.me -->
 <!-- script: prekoveze.py -->
 <!-- countries: ME -->
+<!-- terms-read: personal-use · https://prekoveze.me/uslovi-koriscenja · 2026-12-10 -->
 <!-- content: measured · 243 advertisements under `/posao/` in `sitemap/oglasi.xml`, raw 243 / distinct 243, 0 duplicates, across 113 employers; 21 distinct `<lastmod>` from 2026-07-08 to 2026-09-07 · 2026-09-08 -->
 <!-- witness: none found — no site-served total was read here · 2026-09-08 -->
 <!-- overlap: zaposli-me.md · 37 advertisements share an employer AND a title slug; zaposli holds 423 and prekoveze 243 · 2026-09-08 -->

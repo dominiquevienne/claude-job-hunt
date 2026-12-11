@@ -5,6 +5,7 @@
 <!-- hosts: www.saramin.co.kr, saramin.co.kr -->
 <!-- script: saramin.py -->
 <!-- countries: KR -->
+<!-- terms-read: personal-use · https://www.saramin.co.kr/zf_user/help/terms-of-service · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1472), READABLE BY QUERY, NOT WHOLE: no route gives the whole board with its own count — the two declared sitemaps hold salary, report and company pages and no posting; `/zf_user/jobs/list/domestic` serves 78 promoted postings (no witness) and loads its list by JavaScript; the search without a keyword states «총 0건». With a keyword, `/zf_user/search/recruit?searchword=…&recruitPage=N&recruitPageCount=40` states its own total — «총 2,635건» for `python` at 16:40 UTC. `saramin.py list --keyword python --max-pages 3` (16:55 UTC): 120 distinct postings read, 2 515 named as beyond the cap. Every run prints «a keyword's view of Saramin, not the board». Rules 2 849 B: `*` open on the search** · 2026-12-07 -->
 <!-- witness: the search's own «총 N건» against the distinct postings read, the part beyond --max-pages named — 120 of 2 635 for `python` at 3 pages on 2026-12-07 16:55 UTC; never a count of the board · 2026-12-07 -->
 **Shipped 2026-12-07 for #1472 — readable by query, not whole.** Measured

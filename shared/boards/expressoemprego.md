@@ -7,6 +7,7 @@
 <!-- host-forms: expressoemprego.pt -->
 <!-- host-forms-basis: read — `expressoemprego.py:HOST`, a single literal; `www` redirects its rules file to the apex and is never built · 2026-09-11 -->
 <!-- countries: PT -->
+<!-- terms-read: no-clause · https://expressoemprego.pt/termos-de-utilizacao · 2026-12-10 -->
 <!-- content: measured · 1 917 advertisements the site states in its own listing («1 917 empregos para a sua pesquisa», `expressoemprego.py search`, 18:40 UTC), 15 a page; 45 distinct ids over the first 3 pages, and the total follows every filter — `--localizacao lisboa` 469, `--q jurista` 2 · 2026-09-11 -->
 <!-- witness: the declared sitemap is NOT one — 5 873 `<url>`, 1 513 of them advertisements, every one with a `lastmod` of October–November 2019 (ids 1 606 727–1 998 140 against 2 466 6xx live): a fossil, never read by the adapter. No second source states 1 917 · 2026-09-11 -->
 

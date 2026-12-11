@@ -5,6 +5,7 @@
 <!-- hosts: www.punajuaj.com, punajuaj.com -->
 <!-- script: punajuaj.py -->
 <!-- countries: AL -->
+<!-- terms-read: no-clause · https://www.punajuaj.com/sample-page/ · 2026-12-10 -->
 <!-- content: measured · **`punajuaj.py list` read `/` and `/page/2/…/page/23/` on 2026-12-08 23:39:26–23:43:51 UTC: 664 rows, 664 distinct ads, equal to «Showing 1–30 of 664 jobs»** — title on 664, employer 660, place 663, type 540, category 585; `posted` on 36 (2026-12-02…08), `posted_label` on 628 (349 «N years ago», 223 «N months ago», 56 «N weeks ago»); Tiranë 540, Durrës 44, Vlorë 23; contacts withheld on 2 · 2026-12-08 -->
 <!-- content: measured · **with the window (`--max-age 60`, the default, a coarse form at its MAXIMAL age), 2026-12-08 23:57:39–23:59:43 UTC: 664 read = 664 stated; 131 emitted (39 «1 month ago», 56 «N weeks ago», 36 dated 2026-12-02…08); 533 older counted and never emitted — 184 «months» (2 and more), 349 «years»** · 2026-12-08 -->
 <!-- witness: «Showing 1–30 of 664 jobs» on page 1, «661–664 of 664» on page 23 — 22 × 30 + 4 = 664, read equal · 2026-12-08 -->

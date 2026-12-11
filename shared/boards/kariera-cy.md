@@ -5,6 +5,7 @@
 <!-- hosts: kariera.com.cy, www.kariera.com.cy -->
 <!-- script: kariera_cy.py -->
 <!-- countries: CY -->
+<!-- terms-read: no-clause · https://kariera.com.cy/terms-conditions/ · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`kariera_cy.py list --pages 30` on 2026-12-09 08:46:05–08:46:30 UTC: 12 pages (page 13 answers 404), 118 distinct ads — the whole list — against the page's «Showing 1–10 of 234 jobs»; title, employer, type, places, posted and closing dates and category on 118 of 118; places Limassol 43, Nicosia 34, Paphos 32, «Cyprus» 20, Larnaca 13** — the list walked to its end; the stated 234 is not what the list holds · 2026-12-09 -->
 <!-- witness: the page's «of N jobs» printed beside the pages read — never this run's denominator · 2026-12-09 -->

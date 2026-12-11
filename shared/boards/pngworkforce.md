@@ -5,6 +5,7 @@
 <!-- hosts: www.pngworkforce.com -->
 <!-- script: pngworkforce.py -->
 <!-- countries: PG -->
+<!-- terms-read: none-found · https://www.pngworkforce.com/ · 2026-12-10 -->
 <!-- content: measured · **`pngworkforce.py list` read `/jobs/view-latest-jobs` and the 96 `/jobs/category/<n>/<slug>` pages on 2026-12-08 22:14:04–22:17:20 UTC: 212 distinct vacancies** — 150 from «latest» (with their date, 2026-11-24 to 2026-12-09) and 62 found in a category only; title, employer and region on all 212, categories on 211; 63 employers; National Capital District 95, Eastern Highlands 36, Morobe 31 · 2026-12-08 -->
 <!-- witness: no total is stated anywhere, so the run checks itself — 149 of the 150 «latest» are found in the union of the 96 categories; the one that is not (29388, «Porgera | Alternate Superintendent – Metallurgy», Enga) carries no category at all on any page · 2026-12-08 -->
 

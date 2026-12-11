@@ -6,6 +6,7 @@
 <!-- script: sjob.py -->
 <!-- route: http -->
 <!-- countries: GL -->
+<!-- terms-read: none-found · https://www.sjob.gl/ · 2026-12-10 -->
 <!-- content: indeterminate · **`www.sjob.gl/` (200 ×2, 125 435 B, identical md5, 2026-12-09 14:10:58 UTC, Claude-User): 3 `/job-dk/<slug>/<id>` adverts in the HTML, no pager; the page's tagboard loads up to 200 articles from `api.sjob.gl/api/v1/article/…`, and `api.sjob.gl/robots.txt` is `User-agent: *` / `Disallow: /` — not fetched** · 2026-12-09 -->
 <!-- witness: none · 2026-12-09 -->
 

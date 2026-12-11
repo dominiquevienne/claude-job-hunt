@@ -7,6 +7,7 @@
 <!-- host-forms: www.jobindex.dk -->
 <!-- host-forms-basis: read — `jobindex.py:HOST`, a single literal; the apex `jobindex.dk` publishes `Disallow: /` and is never fetched · 2026-09-11 -->
 <!-- countries: DK -->
+<!-- terms-read: no-clause · https://www.jobindex.dk/betingelser · 2026-12-10 -->
 <!-- content: measured · 17 087 advertisements the site states as `hitcount` for the empty query (`jobindex.py search`, on 2026-12-10 at 08:19:44 UTC, 20 emitted of the 20 on page 1), 8 087 for `udvikler` and 496 for `udvikler` under `it`; its header says «34.100 job i dag» on the same day — the site's numbers, neither this adapter's; the adapter returns 20 per query, page 1, because page 2 is refused in writing · 2026-12-10 -->
 <!-- witness: second branch of the same operator — the RSS the page declares, `/jobsoegning.rss?q=udvikler`, lists 20 `<item>` for the same query at 13:25 UTC, the same page-1 cap; it corroborates the cards, NOT the hitcount — no second source states 8 949, and the sitemaps carry no advertisement at all · 2026-09-11 -->
 

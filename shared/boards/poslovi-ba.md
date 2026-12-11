@@ -5,6 +5,7 @@
 <!-- hosts: www.poslovi.ba, poslovi.ba -->
 <!-- script: posloviba.py -->
 <!-- countries: BA -->
+<!-- terms-read: no-clause · https://www.poslovi.ba/uslovi-i-pravila-koriscenja · 2026-12-10 -->
 <!-- content: measured · **`posloviba.py jobs` read 22 of the 22 the list states («Pronađeno je 22 rezultata pretrage»), one POST, 2026-12-07 23:35Z.** Earlier the same day: **`/` 200 ×2 (82 601 B, md5 8a18f706b534 identical), Apache, «Poslovi.ba - Online berza poslova»; adverts on the front carry the employer and a closing date («Poslovođa (m/ž), Fructa Trade d.o.o Banja Luka, Rok: 17.12.2026»). Rules 132 B, `*` open. No count stated** · 2026-12-07 -->
 <!-- witness: stated — `/jobs/jobs_ajax/0` states «Pronađeno je 22 rezultata pretrage» and carries 22 distinct rows · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never

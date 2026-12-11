@@ -5,6 +5,7 @@
 <!-- hosts: www.publicjobs.ie, publicjobs.tal.net -->
 <!-- script: publicjobs_ie.py -->
 <!-- countries: IE -->
+<!-- terms-read: no-clause · https://www.publicjobs.ie/en/terms-conditions · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`publicjobs_ie.py list` on 2026-12-09 06:41:22–06:42:13 UTC: 6 pages walked, 285 distinct vacancies (264 External Recruiter, 11 publicjobs, 10 State Boards), stopped on no next link — the end of the board; title, vacancy type, organisation, location, advertising and closing dates filled on 285 of 285** (advertised 2026-02-19 → closing up to 2027-05-31); the board states no total · 2026-12-09 -->
 <!-- witness: pages walked, distinct tiles, and why the walk stopped — printed by every run · 2026-12-09 -->

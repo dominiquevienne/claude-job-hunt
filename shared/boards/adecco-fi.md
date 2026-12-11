@@ -7,6 +7,7 @@
 <!-- host-forms: www.adecco.com -->
 <!-- host-forms-basis: read — `www.adecco.fi/` answers 301 to `www.adecco.com/fi-fi`, and every sitemap row is on `www.adecco.com`; `adecco.py` names the country's file in `BOARDS["fi"]` · 2026-09-14 -->
 <!-- countries: FI -->
+<!-- terms-read: personal-use · https://www.adecco.com/fi-fi/kayttoehdot · 2026-12-10 -->
 <!-- content: measured · **`jobsindex.xml` on `www.adecco.com` names `sitemap-jobs-finland-fi.xml` — 74 `/fi-fi/avoimet-tyopaikat/<slug>/<id>` rows, 66 distinct lastmod (200, 14 583 B)** — read by the declared client, the guard on the exact path (`www.adecco.fi/robots.txt` answers 404 — an absence, certain; the platform's file on `www.adecco.com` names `jobsindex.xml`); the ad (200, ~370 KB) carries the platform's JobPosting — `hiringOrganization` the agency (`adeccocms` / `adecco`), `jobId`, `country` FI, `addressLocality`, `employmentType` in the site's words, `datePosted`, «null» strings and zero salaries as on the French front; **the description names the consultant with e-mail and telephone («sanna…@adecco.fi» in the description on the sample) — scrubbed; `contacts_withheld` on every record** · 2026-09-14 -->
 <!-- witness: none the site states — the platform prints no count a client reads (the home page's figure is marketing, as `adecco.md` says); the country file's row count is the inventory, printed on every run beside the ads read; a file that parses to zero rows exits 2 (a read failure, never an empty board) · 2026-09-14 -->
 

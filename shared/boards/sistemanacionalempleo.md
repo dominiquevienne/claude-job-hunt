@@ -7,6 +7,7 @@
 <!-- host-forms: www.sistemanacionalempleo.es -->
 <!-- host-forms-basis: read — `robots.txt` 200, 58 B, one `Sitemap:` line and NO group, so `allowed()` answers `True`, `certain: True` on the exact paths; no `Crawl-delay` is declared, so the 2 s between requests are ours; `sne.py:HOST`, a single literal · 2026-12-07 -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://www.sistemanacionalempleo.es/HomeSne/avisoLegal.html · 2026-12-10 -->
 <!-- content: measured · 9 187 distinct offers read by `sne.py jobs` on 2026-12-07 22:40–22:41Z from 19 community PDFs, all «a fecha 07/12/2026», every PDF read to the page count it states, 0 failed; Cataluña 3 890, Comunidad Valenciana 1 086, País Vasco 742, Castilla y León 709, Aragón 562, Andalucía 515, Principado de Asturias 455, Galicia 287, Región de Murcia 180, Extremadura 178, Madrid 130, La Rioja 113, Islas Canarias 104, Castilla La Mancha 79, Illes Balears 64, Cantabria 62, Navarra 16, Ceuta 10, Melilla 5; 4 848 with a recruiter's contact withheld from the free text · 2026-12-07 -->
 
 <!-- witness: partial — the host states no count of offers; each PDF states «Página n de m» and its date, and the run checks pages read against «m»; the counts are ours, by identifier · 2026-12-07 -->

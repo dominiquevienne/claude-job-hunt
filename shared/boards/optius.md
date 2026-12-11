@@ -5,6 +5,7 @@
 <!-- hosts: www.optius.com -->
 <!-- script: optius.py -->
 <!-- countries: SI -->
+<!-- terms-read: no-clause · https://www.optius.com/splosni-pogoji-uporabe/ · 2026-12-10 -->
 <!-- content: measured · **`optius.py jobs` read 1 050 of the 1 050 the list states («Aktualna prosta delovna mesta: 1050»), 53 pages, 2026-12-07 23:30:27–23:34:49Z.** Earlier the same day: **`/` 200 ×2 (123 052 / 122 982 B, md5 95a13e9827eb / c061b06d8689), nginx, «Optius.com - Zaposlitev, prosta delovna mesta in kariera»; facets printed — «zaposlitev za nedoločen čas (609)», «za določen čas (348)», education levels (34, 212, 319, 615, 601, 303, 208 …). Rules 85 B, open, `Sitemap: https://www.optius.com/sitemap.xml` — an index of 17 members; `…/sitemap/Job/1` 200 (295 964 B) holds 1 000 `<url>` and `…/sitemap/Job/2` 19: **1 019 distinct adverts** `/iskalci/prosta-delovna-mesta/<slug>-<id>-<id>/`** · 2026-12-07 -->
 <!-- witness: the facet counts on the root — 609 + 348 = 957 on two contract facets, which need not partition the list; 1 019 is the sitemap's, counted on `<url>` · 2026-12-07 -->
 **Found by the Slovenia search of #1384 (a country never searched), measured

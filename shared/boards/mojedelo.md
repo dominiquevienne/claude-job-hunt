@@ -5,6 +5,7 @@
 <!-- hosts: www.mojedelo.com, mojedelo.com -->
 <!-- script: mojedelo.py -->
 <!-- countries: SI -->
+<!-- terms-read: personal-use · https://www.mojedelo.com/pravila-in-pogoji-uporabe-mojedelo-com · 2026-12-10 -->
 <!-- content: measured · **3371 distinct adverts read by `mojedelo.py list`, 2026-12-08 12:15:24–12:21:04 UTC, 169 pages of 20, against `total` 3 379 stated by the API — 8 short, 6 repeats met while the list moved under the walk; 3 293 in Slovenia, 72 in Austria, 6 elsewhere** · 2026-12-08 -->
 <!-- content: measured · **`https://mojedelo.com/` redirects to `https://www.mojedelo.com/`, 200 ×2 (5 323 B, md5 265af8c9a3d8 identical), nginx, title «Moje delo», body a single-page application (`/assets/index-DfHqsN1M.js`, an ad tag) — no advert, no count. Rules 126 B: `*` open except the preview paths `/oglas/predogled/` and `/en/job-ad/preview/` — which name the advert shape `/oglas/…` — and `Sitemap: http://www.mojedelo.com/sitemap.xml`, which answers 404 (232 B) over https** · 2026-12-07 -->
 <!-- witness: the API's own `data.total` — 3 379 at 12:15Z, 3 371 read · 2026-12-08 -->

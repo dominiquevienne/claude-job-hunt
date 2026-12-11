@@ -7,9 +7,12 @@
 <!-- host-forms-basis: read — `ejobsfiji.py:BASE`, a single literal; no second form is fetched · 2026-09-07 -->
 <!-- script: ejobsfiji.py -->
 <!-- countries: FJ -->
+<!-- terms-read: competing-use · https://www.ejobsfiji.com/terms · 2026-12-10 -->
 <!-- content: measured · 9 advertisements in a sitemap of 397 URLs, the other 388 being 377 company pages, 6 blog posts and the site's static pages; nothing published since 2026-08-03 · 2026-09-07 -->
 <!-- witness: none published by the site; 9 is the count of `/jobs/view?id=<n>` entries in its own sitemap, and Fiji's country page recorded 14 on 2026-09-04 · 2026-09-07 -->
 <!-- overlap: myjobsfiji.md · 6 shared advertisements, title match confirmed on the employer 6 of 6; 9 read on ejobsfiji and 190 on myjobsfiji, both from their own sitemaps · 2026-09-07 -->
+
+**Terms of use**, read on 2026-12-10: «In the event you are found to be copying or misusing or transmitting or crawling any data or photographs or graphics or any information available on eJobsFiji.com for any purpose other than that being a bonafide Purpose, we reserve the right to take such action that we deem fit including stopping access and claiming damages». Crawling for an honest purpose is outside the sentence. This reading can be disputed; the site stays on with the clause quoted.
 
 **Fiji's second board, and a small one.** Open, readable, and quiet —
 **nothing has been published here since 2026-08-03**, thirty-five days. *Those

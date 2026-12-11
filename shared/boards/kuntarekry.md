@@ -7,6 +7,7 @@
 <!-- host-forms: kuntarekry.fi -->
 <!-- host-forms-basis: read — `kuntarekry.py:HOST`, a single literal; `www.kuntarekry.fi` answers the rules and redirects the root to the apex, and every link the pages write is root-relative · 2026-09-13 -->
 <!-- countries: FI -->
+<!-- terms-read: none-found · https://kuntarekry.fi/ · 2026-12-10 -->
 <!-- content: measured · **«count: 1356» stated by the site's own counter (`/fi/tyopaikat/?view=count&format=json` — what its `<job-counter>` asks), 72 emitted over 3 of 57 pages of 24 — bounded by request** — read by the declared client through plain GETs, 23:54 UTC; page 2 answered `current="2"`; 28 `<job-card>` a page of which 4 are the site's own «Mainostetut» (`is-promoted="true"`, repeated on every page and skipped); `--filter espoo` walked `/fi/tyopaikat/espoo/`; the rules (113 B) `*` Allow: / with two sitemaps that are HTML pages, no Crawl-delay; **the contact person — name, e-mail, telephone — is on every ad and never leaves**: the block is not read, the text and the salary line are scrubbed · 2026-09-13 -->
 <!-- witness: the site's own counter, asked once per walk on the same path as the walk and printed beside the emitted count; the pager's `current`/`total` checked after every turn; a bounded walk says so and is never «short» · 2026-09-13 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: africarrieres.com -->
 <!-- script: africarrieres.py -->
 <!-- countries: SZ -->
+<!-- terms-read: no-clause · https://africarrieres.com/cgu · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1540): `africarrieres.py list --country SZ` (14:10 UTC) reads `https://africarrieres.com/eswatini/en/emplois`, «1 jobs found», 1 offer read, equal, 1 emitted — a World Health Organization «Special Service Agreement», valid through 2026-12-12. The offer's own `JobPosting.description` is a broken capture of a Taleo page, passed as served. The adapter and its Djibouti section are card africarrieres.md** · 2026-12-07 -->
 <!-- witness: the list's own «1 jobs found» against the distinct offers read — equal on 2026-12-07 14:10 UTC · 2026-12-07 -->
 **Shipped 2026-12-07 for #1540.** Measured 14:04–14:12 UTC by the declared

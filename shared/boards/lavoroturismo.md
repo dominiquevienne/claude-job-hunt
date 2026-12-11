@@ -5,6 +5,7 @@
 <!-- hosts: www.lavoroturismo.it, lavoroturismo.it -->
 <!-- script: lavoroturismo.py -->
 <!-- countries: IT -->
+<!-- terms-read: no-clause · https://www.lavoroturismo.it/condizioni-generali-di-servizio-candidati · 2026-12-10 -->
 <!-- content: measured · **2026-12-08: `sitemap-offers.xml` lists 426 advert addresses (00:57:27Z); `lavoroturismo.py search --since 2026-12-07` read 179 JobPosting of the 180 adverts with that lastmod, 00:50:47–00:56:58Z.** Earlier: read 2026-10-06 — the root answers 200 with 1 662 277 B and only 4 578 characters of text outside any script, with `_nuxt` among its paths, so the bulk is JavaScript and the page is client-rendered; 14 of its 76 `href` sit under `/offerte-lavoro`, and this verdict is about the ROOT ALONE and says nothing about what an advert page serves · 2026-10-06 -->
 <!-- witness: none measured — the board states no total in this reading, and 14 is a link count on the root · 2026-10-06 -->
 

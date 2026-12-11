@@ -7,6 +7,7 @@
 <!-- host-forms: www.eleman.net -->
 <!-- host-forms-basis: read — every card's address and the pager's options are absolute on `www.eleman.net`; `eleman.py` names that host as a literal and refuses an ad address on any other · 2026-09-14 -->
 <!-- countries: TR -->
+<!-- terms-read: no-clause · https://www.eleman.net/site_kullanim_sartlari.php · 2026-12-10 -->
 <!-- content: measured · **`/is-ilanlari` prints 30 cards a page and a pager whose select reads «1 / 180» — the site's own page count, 243 on 2026-09-14; no total is stated. `eleman.py list --pages 3`, 2026-12-10 08:21:12–08:21:17 UTC: 90 emitted over 3 of the 180 pages.** Since December 2026 each card's `<div>` carries `id="ilan_id_<id>"` after its class; the reader refused any attribute there and found no card on a page of 30. The card states no date; the ad carries `datePosted` and `validThrough`, and an ad past the second is not emitted. The rules refuse the search parameters (`*?t=*`, `*?ilan_id=*`, `*?tip=*` …) and the application pages, nothing of the list, its `?sy=` pager or `/is-ilani/<slug>-i<id>`; the «İletişim» block, whose telephone numbers the site masks, is never read; descriptions scrubbed · 2026-12-10 -->
 <!-- witness: the pager's own «N / 243» — the site's page count, printed beside every walk («90 emitted over 3 of the 243 page(s) the pager states … walked by request»); the site states no total, and the adapter says so rather than sum the pages; a 200 page without one card exits 6 · 2026-09-14 -->
 
