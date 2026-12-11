@@ -65,7 +65,7 @@ SITES = {
 }
 
 
-# #2273: one company, three sites, one article 2.10 — and a penalty for each query. Held: no line of the user opens it.
+# #2273: one company, three sites, one article 2.10 — and a penalty for each query, which the warning says (#2350).
 REFUSED = {"board": "cvmarket-lt", "host": "www.cvmarket.lt", "by": "terms", "clause": "article 2.10",
            "says": "Naudotojas įsipareigoja nenaudoti Internetinės svetainės per programinę įrangą ar prietaisus, "
                    "leidžiančius atlikti automatinius tyrimus be žmonių dalyvavimo. Pažeidus šią sąlygą, CV Keskus OU "
@@ -87,8 +87,7 @@ REFUSED = {"board": "cvmarket-lt", "host": "www.cvmarket.lt", "by": "terms", "cl
                                        "inimese sekkumiseta automaatseid päringuid. Käesoleva punkti rikkumisel on CV Keskusel õigus nõuda "
                                        "igalt rikkujalt leppetrahvi 10 000 eurot iga rikkumise eest. Sealjuures loetakse eraldi rikkumiseks iga "
                                        "päringut, mis rikub käesolevas punktis kokkulepitut."}},
-           "held": "the publisher sets a penalty for each violation, and this plugin keeps the board off while its maintainer "
-                   "decides what to do about it",
+           "penalty": "10 000 euros from each offender for each violation, and each automatic query is one",
            "at": "https://www.cvmarket.lt/agreements.php", "read": "2026-12-10"}
 
 

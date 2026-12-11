@@ -5,11 +5,16 @@
 <!-- hosts: www.edarabia.com -->
 <!-- script: none -->
 <!-- countries: KW OM -->
-<!-- terms-read: forbids-automation · https://www.edarabia.com/terms-condition/ · 2026-12-10 -->
+<!-- terms-read: permitted-in-writing · https://www.edarabia.com/terms-condition/ · 2026-12-10 -->
 <!-- content: measured · **`/jobs/kuwait` (200, 08:37:27 UTC) states 446 and gives 25; `/jobs/oman` (200, 08:39:32 UTC) states 75 and gives 25; the pager is a script, so page 2 was not read** · 2026-12-10 -->
 <!-- witness: the site's own totals; the route seen reaches 25 a country · 2026-12-10 -->
 
-**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:22Z: «You have no right to, and agree not to scrape, crawl, or employ any automated means to extract data from the Site(s).» The page carries no date. **The same host says the opposite in `robots.txt`**: «AI crawlers - ALLOWED (owner decision 27 Nov 2026)». The terms are applied until the owner of this project decides. No script is shipped, and no request goes to this host (#2273).
+**Two texts of this publisher disagree.** Its terms, read on 2026-12-10 at 18:22Z, forbid automated access: «You have no right to, and agree not to scrape, crawl, or employ any automated means to extract data from the Site(s).» The page carries no date. The same host says the opposite in its `robots.txt`.
+
+Allowed in writing: «AI crawlers - ALLOWED (owner decision 27 Nov 2026)»
+
+**The reading:** the more permissive text applies, because it allows AI crawlers in words (`shared/reading-terms.md`, #2350). The
+board is not off by default. No script is shipped yet.
 
 **What it is:** An education portal with a jobs section, in no card and no issue before. Other Gulf countries were not read.
 

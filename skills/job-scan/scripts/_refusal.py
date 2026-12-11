@@ -21,8 +21,9 @@ it reads as it always did. A script that serves such a board declares the clause
 `checked_run.py` keeps both sentences and its `disclaimers` command gives them to the scan report.
 `<board>` is the card's name, the one `boards:` uses. An adapter that serves several cards adds
 `"boards": {"<host>": "<card>"}` and passes the host it asks; `"words": {"<host>": {"says": …, "at": …}}` when
-a host writes its own sentence, so that the stop and the warning both quote that one. `"held": "<why>"` keeps a board off
-whatever the user writes, while a question about its terms is open with the owner. `override_robots` is not this key: it is
+a host writes its own sentence, so that the stop and the warning both quote that one. `"penalty": "<the sum, and for what>"`
+is owed when the clause sets a sum of money: both sentences then say it, and that the user is the one who would owe it. No key
+keeps a board off whatever the user writes: that was decided on 2026-12-11 (#2350). `override_robots` is not this key: it is
 for a `Disallow` that a machine reads (§5h).
 
 A BOARD READ IN A BROWSER TAB HAS NO SCRIPT to declare anything: its card does (#2315), by its header line
@@ -69,6 +70,7 @@ def quoted(r):
     place = WHERE[r["by"]] + (f", {r['clause']}" if r["by"] == "terms" else "")
     means = f" (in English: {r['means']})" if r.get("means") else ""
     note = f" Scope: {r['note']}." if r.get("note") else ""
+    note += f" A SUM OF MONEY IS SET: {r['penalty']}. The user is the one who would owe it." if r.get("penalty") else ""
     return f"{r['host']} refuses automated access in {place}: «{r['says']}»{means} — {r['at']}, read {r['read']}.{note}"
 
 
@@ -81,9 +83,6 @@ def answer(r):
     """`(True when the board may be read, the one line to say)`; nothing is printed, nothing is sent."""
     board = r["board"]
     on, where = acknowledged(board)
-    if r.get("held"):
-        return False, (f"[{board}] {STOPPED} — {quoted(r)} No request was made. This is not a zero: the board was not read. It stays off "
-                       f"whatever config.yml says: {r['held']}. See shared/setup.md 5j")
     if on:
         return True, (f"[{board}] {CROSSED} — {quoted(r)} You wrote {where}, so this run reads the board in your name. {STANDS}. "
                       f"To stop: remove that line. See shared/setup.md 5j")
@@ -120,7 +119,7 @@ def on_card(board, src):
          "by": "robots-comment" if "robots.txt" in m.group(1) else "terms", "clause": m.group(1), "read": m.group(2),
          "says": part(r"^> «(.*?)»$") or f"(the sentence is on the card, shared/boards/{board}.md)",
          "at": part(r"^<(https?://[^>\s]+)>, read ") or f"shared/boards/{board}.md"}
-    for key, motif in (("means", r"^In English: (.*?)\.$"), ("note", r"^Scope: (.*?)\.$"), ("held", r"^Held: (.*?)\.$")):
+    for key, motif in (("means", r"^In English: (.*?)\.$"), ("note", r"^Scope: (.*?)\.$"), ("penalty", r"^Penalty: (.*?)\.$")):
         if part(motif):
             r[key] = part(motif)
     return r
@@ -184,18 +183,13 @@ def by_publisher(rows):
 
 def warning(rows):
     """ONE message for all of them, nothing ticked."""
-    held, rows = [r for r in rows if r.get("held")], [r for r in rows if not r.get("held")]
-    kept = [f"- `{r['board']}` stays off whatever the answer: {r['held']}. {quoted(r)}" for r in held]
-    if not rows:
-        return "\n".join(["**Off, and nothing to choose yet: the publisher refuses automated access in writing.**", ""] + kept)
     return "\n".join(
         [f"**{len(rows)} board(s) are off, because their publisher refuses automated access in writing. Nothing was requested from them.**", ""]
         + [f"- {names}: {quoted(r)}" for names, r in by_publisher(rows)]
         + ["", f"{STANDS}.", "",
            "Which of these does the user keep? None is chosen in advance, and no answer means off. For each one they name, "
            "`terms_acknowledged: true` under that board in config.yml: it is then read as before. For each one they refuse, "
-           "`terms_acknowledged: false`: it stays off and is not asked about again. Either way the scan report says which boards were not read."]
-        + ([""] + kept if kept else []))
+           "`terms_acknowledged: false`: it stays off and is not asked about again. Either way the scan report says which boards were not read."])
 
 
 def main(argv):

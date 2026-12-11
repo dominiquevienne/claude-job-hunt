@@ -1,4 +1,4 @@
-# Board measurement — TechJob (`techjob.dk`, Denmark): engineering and IT jobs — **closed for now: the publisher reserves text and data mining, and no advert was read**
+# Board measurement — TechJob (`techjob.dk`, Denmark): engineering and IT jobs — **the publisher reserves text and data mining; no advert was read**
 
 <!-- verified: 2026-12-10 -->
 
@@ -16,11 +16,12 @@ the right to exploit the content for text and data mining purposes, in accordanc
 and Article 4 of the DSM Directive.»
 
 **The reading applied:** text and data mining is an automatic means, so the board is treated as refused. The sentence stands
-under editorial content and does not name the adverts, so it can be read the other way. Question Q48 to the owner decides;
-until then nothing on this host is requested.
+under editorial content and does not name the adverts, so it can be read the other way. Such a reservation follows the same rule
+as any written refusal (decided 2026-12-11, #2350): once the board has a route it is off by default, with this sentence, and
+the user may accept it in `config.yml` (`shared/setup.md` 5j).
 
 **Its `robots.txt`** refuses `ClaudeBot` and `anthropic-ai` by name and does not name `Claude-User`.
 
-**Ticket:** #2323 (adapter, blocked).
+**Ticket:** #2323 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.

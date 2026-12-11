@@ -29,13 +29,14 @@ In English: the user will pay the operator fixed compensation, agreed in advance
 
 **The reading:** no robot is named in what was searched, and looking for work for one person is the use § 5 allows. But this
 plugin keeps a copy of an advert in the user's own register, which § 4 can be read to forbid, and the user would be the one to
-pay. That risk is not taken in their place.
+pay. So the plugin does not choose for them: it says the clause and its sum, and the user decides.
 
-Held: the publisher sets a penalty for each breach, and this plugin keeps the board off while its maintainer decides whether the user may go past such a clause.
+Penalty: 1 000 shekels from the user for each breach of § 5.
 
-**Off by default, and held.** Even the line `boards.alljobs.terms_acknowledged: true` in the user's `config.yml` does not open this
-board for now (`shared/setup.md` 5j): `checked_run.py tab alljobs` answers «off», no tab is opened on it, and the scan report names
-it as not read, with the clause. What follows was measured before the sentence was found (#2273).
+**Off by default.** Until the user writes `boards.alljobs.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `checked_run.py tab alljobs` answers «off», no tab is opened on it, and the scan report names it as not
+read, with the clause. The warning says the sum, and that the user is the one who would owe it (#2350). What follows was
+measured before the sentence was found (#2273).
 
 ## What was measured
 

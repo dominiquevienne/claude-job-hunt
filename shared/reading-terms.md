@@ -144,16 +144,26 @@ Every card carries the result in its header:
 | :-- | :-- |
 | `forbids-automation` | a clause names robots, scraping or automatic means: quote it on the card, and ship no script |
 | `competing-use` | a clause names robots or crawlers, and its whole prohibition is tied to one purpose, reproducing the service or building a similar one: quote it entire on the card, with the reading applied. Without that purpose in the clause itself it is `forbids-automation` |
+| `permitted-in-writing` | a clause forbids automated access, and another text of the same publisher allows AI crawlers, `ClaudeBot` or `Claude-User` **in words**: quote both on the card, the second on a line `Allowed in writing: «…»` |
 | `personal-use` | copying is limited to personal use, and nothing names automation |
 | `no-clause` | terms were read and hold neither |
 | `none-found` | the site links no terms; the address is the page that was searched |
 | `unreadable` | the terms exist and did not answer: read them in a tab before any script |
 
-**A clause that sets a sum of money for automated access** (a penalty for each query, a contractual penalty, a fine) closes the
-board completely: `"held"` in its script's `REFUSED`, so that the user's own line does not open it either. The sentence with its
-sum goes in `says`, word for word, and `held` says in plain words that the maintainer is deciding. Tell the pilot session the same day: whether the user may go past such a clause is a question
-put to the owner (Q51, 2026-12-10). Found so far: CV Keskus and both CV Market sites, 10 000 euros for each query; Posao.hr,
+**No board stays closed whatever the user answers** (decided by the owner on 2026-12-11, #2350). A clause that sets a sum of
+money and a clause about AI or text and data mining follow the same rule as any written refusal: off by default, one grouped
+warning, nothing ticked in advance, and `terms_acknowledged: true` gives the reading back (`shared/setup.md` §5j).
+
+**A clause that sets a sum of money for automated access** (a penalty for each query, a contractual penalty, a fine) is said with
+its sum. The sentence goes in `says`, word for word; `"penalty"` in the script's `REFUSED`, or a line `Penalty: ….` on the card
+of a board read in a tab, gives in plain English the amount and for what. The warning adds that the user is the one who would
+owe it. Found so far: AllJobs, 1 000 shekels for each breach; CV Keskus and both CV Market sites, 10 000 euros for each query; Posao.hr,
 5 000 euros. Search every text for it, in its own language.
+
+**When two texts of the same publisher disagree, the more permissive one applies**, on one condition: it allows AI crawlers, or one
+of our two names, in words. A `robots.txt` that merely forbids nothing is not such a permission, and the clause in the terms
+still turns the board off. Known case: Edarabia, whose `robots.txt` says «AI crawlers - ALLOWED» while its terms forbid
+scraping. Where neither text allows it, the user may still choose to go past it.
 
 This is not `terms:`, which is written only for a board the owner allows with a disclaimer (`shared/setup.md` §5j).
 Cards older than the rule are listed in `tests/terms-backlog.txt`, which may only shrink. `tests/test_terms_read.py`

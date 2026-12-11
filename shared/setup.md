@@ -1325,9 +1325,9 @@ address and its date are on the card):
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
-| `cvmarket-lt.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
-| `cvmarket-lv.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
-| `cvkeskus.md` | article 2.10, with a penalty of 10 000 euros for each query; held |
+| `cvmarket-lt.md` | article 2.10, with a penalty of 10 000 euros for each query |
+| `cvmarket-lv.md` | article 2.10, with a penalty of 10 000 euros for each query |
+| `cvkeskus.md` | article 2.10, with a penalty of 10 000 euros for each query |
 | `jobfind-gr.md` | § 4.2 (ε) |
 | `gulftalent.md` | «Terms» |
 | `nationalevacaturebank.md` | the rules of conduct of DPG Media |
@@ -1354,7 +1354,7 @@ address and its date are on the card):
 | `hosco.md` | § 4 |
 | `emploitic.md` | the list of what is forbidden to users |
 | `jobberman.md` | § 22 |
-| `posao-hr.md` | article 10, with a penalty of 5 000 euros; held |
+| `posao-hr.md` | article 10, with a penalty of 5 000 euros |
 | `ess-gov-si.md` | «Splošni pogoji» |
 | `karriere-at.md` | the terms for applicants |
 | `jobteaser-fr.md` | preamble of the members' terms |
@@ -1417,7 +1417,7 @@ address and its date are on the card):
 | `southsudanjob.md` | § 3 «Conduct Rules» |
 | `liberiawork.md` | § 3 «Conduct Rules» |
 | `ghanajob.md` | § 3 «Conduct Rules» |
-| `alljobs.md` | § 4 and § 5, with a penalty of 1 000 shekels for each breach; held |
+| `alljobs.md` | § 4 and § 5, with a penalty of 1 000 shekels for each breach |
 | `bayt.md` | § 6.5.10 |
 | `bossjob-ph.md` | the security clause, (iii) |
 | `sierraleonejob.md` | § 3 «Conduct Rules» |
@@ -1431,7 +1431,7 @@ address and its date are on the card):
 | `emploi-ci.md` | «Code de bonne conduite» |
 | `emploi-cd.md` | «Code de bonne conduite» |
 | `emploi-cm.md` | «Code de bonne conduite» |
-| `zhaopin.md` | «特别提示»; held |
+| `zhaopin.md` | «特别提示» |
 | `zhipin.md` | articles 4, 7.5 and 7.7 |
 | `dubizzle.md` | «Restrictions» |
 | `bumeran.md` | § 1.5.1 |
@@ -1459,6 +1459,9 @@ the adapter had shipped.
    clause V.2 (read 2026-09-14), forbid access by bots, spiders or any automatic
    means; its `robots.txt` does not refuse the list&nbsp;»*. When the card says the
    sentence is ambiguous or narrower than its neighbours, that is said too.
+   **When the clause sets a sum of money, the sum is said on its own**: how much, for
+   what, and that the user is the one who would owe it. `_refusal.py` writes that
+   sentence; it is never folded into a general one.
 2. **That the refusal stands.** The user's answer does not lift it: they go past it
    in their own name.
 3. **Where the reading happens** — by the board's own script, as before, from the
@@ -1483,9 +1486,9 @@ language, and let them name the boards they keep.
 asks the flow to write exactly that line after saying yes); refuses, and the line is
 `false`, never raised again for that board; or does not answer, and the board
 stays off. **Absent or false, the board is skipped and the skip says
-why** (`never-fail-silently.md`), naming the clause and the key. A board its script
-declares `held` stays off whatever the line says, and the message gives the reason:
-it is told, not offered.
+why** (`never-fail-silently.md`), naming the clause and the key. No board
+stays off whatever the user answers: a clause about AI, or one that sets a sum of money,
+is offered like the others (the owner's decision of 2026-12-11, #2350).
 
 ```yaml
 boards:
@@ -1500,6 +1503,10 @@ not read. A user who had the board enabled keeps `enabled: true`: the board stop
 are told at their next scan, and it is never a silent zero. **With it, the script
 runs exactly as before**, its `robots.txt` guard included, and quotes the clause in the
 report of each scan.
+
+**When two texts of the same publisher disagree, the more permissive one applies**, if it
+allows AI crawlers or one of our two names in words; a `robots.txt` that merely forbids
+nothing does not count (`shared/reading-terms.md`, `permitted-in-writing`).
 
 **What 5j is not:** a way past a site's challenge (it is never defeated and nobody
 is asked to defeat it; a browser route stays one), a licence to be expensive, or a reading of
