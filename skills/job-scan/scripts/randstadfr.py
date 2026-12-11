@@ -149,6 +149,8 @@ REFUSED = {"board": "randstad-cz", "host": "www.randstad.cz", "by": "terms", "cl
            "means": "any use outside article 3.2 (publishing, copying other than by viewing the pages, spam, denial of service, "
                     "automatic searching, spidering, the use of intelligent tools, collecting, changing, framing, passing on) is "
                     "forbidden without prior consent",
+           "note": "only the Czech site is off; the French, Hungarian, Italian and German sites of the same script are "
+                   "read as before",
            "at": "https://www.randstad.cz/legislativa/podminky-uziti/", "read": "2026-12-11"}
 
 

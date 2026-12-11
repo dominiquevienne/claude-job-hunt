@@ -223,6 +223,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
             m._robots_gate("https://www.randstad.cz/x-1", "x")
         self.assertEqual(e.exception.code, 7)
+        self.assertIn("only the Czech site is off", _refusal.answer(m.REFUSED)[1])
 
     def run_it(self, stem, argv):
         """`(exit, stderr, what was reached)`; nothing can leave: the rules, the transport and any child are cut."""

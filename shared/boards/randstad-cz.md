@@ -22,12 +22,14 @@ In English: any use outside article 3.2 (publishing, copying other than by viewi
 
 <https://www.randstad.cz/legislativa/podminky-uziti/>, read 2026-12-11.
 
+Scope: only the Czech site is off; the French, Hungarian, Italian and German sites of the same script are read as before.
+
 Article 3.2 allows a job seeker personal, non-commercial use. No sum was found in what was searched.
 
 **Off by default.** Until the user writes `boards.randstad-cz.terms_acknowledged: true` in their own `config.yml`
 (`shared/setup.md` 5j), `randstadfr.py --host cz` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and
 the scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
-stands either way. The other fronts of the same script are not concerned. What follows was measured before the sentence was found
+stands either way. What follows was measured before the sentence was found
 (#2273).
 
 ## What was measured
