@@ -1,5 +1,7 @@
 """Two Guyanese public employers: GPL (#2137) writes its closing dates, the Supreme Court (#2138) only says «Open»."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

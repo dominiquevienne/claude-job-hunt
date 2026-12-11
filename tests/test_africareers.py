@@ -1,5 +1,7 @@
 """#2038 — AfriCareers (`africareers.py`). No test reaches the network: `gate` is a no-op and `get` is a fake."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

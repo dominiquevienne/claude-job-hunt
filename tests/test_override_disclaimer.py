@@ -6,6 +6,8 @@ site, the rule, the date the rules were read and whose address may be blocked; `
 that line in the runs log; its `disclaimers` command prints it; `job-scan` pastes it. Nothing here
 touches the network: the rules are given, and the adapters are small scripts in a temporary folder.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import glob
 import io

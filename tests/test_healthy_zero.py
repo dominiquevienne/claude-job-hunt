@@ -1,4 +1,6 @@
 """A sweep that reads its list and finds nothing open is not a broken adapter (#2166). A silent zero still is."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import io
 import os
 import sys

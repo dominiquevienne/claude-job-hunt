@@ -2,6 +2,8 @@
 
 No test here makes a request: the rules reader is replaced, and nothing goes past it.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import importlib.util
 import io

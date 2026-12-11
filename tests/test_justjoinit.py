@@ -1,4 +1,6 @@
 """Just Join IT (`justjoin.it`, Poland), #2044 -- `skills/job-scan/scripts/justjoinit.py`. No network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

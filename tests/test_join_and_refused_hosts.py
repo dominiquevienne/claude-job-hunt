@@ -1,4 +1,6 @@
 """JOIN's new page state, and four boards that name their browser route when the server refuses the client (#2258). No network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import importlib
 import io

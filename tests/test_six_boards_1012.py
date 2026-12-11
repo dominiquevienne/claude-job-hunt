@@ -1,5 +1,7 @@
 """Four adapters of 2026-12-10 (#2136, #2170, #2174, #2177).
 No request leaves: each page is the shape read that day, with invented names, addresses and numbers."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

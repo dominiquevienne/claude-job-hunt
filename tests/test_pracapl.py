@@ -5,6 +5,8 @@ The cards, the pager and the home page's button are copied VERBATIM from bodies 
 e-mail, so nothing in them was replaced.
 """
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

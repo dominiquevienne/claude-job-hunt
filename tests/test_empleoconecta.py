@@ -1,4 +1,6 @@
 """EmpleoConecta (#2134): nothing is ever taken down, so the age decides; only six fields are asked for."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

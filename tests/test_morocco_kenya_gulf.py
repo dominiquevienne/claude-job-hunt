@@ -1,6 +1,8 @@
 """Six adapters of 2026-12-10 (#2209, #2211, #2213, #2214, #2215, #2234, #2235, #2236), the closing date they share, and two
 repairs of the same day (#2169 for Alfred, #2301 for Jobinja). No request leaves: each page is the shape read that day, with
 invented names, addresses and numbers."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

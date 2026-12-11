@@ -1,4 +1,6 @@
 """Work in Finland (#2133): a list that owns no advert, each with the board it lives on."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

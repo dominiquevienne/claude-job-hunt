@@ -1,4 +1,6 @@
 """`goafrica.py`: Senegal, and the adverts without a deadline (#2051). No test here reaches the network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

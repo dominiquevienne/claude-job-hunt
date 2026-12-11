@@ -1,5 +1,7 @@
 """Recruiterflow (#2195): one account's openings, held three times in the page, and adverts withdrawn under a 200."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

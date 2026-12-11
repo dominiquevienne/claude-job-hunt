@@ -1,4 +1,6 @@
 """#2265: Cubisima's adverts are read on their own page; the API its rules refuse is never called. No network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import datetime
 import io

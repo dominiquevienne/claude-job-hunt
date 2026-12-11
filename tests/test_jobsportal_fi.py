@@ -1,5 +1,7 @@
 """Jobs Portal (#2132): the declared sitemap instead of a refused pager, and closing dates the site computes."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime
