@@ -313,6 +313,7 @@ def probe(host):
               f"SuccessFactors tenant**, and nothing here can tell them "
               f"apart.", file=sys.stderr)
         return None
+    _gated.relay(out.stderr)
     # **A probe that failed and a probe that found nothing both return None
     # here**, because this is one hop among several and it must not stop the
     # others. So the difference is said aloud rather than folded away:

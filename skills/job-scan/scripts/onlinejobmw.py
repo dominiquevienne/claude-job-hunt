@@ -110,6 +110,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import _gated
 import _robots                                                  # noqa: E402
 from _withheld import withheld_a_contact                        # noqa: E402
 
@@ -181,6 +182,7 @@ def fetch(url, first=False):
     try:
         p = subprocess.run([sys.executable, tool, url, "-o", tmp],
                            capture_output=True, text=True)
+        _gated.relay(p.stderr)
         if p.returncode != 0:
             err = (p.stderr or p.stdout).strip()
             # the STATUS is read from the record the tool writes, never parsed

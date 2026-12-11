@@ -1,20 +1,24 @@
 """The first silence, 403 or 429 stops the requests to a host, in the opener every adapter uses (#2327).
 
 The server is on this machine: the real opener is exercised, and nothing leaves."""
+import ast
 import contextlib
 import http.client
 import http.server
 import importlib.util
 import io
+import json
 import os
 import re
 import shutil
 import socket
 import ssl
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -29,6 +33,45 @@ import checked_run  # noqa: E402
 _spec = importlib.util.spec_from_file_location("_gated_alone", os.path.join(SCRIPTS, "_gated.py"))
 _gated = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_gated)
+
+
+CLIENTS = {"requests", "httpx", "aiohttp", "urllib3", "pycurl", "ftplib", "telnetlib", "http3", "websocket", "websockets"}
+SENDERS = {"urlopen", "urlretrieve", "build_opener", "install_opener", "OpenerDirector", "URLopener", "FancyURLopener", "HTTPConnection",
+           "HTTPSConnection", "create_connection", "open_connection"}
+
+
+def ways_past(source):
+    """The lines of a script that could send a request without the common opener, read in its syntax tree and not in its text."""
+    out, stopping = [], set()
+    tree = ast.parse(source)
+
+    def dotted(n):
+        return f"{dotted(n.value)}.{n.attr}" if isinstance(n, ast.Attribute) else n.id if isinstance(n, ast.Name) else "?"
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Call) and dotted(n.func) == "urllib.request.build_opener" and any(
+                isinstance(x, ast.Starred) and isinstance(x.value, ast.Call) and dotted(x.value.func) == "_gated.stop_handlers" for x in n.args):
+            stopping.add(id(n.func))
+    for n in ast.walk(tree):
+        why = None
+        if isinstance(n, ast.Import):
+            why = next((x.name for x in n.names if x.name.split(".")[0] in CLIENTS or (x.asname and x.name in ("urllib.request", "http.client", "socket"))), None)
+        elif isinstance(n, ast.ImportFrom):
+            names = {x.name for x in n.names}
+            if (n.module or "").split(".")[0] in CLIENTS or (n.module in ("urllib.request", "http.client", "socket", "_gated") and names & (SENDERS - {"urlopen"} | {"*", "socket"})) \
+                    or (n.module == "urllib.request" and "urlopen" in names) or (n.module == "urllib" and "request" in names) or (n.module == "http" and "client" in names):
+                why = f"from {n.module}"
+        elif isinstance(n, ast.Attribute):
+            name = dotted(n)
+            if n.attr in SENDERS and name != "_gated.urlopen" and id(n) not in stopping:
+                why = name
+            elif name in ("socket.socket", "os.system", "os.popen") or (name.startswith("_gated._") and "urlopen" in name):
+                why = name
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and n.value.split(".")[0] in CLIENTS | {"curl", "wget"}:
+            why = None if not any(isinstance(c, ast.Call) and any(n in ast.walk(x) for x in c.args) and re.search(
+                r"subprocess|import", dotted(c.func)) for c in ast.walk(tree)) else n.value
+        if why:
+            out.append((n.lineno, why))
+    return out
 
 
 class Host:
@@ -181,15 +224,36 @@ class TheFirstRefusalStopsTheHost(unittest.TestCase):
             o = urllib.request.build_opener(*_gated.stop_handlers())
             self.assertEqual((self.ask(h, "/cut/b", "/200/c", opener=o)[0], len(h.seen)), (["silence", "silence"], 2))
 
-    def test_no_script_builds_an_opener_without_the_stop(self):
-        bare = []
+    def test_no_script_sends_a_request_past_the_common_opener(self):
+        """What covers the lists that could not be replayed page by page (#2327): the stop stands in one opener, and nothing goes round it."""
+        past, read = {}, 0
         for f in sorted(os.listdir(SCRIPTS)):
-            if f.endswith(".py") and not f.startswith("_"):
+            if f.endswith(".py") and f != "_gated.py":
+                read += 1
                 with open(os.path.join(SCRIPTS, f), encoding="utf-8") as fh:
-                    s = fh.read()
-                if s.count("urllib.request.build_opener(") != s.count("*_gated.stop_handlers())") or re.search(r"= ?urllib\.request\.urlopen\(|with urllib\.request\.urlopen\(", s):
-                    bare.append(f)
-        self.assertEqual(bare, [])
+                    found = ways_past(fh.read())
+                if found:
+                    past[f] = found
+        self.assertGreater(read, 600)
+        self.assertEqual({f: [why for _, why in found] for f, found in past.items()}, {
+            "_robots.py": ["urllib.request.urlopen"],           # the rules file alone, before the first page, with its own three attempts
+            "stepstone.py": ["socket.create_connection"]})      # one connection that asks for nothing, to name a silence (#1143)
+
+    def test_each_way_past_the_opener_is_seen(self):
+        for code in ("import urllib.request\nr = urllib.request.urlopen(q)", "import urllib.request\ndef f(q): return urllib.request.urlopen(q)",
+                     "import urllib.request\nsend = urllib.request.urlopen", "from urllib.request import urlopen", "from urllib.request import Request, urlopen as u",
+                     "import urllib.request as r", "from urllib import request", "import urllib.request\nurllib.request.urlretrieve(u, p)",
+                     "import urllib.request\no = urllib.request.build_opener(H)", "import urllib.request\no = urllib.request.OpenerDirector()",
+                     "import http.client\nc = http.client.HTTPSConnection(h)", "from http.client import HTTPSConnection", "import socket\ns = socket.create_connection(a)",
+                     "import requests", "from httpx import get", "import os\nos.system(c)", "import subprocess\nsubprocess.run(['curl', u])",
+                     "import _gated\n_gated._urlopen(q)", "f = __import__('requests')", "import importlib\nimportlib.import_module('urllib3')"):
+            with self.subTest(code):
+                self.assertTrue(ways_past(code))
+        for code in ("import _gated\nr = _gated.urlopen(q)", "import urllib.request\nimport _gated\no = urllib.request.build_opener(N, *_gated.stop_handlers())",
+                     "import http.client\ntry: f()\nexcept http.client.IncompleteRead: pass", "import socket\ntry: f()\nexcept socket.timeout: pass",
+                     "import urllib.request\nq = urllib.request.Request(u)", "import _gated\no = _gated.gated_opener()", "x = 'curl'", "def urlopen_of(x): return x"):
+            with self.subTest(code):
+                self.assertEqual(ways_past(code), [])
 
     def test_a_refusal_behind_a_redirect_counts(self):
         with Host() as h:
@@ -278,6 +342,97 @@ print({said!r}.format(n=n), file=sys.stderr)
         code, err, report, entry, _ = self.through("/200/1", "/404/2", "/200/3")
         self.assertEqual((code, entry["verified"], "partial" in entry), (0, True, False))
         self.assertNotIn("IN PART", report)
+
+
+
+class StepstoneNamesASilence(unittest.TestCase):
+    """Its own retry and its one connection were written before the common stop: the fact observed must survive it."""
+
+    def got(self, failure, stopped):
+        m = importlib.import_module("stepstone")
+        sess, asked, probed, err, waits = m.Session("stepstone-de", delay=0), [], [], io.StringIO(), []
+
+        def urlopen(req, timeout=None):
+            asked.append(req.full_url)
+            raise urllib.error.URLError(failure if len(asked) == 1 else "not sent: this host did not answer an earlier request of this run")
+        patch = unittest.mock.patch
+        with patch.object(m, "_robots_gate", lambda *a: None), patch.object(m._gated, "urlopen", urlopen), patch.object(m._gated, "stopped", lambda h: stopped), \
+                patch.object(m, "connection_probe", lambda h: (probed.append(h), (True, None))[1]), patch.object(m.time, "sleep", waits.append), contextlib.redirect_stderr(err):
+            self.assertIsNone(sess.get("/jobs/python"))
+        return len(asked), probed, sess.unanswered, [w for w in waits if w >= 15], err.getvalue()
+
+    def test_a_silence_is_still_told_from_a_host_out_of_reach(self):
+        asked, probed, unanswered, waits, err = self.got(TimeoutError("timed out"), "no answer, asked twice")
+        self.assertEqual((asked, probed, unanswered, waits), (1, ["www.stepstone.de"], True, []))
+        self.assertIn("reads nothing back to us", err)
+
+    def test_a_refused_connection_is_named_and_not_probed(self):
+        asked, probed, unanswered, waits, err = self.got(ConnectionRefusedError("refused"), "no answer")
+        self.assertEqual((asked, probed, unanswered, waits), (1, [], False, []))
+        self.assertIn("the connection was refused", err)
+        self.assertNotIn("on the retry", err)
+
+    def test_a_body_cut_short_stops_no_host_and_is_asked_once_more(self):
+        self.assertEqual(self.got(ConnectionResetError("cut"), None)[0], 2)
+
+
+class ThroughAChildProcess(unittest.TestCase):
+    """A script that sends its requests through a child keeps the child's stderr: the line of a cut run must still reach the caller."""
+    LINE = "PARTIAL RUN — fake.example: HTTP 429 on https://fake.example/list?page=2. 0 later request(s)"
+
+    def ran(self, code, stdout=""):
+        return lambda *a, **k: subprocess.CompletedProcess(a, code, stdout, "[fake] one\n" + self.LINE + "\n")
+
+    def said(self, fn, code, stdout=""):
+        err = io.StringIO()
+        with unittest.mock.patch.object(subprocess, "run", self.ran(code, stdout)), contextlib.redirect_stderr(err):
+            out = fn()
+        return out, err.getvalue().splitlines()
+
+    def test_the_five_that_fetch_each_page_in_a_child_repeat_its_line(self):
+        for name in ("dom767", "jobtoday", "lesjeudis", "ntchito", "onlinejobmw"):
+            with self.subTest(name):
+                m = importlib.import_module(name)
+                with unittest.mock.patch.object(m, "gate", lambda url: None), unittest.mock.patch("time.sleep", lambda s: None):
+                    (body, _), err = self.said(lambda: m.fetch("https://fake.example/list?page=2"), 1)
+                self.assertIsNone(body)
+                self.assertEqual(err, [self.LINE])      # its own line, at the start: `checked_run.py` reads it there
+
+    def test_a_child_cut_short_that_exits_0_is_repeated_and_its_rows_are_kept(self):
+        child = importlib.import_module("_child")
+        out, err = self.said(lambda: child.run(["x"], self.fail, "fake"), 0, "{}\n")
+        self.assertEqual((out, err), ("{}\n", [self.LINE]))
+
+    def test_a_list_cut_on_its_second_page_by_a_child_exits_0_and_is_not_verified(self):
+        m = importlib.import_module("onlinejobmw")
+        pages = [[{"id": 1, "slug": m.JOB_SLUGS[0], "name": "Jobs", "count": 150}], [{"id": i, "job-category": [1]} for i in range(m.PER_PAGE)]]
+
+        def child(cmd, **k):
+            if pages:
+                with open(cmd[-1], "w", encoding="utf-8") as fh:
+                    json.dump(pages.pop(0), fh)
+                return subprocess.CompletedProcess(cmd, 0, "", "")
+            with open(cmd[-1] + ".provenance.json", "w", encoding="utf-8") as fh:
+                json.dump({"status": 429}, fh)
+            return subprocess.CompletedProcess(cmd, 6, "", self.LINE + "\n")
+        err, out = io.StringIO(), io.StringIO()
+        patch = unittest.mock.patch
+        with patch.object(m, "gate", lambda url: None), patch("time.sleep", lambda s: None), patch.object(subprocess, "run", child), \
+                patch.object(m, "row", lambda r, t: {"id": r["id"]}), patch.object(sys, "argv", ["onlinejobmw.py", "list"]), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            code = m.main()
+        self.assertEqual((code, len(out.getvalue().splitlines())), (0, m.PER_PAGE))
+        self.assertEqual(checked_run.partial(err.getvalue()), [self.LINE])
+
+    def test_every_script_that_runs_another_repeats_its_line(self):
+        text = {}
+        for n in os.listdir(SCRIPTS):
+            if n.endswith(".py"):
+                with open(os.path.join(SCRIPTS, n), encoding="utf-8") as fh:
+                    text[n] = fh.read()
+        runs = {n for n, s in text.items() if re.search(r"(?m)^[^#`\n]*subprocess\.(?:run|Popen|check_\w+)\(", s)}
+        self.assertGreaterEqual(len(runs), 8)
+        self.assertEqual({n for n in runs if "_gated.relay(" not in text[n]}, {"checked_run.py"})      # it passes the whole stderr on
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ generic failure would lose the one distinction the guard exists to draw.
 
 import subprocess
 
+import _gated
+
 __all__ = ["run"]
 
 # Codes whose meaning survives being passed upward. Everything else becomes
@@ -44,6 +46,7 @@ def run(cmd, die, tag, timeout=300, broken=2):
     except Exception as exc:  # noqa: BLE001 - report, never swallow
         die(f"could not run {tag}: {exc}", broken)
         raise                                   # unreachable; `die` exits
+    _gated.relay(r.stderr)      # a child cut short may still exit 0
     if r.returncode != 0:
         code = r.returncode if r.returncode in MEANINGFUL else broken
         die(f"{tag} exited {r.returncode}. **Its own message, which is the "

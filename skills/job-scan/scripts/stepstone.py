@@ -347,7 +347,9 @@ class Session:
             # No status code, and WHICH fact it was decides the reading.
             self.last = time.time()
             fact = transport_fact(exc)
-            if retry:
+            # After a silence the common opener has already asked twice, and it sends nothing more to this host (#2327): a
+            # retry from here would wait for nothing, and its failure would hide the fact observed.
+            if retry and not _gated.stopped(self.s["host"]):
                 note(f"{url}: no HTTP status, {FACTS[fact]} ({exc}) — one "
                      f"slow retry, then the sweep stops. This is never a "
                      f"retry loop.")
@@ -359,7 +361,7 @@ class Session:
                 self.unanswered = bool(ok)
                 note(silence_report(url, self.s["host"], ok, why))
             else:
-                note(f"{url}: no HTTP status on the retry either "
+                note(f"{url}: no HTTP status "
                      f"({FACTS[fact]}). What we read from this host stops "
                      f"here; what follows is INCOMPLETE.")
             return None
