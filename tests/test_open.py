@@ -3,6 +3,8 @@
 Mutated (`-B`, on a copy): `<` read as `<=` on the closing date -> the closing case; `>` read as `>=` on the age ->
 the age case; a future closing date no longer protecting an old advert -> the future case; `closed=True` ignored ->
 the word case; the test of `max_age` removed before the age -> the no-limit case."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import datetime
 import os
 import sys

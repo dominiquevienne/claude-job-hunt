@@ -1,6 +1,8 @@
 """The first silence, 403 or 429 stops the requests to a host, in the opener every adapter uses (#2327).
 
 The server is on this machine: the real opener is exercised, and nothing leaves."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import ast
 import contextlib
 import http.client

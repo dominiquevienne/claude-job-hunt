@@ -3,6 +3,8 @@
 One class per board. Every fixture is cut from a page read that day, with names, mailboxes and
 numbers replaced. Nothing here touches the network: each module's own fetch is replaced.
 """
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import contextlib
 import datetime
 import importlib.util

@@ -1,4 +1,6 @@
 """KirkkoRekry (#2130): the Finnish church's board, read by `kuntarekry.py --host kirkkorekry`."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

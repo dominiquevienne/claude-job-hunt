@@ -1,4 +1,6 @@
 """Closed adverts and old undated ones never leave as open (#2166, #2167). SYNTHETIC adverts in the live shapes; today is injected."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

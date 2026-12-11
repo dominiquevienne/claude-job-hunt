@@ -1,5 +1,7 @@
 """Hiredly (#2173): closed adverts stay in the sitemap, and the closing date decides."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

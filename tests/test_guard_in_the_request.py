@@ -2,6 +2,8 @@
 
 `ats.py` fetched join.com beside its own guarded `fetch`, so that provider was never asked about.
 The check is structural: it reads the source and runs nothing."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import ast
 import glob
 import os

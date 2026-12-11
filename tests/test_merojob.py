@@ -1,5 +1,7 @@
 """merojob.py: the list is the site's own, and what employers hide stays hidden. #2196."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import io

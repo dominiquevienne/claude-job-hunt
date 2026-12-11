@@ -1,4 +1,6 @@
 """`psc_zw.py`, Zimbabwe's Public Service Commission (#2031). No test here reaches the network."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

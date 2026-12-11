@@ -1,5 +1,7 @@
 """zentraljob.ch (#2199): an advert can be listed and gone."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

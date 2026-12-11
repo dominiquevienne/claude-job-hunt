@@ -1,5 +1,7 @@
 """krippenstellen.ch (#2204): the whole list, page after page, against the total the site states."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import io

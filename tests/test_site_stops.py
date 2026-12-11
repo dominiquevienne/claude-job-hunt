@@ -1,4 +1,6 @@
 """`_site.Site.get` sends nothing more once the host was silent, or answered 403 or 429 (#2291). No request leaves."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import importlib

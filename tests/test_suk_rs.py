@@ -1,4 +1,6 @@
 """SUK (#2190): Serbia's civil-service competitions, the table walked newest first."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

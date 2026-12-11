@@ -1,5 +1,7 @@
 """publicjobs.ch (#2198), and the rules `_adverts.py` holds for the boards read by sitemap."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

@@ -1,4 +1,6 @@
 """NSZ (#2187): Serbia's public employment service, the list walked page by page."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime

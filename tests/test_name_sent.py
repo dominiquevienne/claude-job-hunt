@@ -1,5 +1,7 @@
 """The request goes out under the name the rules open (#1965, the owner's Q41 of 2026-12-10)."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import http.server

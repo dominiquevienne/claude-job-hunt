@@ -70,6 +70,8 @@ used to leave it green.
 Run: `python3 -m unittest discover -s tests -v`
 """
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime
@@ -103,33 +105,11 @@ import _decode           # noqa: E402
 import _language          # noqa: E402
 
 
-# ---------------------------------------------------------------------------
-# THE SUITE NEVER LEAVES THE MACHINE — #282, 2026-09-13
-#
-# On the shared tree the suite took 32 min of wall for 4 s of CPU: every
-# adapter builds a `Pace` at import, `Pace` asked `_robots.verdict`, and the
-# verdict fetched the host's `robots.txt` — 57 hosts, three timeouts of 15,
-# 25 and 40 s each, two back-offs — so `import <adapter>` was a network
-# request and the suite measured the world instead of the code. `Pace` now
-# resolves lazily; this guard is what keeps the next one from shipping.
-#
-# Every name lookup and every connection to a host other than the loopback
-# raises `NetworkCut` AND is recorded against the running test; a test that
-# reached out is failed after it ran, even when the code it exercised
-# swallowed the raise — `_robots` turns an unreachable rules file into an
-# absence of rules (#283), silently. **The loud half is the record, not the
-# raise.** Tests allowed to leave the machine are listed by id below, and
-# the list is empty: an adapter is exercised on a stub of the envelope it
-# documents (`itjobs.py` is the model), never on the host.
-# ---------------------------------------------------------------------------
+# The suite never leaves the machine: `_offline.py`, imported first by every file of `tests/` (#282, #2356).
 import socket             # noqa: E402
 import urllib.request     # noqa: E402
+from _offline import NETWORK_ALLOWED_TESTS, NETWORK_ATTEMPTS, NetworkCut  # noqa: E402
 urllib_request_urlopen_original = urllib.request.urlopen
-
-NETWORK_ALLOWED_TESTS = frozenset()          # test ids that may leave the machine — none today
-NETWORK_ATTEMPTS = []                        # (test id, where) for every cut attempt
-_LOOPBACK = {"127.0.0.1", "::1", "localhost", "0.0.0.0", ""}
-_current_test = ["<no test running>"]
 
 
 def setUpModule():
@@ -140,62 +120,6 @@ def setUpModule():
     _refusal.stop = lambda *a, **k: None
 
 
-class NetworkCut(socket.gaierror):
-    """Raised in place of any lookup or connection that would leave the machine."""
-
-
-def _is_loopback(host):
-    h = (host or "").strip("[]").lower() if isinstance(host, str) else host
-    return h in _LOOPBACK or (isinstance(h, str) and h.startswith("127."))
-
-
-def _cut(where):
-    NETWORK_ATTEMPTS.append((_current_test[0], where))
-    if _current_test[0] in NETWORK_ALLOWED_TESTS:
-        return
-    raise NetworkCut(f"the suite does not leave the machine (#282): {where} during {_current_test[0]}")
-
-
-_real_getaddrinfo = socket.getaddrinfo
-_real_connect = socket.socket.connect
-
-
-def _guarded_getaddrinfo(host, port, *a, **k):
-    if not _is_loopback(host):
-        _cut(f"getaddrinfo({host!r}, {port!r})")
-    return _real_getaddrinfo(host, port, *a, **k)
-
-
-def _guarded_connect(self, address):
-    host = address[0] if isinstance(address, tuple) else address
-    if not _is_loopback(host):
-        _cut(f"connect({address!r})")
-    return _real_connect(self, address)
-
-
-socket.getaddrinfo = _guarded_getaddrinfo
-socket.socket.connect = _guarded_connect
-
-_real_run = unittest.TestCase.run
-
-
-def _run_and_check_the_network(self, result=None):
-    """Name the running test for the cut, and fail it afterwards if it reached out."""
-    _current_test[0] = self.id()
-    before = len(NETWORK_ATTEMPTS)
-    try:
-        return _real_run(self, result)
-    finally:
-        mine = [w for t, w in NETWORK_ATTEMPTS[before:] if t == self.id()]
-        _current_test[0] = "<no test running>"
-        if mine and self.id() not in NETWORK_ALLOWED_TESTS and result is not None:
-            msg = (f"{self.id()} tried to leave the machine {len(mine)} time(s) — first: {mine[0]}. "
-                   f"**A test that reaches the network measures the world, not the code**: stub the envelope "
-                   f"(#282), or name the test in NETWORK_ALLOWED_TESTS with the reason.")
-            result.addFailure(self, (AssertionError, AssertionError(msg), None))
-
-
-unittest.TestCase.run = _run_and_check_the_network
 import _ldjson            # noqa: E402
 import _locations         # noqa: E402
 import _match             # noqa: E402
@@ -1610,6 +1534,8 @@ def test_files_problems(folder):
             tree = ast.parse(source)
             cases = [n for n in tree.body if isinstance(n, ast.ClassDef)
                      and any(isinstance(f, ast.FunctionDef) and f.name.startswith("test") for f in n.body)]
+            if shown == "_offline.py" and not cases:
+                continue            # #2356: the network cut every test file imports; it holds no test, and it is the only helper
             if rel != "." or not fnmatch.fnmatch(name, "test*.py"):
                 out.append(f"{shown}: `discover -s tests` does not pick it up — name it `tests/test_<board>.py`")
                 continue
@@ -1649,6 +1575,15 @@ class EveryFileOfTestsIsInTheSuiteOnce(unittest.TestCase):
         here = os.path.dirname(os.path.abspath(__file__))
         self.assertIn("test_core.py", os.listdir(here))
         self.assertEqual(test_files_problems(here), [])
+
+    def test_the_network_cut_is_the_only_helper_and_holds_no_test(self):
+        helper = "import socket\n"
+        self.assertEqual(self._problems(test_alpha=self.GOOD, _offline=helper)[1], [])
+        for files in ({"_offline": self.GOOD}, {"_helper": helper}, {"_offline__in__sub": helper}):
+            with self.subTest(list(files)):
+                problems = self._problems(test_alpha=self.GOOD, **files)[1]
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn("does not pick it up", problems[0])
 
     def test_two_good_files_pass_and_discover_runs_both(self):
         folder, problems = self._problems(test_alpha=self.GOOD, test_beta=self.GOOD.replace("class A(", "class B("))

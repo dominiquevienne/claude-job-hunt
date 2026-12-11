@@ -1,5 +1,7 @@
 """Every new card says whether the publisher's terms were read, and no script stands behind terms that forbid it (#2273)."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import datetime
 import glob
 import os

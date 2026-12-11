@@ -1,4 +1,6 @@
 """Kazakhstan's civil-service portal (#2284). No request leaves: the answers have the shape read on 2026-12-10, with invented names."""
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime
