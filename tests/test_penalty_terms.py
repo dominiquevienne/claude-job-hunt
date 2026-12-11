@@ -109,6 +109,18 @@ class ThreeSitesWithAPenalty(_Penalty):
                 self.assertIn(owed, line)
 
 
+class ThisFileLeavesTheMachineForNothing(_Penalty):
+    """2026-12-11: run alone, without `test_core`'s cut, its first version read four hosts' rules."""
+    SCRIPT = "posao_hr.py"
+
+    def test_the_rules_reader_and_the_lookup_are_both_cut(self):
+        for ask in (lambda: _robots._fetch("example.invalid"), lambda: socket.getaddrinfo("example.invalid", 443)):
+            with self.assertRaisesRegex(AssertionError, "about to leave: .'example.invalid'"):
+                ask()
+        self.assertEqual(self.left, [("example.invalid",)] * 2)
+        self.left.clear()
+
+
 class PosaoHr(_Penalty):
     SCRIPT = "posao_hr.py"
     SUM = "A SUM OF MONEY IS SET: 5 000 euros from the user who collects adverts"

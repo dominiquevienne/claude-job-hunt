@@ -36,6 +36,12 @@ THE GROUPED WARNING, said once before a scan and when a board is enabled:
     python3 _refusal.py <board> …       the same for boards about to be enabled
 
 It makes no request. A board answered `true` or `false` is not asked about again.
+
+ONE ADVERT WHOSE ADDRESS THE USER GIVES (`/cover-letter <URL>`, #2310) is not a sweep, and no refusal stops it:
+
+    python3 _refusal.py --advert <URL>  one line when the publisher of that address refuses in words, nothing otherwise
+
+It is a notice. It asks nothing, reads no answer in config.yml, and exits 0 whether there is a line or not.
 """
 
 import ast
@@ -43,6 +49,7 @@ import glob
 import os
 import re
 import sys
+import urllib.parse
 
 from _cards import declarations
 from _override import board_value
@@ -192,7 +199,52 @@ def warning(rows):
            "`terms_acknowledged: false`: it stays off and is not asked about again. Either way the scan report says which boards were not read."])
 
 
+def bare(host):
+    return re.sub(r"^www\.", "", (host or "").strip().lower().rstrip("."))
+
+
+def of_address(url, boards=None):
+    """The refusal of the publisher of one address, or None. Every card's `hosts:` is searched, so that a site with its own card
+    and no refusal is never given its neighbour's; the longest host wins, then the card whose refusal names the path."""
+    parts = urllib.parse.urlsplit(url if "://" in url else "https://" + url)
+    asked, best, cards = bare(parts.hostname), 0, []
+    if "." not in asked:
+        raise ValueError(url)
+    for path in sorted(glob.glob(os.path.join(boards or BOARDS, "*.md"))):
+        with open(path, encoding="utf-8") as fh:
+            hosts = declarations(fh.read()).get("hosts", "")
+        for h in (bare(x) for x in hosts.split(",")):
+            if "." in h and (asked == h or asked.endswith("." + h)) and len(h) >= best:
+                cards, best = (cards if len(h) == best else []) + [os.path.basename(path)[:-3]], len(h)
+    known = declared(boards=boards) if cards else {}
+    rows = [r for r in (known.get(b) or read_as_forbidden(b, boards) for b in cards) if r]
+    at = bare(parts.netloc) + parts.path
+    return max(rows, key=lambda r: (at + "/").startswith(bare(r["host"]) + "/"), default=None)
+
+
+def notice(r):
+    """One line, and the reading goes on."""
+    return (f"NOTICE — {quoted(r)} You gave this address yourself, so this one advert is read as usual. The refusal stands, and what you "
+            f"do with it is your own responsibility. A scan of the whole site is another matter: shared/setup.md 5j.")
+
+
+def advert(argv):
+    if len(argv) != 1:
+        print("usage: _refusal.py --advert <URL>", file=sys.stderr)
+        return 1
+    try:
+        r = of_address(argv[0])
+    except ValueError:
+        print(f"ERROR: not an address: {argv[0]}. No notice could be looked up; this stops nothing.", file=sys.stderr)
+        return 1
+    if r:
+        print(notice(r))
+    return 0
+
+
 def main(argv):
+    if argv[:1] == ["--advert"]:
+        return advert(argv[1:])
     where = board_value("", "enabled")[1]
     if not argv and " in " not in where:
         print(f"ERROR: which boards are enabled is unknown: {where}", file=sys.stderr)

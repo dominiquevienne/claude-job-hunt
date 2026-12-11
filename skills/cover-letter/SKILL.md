@@ -198,6 +198,22 @@ makes this silent from then on. Write it only if they ask for it — no
 `declined:` key is invented, because the state already exists and `dormant.py`
 already reads it.
 
+**Before you read the page, look for a written refusal. It never stops the
+reading** (the owner's decision of 2026-12-11, #2310):
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT:-.}/skills/job-scan/scripts/_refusal.py" --advert "<URL>"
+```
+
+It sends no request. **No output: say nothing.** One line: the publisher forbids
+automated access in writing. Give it to the user as one short notice, in their
+language, with the site's own sentence, its address, its date and, when the
+clause sets one, the sum of money — then **read the advert straight away**. No
+question, no wait, no line to write in `config.yml`. When the line says the
+sentence is on the card, take it from that card. An error from this command is
+said in one clause and stops nothing either. The rule of `shared/setup.md` §5j
+is about sweeping a board, not about one advert whose address the user gives.
+
 Then, in both cases: WebFetch the URL and extract **company**, **role**,
 **location**, **language of the ad**, key **responsibilities**, **required
 skills**, and any **must-haves**. LinkedIn URLs may 301 to a country host — if

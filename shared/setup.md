@@ -1508,6 +1508,13 @@ report of each scan.
 allows AI crawlers or one of our two names in words; a `robots.txt` that merely forbids
 nothing does not count (`shared/reading-terms.md`, `permitted-in-writing`).
 
+**One advert whose address the user gives is not a sweep** (the owner's decision of
+2026-12-11, #2310). `/cover-letter <URL>` gives one short notice with the site's own
+sentence, then reads the advert: the notice never stops the reading, asks nothing, and
+needs no `terms_acknowledged`. `python3 "$S/_refusal.py" --advert "<URL>"` prints it, or
+prints nothing when no card states a refusal for that site. The board itself stays off
+until the user writes its line.
+
 **What 5j is not:** a way past a site's challenge (it is never defeated and nobody
 is asked to defeat it; a browser route stays one), a licence to be expensive, or a reading of
 `robots.txt` — a `Disallow` in the rules is 5h's matter and is honoured by
