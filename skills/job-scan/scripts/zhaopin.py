@@ -56,6 +56,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _zero import empty_first_page
 import _gated  # #1607
+import _refusal  # #2273
 
 HOST = "www.zhaopin.com"
 BASE = "https://www.zhaopin.com"
@@ -72,6 +73,16 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer"), "sweep": ("search",)}
 
 
+REFUSED = {"board": "zhaopin", "host": "www.zhaopin.com", "by": "terms", "clause": "«特别提示»",
+           "says": "“非法获取”是指采用包括但不限于“蜘蛛”(spider)程序、爬虫程序、拟人程序、自动化脚本、数据挖掘工具等非真"
+                   "实用户操作的手段",
+           "means": "«unlawfully obtaining» means using spider programs, crawlers, programs that imitate a person, automated "
+                    "scripts, data mining tools and other means not operated by a real user",
+           "held": "its terms also forbid using any of its content with an artificial intelligence, deployment "
+                   "of a model included, and the owner has not settled that clause",
+           "at": "https://rd6.zhaopin.com/aboutus/legal/service", "read": "2026-12-11"}
+
+
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -82,6 +93,7 @@ def note(msg):
 
 
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

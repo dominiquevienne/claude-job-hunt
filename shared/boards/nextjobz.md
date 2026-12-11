@@ -5,6 +5,7 @@
 <!-- hosts: nextjobz.com.bd -->
 <!-- script: none -->
 <!-- countries: BD -->
+<!-- terms-read: forbids-automation · https://nextjobz.com.bd/terms-of-use · 2026-12-11 -->
 <!-- content: measured · **the home page states «1,521 Live Jobs»; `sitemap-job-details.xml` holds 1 440 adverts, `lastmod` from 2026-08-24 to 2026-12-10; `/jobs` (200, 08:13:08 UTC) carries none in its HTML** · 2026-12-10 -->
 <!-- witness: the site's 1 521 against the sitemap's 1 440; the difference is not explained · 2026-12-10 -->
 

@@ -5,6 +5,7 @@
 <!-- hosts: www.kaarobar.net -->
 <!-- script: kaarobar.py -->
 <!-- countries: AF -->
+<!-- terms-read: no-clause · https://www.kaarobar.net/our-policy · 2026-12-11 -->
 <!-- content: measured · **`kaarobar.py list`, 2026-12-09 19:37:51–19:38:22Z, exit 0: 16 pages read as the pager wrote them, 0 unread; 232 distinct adverts, 0 repeated; set aside 3 past their close date and 1 with an unreadable one («2505-08-27»); 228 emitted, newest id 20044.** Earlier measurement (#1995): `/` 200, 162 844 B, 16:10:11Z, Claude-User, no challenge marker · 2026-12-09 -->
 <!-- witness: none — the site states no total · 2026-12-09 -->
 
@@ -34,3 +35,9 @@ are on both**, and 92 employer slugs are shared. Neither board writes the other'
 differ (Kaarobar's around 20 000, Wazifaha's around 33 000), so **no record carries `same_as`**:
 an advert on both boards is emitted by each. Whether the two share an operator was not
 established.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the whole text.
+
+The terms forbid illegal use, false adverts and interfering with the site. Nothing on copying or on robots.

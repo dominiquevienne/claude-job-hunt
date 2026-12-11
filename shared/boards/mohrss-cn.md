@@ -45,3 +45,8 @@ own id.
 **Exit codes.** 2: the first page in error or without its JSON (read twice, ten seconds apart).
 6: a later page failed, brought nothing new, or had no form to the next one; or a row could not be
 read. The rows read are printed. 7/8: the rules refuse or cannot be read.
+
+## The terms of use have not been read
+
+Not read (2026-12-11, #2273): the page «网站声明» that the site links is on `www.cjob.gov.cn`, a name that did not resolve on
+the only attempt. Not read is not forbidden.

@@ -5,6 +5,7 @@
 <!-- hosts: job.nc -->
 <!-- script: jobnc.py -->
 <!-- countries: NC -->
+<!-- terms-read: personal-use · https://job.nc/conditions-dutilisation · 2026-12-11 -->
 <!-- content: measured · **`jobnc.py jobs` read 98 distinct offers on pages 0–9, the last page the pager declares, 2026-12-07 23:44:32–23:46:05Z, at the host's `Crawl-delay: 10`.** Earlier the same day: **`https://job.nc/` 200 ×2 (49 476 B, md5 5b3d5c07c6c8 identical), nginx, «Job.nc – Trouvez un emploi en Nouvelle Calédonie». `https://job.nc/offres` 200 ×2 (46 245 B, md5 0d1bd5fba924 identical): 10 distinct `/offres/<slug>` links and a pager reaching `page=9`. Rules 90 lines (the page had counted 32 Allow, 36 Disallow), `/offres` open, `Crawl-delay: 10` honoured (reads 13 s apart)** · 2026-12-07 -->
 <!-- witness: none — no total stated · 2026-12-07 -->
 **Found by the New Caledonia search of #1381 (a country never searched) — the
@@ -29,3 +30,11 @@ GET https://job.nc/offres              200 ×2 — 10 offers, pager to 9
 
 **Each row's identifier is its slug** (`/offres/chef-de-rang`), the only one the board shows; it is the ledger key. The teaser (the advert's first line) is free text and goes through the e-mail and telephone scrub (six digits and more, the New Caledonian length; dates kept).
 
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the whole text.
+
+> «une autorisation de visualisation de son contenu à titre personnel et privé, à l'exclusion de toute visualisation ou diffusion publique»
+
+In English: permission to view the content personally and privately, with no public showing or distribution. Any other use
+needs prior written agreement. No robot is named. **The reading applied:** one person, their own search, nothing published.

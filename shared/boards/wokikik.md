@@ -5,6 +5,7 @@
 <!-- hosts: wokikik.com, www.wokikik.com -->
 <!-- script: wokikik.py -->
 <!-- countries: VU -->
+<!-- terms-read: none-found · https://wokikik.com/ · 2026-12-10 -->
 <!-- content: measured · **`wokikik.py list` read `/`, `/?page=2`, `/?page=3`, `/?page=4` on 2026-12-09 04:24:47–04:24:54 UTC: 91 cards, 91 distinct ads, then no «Next jobs» link** — title, organisation, url, `closes` and `via` on 91 of 91; closing 2026-12-09 → 2027-01-08; by source DP 24, VW 16, LinkPS 9, advert 1, wokikik 41; contacts withheld on 0 · 2026-12-09 -->
 <!-- witness: the walk to the page with no «Next jobs» link (page 4) — the site states no total; filter counts overlap and are not one · 2026-12-09 -->
 

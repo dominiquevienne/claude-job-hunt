@@ -5,6 +5,7 @@
 <!-- hosts: job.taiwanjobs.gov.tw -->
 <!-- script: taiwanjobs.py -->
 <!-- countries: TW -->
+<!-- terms-read: no-clause · https://www.wda.gov.tw/cp.aspx?n=158 · 2026-12-11 -->
 <!-- content: measured · **`taiwanjobs.py list` on 2026-12-08 18:21–18:40 UTC: 1 000 distinct rows of the 1 000 `totalRowsAll` states, in 6 windows (20 repeats: the list moved under the walk)** — title, employer, city and district, positions, pay and date on all 1 000; a declared sample: a window at `startAt` 1 000 or 5 000 is empty with `totalRowsAll` 0, so 1 000 is a cap of the service, not the market · 2026-12-08 -->
 <!-- witness: the service's `totalRowsAll` (1 000), compared with the rows read — equal on 2026-12-08 · 2026-12-08 -->
 
@@ -33,3 +34,13 @@ with ASCII boundaries (Python's `\w` holds every CJK character, and the number w
 glued to the name) and without `/` (a date separator in Taiwan: with it, 116 of the
 117 matches on the day's titles were dates). `withheld_fields` and `contacts_withheld`
 say so on the record concerned.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+> «以無償、非專屬，得再授權之方式提供公眾使用，使用者得不限時間及地域，重製、改作、編輯、公開傳輸或為其他方式之利用»
+
+In English: the ministry's agency offers the material of its sites to the public free of charge, for any time and place,
+to be copied, adapted, edited or transmitted. Two limits: name the source, and follow the personal data act for personal
+data. No robot is named. The page is the open data statement that the board's own footer links.

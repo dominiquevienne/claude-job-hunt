@@ -5,6 +5,7 @@
 <!-- hosts: jobaat.com -->
 <!-- script: none -->
 <!-- countries: LY -->
+<!-- terms-read: none-found · https://jobaat.com/ · 2026-12-11 -->
 <!-- content: indeterminate · **`https://jobaat.com/ly/sitemaps.xml` 200 (390 B, md5 a9ff8656846a) then 503 (468 B) a second later: the index lists `/ly/sitemaps/pages.xml`, `categories.xml`, `cities.xml` and no posts member. Rules open for this path. The country page had read no posts file for Libya on 2026-09-04. Same host as the Djibouti instance, card jobaat-dj, issue #1539** · 2026-12-07 -->
 <!-- witness: the index's own members · 2026-12-07 -->
 **Found by the Libya search of #1377 (a country never searched) — the hosts

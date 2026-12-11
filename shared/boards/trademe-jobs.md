@@ -5,6 +5,7 @@
 <!-- hosts: www.trademe.co.nz -->
 <!-- script: trademe_jobs.py -->
 <!-- countries: NZ -->
+<!-- terms-read: forbids-automation · https://help.trademe.co.nz/hc/en-us/articles/360007001532-Trade-Me-site-terms-and-conditions · 2026-12-10 -->
 <!-- content: measured · **whole walk, 2026-12-09 15:44–21:46Z: 7 062 distinct open adverts read of 7 293 stated, posted 2026-11 to 2026-12, 758 dead links, ended by a reset connection. Default sample of 40 lists, 2026-12-10: 556 emitted of 7 406 stated, 3 lists unread (network).** First reading: **`/a/jobs` (200 ×2, 533 023 / 533 006 B, 2026-12-09 14:49:02–14:49:06 UTC, Claude-User): «We have 7,293 jobs across New Zealand», one list per category; `/a/jobs/accounting` (200, 761 301 B, 14:49:36Z): «Showing 44 results», 22 distinct `…/listing/<id>` on page 1, pager `?page=2` written by the page — **refused to us under `*` (`/a/*page=`), not fetched**; no challenge marker** · 2026-12-10 -->
 <!-- witness: the landing page's own «We have N jobs across New Zealand», printed beside the distinct adverts read · 2026-12-10 -->
 <!-- terms: forbids-automation · § 3.3 · 2026-12-10 -->

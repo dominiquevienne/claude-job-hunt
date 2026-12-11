@@ -126,6 +126,19 @@ def on_card(board, src):
     return r
 
 
+def read_as_forbidden(board, boards=None):
+    """The refusal of a card that only records it as `terms-read: forbids-automation · <address> · <date>`, or None (#2273).
+    It carries no section to quote, so it sends the reader to the card; it closes the tab all the same."""
+    with open(os.path.join(boards or BOARDS, board + ".md"), encoding="utf-8") as fh:
+        d = declarations(fh.read())
+    m = re.match(r"forbids-automation\b(?:\s*·\s*(\S+))?(?:\s*·\s*(20\d\d-\d\d-\d\d))?", d.get("terms-read", ""))
+    if not m:
+        return None
+    return {"board": board, "host": (d.get("hosts") or board).split(",")[0].strip(), "by": "terms", "clause": "quoted on its card",
+            "read": m.group(2) or "on a date the card does not give", "says": f"(the sentence is on the card, shared/boards/{board}.md)",
+            "at": m.group(1) or f"shared/boards/{board}.md"}
+
+
 def declared(folder=None, boards=None):
     """`{card: its refusal}` over every adapter of the directory, read from the source, nothing imported, then over the cards
     that state one no adapter declares: the boards read in a tab."""

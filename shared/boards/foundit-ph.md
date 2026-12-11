@@ -5,6 +5,7 @@
 <!-- hosts: www.foundit.com.ph, foundit.com.ph -->
 <!-- script: founditgulf.py -->
 <!-- countries: PH SG MY -->
+<!-- terms-read: forbids-automation · https://www.foundit.com.ph/info/terms-of-use · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (703 B — a hand-written group naming `GPTBot`, `ClaudeBot`, `CCBot`, `Bytespider`, `Meta-ExternalAgent`, `Google-Extended` with `Allow: /` and `Disallow: /jobs/`, `/search/`; `Claude-User` under `*`; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: the sitemap index (37 children) and its 2 active-jobs files hold 42 504 `<loc>`, 42 504 distinct ids — PH 40 491, SG 78, MY 57 by the slug, 1 552 without a place in it; today's file lists 1 031 and 23 of them are NOT among the active — the adapter says so; a `JobPosting` JSON-LD on 10 of 10 sampled, `addressCountry: PH` on all ten · 2026-09-13 10:52 UTC -->
 <!-- witness: today's sitemap against the active ones — «today's sitemap lists 1 031 and 23 of them are NOT among the 42 504 active — the two files disagree; the active count may be short» on 2026-09-13 10:52 UTC; the root's «100,000+ Jobs in Philippines» printed as a slogan, never compared -->
 <!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->

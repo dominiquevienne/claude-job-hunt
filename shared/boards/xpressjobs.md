@@ -7,6 +7,7 @@
 <!-- host-forms: xpress.jobs -->
 <!-- host-forms-basis: read — `xpressjobs.py:BASE`, a single literal; no tenant and no second host · 2026-09-08 -->
 <!-- countries: LK -->
+<!-- terms-read: forbids-automation · https://xpress.jobs/termsconditions · 2026-12-10 -->
 <!-- hosts-source: `xpressjobs.lk` named on Sri Lanka's country page 2026-09-02; it redirects, and the guard reports the rules as read from `xpress.jobs` · 2026-09-08 -->
 <!-- content: measured · **2 761 distinct advertisements** read over 219 pages of `/api/jobs/searchJobs` on 2026-09-08. The board's own `recordCount` says **4 364**, and that figure counts ROW SLOTS: the pager served exactly 4 364 of them and **1 603 were repeats**. The two agree on slots and neither counts the board · 2026-09-08 -->
 <!-- witness: `recordCount`, the board's own field, carried on every row — but it attests SLOTS and not advertisements, and this card says so rather than quoting it as a total · 2026-09-08 -->

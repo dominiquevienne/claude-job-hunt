@@ -7,6 +7,7 @@
 <!-- host-forms: www.gulftalent.com -->
 <!-- host-forms-basis: read — `gulftalent.py:BASE`, a single literal; every address the site writes carries `www.` (listing rows, ItemList, JobPosting `url`) · 2026-09-13 -->
 <!-- countries: AE SA QA KW BH OM -->
+<!-- terms-read: forbids-automation · https://www.gulftalent.com/terms · 2026-12-10 -->
 <!-- content: measured · **15 681 emitted over 628 pages of 25 and the site states «15,681 Jobs found» — equal**, the pager closing under the reader at 628 (page 629 carried no new row) — `gulftalent.py list` for the UAE edition, 15:01–15:22 UTC; the panel's cached `job_count` said 15 680, one apart, printed beside it and not corrected; the morning's tab had the pager at 627 × 25 · 2026-09-13 -->
 <!-- witness: the pager closing under the reader — «page M+1 answered 404, pager closes at M» printed at the end of every full walk — beside the page's two own figures, the visible «N Jobs found» and the panel's `job_count`, which differed by one on the day (15 681 / 15 680 at 14:57 UTC) and are both printed, neither corrected · 2026-09-13 -->
 <!-- terms: forbids-automation · «Terms» · 2026-12-10 -->

@@ -3,6 +3,7 @@
 <!-- verified: 2026-12-10 -->
 <!-- hosts: musaned.com.sa, ajeer.qiwa.sa -->
 <!-- countries: SA -->
+<!-- terms-read: personal-use · https://ajeer.qiwa.sa/landing/ar/terms · 2026-12-11 -->
 
 Both permit reading — `ajeer.qiwa.sa` publishes `User-agent: *` with a bare
 `Disallow:`, and `musaned.com.sa` serves markup for its `robots.txt`, so no
@@ -51,3 +52,14 @@ the assessment stops there rather than at an authentication wall — which
 matters, because "it needs a login" invites someone to make one. **This
 repository does not create accounts**, and here it does not need to: there is
 nothing behind the login that is a job advertisement.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the paragraphs that forbid or limit something, not every line.
+
+The terms of Ajeer, one of the platforms of this card:
+
+> «يحق لك طباعة نسخة واحدة وتحميل أجزاء/اقتباسات من محتوى الموقع لاستخدامك الشخصي»
+
+In English: you may print one copy and download parts of the site's content for your personal use. No robot is named. The
+other platform of this card was not read.

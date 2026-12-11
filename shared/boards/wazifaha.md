@@ -5,6 +5,7 @@
 <!-- hosts: www.wazifaha.org -->
 <!-- script: wazifaha.py -->
 <!-- countries: AF -->
+<!-- terms-read: no-clause · https://www.wazifaha.org/our-policy · 2026-12-11 -->
 <!-- route: http · 272 · 2026-09-23 -->
 <!-- content: measured · **272 emitted over 16 pages of 18 against the «Showing 272 active jobs» the list states — they agree, and 272 = 15 × 18 + 2 with the last page carrying 2, tested before a line was written**. `/jobs/` 200 ×2 (168 540 B), 18 cards; `?page=16` 200 (112 438 B) 2 cards; **`?page=17` 200 with the SAME two ids — the site clamps, so a walk that stops on an empty page never terminates**; one advert 200 (95 175 B) with a labelled grid (contract, salary «Competitive», closing date, gender). 118 employers, Kabul 138, Multi Locations 39, Nangarhar 22; 71 adverts state a number of vacancies; **177 of the 272 cards print a gender, never carried (#183)**; 56 employer names are the site's own truncation. Rules open and certain, no Crawl-delay. Exercised 2026-09-23: `jobs --country-code AF` → **272 emitted, they agree, 0 contact leak** · 2026-09-23 -->
 <!-- witness: the list's own «Showing 272 active jobs» AND the pager's largest page read on page 1, checked against the rows and against the last page's fill on every unfiltered run · 2026-09-23 -->
@@ -95,3 +96,10 @@ salaries; here it was never given the chance.
 digits, `contacts_withheld` on every record, **0 leaks measured on the 272**. The
 advert pages are read only with `--details` — 272 requests is a choice, not a
 default — and `/accounts/`, `/login`, `/top-up` are refused before the gate.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the whole page, «Privacy Policy & Terms», was searched.
+
+It is a privacy policy. It holds no rule on copying and names no robot; artificial intelligence appears only for the
+CVs the site itself analyses.

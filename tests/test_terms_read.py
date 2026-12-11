@@ -38,6 +38,9 @@ def complaint(name, text, excused):
         datetime.date.fromisoformat(m.group(3))
     except ValueError:
         return f"{name}: `terms-read:` carries a date that does not exist: {m.group(3)}"
+    if m.group(1) == "forbids-automation" and "terms" not in d and not d.get("route", "none").startswith("none") and not _cards.card_script(text):
+        return (f"{name}: its terms forbid automated access and it has a route, so it owes a `terms:` line and the section «Refused in "
+                f"writing by the publisher»: without them the user is never asked (shared/setup.md 5j).")
     if _cards.card_script(text) and not d.get("route", "").startswith("none"):
         if m.group(1) == "forbids-automation" and "terms" not in d:
             return f"{name}: its terms forbid automated access and it ships a script. Withdraw it; only the owner opens it (`terms:`)."
@@ -87,6 +90,10 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
         forbids, unread = "forbids-automation · https://a.example/terms · 2026-12-10", "unreadable · https://a.example/terms · 2026-12-10"
         self.assertIn("Withdraw it", complaint("a.md", card(forbids), {"a.md"}))
         self.assertIn("never read", complaint("a.md", card(unread), set()))
+        tab = "<!-- route: browser · 12 · 2026-12-10 -->\n"
+        self.assertIn("owes a `terms:` line", complaint("a.md", card(forbids, script="none", more=tab), {"a.md"}))
+        self.assertIsNone(complaint("a.md", card(forbids, script="none", more=tab + "<!-- terms: forbids-automation · § 4 · 2026-12-10 -->\n"), set()))
+        self.assertIsNone(complaint("a.md", card(forbids, script="none"), set()))                     # no route: the tab check is enough
         self.assertIsNone(complaint("a.md", card("no-clause · https://a.example/terms · 2026-12-10"), set()))
         self.assertIsNone(complaint("a.md", card("competing-use · https://a.example/terms · 2026-12-10"), set()))
         self.assertIsNone(complaint("a.md", card(forbids, more="<!-- terms: forbids-automation · clause 4 · 2026-12-10 -->\n"), set()))

@@ -5,6 +5,7 @@
 <!-- hosts: vanuatuwok.vu -->
 <!-- script: vanuatuwok.py -->
 <!-- countries: VU -->
+<!-- terms-read: none-found · https://vanuatuwok.vu/ · 2026-12-10 -->
 <!-- content: measured · **`vanuatuwok.py list` on 2026-12-09 04:39:21 UTC: `/jobs` then `/jobs/page/2/`, no page 3 linked — 28 distinct entries (4 featured), 3 of them calls for quotations or expressions of interest marked `tender`** — title, company, location, type and posting date on 28 of 28, closing date on 27 (one card has no «days left»); posted 2026-07-14 → 2026-12-04, closing up to 2027-01-14; contacts withheld on 0 · 2026-12-09 -->
 <!-- content: measured · **against Wok i Kik's run of 04:24:47 UTC (`wokikik.md`): 16 of the 28 are there as «Open VW», 12 are not** · 2026-12-09 -->
 <!-- witness: the walk to the page with no next link; the board states no total · 2026-12-09 -->

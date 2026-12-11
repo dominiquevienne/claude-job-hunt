@@ -5,6 +5,7 @@
 <!-- hosts: diesel.elcat.kg -->
 <!-- script: diesel_elcat.py -->
 <!-- countries: KG -->
+<!-- terms-read: no-clause · https://diesel.elcat.kg/index.php?app=forums&module=extras&section=boardrules · 2026-12-11 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1557): `/index.php?showforum=243` («Вакансии - Diesel Forum», 200, 348 091 B) lists 40 topics a page sorted by last post and states «Страница 1 из 23»; its pager links `…&prune_day=100&sort_by=Z-A&sort_key=last_post&topicfilter=all&page=N` (topics with a post in the last 100 days). `diesel_elcat.py list`, 00:21–00:29 UTC: 23 of 23 pages, 886 distinct topics, created 2013-06-03 → 2026-12-06; title, creation date, replies (`UserComments` meta) and views on all 886. Posters write their phone into the title: on 46 a run of ≥ 9 digits was cut, a salary range («30000-50000 сом.») kept; 6 messenger handles cut. The author (a member's name) is never emitted, no topic is opened, the forum's session id is dropped from every address. Rules 2 060 B: `showforum` open, `Crawl-delay: 22` honoured** · 2026-12-08 -->
 <!-- witness: the pages walked against the last page stated («Страница 1 из N»), and the distinct topic ids; repeats met during the walk are counted · 2026-12-08 -->
 **Found by the Kyrgyzstan search of #1375 (a country never searched) — the
@@ -26,3 +27,10 @@ A forum, not a board: each topic is a post, and an adapter reads topics.
 bring a live offer back up. On 2026-12-10, 730 topics were set aside at 60 days; the 2 pinned topics
 are the section's rules, counted and never emitted. An advert past its closing date is counted and
 never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the rules of the forum were searched, then the matching points read.
+
+They govern what members write. Point 34 forbids excessive use of answers written by artificial intelligence in the
+discussions; nothing is said of reading or copying by a program.

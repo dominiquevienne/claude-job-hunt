@@ -5,6 +5,7 @@
 <!-- hosts: domeskilltests.lk, dme.lk, www.dome.gov.lk, dome.gov.lk -->
 <!-- script: dme_lk.py -->
 <!-- countries: LK -->
+<!-- terms-read: none-found · https://dme.lk/ · 2026-12-08 -->
 <!-- content: measured · **`dme_lk.py list` on 2026-12-08 18:47:57 UTC: 42 vacancies** — title, employer, district, category, deadline and link on all 42; the table states no total and has no pager · 2026-12-08 -->
 <!-- witness: none — the table states no total and the portal no figure; the 42 are compared with nothing · 2026-12-08 -->
 

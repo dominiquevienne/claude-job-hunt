@@ -9,8 +9,24 @@
 <!-- content: measured · **262 distinct advertisement addresses** over the 11 pages of `/job-vacancies-search-ghana?page=0…10` (10 × 25 + 12; `?page=11` empty), read from a connected browser tab, **and the page states «262 Job ads found» — equal**; a first walk that started at `?page=1` found 237 and reported «25 short» — the pager is zero-based and `?page=1` is the SECOND page · 2026-09-12 -->
 <!-- witness: the page's own «262 Job ads found», read on every page of the walk and printed beside the distinct count («262 emitted, site states 262 — equal»); the 25 the first walk missed were page 0 · 2026-09-12 -->
 <!-- route: browser · 262 · 2026-09-12 -->
+<!-- terms: forbids-automation · § 3 «Conduct Rules» · 2026-12-10 -->
 
-**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:33Z: «Not to use bots or alike». No script is shipped, and no request goes to this host (#2273).
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3 «Conduct Rules»:
+
+> «Not to use bots or alike»
+
+<https://www.ghanajob.com/terms-conditions-use>, read 2026-12-10.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.ghanajob.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab ghanajob`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Ghana's AfricaWork board — the same managed rules template, the same
 25-byte refusal to the declared client, the same Cloudflare front as its

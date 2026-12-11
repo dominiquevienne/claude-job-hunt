@@ -5,6 +5,7 @@
 <!-- hosts: www.nodeflair.com, nodeflair.com -->
 <!-- script: none -->
 <!-- countries: SG -->
+<!-- terms-read: unreadable · https://www.nodeflair.com/ · 2026-12-11 -->
 <!-- content: measured · **«10,000+ jobs» stated by the page and `total_listings_count: 10000` by its own API** (`/api/v2/jobs?page=1` from the tab — 12 listings a page with `job_path`, `position`, `title`, `salary_min/max`, `currency`, `remuneration_frequency`, `tech_stacks`): a cap, not a count — the site says «10,000+» and the API says exactly 10 000; an aggregator over Asian job sites and career pages, Singapore first; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own `total_listings_count` beside its own «10,000+» — the two agree that the figure is a ceiling; no page states the count above it · 2026-09-13 -->
 <!-- route: browser · 10000 · 2026-09-13 -->
@@ -78,3 +79,7 @@ response — the second read parsed the text with a pattern instead.*
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Not an AfricaWork host**; the 25-byte refusal is the provider default shared with every static host of #233 — **the body says who fronts the site, not who runs it.** The root redirects `www.` to `nodeflair.com` and the bare host answers the same 25 bytes; Singapore's tech board, one of the 61.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). In a tab the home page had not loaded when the only attempt was given up. Not read is not forbidden: they are to be read before any script.

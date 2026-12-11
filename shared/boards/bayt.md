@@ -3,11 +3,30 @@
 <!-- verified: 2026-12-10 -->
 <!-- hosts: www.bayt.com -->
 <!-- countries: AE SA EG JO LB KW QA BH OM MA DZ LY IQ IN EH -->
+<!-- terms-read: forbids-automation · https://www.bayt.com/en/pages/terms/ · 2026-12-11 -->
 <!-- content: measured · **three instances exercised in a real tab on 2026-12-10, no challenge shown: Iraq «465 jobs found», 30 cards, pager to 16 (07:31:42 UTC); India «38.8K jobs found», 30 cards, pager to 333 (07:31:45 UTC); Laâyoune «1 jobs found», 1 card (07:26:59 UTC)** — first pages only, the walks not made · 2026-12-10 -->
 <!-- content: measured · **Libya, exercised 2026-12-08 14:56:10 UTC in a real browser tab: `/en/libya/jobs/` served directly (200, no redirect, no interstitial, no widget — bound 0), «Jobs in Libya (Dec 2026)», «120 jobs found», 30 `/en/libya/jobs/<slug>-<id>/` cards on page 1 and a pager to page 4 (4 × 30 = 120, consistent)** — one page read, the walk not made · 2026-12-08 -->
 <!-- content: measured · **the UAE listing states three figures and the card names them**: «13.6K jobs found» in the listing header, «8378 jobs openings» in its prose, and a pager to 333 pages of 30 (≤ 9 990) — read from a connected browser tab at 12:51 UTC, 30 `/en/uae/jobs/<slug>-<id>/` cards and a JSON-LD ItemList on the page; the declared client gets a 403 of 5 695 B whose md5 moves between two reads (a challenge page, family 3), which the tab passed with nothing to click · 2026-09-13 -->
 <!-- witness: three figures the site states about one listing, none equal to another — the header's 13.6K, the prose's 8 378, the pager's 333 × 30; the card carries all three rather than choosing · 2026-09-13 -->
 <!-- route: browser · 13600 · 2026-09-13 -->
+<!-- terms: forbids-automation · § 6.5.10 · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 6.5.10:
+
+> «Using or attempting to use any engine, software, tool, agent or other device or mechanism (including without limitation browsers, spiders, robots, avatars or intelligent agents) to navigate or search the Website»
+
+<https://www.bayt.com/en/pages/terms/>, read 2026-12-11 in a tab.
+
+Scope: one text for the whole site, so every country and every address of this card is off; it excepts only the search tools the site itself offers, and § 7.6.2 says scraping and automated harvesting are watched for.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.bayt.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab bayt`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **DZ added 2026-09-20 (#770):** `https://www.bayt.com/en/algeria/jobs/` read in a connected tab at 12:3x UTC (the clock read 12:31 after the tab) — served without a challenge, its own heading «311 jobs found» for Algeria. The client's route is unchanged (a Cloudflare challenge, 2026-09-13); the browser route now counts Algeria among the countries the board publishes for.
 

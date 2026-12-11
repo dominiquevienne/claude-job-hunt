@@ -5,6 +5,7 @@
 <!-- hosts: www.nepalyp.com -->
 <!-- script: nepalyp.py -->
 <!-- countries: NP -->
+<!-- terms-read: forbids-automation · https://www.nepalyp.com/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **`nepalyp.py list`, 2026-12-09 21:13:42–21:13:45Z, exit 0: 2 pages by rel="next", 0 unread; 40 distinct, 0 repeated, 0 unread cards; 30 set aside as older than 60 days; by poster account, all read: Kantipurjob.com 40 (1 account); 10 emitted, the page states «We found 40 job offers».** Earlier measurement (#2019, ab): `/jobs` 200, 21 206 B, 17:37:16Z; `/jobs/all` 200, 36 651 B, 17:38:08Z; Claude-User, no challenge · 2026-12-09 -->
 <!-- witness: the board's own «We found 40 job offers» — equal · 2026-12-09 -->
 <!-- terms: forbids-automation · the list of what users must not do · 2026-12-10 -->

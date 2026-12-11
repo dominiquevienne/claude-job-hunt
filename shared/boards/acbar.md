@@ -5,6 +5,7 @@
 <!-- hosts: www.acbar.org -->
 <!-- script: acbar.py -->
 <!-- countries: AF -->
+<!-- terms-read: none-found · https://www.acbar.org/ · 2026-12-10 -->
 <!-- content: measured · **the board walked by the declared client, 2026-09-22 09:2x–09:5x UTC, the guard on the exact path: `/en/jobs` 200 (84 972 B, md5 6ae74824df7a) states **«268 jobs found»** and carries 20 `div.job-card` a page — the advert's address `/en/jobs/details/<id>/<slug>`, its title, the employer, the contract type, the province, a RELATIVE age («34 minutes ago», kept as written: a relative age is not a date) and the closing date — with a `?page=N` pager read from its own links. **268 read over 14 pages, 268 stated, they agree**; 123 employers, 25 provinces, 255 Full Time and 13 Part Time, every post carrying a closing date. An advert (`/en/jobs/details/145755/haul-truck-operator`, 200, 96 600 B) carries ten information rows and four blocks (About the Company, Job Summary, Job Requirements, Submission Guideline) — **including `Gender: Male` and `Nationality: Afghan`, read so they can be dropped by name**. Exercised: `jobs --country-code AF` → **268 emitted, «they agree» said**; `ad --url …` → «does NOT carry: gender, nationality» · 2026-09-22 -->
 <!-- witness: the board's own «268 jobs found», printed beside the count read on every run · 2026-09-22 -->
 <!-- route: http · 268 · 2026-09-22 -->

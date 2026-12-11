@@ -9,8 +9,26 @@
 <!-- content: measured · **73 distinct advertisement addresses** over `/recherche-jobs-burkina-faso?page=0…` (25 + 25 + 23; the next page empty), read from a connected browser tab, **against «73 Offres d'emploi trouvées» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «73 Offres d'emploi trouvées», read on every page of the walk and printed beside the distinct count («73 emitted, site states 73 — equal») · 2026-09-13 -->
 <!-- route: browser · 73 · 2026-09-13 -->
+<!-- terms: forbids-automation · «Code de bonne conduite» · 2026-12-10 -->
 
-**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:53Z: «ne pas recourir à l'utilisation de logiciels robot ou similaires». No script is shipped, and no request goes to this host (#2273).
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Code de bonne conduite»:
+
+> «ne pas recourir à l’utilisation de logiciels robot ou similaires»
+
+In English: not to resort to robot software or the like.
+
+<https://www.emploiburkina.com/conditions-generales-utilisation>, read 2026-12-10.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.emploiburkina.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab emploiburkina`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Measured 2026-09-12 at 11:18:58Z UTC for #233, lot 4 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

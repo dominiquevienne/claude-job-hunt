@@ -5,6 +5,7 @@
 <!-- hosts: www.myanmarjoblink.com -->
 <!-- script: myanmarjoblink.py -->
 <!-- countries: MM -->
+<!-- terms-read: forbids-automation · https://www.myanmarjoblink.com/terms-services · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`) and writes NO Crawl-delay (2 s are ours); it declares no sitemap and `/sitemap.xml` answers 404, so there is no published enumerator and the list is walked; `/find-jobs` 200, 159 415 B, **15 distinct adverts**, the pager naming 2 3 4 5 6 and **27**; server-rendered throughout — no `__NEXT_DATA__`, no `JobPosting`; the list carries title, reference, employer, salary, place, date and an excerpt, so no advert page need be fetched** · 2026-09-25 -->
 <!-- witness: 15 adverts on page 1 against a bound of 27 named by the pager — the board sits in [391, 405] if every page holds 15, and the last page's count pins it · 2026-09-25 -->

@@ -404,7 +404,7 @@ def tab(card, log=None, now=None, err=None, boards=None):
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", card or "") or not os.path.exists(os.path.join(boards or BOARDS, card + ".md")):
         err.write(f"TAB {card}: own_defect (exit {code('own_defect')}) — no card shared/boards/{card}.md: open nothing.\n")
         return code("own_defect")
-    r = _refusal.declared(boards=boards).get(card)
+    r = _refusal.declared(boards=boards).get(card) or _refusal.read_as_forbidden(card, boards)
     if not r:
         err.write(f"TAB {card}: may be opened — its card states no written refusal of automated access.\n")
         return 0

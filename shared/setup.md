@@ -1407,6 +1407,30 @@ address and its date are on the card):
 | `pngjobseek.md` | § 2.6 |
 | `myjobs-ge.md` | article 19 |
 | `liepin.md` | § 4.4 |
+| `quebec-fonction-publique.md` | the conditions of use |
+| `workinnonprofits.md` | the list of what the user agrees not to do, o) |
+| `emploiburkina.md` | «Code de bonne conduite» |
+| `emploi-ma.md` | «Code de bonne conduite» |
+| `namijob.md` | § 3 «Conduct Rules» |
+| `southsudanjob.md` | § 3 «Conduct Rules» |
+| `liberiawork.md` | § 3 «Conduct Rules» |
+| `ghanajob.md` | § 3 «Conduct Rules» |
+| `alljobs.md` | § 4 and § 5, with a penalty of 1 000 shekels for each breach; held |
+| `bayt.md` | § 6.5.10 |
+| `bossjob-ph.md` | the security clause, (iii) |
+| `sierraleonejob.md` | § 3 «Conduct Rules» |
+| `malawijob.md` | § 3 «Conduct Rules» |
+| `algeriejob.md` | «Code de bonne conduite» |
+| `emploisenegal.md` | «Code de bonne conduite» |
+| `emploiguinee.md` | «Code de bonne conduite» |
+| `emploibenin.md` | «Code de bonne conduite» |
+| `emploi-tg.md` | «Code de bonne conduite» |
+| `emploi-ga.md` | «Code de bonne conduite» |
+| `emploi-ci.md` | «Code de bonne conduite» |
+| `emploi-cd.md` | «Code de bonne conduite» |
+| `emploi-cm.md` | «Code de bonne conduite» |
+| `zhaopin.md` | «特别提示»; held |
+| `zhipin.md` | articles 4, 7.5 and 7.7 |
 | `dubizzle.md` | «Restrictions» |
 | `bumeran.md` | § 1.5.1 |
 | `superjob.md` | «Лицензиат не вправе» |

@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `merojob.py:BASE` and `:JOBS` are literals; the index is served by the apex and every child by `sg.`, so BOTH are declared · 2026-09-07 -->
 <!-- script: merojob.py -->
 <!-- countries: NP -->
+<!-- terms-read: forbids-automation · https://merojob.com/terms-and-conditions · 2026-12-10 -->
 <!-- content: measured · 379 advertisements read from the site's own list, which states 379, 0 duplicates, on 2026-12-10; before that, on 2026-09-07, 239 advertisements in `sitemap-job_post-1.xml.gz`, raw 239 / distinct 239, 0 duplicates, 0 under `/etender/`; a sample spread over the file keeps 4 of 5 on `validThrough` · 2026-12-10 -->
 <!-- witness: `count` of the site's own job list, 379 on 2026-12-10 -->
 <!-- terms: forbids-automation · the limits of the licence · 2026-12-10 -->

@@ -5,6 +5,7 @@
 <!-- hosts: lmi.molsw.gov.la, www.lmi.molsw.gov.la -->
 <!-- script: none -->
 <!-- countries: LA -->
+<!-- terms-read: unreadable · https://lmi.molsw.gov.la/ · 2026-12-11 -->
 <!-- content: indeterminate · **2 names, both from the link targets of Open Development Mekong (2019): `lmi.molsw.gov.la` and `www.lmi.molsw.gov.la` — `nodename nor servname provided` on `/robots.txt`, one attempt each, 2026-12-09 04:09:16 UTC; the 2024 site's address found in 0 of 4 sources read** — no rules, no page, no count · 2026-12-09 -->
 <!-- witness: none — neither name resolves · 2026-12-09 -->
 
@@ -22,3 +23,7 @@ Ministry on 14 August 2024 with the ILO-China Partnership Programme, without an 
 hosting company's two pages fail certificate verification and were not read; the UN press
 release read concerns something else. **No address is composed.** The card waits for a source
 that names it. Until then Laos is read by `myworldla.py` and CVConnect (`cvconnect-la.md`).
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). In a tab the home page did not load on the only attempt. Not read is not forbidden: they are to be read before any script.

@@ -5,6 +5,7 @@
 <!-- hosts: www.careerlink.vn, careerlink.vn -->
 <!-- script: none -->
 <!-- countries: VN -->
+<!-- terms-read: personal-use · https://www.careerlink.vn/thoa-thuan-su-dung · 2026-12-11 -->
 <!-- content: measured · rules read twice and certain (1 148 B, `ClaudeBot` named and refused, `*` open — the written refusal #233 recorded on 2026-09-11 is this file, and it does not name `Claude-User`; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200 at the root (126 549 B, nginx, twice, same size) but at `/vieclam/tim-kiem-viec-lam` a **200 of 26 218 then 25 522 B carrying a Cloudflare Turnstile** (`challenges.cloudflare.com/turnstile/v0/api.js`, `cf-turnstile`, a «recaptcha-loading» spinner, «Phiên làm việc của bạn đã hết hạn») and 0 advertisement links: the listing is behind a challenge that the status code does not show · 2026-09-13 -->
 <!-- witness: the site's own «32300 việc làm» on `/vieclam/list`, read from a connected tab (no challenge shown, 2026-09-14 10:36–10:38 UTC) — 50 cards a page, `?page=2 … 646`: 646 × 50 = 32 300, equal to the statement; nothing is served to the declared client (the Cloudflare challenge, never defeated) · 2026-09-14 -->
 <!-- route: browser · 32300 · 2026-09-14 -->
@@ -62,3 +63,14 @@ from the `/tim-viec-lam/<slug>/<id>` tail, the card's employer, city and
 update age, the ad page for the rest. No script: the declared client is
 challenged (#404).
 
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header, in a tab: the words for robots, collection, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+§ 3 forbids
+
+> «sao chép, sửa đổi, phân phối, khai thác thương mại khi chưa có sự đồng ý bằng văn bản của CareerLink»
+
+In English: copying, changing, distributing and commercial use without CareerLink's written agreement. Files offered for
+download are for personal, non-commercial use. Among the forbidden acts, § 5 names mass posting and collecting the
+personal information of other users. No robot is named. **The reading applied:** it restricts what is kept and published.

@@ -5,9 +5,30 @@
 <!-- hosts: www.emploibenin.com, emploibenin.com -->
 <!-- script: none -->
 <!-- countries: BJ -->
+<!-- terms-read: forbids-automation · https://www.emploibenin.com/conditions-generales-utilisation · 2026-12-11 -->
 <!-- content: measured · **177 distinct advertisement addresses** over `/recherche-jobs-benin?page=0…` (7 × 25 + 2; the next page empty), read from a connected browser tab, **against «177 Offres d'emploi trouvées» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 11th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «177 Offres d'emploi trouvées», read on every page and printed beside the distinct count («177 emitted, site states 177 — equal»); the declared client's 25-byte 403 on the same path, the family's vendor default · 2026-09-13 -->
 <!-- route: browser · 177 · 2026-09-13 -->
+<!-- terms: forbids-automation · «Code de bonne conduite» · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Code de bonne conduite»:
+
+> «ne pas recourir à l’utilisation de logiciels robot ou similaires»
+
+In English: not to resort to robot software or the like.
+
+<https://www.emploibenin.com/conditions-generales-utilisation>, read 2026-12-11 in a tab.
+
+Scope: the sentence is in the rules a registered candidate accepts; the text does not say whether it binds a reader without an account, so it is read strictly.
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.emploibenin.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab emploibenin`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Measured 2026-09-11 at 22:10:39Z UTC for #233, lot 1 — a measurement of the
 transport, not a decision about the host.** Every fetch under the declared

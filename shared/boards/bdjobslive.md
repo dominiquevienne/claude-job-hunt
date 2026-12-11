@@ -5,6 +5,7 @@
 <!-- hosts: www.bdjobslive.com -->
 <!-- script: none -->
 <!-- countries: BD -->
+<!-- terms-read: forbids-automation · https://www.bdjobslive.com/cms/Terms-Conditions · 2026-12-11 -->
 <!-- content: measured · **the home page states «598 Live Jobs»; `sitemap-jobs.xml` holds 603 adverts, `lastmod` from 2026-11-02 to 2026-12-10; `/bdjobs-circular` (200, 08:13:07 UTC) gives 34, of which 33 are in the sitemap** · 2026-12-10 -->
 <!-- witness: the site's 598 against the sitemap's 603 · 2026-12-10 -->
 

@@ -7,6 +7,7 @@
 <!-- host-forms: www.jobberman.com, www.jobberman.com.gh, www.brightermonday.co.ke, www.brightermonday.co.ug -->
 <!-- host-forms-basis: read — `jobberman.py:HOSTS`, four literals; every address the four sites write carries `www.` (the sitemaps' `<loc>`, the cards' links, the canonical) · 2026-12-10 -->
 <!-- countries: NG GH KE UG -->
+<!-- terms-read: forbids-automation · https://www.jobberman.com/terms · 2026-12-10 -->
 <!-- content: measured · **Nigeria: 4 150 distinct advertisement ids over 27 category sitemap files and «4,194 Jobs Found» stated by the listing — 44 apart; Uganda: 757 in the files and «1,025 Jobs Found» — 268 apart; Kenya: «1,895 Jobs Found» (the files not walked, the index of 27 read)**; `jobberman.py sitemap` 17:55–17:56 UTC, `recent --pages 2` 32 emitted of 4 194 with the walk ending at page 10 by the rules; the rules identical on the three hosts but four lines (`*` refuses `/job/`, `/api/` and every facet query, and allows `page=2…10` by name); the cards carry a currency and a range with no period; the advertisement page carries no JobPosting · 2026-09-13 -->
 <!-- witness: the listing's own «N Jobs Found», read on every page of `recent` and once by `sitemap` and printed beside the distinct count («4 150 in the sitemap, the listing states 4 194 «Jobs Found» — 44 more in the listing»); the walk of the listing never claims the whole — the rules end it at page 10 and the note says so · 2026-09-13 -->
 <!-- terms: forbids-automation · § 22 · 2026-12-10 -->

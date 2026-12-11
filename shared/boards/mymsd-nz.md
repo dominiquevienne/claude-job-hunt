@@ -5,6 +5,7 @@
 <!-- hosts: new.my.msd.govt.nz -->
 <!-- script: none -->
 <!-- countries: NZ -->
+<!-- terms-read: no-clause · https://new.my.msd.govt.nz/en/jobs/legals.html · 2026-12-11 -->
 <!-- content: measured · **72 distinct adverts of the category «Building & Trades», a declared sample, in a real tab on 2026-12-10 at 07:30:48 UTC: the category link of `/en/jobs.html` opens the results, «Showing 12 jobs», and «Load more jobs» clicked 5 times gives 24, 36, 48, 60 and 72 distinct `/en/jobs/vacancy/<id>` links; more were still offered.** No sign-in, no challenge shown; no total is stated · 2026-12-10 -->
 <!-- witness: none — «Showing N jobs» counts what is displayed, not what exists · 2026-12-10 -->
 <!-- route: browser · 72 · 2026-12-10 -->
@@ -28,3 +29,10 @@ our client on 2026-12-08, it answered 403. **The owner decided on 2026-12-10 (Q3
 the page sends its own requests.** Our client does not imitate the page's headers and sends no POST.
 
 **Never:** a sign-in, an application, a contact.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the page was searched, then the copyright statement read.
+
+Crown copyright, licensed for re-use under Creative Commons Attribution 3.0 New Zealand unless an item says otherwise:
+copying and adapting are allowed with attribution. No robot is named. The board is still read in a tab only.
