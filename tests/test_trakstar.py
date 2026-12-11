@@ -1,5 +1,7 @@
 """Trakstar Hire (#2348): one employer's feed set against the total its page states. Nothing here reaches the network."""
 
+import _offline  # noqa: F401 — first: no test leaves the machine
+
 import argparse
 import contextlib
 import datetime
