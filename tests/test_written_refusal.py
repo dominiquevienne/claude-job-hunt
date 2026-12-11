@@ -105,15 +105,6 @@ class OffUntilTheUserWritesTheLineAndUnchangedAfter(_Keyed):
             self.assertIn(needed, err)
         self.assertNotIn(_refusal.STOPPED, err)
 
-    def test_a_board_held_stays_off_whatever_the_user_wrote(self):
-        for value in (None, "true"):
-            self.key(value)
-            code, err = self.ask(dict(R, held="the owner has not settled its clause on AI"))
-            self.assertEqual(code, 7)
-            self.assertIn("stays off whatever config.yml says: the owner has not settled its clause on AI", err)
-            self.assertIn(_refusal.STOPPED, err)
-            self.assertNotIn("It runs once you write", err)
-
     def test_a_comment_of_the_rules_file_is_called_that(self):
         _code, err = self.ask(dict(R, by="robots-comment"))
         self.assertIn("a comment of its robots.txt", err)
@@ -152,10 +143,6 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
             with self.subTest(stem):
                 _refusal._said.clear()
                 _got, err, reached = self.run_it(stem, [checked_sweep(stem)] + OWED.get(stem, []))
-                if r.get("held"):
-                    self.assertEqual((_got, reached), (7, []), err[-400:])
-                    self.assertIn(r["held"], err)
-                    continue
                 self.assertEqual(reached[:1], ["rules"], f"the rules file is asked before anything else: {err[-400:]}")
                 self.assertIn(_refusal.CROSSED, err)
                 self.assertIn(r["says"], err)
@@ -282,7 +269,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
             card = re.sub(r"\s+", " ", re.sub(r"^> ?", "", fh.read(), flags=re.M))
         self.assertIn(f"<!-- script: {stem}.py", card, "`board` is the name of the card, the one `boards:` uses")
         self.assertIn("## Refused in writing by the publisher", card)
-        for k in ("says", "at", "read") + (("note",) if "note" in r else ()):
+        for k in ("says", "at", "read") + tuple(k for k in ("note", "penalty") if k in r):
             self.assertIn(re.sub(r"\s+", " ", r[k]), card, k)
         self.assertIn(f"boards.{board}.terms_acknowledged", card)
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
@@ -334,18 +321,6 @@ class OneWarningForAllOfThemAndNothingTicked(unittest.TestCase):
         for needed in ("d.example refuses", "«Keine Roboter.»", "https://d.example/terms", "read 2026-12-10", "refusal stands", "own responsibility",
                        "automation too", "None is chosen in advance", "no answer means off", "terms_acknowledged: true", "terms_acknowledged: false"):
             self.assertIn(needed, out)
-
-    def test_a_board_held_is_named_and_not_offered(self):
-        self.refused["a"]["held"] = "not settled"
-        out = self.said()[1]
-        self.assertIn("nothing to choose yet", out)
-        self.assertIn("`a` stays off whatever the answer: not settled", out)
-        self.assertNotIn("Which of these", out)
-        self.conf["d"]["enabled"] = "true"
-        out = self.said()[1]
-        self.assertIn("**1 board(s) are off", out)
-        self.assertEqual(re.findall(r"(?m)^- `(\w+)`:", out), ["d"])
-        self.assertIn("`a` stays off whatever the answer: not settled", out)
 
     def test_one_publisher_of_several_boards_is_quoted_once(self):
         self.conf["d"]["enabled"] = "true"
@@ -424,7 +399,7 @@ Scope: narrow.
 
 > «another sentence»
 
-Held: not of this section.
+Penalty: not of this section.
 """
 
 
@@ -453,6 +428,7 @@ class NoTabIsOpenedOnABoardThatRefusesInWords(_Keyed):
                        "Scope: narrow", "boards.t-board.terms_acknowledged: true", "open no tab"):
             self.assertIn(needed, err)
         self.assertNotIn("another sentence", err)
+        self.assertNotIn("SUM OF MONEY", err)
         self.assertEqual((len(log), log[0]["verified"], log[0]["class"], log[0]["exit"]), (1, False, None, 9))
         rows = checked_run.disclaimers(self.log, "2026-01-01", "stopped")
         self.assertEqual([r[0] for r in rows], ["t-board.browser"])

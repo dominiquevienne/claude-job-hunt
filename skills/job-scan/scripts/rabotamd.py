@@ -84,7 +84,6 @@ REFUSED = {"board": "rabota-md", "host": "www.rabota.md", "by": "terms", "clause
                    "from Rabota.md by bots, parsers, scripts, crawlers, artificial intelligence systems or other software "
                    "or technical means, in breach of point 2.11 of these terms, is forbidden",
            "note": "the clause names AI systems, and letter b) forbids feeding them with data collected this way",
-           "held": "its terms also forbid feeding AI systems with the data, and the owner has not settled that clause",
            "at": "https://www.rabota.md/ro/rules", "read": "2026-12-10"}
 
 

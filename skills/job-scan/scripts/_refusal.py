@@ -21,8 +21,9 @@ it reads as it always did. A script that serves such a board declares the clause
 `checked_run.py` keeps both sentences and its `disclaimers` command gives them to the scan report.
 `<board>` is the card's name, the one `boards:` uses. An adapter that serves several cards adds
 `"boards": {"<host>": "<card>"}` and passes the host it asks; `"words": {"<host>": {"says": …, "at": …}}` when
-a host writes its own sentence, so that the stop and the warning both quote that one. `"held": "<why>"` keeps a board off
-whatever the user writes, while a question about its terms is open with the owner. `override_robots` is not this key: it is
+a host writes its own sentence, so that the stop and the warning both quote that one. `"penalty": "<the sum, and for what>"`
+is owed when the clause sets a sum of money: both sentences then say it, and that the user is the one who would owe it. No key
+keeps a board off whatever the user writes: that was decided on 2026-12-11 (#2350). `override_robots` is not this key: it is
 for a `Disallow` that a machine reads (§5h).
 
 A BOARD READ IN A BROWSER TAB HAS NO SCRIPT to declare anything: its card does (#2315), by its header line
@@ -35,6 +36,12 @@ THE GROUPED WARNING, said once before a scan and when a board is enabled:
     python3 _refusal.py <board> …       the same for boards about to be enabled
 
 It makes no request. A board answered `true` or `false` is not asked about again.
+
+ONE ADVERT WHOSE ADDRESS THE USER GIVES (`/cover-letter <URL>`, #2310) is not a sweep, and no refusal stops it:
+
+    python3 _refusal.py --advert <URL>  one line when the publisher of that address refuses in words, nothing otherwise
+
+It is a notice. It asks nothing, reads no answer in config.yml, and exits 0 whether there is a line or not.
 """
 
 import ast
@@ -42,6 +49,7 @@ import glob
 import os
 import re
 import sys
+import urllib.parse
 
 from _cards import declarations
 from _override import board_value
@@ -69,6 +77,7 @@ def quoted(r):
     place = WHERE[r["by"]] + (f", {r['clause']}" if r["by"] == "terms" else "")
     means = f" (in English: {r['means']})" if r.get("means") else ""
     note = f" Scope: {r['note']}." if r.get("note") else ""
+    note += f" A SUM OF MONEY IS SET: {r['penalty']}. The user is the one who would owe it." if r.get("penalty") else ""
     return f"{r['host']} refuses automated access in {place}: «{r['says']}»{means} — {r['at']}, read {r['read']}.{note}"
 
 
@@ -81,9 +90,6 @@ def answer(r):
     """`(True when the board may be read, the one line to say)`; nothing is printed, nothing is sent."""
     board = r["board"]
     on, where = acknowledged(board)
-    if r.get("held"):
-        return False, (f"[{board}] {STOPPED} — {quoted(r)} No request was made. This is not a zero: the board was not read. It stays off "
-                       f"whatever config.yml says: {r['held']}. See shared/setup.md 5j")
     if on:
         return True, (f"[{board}] {CROSSED} — {quoted(r)} You wrote {where}, so this run reads the board in your name. {STANDS}. "
                       f"To stop: remove that line. See shared/setup.md 5j")
@@ -120,7 +126,7 @@ def on_card(board, src):
          "by": "robots-comment" if "robots.txt" in m.group(1) else "terms", "clause": m.group(1), "read": m.group(2),
          "says": part(r"^> «(.*?)»$") or f"(the sentence is on the card, shared/boards/{board}.md)",
          "at": part(r"^<(https?://[^>\s]+)>, read ") or f"shared/boards/{board}.md"}
-    for key, motif in (("means", r"^In English: (.*?)\.$"), ("note", r"^Scope: (.*?)\.$"), ("held", r"^Held: (.*?)\.$")):
+    for key, motif in (("means", r"^In English: (.*?)\.$"), ("note", r"^Scope: (.*?)\.$"), ("penalty", r"^Penalty: (.*?)\.$")):
         if part(motif):
             r[key] = part(motif)
     return r
@@ -184,21 +190,61 @@ def by_publisher(rows):
 
 def warning(rows):
     """ONE message for all of them, nothing ticked."""
-    held, rows = [r for r in rows if r.get("held")], [r for r in rows if not r.get("held")]
-    kept = [f"- `{r['board']}` stays off whatever the answer: {r['held']}. {quoted(r)}" for r in held]
-    if not rows:
-        return "\n".join(["**Off, and nothing to choose yet: the publisher refuses automated access in writing.**", ""] + kept)
     return "\n".join(
         [f"**{len(rows)} board(s) are off, because their publisher refuses automated access in writing. Nothing was requested from them.**", ""]
         + [f"- {names}: {quoted(r)}" for names, r in by_publisher(rows)]
         + ["", f"{STANDS}.", "",
            "Which of these does the user keep? None is chosen in advance, and no answer means off. For each one they name, "
            "`terms_acknowledged: true` under that board in config.yml: it is then read as before. For each one they refuse, "
-           "`terms_acknowledged: false`: it stays off and is not asked about again. Either way the scan report says which boards were not read."]
-        + ([""] + kept if kept else []))
+           "`terms_acknowledged: false`: it stays off and is not asked about again. Either way the scan report says which boards were not read."])
+
+
+def bare(host):
+    return re.sub(r"^www\.", "", (host or "").strip().lower().rstrip("."))
+
+
+def of_address(url, boards=None):
+    """The refusal of the publisher of one address, or None. Every card's `hosts:` is searched, so that a site with its own card
+    and no refusal is never given its neighbour's; the longest host wins, then the card whose refusal names the path."""
+    parts = urllib.parse.urlsplit(url if "://" in url else "https://" + url)
+    asked, best, cards = bare(parts.hostname), 0, []
+    if "." not in asked:
+        raise ValueError(url)
+    for path in sorted(glob.glob(os.path.join(boards or BOARDS, "*.md"))):
+        with open(path, encoding="utf-8") as fh:
+            hosts = declarations(fh.read()).get("hosts", "")
+        for h in (bare(x) for x in hosts.split(",")):
+            if "." in h and (asked == h or asked.endswith("." + h)) and len(h) >= best:
+                cards, best = (cards if len(h) == best else []) + [os.path.basename(path)[:-3]], len(h)
+    known = declared(boards=boards) if cards else {}
+    rows = [r for r in (known.get(b) or read_as_forbidden(b, boards) for b in cards) if r]
+    at = bare(parts.netloc) + parts.path
+    return max(rows, key=lambda r: (at + "/").startswith(bare(r["host"]) + "/"), default=None)
+
+
+def notice(r):
+    """One line, and the reading goes on."""
+    return (f"NOTICE — {quoted(r)} You gave this address yourself, so this one advert is read as usual. The refusal stands, and what you "
+            f"do with it is your own responsibility. A scan of the whole site is another matter: shared/setup.md 5j.")
+
+
+def advert(argv):
+    if len(argv) != 1:
+        print("usage: _refusal.py --advert <URL>", file=sys.stderr)
+        return 1
+    try:
+        r = of_address(argv[0])
+    except ValueError:
+        print(f"ERROR: not an address: {argv[0]}. No notice could be looked up; this stops nothing.", file=sys.stderr)
+        return 1
+    if r:
+        print(notice(r))
+    return 0
 
 
 def main(argv):
+    if argv[:1] == ["--advert"]:
+        return advert(argv[1:])
     where = board_value("", "enabled")[1]
     if not argv and " in " not in where:
         print(f"ERROR: which boards are enabled is unknown: {where}", file=sys.stderr)

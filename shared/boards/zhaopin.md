@@ -25,13 +25,12 @@ intelligence: «尤其禁止将平台任何信息内容用于包括但不限于�
 (training, development, testing, optimisation, iteration, fine-tuning and deployment of models). The agreement, in force
 since 2026-07-15, says it binds visitors without an account too. It was searched in a tab, not read line by line.
 
-Held: its terms also forbid using any of its content with an artificial intelligence, deployment of a model included, and the owner has not settled that clause.
+Scope: the same paragraph forbids using any of its content with an artificial intelligence, deployment of a model included.
 
-**Off by default, and held.** The clause on artificial intelligence waits for the owner's decision, so even the line
-`boards.zhaopin.terms_acknowledged: true` in the user's `config.yml` does not open this board for now (`shared/setup.md` 5j):
-`zhaopin.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the scan report names the board
-as not read, with the clause. What follows was
-measured before the sentence was found (#2273).
+**Off by default.** Until the user writes `boards.zhaopin.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `zhaopin.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. A clause about artificial intelligence follows the same rule as any
+other written refusal (#2350). What follows was measured before the sentence was found (#2273).
 
 ## What was measured
 

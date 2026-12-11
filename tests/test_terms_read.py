@@ -14,7 +14,7 @@ import _cards  # noqa: E402
 BOARDS = os.path.join(ROOT, "shared", "boards")
 BACKLOG = os.path.join(ROOT, "tests", "terms-backlog.txt")
 FROZEN = 1009                    # names on 2026-12-10; only ever lowered
-RESULTS = ("forbids-automation", "competing-use", "personal-use", "no-clause", "none-found", "unreadable")
+RESULTS = ("forbids-automation", "competing-use", "permitted-in-writing", "personal-use", "no-clause", "none-found", "unreadable")
 LINE = re.compile(r"(" + "|".join(RESULTS) + r") · (https?://\S+) · (20\d\d-\d\d-\d\d)")
 
 
@@ -38,6 +38,9 @@ def complaint(name, text, excused):
         datetime.date.fromisoformat(m.group(3))
     except ValueError:
         return f"{name}: `terms-read:` carries a date that does not exist: {m.group(3)}"
+    if m.group(1) == "permitted-in-writing" and not re.search(r"(?m)^Allowed in writing: «[^»]*(?:AI|ClaudeBot|Claude-User)[^»]*»$", text):
+        return (f"{name}: `permitted-in-writing` owes the line `Allowed in writing: «…»` with the publisher's own words for AI crawlers, "
+                f"ClaudeBot or Claude-User. Rules that merely forbid nothing are not a permission (shared/reading-terms.md).")
     if m.group(1) == "forbids-automation" and "terms" not in d and not d.get("route", "none").startswith("none") and not _cards.card_script(text):
         return (f"{name}: its terms forbid automated access and it has a route, so it owes a `terms:` line and the section «Refused in "
                 f"writing by the publisher»: without them the user is never asked (shared/setup.md 5j).")
@@ -54,6 +57,15 @@ def card(terms=None, script="x.py", more=""):
 
 
 class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
+    def test_the_more_permissive_text_counts_only_when_it_names_ai_or_us(self):
+        """#2350: an open `robots.txt` is not a permission, or no clause would ever close a board."""
+        line = "permitted-in-writing · https://a.example/terms · 2026-12-10"
+        for more, ok in (("", False), ("\nAllowed in writing: «User-agent: * Allow: /»\n", False),
+                         ("\nAllowed in writing: «AI crawlers - ALLOWED»\n", True), ("\nAllowed in writing: «ClaudeBot may read»\n", True)):
+            with self.subTest(more):
+                said = complaint("a.md", card(line, more=more), set())
+                self.assertIsNone(said) if ok else self.assertIn("Allowed in writing", said)
+
     def test_every_card_records_it_or_is_older_than_the_rule(self):
         excused, bad, n = set(backlog()), [], 0
         for path in sorted(glob.glob(os.path.join(BOARDS, "*.md"))):
@@ -79,7 +91,8 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
     def test_each_result_is_accepted_and_another_shape_is_not(self):
         for r in RESULTS:
             with self.subTest(r):
-                self.assertIsNone(complaint("a.md", card(f"{r} · https://a.example/terms · 2026-12-10", script="none"), set()))
+                self.assertIsNone(complaint("a.md", card(f"{r} · https://a.example/terms · 2026-12-10", script="none",
+                                                        more="\nAllowed in writing: «AI crawlers - ALLOWED»\n"), set()))
         for wrong in ("read · https://a.example/terms · 2026-12-10", "no-clause · 2026-12-10", "no-clause · https://a.example/terms",
                       "no-clause · the footer · 2026-12-10", "no-clause · https://a.example/terms · 2026-12-10 · and more"):
             with self.subTest(wrong):

@@ -29,7 +29,7 @@ domains of this card are the same publisher's.
 
 **Off by default.** Until the user writes `boards.rabota-md.terms_acknowledged: true` in their own `config.yml`
 (`shared/setup.md` 5j), `rabotamd.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
-scan report names the board as not read, with the clause. **For now the line changes nothing here: its terms also forbid feeding AI systems with the data, and the owner has not settled that clause.** What follows was measured before the
+scan report names the board as not read, with the clause. What follows was measured before the
 sentence was found (#2273).
 
 **Found by the Moldova search of #1380 (a country never searched) — the

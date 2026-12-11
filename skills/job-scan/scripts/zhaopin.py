@@ -78,8 +78,7 @@ REFUSED = {"board": "zhaopin", "host": "www.zhaopin.com", "by": "terms", "clause
                    "实用户操作的手段",
            "means": "«unlawfully obtaining» means using spider programs, crawlers, programs that imitate a person, automated "
                     "scripts, data mining tools and other means not operated by a real user",
-           "held": "its terms also forbid using any of its content with an artificial intelligence, deployment "
-                   "of a model included, and the owner has not settled that clause",
+           "note": "the same paragraph forbids using any of its content with an artificial intelligence, deployment of a model included",
            "at": "https://rd6.zhaopin.com/aboutus/legal/service", "read": "2026-12-11"}
 
 

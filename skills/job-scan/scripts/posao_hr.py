@@ -68,8 +68,8 @@ REFUSED = {"board": "posao-hr", "host": "www.posao.hr", "by": "terms", "clause":
                    "and regardless of this, the Company is authorized to claim the full amount of damages due to the "
                    "termination of an existing contract or if a new contract has not been concluded due to the "
                    "violation.",
-           "held": "the publisher sets a penalty of 5 000 euros against the user, and this plugin keeps the board off while its "
-                   "maintainer decides what to do about it",
+           "penalty": "5 000 euros from the user who collects adverts or other content by automated means, with the full amount "
+                      "of damages on top",
            "at": "https://www.posao.hr/terms-of-use/", "read": "2026-12-10"}
 
 

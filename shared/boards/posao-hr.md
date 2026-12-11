@@ -21,10 +21,12 @@ The publisher refuses automated access in its terms of use, article 10, and sets
 
 This is the publisher's own English text of its terms.
 
-**Off, and held.** The penalty is 5 000 euros against the user who breaks the clause, with damages on top. `posao_hr.py` sends nothing to
-this site, not even for `robots.txt`, and no tab is opened on it. The line `boards.posao-hr.terms_acknowledged: true` does not
-change that for now: the publisher sets a penalty of 5 000 euros against the user, and this plugin keeps the board off while its maintainer decides what to do about it. The scan report names the board as not read, with the clause. What follows was measured
-before the sentence was found (#2273).
+Penalty: 5 000 euros from the user who collects adverts or other content by automated means, with the full amount of damages on top.
+
+**Off by default.** Until the user writes `boards.posao-hr.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `posao_hr.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the
+scan report names the board as not read, with the clause. The warning says the sum, and that the user is the one who would owe
+it (#2350). What follows was measured before the sentence was found (#2273).
 
 **Shipped 2026-12-07 for #1445.** Measured 17:25–17:40 UTC by the declared
 client, `bin/fetch-body.py` then the adapter itself, through `_gated` (#1607):
