@@ -4,6 +4,7 @@
 
 <!-- hosts: www.cadremploi.fr -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.cadremploi.fr/emploi/legal/conditions-generales-utilisation · 2026-12-10 -->
 <!-- route: browser · 25046 · 2026-09-19 -->
 <!-- terms: forbids-automation · article 4 · 2026-12-10 -->
 

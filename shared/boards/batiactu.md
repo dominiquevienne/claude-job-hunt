@@ -3,6 +3,7 @@
 <!-- hosts: emploi.batiactu.com -->
 <!-- script: batiactu.py -->
 <!-- countries: FR -->
+<!-- terms-read: no-clause · https://www.batiactu.com/annexe/information.php · 2026-12-11 -->
 <!-- content: measured · **a browser tab is served — `/` 200 «10 300 offres d'emploi» in the site's own header, the region listings served and paged (`/offre-emploi-BTP/localisation/alsace` 12 pages × 20 → 11 × 20 + 19 = 239, page 13 empty; `…/ile-de-france` 510 pages → 509 × 20 + 2 = 10 182, page 511 empty), 20 advertisement links a page**; the declared client gets a static 403 (18 887 B, byte-identical twice) on the same paths, so `batiactu.py` still emits nothing; tab 16:26–16:27 UTC · 2026-09-13 -->
 <!-- witness: the site's own «10 300 offres d'emploi» read on every page, and two region pagers closed under the reader (page 13 of Alsace and page 511 of Île-de-France carry 0) — 10 182 for Île-de-France alone against 10 300 for the site, so the region filter is loose or the site's figure is the region's; the two are printed, neither corrected · 2026-09-13 -->
 <!-- route: browser · 10300 · 2026-09-13 -->
@@ -339,3 +340,9 @@ advertisements or the site's figure is nearly the region's; not decided
 here, both printed. *The 9 984 in this card's opening line is the
 script's count of 2026-09-0x, before the transport closed; the site says
 10 300 today.*
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header, in a tab, the page «Informations légales» that the site links: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The page gives the publisher, the host and the rights over personal data. Nothing on copying or on robots.

@@ -4,6 +4,7 @@
 <!-- script: bumeran.py -->
 <!-- verified: 2026-09-08 -->
 <!-- countries: AR CL PE MX EC VE PA -->
+<!-- terms-read: forbids-automation · https://www.bumeran.com.ar/terminos-y-condiciones · 2026-12-10 -->
 <!-- terms: forbids-automation · § 1.5.1 · 2026-12-10 -->
 
 ## Refused in writing by the publisher

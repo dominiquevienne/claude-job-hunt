@@ -205,3 +205,8 @@ make a run's denominator unreproducible.*
   separately** — and this adapter neither measures nor assumes it;
 - **`countries: CH`** because Switzerland is the only country exercised. *The
   index declares 99, `us` alone holds 1 191 files, and none was read.*
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). `robots.txt` closes the whole site to this project's name (`claude-user`, `Disallow: /`), so the page that links the terms was
+not opened under that name. Not read is not forbidden.

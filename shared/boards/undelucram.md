@@ -5,6 +5,7 @@
 <!-- hosts: www.undelucram.ro, undelucram.ro -->
 <!-- script: undelucram.py -->
 <!-- countries: RO -->
+<!-- terms-read: forbids-automation · https://www.undelucram.ro/ro/termeni-si-conditii · 2026-12-10 -->
 <!-- content: measured · rules read twice and certain (231 B, `ClaudeBot` named and refused, `*` open; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/ro/locuri-de-munca` states «1.468 rezultate» and pages to `?page=147` (10 a page, 147 × 10 = 1 470, a partial last page); the adapter walked the 147 pages at 1 s between 15:58:37 and 16:01:04 UTC and emitted 1 468 distinct ids — equal to the stated 1 468 — with a place, a work type, a date and an employer on every card; `JobPosting` in the advertisement's JSON-LD, whose `identifier.value` is the EMPLOYER's id, not the advertisement's · 2026-09-13 16:01 UTC -->
 <!-- witness: the listing's own «1.468 rezultate» (a Romanian thousands dot) and its closed pager (147 pages × 10) — printed apart by `undelucram.py list` as «n emitted, site states N — equal / k short» and «the pager closes at page P — P × 10 = M», and neither corrects the other -->
 <!-- terms: forbids-automation · § 4.10 · 2026-12-10 -->

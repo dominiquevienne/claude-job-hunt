@@ -5,6 +5,7 @@
 <!-- hosts: www.dypa.gov.gr, dypa.gov.gr -->
 <!-- script: dypa.py -->
 <!-- countries: GR -->
+<!-- terms-read: personal-use · https://www.dypa.gov.gr/oroi-xrisis-prosopika-dedomena-kanones-asfalias-diadiktiakis-pylis · 2026-12-11 -->
 <!-- content: measured · **`dypa.py list` walked `/hotjobs` and `?page=2…6` on 2026-12-08 22:57:05–22:57:17 UTC: 83 distinct offers** — title, code, category and prefecture on all 83, city on none (the attribute is served empty); dates derived from «N ημέρες πριν», 2025-06-04 to 2026-12-01; ΤΕΧΝΙΚΑ ΕΠΑΓΓΕΛΜΑΤΑ 27, ΠΩΛΗΣΕΙΣ 21, ΑΛΛΟ 15, ΜΕΤΑΦΟΡΕΣ - LOGISTICS 10 · 2026-12-08 -->
 <!-- witness: the page's own `data-total-jobs="83"` (`id="results-count"`: 83), read on the first page and printed beside the distinct count — «83 emitted, the page states 83 — equal» · 2026-12-08 -->
 
@@ -53,3 +54,14 @@ five oldest, of June 2025, still show «Αποστολή Βιογραφικού�
 that button on every offer, so it proves nothing. `--max-age 0` emits all 83. An advert past its
 closing date is counted and never emitted; with no closing date, it stops 60 days after its posting
 (`--max-age`).
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+Copying and storing need prior consent, with an exception:
+
+> «Κατ’ εξαίρεση επιτρέπεται η μεμονωμένη αποθήκευση και αντιγραφή τμημάτων του περιεχομένου σε απλό προσωπικό υπολογιστή για αυστηρά προσωπική χρήση χωρίς πρόθεση εμπορικής ή άλλης εκμετάλλευσης»
+
+In English: storing and copying parts of the content on a personal computer, for strictly personal use, is allowed, with the
+source named. No robot is named. **The reading applied:** one person, their own search, nothing published.

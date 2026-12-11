@@ -7,6 +7,7 @@
 <!-- host-forms: www.getmanfred.com -->
 <!-- host-forms-basis: read — `manfred.py:BASE`, a single literal; the sitemap's own `<loc>` are all on `www.` · 2026-12-07 -->
 <!-- countries: ES -->
+<!-- terms-read: personal-use · https://www.getmanfred.com/terminos-de-uso · 2026-12-11 -->
 <!-- content: measured · 24 offers in the declared `sitemap-offers.xml`, all 24 read with `status: ACTIVE`, all 24 with a salary in `JobPosting.baseSalary` (YEAR, €), read by `manfred.py jobs` 22:07–22:08Z; on 2026-10-02 the same sitemap held 1 661 entries over six years, so the sweep decides by each offer's own status, never by the sitemap · 2026-12-07 -->
 
 <!-- witness: none — this site states no running total anywhere measured; 24 is the sitemap's count, each offer's status read on its own page · 2026-12-07 -->
@@ -96,3 +97,14 @@ _robots.verdict('www.getmanfred.com')  state: read, certain: True, group '*',
                                        sitemaps: [sitemap.xml, sitemap-offers.xml]
 GET /sitemap-offers.xml                200, 1 661 <loc>
 ```
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+§ 6.3:
+
+> «En ningún caso este Contenido podrá ser utilizado, reproducido, copiado o transmitido en forma alguna sin el previo consentimiento expreso y por escrito de MANFRED.»
+
+In English: the content may not be used, reproduced, copied or transmitted in any form without prior written consent. No robot is
+named. **The reading applied:** it protects the site's content against reuse; one person reads public adverts to apply.

@@ -5,6 +5,7 @@
 <!-- hosts: www.tootukassa.ee -->
 <!-- script: tootukassa.py -->
 <!-- countries: EE -->
+<!-- terms-read: none-found · https://www.tootukassa.ee/et · 2026-12-11 -->
 <!-- content: measured · **`tootukassa.py list` read the index and its 3 pages on 2026-12-08 16:27:20–16:27:50 UTC: 1 394 distinct offers** (4 182 addresses: each offer in Estonian, English and Russian), title from the address's slug, `lastmod` on all · 2026-12-08 -->
 <!-- witness: none — the sitemap states no total, and the page that states one is fed by `/web/graphql`, refused in writing · 2026-12-08 -->
 

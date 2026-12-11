@@ -5,6 +5,7 @@
 <!-- hosts: poslovi.infostud.com -->
 <!-- script: infostud_rs.py -->
 <!-- countries: RS -->
+<!-- terms-read: forbids-automation · https://nalog.infostud.com/privatnost-uslovi#uslovi-koriscenja · 2026-12-10 -->
 <!-- content: measured · **`infostud_rs.py list` walked `/oglasi-za-posao` to `?page=87`, 2026-12-09 14:13:21–14:16:14Z, exit 0: 2 602 distinct ads read against `totalPrimaryItems` 2 601 (1 over, a list that moves during the walk), 0 page unread, 0 past its `expirationDate`, 2 602 emitted.** ab's measurement of 14:05Z (2 596, 86 × 30 + 16, equal) is kept below. · 2026-12-09 -->
 <!-- witness: the list's own `totalPrimaryItems` · 2026-12-09 -->
 <!-- terms: forbids-automation · «Smernice», the list of what is not allowed · 2026-12-10 -->

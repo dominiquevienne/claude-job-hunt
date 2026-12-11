@@ -5,6 +5,7 @@
 <!-- hosts: apliciraj.mk, www.apliciraj.mk -->
 <!-- script: apliciraj.py -->
 <!-- countries: MK -->
+<!-- terms-read: forbids-automation · https://apliciraj.mk/uslovi-na-upotreba/ · 2026-12-10 -->
 <!-- content: measured · **`apliciraj.py list` read `/oglasi/` and `/oglasi/page/2/` on 2026-12-09 00:39:40–00:39:42 UTC: 31 rows, 31 distinct ads — 28 from the list, 3 from the premium box (`premium: true`), none of the 3 in the list** — title, employer, place and `posted` on all 31 (2026-11-23 to 2026-12-07); Скопје 24; no contact found · 2026-12-09 -->
 <!-- witness: none stated — page 1 links page 2, page 2 links no page 3; the location facet's `data-count` (3 188 over 76 places) and `oglas-sitemap.xml` (808 URLs, none of the 28 listed) are not counts of the list, and neither is used as a denominator · 2026-12-09 -->
 <!-- terms: forbids-automation · 0.2 · 2026-12-10 -->

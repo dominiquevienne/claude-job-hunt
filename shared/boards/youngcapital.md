@@ -5,6 +5,7 @@
 <!-- hosts: www.youngcapital.nl -->
 <!-- script: youngcapital.py -->
 <!-- countries: NL -->
+<!-- terms-read: no-clause · https://www.youngcapital.nl/over-yc/algemenevoorwaarden · 2026-12-10 -->
 <!-- content: measured · **`youngcapital.py list`, 2026-12-10 08:01:02–08:05:07Z, exit 0: 3 609 in the sitemap; the list states 3 593 on 120 pages; 3 534 distinct cards read, 59 met again, 0 misread, 0 pages unread; 742 not changed since 2026-10-11 set aside; 2 792 emitted, 1 319 without a named client; 4 435 in the inactive sitemap, counted apart.** Earlier measurement (#2068): `job_openings.xml` 200, 831 531 B, 2026-12-09 20:15:12Z, 3 712 adverts · 2026-12-10 -->
 <!-- witness: the list's own «3593 resultaten» (2026-12-10 08:01Z), and the 3 609 adverts of the declared `job_openings.xml` · 2026-12-10 -->
 
@@ -58,3 +59,9 @@ Riemst (Belgium) and Aken (Germany). Without `--details`, look at the place: som
 the 2 792 titles. A client's or a person's name written in a title leaves as written.
 `inactive_job_openings.xml` is counted, never emitted; `/sitemap/job_guides/vacatures-in.xml` holds
 facets by place, not adverts, and is not read.
+
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header: the page and the PDF it links were searched.
+
+The document binds the agency and its client companies. It holds no rule for a reader of the adverts.

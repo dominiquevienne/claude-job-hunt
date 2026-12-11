@@ -5,6 +5,7 @@
 <!-- hosts: www.jobstore.com -->
 <!-- script: jobstore.py -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://www.jobstore.com/privacy-terms-centre/general-terms · 2026-12-10 -->
 <!-- content: measured · 52 128 advertisements on the Swiss site, from the six `job-*.xml` children; the aggregator runs 26 country sites and only Switzerland was counted · 2026-09-02 -->
 <!-- witness: none possible — no site-served total exists for the Swiss site, and the one number the index offers is the sum of all twelve children, **250 000+, five times the truth**: a decoy rather than a witness. **And the 52 128 is refused to this project's HTTP client, not unreadable**: `www.jobstore.com` answers HTTP 403 to a scripted request, 25 bytes, md5 `9ccabba20b9f`, fetched TWICE on 2026-09-07 with a stable fingerprint — the rules permit, the transport refuses the client, **and a real browser is served** (measured 2026-09-08 from two sessions, not re-measured here); the host redirects to `/ch` by the visitor's IP, so the 52 128 is the Swiss edition a Swiss visitor lands on · 2026-09-02, refusal 2026-09-07, browser 2026-09-08, scope corrected 2026-09-11 -->
 <!-- overlap: hiringcafe.md · 25 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->

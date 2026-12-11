@@ -7,6 +7,7 @@
 <!-- host-forms: www.nationalevacaturebank.nl, nationalevacaturebank.nl -->
 <!-- host-forms-basis: read — `nationalevacaturebank.py:BASE` for the pages, and the sitemap index sends its two files to the APEX `nationalevacaturebank.nl`; the guard is taken on that host too, on the exact path (`allowed('nationalevacaturebank.nl', '/cdn/sitemaps/vacature/vacature-1.xml')` → True, certain, 15:27 UTC) · 2026-09-13 -->
 <!-- countries: NL -->
+<!-- terms-read: forbids-automation · https://privacy.dpgmedia.nl/nl/document/terms-of-use · 2026-12-10 -->
 <!-- content: measured · **89 733 distinct advertisement uuids in the declared sitemap (`/cdn/sitemaps/vacature.xml` → `vacature-1.xml` 50 000 + `vacature-2.xml` 39 733, no `<lastmod>` per entry) — and of 40 drawn at random, 24 served with an open `validThrough`, 12 answered 410 Gone, 4 answered 404: the file lists what has left the board**; `nationalevacaturebank.py sitemap` 15:29 UTC, the sample 15:30–15:31 UTC; the site states no figure by HTTP (its «88.909 banen» is rendered in a tab from the API behind the refused search, 13:07 UTC) · 2026-09-13 -->
 <!-- witness: a sample of pages, not a figure — `--sample K` opens K advertisements spread over the files and prints served-open / 410 / 404 / other, because the site's only stated count lives behind a search its rules refuse to `*` and the sitemap's count is the archive plus the live; the two figures (89 733 and «88.909») are 824 apart and neither is corrected · 2026-09-13 -->
 <!-- terms: forbids-automation · the rules of conduct of DPG Media · 2026-12-10 -->

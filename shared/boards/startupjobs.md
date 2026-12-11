@@ -7,6 +7,7 @@
 <!-- host-forms: www.startupjobs.cz -->
 <!-- host-forms-basis: read — the sitemap's rows and the page's canonical are on `www.startupjobs.cz`; `startupjobs.py` names it as a literal, and names `back.startupjobs.cz` only to refuse it before the rules are even asked · 2026-09-14 -->
 <!-- countries: CZ -->
+<!-- terms-read: no-clause · https://www.startupjobs.cz/vop · 2026-12-11 -->
 <!-- content: measured · **`sitemap/offers.xml` (200, 48 488 B) names 392 `/nabidka/<id>/<slug>` offers, no lastmod (414 on 2026-09-01); the listing `/nabidky` (200, 150 886 B) is a Nuxt page that renders no offer on the server — its list is fetched from `https://back.startupjobs.cz` (`apiSearchOffers…` queries, `baseUrl` in the page's own state), whose rules are `User-agent: * / Disallow: /`: refused in writing, never sent; the offer page (200, 152 689 B) is server-rendered with the whole offer object in its `__NUXT_DATA__` payload (54 144 characters, the `apiOffersIdGet` query) — company, salary «75 000–112 000 CZK monthly», locations, collaborations, seniorities, skills, languages, 25 benefits, description; 3 read live by request** — read by the declared client, the guard on the exact path (`www.` rules 143 B: `Allow: /`, `/admin/` and `/superadmin/` refused); **the offer object carries no contact field; the text is scrubbed of e-mail addresses and Czech numbers all the same; the employer's `externalLink` is emitted and never fetched** · 2026-09-14 -->
 <!-- witness: none the site states on a page this client may read — the listing's count is on the refused host; the adapter prints the sitemap's row count as the inventory and never as the site's statement, counts the offers gone since the sitemap, and exits 6 on a page without an offer block · 2026-09-14 -->
 
@@ -107,3 +108,10 @@ output; `ad`: one. Three tests; six mutations on a detached worktree
 unwrapped, a repeated id counted twice, the salary period taken as
 stated without a value, the e-mail not scrubbed, a gone offer counted
 as read.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+Nothing on copying or on robots. The site also publishes a connector for AI assistants (<https://www.startupjobs.cz/mcp>,
+read the same day), which searches its adverts without an account. This adapter does not use it.

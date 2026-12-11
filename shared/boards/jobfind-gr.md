@@ -5,6 +5,7 @@
 <!-- hosts: www.jobfind.gr -->
 <!-- script: jobfind_gr.py -->
 <!-- countries: GR -->
+<!-- terms-read: forbids-automation · https://www.jobfind.gr/content/GR/Oroi_Hrisis · 2026-12-10 -->
 <!-- content: measured · **`jobfind_gr.py list`, 2026-12-09 18:12:23–18:24:04Z, exit 0: 24 category lists linked, stating 11 795 in sum; 349 pages read, 0 unread; 11 777 card appearances (18 short of the sum: the lists moved during the walk), 1 608 of them an advert already met in another category; 10 169 emitted, posted 2026-06-09 → 2026-12-09.** · 2026-12-09 -->
 <!-- content: measured · **`/JobAds/Marketing/all/GR/Theseis_Ergasias` (200, 276 494 B, 2026-12-09 15:24:40 UTC, Claude-User, no challenge marker): «(257)», 35 adverts `/JobAd/View/GR/Theseis_Ergasias/<uuid>/`, pager `?pageid=2…8`; the search page links ~20 such category lists; `*` group allows all of them, ClaudeBot under `*` too** · 2026-12-09 -->
 <!-- witness: the per-category counts the lists state, e.g. 257 for Marketing — their sum overcounts adverts filed under several categories · 2026-12-09 -->

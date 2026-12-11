@@ -6,6 +6,7 @@
 <!-- script: leforem.py -->
 <!-- route: http -->
 <!-- countries: BE -->
+<!-- terms-read: no-clause · https://www.leforem.be/conditions-d-utilisation.html · 2026-12-11 -->
 <!-- content: indeterminate · **refused by the rules on our path: `/robots.txt` read and certain (200, 2 035 B, 2026-12-09 06:23:10 UTC); `Claude-User` is not named and falls under `*`, which refuses `/recherche-offres/` and `/HotJob/`; the search `/recherche-offres/resultat-recherche-offre` and the ads `/recherche-offres/offre-detail/<n>` are both under it; the declared sitemaps list no offer** — nothing of the inventory was read · 2026-12-09 -->
 <!-- witness: none — the rules refuse the list · 2026-12-09 -->
 
@@ -77,3 +78,10 @@ service, trades and training, and no offer.
 only `override_robots`, set by the user, would open it. (Since 2026-12-10 the open-data export above is the route instead.) Le Forem's search also shows VDAB's
 and Actiris's offers, and those two are read directly (`vdab.md`, `actiris.md`), so what stays
 out of reach is Wallonia's own inventory.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+They govern the online services and the account. The user undertakes to use the tools «de manière raisonnable et non
+détournée de leur finalité» (reasonably, and for their purpose). Nothing on copying or on robots.

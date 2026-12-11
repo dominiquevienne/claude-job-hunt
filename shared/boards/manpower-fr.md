@@ -5,6 +5,7 @@
 <!-- hosts: www.manpower.fr, manpower.fr -->
 <!-- script: none -->
 <!-- countries: FR -->
+<!-- terms-read: forbids-automation · https://www.manpower.fr/conditions-generales-d-utilisation · 2026-12-10 -->
 <!-- content: measured · **a connected tab, 2026-12-08 13:05:40Z (`/`) and 13:06:07Z (`/offre-emploi`), was served both pages directly — no interstitial** (title «Découvrez plus de 20 000 offres d'emploi», a marketing line); the list states **«12432 offres»** and «10 offres sur 12432», ten advert links of the shape `/offers/<7 characters>/<10 digits>`; no JSON-LD `JobPosting`, no `__NEXT_DATA__`. The declared client got «Just a moment...» (403) the same morning (01:33Z, #1112). `Crawl-delay: 10` was honoured between the two pages (≥ 20 s) · 2026-12-08 -->
 <!-- witness: the list's own «12432 offres», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
 <!-- route: browser · 12432 · 2026-12-08 -->

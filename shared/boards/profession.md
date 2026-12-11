@@ -93,3 +93,8 @@ advertisement's id, `valid_through` passed through, `AD_RE` widened to
   `claude-job-hunt-ab`.
 - `profession.py list --limit 1` at 17:22:46–17:23:11 UTC: the two
   `[profession]` lines quoted above verbatim; `ad` at 17:23:12 UTC.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The terms exist, behind the link «Felhasználási feltételek», but `robots.txt` closes their address to everyone
+(`Disallow: /ff/contract/`). Not read is not forbidden.

@@ -55,3 +55,7 @@ presence of a salary all equal what the card shows.
 **Not carried:** the description (the list has none), the street, the coordinates, the logo, and
 the employer's consent and information clauses. **What can still slip through:** a title is the
 employer's own text. «Talent pool» offers are emitted as the board publishes them.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The terms exist, at <https://justjoin.it/terms-and-privacy-policies>, but `robots.txt` closes that address to everyone. Not read is not forbidden.

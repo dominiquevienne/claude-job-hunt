@@ -5,6 +5,7 @@
 <!-- hosts: jobs.dou.ua -->
 <!-- script: dou_jobs.py -->
 <!-- countries: UA -->
+<!-- terms-read: forbids-automation · https://dou.ua/legal/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1491): `/vacancies/` states «5015 вакансій» (15:55 UTC) and serves 20 cards; the front loads the rest by `POST /vacancies/xhr-load/` with the page's own CSRF token and `count=<shown>` — JSON `html` (40 cards), `num`, `last`. `dou_jobs.py list` (16:41 UTC): the first page and 125 batches, 5 014 distinct vacancy ids against «5014 вакансій» — equal. The RSS feed `/vacancies/feeds/` carries the newest 50 only. Rules 1 632 B: `*` open on `/vacancies/`, AJAX tracking, login and comment endpoints refused; no sitemap. Cards carry title, employer, cities («віддалено» = remote), salary, date, summary; no contact** · 2026-12-07 -->
 <!-- witness: the list's own «N вакансій» against the distinct vacancy ids read — 5 014 = 5 014 on 2026-12-07 16:41 UTC · 2026-12-07 -->
 <!-- terms: forbids-automation · § 2.5 · 2026-12-10 -->

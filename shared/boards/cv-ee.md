@@ -5,6 +5,7 @@
 <!-- hosts: www.cv.ee, cv.ee -->
 <!-- script: cvonline.py -->
 <!-- countries: EE -->
+<!-- terms-read: personal-use · https://hr.cv.ee/tingimused · 2026-12-11 -->
 <!-- content: measured · rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the transport answers 200: the search service states 1 426 by default and 3 853 with `showHidden=true`, the flag the page's own bundle adds; the 2 427 hidden ones are Töötukassa's mediated advertisements (91 of 91 sampled), none in `jobs-sitemap.xml`, which lists exactly the 1 426 own — «own 1 426, sitemap lists 1 426 — equal», «total 3 853 = own 1 426 + hidden 2 427» on 2026-09-12 12:09 UTC; 1 410 of the 1 426 own are EE, 16 elsewhere (FI 7, DE 6, LV 1, NO 1, by the site's own countries table) · 2026-09-12 12:10 UTC -->
 <!-- witness: the job sitemap against the service's default count, and the visible total against own + hidden — both printed by the adapter each run; a vacancy page's Next.js state for `ad` -->
 
@@ -98,3 +99,21 @@ and `countries:` declares EE alone until a transport answers. Their cards:
   their own cards.
 - **No configuration.** A user with a URL from this host can hand it to
   `cover-letter`.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+§ 1.2, for a visitor without an account:
+
+> «Te ei tohi teha andmebaasist väljavõtteid ega koopiaid ega kasutada seda ühelgi muul eesmärgil.»
+
+In English: you may not make extracts or copies of the database, nor use it for any other purpose. The purpose allowed is
+contacting an employer in good faith to apply. Another part, for the clients who order services, names programs:
+
+> «Klient ei tohi Andmebaasi ja/või Veebisaiti täielikult või osaliselt kopeerida […] sealhulgas mistahes arvutiprogrammide (rakenduste, skriptide, käsurealiidese kaudu tehtavate päringute vms) abil»
+
+In English: the client may not copy the database or the site, whole or in part, including with programs, scripts or queries from
+a command line. A client is defined as someone who orders services (§ 2.2), which a person reading adverts does not.
+**The reading applied:** the clause on programs binds another party; the one on copies restricts what is kept, and the user
+looks for work, the purpose allowed.

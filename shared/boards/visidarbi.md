@@ -5,6 +5,7 @@
 <!-- hosts: www.visidarbi.lv -->
 <!-- script: visidarbi.py -->
 <!-- countries: LV -->
+<!-- terms-read: forbids-automation · https://www.visidarbi.lv/dokuments/lietosanas-noteikumi-un-privatuma-politika · 2026-12-10 -->
 <!-- content: measured · **`visidarbi.py list` (default sample), 2026-12-09 18:50:39–18:53:54Z, exit 0: 10 pages of 822, 0 unread; 140 distinct (30 repeated on a later page), 0 past their deadline; 140 emitted; the page states 11 505, attributed by «Avots» to VisiDarbi.lv 157, NVA.gov.lv 3 784, SS.com 3 662, CV.lv 1 805, Prakse.lv 1 739, Izglitiba.riga.lv 174, Rimi.lv 151, Maxima.lv 32, LikeIT.lv 1.** · 2026-12-09 -->
 <!-- content: measured · **`/darba-sludinajumi/kur:latvija?page=2` (200, 278 646 B, 2026-12-09 15:42:19 UTC, Claude-User, no extra header): the same page with page 2 active, 16 adverts of which 13 not on page 1; guard on the exact URL `*`, token `claude-user` (ClaudeBot under `*` too)** · 2026-12-09 -->
 <!-- content: measured · **`/darba-sludinajumi/kur:latvija` (200, 278 793 B, 2026-12-09 15:36:15 UTC, Claude-User, no challenge marker): «Atrastas 11516 vakances», 17 adverts `/darba-sludinajums/<slug>`, no pager link — «Vairāk iespēju» buttons only; `*` group allows root and list** · 2026-12-09 -->

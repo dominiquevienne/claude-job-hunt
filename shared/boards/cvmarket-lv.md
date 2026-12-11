@@ -5,6 +5,7 @@
 <!-- hosts: www.cvmarket.lv, cvmarket.lv -->
 <!-- script: cvmarket.py -->
 <!-- countries: LV -->
+<!-- terms-read: forbids-automation · https://www.cvmarket.lv/agreements.php · 2026-12-10 -->
 <!-- content: measured · **`cvmarket.py list --site lv` (the default sample, 5 pages) read `/darba-piedavajumi` and `?start=25…100` on 2026-12-08 23:18:50–23:18:59 UTC: 125 rows, 125 distinct ads** — title, employer and place on all 125, pay on 124, a date on 123 (109 on 2026-12-08, 14 on 2026-12-07), 2 in a form not read; Rīga 92, Ropažu novads 7, Mārupe 5 · 2026-12-08 -->
 <!-- witness: none stated — the page shows no count; the pager's last page starts at `?start=1500`, a bound read from the pager and printed as such, never the denominator of the sample · 2026-12-08 -->
 <!-- terms: forbids-automation · article 2.10 · 2026-12-10 -->

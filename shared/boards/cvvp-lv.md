@@ -33,3 +33,7 @@ or a building cannot be told from a village, so the place starts at the parish
 (`pag.`), else at the town just before the municipality (`nov.`), else it is the last
 part alone, and it ends at the municipality. On the run: 0 places with a digit, 0 with
 more than two parts.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The address the site gives for its terms, a PDF, answered 404 on the only attempt. Not read is not forbidden.

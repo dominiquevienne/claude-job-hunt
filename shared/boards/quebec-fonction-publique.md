@@ -15,13 +15,13 @@
 
 The publisher refuses automated access in its terms of use, the conditions of use:
 
-> «extraction de données non autorisées»
+> «Pourriels, envoi non sollicité de messages commerciaux, contournement de sécurité, extraction de données non autorisées, ingénierie inverse»
 
-In English: unauthorised extraction of data.
+In English: spam, unsolicited commercial messages, getting round security, unauthorised extraction of data, reverse engineering.
 
 <https://emplois.carrieres.gouv.qc.ca/plateforme-emploi/conditions-utilisations>, read 2026-12-10.
 
-Scope: only these words of the sentence were copied when the page was read, so how far it reaches is not settled, and it is read strictly.
+Scope: the sentence that opens this list was not kept when the page was read, and «non autorisées» is not defined in what was; another extract names «extraction de données» among the reasons for an action by the site, so it is read strictly.
 
 **Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
 writes `boards.quebec-fonction-publique.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab quebec-fonction-publique`

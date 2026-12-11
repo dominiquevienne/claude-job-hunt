@@ -5,6 +5,7 @@
 <!-- hosts: www.tecnoempleo.com, tecnoempleo.com -->
 <!-- script: tecnoempleo.py -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://www.tecnoempleo.com/politicaymarco.php · 2026-12-11 -->
 <!-- content: measured · rules read twice and certain (953 B, written by hand: `AnthropicBot`, `Claude`, `ClaudeBot`, `anthropic-ai`, `Claude-Web`, `Claude-SearchBot` refused everything, `Claude-User` not named and under `*`, which refuses 17 paths of its own and none of the offers; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/sitemap.xml` (2 931 262 B) holds 30 891 `<loc>` of which 2 145 are offers (`/<slug>/<skills>/rf-<hash>`, 2 145 distinct, 234 distinct real `<lastmod>`), `/ofertas-trabajo/` states «2.592 Ofertas» — «2 145 emitted, site states 2 592 — 447 short» on 2026-09-13 10:55 UTC; a `JobPosting` JSON-LD on the offer page, `addressCountry: ES` · 2026-09-13 -->
 <!-- witness: the listing's own «2.592 Ofertas de Trabajo…» and «1-30 de 2.592», parsed past the Spanish thousands dot and printed beside the sitemap's distinct count — «447 short» on the day: two views of one store, neither copied as the size -->
 
@@ -81,3 +82,9 @@ the board's own; nothing of a recruiter's contacts is read.
   the owner decides; nothing here is a verdict on the file.
 - **No configuration.** A user with a URL from this host can hand it to
   `cover-letter`.
+
+## What the terms of use say
+
+Read on 2026-12-11, at the address in this card's header: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+They govern what companies and candidates publish, and forbid unsolicited mail. Nothing on copying or on robots.

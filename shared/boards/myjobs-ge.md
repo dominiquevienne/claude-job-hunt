@@ -5,6 +5,7 @@
 <!-- hosts: myjobs.ge, www.myjobs.ge, api.myjobs.ge -->
 <!-- script: myjobs.py -->
 <!-- countries: GE -->
+<!-- terms-read: forbids-automation · https://auth.tnet.ge/ka/rules · 2026-12-10 -->
 <!-- route: http -->
 <!-- content: measured · **`myjobs.py list` (default `--pages 10`) on 2026-12-09 08:27:44–08:28:04 UTC: 10 pages, 100 distinct ads against «total 679»; title, employer, category, employment type, job type, published date and duration on 100 of 100, city on 99 (Tbilisi 57, Batumi 9, Rustavi 5), experience levels on 87, a salary shown on 17; all 100 in Georgia; no e-mail address in the output, where the API's first page serves 27** — a declared sample; the stated total is printed, never the denominator · 2026-12-09 -->
 <!-- witness: the board's `meta.total` printed beside the pages read — never this run's denominator · 2026-12-09 -->

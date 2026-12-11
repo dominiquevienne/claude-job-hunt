@@ -7,8 +7,30 @@
 <!-- host-forms: www.randstad.cz -->
 <!-- host-forms-basis: read — the sitemap index and every row are on `www.randstad.cz`; `randstadfr.py` names the host in `BOARDS["cz"]` and rewires its index on it before any request · 2026-09-14 -->
 <!-- countries: CZ -->
+<!-- terms-read: forbids-automation · https://www.randstad.cz/legislativa/podminky-uziti/ · 2026-12-11 -->
 <!-- content: measured · **`/sitemaps/sitemap.xml` (200) names 24 files: 5 job files (jobdetails, jobdetails-internal, joblistings and 13 sector listings) in Czech under sitemaps/jobs/, the same three under sitemaps/jobs/en/; the board's own-language `sitemap-jobdetails.xml` carries 344 `/jobs/<slug>_<town>_t-<n>/` rows (281 distinct lastmod for 344 rows) and `sitemap-jobdetails-internal.xml` 4 under `/pridejte-se-k-nam/volna-mista/` — 348 read as the inventory; the `/en/` files carry the same ads again and are set aside and said** — read by the declared client, the guard on the exact path (the rules, `*` open on the sitemaps and the ads, name the index); the ad (200, ~300 KB) carries the platform's JobPosting — `hiringOrganization` Randstad, `identifier.value` `t-10682`, locality and region, `employmentType`, `baseSalary` «40 000–45 000 CZK MONTH» on an internal one, «0» on the sample, `datePosted`, `validThrough`, `industry`; **the page and the description name the consultant with e-mail and telephone — the description is scrubbed, the page's contact block never read** · 2026-09-14 -->
 <!-- witness: none the site states — the platform prints no count; the sitemaps' row count is the inventory, printed on every run beside the ads read; a job-detail file that parses to zero rows exits 2 (a read failure, never an empty board) · 2026-09-14 -->
+<!-- terms: forbids-automation · § 3.3 · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, § 3.3:
+
+> «Jakékoliv užití těchto Webových stránek jinak než v souladu s článkem 3.2 (včetně zveřejňování, kopírování jinak než prohlížením stránek náležejících k webovým stránkám, spam, útoky DoS, automatické vyhledávání, spidering, užívání inteligentních nástrojů, cokoliv co může snížit výkonnost webových stránek, sběr, úpravy, rámování, přenos nebo distribuci) (i) je zakázáno bez předchozího souhlasu»
+
+In English: any use outside article 3.2 (publishing, copying other than by viewing the pages, spam, denial of service, automatic searching, spidering, the use of intelligent tools, collecting, changing, framing, passing on) is forbidden without prior consent.
+
+<https://www.randstad.cz/legislativa/podminky-uziti/>, read 2026-12-11.
+
+Article 3.2 allows a job seeker personal, non-commercial use. No sum was found in what was searched.
+
+**Off by default.** Until the user writes `boards.randstad-cz.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `randstadfr.py --host cz` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and
+the scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal
+stands either way. The other fronts of the same script are not concerned. What follows was measured before the sentence was found
+(#2273).
+
+## What was measured
 
 **Randstad Czechia is the staffing network's national front on Randstad's global
 platform — the very stack `randstadfr.py` reads for France: one script,

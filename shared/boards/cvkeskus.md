@@ -5,6 +5,7 @@
 <!-- hosts: www.cvkeskus.ee, cvkeskus.ee -->
 <!-- script: cvmarket.py -->
 <!-- countries: EE -->
+<!-- terms-read: forbids-automation · https://www.cvkeskus.ee/agreements.php · 2026-12-10 -->
 <!-- content: measured · **`cvmarket.py list --site ee` (the default sample, 5 pages) read `/toopakkumised` and `?start=25…100` on 2026-12-08 23:27:16–23:27:25 UTC: 125 rows, 125 distinct ads** — title, employer and place on all 125, pay on 83, a date on 124 (103 on 2026-12-08, 21 on 2026-12-07); Tallinn 64, Harjumaa 13, Tartu 11 · 2026-12-08 -->
 <!-- witness: none stated — the page shows no count; the pager's last page starts at `?start=3150`, a bound read from the pager and printed as such, never the denominator of the sample · 2026-12-08 -->
 <!-- terms: forbids-automation · article 2.10 · 2026-12-10 -->

@@ -42,6 +42,7 @@ AD_URL = ("https://www.apec.fr/candidat/recherche-emploi.html"
           "/emploi/detail-offre/{}")
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 # Measured: range=100 returns 100, range=200 silently returns 20. An
 # over-large page is not refused, it is quietly downgraded — so clamp rather
 # than pass the caller's number through.
@@ -60,6 +61,13 @@ def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
 
+REFUSED = {"board": "apec", "host": "www.apec.fr", "by": "terms", "clause": "§ 7",
+           "says": "Utiliser, pour naviguer sur le site Apec.fr, un logiciel robot ou tout autre procédé ou outil automatisé "
+                   "équivalent.",
+           "means": "among what is forbidden: browsing the site with robot software, or any equivalent automated process or tool",
+           "at": "https://www.apec.fr/infos-legales/infos-cgu.html", "read": "2026-12-11"}
+
+
 def _robots_gate(url, tag, exit_code=7):
     """Ask before fetching — per host and **per path**. Issues #100, #101.
 
@@ -73,6 +81,7 @@ def _robots_gate(url, tag, exit_code=7):
     module's own words. **This adapter decides nothing about what a refusal
     means** — deciding is what turns a check into a decoration.
     """
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return None

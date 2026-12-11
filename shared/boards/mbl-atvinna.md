@@ -5,6 +5,7 @@
 <!-- hosts: www.mbl.is -->
 <!-- script: none -->
 <!-- countries: IS -->
+<!-- terms-read: forbids-automation · https://www.mbl.is/mogginn/hofundarrettur/ · 2026-12-10 -->
 <!-- content: measured · **a browser tab is served `https://www.mbl.is/atvinna/` («Atvinna») without a click and without any challenge element in the page, 11:07:34–11:07:58 UTC: 9 adverts, each an employer, a title and «Umsóknarfrestur» (the application deadline), linking `/atvinna/<n>/` (10388 to 10401); no pager, no stated count; filters by field, region and working time; a link to the printed weekly supplement as a PDF. The declared client still gets 403 «Just a moment...» on `/atvinna/` and on the rules file, twice each at 11:07:25Z (5 385 to 5 389 B, md5 moving) — a challenge for the client, not for the browser** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.mbl.is/atvinna/` 403 ×2 (5 380 / 5 381 B, md5 moving, `server: cloudflare`), «Just a moment... Enable JavaScript and cookies to continue»; `/robots.txt` 403 (5 383 B) — rules unread, `certain: False`** · 2026-12-07 -->
 <!-- witness: none stated — the page states no count; 9 deadlines read against 9 advert links, the same set · 2026-12-08 -->

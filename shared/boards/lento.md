@@ -5,6 +5,7 @@
 <!-- hosts: www.lento.pl, lento.pl -->
 <!-- script: lento.py -->
 <!-- countries: PL -->
+<!-- terms-read: no-clause · https://www.lento.pl/regulamin.html · 2026-12-10 -->
 <!-- content: measured · **the whole section walked 2026-12-10 07:22:56–07:49Z, exit 0: 780 pages of 780, 0 unread, 27288 distinct adverts next to 27293 stated; 13784 emitted, 13502 older than 60 days, 2 looking for work, adult content counted apart 0, doubtful 162; of the emitted, 4020 without an address and 1249 without an established country. The counts are the shipped code's on the bodies of that walk; the walk itself ran a slightly earlier version (same 13784), and the shipped code ran live on pages 1–5 at 07:49:10Z, exit 0** · 2026-12-10 -->
 <!-- witness: the page's own «Znaleziono ogłoszeń (27293)» and its pager's end, 780 · 2026-12-10 -->
 
@@ -56,3 +57,9 @@ employer (scrubbed and declared), and an employer field that reads as a private 
 `employer:name` in `withheld_fields`). **What can still slip through:** a person's name inside a title
 or a trading name, and a person's name the adapter's list of first names does not hold. Further places
 an advert lists («+1 lokalizacja») are not carried.
+
+## What the terms of use say
+
+Read on 2026-12-10, at the address in this card's header, in a tab: the whole page was searched.
+
+It holds no clause on automated access, on copying or on artificial intelligence.

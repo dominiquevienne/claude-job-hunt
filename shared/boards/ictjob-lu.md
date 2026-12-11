@@ -38,3 +38,7 @@ _robots.allowed('www.ictjob.lu', '/en')   open, certain
 GET https://www.ictjob.lu/                200 ×2 via /en
 GET https://www.ictjob.lu/en/jobs-sitemap.xml   200 — 146 <url>
 ```
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The terms exist, but `robots.txt` closes their address to everyone (`Disallow: /*/terms-of-use$`). Not read is not forbidden.

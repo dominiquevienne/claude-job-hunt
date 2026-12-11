@@ -5,6 +5,7 @@
 <!-- hosts: www.hellojob.az -->
 <!-- script: hellojob.py -->
 <!-- countries: AZ -->
+<!-- terms-read: forbids-automation · https://www.hellojob.az/page/qaydalar · 2026-12-10 -->
 <!-- content: measured · live sitemap read in full, 8 of 8 sampled pages parsed on every field · 2026-09-04 -->
 <!-- witness: CONSERVATION — the strongest kind here, immune to both flow and question-mismatch. 591 + 27 399 = 588 + 27 402 across two readings of a closed partition: advertisements moving between live and expired preserve the total, and **any other cause breaks the sum**. It needs no knowledge of the flow, because it does not compare a net to one -->
 <!-- terms: forbids-automation · the list of forbidden content and conduct · 2026-12-10 -->

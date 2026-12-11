@@ -5,6 +5,7 @@
 <!-- hosts: www.willhaben.at -->
 <!-- script: willhaben_jobs.py -->
 <!-- countries: AT -->
+<!-- terms-read: forbids-automation · https://www.willhaben.at/robots.txt · 2026-12-10 -->
 <!-- content: measured · **`willhaben_jobs.py list`, 2026-12-09 20:03:53–20:05:16Z, exit 0: 41 pages 1 read (`/jobs/suche` and 40 facets of 40 written), 0 unread, 0 set aside; 743 distinct, 584 repeated across facets, 0 expired; sample 743 of `totalResults` 14 184.** Earlier (ab, #2004): **`/jobs/suche` (200, 484 197 B, 16:32:15 UTC, Claude-User, no challenge) carries a server-rendered `__NEXT_DATA__`: `totalResults` 14266, `adsPerPage` 30, 34 `entries`; `/jobs/suche?page=2&rows=30` REFUSED by `Disallow: /jobs/suche?*` under `*` (both tokens) — never fetched; pages 1 only: `/jobs/suche` and the 40 query-free paths the page links** · 2026-12-09 -->
 <!-- witness: the board's own «14.266 Jobs» and `totalResults` 14266 · 2026-12-09 -->
 <!-- terms: forbids-automation · comment in robots.txt · 2026-12-10 -->

@@ -256,3 +256,7 @@ done
 
 Some of those eight will say `deflate` and some will say nothing. Both must
 yield four `ld+json` blocks after `get()`.
+
+## The terms of use have not been read
+
+Tried on 2026-12-11 (#2273). The terms exist, at <https://www.infoempleo.com/avisolegal/>, but `robots.txt` closes that address to everyone. Not read is not forbidden.
