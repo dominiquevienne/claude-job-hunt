@@ -49,7 +49,12 @@ class AShellIsNotAServerThatIsDown(unittest.TestCase):
                 code, out, err, classe = self.run_list(host)
                 self.assertEqual((code, out, classe), (9, "", None), err)
                 self.assertIn("NOT READ", err)
-                self.assertIn("No browser route is offered for it yet", err)
+                self.assertIn("BROWSER ROUTE: open https://" + host + "/search/?q= in the user's own browser", err)
+                self.assertIn("out of the total the page states", err, "one page is a part of the list")
+
+    def test_an_unknown_shell_offers_no_browser_route(self):
+        self.m.get = lambda url: (200, SHELL)
+        self.assertNotIn("BROWSER ROUTE", self.run_list("t.example")[2])
 
     def test_the_line_names_a_section_the_card_really_has(self):
         path, title = self.m.BROWSER_SECTION.split(", «")
