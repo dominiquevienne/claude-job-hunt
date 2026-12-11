@@ -12,6 +12,31 @@
 
 <!-- witness: partial — the 467 adverts come from the job sitemap this host's own `robots.txt` declares, so the enumerator is the host's and not ours and every `<loc>` is distinct; but **no total stated by the site was found to check it against**, so «467 in the declared job sitemap» is what is claimed and not a board size · 2026-10-05 -->
 
+<!-- terms-read: forbids-automation · https://www.hays.com/es-ES/legal/terminos-de-uso · 2026-12-11 -->
+<!-- terms: forbids-automation · «Derechos de propiedad intelectual» · 2026-12-11 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Derechos de propiedad intelectual»:
+
+> «No está permitido ningún tipo de extracción, recopilación, eliminación o cualquier tipo de manipulación del contenido del Sitio.»
+
+In English: no kind of extraction, collection, removal or handling of any sort of the content of the site is permitted.
+
+<https://www.hays.com/es-ES/legal/terminos-de-uso>, read 2026-12-11. No directive of `robots.txt` repeats it, so
+`allowed()` cannot see it.
+
+Scope: the clause names the collecting, not robots.
+
+The terms were read whole, and the legal notice beside them (<https://www.hays.com/es-ES/legal/aviso-legal>). Neither sets a
+sum to pay. The terms cover `Hays.es` «y otras páginas Web del grupo Hays», and the home page of `www.hays.es` answered from
+`www.hays.com/es-ES` that day. Whether the sitemap this adapter reads is still served was not checked.
+
+**Off by default.** Until the user writes `boards.hays-es.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `hays.py --host es` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and
+the scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The
+refusal stands either way. What follows was measured before the sentence was found (#2309).
+
 ## Split out of a grouped card on 2026-10-27 — #1205
 
 This card and its two siblings — `robertwalters-es.md` and `springprofessional-es.md` — were **one** card declaring **seven** host forms on a single `hosts:` line. The three firms were never in the same state, so no single card could tell the truth about all three: a verdict that fitted one was false of the others. **Nothing measured here changed in the split**; the dates, the figures and the method are those of 2026-10-05.

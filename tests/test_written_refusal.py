@@ -204,6 +204,16 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
             m.gate("https://www.jobly.fi/tyopaikat")
         self.assertEqual(e.exception.code, 7)
 
+    def test_each_hays_front_waits_for_its_own_line(self):
+        """#2309: the French terms and the Spanish ones are two texts, so one line does not open the other front."""
+        for code, board, other in (("fr", "hays-fr", "hays-es"), ("es", "hays-es", "hays-fr")):
+            with self.subTest(code):
+                _refusal._said.clear()
+                _refusal.board_value = lambda b, k, o=other: ("true" if b == o else None, f"boards.{b}.{k} in /w/config.yml")
+                got, err, reached = self.run_it("hays", ["search", "--limit", "1", "--host", code])
+                self.assertEqual((got, reached), (7, []), err[-400:])
+                self.assertIn(f"[{board}] {_refusal.STOPPED}", err)
+
     def run_it(self, stem, argv):
         """`(exit, stderr, what was reached)`; nothing can leave: the rules, the transport and any child are cut."""
         m, reached, undo = load(stem), [], []
