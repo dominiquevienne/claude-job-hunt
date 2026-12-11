@@ -70,10 +70,10 @@ PAGE = 10          # fixed by the service; pageNumber is 0-indexed
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
 # **Tenants that answer, and answer with a shell** (#2103): the page is read, and its list exists only once a browser
-# has run it. host -> (the day the shell was last measured, what is still open on its browser route). Exit 8 said «the host did not answer normally», so every
+# has run it. host -> (the day the shell was last measured, what the browser route is known to give). Exit 8 said «the host did not answer normally», so every
 # sweep filed `jobs.bcv.ch` as a server that is down. Add a host only after reading its list in a browser.
-BROWSER_ONLY = {"jobs.bcv.ch": ("2026-12-11", "No browser route is offered for it yet: its terms of use exist and we could not "
-                                "read them, so nobody here knows whether they allow it.")}
+BROWSER_ONLY = {"jobs.bcv.ch": ("2026-12-11", "Read that day in a browser: no challenge, 10 vacancies shown of the 39 the page "
+                                "stated. Asking the next page by address gave page 1 again on 2026-10-05.")}
 BROWSER_SECTION = "shared/boards/successfactors.md, «The browser route for `jobs.bcv.ch`»"
 
 SEARCH = "/search/"
@@ -526,11 +526,13 @@ def list_html(a, why):
                   file=sys.stderr)
             return
         if host.lower() in BROWSER_ONLY:
-            measured, pending = BROWSER_ONLY[host.lower()]
+            measured, known = BROWSER_ONLY[host.lower()]
             die(f"[successfactors:{host}] NOT READ — this host answered, and {SEARCH} is a shell without a vacancy "
                 f"({anchor}), as last measured on {measured}: its list exists only once a browser has run the page. "
                 f"**Not a server that is down, NOT an empty board and NOT a zero**; running this again will not help. "
-                f"{pending} Say in the report that this employer was not read, and why: {BROWSER_SECTION}.",
+                f"BROWSER ROUTE: open https://{a.host}{SEARCH}?q= in the user's own browser and read the `/job/` links. "
+                f"{known} Report how many were read out of the total the page states; if no tab can be opened, "
+                f"report this employer as not read. How: {BROWSER_SECTION}.",
                 EXIT_NEEDS_BROWSER)
         # **The state that was missing** — the false zero of #181 and #202.
         # **La phrase dit ce que NOTRE outil n'a pas trouve, jamais ce que l'hote ne
