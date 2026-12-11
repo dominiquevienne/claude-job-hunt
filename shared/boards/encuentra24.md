@@ -5,6 +5,7 @@
 <!-- hosts: www.encuentra24.com -->
 <!-- script: encuentra24.py -->
 <!-- countries: PA CR NI SV GT HN DO JM TT AW CW BQ -->
+<!-- terms-read: personal-use · https://www.encuentra24.com/terms-es · 2026-12-10 -->
 <!-- content: measured · **a real tab, 2026-12-10 13:19:46 UTC: `/panama-es/empleos-ofertas-de-trabajos` lists 20 adverts and states «Mostrando 1 - 20 de más de 539 resultados», without a challenge; our client gets a 403 block page (#2258). Panama only: the eleven other countries were not opened** · 2026-12-10 -->
 <!-- witness: the page's own «Mostrando 1 - 20 de más de 539 resultados», beside 20 distinct advert links · 2026-12-10 -->
 <!-- route: browser · 20 · 2026-12-10 -->

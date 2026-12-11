@@ -7,6 +7,7 @@
 <!-- host-forms: www.uruguayconcursa.gub.uy -->
 <!-- host-forms-basis: read — `uruguayconcursa.py:HOST`, a single literal; the API and the public page `/llamado/<id>` are relative to it · 2026-09-13 -->
 <!-- countries: UY -->
+<!-- terms-read: none-found · https://www.uruguayconcursa.gub.uy/ · 2026-12-10 -->
 <!-- content: measured · **363 open llamados emitted by `uruguayconcursa.py list` over 8 pages of 50, and the API states `cntTotal` 363, its `Resultado` sentence ending «…los Llamados Abiertos (363)» — equal** (23:16 UTC, 363 distinct ids, page 1 ∩ page 2 = ∅); the unfiltered `find` states 42 217 (the archive, every status) and `recientes` 410; `get/?Llaid=42528` returns the very record `find` carried; `statuses` answers 404; `/robots.txt` unreadable → no written rule, `certain: False`, nothing refuses `/api-backend/` · 2026-09-13 -->
 <!-- witness: the API's own `cntTotal` (and the «(N)» its `Resultado` sentence ends with), read on the first page of every walk and printed beside the emitted count — «363 emitted over 8 page(s), site states 363 — equal», exit 6 on a gap; a bounded walk (`--pages`/`--limit`) says so and is not compared · 2026-09-13 -->
 

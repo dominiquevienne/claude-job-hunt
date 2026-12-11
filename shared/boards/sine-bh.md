@@ -5,6 +5,7 @@
 <!-- hosts: prefeitura.pbh.gov.br -->
 <!-- script: sinebh.py -->
 <!-- countries: BR -->
+<!-- terms-read: personal-use · https://prefeitura.pbh.gov.br/politica-de-privacidade · 2026-12-10 -->
 <!-- content: measured · `/desenvolvimento/vagas-de-emprego-nos-postos-municipais-do-sine` (22:23:58Z) links `…/trabalho-e-emprego/divulgacao-da-planilha-09.12.2026.pdf` (22:24:14Z, 515 617 B, iLovePDF, Type0 font + ToUnicode). Live run 22:28:27–22:28:32Z: 4 sections, 135 rows, **1 638 posts read = 1 638 stated** (1 020 / 1 / 555 / 62), 135 emitted, 0 unreadable; 0 e-mail and 0 telephone in the rows · 2026-12-08 -->
 <!-- witness: the sheet's four «TOTAL DE VAGAS» (1 020, 1, 555, 62), checked section by section on every run · 2026-12-08 -->
 

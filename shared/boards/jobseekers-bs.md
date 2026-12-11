@@ -7,6 +7,7 @@
 <!-- host-forms: jobseekers.bahamas.gov.bs -->
 <!-- host-forms-basis: read — `jobseekers_bs.py:HOST`, a single literal; the list's own detail links and the page's `globalJobUrl` write `https://jobseekers.bahamas.gov.bs/…` and nothing else · 2026-09-13 -->
 <!-- countries: BS -->
+<!-- terms-read: none-found · https://jobseekers.bahamas.gov.bs/ · 2026-12-10 -->
 <!-- content: measured · **«1-24 of 220» stated by the list, 220 emitted over 10 pages of 24 — equal** — read by the declared client through the page's own `googlePage` POST, 23:21–23:22 UTC (the same list stated 221 at 20:28 UTC); page 2 answered «25-48 of 220» and every turn was checked on the heading; `/robots.txt` 404 — an absence, certain, open; **the employer's name is on neither the list nor the detail page** — the Department mediates — and `employer` is null with the reason · 2026-09-13 -->
 <!-- witness: the page's own «a-b of N» heading (`#resultcount`), read on every page of every walk and printed beside the emitted count; a bounded walk says so and is never «short»; a page whose heading did not move is a fault, not a page · 2026-09-13 -->
 

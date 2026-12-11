@@ -4,6 +4,7 @@
 <!-- hosts: www.bne.gob.cl, bne.cl -->
 <!-- script: bnecl.py -->
 <!-- countries: CL -->
+<!-- terms-read: none-found · https://www.bne.gob.cl/ · 2026-12-10 -->
 
 Chile's national employment service. **No key, no cookie, no browser.**
 
