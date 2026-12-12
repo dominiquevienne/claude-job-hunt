@@ -77,7 +77,9 @@ def note(msg):
 REFUSED = {"board": "governmentjobs-us", "host": "www.governmentjobs.com", "by": "terms", "clause": "«Prohibited Uses»",
            "says": "You must not: […] To use any “page-scrape”, “robot”, “spider” or other automatic device, program, algorithm or methodology, or any similar process, to access, acquire, copy or monitor any portion of the Services or any NEOGOV Content",
            "means": "no robot, spider or other automatic means may be used to access, acquire, copy or monitor any part of the site",
-           "at": "https://www.governmentjobs.com/home/termsofuse", "read": "2026-12-12"}
+           "at": "https://www.governmentjobs.com/home/termsofuse", "read": "2026-12-12",
+           "note": "its robots.txt also writes `Disallow: /` to everyone, so this board is read only when BOTH "
+                   "`boards.governmentjobs-us.terms_acknowledged: true` and `boards.governmentjobs.override_robots: true` are written"}
 
 
 def gate(url):

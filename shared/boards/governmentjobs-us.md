@@ -40,10 +40,12 @@ The publisher refuses automated access in its terms of use, «Prohibited Uses»:
 
 In English: no robot, spider or other automatic means may be used to access, acquire, copy or monitor any part of the site.
 
+Scope: its robots.txt also writes `Disallow: /` to everyone, so this board is read only when BOTH `boards.governmentjobs-us.terms_acknowledged: true` and `boards.governmentjobs.override_robots: true` are written.
+
 <https://www.governmentjobs.com/home/termsofuse>, read 2026-12-12. The same terms say that these restrictions apply to the career pages NEOGOV hosts for its customers, «regardless of whether
 such content is public or viewable without a login», and forbid «data harvesting». No sum is named. «Artificial
 Intelligence» appears only about NEOGOV's own use of it. This adds to the `Disallow: /` the host already writes to everyone,
-which `override_robots` crosses: that key no longer suffices alone.
+which `override_robots` crosses: that key no longer suffices alone. The warning names both keys.
 
 **Off by default.** Until the user writes `boards.governmentjobs-us.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md`
 5j), `governmentjobs.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the scan report names the

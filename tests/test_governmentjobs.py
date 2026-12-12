@@ -111,6 +111,7 @@ class GovernmentJobsIsReadOnlyUnderTheUsersKey(unittest.TestCase):
                 self.assertEqual(code, 7)
                 self.assertIn("WRITTEN REFUSAL", err)
                 self.assertIn("boards.governmentjobs-us.terms_acknowledged", err)
+                self.assertIn("boards.governmentjobs.override_robots: true` are written", err, "the warning names BOTH keys")
                 self.assertNotIn("CROSSED", err)
 
     @staticmethod
