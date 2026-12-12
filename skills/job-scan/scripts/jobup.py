@@ -132,6 +132,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 
 from _zero import empty_first_page, zero_note
+from _open import kept_zero, stated_zero
 
 SITES = {
     "jobup": {"host": "www.jobup.ch", "path": "/fr/emplois/",
@@ -580,6 +581,7 @@ def cmd_search(a):
     seen, rows, repeats, partial = set(), [], 0, False
     board_total, pages_read, last_page, ended = None, 0, 0, "capped"
     sources, classe = set(), None
+    witnessed = False          # #2366: the zero below has a witness, so the launcher reads it as one
     # (page, age en secondes ou None, servi depuis le cache) — #1260
     fraicheur = []
     for page in range(1, a.pages + 1):
@@ -620,9 +622,9 @@ def cmd_search(a):
         if not found and page == 1 and etat is not None and init_total(etat) == 0:
             # **A zero WITH the site's own count is readable** — `totalHits` 0
             # does not come from our extraction. Said as a zero, exit 0.
-            note(f"page 1: the site states 0 hits for this query (state object "
-                 f"read, `totalHits` 0) — served to a client classified "
-                 f"`{classe}`.")
+            note(f"page 1: the site states 0 hits for this query, served to a client classified `{classe}`; "
+                 + stated_zero("the page's state gives `totalHits` 0"))   # #2366
+            witnessed = True
             break
         if not found and page == 1:
             # #181: page 1 with no JobPosting used to print the three-causes
@@ -716,13 +718,17 @@ def cmd_search(a):
         # raised `ValueError` on every `--location` run, after the sweep had
         # already been paid for.
         rows, dropped, labels = drop_report(rows, a.location)
+        if dropped and not rows:
+            # #2366: adverts were read, and the place asked for set every one aside
+            note(kept_zero(dropped))
+            witnessed = True
         if dropped:
             note(f"{dropped} row(s) dropped by the `{a.location}` filter, "
                  f"applied again here on the text the cards carry: "
                  f"{dict(sorted(labels.items(), key=lambda kv: -kv[1])[:5])}")
     for row in rows[:a.limit] if a.limit else rows:
         print(json.dumps(row, ensure_ascii=False))
-    if not rows:
+    if not rows and not witnessed:
         note(zero_note(a.site, what=a.term, where=a.location))
     stated = sum(1 for r in rows if r["salary_stated"])
     located = sum(1 for r in rows if r["location_text"])
