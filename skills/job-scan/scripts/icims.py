@@ -117,7 +117,28 @@ def pace_for(host):
 REFUSED = {"board": "icims", "host": "careers.icims.com", "by": "terms", "clause": "«Prohibited Uses»",
            "says": "Use any robot, spider or other automatic device, process, or means to access the Website for any purpose, including monitoring or copying any of the material on the Website.",
            "means": "no robot, spider or other automatic means may be used to access the site, for any purpose",
-           "at": "https://www.icims.com/legal/terms-of-use", "read": "2026-12-12"}
+           "at": "https://www.icims.com/legal/terms-of-use", "read": "2026-12-12",
+           "note": "these terms bind icims.com and its subdomains, so every career site on a `*.icims.com` host; a career site on "
+                   "the employer's own domain is not named by them and is read as any other board (#2379)"}
+
+
+def bound(host):
+    """True for a host iCIMS's terms name: icims.com and its subdomains (#2379). The employer's own domain is not one."""
+    h = (host or "").lower().split(":")[0].rstrip(".")
+    return h == "icims.com" or h.endswith(".icims.com")
+
+
+def stop_if_bound(host):
+    """The written refusal, for the hosts it binds, before anything is asked of them -- their rules file included."""
+    if bound(host):
+        _refusal.stop(REFUSED)
+
+
+def _allow(host, path):
+    """The guard a redirect passes (#2379): an employer's domain that sends us on to an `icims.com` host stops there,
+    before the rules of that host are asked, unless the user has written the line."""
+    stop_if_bound(host)
+    return robots_allowed(host, path)
 
 
 def gate(url):
@@ -136,8 +157,8 @@ def gate(url):
     The pre-flight `sweep` check stays where it is: it is a **report** about
     the host, and this is the **decision** about the path.
     """
-    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
+    stop_if_bound(parts.netloc)
     if not parts.netloc:
         return
     a = robots_allowed(parts.netloc, full_path(parts))
@@ -154,7 +175,7 @@ def get(url):
     req = urllib.request.Request(url, headers={
         "User-Agent": UA, "Accept": "text/html,application/xml,*/*;q=0.8"})
     try:
-        with _gated.urlopen(req, timeout=45) as r:
+        with _gated.urlopen(req, timeout=45, allow=_allow) as r:
             return r.getcode(), r.headers.get("Content-Type", ""), \
                 decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
@@ -166,7 +187,8 @@ def get(url):
 
 def check_host(host, sibling=None):
     """Rule 1, and rule 3 when a sibling is known."""
-    _refusal.stop(REFUSED)   # #2273: before the rules file too
+    for h in (host, sibling):
+        stop_if_bound(h)   # #2273, #2379: before the rules file too
     v = robots_verdict(host)
     if not v["sweep"]:
         die(f"{host}: {v['reason']}\n"
