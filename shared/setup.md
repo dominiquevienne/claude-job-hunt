@@ -1446,6 +1446,7 @@ address and its date are on the card):
 | `governmentjobs-us.md` | «Prohibited Uses» |
 | `icims.md` | «Prohibited Uses» |
 | `umantis.md` | «Nutzungsvorbehalt für Text- und Data Mining» |
+| `youthall.md` | § 14.4 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

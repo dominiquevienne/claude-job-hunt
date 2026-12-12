@@ -5,6 +5,7 @@
 <!-- hosts: kktcportal.net -->
 <!-- script: kktcportal.py -->
 <!-- countries: CYN -->
+<!-- terms-read: none-found · https://kktcportal.net/ · 2026-12-12 -->
 <!-- route: http -->
 <!-- content: measured · **the rules file is served (`state: read`, `certain: True`) and writes no Crawl-delay — 2 s are ours. THE PAGER ADVANCES: `/is-ilanlari` 200 (374 788 B) 24 adverts, `?sayfa=2` 200 (386 467 B) 24 sharing NONE with page 1, `?sayfa=17` 200 (271 426 B) 6, `?sayfa=18` 200 (232 719 B) **0 — the walk's end**: 390 adverts read, where 17 × 24 bounded it at 408. Of the clamp/crush/reset/announce family this board exhibits NONE. The advert (256 092 B) carries TWO `ld+json` blocks — an Organization/WebSite pair and the `JobPosting` — so the block is chosen by `@type`, never by position; it gives title, hiringOrganization, jobLocation, employmentType, datePosted, validThrough, description. The LIST carries a title and a link, no employer and NO date** · 2026-10-01 -->
 <!-- witness: none stated — 390 is what the pager SERVED, bounded by 17 pages and ended by an empty one; the run says which. And `emitted + unreachable + unread == enumerated` holds · 2026-10-01 -->
@@ -61,3 +62,9 @@ GET https://kktcportal.net/is-ilanlari   200 ×2 — see the content line
 ```
 
 The adapter's first line: the 17 pages, the ad's fields (the dates in the markup are odd — «26/05/1779» — and to be read on the ad).
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

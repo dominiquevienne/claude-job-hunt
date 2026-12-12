@@ -67,6 +67,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 
 BOARD, HOST, COUNTRY = "youthall", "www.youthall.com", "TR"
 BASE = f"https://{HOST}"
@@ -106,7 +107,14 @@ def th(n):
     return f"{n:,}".replace(",", " ")
 
 
+REFUSED = {"board": "youthall", "host": "www.youthall.com", "by": "terms", "clause": "§ 14.4",
+           "says": "bot, kazıyıcı veya benzeri otomatik araçlarla veri toplamak",
+           "means": "collecting data with bots, scrapers or similar automated tools (forbidden among the attempts that threaten the site)",
+           "at": "https://www.youthall.com/tr/sozlesmeler/kullanici-sozlesmesi/", "read": "2026-12-12"}
+
+
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

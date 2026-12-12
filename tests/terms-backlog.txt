@@ -61,7 +61,6 @@ e-work-am.md
 editus-lu.md
 ejob-mn.md
 ejobs-ro.md
-ekonomikibris.md
 empleate-ve.md
 empleo-gob-mx.md
 empleospanama.md
@@ -78,7 +77,6 @@ fedcivilservice.md
 fig-careers.md
 find-ish-kg.md
 forasna.md
-france-travail-nc.md
 gallito.md
 gjejpune24.md
 glassdoor-fr.md
@@ -95,8 +93,6 @@ helplavoro.md
 hh.md
 hirefromsyria.md
 hiringroom.md
-hr-am.md
-hr-ge.md
 hrlink.md
 hrmanager.md
 ictjob-lu.md
@@ -109,11 +105,8 @@ infojobs-br.md
 infojobs-it.md
 infotep.md
 iraq-hosts.md
-iscikler.md
 ish-mehnat-uz.md
 isinolsun.md
-iskibris.md
-iskur.md
 jadarat.md
 job-cameroun.md
 job-is.md
@@ -142,7 +135,6 @@ jobsincyprus.md
 jobsindominica.md
 jobsinguyana.md
 jobsinyangon.md
-jobsireland.md
 jobslebanon.md
 jobsnassaubahamas.md
 jobsseychelles.md
@@ -166,7 +158,6 @@ kariyer.md
 kazibongo.md
 kenjo.md
 khmer24.md
-kktcportal.md
 kor-tj.md
 kozszolgallas-hu.md
 l-frii.md
@@ -292,5 +283,4 @@ yemenjobs-org.md
 yemenyp.md
 yenibiris.md
 yep-gm.md
-youthall.md
 zaposlitev-net.md

@@ -7,6 +7,7 @@
 <!-- host-forms: esube.iskur.gov.tr -->
 <!-- host-forms-basis: read — `iskur.py:HOST`, a single literal; the site's own share buttons write `http://esube.iskur.gov.tr/…` and nothing else · 2026-09-13 -->
 <!-- countries: TR -->
+<!-- terms-read: none-found · https://esube.iskur.gov.tr/ · 2026-12-12 -->
 <!-- content: measured · **«Toplam Kayıt: 34049» stated by the search for all provinces, 2 270 pages of 15** — read by the declared client through the page's own WebForms POST, 18:08 UTC; İstanbul (`--il 34`) states 3 847 over 257 pages and `iskur.py search --il 34 --pages 2` emitted 30 of them (18:11 UTC, bounded by request); page 2 by `btnNext` and page 5 by a page jump both answered the page asked; the rules (70 B) `*` Allow: / with one Disallow on a popup path; **the employer's name is behind a login on every row** («İşyeri adını görmek için Sisteme Üye Girişi yapmanız gerekmektedir») and the adapter never logs in · 2026-09-13 -->
 <!-- witness: the page's own «Toplam Kayıt: N» and «/ M Sayfaya Git», read on every page of every walk and printed beside the emitted count; a bounded walk says so and is never «short»; the pager's `txtCurrentPage` is checked after every turn and a page that did not turn is a fault, not a page · 2026-09-13 -->
 
@@ -101,3 +102,9 @@ its type, `--il` not overriding, the `__VIEWSTATE` check dropped (inert
 on the first draft of the firewall case, which failed the GET check
 before the postback's; red once the form was served and the search
 answered by the firewall).
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the agency's e-branch home page. Nothing was found to quote; this is not a permission.

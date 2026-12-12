@@ -5,6 +5,7 @@
 <!-- hosts: www.ekonomikibris.com -->
 <!-- script: ekonomikibris.py -->
 <!-- countries: CYN -->
+<!-- terms-read: none-found · https://www.ekonomikibris.com/ · 2026-12-12 -->
 <!-- content: measured · **THE ROUTE IS THE RSS FEED, NOT THE PAGE: `/is-ilanlari/` (200, 56 151 B) carries 21 notices as `/<slug>/<id>/`; its «Daha Fazla Getir» button is AJAX (`data-page="2"`, `data-url=.../news-category-ajax.php?katid=70`) and that pager is CLAMPED — pages 2, 3, 4 and 5 each return 15 ids and ZERO new. `/rss_is-ilanlari_70.xml` (200, 100 917 B) carries 50 `<item>`, and the pager's 21 are ALL inside it: intersection 21, pager-only 0, feed-only 29, union 50. `/is-ilanlari/page/2/` answers 404 and `?sayfa=2` is ignored. The notice page (68 274 B) carries THREE `ld+json` blocks, the third a `NewsArticle` with `articleBody`, `headline`, `datePublished`, `wordCount` — it raises under a STRICT parser (a raw control character in a string) and parses with `strict=False` The rules file is served (`state: read`, `certain: True`) on `/`, `/is-ilanlari/`, the RSS and the AJAX endpoint, and writes no Crawl-delay — 2 s are ours.** · 2026-10-02 -->
 <!-- content: measured · **`/is-ilanlari/` (200, 56 151 B, md5 36e906941497 / b68fa58ee731 — a rendered element moves) lists 21 distinct `…-munhal-duyurusu-…` notices as news posts (universities' and companies' vacancy announcements), category links `/kibris-ekonomi/`, `/kibris-haberleri/`; no count stated, no pager link found on the first page, no JobPosting; `_robots.allowed('www.ekonomikibris.com','/is-ilanlari/')` → open, certain** · 2026-09-18 -->
 <!-- witness: no count stated anywhere; the FEED is the enumerator at 50 and it strictly CONTAINS the clamped pager's 21, which is the first of four boards where containment actually holds · 2026-10-02 -->
@@ -113,3 +114,9 @@ The adapter's first line: how the section pages, the notice as the ad (employer,
 closing date: **none emitted**, the run says «0 open today» and dates the newest. An advert past its
 closing date is counted and never emitted; with no closing date, it stops 60 days after its posting
 (`--max-age`).
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. It links a privacy page only. Nothing was found to quote; this is not a permission.

@@ -5,6 +5,7 @@
 <!-- hosts: www.iskibris.com -->
 <!-- script: iskibris.py -->
 <!-- countries: CYN -->
+<!-- terms-read: competing-use · https://www.iskibris.com/terms-and-conditions · 2026-12-12 -->
 <!-- route: http -->
 <!-- content: measured · **the adverts are on NEITHER the sitemap NOR `/jobs`: the rules file is served (`state: read`, `certain: True`) with `Allow: /*` and **no Crawl-delay** — 2 s are ours, and the API host writes none either; `/sitemap.txt` (200, 893 B, 20 lines) holds ZERO `/jobs/<id>`, and `/jobs` (200 ×2, 79 431 / 79 443 B — a generated MUI class name moves) ships `pageProps` with only an empty `query`, so counting links there returns zero about the markup and nothing about the board. They live in `/quick-links/<slug>`, server-rendered with a Laravel paginator (`data`, `total`, `per_page` 24, `last_page`, `current_page`). THE TWO LISTS OF SLUGS HAVE THE SAME SIZE AND DIFFERENT MEMBERS: sitemap 12 (6 sectors + 6 districts), home-page `jobsStats` 12 (the same 6 sectors + education, health, internship, mass-media, part-time, student) — intersection 6, union 18. THE PAGER IS CLAMPED: `?page=2` returns `current_page: 1` with identical ids. `api.iskibris.com`, which `next_page_url` names, serves its own rules (open, certain) and answers 403, 1 558 B, md5 46e4fde5d0ba IDENTICAL twice — a stable fingerprint, so a bare application refusal and not a challenge; never called** · 2026-10-01 -->
 <!-- witness: per facet, its own stated `total` against what it served — 187 distinct adverts over 18 facets, 9 facets short by 312 in all (the clamp). NO board total: the home-page counters summed 315 on 2026-09-18 and 301 on 2026-10-01 but count overlapping facets; and the districts, the one family that could carry a total, measured 0 adverts under two and 98 under none — BOTH figures downstream of the clamp, so neither settles it · 2026-10-01 -->
@@ -73,3 +74,14 @@ GET https://www.iskibris.com/   200 ×2 — see the content line
 The adapter's first line: `/jobs` and its pager (server-rendered or the Next data route), the ad `/jobs/<id>`, the stated total if `/jobs` states one beside the emitted count.
 
 **Cache, 2026-12-10:** the facet index `sitemap.txt` was 57.3 h old; the facet page and the home page read in the same run were under 3 h. No stale list established.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (the page is short without a browser): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+Among the reasons the site may act against a user, «Sitede yer alan bilgilerin kısmen veya tümüyle kopyalanarak farklı
+amaçlarla kullanılması» (copying the site's information, in part or in whole, to use it for other purposes); and, under
+«İçerik Kopyalanması», the texts may not be copied, reproduced or published without written consent, and «Sitede yer alan
+herhangi bir unsur diğer bir mecrada veya Internet sitesinde yayınlanamaz» (no element of the site may be published in
+another medium or website). No robot is named. **The reading applied:** one person, their own search, nothing published
+elsewhere.
