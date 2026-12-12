@@ -5,6 +5,7 @@
 <!-- hosts: taleez.com -->
 <!-- script: taleez.py -->
 <!-- countries: * -->
+<!-- terms-read: personal-use · https://taleez.com/legales/mentions-legales · 2026-12-12 -->
 <!-- witness: a second reading of the same sitemap — 14 020 `/apply/` slugs on 2026-09-05 against the 14 221 published on 2026-09-02, -201. **The flow this net sits on is unknown, so the -201 cannot be read as a rate**: `publishDate` lives on the advertisement page, this adapter has no date option, and obtaining it would cost 14 020 requests. That cost is the useful figure here — it says which measurement is missing and what it would take -->
 ## The directory this file said did not exist
 
@@ -194,3 +195,12 @@ use, unauthenticated, for one person's job search. Keep the pace human.
 
 **Re-exercised 2026-09-08**: `jobs --tenant bertintechnologies` returns **27
 cards**.
+
+## What the terms of use say
+
+Read on 2026-12-12: the legal notice of the publisher was searched for the same words.
+
+> «Toute reproduction, représentation, modification, publication, adaptation ou exploitation, totale ou partielle, des contenus du site, par quelque procédé que ce soit, sans […]»
+
+It is the usual clause on intellectual property: it names ways of reproducing the contents, not of reading them, and no
+robot. **The reading applied:** one person, their own search, nothing published.

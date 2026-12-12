@@ -5,6 +5,7 @@
 <!-- hosts: boards-api.greenhouse.io -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://www.greenhouse.com/legal · 2026-12-12 -->
 **Re-verified 2026-09-02**: an unknown tenant still answers a clean **404**, which is what separates this family from SmartRecruiters — see `smartrecruiters.md`.
 
 Greenhouse is an ATS, not a board. Each employer has its own job board under a
@@ -141,6 +142,8 @@ prints that advice itself.
 **`list --provider greenhouse --tenant elastic`: 367 of 367 postings kept,
 2026-09-08.**
 
-## The terms of use have not been read
+## What the terms of use say
 
-Not read (2026-12-12, #2273), one attempt: The page links «Terms of service», and that address answered 404. Not read is not forbidden.
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use for visitors are linked from `www.greenhouse.com`, where `job-boards.greenhouse.io` leads. Its footer link «Terms of service» leads to a legal index: a privacy policy, a bias audit statement, a cookie notice, a CCPA notice, and the master subscription agreement and data processing addendum for subscribers. Nothing was found to quote; this is not a permission.

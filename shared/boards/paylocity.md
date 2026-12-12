@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `paylocity.py` admits a host by `HOST_RE` (`recruiting.paylocity.com` and its numbered twins `<n>recruiting.paylocity.com`, the form the search engine returns for older modules) and refuses any other before the gate (exit 7); the tenant is a GUID in the path, so the forms are closed · 2026-09-20 -->
 <!-- script: paylocity.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://recruiting.paylocity.com/recruiting/jobs/All/67c76e24-da8b-4733-a8b3-9c1fe859c5b9 · 2026-12-12 -->
 <!-- content: measured · **two modules and one job, 2026-09-19 22:1x UTC, the declared client, the guard on the exact path, 2 s between requests. Rules: `recruiting.paylocity.com/robots.txt` answers 404 — an absence of rules, certain. The module page `/recruiting/jobs/All/<guid>` (200; 36 582 B for Peak Support LLC `67c76e24-…`, 67 242 B for Louisiana Machinery's «ALL JOB POSTINGS» `ff517f63-…` — identical on two reads each) is an ASP.NET page whose inline `window.pageData = {…}` carries the whole module — `ModuleTitle`, `ModuleId`, `Departments`, `Locations`, and `Jobs[]`: every open job with `JobId`, `JobTitle`, `LocationName`, `PublishedDate`, `Description` (a ~100-character summary), `IsInternal`, `HiringDepartment`, `IsRemote`, `JobLocation{Name, Address, Address2, City, State, Zip, Country (alpha-3: «PHL», «USA», «CAN»), County, SmartyAddressId}`. No count is stated and nothing pages: the list is the board — Peak Support 17 (PH 12, US 4, CA 1; 16 remote), Louisiana Machinery 62 (all USA). The job page `/Recruiting/Jobs/Details/<JobId>` (200, 26 432 B ×2) is server-rendered: `pageData = {jobTitle, moduleName}`, a `job-preview-header` (title, «Fully Remote • Remote - Philippines, PHL») and a `job-preview-details` block with the description as HTML under «Description»; no JobPosting; the apply link `/Recruiting/Jobs/Apply/<id>`** · 2026-09-20 -->
 <!-- witness: none — no count is stated; `paylocity.py jobs` prints the number of jobs pageData carries and says so · 2026-09-20 -->
 <!-- route: http · 79 · 2026-09-20 -->
@@ -71,3 +72,9 @@ Mutation bench on a detached copy (`bin/mutation-bench.py`, `python3 -B`),
 7 / 7 red: the pageData regex broken · internal jobs emitted · the street
 emitted · the summary not scrubbed · the country filter dropped · the alpha-3
 guessed from a prefix · the gone module made a 6.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use for visitors are linked from the example career site of the card. It was read in a tab, because it is short without a browser; it links a privacy policy and SMS terms only. Nothing was found to quote; this is not a permission.

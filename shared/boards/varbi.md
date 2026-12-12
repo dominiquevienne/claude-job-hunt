@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `varbi.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `varbi.com` (0 bytes in 200 on `/` and `/robots.txt`, 13.09) and `career.varbi.com` are not boards · 2026-09-20 -->
 <!-- script: varbi.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.grade.com/villkor-grade-varbi/ · 2026-12-12 -->
 <!-- content: measured · **three tenants with jobs, 2026-09-20 13:5x–14:0x UTC, the declared client, the guard on the exact path first, two lists read twice. Rules (`su.varbi.com/robots.txt`, 272 B, the same on `solna`): seven named crawlers refused `/` (SemrushBot, SemrushBot-SA, Teoma, Gigabot, Robozilla, dotbot, AhrefsBot), nothing written for `*`, no Crawl-delay. The tenant's root is the list (200; Stockholm University `su` 181 907 B ×2 — md5 31235648a634 / be3d71b2c77f, a token moves —, Solna Stad `solna` 116 487 B ×2, Region Stockholm `regionstockholm` 738 064 B): `<table id="table-position">` with one `<tr>` per job — `td.pos-title` (a link to `/se/what:job/jobID:<id>/`), `pos-town`, `pos-subcompany`, `pos-ends` — su 66 rows / 66 ids, solna 16 / 16, regionstockholm 476 ids in one page; no pager, no count anywhere on the page (`what:findjob` is a filter form over the same table); `/en/` is the English path. The job page `/se/what:job/jobID:969973/` (200, 106 620 B): `<h1>`, `div.job-desc` (HTML), `table.quick-info` rows `quick-info-<key>` — type-of-employment, hours, pay, number-of-positions, working-hours, town, county, country («Sverige»), reference-number, published, ends — and `quick-info-union-representative` (a `contactList` of unions with telephones and e-mails; the contact persons' row is the same shape), the apply button to `what:login/…/apply:1` (an account); no JobPosting. `varbi.py jobs` live: su 66 emitted, solna 16, «the table is the board: no count is stated anywhere»** · 2026-09-20 -->
 <!-- witness: none — no count is stated on the page; `varbi.py jobs` prints the table's length and says so · 2026-09-20 -->
 <!-- route: http · 82 · 2026-09-20 -->
@@ -70,3 +71,9 @@ bench on a detached copy, `python3 -B`, 8 / 8 red: duplicate ids emitted ·
 a missing table read as empty · the people rows emitted · the description
 not scrubbed · a nested div ending the advert · the country not mapped ·
 the language path ignored · another host sent.
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The example career site links «Villkor», Grade's terms for Grade Varbi. No robot and no rule on reading the adverts is named.

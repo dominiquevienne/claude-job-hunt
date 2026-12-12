@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `ats.py:194` iterates both literals in order. **US and EU are disjoint and a tenant lives on exactly one**, so declaring only the first would leave half the tenants on a host this card does not name · 2026-09-07 -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: competing-use · https://www.lever.co/legal/terms-of-service · 2026-12-12 -->
 **Re-verified 2026-09-02**: an unknown tenant still answers **404 on both hosts**, US and EU.
 
 Lever is an ATS, not a board. Each employer has its own postings feed under a
@@ -166,6 +167,13 @@ prints that advice itself.
 **`list --provider lever --tenant caseware`: 58 of 58 postings kept,
 2026-09-08.**
 
-## The terms of use have not been read
+## What the terms of use say
 
-Not read (2026-12-12, #2273), one attempt: The page links «Terms of Use», and that address answered 404. Not read is not forbidden.
+Read on 2026-12-12, the address the footer of `www.lever.co` links («Terms of Use»): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+Lever's Terms of Service (last updated 2023-08-25) bind «a customer» who signs an order form «or» uses «the Lever website»:
+
+> «Lever's direct competitors are prohibited from accessing the software and/or services provided by Lever, except with Lever's prior express written consent. In addition, the software and services may not be accessed for the exclusive purpose of monitoring performance, or functionality, or for any other benchmarking or competitive purposes.»
+
+In English as written. The clause names competitors and benchmarking, not a person reading adverts; no robot is named.
+**The reading applied:** one person, their own search, nothing published, nothing compared.

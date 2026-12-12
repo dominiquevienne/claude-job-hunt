@@ -74,3 +74,8 @@ detached copy, `python3 -B`, 9 / 9 red: the UUID link regex broken · the
 walk's end on «nothing new» dropped · the stated total ignored · the
 street emitted · the scrub dropped in the ad · the stamp note dropped ·
 the template check dropped · the `track=` token kept · another host sent.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The page `prospective.ch` links its «AGB» as a PDF (<https://prospective.ch/wp-content/uploads/2023/11/AGB.pdf>), and that PDF holds
+scanned pages: 146 characters of text. A scanned page is not read as `none-found`. Not read is not forbidden.

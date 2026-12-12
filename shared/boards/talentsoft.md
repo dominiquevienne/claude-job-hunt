@@ -29,6 +29,7 @@ RFC 9309, rather than letting the first win.)*
 <!-- host-forms-basis: read — `talentsoft.py:40` · 2026-09-07 -->
 <!-- script: talentsoft.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://www.cegid.com/global/terms-and-conditions/ · 2026-12-12 -->
 **Re-verified 2026-09-02** on the tenant-directory question, with the search
 recorded below rather than its conclusion.
 
@@ -273,3 +274,9 @@ unauthenticated, for one person's job search.
 
 **Re-exercised 2026-09-08**: `jobs --tenant businessfrance-recrute` returns
 **20 cards**.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use for visitors are linked from `www.cegid.com`. Its «Terms and Conditions» page lists the contracts of each Cegid product for its customers. Nothing was found to quote; this is not a permission.

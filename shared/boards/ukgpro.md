@@ -8,6 +8,7 @@
 <!-- script: ukgpro.py -->
 <!-- override: boards.ukgpro.override_robots — the user's own key, the general mechanism of #403 applied on #792 (2026-09-20); lifts the written `Disallow: */JobBoardView` on the list route only; the board and opportunity pages are permitted and read without it; cost: the user's own address · 2026-09-20 -->
 <!-- countries: * -->
+<!-- terms-read: personal-use · https://www.ukg.com/terms-of-use · 2026-12-12 -->
 <!-- content: measured · **rules read (200): `User-agent: *` / `Disallow: /` / `Allow: */JobBoard/` / `Disallow: */JobBoardView` / `Disallow: */JobBoard/*/Styles` / `Disallow: */JobBoard/*/AnonymousSessionCheck` — the tenant's board page is permitted by the Allow, the list route it calls is refused; the board page `/HOL1002HPHM/JobBoard/be27b89b-…` (Macmillan; 200, 741 036 B, one read — the second read broke off at 523 351 B, an IncompleteRead) and `/UNI1076UNFI/JobBoard/86df2700-…` (UNFI; 200, 403 954 B ×2, md5 5bd3a01eacea / 6c0ae8917e89 — a token moves) are a Knockout application with no list in the markup, a `__RequestVerificationToken`, its settings in an inline script (`pageSize: 50`, `loadUrl: "/<code>/JobBoard/<guid>/JobBoardView/LoadSearchResults"`, `opportunityLinkUrl: "…/OpportunityDetail"`) and `initialFeaturedOpportunities` (a subset, one on Macmillan); the opportunity page `…/OpportunityDetail?opportunityId=ea9c0150-…` (permitted; 200, 94 017 B) carries the opportunity as JSON in `new US.Opportunity.CandidateOpportunityDetail({…})` — Id, Title, RequisitionNumber, FullTime, HoursPerWeek, JobCategoryName, Locations (Address with Line1, City, PostalCode, State, Country as alpha-3 «USA», Coordinates), PostedDate, UpdatedDate, Description (HTML), PayRange, criteria, `SupervisorName`; the bundle `site.min.js` (rec-cdn-prod.cdn.ultipro.com, no rules file, 3 115 955 B) builds the list request — `POST loadUrl` with `X-RequestVerificationToken`, body `{opportunitySearch: {Top, Skip, QueryString, OrderBy: [{Value: postedDateDesc, PropertyName: PostedDate, Ascending: false}], Filters: []}, matchCriteria: {PreferredJobs: [], Educations: [], LicenseAndCertifications: [], Skills: [], hasNoLicenses: false, SkippedSkills: []}}` — and reads `opportunities`, `locations`, `totalCount`, `initialTotalOpportunitiesCount`; no JobPosting; `_robots.allowed('recruiting.ultipro.com', '/HOL1002HPHM/JobBoard/<guid>')` → allowed, certain, rule `*/JobBoard/`; the list route falls under `Disallow: */JobBoardView` — a written refusal, honoured by every route (borne 1) and crossed only by the user's own key; no request was made under `JobBoardView/` by this repository** · 2026-09-20 -->
 <!-- witness: none reachable by a permitted path — the count lives in the list's answer (`totalCount`), under the refused route; `ukgpro.py jobs` prints it beside the emitted count on a keyed run · 2026-09-20 -->
 <!-- route: http -->
@@ -99,3 +100,12 @@ on a detached copy, `python3 -B`, 8 / 8 red: the gate taken after the page ·
 the token header dropped · alpha-3 kept · the country filter dropped · the
 repeating pager tolerated · the supervisor emitted · the description not
 scrubbed · the `loadUrl` check dropped.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (HTTP answered 403 to this project): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+UKG's terms bind «this site and related sub-domains» of `www.ukg.com`: «No content or material from the Site may be
+copied, reproduced, republished, uploaded, posted, transmitted, displayed, sold, licensed, or distributed in any way.» No
+robot is named. The adapter reads `recruiting.ultipro.com`, which is not a sub-domain of `ukg.com`; no terms linked from
+that host were read. **The reading applied:** one person, their own search, nothing published.

@@ -74,3 +74,8 @@ host refused, the ad). Mutation bench on a detached copy, `python3 -B`, 6 /
 6 red: the token regex broken · the application address emitted · the
 details not scrubbed · the country filter dropped · the uid check dropped ·
 the empty list made an error.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The career page links «Terms & Policies» on `help.comeet.com`; in a tab, that address led to the home page of Spark
+Hire's support site, without the collection. Not read is not forbidden.

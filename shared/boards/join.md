@@ -3,6 +3,7 @@
 <!-- hosts: join.com -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://join.com/en/terms · 2026-12-12 -->
 
 One employer at a time, by tenant. **No browser, no account, no key.**
 
@@ -199,3 +200,12 @@ figures (the page read came from a cache
 block, `description`, and none of the five parts above (`intro`, `tasks`, `requirements`,
 `benefits`, `outro`): the adapter still emits them when an ad has them. If the site states
 postings and lists none this reader knows, the run stops.
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+These are the terms between JOIN and «the Company» that posts adverts: «The Company agrees not to use or exploit the
+Services, any part of it or any content contained there in any data mining or any other similar activity», and «Accounts
+registered by bots or automated methods are not authorized». Both bind a customer. No rule binds a job seeker reading the
+public job pages, and no robot is named for reading.

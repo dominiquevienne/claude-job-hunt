@@ -73,3 +73,8 @@ vendor's hosts refused; bad tenants). Mutation bench on a detached copy,
 · duplicate slugs read twice · the postcode emitted · the street emitted ·
 the description not scrubbed · the country filter dropped · gone pages
 unnamed · a non-sitemap read as empty · the vendor's host read in `ad`.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The rules file of the example career site writes a `Disallow` with no `User-agent` line: the guard cannot say whether it
+applies, and an indeterminate is not probed. Not read is not forbidden.

@@ -156,3 +156,8 @@ that 404s for the user rather than an error in the run:
 python3 $S search --host eqtm.fa.us2.oraclecloud.com --limit 1
 # → .../sites/fmolhs-careers/requisitions/job/…, not .../sites/CX_3001/…
 ```
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: In a tab, the footer of `www.oracle.com` links a copyright notice (<https://www.oracle.com/legal/copyright.html>); Oracle's
+terms of use are one link further, and only one attempt is made. Not read is not forbidden.
