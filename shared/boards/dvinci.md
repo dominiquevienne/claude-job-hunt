@@ -75,3 +75,7 @@ detached copy, `python3 -B`, 9 / 9 red: the list regex broken · the
 country filter dropped · the address emitted · the apply route emitted ·
 the scrub dropped in the ad · the duplicate ids kept · the ad's id check
 dropped · the vendor-host check dropped · the no-country note dropped.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The example career site links the employer's imprint, but that host's `robots.txt` is `User-agent: * / Disallow: /`. Not read is not forbidden.

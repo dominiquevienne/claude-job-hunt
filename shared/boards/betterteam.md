@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `betterteam.py` admits a host by `HOST_RE` (`<slug>.betterteam.com`) and refuses `www`, `app` and `s` (the marketing site, the dashboard, the asset host) before the gate (exit 7); the tenant is the subdomain the careers URL spells, so the form is closed · 2026-09-20 -->
 <!-- script: betterteam.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://pandarg-117.betterteam.com/ · 2026-12-12 -->
 <!-- content: measured · **five tenants and one position, 2026-09-19 22:1x UTC, the declared client, the guard on the exact path, 2 s between requests. Rules: `<slug>.betterteam.com/robots.txt` refuses `/resumes/` and `/cdn-cgi/` to `*` and nothing else, no Crawl-delay. The careers page (200; 13 777 B for Betterteam's own `careers`, 12 539 B for Panda Restaurant Group `pandarg-117`, 6 911 B for Carilion Clinic `carilionclinic` — identical on two reads each) is React Router rendered on the server (`ssr: true`; the loader data streams in a turbo-stream the markup does not need): a «Current Positions» section, one card per position — `<a class="font-semibold text-lg …" href="/<slug>">Title</a>` then a `text-sm` line of Remote / a place with a tooltip carrying the full postal address / a country / the employment type, joined by «•». Panda 7 cards (Cleveland, Collegedale, Dalton, Chattanooga, Fort Oglethorpe — Tennessee and Georgia, Part-time and Full-time), Betterteam 2 (Remote • Australia, Remote • Philippines), Carilion Clinic 0 («doesn't have any openings right now»); `nowhospitality` and `hivetalent` answer 404 «Page Not Found» ×2 (4 292 B, one body) — tenants gone. No count is stated anywhere: the cards are the board. The position `/assistant-manager-general-manager` on Panda (200, 31 260 B ×2) carries a schema.org JobPosting — title, description (HTML), datePosted 2024-04-13, employmentType FULL_TIME, hiringOrganization (name, sameAs), jobLocation (a PostalAddress with the street), baseSalary USD 72 000–100 000 a year, identifier (the tenant's name, the position's slug), `directApply: true`** · 2026-09-20 -->
 <!-- witness: none — no count is stated; `betterteam.py jobs` prints the number of cards the page carries and says so · 2026-09-20 -->
 <!-- route: http · 9 · 2026-09-20 -->
@@ -73,3 +74,9 @@ request). Mutation bench on a detached copy (`bin/mutation-bench.py`,
 emitted · the description not scrubbed · the country filter dropped · the
 gone tenant made a 6 · the changed-page check dropped · the remote flag
 dropped.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. Nothing was found to quote; this is not a permission.

@@ -37,3 +37,7 @@ GET https://www.falklands.gov.fk/humanresources/fig-job-opportunities   200 ×2 
 
 The State as employer: a feed with one item is the whole list today, and an
 adapter reads the feed rather than the pages.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The page redirects to a sign-in page (`fig.sso.applyforthis.com/login`); no further step was taken. Not read is not forbidden.

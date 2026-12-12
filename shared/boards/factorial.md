@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `factorial.py:95` (`host_of`: `--tenant` is REQUIRED, a subdomain, a host or an address on it, resolved to `<tenant>.factorial.es` unless a host under one of the vendor's domains is given, `factorial.py:61`; the vendor's own subdomains refused, `factorial.py:62`; `request()` refuses any other host before the gate) · 2026-09-21 -->
 <!-- script: factorial.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://careers.factorialhr.com/terms · 2026-12-12 -->
 <!-- content: measured · **two tenants with positions and two without, 2026-09-21 08:03–08:05 UTC, the declared client, the guard on the exact path, two reads each (identical bodies). Rules: every tenant's file read and open, no Crawl-delay. The career page `/` (200) renders values, benefits, offices, **a team section with employee names, roles and portraits** (Vegenat: dozens of names), and the jobs as `li.job-offer-item` cards — `data-job-postings-url='https://<tenant>/job_posting/<slug>-<id>'`, `data-contract-type`, `data-is-remote`, `data-location-id`, `data-team-id`, three text cells (title, team, workplace mode «Onsite» / «Presencial»); a spontaneous-application card carries no posting url and is not a position: **Factorial's own `careers.factorialhr.com` 135 cards (263 310 B), Kampaoh 1 + the spontaneous card (57 320 B), Vegenat 0 (181 390 B), DIACONÍA 0 (70 909 B)**; no count stated anywhere, no JobPosting on the list. The ad `careers.factorialhr.com/job_posting/it-systems-engineer-323635` (200 ×2, 44 496 B) carries one JobPosting — title, description, datePosted, identifier (the id), hiringOrganization, jobLocation with a **full street address in `streetAddress`** («Calle Anade Real, 11 - Perillo, 15173 - Oleiros, A Coruña»), postalCode, locality, addressCountry «ES»; the page prints the contract, the schedule and a salary band («€30,000 - €42,800 Annual»). Exercised offline on the held bodies (135 / 1 / 0 cards) and on the ad; the live `jobs` and `ad` runs are the measurement above (the same requests)** · 2026-09-21 -->
 <!-- witness: none — no count is stated anywhere; `factorial.py jobs` prints the cards the page carries beside the emitted count · 2026-09-21 -->
 <!-- route: http · 135 · 2026-09-21 -->
@@ -82,3 +83,10 @@ office number.
 
 Vegenat and DIACONÍA have no opening, and their page no longer carries any job markup: it is
 recognised by its `factorial__` styles and gives 0 positions. Kampaoh's address now answers 404.
+
+## What the terms of use say
+
+Read on 2026-12-12: the link the page calls «Privacy policy» was searched for the same words.
+
+It is a notice on candidates' personal data. «Automatic» appears only about the employer's own selection of candidates. No
+rule on reading or copying the adverts, and no robot, is named.

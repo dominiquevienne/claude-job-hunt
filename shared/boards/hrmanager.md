@@ -84,3 +84,7 @@ read as empty · dates left raw · the country filter dropped · the form flag
 sent · the contact block kept · a nested div ending the advert. *The first
 bench was green on the contact block: the guard's dump escaped «Cheflæge»
 to `æ` — the withheld-strings check now dumps without ASCII escaping.*
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: Its `robots.txt` is `Disallow: /` to everyone, so the page that would link the terms was not opened. Not read is not forbidden.
