@@ -103,7 +103,10 @@ are employer postings, reached through a different door.
 
 ## What makes it different from every other adapter
 
-**It needs no browser.** The `/api/search-jobs` endpoint answers 401, but the
+*Written 2026-09-03, before the challenge of 2026-09-15: the script no longer gets through (section «Since
+2026-09-15» below).*
+
+**It needed no browser.** The `/api/search-jobs` endpoint answers 401, but the
 page is server-rendered: the whole result set sits in `__NEXT_DATA__`. So the
 adapter is plain HTTP — no Chrome extension, no login, no anti-bot challenge
 seen. It is the only sweep that still works when the extension is missing.
@@ -196,7 +199,9 @@ on the wrong place, which is worse than an error.
 
 ## Prerequisites
 
-1. **Nothing.** No login, no account, no browser, no extension.
+1. **For the script, nothing** — no login, no account, no browser, no extension. **But the script is refused
+   by a challenge since 2026-09-15** (below), so today a run needs the user's Chrome and the steps of «The
+   search in a tab».
 2. Say that plainly when the user enables it — after LinkedIn's requirements it
    sounds like something is missing.
 
@@ -406,9 +411,45 @@ few minutes», and the sentence was copied into reports as «not a failure».
 - A 403 with any other body is still read as a throttle, with the backoff
   below.
 
-**What this means for a user:** the board is closed to this client until a
-dated re-check finds the root answering 200. Leave it disabled rather than
-sweeping it every day.
+**What this means for a user:** the script is closed to this client until a
+dated re-check finds the root answering 200. Do not sweep it by script every day.
+
+### 2026-12-11: the script refused, a tab opened (#2347)
+
+Measured on 2026-12-11 between 07:30Z and 07:54Z, **on one machine, from one Swiss address, one morning**:
+
+| Route | Result |
+| :-- | :-- |
+| `hiringcafe.py search`, 07:30Z | the challenge page, exit 6, classed `access_refused`, 0 advert |
+| the user's Chrome, through the extension | no visible challenge: the root, searches and advert pages displayed |
+
+In the tab, the home page stated 24 561 offers for Switzerland. Seven plain searches showed adverts, and four
+`/job/<id>` pages gave their full text. No challenge had to be solved. **This does not say that every user gets
+through**: one machine, one address, one morning. The searches went through `?searchState=`, which the rules
+refuse to everyone; the user had set `boards.hiringcafe.override_robots: true`.
+
+So the board has two browser routes: the facet pages below, which the rules permit, and the search, which they
+refuse (next section).
+
+### The search in a tab — only under `override_robots`
+
+**`robots.txt` refuses `/*?searchState=*` to `User-agent: *`, a browser included.** Without
+`boards.hiringcafe.override_robots: true` in the user's own `config.yml`, this section does not apply: only the
+facet pages `/jobs/<facet>` and the advert pages `/job/<id>` are permitted (below). With it, the cost is the
+user's: their address is the one that gets blocked.
+
+1. Before the first tab, and before each search address:
+   `checked_run.py tab hiringcafe --url 'https://hiringcafe.com/?searchState=<JSON>'`. Under the key, it logs
+   the refusal crossed, so the report's `disclaimers` names it. Without the key, it answers 9, and no tab opens.
+2. Open that one address. It redirects to `/classic?searchState=…`.
+3. **A challenge, a captcha or a «verify you are human» page: stop, click nothing,** and report it:
+   `checked_run.py browser hiringcafe --listed 0 --antibot`.
+4. The page carries `__NEXT_DATA__`, with `ssrHits` and `ssrTotalCount`. A short list is all on the first page.
+   A wider search showed 67 of 156: report «n read of N stated», never n alone.
+5. **One term per search.** An `OR` between terms returned 0 without an error.
+6. In `ssrHits`, the description was empty on the advert checked, and `apply_url` is an internal path
+   (`/applyclick/…`). The text is read on `/job/<id>`, which the rules permit.
+7. One page at a time, at reading speed. Then `checked_run.py browser hiringcafe …` on the first advert.
 
 ## The site throttles by pages asked for, and the sweep now says so
 
