@@ -145,5 +145,6 @@ The site is provided «for your personal use», and § 3.1 forbids, among others
 
 § 3.1.6 names automated means and ties them to use in a third party's website or application; § 3.1.7 does not name
 automation. Read together, and the most permissive reading applying (owner, Q52), the refusal is of reuse elsewhere.
-**The reading applied:** one person, their own search, nothing published, in no third party's site. Each country site
-has its own terms; only the UK one was read.
+**Why it is not a refusal here:** the plugin republishes nothing in another website or application; it reads for one user
+(pilot, 2026-12-12). **The reading applied:** one person, their own search, nothing published, in no third party's site.
+**Only the UK site was read** (`www.michaelpage.co.uk`); each country site has its own terms.
