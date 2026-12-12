@@ -112,3 +112,8 @@ is a byte, from anywhere, on any day.
 - `isinolsun.py list --limit 1` at 17:49:02–17:49:13 UTC: the two
   `[isinolsun]` lines quoted above verbatim (87 496 + 8 tab slugs on that
   run, before the slug pattern was widened; 87 504 after).
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The footer link «Sözleşmeler» leads to a page that opens on the candidates' data notice; the «Platform Üyelik Sözleşmesi»
+(membership agreement) is one link further, and only one attempt is made. Not read is not forbidden.

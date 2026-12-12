@@ -175,3 +175,8 @@ python3 $S ad --url "https://jobs.ss.ge/ka/details/molare-88215005"   # exits 6
 **Re-exercised 2026-09-08**: `families` runs; **8 of the 56 sub-sitemaps sit
 under a path `ss.ge/robots.txt` refuses by name**, and the adapter says so
 rather than sweeping them.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: HTTP answered 403 to this project; in a tab, `ss.ge` redirected to `home.ss.ge`, whose page was titled «Un instant…», the
+mark of a check for robots. Nothing was clicked. Not read is not forbidden.
