@@ -40,6 +40,7 @@ import urllib.parse
 import urllib.request
 
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -76,7 +77,14 @@ def note(msg):
     print(f"[rabotaru] {msg}", file=sys.stderr)
 
 
+REFUSED = {"board": "rabota-ru", "host": "www.rabota.ru", "by": "terms", "clause": "§ 7.9",
+           "says": "Не допускается использование программных средств (скриптов, роботов) для считывания информации с Сайта.",
+           "means": "the use of programs (scripts, robots) to read information from the site is not allowed",
+           "at": "https://www.rabota.ru/pages/5231", "read": "2026-12-12"}
+
+
 def gate(url):
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:

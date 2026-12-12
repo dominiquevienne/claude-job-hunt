@@ -100,3 +100,8 @@ tests; six mutations on a detached worktree (`python3 -B`), six red —
 the UUID read from the site's shape only, the period stated without a
 printed one, the redirect to another host followed, the QuantitativeValue's
 unit dropped, the e-mail scrub dropped, the count read from the raw markup.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273): the footer link «Podmínky používání» redirects to `www.almacareer.legal`, whose rules file says
+`Content-Signal: ai-train=no, search=yes, ai-input=no`. The redirect was not followed, as for `jobscz.md`. Not read is not forbidden.

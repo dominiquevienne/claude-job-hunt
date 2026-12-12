@@ -32,3 +32,8 @@ profesia.py ad --url https://www.profesia.cz/prace/<employer>/O<id>
 - **Not a verdict that anything is closed** — nothing refuses us.
 - **Not a second adapter** — `profesia.py` with `--host`; a change on one
   host is tested on both (`_sitemap.count` on each file, the same tests).
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273): the same publisher and the same terms as `profesia.md`, not followed for the same reason. HTTP
+answered 403 to this project. Not read is not forbidden.

@@ -7,6 +7,7 @@
 <!-- host-forms: vmp.munka.hu -->
 <!-- host-forms-basis: read — `vmp.py:HOST`, a single literal; every link the site writes is relative to it · 2026-09-13 -->
 <!-- countries: HU -->
+<!-- terms-read: none-found · https://vmp.munka.hu/ · 2026-12-12 -->
 <!-- content: measured · **«A lista túl sok elemet tartalmaz (1806)» — the site's own count, stated on the unfiltered search it refuses to list** (18:19 UTC; 1 799 for the letter «a»); a filtered search is listed with «(N találat)» — Budapest 141 over 3 pages of 50, category 14 «Jog» 4, category 3 «Asszisztencia» refused at 203, category 7 refused at 435 — so the site's own threshold sits between 141 and 203; `vmp.py search --helyseg Budapest --pages 1` emitted 50 of 141 (18:22 UTC, bounded); **at 18:23 UTC, after 14 requests in four minutes at 2 s, the host answered 404 with a 546-byte «A megadott cím nem található» page on every path, the root included, still at 18:25** — a rate limit rendered as not-found is the likeliest reading, not a verdict; no rules file (404, an absence); the employer's name «Bejelentkezés után látható» on every row · 2026-09-13 -->
 <!-- witness: the site's own figures, of two kinds — «(N találat)» when it lists, read on every page and printed beside the emitted count; «túl sok elemet tartalmaz (N)» when it refuses, printed as the site's count and exited on; `categories` sums the 25 and calls the sum a bound · 2026-09-13 -->
 
@@ -126,3 +127,9 @@ detached worktree (`python3 -B`), six red — the refusal regex broken,
 the employer taken from the cell, the «találat» regex broken, the dedup
 dropped, the category sum ignoring refused counts, the salary unit set
 to null.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. Its «Impresszum» names the operators and sets no rule. Nothing was found to quote; this is not a permission.

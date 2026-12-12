@@ -6,6 +6,7 @@
 <!-- script: feinaactiva.py -->
 <!-- host-forms: feinaactiva.gencat.cat -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://feinaactiva.gencat.cat/ca/static/candidate-legal-text · 2026-12-12 -->
 <!-- host-forms-basis: read — the APEX serves rules (`state: read`, `certain: True`); `www.feinaactiva.gencat.cat` serves NONE (`state: no-rules`, `certain: False`), so the two forms do not carry the same verdict and the apex is the one to address · 2026-10-05 -->
 <!-- content: measured · 5 888 distinct offers read by `feinaactiva.py jobs` on 2026-12-07 22:32–22:42Z, 295 pages of 20 from `GET /api/offers/list` ordered by `reference`, against 5 888 the board states — every one, 0 repeated across pages, 0 pages unreadable (the interface's `date` order had read 5 525 with 363 repeated, 22:21–22:31Z); 5 864 naming an employer, 3 342 with the board's own «Salari» line, 4 033 with a closing date, 292 marked special care; oldest published 2010-08-19; on 2026-10-05 the previous build exposed no public listing · 2026-12-07 -->
 
@@ -109,3 +110,11 @@ GET /sitemap.xml                       404   (declared by robots.txt)
 GET /main.*.js · /runtime.*.js         200
 GET 22 lazy chunks                     21 x 200, 1 x 404 (592.2f970611b9da29d6.js)
 ```
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (the footer link «Textos legals»): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The legal notice allows reuse: «la © Generalitat de Catalunya permet la reutilització dels continguts i de les dades sempre
+que se'n citi la font, i la data d'actualització i que no es desnaturalitzi la informació». In English: the contents and the
+data may be reused if the source and the date of update are cited and the information is not distorted. No robot is named.

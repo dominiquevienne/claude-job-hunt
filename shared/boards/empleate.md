@@ -4,6 +4,7 @@
 <!-- siblings: empleate.gob.es 2026-09-04 incomparable -->
 <!-- script: empleate.py -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://www.empleate.gob.es/empleo/#/legalWarning · 2026-12-12 -->
 
 **28 099 live ads.** The first Spanish board in this repository, and the third
 national public employment service after `job-room.md` (Switzerland) and
@@ -398,3 +399,12 @@ marks it certain. The route back is not code:
 
 **What must not happen is a special case for this host.** The measurement is
 the same one that protects every other board.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+> «El Servicio Público de Empleo Estatal facilita la consulta libre y gratuita de la información contenida en la Web, permitiendo la copia y distribución de páginas siempre que se citen la fuente y la fecha en la que se ha realizado la copia, no se manipulen ni alteren los contenidos y no se utilice directamente con fines comerciales.»
+
+In English: the information may be consulted freely, and pages copied and distributed, if the source and the date are
+cited, the content is not changed and it is not used directly for commercial ends. No robot is named.

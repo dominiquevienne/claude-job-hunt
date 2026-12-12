@@ -7,6 +7,7 @@
 <!-- host-forms: www.jobsgarden.hu -->
 <!-- host-forms-basis: read — `jobsgarden.py:HOST`, a single literal; `jobsgarden.hu` redirects to it · 2026-09-14 -->
 <!-- countries: HU -->
+<!-- terms-read: none-found · https://www.jobsgarden.hu/ · 2026-12-12 -->
 <!-- content: measured · **77 emitted over 1 page by `jobsgarden.py list --all` (03:1x UTC), the API states `X-WP-Total` 77 — equal, and the category's own `count` is 77; a reference on 63, a summary on 77 (SSC 33, industry 24, IT 18, corporate 2); one ad read with its page's header line «2026-08-25 • Budapest • IT»** · 2026-09-14 -->
 <!-- witness: the REST API's own `X-WP-Total` (and `X-WP-TotalPages`) on the first page of every walk, printed beside the emitted count — «N emitted over P page(s), site states N (X-WP-Total) — equal», exit 6 on a gap; the default walk is bounded (`--pages 10` of 100) and says so, `--all` walks to the count · 2026-09-14 -->
 
@@ -73,3 +74,9 @@ post that is not an ad) · 6 partial (a walk short of `X-WP-Total`, HTTP ≠
 undecidable.
 
 **Crawl-delay** — **none written** — `www.jobsgarden.hu`, read twice 2026-11-02 (#907): 200, 66 B, md5 926d32a59be3 both times, `crawl_delay` None; the fingerprint recorded above is the 2026-09 reading and the file has **CHANGED** since — the card keeps it, a correction cites what it corrects.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. The data notice it links was read too. Nothing was found to quote; this is not a permission.

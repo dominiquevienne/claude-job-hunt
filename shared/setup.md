@@ -1441,6 +1441,7 @@ address and its date are on the card):
 | `mbl-atvinna.md` | the copyright notice |
 | `toptrabajos.md` | Sección 9 |
 | `adorio-hr.md` | article 2.8 |
+| `rabota-ru.md` | § 7.9 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

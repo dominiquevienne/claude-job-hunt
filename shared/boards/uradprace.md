@@ -7,6 +7,7 @@
 <!-- host-forms: data.mpsv.cz, up.gov.cz -->
 <!-- host-forms-basis: read — the open-data page `data.mpsv.cz/web/data/volna-mista-za-celou-cr` names the file and the code lists on `data.mpsv.cz/od/soubory/…`; the portal's `config.json` names `https://up.gov.cz/volna-mista-v-cr` as `cs.volnaMista.urlVolnaMista`, and the adapter builds the record's address on it (the app's own hash route, never fetched) · 2026-09-14 -->
 <!-- countries: CZ -->
+<!-- terms-read: none-found · https://up.gov.cz/ · 2026-12-12 -->
 <!-- content: measured · **`volna-mista.json` carries 39 887 postings (`polozky`) whose `pocetMist` sum to 101 207 positions, `Last-Modified: Sun, 13 Sep 2026 20:07:40 GMT`, 189 957 345 B in one request** — read by the declared client, the guard on each exact path (`data.mpsv.cz` rules open, certain, no Crawl-delay; `up.gov.cz` 191 B: `*` refuses `*/rest/*`, `/fas/*`, `/cas/*`, the notice boards — and the search component POSTs `/security-provider/rest/token` then `/volna-mista/rest/volna-mista/dto/query`, both refused); 36 915 published with the employer, 2 950 EU-wide, 22 anonymous (`anosp`); 31 002 places are an establishment's address, 6 515 a municipality, 1 992 districts, 179 a free address, 72 the whole country; the operator's own press figure «99 274 volných pracovních míst» at the end of August (`up.gov.cz/nezamestnanost-v-cesku-srpen-2026`) is the same grandeur; **every record carries `prvniKontaktSeZamestnavatelem` — name, e-mail, telephone — never emitted; 12 926 descriptions carried an e-mail and 8 956 a telephone, scrubbed; one profession WAS an e-mail address, scrubbed too** · 2026-09-14 01:11 UTC -->
 <!-- witness: the file's own `Last-Modified` and its two figures — postings in `polozky`, positions summed from `pocetMist` — printed on every run; a body shorter than `Content-Length` exits 6 (a short file, never a smaller register); the operator's monthly press figure (99 274 positions at the end of August 2026 against 101 207 summed on 13 September) is the outside witness, read by hand, not fetched by the adapter · 2026-09-14 -->
 
@@ -145,3 +146,9 @@ mutations on a detached worktree (`python3 -B`), six red — the
 description not scrubbed, the anonymous flag not honoured, the district
 not derived from the municipality, the hourly unit mapped to month, the
 short-body check relaxed, `--changed-since` made exclusive.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. Nothing was found to quote; this is not a permission.

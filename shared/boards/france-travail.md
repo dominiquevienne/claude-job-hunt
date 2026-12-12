@@ -6,6 +6,7 @@
 <!-- script: francetravail.py -->
 <!-- robots: keyed-api -->
 <!-- countries: FR -->
+<!-- terms-read: none-found · https://www.francetravail.fr/accueil/ · 2026-12-12 -->
 France's **public employment service**, ex-Pôle emploi. It publishes its whole
 vacancy database through a free REST API, and it is the largest single source of
 French ads there is. Employers post to it directly, and a dozen partner boards
@@ -373,3 +374,9 @@ four network readers without a guard showed the class is wider.
 engineer"` reports **308 offers matched, 100 cards returned** (HTTP 206).
 *The two counts come from different sides — the API's total and our own — so a
 broken parser here would show 308 against 0 rather than a quiet zero.*
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page, in a tab. The adapter uses the agency's API, whose key comes with its own conditions, accepted by the user who asks for it. Nothing was found to quote; this is not a permission.
