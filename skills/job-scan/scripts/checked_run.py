@@ -66,6 +66,7 @@ import json
 import os
 import re
 import subprocess
+import urllib.parse
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -411,24 +412,63 @@ BROWSER_CONTRACT = {"fields": ("title", "url", "text")}
 BOARDS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "boards"))
 
 
-def tab(card, log=None, now=None, err=None, boards=None):
+def _tab_rules(card, url):
+    """(crossed, stopped) lines for one tab address, from the host's `robots.txt` (#2347).
+
+    `_robots.allowed()` with the board's key: under the user's `boards.<card>.override_robots: true`
+    a written «no» turns into a crossing, announced with `CROSSED_MARK`; without it, the «no» stands
+    and no tab is opened. A rules file that could not be read opens, as everywhere (#283)."""
+    import _robots
+    u = urllib.parse.urlsplit(url or "")
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return [], [f"TAB {card}: {url!r} is not an address — open nothing."]
+    path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+    v = _robots.allowed(u.hostname, path, board=card)
+    if v.get("kind") == "override":
+        return [v["reason"]], []
+    if v.get("allowed") is False:
+        return [], [f"ROBOTS REFUSAL — {u.hostname} disallows {v.get('rule')!r} to every agent, a browser included, "
+                    f"and boards.{card}.override_robots is not set: open no tab on {path!r}."]
+    return [], []
+
+
+def tab(card, log=None, now=None, err=None, boards=None, url=None):
     """Before the FIRST tab on a board (#2315): 0 when it may be opened, 9 when its publisher refuses automated access in
-    writing and the user has not acknowledged it. Either way the refusal is logged, so the scan report says it. No request."""
+    writing and the user has not acknowledged it. Either way the refusal is logged, so the scan report says it. No request.
+
+    With `url` (#2347), the address itself is also held against the host's rules: a `Disallow` the user crossed with
+    `override_robots` is logged as crossed, so `disclaimers` names it; one the user did not cross keeps the tab shut (9).
+    That reading is the one request this makes: `robots.txt`, never the page."""
     err = err or sys.stderr
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", card or "") or not os.path.exists(os.path.join(boards or BOARDS, card + ".md")):
         err.write(f"TAB {card}: own_defect (exit {code('own_defect')}) — no card shared/boards/{card}.md: open nothing.\n")
         return code("own_defect")
+    over, shut = [], []
     r = _refusal.declared(boards=boards).get(card) or _refusal.read_as_forbidden(card, boards)
-    if not r:
-        err.write(f"TAB {card}: may be opened — its card states no written refusal of automated access.\n")
+    if r:
+        may, line = _refusal.answer(r)
+        err.write(line + "\n")
+        (over if may else shut).append(line)
+    if url and not shut:
+        o, s = _tab_rules(card, url)
+        over += o
+        shut += s
+        for line in s:
+            err.write(line + "\n")
+    out = EXIT_UNVERIFIED if shut else 0
+    if not over and not shut:
+        err.write(f"TAB {card}: may be opened — its card states no written refusal of automated access"
+                  + (" and the rules do not refuse this address." if url else ".") + "\n")
         return 0
-    may, line = _refusal.answer(r)
-    err.write(line + "\n")
-    out = 0 if may else EXIT_UNVERIFIED
-    err.write(f"TAB {card}: " + ("may be opened, in the user's name" if may else "OFF (exit 9) — open no tab on this site") + ".\n")
+    err.write(f"TAB {card}: " + ("OFF (exit 9) — open no tab on this site" if shut else
+                                 "may be opened, in the user's name; the refusal it crosses goes to the report") + ".\n")
     entry = {"at": (now or _dt.datetime.now(_dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ"), "adapter": card + ".browser",
              "site": None, "route": "browser", "command": "tab", "child_exit": None, "class": None, "records": 0, "empty_fields": [],
-             "contract": "declared", "verified": False, "unverified": True, "exit": out, "crossed" if may else "stopped": [line]}
+             "contract": "declared", "verified": False, "unverified": True, "exit": out}
+    if over:
+        entry["crossed"] = over
+    if shut:
+        entry["stopped"] = shut
     log = log if log is not None else default_log()
     try:
         if not log:
@@ -557,6 +597,7 @@ def main(argv=None):
                    help="when the scan started, in UTC")
     t = sub.add_parser("tab", help="before the first tab on a board: may it be opened? (a publisher's written refusal)")
     t.add_argument("card", help="the card's slug, `shared/boards/<card>.md`")
+    t.add_argument("--url", help="the address the tab will open: held against the host's robots.txt (#2347)")
     b = sub.add_parser("browser", help="a browser sweep: check the contract on its FIRST advert (#1398 T6)")
     b.add_argument("card", help="the card's slug, `shared/boards/<card>.md`")
     b.add_argument("--listed", type=int, required=True, help="adverts the list page showed")
@@ -574,7 +615,7 @@ def main(argv=None):
             script = os.path.join(HERE, script)
         return run(script, a.args, log=a.log)
     if a.cmd == "tab":
-        return tab(a.card, log=a.log)
+        return tab(a.card, log=a.log, url=a.url)
     if a.cmd == "browser":
         return browser(a.card, a.listed, a.title, a.url, a.text_chars, a.witness, a.status,
                        a.antibot, a.mismatch, log=a.log)

@@ -254,6 +254,10 @@ this skill owns the scoring, the ledger and the reporting.
   python3 "$S/checked_run.py" tab <card>        # no request; 0: open it. Any other exit: open no tab on that site
   ```
 
+  When the card's browser route opens an address the host's `robots.txt` refuses (only ever under the user's
+  `boards.<card>.override_robots: true`, as `hiringcafe.md` describes), add `--url '<that address>'`: the
+  refusal crossed is then logged for `disclaimers`, and without the key the answer is 9 (#2347).
+
   9 means the publisher refuses automated access in writing and the user has not acknowledged it
   (`shared/setup.md` 5j). A tab you drive is automation too. The answer is logged, so the
   `disclaimers` of the report name the board.

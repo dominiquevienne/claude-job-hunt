@@ -40,6 +40,7 @@ from _locations import drop_report, matches_city
 
 BASE = "https://hiringcafe.com/"
 from _ua import UA
+from _open import stated_zero
 import _gated
 from _gated import gated_opener  # #1607
 # dateFetchedPastNDays is an ENUM, not a number of days. An unlisted value is
@@ -383,7 +384,8 @@ def cmd_search(a):
                   file=sys.stderr)
             if not total:
                 print("[hiringcafe] zero results — check the location and the "
-                      "keywords before concluding the market is empty",
+                      "keywords before concluding the market is empty"
+                      + (". " + stated_zero("`ssrTotalCount` is 0") if total == 0 else ""),   # #2366
                       file=sys.stderr)
         page_rows = []
         for hit in pp.get("ssrHits") or []:
