@@ -82,3 +82,7 @@ des cabinets PRIVÉS.
 **Nothing of any board was read on any of the three host forms**, so no count, no enumerator and no field shape is known.
 
 **Whether a Spanish host exists under another name is not established.** `springprofessional.com` resolves, and that is all it does: a guess that resolves is not a discovery, and nothing read says it serves Spain.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: `springprofessional.es` does not resolve, and `springprofessional.com` returned no page in a tab. Not read is not forbidden.

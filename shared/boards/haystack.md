@@ -5,6 +5,7 @@
 <!-- hosts: web.haystackapp.io, eu.haystackapp.io -->
 <!-- script: none -->
 <!-- countries: GB -->
+<!-- terms-read: personal-use · https://haystackapp.io/terms-conditions · 2026-12-12 -->
 <!-- content: indeterminate · **re-checked 2026-12-09 (level 6): `https://web.haystackapp.io/roles` 403 ×2, 919 B, md5 520c1e8e12ea / b57807d3122c (moving), 21:10:06Z, CloudFront's «Request blocked»; robots.txt still unread (`no-rules-403`). No tab: the body is not stable, so bound 0 is not established** · 2026-12-09 -->
 <!-- content: indeterminate · **`https://web.haystackapp.io/robots.txt`, `/roles` and `https://eu.haystackapp.io/` answer HTTP 403 ×2, 919 B each, md5 moving (938a58ae5854 / 063e82fb4775, 249bd20e08b4 / 987c98938bdf, 7d51deb130f6 / 91569649b8e5) — CloudFront's «ERROR: The request could not be satisfied — Request blocked», under the declared identity, 02:32 UTC; the rules file could not be read (absence of rules, `certain: False`). On 2026-09-25 a role page had answered 200 (241 826 B) to the same client** · 2026-12-08 -->
 <!-- witness: none — nothing was served · 2026-12-08 -->
@@ -37,3 +38,10 @@ there is no browser route for an anti-bot (pilot, 2026-12-08).
   **Recommendation (2026-12-08): when `visible` is false, no figure is emitted**
   — read like Jobandtalent's `hideCompanyInfo` (#1671): the data a board serves
   is not a licence to publish what the employer chose to hide.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (`web.haystackapp.io` redirected to `haystackapp.io`, whose footer links them): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«If you are a Techie User, you may view and download material from the Services for your personal use only». No robot
+is named. **The reading applied:** one person reading for their own search is personal use.

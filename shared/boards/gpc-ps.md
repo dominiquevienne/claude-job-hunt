@@ -5,6 +5,7 @@
 <!-- hosts: www.gpc.pna.ps -->
 <!-- script: none -->
 <!-- countries: PS -->
+<!-- terms-read: none-found · https://www.gpc.pna.ps/ · 2026-12-12 -->
 <!-- content: measured · **a real tab, 2026-12-09 14:15–14:16 UTC, no challenge marker: `/diwan/viewPublicAdvertismentsList.gpc` (the menu's «الوظائف الشاغرة») — a table «الشاغر / رقم الاعلان» whose one row reads «لا يوجد بيانات حاليا» (no data at present); `/robots.txt` 404 in the tab** — a zero is the board's state on the day · 2026-12-09 -->
 <!-- witness: the list's own «لا يوجد بيانات حاليا» · 2026-12-09 -->
 
@@ -22,3 +23,9 @@ answered 404, so there are no rules. The home page's «وظائف شاغره ع�
 are news posts (`viewPublicEventPicInfo.gpc?id=…`), not the vacancy list, and were not read.
 
 **Never read:** registration, login, the employee area and applications.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the council's home page (it links a legal department, not terms). Nothing was found to quote; this is not a permission.

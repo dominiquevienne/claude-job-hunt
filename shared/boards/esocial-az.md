@@ -10,3 +10,7 @@
 **The first of Azerbaijan's order of market (public service first), measured
 2026-12-08 18:58–19:00 UTC; issue #1818.** The ministry states more than 65 000 active
 vacancies in the subsystem; nothing here confirms or reads them. Next: remeasure.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: our client's TLS check failed, and in a tab the home page answered «The URL you requested has been blocked». Not read is not forbidden.

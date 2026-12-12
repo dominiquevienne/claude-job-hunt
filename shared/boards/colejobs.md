@@ -5,6 +5,7 @@
 <!-- hosts: www.colejobs.es -->
 <!-- script: none -->
 <!-- countries: ES -->
+<!-- terms-read: personal-use · https://www.colejobs.es/condiciones-generales/ · 2026-12-12 -->
 <!-- content: indeterminate · **one tab `navigate` to `/ofertas-de-empleo/` on 2026-12-10 at 08:25:26 UTC showed a challenge at first look («Un instant…»); our client had been answered 403 by the same kind of page: 0 adverts read, stopped there, nothing clicked** · 2026-12-10 -->
 <!-- witness: none — no list was read · 2026-12-10 -->
 
@@ -22,3 +23,11 @@ displays **without a visible challenge**; if it shows one, stop and click nothin
 **Ticket:** #2231 (adapter).
 
 **Never:** an account, a CV or a job-seeker section, a contact.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (the home page showed no challenge that day): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The contents grant no right of «explotación, reproducción, distribución o comunicación pública», and the publisher
+states «la oposición expresa que exceda una utilización meramente privada». No robot is named. **The reading applied:**
+one person's own search is a private use.
