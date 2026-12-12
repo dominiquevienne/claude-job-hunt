@@ -85,6 +85,17 @@ class Open:
         return s
 
 
+# #2346: two more ways to say a zero, each with its witness. `checked_run.py` reads them; a zero without one stays a failure.
+def kept_zero(read):
+    """Adverts were READ and the search's own filters set every one aside. `read` must be at least 1."""
+    return f"0 kept among the {read} read: the search's own filters set every one aside, a real zero."
+
+
+def stated_zero(witness):
+    """The board itself said that this search has no result; `witness` says how it said it."""
+    return f"the board itself states 0 for this search ({witness}): a real zero, not a failure."
+
+
 def add_max_age(parser):
     parser.add_argument("--max-age", type=int, default=MAX_AGE,
                         help=f"an advert with no closing date is emitted only up to this age in days (default {MAX_AGE}; 0: no limit)")

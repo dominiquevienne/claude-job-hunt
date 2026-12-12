@@ -31,6 +31,7 @@ API = "https://api.job-room.ch/jobadservice/api/jobAdvertisements"
 AD_URL = "https://www.job-room.ch/job-search/{}"
 from _ua import UA
 import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 # A canton code the API does not know returns 0 ads and no error — as does a
@@ -438,6 +439,8 @@ def cmd_search(a):
         if len(ads) < size:
             break
     print(f"[job-room] {rows} cards returned", file=sys.stderr)
+    if rows == 0 and str(total) == "0":
+        print("[job-room] " + stated_zero("the API's X-Total-Count is 0"), file=sys.stderr)   # #2346
 
 
 def cmd_ad(a):
