@@ -53,6 +53,12 @@ ENV_KEY = "LBA_API_KEY"
 JOBS_CAP = 300
 RECRUITERS_CAP = 150
 
+# #1398 T5 lot 11: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-12 09:32:19Z (`search --departement 69`): 220 records, 70 offers and 150 companies.
+# Only id, ledger_id and company are filled on every one: a company carries no title and
+# no usable url, so neither can be held on a run that is not `--jobs-only`.
+RUN_CONTRACT = {"fields": ("id", "ledger_id", "company")}
+
 # A sandbox key returns apply URLs on the staging host for recruiters.
 RECETTE = "labonnealternance-recette"
 
