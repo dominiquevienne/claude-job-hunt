@@ -49,6 +49,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -193,8 +194,10 @@ def cmd_list(a):
          + (f"; the walk stopped at --max-pages {a.max_pages}" if pages >= a.max_pages and total is not None and start < total else "") + ".")
     note(f"`url` is the search page {SEARCH_PAGE} — no advert address is composed (#1435).")
     if total is None:
-        note("the API stated no total — nothing to compare; a zero is the board's state, not a failure.")
+        note("the API stated no total — nothing to compare" + ("; a zero here has no witness." if not rows else "."))   # #2366
         return
+    if total == 0 and not rows:
+        note(stated_zero("the API's `total` is 0"))   # #2366
     note(f"the API states {total} advert(s); {len(rows)} read — "
          + ("equal." if total == len(rows) else f"{abs(total - len(rows))} " + ("short." if total > len(rows) else "more.")))
 

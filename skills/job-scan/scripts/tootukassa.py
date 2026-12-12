@@ -127,7 +127,7 @@ def cmd_list(a):
     note(f"the job-offer sitemap, {min(len(pages), MAX_PAGES)} of {len(pages)} page(s): **{len(kept)} distinct offer(s) emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + "; the title is the address's slug (ASCII, diacritics lost); no employer, no place.")
-    note("the sitemap states no total — nothing to compare; a zero is the board's state, not a failure.")
+    note("the sitemap states no total — nothing to compare" + ("; a zero here has no witness." if not kept else "."))   # #2366
 
 
 def main():
