@@ -44,6 +44,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import withheld_a_contact
+from _open import stated_zero
 import _gated  # #1607
 
 HOST = "raadsojobs.com"
@@ -220,8 +221,10 @@ def cmd_list(a):
         note(f"the REST collection still publishes {len(unlisted)} job post(s) the list does not show — the newest "
              f"«{text((newest.get('title') or {}).get('rendered'))}», dated {(newest.get('date') or '')[:10]}: "
              "held expired by the board, not emitted.")
-    if not rows:
-        note("0 open today — the firm's state, not a failure.")
+    if not rows and stated == 0:
+        note(stated_zero("the list states «Showing 0 jobs» and links no job"))   # #2366
+    elif not rows:
+        note(f"0 emitted, while the list states {stated} — not a zero the board said.")
 
 
 def main():
