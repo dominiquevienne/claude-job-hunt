@@ -8,7 +8,6 @@ afghanjobfinder.md
 afgjobs.md
 africajobboard.md
 afriqueemplois.md
-agencias-es.md
 aircotedivoire.md
 alo-bg.md
 aneti.md
@@ -42,7 +41,6 @@ catho.md
 chile-public-sector.md
 cleaneye-job.md
 cliclavoro-it.md
-colejobs.md
 computrabajo.md
 cscsomaliland.md
 cv-lv.md
@@ -83,11 +81,9 @@ glassdoor-fr.md
 gm-usembassy.md
 gov-vc.md
 gowork-pl.md
-gpc-ps.md
 grafton-cz.md
 grafton-sk.md
 green-japan.md
-haystack.md
 helloworld-rs.md
 helplavoro.md
 hh.md
@@ -109,7 +105,6 @@ ish-mehnat-uz.md
 isinolsun.md
 jadarat.md
 job-cameroun.md
-job-is.md
 jobeo-ch.md
 jobfluent.md
 jobguinee-pro.md
@@ -127,7 +122,6 @@ jobs-bg.md
 jobs-kg.md
 jobsantigua.md
 jobscz.md
-jobsdb-th.md
 jobsearchmalawi.md
 jobsforlebanon.md
 jobshq.md
@@ -140,9 +134,6 @@ jobsnassaubahamas.md
 jobsseychelles.md
 jobsstlucia.md
 jobsstvincent.md
-jobstreet-id.md
-jobstreet-my.md
-jobstreet-ph.md
 jobtoolz.md
 jobweb-la.md
 jobwebrwanda.md
@@ -160,7 +151,6 @@ kenjo.md
 khmer24.md
 kor-tj.md
 kozszolgallas-hu.md
-l-frii.md
 labour-gov-bb.md
 labour-gov-gy.md
 lakodoposla.md
@@ -177,7 +167,6 @@ melr-gh.md
 mercado-gratis.md
 mohrss-cn.md
 monster-fr.md
-monster-it.md
 mpsl-gov-ag.md
 mtss-cu.md
 mustakbil.md
@@ -185,7 +174,6 @@ myanmarjob-gov.md
 myjobo.md
 myjoboo.md
 mywork.md
-naukri.md
 nea-gov-kh.md
 neo-gov-lb.md
 ngcareers.md
@@ -259,7 +247,6 @@ topcv.md
 townwork.md
 trabajopolis.md
 trabalhabrasil.md
-trud-ua.md
 tuempleo-gt.md
 unegui.md
 usajobs.md

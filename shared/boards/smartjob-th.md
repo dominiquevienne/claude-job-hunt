@@ -9,3 +9,7 @@
 
 **The first of Thailand's order of market (public service first), measured
 2026-12-08 ~17:15 UTC; issue #1806.** Next: remeasure at another hour.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.
