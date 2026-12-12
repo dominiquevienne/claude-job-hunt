@@ -63,7 +63,7 @@ from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
 from _ua import UA
 from _withheld import withheld_a_contact
-from _open import Open, add_max_age, today_utc
+from _open import Open, add_max_age, stated_zero, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "motravay.mu"
@@ -238,6 +238,8 @@ def cmd_jobs(a, today=None):
             f"did not make" if stated is not None else
             "The page stated NO count this run, so completeness is not established")
          + ". The sitemap is an ARCHIVE of past ads and is not walked.")
+    if not rows and stated == 0:
+        note(stated_zero("the page states «0 results» and shows no card"))   # #2366; cards read and closed: `o.said()`
     if stated is not None and len(rows) < stated:
         note(f"{stated - len(rows)} short of the stated count — a pager this tool "
              f"has never seen may have appeared; partial, and the exit code says so.")

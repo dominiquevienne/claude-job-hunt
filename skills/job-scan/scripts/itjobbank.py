@@ -39,7 +39,7 @@ import urllib.request
 
 from _decode import decode_body
 from _ldjson import postings
-from _open import Open, add_max_age, today_utc
+from _open import Open, add_max_age, stated_zero, today_utc
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _sitemap import locs
@@ -173,7 +173,7 @@ def cmd_list(a, get=None, today=None):
             other += 1
     if not urls:
         if total == 0 and not other:
-            note("the sitemap names no advert and the list states 0: **0 emitted**, a real zero. 0 open today among the 0 read.")
+            note("**0 emitted**. " + stated_zero("the list states 0 and the sitemap names no advert"))   # #2366
             return
         die(f"{SITEMAP}: no advert address ({other} other address(es)), the list states {total} — the route changed; "
             f"a misreading, not an empty board.", EXIT_PARTIAL)

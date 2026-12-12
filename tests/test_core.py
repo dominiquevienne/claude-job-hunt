@@ -11459,7 +11459,7 @@ class RaadsoJobsTakesTheListAsTheAuthorityAndSaysAZero(unittest.TestCase):
     def test_a_zero_list_emits_nothing_and_says_so(self):
         rows, err, _ = self._run(0, [], [self._rest(2959, "office-administrator", "Office Administrator", "2026-01-23T12:35:48", "dji-dj")])
         self.assertEqual(rows, [])
-        self.assertIn("0 open today — the firm's state, not a failure.", err)
+        self.assertIn("the board itself states 0 for this search", err)   # #2366: the sentence `checked_run.py` reads
 
 
 class ZaplataWalksEachCategoryAgainstItsOwnOfferCount(unittest.TestCase):
