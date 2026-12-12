@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `beesite.py:139` (`tenant_of`: `--tenant` is REQUIRED, the host the user names, and `request()` refuses any other host before the gate); the API host is whatever that host's `gjb_scripts.js` names, accepted only under `.beesite.de` (`beesite.py:68`) · 2026-09-21 -->
 <!-- script: beesite.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://jobs.lvr.de/index.php?ac=imprint · 2026-12-12 -->
 <!-- content: measured · **two tenants with positions and one former tenant, 2026-09-21 06:52–06:56 UTC, the declared client, the guard on each path, two reads each. Rules: `karriere.johanniter.de` no robots.txt (404 — absent, open), `jobs.lvr.de` read, `*` open on `/index.php` and `/script/`, the API hosts absent; no Crawl-delay anywhere. The list page `/index.php?ac=search_result` (200; 32 886 B Johanniter, 81 863 B LVR) holds no position — «Suchergebnis : 0 Treffer … Bitte warten» — and loads milch & zucker's `global-jobboard-client`; `/script/gjb_scripts.js` (200, ~1.4 KB) ends with `var gjbAddress = "https://api02-johanniter.beesite.de/"` (LVR: `https://lvr-beesite-gjb.app.beesite.de/`); the client GETs `<gjbAddress>search/?data=<JSON>` (`LanguageCode`, `SearchParameters` {FirstItem, CountItem, Sort, MatchedObjectDescriptor}, `SearchCriteria` []), the field list from `/assets/js/jobboard.config.json`. The API answers `SearchResult.SearchResultCountAll` — **Johanniter 1 272, LVR 320** — and items with ID, PositionTitle, PositionURI (`index.php?ac=jobad&id=<n>`), PositionLocation (CountryCode DE, CountryName, CountrySubDivisionName, CityName), JobCategory, CareerLevel, PositionIndustry, PositionSchedule, PositionOfferingType, ParentOrganizationName, PublicationStartDate, PublicationEndDate; a 100-item page is accepted (LVR page 4 → 20 items). The ad page (200; 95 373 B LVR, 135 514 B Johanniter) carries one JobPosting (description HTML-escaped, datePosted, validThrough, employmentType, hiringOrganization, jobLocation with streetAddress and postalCode, identifier `J0000<id>`) and a `job-ad-contact` block (a name, a telephone). `jobs.pwc.de`: 404 on the script and on `?ac=search_result` — a former tenant, «not a tenant» (exit 3). `karriere.klinikum.uni-heidelberg.de`: CERTIFICATE_VERIFY_FAILED to the client (the leaf without its intermediate — the `_tls` shape), not measured. Exercised: `jobs --tenant jobs.lvr.de` → 320 emitted, states 320 (5 requests); Johanniter `--max-pages 1` → 100 of 1 272; `--country-code AT` → 0 of 100 read, said so** · 2026-09-21 -->
 <!-- witness: the API's own `SearchResultCountAll` (1 272 Johanniter, 320 LVR), printed beside the emitted count on every run · 2026-09-21 -->
 <!-- route: http · 320 · 2026-09-21 -->
@@ -81,3 +82,9 @@ red: the address regex broken · the vendor-domain check dropped · the
 repeat check dropped · the country filter dropped · the scrub dropped in
 the ad · the date exception dropped · the street emitted · another host
 sent · the stated count not checked.
+
+## What the terms of use say
+
+Read on 2026-12-12: the example site of the card (LVR) links an imprint and data notices, no terms of use; the imprint was searched for the same words.
+
+The imprint names the operator and sets no rule on reading or copying the adverts. No robot is named.

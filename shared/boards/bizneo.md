@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `bizneo.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), or the employer's own host when the user names it (`unete.icp.es`, where ICP's adverts live); one host per run, every other host refused before the gate; the vendor's `www.`, `hello.`, `help.`, `assets.bizneo.com` are not boards · 2026-09-21 -->
 <!-- script: bizneo.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://icp.bizneo.com/jobs · 2026-12-12 -->
 <!-- content: measured · **two tenants with adverts and one former tenant, 2026-09-20 18:04 UTC and 2026-09-21 04:11 UTC, the declared client, the guard on the exact path first. Rules: the same 130 B on every host read (`icp`, `lefties`, `groundforce`, `unete.icp.es`; md5 2f18bd135435) — `User-agent: *`, `Disallow: /admin`, no agent named, no Crawl-delay. The list `/jobs` (200; ICP 11 750 B, Lefties 10 404 B): `div#job-board` of `a.job-card` cards, five a page, a `location` select of the tenant's provinces, `ul.pagination` numbering the pages (ICP 1 … 8), the page past the last answering 200 with an empty board (`?page=9`, 5 659 B, 0 cards); `bizneo.py jobs` live on 2026-09-21: **ICP 36 emitted over 8 pages, the pager numbered 8 — equal; Lefties 6 over 1 page, pager 1 — equal**. `groundforce.bizneo.com/jobs` (listed by the engine) answers 404 with the vendor's blueprint page (24 433 B) — not a tenant, exit 3; `telepizza.bizneo.com` (the issue's example of 13.09) has no address on 1.1.1.1 nor 8.8.8.8 (NODATA). The advert (200; 17 969 B on `unete.icp.es`, 17 711 B on `lefties.bizneo.com`): `<h1>`, «Publicada <i>15 de Septiembre</i>» (no year), eight labelled rows (Ubicación, Categoría, Subcategoría, Sector, Jornada laboral, Modalidad de trabajo, Nivel profesional, Departamento), the body in `general-content` blocks under bold section titles («Requisitos mínimos»), the employer in the `<title>`'s prefix; no JobPosting** · 2026-09-21 -->
 <!-- witness: the page states no count — the pager's last number is read on every page and printed beside the emitted number after the walk: «N emitted over P page(s), the pager numbered Q: equal — the walk stopped on the empty page», or «short» when the walk ended before the pager's last page (a page of repeats, `--max-pages`); the tenant's `--max-pages` cut is said · 2026-09-21 -->
 <!-- route: http · 36 · 2026-09-21 -->
@@ -72,3 +73,9 @@ non-tenant 404 (3), a page without the board (6), the ad's rows, sections
 and scrubbed body, a bad address refused, another host never sent (7), bad
 tenants refused before any request — 7 mutations on the committed file,
 7 red (2026-09-21).
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. It was read in a tab too, because it is short without a browser. Nothing was found to quote; this is not a permission.

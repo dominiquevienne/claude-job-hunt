@@ -43,6 +43,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import is_date, phone, taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 
 BOARD = "governmentjobs"
 HOST = "www.governmentjobs.com"
@@ -73,8 +74,15 @@ def note(msg):
     print(f"[{BOARD}] {msg}", file=sys.stderr)
 
 
+REFUSED = {"board": "governmentjobs-us", "host": "www.governmentjobs.com", "by": "terms", "clause": "«Prohibited Uses»",
+           "says": "You must not: […] To use any “page-scrape”, “robot”, “spider” or other automatic device, program, algorithm or methodology, or any similar process, to access, acquire, copy or monitor any portion of the Services or any NEOGOV Content",
+           "means": "no robot, spider or other automatic means may be used to access, acquire, copy or monitor any part of the site",
+           "at": "https://www.governmentjobs.com/home/termsofuse", "read": "2026-12-12"}
+
+
 def gate(url):
     """The guard, under this board's name: only the user's key can turn the written «no»."""
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     a = robots_allowed(parts.netloc, full_path(parts), board=BOARD)
     if a["allowed"] is None:

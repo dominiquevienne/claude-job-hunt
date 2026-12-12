@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `epreselec.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `www.epreselec.com` is not a board · 2026-09-21 -->
 <!-- script: epreselec.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://eroski.epreselec.com/Ofertas/Ofertas.aspx · 2026-12-12 -->
 <!-- content: measured · **two tenants with adverts and one former tenant, 2026-09-21 06:15–06:20 UTC, the declared client, the guard on the exact path first. Rules (`culligan`, 196 B, read once before the challenge): `dotbot` and `trovitBot` refused `/`; `User-agent: *` refuses `/ScriptResource.axd`, `/WebResource.axd`, `/*.axd$` — the framework's resources; no agent of this project named, no Crawl-delay. The list `/Ofertas/Ofertas.aspx` (200; Culligan 72 617 B «Total ofertas: 16», Eroski «34»): one page, a `<li>` per advert (`data_idOferta`, title, date «16 de septiembre, 2026»), the province filter a postback never replayed; `epreselec.py jobs` live: **Culligan 16 emitted, states 16 — equal; Eroski 34 = 34 — equal**, one advert read (Eroski 3217349: DONOSTIA/SAN SEBASTIÁN, Guipúzcoa, 10 vacancies, four sections). `bkspain.epreselec.com` (a Facebook link of 2024) answers its «404 - Page not found» as an HTTP 200 (2 334 B) — not a tenant, exit 3. **The transport serves, then challenges**: after about twelve requests in two minutes (06:15–06:17) every path — `/` and `/robots.txt` included — answered HTTP 200 with the same 11 621 B «Pardon Our Interruption» (md5 f774ef2293e6 on every host and path; «you were a bot … a power user moving with super-human speed», a CAPTCHA to «regain access»); `_robots` reads that body as `unrecognised` (no rules, `certain: False`); ten seconds between requests (06:19–06:20, six requests) were all served** · 2026-09-21 -->
 <!-- witness: the page's own «Total ofertas: N» — `epreselec.py jobs` prints it beside the emitted count («16 emitted — the page states 16: equal», «short» when rows are missing); the challenge page is never counted as a page: the run ends with 9 and names the request · 2026-09-21 -->
 <!-- route: http · 34 · 2026-09-21 -->
@@ -75,3 +76,9 @@ the advert's fields and scrubbed sections, the 200 challenge ending the
 real `request()` with 9, the 200 «Page not found» as a non-tenant (3), a
 page without the list (6), bad addresses and tenants refused, another host
 never sent (7) — 7 mutations on the committed file, 7 red (2026-09-21).
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. Nothing was found to quote; this is not a permission.

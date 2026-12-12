@@ -7,6 +7,7 @@
 <!-- host-forms: {host} -->
 <!-- host-forms-basis: read — `eightfold.py:262`; `--host` is REQUIRED with no default, `norm_host()` (`eightfold.py:123`) normalises that same argument and every route is built from it, so guard and fetch agree; the two tenants read on 2026-09-14 are in `hosts:` with Bayer's vanity name · 2026-09-14 -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://talent.bayer.com/careers · 2026-12-12 -->
 <!-- content: measured · **`bayer.eightfold.ai`: 602 emitted over 61 pages of 10 by `eightfold.py list --host bayer.eightfold.ai --all` (03:25–03:28 UTC), the tenant states `count` 602 — equal; every position with a location and a date; one position read through the vanity host `talent.bayer.com` (3 764 characters of description). `micron.eightfold.ai`: the careers page served, the v2 route answers 403 «Not authorized for PCSX» — a second variant, named and not read** · 2026-09-14 -->
 <!-- witness: the tenant's own `count` in the first JSON answer, printed beside the emitted count — «N emitted over P page(s), tenant states N (<host>, domain <employer>) — equal», exit 6 on a gap; the default walk is bounded (`--pages 10` of 10) and says so, `--all` walks to the count · 2026-09-14 -->
 
@@ -74,3 +75,9 @@ names no `domain=`) · 7 refused by the rules, or a PCSX tenant · 8 rules
 undecidable.
 
 **Crawl-delay** — **none written** — `bayer.eightfold.ai`, read twice 2026-11-02 (#907): 200, 355 B, md5 7904287737ac both times, `crawl_delay` None; the fingerprint recorded above is the 2026-09 reading and the file has **CHANGED** since — the card keeps it, a correction cites what it corrects.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. Nothing was found to quote; this is not a permission.

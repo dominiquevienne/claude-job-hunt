@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `gupy.py:DOMAIN` with the career page as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `www`, `portal`, `suporte`, `attachments`, `front-statics-assets` hosts are refused as tenants · 2026-09-21 -->
 <!-- script: gupy.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://farm.gupy.io/ · 2026-12-12 -->
 <!-- content: measured · **three career pages, 2026-09-21 06:26–06:28 UTC, the declared client, the guard on the exact path first. Rules: `/robots.txt` on a tenant answers the application's own HTML (21 525 B, a Next.js route named `robots`), not a rules file — `_robots` reads it `unrecognised` (no rules, `certain: False`); `portal.gupy.io` publishes 67 B allowing everything (04.09); no Crawl-delay. The root (200; FARM 179 064 B, Lojas Renner 160 204 B) is a Next.js page whose `__NEXT_DATA__` `pageProps.jobs` carries every published job — id, title, type, department, `workplace.address` (country, state, city), `workplaceType` — and whose text prints the count: `gupy.py jobs` live — **FARM 161 emitted, the page prints 161 — equal; Lojas Renner 92 = 92; Motiva 114 = 114**; one request is the board, no paging, no search call. `/jobs/<id>` (200, 105 487 B): `pageProps.job` — name, description, responsibilities, prerequisites, relevantExperiences (HTML), publishedAt, expiresAt, jobType, workplaceType, handicapped, city/state/country, `addressLine` (a street and a postcode), `jobSteps`, `company.subdomain` (`gruposoma` behind `farm`), `careerPage.name`; no JobPosting. An unknown subdomain answers 404 (exit 3)** · 2026-09-21 -->
 <!-- witness: the page's own «N vagas» — `gupy.py jobs` prints it beside the emitted count («161 emitted — the page prints 161 vagas: equal», «short» when the data holds fewer, «prints no count» when the text has none) · 2026-09-21 -->
 <!-- route: http · 161 · 2026-09-21 -->
@@ -59,3 +60,9 @@ country from the job, the job page's fields with the street never emitted
 and the texts scrubbed, a page without the data (6), a 404 (3), the
 vendor's hosts and bad tenants refused before any request, another host
 never sent (7) — 7 mutations on the committed file, 7 red (2026-09-21).
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. Nothing was found to quote; this is not a permission.

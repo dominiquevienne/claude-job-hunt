@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `dayforce.py` names the one host as a literal (`HOST`) and refuses any other before the gate (exit 7); the tenant is a path segment (`/<lang>/<slug>/<board>`), never a subdomain (the older `<tenant>.dayforcehcm.com/CandidatePortal` form of the issue serves only the tenants' images today), so the host form is closed · 2026-09-20 -->
 <!-- script: dayforce.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://jobs.dayforcehcm.com/en-US/car/CANDIDATEPORTAL · 2026-12-12 -->
 <!-- content: measured · **two tenants and one requisition, 2026-09-19 14:3x and 2026-09-20 14:0x UTC, the declared client, the guard on the exact path, 2 s between requests. Rules: `jobs.dayforcehcm.com` answers its rules path 200 with a page that is not a rules file — an absence since #283, certain False. The portal `/en-US/car/CANDIDATEPORTAL` (200; 433 962 B, a build token moves between reads) is Next.js with `USE_SSR`: `__NEXT_DATA__` dehydrates only `site-info` (`clientId 25775`, `jobBoardId 1`, the board's settings, `candidateCorrespondenceClientName` — and `clientCorrespondanceEmailAddress`, never emitted); the list is fetched by the app. The calls, read in the `_app` chunk (an axios interceptor sets `X-CSRF-TOKEN` from next-auth's `getCsrfToken()` on every POST; the search hook posts the router's query with `paginationStart: (page − 1) × 25`) and replayed by the client: `GET /api/auth/csrf` → `csrfToken`; `POST /api/geo/car/jobposting/search` with the token and the portal's cookies → `maxCount 15`, `offset`, `count`, `jobPostings[]` (jobPostingId, jobReqId, jobTitle, jobDescription as text, posting start/expiry, isEvergreen, hasVirtualLocation, postingLocations[{formattedAddress, cityName, stateCode, isoCountryCode}], postingAppliedStatus, searchScore) — 403 «Forbidden» without the token. Carnegie Museums (`car`): 15 stated, 15 emitted, equal; WoodmenLife (`woodmenlife`): 36 stated, two pages (`paginationStart` 0 and 25), 36 emitted, equal. The requisition `/en-US/car/CANDIDATEPORTAL/jobs/12216` (200, 351 093 B) dehydrates the `jobs` query in its `__NEXT_DATA__`: jobTitle, jobReqId, posting start/expiry, isoCurrencyRegion, jobPostingContent (header, description, footer as HTML), postingLocations, jobPostingAttributes (JobFamily, PayType) — served to the client, no call** · 2026-09-20 -->
 <!-- witness: the search API's own `maxCount` — `dayforce.py jobs` prints it beside the emitted count (15 for `car`, 36 for `woodmenlife` on 2026-09-20) · 2026-09-20 -->
 <!-- route: http · 51 · 2026-09-20 -->
@@ -81,3 +82,9 @@ tenants refused before any request). Mutation bench on a detached copy
 dropped · `paginationStart` never moving · the repeat guard dropped · the
 namespace check dropped · the description not scrubbed · the correspondence
 address emitted · the country filter dropped.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. It was read in a tab; it links a privacy policy and a cookie notice only. Nothing was found to quote; this is not a permission.

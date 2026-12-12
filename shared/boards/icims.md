@@ -7,6 +7,8 @@
 <!-- host-forms-basis: read — `icims.py:189`; `--host` is REQUIRED with no default, and `check_host()` guards that same argument, so guard and fetch agree · 2026-09-07 -->
 <!-- script: icims.py -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://www.icims.com/legal/terms-of-use · 2026-12-12 -->
+<!-- terms: forbids-automation · «Prohibited Uses» · 2026-12-12 -->
 An ATS: **one employer per site, no search across employers.** It earns an
 adapter for a reason that is a repetition rather than a volume — **four country
 surveys named it as the commonest family with no adapter here**: Ireland 10
@@ -18,6 +20,23 @@ serves every country at once**.
 `skills/job-scan/scripts/icims.py`.
 
 **Everything below was verified against the live platform on 2026-09-02.**
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its terms of use, «Prohibited Uses»:
+
+> «Use any robot, spider or other automatic device, process, or means to access the Website for any purpose, including monitoring or copying any of the material on the Website.»
+
+In English: no robot, spider or other automatic means may be used to access the site, for any purpose.
+
+<https://www.icims.com/legal/terms-of-use>, read 2026-12-12. These terms govern «icims.com, including […] its related domains and subdomains»: every career site served on an
+`*.icims.com` host. An employer's site on its own domain is not named by them, but the adapter cannot tell the two apart
+before it asks, so the whole adapter is off. The page `careers.icims.com` links these terms («Terms of Use»). No sum and no
+clause on artificial intelligence was found in what was searched.
+
+**Off by default.** Until the user writes `boards.icims.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md`
+5j), `icims.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the scan report names the
+board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.
 
 ## The default URL is not the ad — and the sitemap lists the default one
 

@@ -165,3 +165,7 @@ prints that advice itself.
 
 **`list --provider lever --tenant caseware`: 58 of 58 postings kept,
 2026-09-08.**
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The page links «Terms of Use», and that address answered 404. Not read is not forbidden.

@@ -69,3 +69,7 @@ query string sent · duplicate ids emitted · the categories not resolved ·
 the tenant-host address not rebuilt · a missing component read as empty ·
 the street emitted · the description not scrubbed · the query kept in the
 ad address · the vendor's host read in `ad`.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: HTTP answered 403 to this project; in a tab, the page redirected to the employer's own site (`www.cnhind-belgium.be`). Not read is not forbidden.

@@ -54,6 +54,11 @@ def workspace(text):
     return d
 
 
+def crossed(config):
+    """#2273: the same config with the terms line written, so that what is tested next is the rules file."""
+    return config.replace("boards:\n", "boards:\n  governmentjobs-us:\n    terms_acknowledged: true\n", 1)
+
+
 class Sent(Exception):
     """Raised by the transport: proof that the guard let the request through, without sending it."""
 
@@ -86,17 +91,27 @@ class GovernmentJobsIsReadOnlyUnderTheUsersKey(unittest.TestCase):
         for config in ("boards:\n  governmentjobs:\n    enabled: true\n", "boards:\n  governmentjobs:\n    override_robots: false\n",
                        "boards:\n  bdjobs:\n    override_robots: true\n"):
             with self.subTest(config=config):
-                code, err = self._through_the_gate(config)
+                code, err = self._through_the_gate(crossed(config))
                 self.assertEqual(code, 7)
                 self.assertIn("nothing requested", err)
                 self.assertIn("Disallow: /", err)
                 self.assertIn("boards.governmentjobs.override_robots", err)
 
     def test_with_the_key_the_request_leaves_and_the_run_says_what_it_crosses(self):
-        code, err = self._through_the_gate("boards:\n  governmentjobs:\n    override_robots: true\n")
+        code, err = self._through_the_gate(crossed("boards:\n  governmentjobs:\n    override_robots: true\n"))
         self.assertEqual(code, "sent")
         self.assertIn("ROBOTS REFUSAL CROSSED", err)
         self.assertIn("the address that gets blocked is yours", err)
+
+    def test_the_written_refusal_comes_first_and_the_robots_key_alone_does_not_cross_it(self):
+        """#2273: NEOGOV's terms forbid robots. Without the terms line nothing leaves, whatever `override_robots` says."""
+        for config in ("boards:\n  governmentjobs:\n    override_robots: true\n", "boards:\n  governmentjobs:\n    enabled: true\n"):
+            with self.subTest(config=config):
+                code, err = self._through_the_gate(config)
+                self.assertEqual(code, 7)
+                self.assertIn("WRITTEN REFUSAL", err)
+                self.assertIn("boards.governmentjobs-us.terms_acknowledged", err)
+                self.assertNotIn("CROSSED", err)
 
     @staticmethod
     def _card(ident, title="Librarian"):
