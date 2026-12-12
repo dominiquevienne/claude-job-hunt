@@ -36,6 +36,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -166,7 +167,9 @@ def cmd_list(a):
     if isinstance(total, int):
         note(f"the page's state gives `total` {total} — printed beside the {len(kept)} read, compared with nothing.")
     else:
-        note("the page's state gave no total — a zero is the board's state, not a failure.")
+        note("the page's state gave no total" + (", so a zero here has no witness." if not kept else "."))
+    if not kept and total == 0:
+        note(stated_zero("the page's state gives `total` 0"))   # #2366
 
 
 def main():

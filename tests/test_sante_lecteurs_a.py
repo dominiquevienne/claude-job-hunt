@@ -163,6 +163,12 @@ class JobbkkStoreIsReadUnderItsNewKeys(unittest.TestCase):
         self.assertIn("page 3 lists no result of its own", err)
         self.assertIn("3 emitted over 3 page(s) read, board states 3.", err)
 
+    def test_the_boards_own_zero_is_said_with_its_witness(self):   # #2366
+        import checked_run
+        code, rows, err = self._search([self._page([], [self._rec(8)], 0)])
+        self.assertEqual((code, rows), (None, []), err)
+        self.assertIsNone(checked_run.verdict(0, "", err, {}, True)[0], err)
+
     def test_an_empty_page_before_the_stated_end_does_not_stop_the_walk(self):
         full = [self._page([self._rec(i) for i in range(p, p + 25)], [], 75) for p in (100, 300)]
         code, rows, err = self._search([full[0], self._page([], [self._rec(8)], 75), full[1], self._page([], [self._rec(9)], 75)])

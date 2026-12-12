@@ -81,6 +81,7 @@ BASE = "https://www.jobbkk.com"
 LIST = "/jobs/lists/{page}/หางาน,{keyword},{province},{category}.html"
 AD = "/jobs/detail/{company}/{job}"
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 MAX_AGE = 60
@@ -345,8 +346,8 @@ def cmd_search(a, today=None):
                          f"{' in ' + a.province if a.province else ''} — the "
                          f"{len(suggested)} card(s) on the page are the "
                          f"board's own suggestions (`suggest`), "
-                         f"not results, and none is emitted. **A real zero, "
-                         f"anchored on the board's count.**")
+                         f"not results, and none is emitted. "
+                         + stated_zero("the store's `total` is 0"))   # #2366
                     return
                 die(f"page 1: the store's `data` is empty while the board states "
                     f"{stated!r} result(s) and the page carries "
