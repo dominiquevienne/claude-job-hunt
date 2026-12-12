@@ -155,7 +155,7 @@ def cmd_list(a):
     untitled = sum(1 for r in kept if not r["title"])
     if untitled:
         note(f"{untitled} row(s) carry no title in their share links — emitted with `title: null`, never guessed.")
-    note("the page states no count — nothing to compare; a zero is the board's state, not a failure.")
+    note("the page states no count — nothing to compare" + ("; a zero here has no witness." if not kept else "."))   # #2366
 
 
 def main():

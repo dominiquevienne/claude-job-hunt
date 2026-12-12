@@ -166,7 +166,7 @@ def cmd_list(a):
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + (f"; {repeats} repeat(s) met — the list moved under the walk" if repeats else "")
          + ("" if whole else f" — **A SAMPLE**: the first {page} page(s); `--all` walks to page {last}") + ".")
-    note("the markup states no total — nothing to compare; a zero is the board's state, not a failure.")
+    note("the markup states no total — nothing to compare" + ("; a zero here has no witness." if not kept else "."))   # #2366
 
 
 def main():

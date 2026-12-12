@@ -169,7 +169,7 @@ def cmd_list(a):
          + (f"; {repeats} repeat(s) met — the list moved under the walk" if repeats else "")
          + (f"; the walk stopped at --max-pages {a.max_pages}" if page >= a.max_pages and page < last else "") + ".")
     if not stated:
-        note("the page stated no count — nothing to compare; a zero is the board's state, not a failure.")
+        note("the page stated no count — nothing to compare.")   # #2366: a page 1 without a card already stops as a failure
         return
     reg, vip = stated.get("Reg"), stated.get("Vip")
     plain = sum(1 for r in rows if not r["vip"])

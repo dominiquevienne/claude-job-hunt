@@ -43,6 +43,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -257,7 +258,9 @@ def cmd_list(a):
                  + (f"the walk stopped at --max-pages {a.max_pages}" if n >= a.max_pages and not stop else f"stopped: {stop}" if stop else "the walk broke")
                  + (f"; {repeats} repeat(s) mean rows moved to pages already read" if repeats else "") + ").")
     else:
-        note("the page's state gave no `count` — nothing to compare; a zero is the board's state, not a failure.")
+        note("the page's state gave no `count` — nothing to compare" + ("; a zero here has no witness." if not kept else "."))   # #2366
+    if count == 0 and not walked:
+        note(stated_zero("the page's state gives `count` 0"))   # #2366
     if failed:
         note(f"**the walk broke** — {failed}; the {len(kept)} read are printed.")
     if failed or (isinstance(count, int) and walked < count):
