@@ -45,6 +45,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -183,11 +184,13 @@ def cmd_list(a):
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + (f"; {repeats} repeat(s) met — the list moved under the walk" if repeats else "")
          + ("" if whole else f" — **A SAMPLE**: the first {page} page(s); `--all` walks to page {last}") + ".")
+    if stated == 0 and not kept:
+        note(stated_zero("the page states «Количество заявленных вакансий: 0»"))   # #2366
     if stated is not None:
         note(f"the page states «Количество заявленных вакансий: {stated}» — not a row count (the pager names at most "
              f"{last * PAGE_SIZE} rows); printed beside the run, compared with nothing.")
     elif not kept:
-        note("the page stated no figure and carried no row — a zero is the board's state, not a failure.")
+        note("the page stated no figure and carried no row — a zero here has no witness.")   # #2366
     else:
         note("this view (`paginate_by=50`) states no figure — the bare search page carries it; nothing to compare.")
 

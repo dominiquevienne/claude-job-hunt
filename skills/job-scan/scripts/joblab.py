@@ -34,6 +34,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -137,7 +138,9 @@ def cmd_list(a):
     if stated is not None:
         note(f"the page states «{stated} вакансий» — printed beside the {len(found)} read, compared with nothing.")
     else:
-        note("the page stated no figure — a zero is the board's state, not a failure.")
+        note("the page stated no figure" + ("; a zero here has no witness." if not found else "."))   # #2366
+    if stated == 0 and not found:
+        note(stated_zero("the page states 0 vacancies"))   # #2366
 
 
 def main():

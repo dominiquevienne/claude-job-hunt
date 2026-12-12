@@ -78,6 +78,7 @@ from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 from _withheld import withheld_a_contact
 from _zero import empty_first_page
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.jobindex.dk"
@@ -271,8 +272,7 @@ def cmd_search(a, today=None):
     total_pages = sr.get("total_pages")
     if not results and hitcount == 0:
         note(f"0 results, and the site states hitcount 0 for {a.q!r}"
-             f"{' in ' + a.area if a.area else ''} — a real zero: the query "
-             f"matched nothing on a board that answered with its own count.")
+             f"{' in ' + a.area if a.area else ''}. " + stated_zero("`hitcount` 0 in the page's results JSON"))   # #2366
         return
     if not results:
         die(empty_first_page("jobindex", body, what="result",
