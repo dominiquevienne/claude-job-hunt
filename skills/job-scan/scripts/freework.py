@@ -42,6 +42,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+from _open import kept_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 API = "https://www.free-work.com/api/job_postings"
 SITE = "https://www.free-work.com"
@@ -249,6 +250,8 @@ def cmd_list(a):
 
     print(f"[free-work] {len(kept)} of {len(rows)} postings kept "
           f"({a.pages} page(s) requested, {PAGE_SIZE}/page)", file=sys.stderr)
+    if rows and not kept:
+        print(f"  {kept_zero(len(rows))}", file=sys.stderr)   # #2346; nothing read says no zero
     if len(rows) >= a.pages * PAGE_SIZE:
         print("  that is the page budget, not the end of the board — raise "
               "--pages or narrow --search rather than reading this as the "

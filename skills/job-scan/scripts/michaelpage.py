@@ -35,6 +35,7 @@ import urllib.request
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 REF = re.compile(r'/ref/(jn-\d{6}-\d+)', re.I)
 PAGE_HINT = 30      # observed on .ch and .de; .fr served 20 and .co.uk 17
@@ -190,7 +191,7 @@ def cmd_list(a):
                     print(f"[michaelpage:{a.domain}] no ad matched. On this "
                           f"board a zero-result search answers HTTP 404, not an "
                           f"empty page — the domain is fine (bare /jobs answers "
-                          f"200), so this is a real zero, not a failure.",
+                          f"200). " + stated_zero("HTTP 404 on the search, 200 on the bare /jobs"),
                           file=sys.stderr)
                     return
                 die(f"{a.domain} answered HTTP 404 on /jobs, and so did the "

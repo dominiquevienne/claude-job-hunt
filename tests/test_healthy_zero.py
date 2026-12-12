@@ -65,5 +65,61 @@ class AZeroThatIsSaidIsNotAFailure(unittest.TestCase):
         self.assertIsNotNone(entry["class"])
 
 
+
+class AZeroWithItsWitness(unittest.TestCase):
+    """#2346: three adapters that said a real zero in their own words were classed `structure_changed`.
+
+    Each adapter runs here on a stubbed transport, and its own stderr goes to `verdict()`."""
+
+    def said(self, module, command, args, **stubs):
+        from argparse import Namespace
+        from contextlib import redirect_stderr
+        from unittest import mock
+        err = io.StringIO()
+        with mock.patch.multiple(module, **stubs), redirect_stderr(err):
+            command(Namespace(**args))
+        return err.getvalue()
+
+    def assert_zero(self, stderr, witnessed):
+        got = checked_run.verdict(0, "", stderr, {}, True)[0]
+        self.assertEqual(got, None if witnessed else "structure_changed", stderr)
+
+    def test_freework_read_adverts_and_its_filters_kept_none(self):
+        import freework
+        args = dict(search="x", contract=None, pages=5, remote=True, locality=None, posted_within_days=0,
+                    with_description=False)
+        rows = [{"remoteMode": "none"} for _ in range(11)]
+        self.assert_zero(self.said(freework, freework.cmd_list, args, sweep=lambda *_: rows), True)
+        self.assert_zero(self.said(freework, freework.cmd_list, args, sweep=lambda *_: []), False)
+
+    def test_michaelpage_404_on_the_search_and_200_on_the_bare_list(self):
+        import michaelpage
+        args = dict(domain="www.michaelpage.ch", search="zzz", location=None, pages=1, with_description=False)
+        answers = {"https://www.michaelpage.ch/jobs?search=zzz": (404, ""), "https://www.michaelpage.ch/jobs": (200, "")}
+        self.assert_zero(self.said(michaelpage, michaelpage.cmd_list, args, fetch=answers.__getitem__), True)
+
+    def test_jobroom_the_api_counts_zero_and_sends_no_advert(self):
+        import jobroom
+        args = dict(canton=["VD"], lat=None, lon=None, radius=None, keywords="zzz", company=None, online_since=None,
+                    permanent=None, workload_min=None, workload_max=None, size=50, page=0, pages=1, sort="date_desc")
+        self.assert_zero(self.said(jobroom, jobroom.cmd_search, args, call=lambda *_: ("0", [])), True)
+        # A count the API did not send is no witness: an empty page alone is still a failure.
+        self.assert_zero(self.said(jobroom, jobroom.cmd_search, args, call=lambda *_: (None, [])), False)
+
+    def test_a_zero_without_its_witness_stays_a_failure(self):
+        for said in ("[free-work] 0 of 11 postings kept (5 page(s) requested, 30/page)",
+                     "[job-room] 0 ads match\n[job-room] 0 cards returned",
+                     "[x] 0 kept among the 0 read: the search's own filters set every one aside, a real zero.",
+                     "[x] the board itself states 0 for this search: a real zero, not a failure.",
+                     "[x] a real zero, not a failure."):
+            with self.subTest(said):
+                self.assert_zero(said, False)
+
+    def test_the_witness_excuses_no_record_without_its_fields(self):
+        import _open
+        got = checked_run.verdict(0, '{"url": "u"}', _open.kept_zero(3), {"fields": ("title",)}, True)[0]
+        self.assertIsNotNone(got)
+
+
 if __name__ == "__main__":
     unittest.main()

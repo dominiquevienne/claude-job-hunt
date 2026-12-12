@@ -164,11 +164,25 @@ def records_of(stdout):
 # What an adapter writes when it READ adverts and none of them is open (`_open.Open.said()`). The number
 # read is in the sentence and is never 0: a broken adapter that only says «0 open today» stays a failure.
 ZERO_READ = re.compile(r"(?<!\d)0 open today among the [1-9]\d* read\b")
+# #2346: the sentences of `_open.kept_zero()` and `_open.stated_zero()`. Each carries its witness: adverts read
+# and filtered out, or the board's own statement that the search has no result. Any other «0» stays a failure.
+ZERO_KEPT = re.compile(r"(?<!\d)0 kept among the [1-9]\d* read\b")
+ZERO_STATED = re.compile(r"\bthe board itself states 0 for this search \([^)]+\)")
+ZEROS = (ZERO_READ, ZERO_KEPT, ZERO_STATED)
+
+
+def zero_witness(stderr):
+    """The words in which a run said its zero with a witness, or None."""
+    for pattern in ZEROS:
+        m = pattern.search(stderr or "")
+        if m:
+            return m.group(0)
+    return None
 
 
 def zero_said(count, stderr):
-    """A run that emitted nothing and says why: the board's state, not a broken adapter (#2166)."""
-    return count == 0 and ZERO_READ.search(stderr or "") is not None
+    """A run that emitted nothing and says why: the board's state, not a broken adapter (#2166, #2346)."""
+    return count == 0 and zero_witness(stderr) is not None
 
 
 def verdict(returncode, stdout, stderr, contract, sweep):
@@ -366,7 +380,7 @@ def run(script, args, log=None, now=None, out=None, err=None):
         err.write(f"CONTRACT {adapter}: held — {count} record(s), {what}.\n")
     elif sweep:
         exit_code = 0
-        err.write(f"CONTRACT {adapter}: nothing open — the adapter says «{ZERO_READ.search(stderr).group(0)}». "
+        err.write(f"CONTRACT {adapter}: nothing open — the adapter says «{zero_witness(stderr)}». "
                   f"Not a failure, and not counted as a verified run: no field was seen.\n")
     else:
         exit_code = 0
