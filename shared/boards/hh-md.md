@@ -5,6 +5,7 @@
 <!-- hosts: hh.md, www.hh.md -->
 <!-- script: hhmd.py -->
 <!-- countries: MD -->
+<!-- terms-read: none-found · https://hh.md/ · 2026-12-12 -->
 <!-- content: measured · **`hhmd.py list`, 2026-12-08 11:32:40–11:51:41 UTC: `/работа`, 569 pages of 20, 11 372 distinct vacancies against the catalogue's stated 11 372 (`#foundReg`), all 11 372 among the `<loc>` of the declared `sitemap-vacancies.xml` (11 379 entries; the 7 others are the VIP ads, shown in a side strip, not in the catalogue)** · 2026-12-08 -->
 <!-- content: measured · (2026-12-07, before the adapter) **`https://hh.md/` 200 ×2 (159 605 B, md5 cfad9efb7fa2 / fb08fca967e5), nginx/1.22.1, «Работа в Молдове, Работа в Кишиневе. Вакансии. Кишинев, Тирасполь, Бельцы»; the page states «всего 47423 вакансии». Rules 287 B, `*` open, `Sitemap: https://hh.md/sitemap.xml`. The only `hh.*` host in the markup is `hh.md` itself** · 2026-12-07 -->
 <!-- witness: the catalogue states 11 372 (`#foundReg`) + 7 VIP (`#foundVip`); 11 372 read, equal; the header's «всего 47 502 вакансии» is a running total of adverts ever posted, not compared · 2026-12-08 -->
@@ -47,3 +48,9 @@ GET https://hh.md/              200 ×2 — «всего 47423 вакансии�
 owner excluded on 14.09 by its hosts (the network's card `shared/boards/hh.md` lists `api.hh.ru`,
 `hh.ru`, `hh.kz`, `hh.uz`, `rabota.by`, `zarplata.ru`). Whether this host
 belongs to it is a question for the owner, not a conclusion here.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. Nothing was found to quote; this is not a permission.

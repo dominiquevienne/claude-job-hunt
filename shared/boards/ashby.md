@@ -209,3 +209,7 @@ prints that advice itself.
 answers **HTTP 401 on its rules file**, which was `host-closed` that day.
 **Since #201 (2026-09-11) that 401 is an absence of rules and `list` runs** —
 see the REOPENED section at the top; `docker` returned 65 postings.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The page that would link them answered 404. Not read is not forbidden.

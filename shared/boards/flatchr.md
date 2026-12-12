@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `flatchr.py:38` and `:39`; TWO hosts, one declared above and one not, and a single-form declaration would look complete while missing half · 2026-09-07 -->
 <!-- script: flatchr.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.flatchr.io/politique-destination-candidats · 2026-12-12 -->
 **No tenant directory was found. Searched 2026-09-02**, after `taleez.md` and
 `solique.md` both turned out to have one at the standard path:
 `careers.flatchr.io/sitemap.xml` **redirects to `www.flatchr.io/sitemap.xml`**
@@ -169,3 +170,9 @@ here alongside `taleez.md`, and a list of twenty employers is twenty requests.
 
 These are public careers pages read as served, unauthenticated, for one
 person's job search. Keep the pace human.
+
+## What the terms of use say
+
+Read on 2026-12-12: the page the career site calls «Politique à destination des candidats» was searched for the same words.
+
+It is a notice on candidates' personal data. No rule on reading or copying the adverts, and no robot, is named.

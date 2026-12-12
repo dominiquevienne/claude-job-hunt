@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `emply.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `emply.com` (refused the client on 13.09, 6 478 B) is not a board · 2026-09-20 -->
 <!-- script: emply.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://aarhus.career.emply.com/ · 2026-12-12 -->
 <!-- content: measured · **three tenants with vacancies and one behind a challenge, 2026-09-20 13:4x–13:5x UTC, the declared client, the guard on the exact path first, each page read twice. Rules (`<tenant>.career.emply.com/robots.txt`, 23 B, the same on four tenants): `User-agent: * / Allow: /`, no Crawl-delay. The list page (200): Aarhus Kommune `/ledige-stillinger` 1 299 595 B ×2 same md5 and `/` 1 299 578 B (the root is the list), Aalborg `/` 358 473 B, Tønder `/ledige-stillinger` 182 027 B, VIA `/ledige-stillinger` 240 230 B — each declares `var languageKey = 'da-DK'` and one or two vacancy sections `var config = { count: N, filters: [], langCode: languageKey, offset: 0, searchText: '', sectionId: '<guid>', sortByProjectDataId: 'deadline', sortAscending: true, light: false, isJobAgent: false, siteId: null }` POSTed as JSON to `/api/integration/vacancy/get-page` (Aarhus: a section of 30 and a widget of 6; Aalborg, Tønder, VIA: 6); the answer `{count, vacancies[]}`, `offset` advancing by the vacancies received — `emply.py jobs` live: Aarhus 35 emitted, states 35, 2 calls of 30; Tønder 31 = 31, 6 calls of 6. The vacancy: id, shortId, titleAsUrl, number, created, published, deadline, department, location («Kingosvej 1-7, 8230, Åbyhøj, Denmark»), talentPool, externalCseAdLink, translations[] (title, content — the whole advert as HTML, 24 e-mail addresses in Aarhus's first 30 —, languageKey, factDatas[] — the tenant's labelled fields: Nummer, Frist, Lokation (the address again), Afdeling, «1. Kontaktperson», Stillingsbetegnelse, Arbejdstid, Ansættelse, Tiltrædelse, banner file names); the vacancy page `/ad/<titleAsUrl>/<shortId>` (200, 71 260 B) is server-rendered — `h1.css_headline`, `div.csa_jobadText` (nested divs), the apply button to `/apply/…` (reCAPTCHA on the page); no JobPosting. Aarhus University `au` answers 403 «Checking search engine crawler…» (6 887 B ×2, same md5) to `bin/fetch-body.py` on `/ledige-stillinger` — a challenge, consigned, not crossed (borne 2)** · 2026-09-20 -->
 <!-- witness: the answer's own `count` — `emply.py jobs` prints it beside the emitted number on every walk · 2026-09-20 -->
 <!-- route: http · 66 · 2026-09-20 -->
@@ -80,3 +81,9 @@ kept · the description not scrubbed · the challenge read as empty · the
 country filter dropped · a nested div ending the ad · the address segments
 kept. *A postcode rule was found redundant with the digit rule by the
 bench and removed.*
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. Nothing was found to quote; this is not a permission.

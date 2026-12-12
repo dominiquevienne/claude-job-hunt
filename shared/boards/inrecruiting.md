@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `inrecruiting.py:DOMAIN`: the shared host with the company as a path, or the tenant as a subdomain (`tenant_of` takes the career page's own address), one host per run, every other host refused before the gate; the vendor's `www.in-recruiting.com` (refused the declared client on 13.09) is not a board · 2026-09-20 -->
 <!-- script: inrecruiting.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://inrecruiting.intervieweb.it/juliaservice/it/career · 2026-12-12 -->
 <!-- content: measured · **two tenants — one with vacancies, one without —, 2026-09-20 14:5x–15:0x UTC, the declared client, the guard on the exact path first, the shared host's page read twice. Rules: `inrecruiting.intervieweb.it/robots.txt` (200, 165 B): `LinkedInBot` and `*` both `Allow: *` / `Disallow: /*access*` / `/*recoveryForm*`; `berner.intervieweb.it/robots.txt` 404 with the app's own «404 Error» page — no rules; no Crawl-delay. The career page (200; Julia Service `/juliaservice/it/career` 379 901 B ×2 — md5 405cf4b25e56 / 5cbdcf7a7d58, a token moves —; Berner `/it/career/` 398 969 B) is server-rendered with the first page of cards (Julia: 5–6 `div.row.vacancy__render`) and holds `<input id="url-for-announces" value="…/app.php?opmode=guest&module=newcareer&ajax=1&IdAzienda=<id>&CSRFToken=<t>&CSRFHash=<h>">` and a script POSTing `act1=vacancyListCareer&section=<id>&order=&page=&country=&region=&function=&project=&text=&division=&company=` there; replayed with the page's session cookie (`PHPSESSID`): Julia `{success: true, data: <html>}` 24 243 B with 6 cards — title link `/juliaservice/jobs/<slug-id>/it/`, `subtitle__informations[title=Sede]` «Ascoli Piceno Italia», `[title=Professione/Funzione]`, `vacancy__description` (an excerpt), «Invia candidatura» —; Berner 453 B, «Nessun annuncio disponibile»; no count anywhere, no pager markup on 6 cards (`researchAnnounces(page)` exists in the script); the job page `/juliaservice/jobs/addettao-…-553887/it/` (200, 354 487 B) carries one schema.org JobPosting (title, datePosted, validThrough, hiringOrganization «JULIA SERVICE SRL», jobLocation.address with streetAddress «Via L. Luciani», addressLocality, addressRegion, addressCountry «IT», description as HTML). `inrecruiting.py jobs` live: Julia 6 emitted, «no count is stated by the site: the walk stopped when a page brought nothing new»; Berner 0, «Nessun annuncio disponibile»** · 2026-09-20 -->
 <!-- witness: none — no count is stated by the page or the list call; `inrecruiting.py jobs` walks until a page brings nothing new and says so · 2026-09-20 -->
 <!-- route: http · 6 · 2026-09-20 -->
@@ -92,3 +93,9 @@ reason the absence of one has not yet cost anything.*
 **What would give it one:** a tenant whose career page prints its own total,
 measured on several tenants to know whether the field is the ATS's or that
 employer's. Not measured.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from the example career site of the card. HTTP answered 403 to this project; it was read in a tab, and links only the data protection authority. Nothing was found to quote; this is not a permission.

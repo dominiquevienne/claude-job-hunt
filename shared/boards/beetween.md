@@ -67,3 +67,7 @@ the unknown tenant (3), a shell instead of JSON (6), the unknown wid's 500
 backend host and the relayed address kept, bad addresses and tenants
 refused, another host never sent (7) — 8 mutations on the committed file,
 8 red (2026-09-21).
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The career site links «Mentions Légales», but that page holds 83 characters of text even in a tab. Not read is not forbidden.

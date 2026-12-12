@@ -7,6 +7,7 @@
 <!-- host-forms: {host} -->
 <!-- host-forms-basis: read — `avature.py:271`; `--host` is REQUIRED with no default, `norm_host()` (`avature.py:137`) normalises that same argument and every route is built from it and from the locale path the portal's own redirect names, so guard and fetch agree; the tenant read on 2026-09-14 is in `hosts:`, with IBM's front door that answered nothing · 2026-09-14 -->
 <!-- countries: * -->
+<!-- terms-read: personal-use · https://kochinc.com/terms-of-use · 2026-12-12 -->
 <!-- content: measured · **`koch.avature.net/en_US/careers`: 2 002 emitted over 334 pages of 6 by `avature.py list --host koch.avature.net --all` (03:43–04:03 UTC), then **HTTP 406 at `jobOffset=2004`** — the portal's pager is capped at 2 000 and the inventory beyond is not reachable by this route (exit 6, said so); the portal states no count (`list-controls__text` empty on every page), so the walk is not compared and says so; `jobRecordsPerPage` not honoured (50 asked, 6 served); the RSS feed caps at 20; one job read (Sr Machinist, Molex, ChengDu — 4 fields and the body). `careers.ibm.com` (IBM's tenant `ibmglobal`): HTTP 202, 0 bytes to the declared client on `/en_US/careers` — a different front door, not read** · 2026-09-14 -->
 <!-- witness: the portal's own «Showing A-B of N» in `list-controls__text` when it carries one, read on the first page and printed beside the emitted count — «N emitted over P page(s), portal states N — equal», exit 6 on a gap; when the portal states no count the walk says «the portal states no count; the pager's end was reached / NOT reached, not compared» and exits 0 only at the pager's end; the default walk is bounded (`--pages 10`) and says so, `--all` follows «Next» to the end · 2026-09-14 -->
 
@@ -86,3 +87,12 @@ Exits: 2 broken (no host, a malformed URL) · 3 gone (404, no details
 article) · 6 partial (a walk short of a stated count, HTTP ≠ 200, a
 portal path that cannot be read) · 7 refused by the rules · 8 rules
 undecidable.
+
+## What the terms of use say
+
+Read on 2026-12-12, on the example site of the card (Koch, linked from its career pages): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+> «Koch hereby grants you a limited, revocable, nonexclusive, non-sublicensable, non-transferable license to use the Koch Site, for your personal, non-commercial purposes or such other purposes expressly permitted by Koch in writing.»
+
+These are the terms of one employer that uses Avature, not Avature's: each employer's career site links its own. No robot is
+named. **The reading applied:** one person, their own search, nothing published.

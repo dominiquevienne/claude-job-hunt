@@ -140,3 +140,7 @@ prints that advice itself.
 
 **`list --provider greenhouse --tenant elastic`: 367 of 367 postings kept,
 2026-09-08.**
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The page links «Terms of service», and that address answered 404. Not read is not forbidden.

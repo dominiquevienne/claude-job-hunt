@@ -75,6 +75,7 @@ from _ua import UA
 # five kept the naive form until 2026-09-03.
 from _sitemap import locs as sitemap_locs
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 JOB = re.compile(r"/jobs/(\d+)(?:/([^/?#]*))?")
 # A branded page names its platform host in its own markup — the only reliable
 # way to get it, because the prefix is not guessable.
@@ -113,6 +114,12 @@ def pace_for(host):
     return _PACERS[host]
 
 
+REFUSED = {"board": "icims", "host": "careers.icims.com", "by": "terms", "clause": "«Prohibited Uses»",
+           "says": "Use any robot, spider or other automatic device, process, or means to access the Website for any purpose, including monitoring or copying any of the material on the Website.",
+           "means": "no robot, spider or other automatic means may be used to access the site, for any purpose",
+           "at": "https://www.icims.com/legal/terms-of-use", "read": "2026-12-12"}
+
+
 def gate(url):
     """Ask on the exact URL, at the point every request passes. #176.
 
@@ -129,6 +136,7 @@ def gate(url):
     The pre-flight `sweep` check stays where it is: it is a **report** about
     the host, and this is the **decision** about the path.
     """
+    _refusal.stop(REFUSED)
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return
@@ -158,6 +166,7 @@ def get(url):
 
 def check_host(host, sibling=None):
     """Rule 1, and rule 3 when a sibling is known."""
+    _refusal.stop(REFUSED)   # #2273: before the rules file too
     v = robots_verdict(host)
     if not v["sweep"]:
         die(f"{host}: {v['reason']}\n"
