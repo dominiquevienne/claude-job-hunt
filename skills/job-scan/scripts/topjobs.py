@@ -208,7 +208,7 @@ def cmd_list(a):
         note(f"the panel states «{stated} new hot jobs» against the {len(hot)} codes it lists; "
              "its «1000+ more» is not a number — compared with nothing.")
     else:
-        note("the panel stated no figure — a zero is the board's state, not a failure.")
+        note("the panel stated no figure" + ("; a zero here has no witness." if not kept else "."))   # #2366
 
 
 def main():

@@ -40,6 +40,7 @@ from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "erecruitment.psc.gov.zw"
@@ -162,7 +163,7 @@ def cmd_list(a, get=None, today=None):
             stated = int(m.group(3)) if m else None
             if not got:
                 if stated == 0 or re.search(r"(?i)no (?:vacancies|jobs|opportunities)", text(page)):
-                    note("0 vacancy listed — the list says so; a zero is the board's state, not a failure.")
+                    note("0 vacancy listed. " + stated_zero("the list states 0" if stated == 0 else "the page says it has no vacancy"))   # #2366
                     return
                 die(f"{url}: no vacancy card{f' while the list states {stated}' if stated else ''} — the page changed; "
                     "a misreading, not an empty list.", EXIT_PARTIAL)

@@ -14,7 +14,7 @@ employer, `place` (the district, from the site's picker), category, `closes` (th
 deadline). Titles and employers are scrubbed of e-mail addresses and telephone numbers
 (none on the day) with ASCII boundaries. Requests go through `_gated` (#1607).
 
-THE WITNESS: none — the table states no total; a zero is the board's state.
+THE WITNESS: none — the table states no total, so a zero has no witness and stays a failure (#2366).
 
 Measured for #1814, 2026-12-08 18:43–18:55 UTC.
 """
@@ -140,7 +140,7 @@ def cmd_list(a):
         print(json.dumps(r, ensure_ascii=False))
     note(f"the portal's vacancy table, one request as its page sends it: **{len(found)} vacancy(ies) emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
-    note("the table states no total — nothing to compare; a zero is the board's state, not a failure.")
+    note("the table states no total — nothing to compare" + ("; a zero here has no witness." if not found else "."))   # #2366
 
 
 def main():
