@@ -281,7 +281,7 @@ def cmd_list(a):
                 f"an empty list.**", EXIT_PARTIAL)
         note(f"0 advertisements on {url}: the filter form is there and no "
              f"`<article>` links one. "
-             + ("With filters on, this is a real zero for THIS selection."
+             + ("With filters on, this is a zero for THIS selection, and the page states no count to witness it."   # #2366
                 if filtered else
                 "**Unfiltered, that is the whole canton hiring nobody — read "
                 "the page before believing it.**"))

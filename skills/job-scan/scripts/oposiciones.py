@@ -94,6 +94,7 @@ API = BASE + "/empleate/open/publicoffersearch/selectBuscador"
 # out to the partner.
 AD_URL = BASE + "/empleo/#/trabajoPublico?search={}"
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 ROWS = 100
 
@@ -407,7 +408,7 @@ def sweep(a, today):
     total = first["response"]["numFound"]
     note("{} announcements match — fq={}".format(total, fq))
     if total == 0:
-        note("a real zero: the live filter was applied and echoed back. Note "
+        note(stated_zero("Solr's `numFound` is 0, the live filter echoed back") + " Note "   # #2366
              "that only 1 558 of the index's 76 050 records are live, and "
              "1 060 of those still have an open deadline.")
         return None

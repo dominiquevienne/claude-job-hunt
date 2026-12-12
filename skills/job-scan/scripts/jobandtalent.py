@@ -45,6 +45,7 @@ import urllib.parse
 import urllib.request
 
 import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -192,9 +193,10 @@ def walk(cc, rows, seen):
 
 def cmd_list(a):
     ccs = [a.country.lower()] if a.country else fronts()
-    rows, seen, lines = [], set(), []
+    rows, seen, lines, said = [], set(), [], []
     for cc in ccs:
         stated, read, posts = walk(cc, rows, seen)
+        said.append(stated)
         lines.append(f"{cc.upper()} {read} advert(s) read / {stated} stated, {posts} post(s) offered"
                      + (" — the front is empty today, the board's state, not a failure" if stated == 0 else
                         "" if stated == read else f" — {abs((stated or 0) - read)} " + ("short" if (stated or 0) > read else "more")))
@@ -205,6 +207,8 @@ def cmd_list(a):
          + f"{sum(r['posts_offered'] or 0 for r in rows)} post(s) offered over them.")
     for l in lines:
         note(l)
+    if not rows and said and all(s == 0 for s in said):
+        note(stated_zero(f"every front's `totalNumber` is 0, {len(said)} front(s)"))   # #2366
 
 
 def main():

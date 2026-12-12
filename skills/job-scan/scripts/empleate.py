@@ -87,6 +87,7 @@ API = BASE + "/empleate/open/offersearch/selectBuscador"
 MASTER = BASE + "/empleate/open/master/"
 AD_URL = BASE + "/empleo/#/oferta/{}"
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 # Trap 3. The server's own ceiling; asking for more is answered with 100 and
 # an echoed `"rows":"100"`, never an error.
@@ -393,8 +394,8 @@ def sweep(a):
     total = first["response"]["numFound"]
     note("{} live ads match — fq={}".format(total, fq))
     if total == 0:
-        note("nothing matched. The filter was applied (the server echoed it), "
-             "so this is a real zero, not a rejected query.")
+        note("nothing matched. The filter was applied (the server echoed it), not rejected. "
+             + stated_zero("Solr's `numFound` is 0"))   # #2366
         return
     want = a.limit or total
     docs, start = list(first["response"]["docs"]), 0

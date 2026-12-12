@@ -41,6 +41,7 @@ API = "https://www.apec.fr/cms/webservices/rechercheOffre"
 AD_URL = ("https://www.apec.fr/candidat/recherche-emploi.html"
           "/emploi/detail-offre/{}")
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 import _refusal  # #2273
 # Measured: range=100 returns 100, range=200 silently returns 20. An
@@ -215,8 +216,8 @@ def cmd_search(a):
             print(f"[apec] {total} ads match", file=sys.stderr)
             if total == 0:
                 print("[apec] zero results — the API refuses an unknown filter "
-                      "id with a 400, so this is a real empty set, not a typo",
-                      file=sys.stderr)
+                      "id with a 400, so this is a real empty set, not a typo. "
+                      + stated_zero("the API's `totalCount` is 0"), file=sys.stderr)   # #2366
         results = d.get("resultats") or []
         if not results:
             break
