@@ -3,6 +3,7 @@
 <!-- hosts: per-country -->
 <!-- script: michaelpage.py -->
 <!-- countries: * -->
+<!-- terms-read: competing-use · https://www.michaelpage.co.uk/terms-and-conditions · 2026-12-12 -->
 **A board, not an ATS**: one search across many employers. It is the first
 recruitment *agency* here, and that changes what comes back more than the
 technology does — see the trap below, which is the reason to read this file.
@@ -133,3 +134,16 @@ guard gives `*`, allowed, certain.
 - A facet named in search results, `/fr/jobs/gabon/oil-gas`, answered **404** (58 772 B, 19:37:18Z),
   a page that exists with no current posts.
 - **Page 1 is a sample, not the board.** No total is written.
+
+## What the terms of use say
+
+Read on 2026-12-12, on the UK site (the card serves several countries): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The site is provided «for your personal use», and § 3.1 forbids, among others:
+
+> «3.1.6 using the Site by automated means or otherwise for the purposes of scraping, extracting or otherwise obtaining any material from the Site for use within a third party website or application; 3.1.7 collecting or harvesting any information or data from the Site […]»
+
+§ 3.1.6 names automated means and ties them to use in a third party's website or application; § 3.1.7 does not name
+automation. Read together, and the most permissive reading applying (owner, Q52), the refusal is of reuse elsewhere.
+**The reading applied:** one person, their own search, nothing published, in no third party's site. Each country site
+has its own terms; only the UK one was read.

@@ -42,6 +42,7 @@ from _robots import verdict as robots_verdict
 
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _refusal  # #2273
 # A vacancy link in the listing, with the segment the tenant actually serves.
 VACANCY = re.compile(r'/Vacancies/(\d+)/Description/(\d+)')
 # The vendor's own marketing site, served with HTTP 200 on an unallocated tenant.
@@ -60,6 +61,32 @@ RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
     sys.exit(code)
+
+
+REFUSED = {"board": "umantis", "host": "umantis.com", "by": "terms", "clause": "«Nutzungsvorbehalt für Text- und Data Mining»",
+           "says": "An auf unseren Websites zur Verfügung gestellten Inhalten (wie Informationen, Werke, Datenbanken) besteht ein Nutzungsvorbehalt gegen ein Text und Data Mining, insbesondere im Hinblick auf das Training von künstlicher Intelligenz.",
+           "means": "the contents of its websites are reserved against text and data mining, in particular for training artificial intelligence",
+           "at": "https://umantis.com/impressum/", "read": "2026-12-12",
+           "note": "the same notice allows the use of the contents to show search results; it binds umantis.com and its subdomains, so "
+                   "every career site on a `recruitingapp-<n>.umantis.com` host; an employer's own domain is not named and is read as any other board"}
+
+
+def bound(host):
+    """True for a host the notice names: umantis.com and its subdomains. The employer's own domain is not one."""
+    h = (host or "").lower().split(":")[0].rstrip(".")
+    return h == "umantis.com" or h.endswith(".umantis.com")
+
+
+def stop_if_bound(host):
+    """The written refusal, for the hosts it binds, before anything is asked of them -- their rules file included."""
+    if bound(host):
+        _refusal.stop(REFUSED)
+
+
+def _allow(host, path):
+    """The guard a redirect passes: a vanity domain that sends us on to an `umantis.com` host stops there."""
+    stop_if_bound(host)
+    return robots_allowed(host, path)
 
 
 def gate(url):
@@ -81,6 +108,7 @@ def gate(url):
     parts = urllib.parse.urlsplit(url)
     if not parts.netloc:
         return
+    stop_if_bound(parts.netloc)
     a = robots_allowed(parts.netloc, full_path(parts))
     # An unknown is not a refusal, and `not None` is `True` for both.
     if a["allowed"] is None:
@@ -94,7 +122,7 @@ def fetch(url):
     """Return (status, body). A 403 is an answer here, not a failure."""
     try:
         r = _gated.urlopen(
-            urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45)
+            urllib.request.Request(url, headers={"User-Agent": UA}), timeout=45, allow=_allow)
         return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         if e.code == 403:
@@ -174,6 +202,7 @@ def row(host, vid, seg, title):
 # ---------------------------------------------------------------- commands --
 
 def cmd_list(a):
+    stop_if_bound(a.host)   # #2273: before the rules file too
     _v = robots_verdict(a.host)
     if not _v["sweep"]:
         die(f"{_v['host']}: {_v['reason']} On umantis the host belongs to the employer, so this is that employer's "
@@ -234,6 +263,7 @@ def resolve_segment(host, vid, given):
 
 
 def cmd_ad(a):
+    stop_if_bound(a.host)   # #2273: before the rules file too
     _v = robots_verdict(a.host)
     if not _v["sweep"]:
         die(f"{_v['host']}: {_v['reason']} On umantis the host belongs to the employer, so this is that employer's "
@@ -258,6 +288,7 @@ def cmd_ad(a):
 
 def cmd_check(a):
     """Answer step 1b: is this ad still open?"""
+    stop_if_bound(a.host)   # #2273: before the rules file too
     _v = robots_verdict(a.host)
     if not _v["sweep"]:
         die(f"{_v['host']}: {_v['reason']} On umantis the host belongs to the employer, so this is that employer's "

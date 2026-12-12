@@ -5,6 +5,7 @@
 <!-- hosts: apply.workable.com -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://jobs.workable.com/terms · 2026-12-12 -->
 **Re-verified 2026-09-02.** `storyteq` still answers with live postings on the
 documented route. Three other tenants — `rasa`, `contentsquare`, `sylvera` —
 answered **`0 of 0 postings kept`**, which is this adapter's honest empty: the
@@ -168,3 +169,10 @@ employer's own `apply.workable.com/<tenant>` URL**.
 
 **Re-exercised 2026-09-08**: `list --provider workable --tenant storyteq`
 returns **5 advertisements**.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (`apply.workable.com` leads to `jobs.workable.com`): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The job seekers' terms list, under «Prohibitions on use», «create computer viruses or implement any form of software or
+scripts onto the Website»: putting code on the site, not reading it. No robot and no rule on reading the adverts is named.

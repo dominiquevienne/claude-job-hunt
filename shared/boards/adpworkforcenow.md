@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `adpworkforcenow.py` names the one host as a literal (`HOST`) and refuses any other before the gate (exit 7); the tenant is a `cid` GUID in the query, never a host, so the form is closed · 2026-09-20 -->
 <!-- script: adpworkforcenow.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.adp.com/legal · 2026-12-12 -->
 <!-- content: measured · **two tenants and one requisition, 2026-09-20 12:36–12:4x UTC, the declared client, the guard on the exact path, 2 s between requests. Rules: `workforcenow.adp.com/robots.txt` answers 200 with a page that is not a rules file — an absence since #283, certain False. The Career Center page (200, 19 449 B, md5 a38e11298f9d — the same bytes for both tenants, on two reads each) is ADP's MDF shell («Please switch to a supported browser…» to a client without JavaScript); the calls its app makes, read in a connected tab (`performance.getEntries`, the query strings redacted by the tool, the paths read): `client-features`, `allow-login`, `content-links/career-center`, `job-requisitions/getSearchFilters` and `job-requisitions?cid&ccId&lang&locale&$top` — replayed by the declared client without token or cookie: tenant `4f8b9ec0-…` (a Kauai employer) `meta.totalNumber 11`, 11 requisitions (itemID, requisitionTitle, postDate, clientRequisitionID, workLevelCode, requisitionLocations[{address{cityName, countrySubdivisionLevel1, postalCode}, nameCode.shortName «Kalaheo, HI, US»}], customFieldGroup with ExternalJobID, JobClass, InternalPostingFlag…); tenant `89da4960-…` `totalNumber 85` — `$top=100` answers 20 (the service's cap), `$skip` is one-based (`$skip=0` and `1` both start at the first item; the page asks 1, 21, 41…), five pages of 20 walked, 85 distinct; `job-requisitions/606158` (the ExternalJobID, the id the Career Center's own ad URL carries as `jobId` — a tab with `jobId=606158` fetches exactly that path) answers the same fields plus `requisitionDescription` (HTML, 10 474 B); the address carries no `countryCode` — the country is the last token of the location's name** · 2026-09-20 -->
 <!-- witness: the service's own `meta.totalNumber` — `adpworkforcenow.py jobs` prints it beside the emitted count (11 and 85 on 2026-09-20, equal) · 2026-09-20 -->
 <!-- route: http · 96 · 2026-09-20 -->
@@ -73,3 +74,14 @@ Mutation bench on a detached copy (`bin/mutation-bench.py`, `python3 -B`),
 7 / 7 red: `$skip` made zero-based · internal postings emitted · the postal
 code emitted · the country from the name dropped · the description not
 scrubbed · the repeat guard dropped · the country filter dropped.
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+ADP's terms for its web sites («Terms of Use» in the footer of `www.adp.com`) name automated access twice. Users must not
+access the site «in a manner that sends more requests to ADP servers than a human can reasonably produce in the same
+period of time» (this adapter paces its requests). And an «Unauthorized Third Party» is one that uses the credentials of
+an ADP client or client employee «to access, copy or obtain ADP information, whether […] by an automated data gathering
+program or by other means, including data scrapers»: this adapter uses no credentials and reads public career centers
+only. Neither forbids reading a public page at a human pace.

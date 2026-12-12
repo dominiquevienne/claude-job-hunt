@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `ostendis.py:64` names the data host as a literal; `tenant_of` (`ostendis.py:143`) takes the page that embeds the list (its host is the one the run reads and the `domain` the call carries) or a token with `--domain`; `request()` (`ostendis.py:98`) sends only to the hosts the run has named — the data host, the page's host, the ad's host — and refuses any other before the gate · 2026-09-21 -->
 <!-- script: ostendis.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://www.ostendis.com/de/ · 2026-12-12 -->
 <!-- content: measured · **two tenants with jobs and one ad, 2026-09-21 07:38–07:41 UTC, the declared client, the guard on the exact path, two reads each (identical bodies). Rules: `jobs.ostendis.com` and `odm.ostendis.com` answer no rules file (`robots.txt` 404 with an HTML page; `_robots.allowed` open, absent / unrecognised), the tenant's page host has its own (`www.mepersonal.ch` read, open); no Crawl-delay. The vendor has no hosted list: `www.ostendis.com/de/career/` embeds `<script src="https://odm.ostendis.com/ojp/assets/loader" data-token="7ha0m3iy…">` and `OSTENDISJOBS.embed("7ha0m3iy…", "DE", "#ostendisJobs", {})`; the loader (79 993 B) GETs `/ojp/assets/version/<token>` → `{"version":"v55"}` (17 B) and loads `/ojp/assets/v55/script` (33 967 B), which GETs `/ojp/data/v55/jobs/<token>/<LANG>?domain=<hostname>` → `{"jobs": [...], "error": {"message": ""}, "options", "translations"}` — **Ostendis AG 2 jobs (2 782 B), ME Personal (`www.mepersonal.ch/stellenangebote`, three publication places on one page: `blsr7vzf…` 4 jobs (3 754 B), `lcl6leao…`, `6ixx2td0…` — 10 distinct over the three, one listed twice)**; each job: id, reference, title, country, countrycode, city, zip, published, timestamp, type, position, workload with min/max, company, department, detail (the ad's address — on `jobs.ostendis.com` or the tenant's CNAME `jobs.mepersonal.ch`), action, image, text, startdate, language, langcode; no count stated anywhere. An unknown token: `/ojp/assets/version/` answers `{"version": null}` (200) — not a tenant, exit 3. The ad `link.ostendis.com/publication/initiativbewerbung/<64 chars>` (200 ×2, 25 972 B; 406 to an `Accept` without `*/*` or to an `Accept-Language` with spaces) carries one JobPosting — title, description HTML, datePosted, employmentType `["FULL_TIME", "OTHER"]`, hiringOrganization with a logo, jobLocation with streetAddress, postalCode, locality, region, addressCountry «CH», identifier — and the CVdropper link. Exercised: `jobs --tenant https://www.mepersonal.ch/stellenangebote` → 10 emitted over 3 places (5 requests); the bogus token → exit 3; the Lactalis ad → the posting, its street and postal code withheld** · 2026-09-21 -->
 <!-- witness: none — no count is stated anywhere; `ostendis.py jobs` prints the jobs the lists carry beside the emitted count, and how many were listed twice across a page's places · 2026-09-21 -->
 <!-- route: http · 10 · 2026-09-21 -->
@@ -79,3 +80,9 @@ regex broken · the null-version branch dropped · the domain dropped from
 the call · the zip emitted · the duplicate ids kept · the error message
 ignored · the country filter dropped · the scrub dropped in the ad · the
 street emitted.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use for visitors are linked from `www.ostendis.com`. Nothing was found to quote; this is not a permission.

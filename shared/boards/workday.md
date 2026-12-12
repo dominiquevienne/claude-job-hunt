@@ -215,3 +215,8 @@ through HiringCafe, whose `robots.txt` refuses `?searchState=` to
 request**; `list` is unaffected. *`ats.py resolve` no longer behaves this way:
 #1167 moved it to `shared/employer-ats.md`, so the two commands now answer
 differently and only this one still refuses.*
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: The footer of `www.workday.com` links a legal index (<https://www.workday.com/en-us/legal.html>); Workday's terms and
+conditions are one link further, and only one attempt is made. Not read is not forbidden.

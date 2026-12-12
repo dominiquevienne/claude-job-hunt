@@ -5,6 +5,7 @@
 <!-- hosts: live.solique.ch -->
 <!-- script: solique.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.solique.ch/deutsch/impressum/ · 2026-12-12 -->
 <!-- overlap: job-room.md · 24 Solique ADS shared — **not tenants: solique documents 6 in all** — found in a 2 800-ad job-room FETCH, which is a fetched count and not either board's size, so no share is computable · 2026-09-03 -->
 An ATS, not a board: one employer per tenant, no search across employers. Public
 HTML and JSON, unauthenticated, **no key, no cookie, no browser**.
@@ -184,3 +185,8 @@ in the German block that follows «…nicht retourniert.», before the block's o
 word**, and the function itself (`People & Culture Consultant`, `Spécialiste Recrutement`…) stays.
 The rule is this adapter's, read on its corpus: it is not a shared rule for prose names.
 
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The imprint names the owner of the website and sets no rule.
