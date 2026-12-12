@@ -99,6 +99,7 @@ from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path
 
 from _ua import UA
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
@@ -281,7 +282,7 @@ def cmd_jobs(a):
             "employer with nothing open.")
     note(f"{len(posts)} postings — {url}")
     if not posts:
-        note("a real zero: the endpoint answered with an empty list.")
+        note(stated_zero("the endpoint's `data` list is empty"))   # #2366
         return
     jobs = collections.Counter(str((p.get("job") or {}).get("id"))
                                for p in posts)

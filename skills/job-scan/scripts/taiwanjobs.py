@@ -41,6 +41,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -208,7 +209,9 @@ def cmd_list(a):
         note(f"the service's `totalRowsAll` is {total} — **a cap on what any search reaches (1 000 on 2026-12-08), "
              "not the market**: A SAMPLE, the newest first.")
     else:
-        note("the service gave no `totalRowsAll` — a zero is the board's state, not a failure.")
+        note("the service gave no `totalRowsAll`" + (", so a zero here has no witness." if not kept else "."))
+    if not kept and total == 0:
+        note(stated_zero("the service's `totalRowsAll` is 0"))   # #2366
 
 
 def main():
