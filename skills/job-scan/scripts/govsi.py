@@ -41,6 +41,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import kept_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -171,7 +172,9 @@ def cmd_list(a):
     if dropped:
         note("dropped, the filter notwithstanding: " + ", ".join(f"{n} «{k}»" for k, n in sorted(dropped.items()))
              + " — the page's own filter returned rows it does not call open.")
-    note("the page states no count — nothing to compare; a zero is the board's state, not a failure.")
+    note("the page states no count — nothing to compare" + ("; a zero with no row read has no witness." if not read else "."))   # #2366
+    if read and not kept:
+        note(kept_zero(read))   # every row read carried a status other than «{OPEN}»
 
 
 def main():

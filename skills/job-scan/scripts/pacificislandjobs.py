@@ -33,6 +33,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -115,6 +116,8 @@ def cmd_list(a):
     note(f"the whole list in one call: {len(data)} item(s), **{len(rows)} distinct offer(s) emitted**"
          + (f" ({a.limit} printed under --limit)" if a.limit else "") + f"; {vu} name Vanuatu"
          + (" — the board's state today, not a failure." if not vu else "."))
+    if not data:
+        note(stated_zero("the API answers an empty list"))   # #2366
 
 
 def main():
