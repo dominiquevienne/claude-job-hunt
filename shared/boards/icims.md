@@ -29,14 +29,21 @@ The publisher refuses automated access in its terms of use, «Prohibited Uses»:
 
 In English: no robot, spider or other automatic means may be used to access the site, for any purpose.
 
+Scope: these terms bind icims.com and its subdomains, so every career site on a `*.icims.com` host; a career site on the employer's own domain is not named by them and is read as any other board (#2379).
+
 <https://www.icims.com/legal/terms-of-use>, read 2026-12-12. These terms govern «icims.com, including […] its related domains and subdomains»: every career site served on an
-`*.icims.com` host. An employer's site on its own domain is not named by them, but the adapter cannot tell the two apart
-before it asks, so the whole adapter is off. The page `careers.icims.com` links these terms («Terms of Use»). No sum and no
+`*.icims.com` host. An employer's site on its own domain is not named by them (#2379, the most permissive text applies, Q52). The page `careers.icims.com` links these terms («Terms of Use»). No sum and no
 clause on artificial intelligence was found in what was searched.
 
-**Off by default.** Until the user writes `boards.icims.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md`
-5j), `icims.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the scan report names the
-board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.
+**Which text binds which host.** `careers-<tenant>.icims.com`, `<tenant>.icims.com` and `careers.icims.com`: iCIMS's terms,
+off by default. `careers.montenidoaffiliates.com`, `jobs.lutheranseniorlife.org` and any other employer's own domain: not
+named by them, read as any other board, under that host's own rules. **A redirect from an employer's domain to an
+`icims.com` host stops there**, before that host's rules are asked, unless the user has written the line; so does a
+`--sibling` on `icims.com`.
+
+**Off by default, on the hosts the terms name.** Until the user writes `boards.icims.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md`
+5j), `icims.py` sends nothing to an `icims.com` host, not even for `robots.txt`, no tab is opened on one, and the scan report
+names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.
 
 ## The default URL is not the ad — and the sitemap lists the default one
 
