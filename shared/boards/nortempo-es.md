@@ -60,6 +60,7 @@ Read on 2026-12-12, in a tab (HTTP answered 403 to this project): the words for 
 
 In English: any reproduction, adaptation, change or communication to the public of all or part of the contents, in any form
 and by any means, mechanical, manual or other, is forbidden without express permission. It is the usual clause on
-intellectual property. No robot and no automated reading is named; «mecánico» names a way of copying, not of reading.
-**The reading applied:** one person, their own search, nothing published. The «Condiciones de uso» page
+intellectual property. **Why it is not a refusal:** «mecánico, manual u otro» names ways of reproducing the contents, not of
+reading them, and no robot is named; where a text can be read both ways, the more permissive reading applies (owner, Q52,
+2026-12-11). **The reading applied:** one person, their own search, nothing published. The «Condiciones de uso» page
 (<https://nortempo.com/condiciones-de-uso/>) is about comments and holds no such clause.
