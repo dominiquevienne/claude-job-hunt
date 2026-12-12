@@ -35,6 +35,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -147,7 +148,9 @@ def cmd_list(a):
         else:
             note(f"the API's own `total` is {total} — {len(kept) - total} MORE read than it states (the list grew under the walk).")
     else:
-        note("the API returned no `total` — nothing to compare; a zero is the board's state, not a failure.")
+        note("the API returned no `total` — nothing to compare" + ("; a zero here has no witness." if not kept else "."))   # #2366
+    if total == 0 and not kept:
+        note(stated_zero("the API's `total` is 0"))   # #2366
 
 
 def main():

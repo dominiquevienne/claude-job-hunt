@@ -36,6 +36,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -152,7 +153,9 @@ def cmd_list(a):
          + (f" ({a.limit} printed under --limit)" if a.limit else "")
          + (f"; {repeats} repeat(s) met — the list moved under the walk" if repeats else "")
          + ("" if whole else f" — **stopped at --max-pages {a.max_pages}**, the view may hold more") + ".")
-    note("the view states no total — nothing to compare; a zero is the board's state, not a failure.")
+    note("the view states no total — nothing to compare" + ("; a zero here has no witness." if not kept else "."))   # #2366
+    if not kept and page == 1 and data == []:
+        note(stated_zero("the view answers an empty list"))   # #2366
 
 
 def main():

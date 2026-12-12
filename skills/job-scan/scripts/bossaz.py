@@ -38,6 +38,7 @@ import urllib.parse
 import urllib.request
 
 import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
+from _open import stated_zero
 import _gated  # #1607: redirects follow only where the rules allow the target
 from _decode import decode_body
 from _pace import Pace
@@ -189,7 +190,9 @@ def cmd_list(a):
         else:
             note(f"the search's own `totalCount` is {total} — **{total - len(kept)} not read**.")
     else:
-        note("the search gave no `totalCount` — a zero is the board's state, not a failure.")
+        note("the search gave no `totalCount`" + ("; a zero here has no witness." if not kept else "."))   # #2366
+    if total == 0 and not kept:
+        note(stated_zero("the search's `totalCount` is 0"))   # #2366
     # the pilot, 2026-12-08: the gap goes in the exit code, not only in the card (as hanploi.py does)
     if short or failed or (isinstance(total, int) and len(kept) < total):
         sys.exit(EXIT_PARTIAL)
