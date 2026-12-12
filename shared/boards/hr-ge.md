@@ -7,6 +7,7 @@
 <!-- host-forms-basis: EXERCISED — `www.hr.ge` fetched 2026-09-07. `hrge.py:88` is the API literal, `:264` the brand host; the card declares only the first · 2026-09-07 -->
 <!-- script: hrge.py -->
 <!-- countries: GE -->
+<!-- terms-read: no-clause · https://www.hr.ge/assets/documents/terms-1.ka.pdf · 2026-12-12 -->
 **No key, no cookie, no browser.** Every brand's `robots.txt` is **109 bytes**,
 `Allow: /`, names no AI agent, and declares a sitemap **on the platform's API
 host**:
@@ -178,3 +179,10 @@ python3 $S sitemap --tenant 5 --limit 3
 python3 $S search --tenant 1 --pages 4     # 259 distinct from 400 links
 python3 $S ad --url "https://www.hr.ge/announcement/491744/x"
 ```
+
+## What the terms of use say
+
+Read on 2026-12-12: the PDF «მომსახურების სტანდარტული პირობები» (standard terms of service), linked from the home page, was searched in Georgian for the same words.
+
+These are the terms between HRRA and its client, who posts adverts. The ban on reproducing or copying the site's material
+binds «კლიენტი» (the client). No robot and no rule binding a reader of the adverts is named.

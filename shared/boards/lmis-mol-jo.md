@@ -37,3 +37,7 @@ object (§2 sexies). He gave it on 2026-12-10 (below).
 ## The owner's decision: « sort du faisable »
 
 Decided by the owner on 2026-12-10 (Q37), relayed by the pilot, verbatim: « 24, 26, 28, 29, 37, 38, 43: je suis tes recommendations ». This host leaves the feasible — a statistics portal, not a job board: no advert to emit (measured 2026-12-09, #1894). The decision bears on this OBJECT, not on a class; a later measurement that finds adverts served here reopens it. The Ministry's adverts stay on `sajjil.md`.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

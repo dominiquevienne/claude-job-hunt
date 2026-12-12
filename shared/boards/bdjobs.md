@@ -58,3 +58,8 @@ telephones are withheld from the emitted fields; a person's name in a title woul
 
 **The country's public service:** no live portal was found on 2026-12-08. The national job portal funded by
 the World Bank is a project and the «Employment Exchange Center» an announcement: no host, so no card.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: Its `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included; the page that would link the
+terms was not opened. Not read is not forbidden.

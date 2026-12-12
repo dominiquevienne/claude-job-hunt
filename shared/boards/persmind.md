@@ -23,3 +23,7 @@ advert, without personal data.
 **Ticket:** #2094 (adapter).
 
 **Never:** another name or a tab to get around the rule.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: its `robots.txt` closes the whole host to `Claude-User`, which binds every route, a tab included; the page that would link the terms was not opened. Not read is not forbidden.

@@ -3,6 +3,7 @@
 <!-- hosts: jobsireland.ie -->
 <!-- script: jobsireland.py -->
 <!-- countries: IE -->
+<!-- terms-read: none-found · https://jobsireland.ie/ · 2026-12-12 -->
 <!-- verified: 2026-12-07 -->
 
 **4 934 live ads** from Ireland's public employment service, run by the
@@ -279,3 +280,9 @@ python3 $S search --limit 150                 # prints the kind split
 
 **The check to re-run after any change is that a filter NARROWS.** On this
 API an unknown parameter answers the whole board.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. The page is empty without a browser; it was read in a tab. Nothing was found to quote; this is not a permission.

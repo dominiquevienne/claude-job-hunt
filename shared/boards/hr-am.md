@@ -5,6 +5,7 @@
 <!-- hosts: www.hr.am, hr.am -->
 <!-- script: hrge.py -->
 <!-- countries: AM -->
+<!-- terms-read: no-clause · https://www.hr.am/assets/documents/terms-21.hy.pdf · 2026-12-12 -->
 <!-- content: measured · **`hrge.py search --tenant 21` read `www.hr.am/jobs/today` on 2026-12-09 00:13:16 UTC: 54 links, 54 distinct ads, `country: AM` on all; `hrge.py ad --url https://hr.am/announcement/503511` (00:13:21–00:13:22 UTC) found tenant 21 from a URL without `www.`** — title, employer, publish date 2026-11-20, deadline 2026-12-19; the payload's contact e-mail withheld · 2026-12-09 -->
 <!-- witness: `"totalCount":54` in the page at 00:11:28 UTC — 54 distinct read on the run, equal · 2026-12-09 -->
 
@@ -27,3 +28,10 @@ its records (the Georgian tenants now say `GE`). A URL written `hr.am/…` finds
 
 Contacts, the description (unless `--with-text`), and `similarAnnouncements` never leave —
 see `hr-ge.md`.
+
+## What the terms of use say
+
+Read on 2026-12-12: the PDF «Ստանդարտ ծառայության պայմաններ» (standard terms of service), linked from the home page, was searched in Armenian for the same words.
+
+These are the terms between HR Agency and its client, who posts adverts. The ban on reproducing or copying the site's
+material binds «Հաճախորդ» (the client). No robot and no rule binding a reader of the adverts is named.
