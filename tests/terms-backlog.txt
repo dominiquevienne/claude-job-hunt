@@ -11,11 +11,8 @@ africajobboard.md
 afriqueemplois.md
 agencias-es.md
 aircotedivoire.md
-albaniajobs.md
-allasportal.md
 alo-bg.md
 aneti.md
-anofm-ro.md
 anofm.md
 anpej-sn.md
 apecita.md
@@ -61,12 +58,10 @@ cvvp-lv.md
 cyprusjobs.md
 daleel-madani.md
 dayforce.md
-dcz-gov-ua.md
 deloglasnik.md
 dev-bg.md
 digitalrecruiters.md
 directoresparachile.md
-djinni.md
 dominicavacancies.md
 dpm-pg.md
 duapune.md
@@ -78,7 +73,6 @@ ejob-mn.md
 ejobs-ro.md
 ekonomikibris.md
 empleate-ve.md
-empleate.md
 empleo-gob-mx.md
 empleospanama.md
 empleospublicos-cl.md
@@ -96,20 +90,15 @@ expat-dakar.md
 ezega.md
 factorial.md
 fedcivilservice.md
-feinaactiva.md
 fig-careers.md
 find-ish-kg.md
 flatchr.md
 forasna.md
 france-travail-nc.md
-france-travail.md
-fzzz.md
 gallito.md
-gigroup.md
 gjejpune24.md
 glassdoor-fr.md
 gm-usembassy.md
-gov-si-delovna-mesta.md
 gov-vc.md
 governmentjobs-us.md
 gowork-pl.md
@@ -148,7 +137,6 @@ ish-mehnat-uz.md
 isinolsun.md
 iskibris.md
 iskur.md
-itjobs.md
 jadarat.md
 job-cameroun.md
 job-is.md
@@ -172,7 +160,6 @@ jobscz.md
 jobsdb-th.md
 jobsearchmalawi.md
 jobsforlebanon.md
-jobsgarden.md
 jobshq.md
 jobsincyprus.md
 jobsindominica.md
@@ -205,7 +192,6 @@ kenjo.md
 khmer24.md
 kktcportal.md
 kor-tj.md
-kosovajob.md
 kozszolgallas-hu.md
 l-frii.md
 labour-gov-bb.md
@@ -241,12 +227,9 @@ neo-gov-lb.md
 ngcareers.md
 njoyn.md
 njuskalo.md
-nortempo-es.md
 occ-mx.md
-ofertapune.md
 oglasnik-hr.md
 openjobmetis.md
-oposiciones.md
 oraclecloud.md
 ostendis.md
 pageup.md
@@ -273,7 +256,6 @@ prospective.md
 puna-gov-al.md
 raadsojobs.md
 rabota-by.md
-rabota-ru.md
 rcsc-vacancies.md
 reachmee.md
 recruitee.md
@@ -285,7 +267,6 @@ robertwalters-es.md
 robota-ua.md
 rozee.md
 rozgar.md
-sae.md
 sajjil.md
 saplic-gq.md
 scienceinlesotho.md
@@ -302,7 +283,6 @@ siisl-it.md
 sine-mg.md
 skillingpakistan.md
 skywalker-gr.md
-sluzbyzamestnanosti.md
 smartjob-th.md
 smartrecruiters.md
 softgarden.md
@@ -331,13 +311,11 @@ townwork.md
 trabajopolis.md
 trabalhabrasil.md
 traffit.md
-trenkwalder-sk.md
 trud-ua.md
 tuempleo-gt.md
 ukgpro.md
 umantis.md
 unegui.md
-uradprace.md
 usajobs.md
 usnlx-ny.md
 uzt-lt.md
@@ -347,7 +325,6 @@ verangola.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 vietnamworks.md
-vmp.md
 webcruiter.md
 werk-nl.md
 werkzoeken.md
@@ -364,5 +341,3 @@ yenibiris.md
 yep-gm.md
 youthall.md
 zaposlitev-net.md
-zzzcg-me.md
-zzzrs.md

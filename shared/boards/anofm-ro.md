@@ -5,6 +5,7 @@
 <!-- hosts: mediere.anofm.ro, www.anofm.ro -->
 <!-- script: anofm.py -->
 <!-- countries: RO -->
+<!-- terms-read: none-found · https://www.anofm.ro/ · 2026-12-12 -->
 <!-- content: measured · **`anofm.py list` posted 36 pages of 250 to `/api/entity/vw_public_job_posting` on 2026-12-08 16:07:50–16:09:01 UTC: 8 785 distinct offers = the API's `total`**, 40 881 positions; title, employer, positions, place and expiry on all 8 785, the minimum pay on 7 954; București 1 544, Ilfov 570, Cluj 554 · 2026-12-08 -->
 <!-- witness: the page's own `totalJobs = 8785` and `totalPositions = 40881` (16:06:44 UTC), and the API's `total` — the 8 785 rows read equal the first, their positions add up to the second exactly · 2026-12-08 -->
 
@@ -34,3 +35,9 @@ The list rows carry no contact (id, occupation, positions, employer, place,
 expiry, minimum pay, apprenticeship qualification). **The advert page
 (`/app/module/mediere/job/<id>`) is never opened.** The place is the county, the
 town and the locality as given — no street.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. The two «regulament» links are the agency's internal rules. Nothing was found to quote; this is not a permission.

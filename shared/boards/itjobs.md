@@ -7,6 +7,7 @@
 <!-- host-forms: api.itjobs.pt, www.itjobs.pt -->
 <!-- host-forms-basis: read — `itjobs.py:API` and `:SITE`, two literals: the API host for every call, the site host for the advertisement address · 2026-09-13 -->
 <!-- countries: PT -->
+<!-- terms-read: personal-use · https://www.itjobs.pt/termos_condicoes · 2026-12-12 -->
 <!-- content: indeterminate · no live call was made — `ITJOBS_API_KEY` is absent on this machine by design and the adapter exits 7 saying so; the documentation's own example envelope states `total: 2449` (a 2015 example, not a count of today) and the adapter prints «n emitted, site states total» on the first keyed run · 2026-09-13 -->
 <!-- witness: the API's own `total` in every list/search envelope, printed beside the distinct count on the first keyed run; until then, none — a stub is not a witness and this line says so · 2026-09-13 -->
 
@@ -100,3 +101,16 @@ Three tests on the documented envelope; five mutations on a detached
 worktree (`python3 -B`), five red — the fifth only after the test was
 moved from stubbing `call()` to stubbing `urlopen`, because an echo
 inside `call()` was invisible to a test that never ran `call()`.
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+§ 6 of the terms:
+
+> «O Utilizador deverá utilizar os materiais, elementos e informação a que aceda através da utilização da Página unicamente para as suas necessidades pessoais, obrigando-se a não realizar, directa ou indirectamente, uma exploração comercial dos materiais, elementos e informação obtidos através dos mesmos.»
+
+In English: what a user obtains from the site is for their own needs only, and is not to be exploited commercially.
+Automation is named once, for applications: a user must not send them «em massa, automatizadas» (in bulk, automated). No
+robot is named for reading. **The reading applied:** one person, their own search, nothing published. The board's list comes
+from its public API.

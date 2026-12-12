@@ -5,6 +5,7 @@
 <!-- hosts: empleo.nortempo.com, www.nortempo.com, nortempo.com -->
 <!-- script: nortempo.py -->
 <!-- countries: ES -->
+<!-- terms-read: personal-use · https://nortempo.com/aviso-legal/ · 2026-12-12 -->
 <!-- route: http -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1025, owner's Q17): `nortempo.py jobs` at 12:54:20Z read 569 offers in one answer, 569 distinct `idOferta`, 569 emitted, 0 unreadable; posted 2026-07 → 2026-12 (303 in November, 136 in December); 5 with a contact withheld from the description; `ciudad` empty on all 569.** The search is the page's own call, `GET /candidatos/api/oferta/buscar?palabrasClave=&provincia=0&idioma=88`, with the `Ocp-Apim-Subscription-Key` its bundle embeds · 2026-12-08 -->
 <!-- witness: none — the page states no total; 569 is what one answer served · 2026-12-08 -->
@@ -50,3 +51,15 @@ Title, occupation (`puesto.nombre`), sector, posting date, the plain-text descri
 the e-mail and telephone scrub (3 of 569 carried an e-mail), `url` = the page's route
 `/offer/<idOferta>`. `ciudad` was empty on all 569; the province and locality are numeric ids
 whose names no anonymous endpoint of the bundle serves, so they are not carried and not guessed.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (HTTP answered 403 to this project): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+> «Queda prohibida cualquier reproducción, adaptación, modificación o comunicación pública de la totalidad o parte de los contenidos de la Web, efectuada de cualquier forma o por cualquier medio, mecánico, manual u otro, sin la autorización expresa»
+
+In English: any reproduction, adaptation, change or communication to the public of all or part of the contents, in any form
+and by any means, mechanical, manual or other, is forbidden without express permission. It is the usual clause on
+intellectual property. No robot and no automated reading is named; «mecánico» names a way of copying, not of reading.
+**The reading applied:** one person, their own search, nothing published. The «Condiciones de uso» page
+(<https://nortempo.com/condiciones-de-uso/>) is about comments and holds no such clause.

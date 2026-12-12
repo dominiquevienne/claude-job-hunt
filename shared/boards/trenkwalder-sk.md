@@ -7,6 +7,7 @@
 <!-- host-forms: sk.trenkwalder.com -->
 <!-- host-forms-basis: read — every hit carries `web.jobUrl` on the host and the sitemap names `/jobs/<objectID>` on it; `trenkwalder.py` names the host in `BOARDS["sk"]` and builds every address on it · 2026-09-14 -->
 <!-- countries: SK -->
+<!-- terms-read: none-found · https://sk.trenkwalder.com/ · 2026-12-12 -->
 <!-- content: measured · **`/jobs` (200, 620 647 B) is a Next.js page whose `__NEXT_DATA__` carries the Algolia search state the site rendered — `initialResults[<index>].results[0]`: `hits` (30, one page) and `nbHits` (32 on the day), the number the page prints («Našli sme pre Vás 32 možných výsledkov»); the pager is client-side (`?page=2` serves the same first page, byte-identical), so the ids the first page does not carry come from `/sitemap-jobs` (6 694 B, 32 rows with lastmod 2026-06-24 … 2026-09-11) and are read from their pages, whose `pageProps.job` is the same object; 32 emitted, 32 stated — equal** — read by the declared client, the guard on the exact path (the rules, 878 B: `Claude-User` named with `Allow: /` and `Disallow: /api/*`, `/_next/*`, `/admin/*` — the same for `*`, OAI-SearchBot, PerplexityBot, Claude-SearchBot; Semrush, Dotbot, Bytespider and Scrapy refused; `Crawl-delay: 10`, honoured); the record is the site's object: title, place, postal code, region and country in the national language (29 Slovakia, 3 Austria), category, industry, blue/white collar, placement (27 «Interná pozícia u klienta», 4 leasing, 1 payroll), schedule and hours, tags, the branch office, `startDate`/`endDate`/`lastChange`, and the four HTML texts (company, description, requirements, benefits) scrubbed of e-mails and Slovak/Czech/Austrian/German telephone numbers; **the salary — `salaryMin`/`salaryMax`, `currency`, `salaryPeriod` — read only when `publishSalary` is true: 13 of 32 (10 per month, 3 per hour, all EUR), `salary_unit_stated` on each; `recruiter` {firstName, lastName, email, phone, mobilePhone, contactInfo, quote} on every record — never emitted; `applicationUrl` a form, never touched; the client employer described in the text and never named (`account.logoShow` false), the agency as employer** · 2026-09-14 -->
 <!-- witness: the page's own `nbHits` — printed beside every walk («32 emitted (30 from the listing's first page, 2 read from their pages, 0 gone), the site states 32 — equal»); a page without a search state exits 6, a job page without its `job` exits 6; `/api/*` refused before the gate (exit 7) · 2026-09-14 -->
 
@@ -58,3 +59,9 @@ template changed, never an empty market) · 7 a refused path. No key, no
 browser, no login. Other Trenkwalder fronts (`www.trenkwalder.com/at`, `.cz`,
 `.hu`, `.pl`, …) are the same stack and are not measured here; a `--host`
 entry in `BOARDS` is the shape, each with its own `adapter` issue first.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page, in a tab. Nothing was found to quote; this is not a permission.

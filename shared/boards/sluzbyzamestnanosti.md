@@ -5,6 +5,7 @@
 <!-- hosts: www.sluzbyzamestnanosti.gov.sk, sluzbyzamestnanosti.gov.sk, www.upsvr.gov.sk, upsvr.gov.sk -->
 <!-- script: sluzbyzamestnanosti.py -->
 <!-- countries: SK -->
+<!-- terms-read: none-found · https://www.sluzbyzamestnanosti.gov.sk/ · 2026-12-12 -->
 <!-- content: measured · rules read twice and certain on both hosts (`upsvr.gov.sk` 24 B, `Disallow:` empty; `sluzbyzamestnanosti.gov.sk` 52 B, one refusal `/pracovne-ponuky/*/reagovat`; no agent named; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: the ÚPSVaR's «Voľné pracovné miesta» links to `sluzbyzamestnanosti.gov.sk/pracovne-ponuky`, a server-rendered page whose script calls `GET /search/ponuky?pageNr=N&pageSize=100[&zdrojPonuky=VPM]` — JSON with the site's own `countVPM` beside the rows: **25 563** advertisements in all (8 955 employers, 150 248 positions), **12 126 the state's own** (`zdrojPonuky=VPM`, 122 pages walked 18:20–18:22 UTC — «12 126 emitted, site states 12 126 — equal»), the rest republished from profesia.sk, kariera.sk, worki.sk, eures.sk and the Fajn group with a link out to each; the state's advertisement page is a `<dl>` of forty fields ending in a «Kontaktná osoba» section, never read · 2026-09-13 18:22 UTC -->
 <!-- witness: the search answer's own `countVPM` for the store asked (12 126 for `zdrojPonuky=VPM`, 25 563 for all sources, 2026-09-13 18:2x UTC) beside the rows walked — «12 126 emitted, site states 12 126 — equal», printed by `sluzbyzamestnanosti.py list`; the page's server-rendered «25 563 pracovných ponúk, 8 955 zamestnávateľov, 150 248 pracovných miest» says the same figures; positions are never compared to advertisements -->
 
@@ -102,3 +103,9 @@ the fixture, not the guard; it now carries an «Internetová adresa»*), the
   `bin/fetch-body.py`, provenance beside each; scratchpad of `claude-job-hunt-ab`.
 - `sluzbyzamestnanosti.py list` at 18:20:16 → 18:22:20 UTC: 12 126 lines,
   the two `[sluzbyzamestnanosti]` lines quoted above verbatim.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. The data notice it links was read too. Nothing was found to quote; this is not a permission.

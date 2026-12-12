@@ -5,8 +5,31 @@
 <!-- hosts: www.rabota.ru -->
 <!-- script: rabotaru.py -->
 <!-- countries: RU -->
+<!-- terms-read: forbids-automation · https://www.rabota.ru/pages/5231 · 2026-12-12 -->
 <!-- content: measured · **`rabotaru.py list` (the default sample) read `/vacancy/` and `/?page=2…4` on 2026-12-08 15:12:54–15:13:06 UTC: 120 distinct cards of the 138 pages the pager names** — title, employer, posted and place on all 120, pay on 63; Moscow 104, remote 12 · 2026-12-08 -->
 <!-- witness: none — the markup states no total; the pager's last page (138, 30 a page) bounds the list and is printed beside the run, compared with nothing · 2026-12-08 -->
+<!-- terms: forbids-automation · § 7.9 · 2026-12-12 -->
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its agreement on the use of the site («Соглашение (оферта) об использовании
+сайта»), § 7.9, in the chapter on the use of the site's materials:
+
+> «Не допускается использование программных средств (скриптов, роботов) для считывания информации с Сайта.»
+
+In English: the use of programs (scripts, robots) to read information from the site is not allowed.
+
+<https://www.rabota.ru/pages/5231>, read 2026-12-12, in a tab: the site's rules page (<https://www.rabota.ru/info/>) says that
+this agreement binds every user, and its link «Оферты» leads there. The rules page itself forbids, in § 6 of its part on job
+seekers' contacts, any interaction with the site's audience by automated means of collecting data, except through the site's
+API. No sum and no clause on artificial intelligence was found in what was searched.
+
+**Off by default.** Until the user writes `boards.rabota-ru.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md`
+5j), `rabotaru.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the scan report names the
+board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way. What
+follows was measured before the sentence was found (#2273).
+
+## What was measured
 
 **Found by the search of the countries at zero (the order of 27.09; Russia's only
 card was `hh.md`, the HeadHunter network excluded on 14.09), measured 2026-12-08

@@ -46,3 +46,8 @@ the adapter  joblab.py list       30 rows, one request, 15:55:39 UTC
 «Каталог вакансий») lists categories, each with its own paged list. **No list of
 the whole board was found open**, and no sum of categories stands for one — no
 adapter is built for it from this measurement.
+
+## The terms of use have not been read
+
+The terms exist: the footer link «Соглашение» points to <https://joblab.by/about.php>, but `robots.txt` closes that address to
+everyone (`Disallow: /about.php`), so this project has not opened it (2026-12-12, #2273). Not read is not forbidden.

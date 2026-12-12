@@ -5,6 +5,7 @@
 <!-- hosts: zzzrs.net, www.zzzrs.net -->
 <!-- script: zzzrs.py -->
 <!-- countries: BA -->
+<!-- terms-read: none-found · https://zzzrs.net/ · 2026-12-12 -->
 <!-- content: measured · **2026-12-08 08:39:56–08:40:04Z: `zzzrs.py jobs` read 5 pages of the 5 `/api/v1/job/search` states and 87 adverts of the 87 it states (`totalCount`) — 87 distinct, 0 unreadable; the answer carries no telephone, e-mail or description.** Earlier, 2026-12-07: `/` 200 ×2, a one-byte rules file · 2026-12-08 -->
 <!-- witness: `totalCount` in `/api/v1/job/search`, the search page's own call — 87 · 2026-12-08 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
@@ -41,3 +42,8 @@ or description, so none can be carried.
 The Federation's vacancies are #1508 (`www.fzzz.ba`), whose own facets show
 «Entitet RS (0)»: the two lists do not overlap.
 
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. Its «Правилници» are the agency's own regulations. Nothing was found to quote; this is not a permission.

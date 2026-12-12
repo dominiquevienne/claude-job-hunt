@@ -120,3 +120,9 @@ was inert, not the guard, and it now has 4 against 3.*
   `claude-job-hunt-ab`.
 - `profesia.py list --limit 2` and `--host www.profesia.cz --limit 1` at
   17:12:57–17:13:01 UTC: the four `[profesia]` lines quoted above verbatim.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273): in a tab, the footer links «Produktové podmienky pre klientov» on `www.almacareer.com/legal/sk`,
+the same publisher whose terms host says `ai-input=no` (see `jobscz.md`). Not followed. HTTP answered 403 to this project.
+Not read is not forbidden.
