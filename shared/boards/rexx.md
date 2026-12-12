@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `rexx.py:110` (`host_of`: `--tenant` is REQUIRED, a portal subdomain with or without `-portal`, a host or an address on it, resolved to `<tenant>-portal.rexx-recruitment.com`; the vendor's own subdomains refused, `rexx.py:68`; `request()` refuses any other host before the gate — a tenant's custom domain in the links is rewritten to the portal host, never sent to) · 2026-09-21 -->
 <!-- script: rexx.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://stadtfrankfurtjobs.de/impressum.html · 2026-12-12 -->
 <!-- content: measured · **three tenants with positions, 2026-09-21 07:22–07:24 UTC, the declared client, the guard on the exact path, two reads each. Rules: every portal publishes the same 382-byte file — seventeen HTTP libraries named by their default tokens (wget, python-requests, python-urllib, Go-http-client, Java, libwww-perl, PHP/, LWP::Simple, okhttp, axios, http-client, aiohttp, Scrapy, Httpie, PycURL, node-fetch, node-superagent) and refused `/`; no `*` group, no other name, no Crawl-delay — the plugin's declared token is not named and no group binds it (`_robots.allowed`: open, certain): the file refuses default library identities, not a declared agent. The list `/stellenangebote.html` (200; Stadt Frankfurt 83 205 B, MSIG 31 283 B, CODESYS 24 427 B — Frankfurt's md5 moving, a session id in every link) renders in one of two layouts: a table `#joboffers.real_table` whose `<th>` links name the columns by `order[field]` (stellenbezeichnung, standort_bez, taetigkeiten, valid_until — Frankfurt: **100 rows on `start=0`, 4 on `start=100`, the `#joblist_navigator` pager's `nav_next` empty on the last page; «00.00.0000» for no deadline**), or cards `.joboffer_container` (title link, `.job_standort`, `.job_details_second` — **MSIG 5, CODESYS 6**, no pager); the ad's address `/<slug>-<lang>-j<id>.html`; Frankfurt's links carry its own host `stadtfrankfurtjobs.de` and `?sid=<32 hex>`. No count stated anywhere, no JobPosting on the list. The ad (200 ×2, MSIG 191 421 B; Frankfurt 79 296 B on the portal host) carries one JobPosting — title, description, responsibilities, qualifications, jobBenefits (HTML, entity-escaped; Frankfurt's double-encoded: «&Atilde;&frac14;» for «ü», «&acirc;&#128;&#130;» for U+2002), datePosted, validThrough, employmentType, hiringOrganization (logo empty), jobLocation with streetAddress and postalCode, addressCountry «DE». Exercised: `jobs --tenant stadtfrankfurt --country-code de` → 104 emitted over 2 pages (the stamp said); MSIG by its list address → 5; the MSIG ad → the posting's four sections** · 2026-09-21 -->
 <!-- witness: none — no count is stated anywhere; `rexx.py jobs` prints the emitted count with the pages walked and says the pager was followed to its end · 2026-09-21 -->
 <!-- route: http · 104 · 2026-09-21 -->
@@ -89,3 +90,9 @@ the ad gone or changed). Mutation bench on a detached copy, `python3 -B`,
 dropped · the street emitted · the scrub dropped in the ad · the mojibake
 repair dropped · «00.00.0000» read as a date · the stamp note dropped ·
 the vendor-host check dropped.
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The example career site links the employer's imprint, which names the operator and sets no rule.

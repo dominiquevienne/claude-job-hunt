@@ -7,6 +7,8 @@
 <!-- host-forms-basis: read — `umantis.py:92`; `--host` is REQUIRED with no default · 2026-09-07 -->
 <!-- script: umantis.py -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://umantis.com/impressum/ · 2026-12-12 -->
+<!-- terms: forbids-automation · «Nutzungsvorbehalt für Text- und Data Mining» · 2026-12-12 -->
 **No tenant directory was found. Searched 2026-09-02:**
 
 | Looked at | Answer |
@@ -50,6 +52,25 @@ no browser** — except on the tenants noted in trap 3.
 **Verified 2026-08-28** against three live tenants: BOBST (`jobs.bobst.com`,
 10 vacancies), Swiss TPH (`recruitingapp-2698.umantis.com`, 2) and Kanton
 St. Gallen (`recruitingapp-2800.umantis.com`).
+
+## Refused in writing by the publisher
+
+The imprint of the publisher's websites (Abacus Umantis), «Nutzungsvorbehalt für Text- und Data Mining»:
+
+> «An auf unseren Websites zur Verfügung gestellten Inhalten (wie Informationen, Werke, Datenbanken) besteht ein Nutzungsvorbehalt gegen ein Text und Data Mining, insbesondere im Hinblick auf das Training von künstlicher Intelligenz.»
+
+In English: the contents of its websites are reserved against text and data mining, in particular for training artificial intelligence.
+
+Scope: the same notice allows the use of the contents to show search results; it binds umantis.com and its subdomains, so every career site on a `recruitingapp-<n>.umantis.com` host; an employer's own domain is not named and is read as any other board.
+
+<https://umantis.com/impressum/>, read 2026-12-12. It is a clause on artificial intelligence, so it is treated as a written
+refusal (owner, 2026-12-11), and the next sentence of the notice, «Gestattet ist die Nutzung der Inhalte zur Anzeige für
+Suchergebnisse» (the use of the contents to show search results is allowed), is quoted in the warning. No sum is named.
+
+**Off by default, on the hosts it names.** Until the user writes `boards.umantis.terms_acknowledged: true` in their own
+`config.yml` (`shared/setup.md` 5j), `umantis.py` sends nothing to an `umantis.com` host, not even for `robots.txt`, and stops
+at a redirect from a vanity domain to such a host. The scan report names the board as not read, with the clause. With the
+line it reads as before, in the user's name. The refusal stands either way.
 
 ## The two paths, and the SSO that does not matter
 

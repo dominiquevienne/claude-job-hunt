@@ -29,6 +29,7 @@ RFC 9309, rather than letting the first win.)*
 <!-- host-forms-basis: EXERCISED — refuses without `--domain`: *white-label, there is no tenant directory*. `digitalrecruiters.py:45` is the API literal, `:47` builds `AD_URL` on a host the card does not name · 2026-09-07 -->
 <!-- script: digitalrecruiters.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.cegid.com/fr/mentions-legales/ · 2026-12-12 -->
 **Re-verified 2026-09-02** on the question that decides how this adapter is
 used: whether a tenant directory exists. The search is recorded below rather
 than its conclusion — a negative claim cannot be checked by reading it.
@@ -221,3 +222,9 @@ robots.txt. Ad reads go to the careers host and are spaced at its published
 These are public careers pages, read through the endpoint the pages themselves
 call, unauthenticated, for one person's job search — at the pace the site asked
 for.
+
+## What the terms of use say
+
+Read on 2026-12-12: the legal notice of Cegid, which the product page links, was searched for the same words.
+
+It forbids the reproduction of Cegid's trademarks and logos. No rule on reading the adverts, and no robot, is named.

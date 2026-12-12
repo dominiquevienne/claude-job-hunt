@@ -10,6 +10,7 @@ difference without raising it.)*
 <!-- host-forms-basis: read — `pinpoint.py:164`; a full hostname passed as the tenant is reduced to its label by `host()` (`:155`) and the platform suffix re-appended, so the form is closed · 2026-09-07 -->
 <!-- script: pinpoint.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.pinpointhq.com/legal · 2026-12-12 -->
 
 One employer at a time, by tenant. Pinpoint is a UK-origin ATS, and **the fifth
 most common provider in a 360-card HiringCafe sample** — 24 ads, ahead of ADP,
@@ -170,3 +171,9 @@ python3 $S jobs --tenant menzies         # 52 postings, 43 requisitions
 python3 $S jobs --tenant nfamilyclub     # 281 of 281 state a salary
 python3 $S jobs --tenant notarealtenantzzz   # → must name the tenant, not report zero
 ```
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The «Legal» page gives the company's registration details and sets no rule.

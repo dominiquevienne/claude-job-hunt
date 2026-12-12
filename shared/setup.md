@@ -1445,6 +1445,7 @@ address and its date are on the card):
 | `rabota-ru.md` | § 7.9 |
 | `governmentjobs-us.md` | «Prohibited Uses» |
 | `icims.md` | «Prohibited Uses» |
+| `umantis.md` | «Nutzungsvorbehalt für Text- und Data Mining» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

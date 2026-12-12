@@ -16,6 +16,7 @@ Nothing in either file refuses it.
 <!-- host-forms-basis: read — `recruitee.py:145`; same reduction to the tenant label at `:136`, so the form is closed · 2026-09-07 -->
 <!-- script: recruitee.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://recruitee.com/terms · 2026-12-12 -->
 
 One employer at a time, by tenant. Recruitee is a Dutch-origin ATS, now part of
 Tellent, used across the Netherlands, Belgium, Germany, Poland and beyond. Each
@@ -185,3 +186,9 @@ python3 $S jobs --tenant gmk
 python3 $S jobs --tenant ballastnedam        # → reports the country and overlap warnings
 python3 $S jobs --tenant notarealtenantxyz   # → must name the wrong tenant, not report zero
 ```
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+These are the terms between Tellent and its subscribers. No rule binds a reader of the public job pages, and no robot is named.

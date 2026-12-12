@@ -5,6 +5,7 @@
 <!-- hosts: api.smartrecruiters.com -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://jobs.smartrecruiters.com/ · 2026-12-12 -->
 SmartRecruiters is an ATS, not a board. Each employer has its own board under a
 **tenant token**, and its postings are public JSON — the same feed that renders
 that employer's careers page. No key, no cookie, no browser.
@@ -311,3 +312,9 @@ an unfound config are two different things to fix.* The flag stays for a run
 whose config is elsewhere. `skills/job-scan/SKILL.md`'s «&nbsp;no adapter reads
 the config&nbsp;» now says *for the profile*, and a test keeps the exception at one
 adapter.
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use for visitors are linked from `jobs.smartrecruiters.com`. It was read in a tab, because it is empty without a browser. Nothing was found to quote; this is not a permission.

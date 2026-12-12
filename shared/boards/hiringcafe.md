@@ -8,6 +8,7 @@
 <!-- robots-note: the rules refuse `/*?page=*` and `/*&page=*` by hand, so the browser route is one page of 20 per facet; neither `ClaudeBot` nor `Claude-User` is named in the file — only meta-externalagent and Applebot-Extended · 2026-09-07 -->
 <!-- override: boards.hiringcafe.override_robots — the repository's owner's decision of 2026-09-11 (#198), against the four questions; lifts the written rule AND the suspension; cost: the user's own address · 2026-09-11 -->
 <!-- countries: * -->
+<!-- terms-read: personal-use · https://hiringcafe.com/terms-and-conditions · 2026-12-12 -->
 <!-- overlap: jobstore.md · 25 % measured from JOBSTORE's side; the source states no unit for this ratio and no raw count, and is refused to this project's HTTP client while a browser is served (2026-09-08), so it is not re-readable by script · 2026-09-03 -->
 
 ## Route 2 of #102 is measured, and it is closed
@@ -839,3 +840,12 @@ than retried.
 The same reason as `cadremploi.md`: every content path answers 403 to a
 scripted request. Adding `hiringcafe.py --browser` would be a name for
 something that cannot work. **The script keeps the refusal it already has.**
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab (HTTP answered 403 to this project): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+> «You may access this from HiringCafe for your own personal use subjected to restrictions set in these terms and conditions.»
+
+The restrictions are not to republish, sell, rent, sub-license, reproduce, duplicate, copy or redistribute material from
+the site. No robot is named. **The reading applied:** one person, their own search, nothing published.

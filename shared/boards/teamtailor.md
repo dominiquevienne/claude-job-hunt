@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `ats.py:556`; the guard at `:552` is taken on the same constructed host · 2026-09-07 -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.teamtailor.com/en/terms-and-conditions/ · 2026-12-12 -->
 **Re-verified 2026-09-02 against three tenants for the fetch, and against
 nine for the `robots.txt` question — see *There is no platform policy here*** — `investengine`, `polestar`
 and `oatly` — all three answering with live postings on the documented route.
@@ -177,3 +178,9 @@ like an employer with nothing open.
 
 **Re-exercised 2026-09-08**: `list --provider teamtailor --tenant investengine`
 returns **17 advertisements**.
+
+## What the terms of use say
+
+Read on 2026-12-12: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+These are the terms between Teamtailor and its customers. No rule binds a reader of the public career sites, and no robot is named.

@@ -277,7 +277,7 @@ class NoScriptOfSuchABoardSendsFirst(_Keyed):
         self.assertIn(f"<!-- terms: forbids-automation · {r['clause']} · {r['read']} -->", card)
 
 
-FLOOR = 105
+FLOOR = 106
 
 OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", "dev"], "jobroom": ["--keywords", "dev"], "anefa": ["--all"],
         "hays": ["--limit", "1"], "hellowork": ["--domaine", "informatique"],
@@ -287,7 +287,7 @@ OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", 
         "liepin": ["--path", "/city-bj/career/10101/"], "founditgulf": ["--host", "www.foundit.com.ph"],
         "toptrabajos": ["--country", "AR"], "zhaopin": ["--position", "java"],
         "randstadfr": ["--host", "cz", "--limit", "1"], "icims": ["--host", "careers.icims.com"],
-        "governmentjobs": ["--keyword", "dev"]}     # what a sweep of this adapter cannot start without
+        "governmentjobs": ["--keyword", "dev"], "umantis": ["--host", "recruitingapp-1234.umantis.com"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 

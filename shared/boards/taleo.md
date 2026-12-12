@@ -102,3 +102,8 @@ Exits: 2 broken (no host or section, a malformed URL) · 3 gone (404, no
 such section, an island without a job) · 6 partial (a walk short of the
 stated count, HTTP ≠ 200, a page that is not a Taleo careersection) · 7
 refused by the rules · 8 rules undecidable.
+
+## The terms of use have not been read
+
+Not read (2026-12-12, #2273), one attempt: In a tab, the footer of `www.oracle.com` links a copyright notice (<https://www.oracle.com/legal/copyright.html>); Oracle's
+terms of use are one link further, and only one attempt is made. Not read is not forbidden.

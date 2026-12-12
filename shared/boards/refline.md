@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `refline.py:61` names the one host as a literal; `tenant_of` (`refline.py:97`) takes the six-digit tenant from `--tenant` or from an address on that host, and `request()` refuses any other host before the gate; the mobile mirror `m.refline.ch` is not sent to · 2026-09-21 -->
 <!-- script: refline.py -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://apply.refline.ch/792841/search.html · 2026-12-12 -->
 <!-- content: measured · **three tenants with positions and an unknown number, 2026-09-21 07:30–07:32 UTC, the declared client, the guard on the exact path, two reads each (identical bodies). Rules: one file (1 117 B) — `*` allowed `/`, refused `/rec01/1/` and `/rec03/1/` («demo, no indexing»), eighteen sitemaps declared, no Crawl-delay. The list `/<tenant>/search.html?form.buttons.listAll=1` (200) is one table, no pager, its cells named by their class — `position` (the title's link to `/<tenant>/<id>/pub/<n>[/index.html]`), `workload`, `workplace`, `published` dd.mm.yyyy, `operationArea`, `segment`, `locale`, `department` — the columns the tenant's choice; «Es liegen N Angebote vor.» printed by some tenants: **Empa `673276` 23 stated / 23 rows (13 149 B), FHNW `655298` 16 / 16 (11 259 B), ZKB `792841` none stated / 49 rows (41 280 B)**; no JobPosting on the list. `000001` answers 200 with the vendor's own landing page («Refline - Applicant Tracking System» / «… Bewerbermanagement Software» by the Accept-Language, 63 712 B, no table) — not a tenant, exit 3, never an empty board. The ad `/673276/2176/pub/1/index.html` (200 ×2, 24 058 B) carries one JobPosting — title, description HTML, datePosted ISO with microseconds, validThrough, employmentType `["FULL_TIME", "TEMPORARY"]`, hiringOrganization with a logo, jobLocation with streetAddress, postalCode, locality, region, addressCountry «CH», identifier `refline-673276-master` — and a `contactInfo` block (a name, a telephone, an e-mail); the ZKB ad (13 145 B) writes «Dein Kontakt … Telefon: …» inside the description itself. Exercised: `jobs --tenant https://apply.refline.ch/792841/search.html --country-code ch` → 49 emitted, no count stated, the stamp said; the Empa ad → the posting, its telephone and e-mail withheld; `000001` → exit 3** · 2026-09-21 -->
 <!-- witness: the page's own «Es liegen N Angebote vor.» where a tenant prints it (Empa 23, FHNW 16), printed beside the emitted count; where it does not (ZKB) the run says the table is the board · 2026-09-21 -->
 <!-- route: http · 49 · 2026-09-21 -->
@@ -72,3 +73,9 @@ ad gone or changed). Mutation bench on a detached copy, `python3 -B`,
 the street emitted · the scrub dropped in the ad · the stamp note dropped ·
 another tenant's link kept · the duplicate ids kept · `index.html` kept in
 the url · another host sent.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use for visitors are linked from the example career site of the card. Nothing was found to quote; this is not a permission.
