@@ -7,6 +7,7 @@
 <!-- host-forms: allasportal.hu -->
 <!-- host-forms-basis: read — every card link, sitemap row and pager link is absolute on `allasportal.hu` without `www.`; `allasportal.py` names that host as a literal and builds every address on it · 2026-09-14 -->
 <!-- countries: HU -->
+<!-- terms-read: none-found · https://www.allasportal.hu/ · 2026-12-12 -->
 <!-- content: measured · **`/munka/list` states «8661 állás - összegyűjtöttük a nagy állásoldalak összes találatát» (200, 135 251 B, 02:1x UTC) — 15 cards a page, 722 pages, 13 hosted and 2 redirected on page 1, 30 read in 2 pages; `sitemap_job.xml` (200, 1 167 855 B) carries 8 670 `/munka-<slug>/` rows, no lastmod, no id — 9 more than the list states, and the list counts the redirected ads too: the two witnesses are never merged** — read by the declared client, the guard on the exact path, thirty seconds apart as the rules ask (`Crawl-Delay: 30`, 741 B under `*`, refusing `/munka/redirect/`, `/munka/sendmail/`, `/munka/statclick/`, `/munka/statapply/`, `/munka/track/`, `/munka/add`, `/favorite/`, `/user/new`); the hosted ad (98 485 B) has no JSON-LD — title, employer, county, categories, the body column, the employer's own apply page on `eastmen.hu`; **the body carries the employer's «Kapcsolati adatok» block — telephone and e-mail (Cloudflare's «[email protected]») — scrubbed** · 2026-09-14 -->
 <!-- witness: the list's own «N állás», printed beside every walk and beside the sitemap's rows — «8 670 hosted advertisement(s) in the job sitemap …, the list states 8 661 (hosted and redirected together) — 9 more in the sitemap than the list states. The two witnesses are never merged.»; a page serving page 1's cards again exits 6, as does a 200 page without one card · 2026-09-14 -->
 
@@ -128,3 +129,9 @@ on a detached worktree (`python3 -B`), six red — the redirected card
 given its refused address, the same-cards guard dropped, the count's
 thousands dot kept, a repeated slug counted twice, the telephone not
 scrubbed, the apply link taken from the site's own host.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page.  The data notice it links was read too. Nothing was found to quote; this is not a permission.

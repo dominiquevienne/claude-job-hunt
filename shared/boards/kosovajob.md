@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `kosovajob.py:BASE`, a single literal; `cdn.kosovajob.com` serves logos only and is never fetched · 2026-09-07 -->
 <!-- script: kosovajob.py -->
 <!-- countries: XK -->
+<!-- terms-read: none-found · https://kosovajob.com/ · 2026-12-12 -->
 <!-- content: measured · 566 advertisements from one request to the homepage, 516 distinct slugs, 391 employers, 0 unreadable blocks; no sitemap is declared and none was composed · 2026-09-07 -->
 <!-- witness: none found — the site states no total, and 566 is the count of rows it rendered rather than a figure it publishes · 2026-09-07 -->
 <!-- overlap: ofertapune.md · 148 shared advertisements, slug match confirmed on the employer 148 of 148; 481 read on ofertapune and 566 on kosovajob, both from one request and neither board states a total · 2026-09-07 -->
@@ -119,3 +120,9 @@ stderr, never emitted** as if it were open.
 2026-12-07 10:43Z  homepage 795 480 bytes · 400 cards · 353 path · 47 /jobs?id= · 0 /login?id=
 live list          400 emitted · title, url, ledger_id, expires, city 400/400 · 400 distinct keys
 ```
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. The privacy page it links was read too. Nothing was found to quote; this is not a permission.

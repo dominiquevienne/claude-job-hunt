@@ -5,6 +5,7 @@
 <!-- hosts: www.gigroup.it, gigroup.it -->
 <!-- script: gigroup.py -->
 <!-- countries: IT -->
+<!-- terms-read: none-found · https://www.gigroup.it/ · 2026-12-12 -->
 <!-- content: measured · **`gigroup.py jobs` read 4 299 of the 4 299 «Guarda le nostre 4299 offerte di lavoro», 215 pages of 20, 0 unreadable, 2026-12-08 01:14:12–01:21:27Z; 162 are training courses (`/corsi-dettaglio/`), flagged `course`.** Earlier: read 2026-10-06 — the root answers 200 with 497 590 B and 23 177 characters of text OUTSIDE any script, so it is server-rendered; it carries 669 `href` of which 397 sit under `/offerte-lavoro`, one `application/ld+json` block and an `@graph` key, meaning any check posed at the JSON top level would read NOTHING · 2026-10-06 -->
 <!-- witness: «Guarda le nostre 4299 offerte di lavoro» on 2026-12-08, reached 4 299 of 4 299 · 2026-12-08 -->
 <!-- witness-2026-10-06: none measured — no board-stated total was read, and 397 is a count of links ON THE ROOT and not a count of the board · 2026-10-06 -->
@@ -62,3 +63,8 @@ forms; the hazard is in a hand-written check.** *This card does NOT claim a
 
 The rules: `*` refuses facets (`/*?*vt=`, `/*?*radius=`, `*offerta=*` …), none of `?npage=`; the file's `Crawl-delay: 120` belongs to `Bingbot` alone. 2 s are ours.
 
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. The privacy page it links was read too. Nothing was found to quote; this is not a permission.

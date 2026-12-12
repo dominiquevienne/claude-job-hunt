@@ -5,6 +5,7 @@
 <!-- hosts: albaniajobs.al, www.albaniajobs.al -->
 <!-- script: albaniajobs.py -->
 <!-- countries: AL -->
+<!-- terms-read: none-found · https://albaniajobs.al/ · 2026-12-12 -->
 <!-- content: measured · rules read twice and certain — `anthropic-ai` is the only Anthropic name refused, a name no request from here carries; `*` open bar the WordPress paths and `/*?s=*`, `Crawl-delay: 10` honoured; `identity()` answers `claude-user`, `verdict()` sweeps — and the transport answers 200: 123 listings in the REST collection `/wp-json/wp/v2/job-listings` (2 pages), 123 distinct post ids, against 123 `/job/` URLs in `job_listing-sitemap.xml`, equal; a `JobPosting` JSON-LD on the page read · 2026-09-12 11:36 UTC -->
 <!-- witness: the AIOSEO job sitemap, printed by the adapter beside its distinct count — «123 emitted, sitemap lists 123 — equal» on 2026-09-12 11:37 UTC, «k short» when they part; and the taxonomy term counts sum to 123 on both region and type -->
 
@@ -99,3 +100,9 @@ nothing per listing: no `language` is emitted.**
 more than 60 days earlier with no closing date: **none emitted**, the run says «0 open today» and
 dates the newest. `--max-age 0` lifts the limit. An advert past its closing date is counted and
 never emitted; with no closing date, it stops 60 days after its posting (`--max-age`).
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page.  The privacy page it links was read too and holds no such clause. Nothing was found to quote; this is not a permission.

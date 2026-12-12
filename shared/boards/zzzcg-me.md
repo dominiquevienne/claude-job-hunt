@@ -5,6 +5,7 @@
 <!-- hosts: www.zzzcg.me, zzzcg.me -->
 <!-- script: zzzcg.py -->
 <!-- countries: ME -->
+<!-- terms-read: none-found · https://www.zzzcg.me/ · 2026-12-12 -->
 <!-- content: measured · **`zzzcg.py list` read `/slobodna-radna-mjesta/` and `/srm/?e-page-740d986=2…244` on 2026-12-09 03:30:41–03:38:51 UTC: 244 of the 244 pages the list states, 8,767 cards, 6,520 distinct ads — 2,247 cards repeated an ad of an earlier page; 17 pages held an ad posted after the oldest of an earlier page. 1,995 emitted (posted 2026-10-12…2026-12-07), 4,525 older counted and never emitted** — title, employer, municipality, education level, kind and `posted` on 1,995 of 1,995, category on 1,975; 520 employers, 25 municipalities (Podgorica 438, Nikšić 160, Bijelo Polje 140, Budva 126); contacts withheld on 0 · 2026-12-09 -->
 <!-- witness: `data-max-page="244"` on page 1, `data-page="244"` on the last, which holds 19 cards — 243 × 36 + 19 = 8,767 cards, read equal; the distinct ads are fewer, and the difference is named · 2026-12-09 -->
 
@@ -62,3 +63,9 @@ same (none on the run).
 **Exit codes.** 2: the first page in error or without a card (read twice, ten seconds apart).
 6: a later page in error or without a card, or a next page that is not the list's own; the
 rows read are printed. 7/8: the rules refuse or cannot be read.
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. The privacy page it links was read too. Nothing was found to quote; this is not a permission.

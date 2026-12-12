@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `ofertapune.py:BASE`, a single literal; no tenant and no second host · 2026-09-07 -->
 <!-- script: ofertapune.py -->
 <!-- countries: XK -->
+<!-- terms-read: none-found · https://ofertapune.net/ · 2026-12-12 -->
 <!-- content: measured · 481 advertisements from one request to the homepage, 481 distinct slugs, 0 unreadable blocks; no sitemap is declared and none was composed · 2026-09-07 -->
 <!-- overlap: kosovajob.md · 148 shared advertisements, slug match confirmed on the employer 148 of 148; 481 read on ofertapune and 566 on kosovajob, both from one request and neither board states a total · 2026-09-07 -->
 <!-- witness: none found — the site states no total, and 481 is the count of rows it rendered rather than a figure it publishes · 2026-09-07 -->
@@ -120,3 +121,9 @@ one request returned.
 every field is read from a class name rather than a schema. *This is the first
 board in this repository measured on a Balkan host and the first with no
 schema at all.*
+
+## What the terms of use say
+
+Read on 2026-12-12: the links of the page were searched for terms, conditions and legal notices.
+
+The site links no terms of use from its home page. Its privacy link answered 404. Nothing was found to quote; this is not a permission.

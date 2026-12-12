@@ -4,6 +4,7 @@
 <!-- siblings: empleate.gob.es 2026-09-04 incomparable -->
 <!-- script: oposiciones.py -->
 <!-- countries: ES -->
+<!-- terms-read: no-clause · https://www.empleate.gob.es/empleo/#/legalWarning · 2026-12-12 -->
 
 **1 558 live announcements**, ~3 438 posts, from the second Solr index behind
 `empleate.gob.es`. Spanish public-sector recruitment: *oposiciones*, *bolsas de
@@ -309,3 +310,10 @@ the network layer:
 solr("checkVisible:1")                            # → dies, the sibling's habit
 check_live_filter({"fq": "provinciaF:MADRID"}, "")  # → dies, no live filter
 ```
+
+## What the terms of use say
+
+Read on 2026-12-12, in a tab, the same legal notice as `empleate.md` (same publisher, same host): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The notice allows the information to be consulted, copied and distributed, with the source and the date cited, unchanged
+and not used directly for commercial ends. No robot is named.
