@@ -75,6 +75,10 @@ EXIT_BROKEN, EXIT_GONE, EXIT_REFUSED, EXIT_UNKNOWN = 2, 3, 7, 8
 SLUG = re.compile(r"/EN/([a-z0-9-]+-jobs-(\d+))")
 NOT_FOUND = re.compile(r"/site/error\?e=cnf_")
 
+# #1398 T5 lot 11: what a `latest` run must produce to count as working — measured LIVE on
+# 2026-12-12 09:32:30Z (`latest`): title, url, ledger_id filled on every one of the 17 records.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("latest",)}
+
 
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
