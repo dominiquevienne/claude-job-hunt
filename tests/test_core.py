@@ -69790,7 +69790,7 @@ class AContractIsHeldOnTheCommandItsAdapterSweepsWith(unittest.TestCase):
             if k and k.get("sweep"):
                 n += 1
                 self.assertEqual(self.k.problems(k, src), [], name)
-        self.assertGreaterEqual(n, 299, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550, +1 business_tm #1545, +1 dziseldra #1546, +14 lot 8 live (2026-12-07), +12 lot 9 live (2026-12-07), +7 lot 10 live (2026-12-07), +1 cubisima #1646 (2026-12-07), +1 successfactors live (2026-12-07)
+        self.assertGreaterEqual(n, 300, "the named sweeps vanished: the derivation reads nothing")  # 101 lot 1, +14 lot 2a, +71 lot 3 (2026-12-06), +3 lot 4, +1 persigo #1391 (2026-12-07), +18 lot 5 live, +11 lot 6 live, +1 subito #1452 (2026-12-07), +38 lot 7 live (2026-12-07), +1 ejobsfiji #1542, +1 seychellesyp #1544, +1 kosovajob #1543, +1 applifly #1550, +1 business_tm #1545, +1 dziseldra #1546, +14 lot 8 live (2026-12-07), +12 lot 9 live (2026-12-07), +7 lot 10 live (2026-12-07), +1 cubisima #1646 (2026-12-07), +1 successfactors live (2026-12-07), +1 mihnati `latest` lot 11 live (2026-12-12)
 
 
 _T6_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -16,8 +16,6 @@ encuentra24.py
 hiringcafe.py
 jobology.py
 jobstore.py
-labonnealternance.py
-mihnati.py
 oposiciones.py
 philjobnet.py
 vieclam24h.py
