@@ -37,7 +37,10 @@ has its own adapter, `pageup_careersite.py` (#835).
 the `/cw/` segment: `/en/listing/`, `/en/job/<no>/<slug>`. The adapter takes
 the address as given. Flight Centre's host, read on 2026-12-13 at 08:48 UTC:
 `pageup.py jobs --tenant https://8yhd1mmdqh.5abf37ea62c6eb100f4c2f177e970fc5.careersite.pageuppeople.com/en/listing/`
-→ **376 emitted, 376 stated**, over 4 pages of 100. Other hosts of the same
+→ **376 emitted, 376 stated**, over 4 pages of 100. Guild Group's host,
+read the same day at 09:12 UTC:
+`pageup.py jobs --tenant https://8r3u1mmdqh.cceab6f7c881b2c027c3037b5b326fd0.careersite.pageuppeople.com/en/listing/`
+→ **5 emitted, 5 stated**, every row with a closing date. Other hosts of the same
 form run the newer careersite instead, even at an `/en/listing/` address
 (Airservices Australia). The adapter reads the host's rules first: the
 careersite's refuse `/pages/*/blocks/` and `/jobs/search?query=`. On those
@@ -72,3 +75,5 @@ Read on 2026-12-12: the links of the page were searched for terms, conditions an
 No terms of use for visitors are linked from the example career site of the card. Nothing was found to quote; this is not a permission.
 
 Flight Centre, read on 2026-12-13: its careers site `www.fctgcareers.com` links only the group's privacy notice on `www.fctgl.com`, and the group's site links that notice and general procurement terms for suppliers. No terms of use for visitors were found (`none-found`). This is not a permission either.
+
+Guild Group, read on 2026-12-13: the host's listing names the employer (`og:site_name` «Guild Group») and links no terms. Guild Insurance's site links its terms and conditions and a disclaimer (`https://www.guildinsurance.com.au/internal-resources/footer/disclaimer`). The disclaimer's copyright clause forbids reproducing or storing the site's material except as needed to view it or as the law permits. It names no robot and no automated access, so it is read as `personal-use`: the board stays on, and nothing of the adverts' text is republished.
