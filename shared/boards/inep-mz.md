@@ -25,3 +25,7 @@ The Mozambique page did not name it.
 **TLS is never weakened, so nothing was read and nothing is closed.** The issue is `blocked`
 (a public employment service that does not answer, the owner's class), with one re-read on
 2026-12-16.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the certificate failed to verify, and the tab showed the browser's privacy error; it was not bypassed. Not read is not forbidden.

@@ -1,7 +1,6 @@
 # #2273 — cards written before 2026-12-10 that do not record whether the publisher's terms were read.
 # Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
-3amal.md
 accessgambia.md
 afghanjobfinder.md
 afgjobs.md
@@ -24,7 +23,6 @@ bolsadetrabajo-sv.md
 bolsas-sanitarias-es.md
 bulldogjob.md
 calisma-gov-ct-tr.md
-catho.md
 chile-public-sector.md
 cleaneye-job.md
 cliclavoro-it.md
@@ -43,7 +41,6 @@ e-work-am.md
 ejob-mn.md
 empleate-ve.md
 empleo-gob-mx.md
-empleospanama.md
 empleospublicos-cl.md
 emploimali.md
 employmentvanuatu.md
@@ -52,8 +49,6 @@ esocial-az.md
 expat-dakar.md
 fig-careers.md
 find-ish-kg.md
-forasna.md
-gallito.md
 glassdoor-fr.md
 gowork-pl.md
 grafton-cz.md
@@ -66,12 +61,9 @@ hiringroom.md
 hrlink.md
 hrmanager.md
 ictjob-lu.md
-indeed.md
 inep-mz.md
 infoempleo.md
-infojobs-br.md
 infojobs-it.md
-infotep.md
 iraq-hosts.md
 ish-mehnat-uz.md
 isinolsun.md
@@ -87,7 +79,6 @@ jobs-af.md
 jobs-kg.md
 jobsantigua.md
 jobscz.md
-jobsearchmalawi.md
 jobshq.md
 jobsindominica.md
 jobsinguyana.md
@@ -106,7 +97,6 @@ karirhub.md
 kariyer.md
 kazibongo.md
 kenjo.md
-khmer24.md
 kor-tj.md
 labour-gov-gy.md
 lakodoposla.md
@@ -129,13 +119,11 @@ nea-gov-kh.md
 neo-gov-lb.md
 ngcareers.md
 njoyn.md
-occ-mx.md
 openjobmetis.md
 oraclecloud.md
 paperpk.md
 persmind.md
 philjobnet.md
-pivot.md
 posao-ba.md
 pracasme.md
 pracazarohom.md
@@ -149,19 +137,16 @@ prospective.md
 puna-gov-al.md
 raadsojobs.md
 rabota-by.md
-rikunabi-next.md
 robertwalters-es.md
 rozee.md
 rozgar.md
 sajjil.md
 scienceinlesotho.md
 senego.md
-sepe-ao.md
 servicios-regionales-es-2.md
 servicios-regionales-es.md
 shoghl-mcls.md
 siisl-it.md
-sine-mg.md
 skywalker-gr.md
 smartjob-th.md
 somon-tj.md
@@ -173,8 +158,6 @@ svgjobsonline.md
 taasuka.md
 talentlyft.md
 taleo.md
-tecoloco.md
-tmcars.md
 topcv.md
 townwork.md
 trabajopolis.md
@@ -182,8 +165,6 @@ trabalhabrasil.md
 tuempleo-gt.md
 usajobs.md
 usnlx-ny.md
-vacaturebank-sr.md
-verangola.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 webcruiter.md

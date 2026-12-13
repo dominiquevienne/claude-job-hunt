@@ -21,3 +21,7 @@ The domain was a Myanmar aggregator once (the ranking still says so);
 today it serves a betting page. **Not a board, no issue** — the same class
 as `bestzambiajobs.md`: a resold domain that keeps its rules file. It
 leaves the country page's table (`content: out-of-domain`, PR #588).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `www.myjoboo.com` redirects to a betting site on another domain, which was not opened: the board is no longer there. Not read is not forbidden.

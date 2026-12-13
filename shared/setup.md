@@ -1462,6 +1462,11 @@ address and its date are on the card):
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
+| `3amal.md` | § 3 «Conduct Rules»: bots |
+| `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
+| `infojobs-br.md` | candidates' legal notice: «Robot/Crawler» |
+| `sudancareers.md` | § 3 «Conduct Rules»: bots |
+| `enbek-kz.md` | § 5.3.1: automatic devices |
 | `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
