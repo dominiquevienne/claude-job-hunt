@@ -20,3 +20,7 @@ GET https://employmentservices.mlgrd.gov.bz/   SSL: certificate has expired ×2
 
 An expired certificate is not bypassed. What would lift it: a valid certificate,
 seen by a control read.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the certificate check failed for our client, and the tab showed the browser's privacy error. Not read is not forbidden.

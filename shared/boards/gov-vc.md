@@ -5,6 +5,7 @@
 <!-- hosts: www.gov.vc -->
 <!-- script: none -->
 <!-- countries: VC -->
+<!-- terms-read: none-found · https://www.gov.vc/ · 2026-12-13 -->
 <!-- content: measured · **`/index.php/citizens/vacancies` (200, 56429 B, md5 0203503ef43f identical on two reads) is a Joomla page with one vacancy (deadline March 28th, 2025 — stale) whose PDF lives on `psc.gov.vc`, and the sentence «The Department of Labour assists in facilitating local and overseas employment by way of the listings of current vacancies» without a link to them; no count, no JobPosting; `_robots.allowed('www.gov.vc', '/index.php/citizens/vacancies')` → open, certain** · 2026-09-18 -->
 <!-- witness: none — one link, expired · 2026-09-18 -->
 
@@ -21,3 +22,9 @@ GET https://www.gov.vc/index.php/citizens/vacancies   200 ×2 — one vacancy, d
 ```
 
 The live public-service list is the Service Commissions Department's (`psc-gov-vc.md`); this page is the portal's stale mirror of it. The Department of Labour's own listings are named here and not linked — a host to find, not to compose.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the government portal's home page (its only legal link is to `legal.gov.vc`, unlabelled). Nothing was found to quote; this is not a permission.

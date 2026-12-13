@@ -5,6 +5,7 @@
 <!-- hosts: botswanalmo.org.bw -->
 <!-- script: none -->
 <!-- countries: BW -->
+<!-- terms-read: none-found · https://botswanalmo.org.bw/ · 2026-12-13 -->
 <!-- content: indeterminate · **6 reads, 6 answers (200), 0 links to a list of vacancies**: the rules, `/`, `/node/22` «Labour Exchange», `/node/125` «Job Vacancy Reports» (2018 statistical reports, not adverts), `/node/135` «Jobseekers», `/rss.xml` (2 items), all 2026-12-09 10:48–10:50Z; the site says unregistered visitors «can only view the advertised jobs», and no address for them was read. None composed · 2026-12-09 -->
 <!-- content: measured · **a real tab, 2026-12-09 13:14:54–13:15:30 UTC (`navigate` only, 10 s apart, no challenge, bound 0): `/` (77 links), `/node/22` and `/node/135`, the site's own menu read on each — every job-ish link is `/jobseeker/register`, `/employer/register` or `/user/register`; the content of `/node/22` links only Home and About; `/node/135` is empty** — the tab sees what the declared client saw: no menu leads to the «advertised jobs» · 2026-12-09 -->
 <!-- witness: none read · 2026-12-09 -->
@@ -46,3 +47,9 @@ to be read (no account is created).
 leads to registration, in the class validated by the owner (18.09, 06.10: a public employment
 service we cannot reach). **The host is NOT declared closed**: that needs the owner, and nothing
 here asks for it. A re-read is due if the site gains a public list.
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

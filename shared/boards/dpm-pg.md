@@ -5,6 +5,7 @@
 <!-- hosts: www.dpm.gov.pg -->
 <!-- script: none -->
 <!-- countries: PG -->
+<!-- terms-read: none-found · https://www.dpm.gov.pg/ · 2026-12-13 -->
 <!-- content: measured · **`GET /api/downloads` (2026-12-08 22:06:22 UTC, 200, JSON) — the «Vacancy Gazettes» classification holds one document, `{"name": "Vacancy Gazette January 2025", "url": "", "published_date": null}`**; zero vacancies published, the board's state and not a failure · 2026-12-08 -->
 <!-- witness: the API's own «Vacancy Gazettes» list — 1 entry, `url` empty, `published_date` null — compared with `/jobs`, whose only way to a vacancy is a link to that list; the two agree on zero · 2026-12-08 -->
 
@@ -27,3 +28,9 @@ the data     /api/downloads                     8 classifications — «Vacancy 
 vacancy. Remeasure `/api/downloads` (due 15.12.2026): a gazette with a file is an adapter
 issue. Papua New Guinea's vacancies are read meanwhile by `pngjobseek.py` and
 `pngworkforce.py` (#1844).
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the department's home page. Nothing was found to quote; this is not a permission.

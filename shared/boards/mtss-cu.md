@@ -5,6 +5,7 @@
 <!-- hosts: www.mtss.gob.cu, trabajarencuba.xutil.net -->
 <!-- script: none -->
 <!-- countries: CU -->
+<!-- terms-read: none-found · https://www.mtss.gob.cu/ · 2026-12-13 -->
 <!-- content: indeterminate · **5 reads, 2 answers: the rules (open) and the root (200, ~1 min); `/ofertas_empleo` and the app host's rules timed out, and `trabajarencuba.xutil.net/inicio` answered 403 «Tu dirección IP no está autorizada… Solo el personal autorizado puede acceder»** — an IP allowlist, not an antirobot, so no browser route either; 2026-12-09 11:42–11:48Z; re-read `/ofertas_empleo` on 2026-12-16 · 2026-12-09 -->
 <!-- witness: none read · 2026-12-09 -->
 
@@ -31,3 +32,9 @@ same block (181.225.233.215 and .209). The bare `mtss.gob.cu` does not resolve.
 **Not closed.** It is `blocked` as a public employment service that does not answer us. One
 re-read of `/ofertas_empleo` on 2026-12-16; if it serves offers, their address is confronted
 with the rules before any adapter.
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the ministry's home page. Nothing was found to quote; this is not a permission.

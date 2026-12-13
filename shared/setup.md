@@ -1454,6 +1454,8 @@ address and its date are on the card):
 | `jobsdb-th.md` | § 7 ง |
 | `naukri.md` | crawling, scraping and AI training |
 | `monster-it.md` | scraping |
+| `yellocu.md` | access by automated means |
+| `yemenyp.md` | access by automated means |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

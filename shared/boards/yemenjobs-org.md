@@ -28,3 +28,7 @@ one**: the Artha tenant redirects to a funding site, the apex has no
 delegation. INDÉTERMINÉ on the tenant (a certificate and a redirect are
 not a verdict), absent on the apex; no adapter issue until something
 serves a list.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page answered HTTP 404 with no body. Not read is not forbidden.

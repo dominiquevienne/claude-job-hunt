@@ -5,6 +5,8 @@
 <!-- hosts: www.yemenyp.com -->
 <!-- script: none -->
 <!-- countries: YE -->
+<!-- terms-read: forbids-automation · https://www.yemenyp.com/terms-of-use · 2026-12-13 -->
+<!-- terms: forbids-automation · access by automated means · 2026-12-13 -->
 <!-- content: measured · **2026-09-22, two reads of each route by the declared client, the guard on the exact path: `/jobs/all` 200 ×2, 8 784 B, md5 6f0c15633b59 identical, stating «We found 0 job offers» — and in the same markup its own sector counts, Accounting 1, Business 1, Cashier 1, Designer 1, Developer 3, IT 1, Online 1, Telecommunications 2, Web 4, total 15. `/jobs/web` 200 ×2, 9 015 B, md5 ec1994421068 identical, ALSO «0 job offers» while its own sidebar says «Web Jobs 4». `/jobs` 200 ×2, 8 027 B, md5 d9dac915c65f identical — the landing page, server-rendered, with sector and city links and no advert. `robots.txt` 200 (571 B) read: open and certain for us, its Crawl-delay of 40 s sitting in a group that names nine other bots and neither of ours. `/sitemap.xml` 404, so nothing independent names an advert page. The zero and the fifteen are both the site's own words on one page** · 2026-09-22 -->
 <!-- witness: the site's own per-sector counts, printed on the very page that states zero · 2026-09-22 -->
 
@@ -20,6 +22,22 @@ GET https://www.yemenyp.com/jobs/all       200 ×2, 8 784 B, md5 6f0c15633b59 �
 GET https://www.yemenyp.com/jobs/web       200 ×2, 9 015 B, md5 ec1994421068 — «We found 0 job offers», sidebar «Web Jobs 4»
 GET https://www.yemenyp.com/sitemap.xml    404 — nothing independent names an advert page
 ```
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its «Terms of use» (Global Business Directory LLC), among what the user must not do:
+
+> «access Yemen Business Directory Website through any automated means (including, without limitation, through the use of scripts or webcrawlers)»
+
+<https://www.yemenyp.com/terms-of-use>, read 2026-12-13 by `bin/fetch-body.py`. No sum of money is named.
+
+Only internet search engines are allowed automated access («Automated access … by or on behalf of internet search
+engines is permitted»); this plugin is not one. The same publisher runs both directories, under the same text.
+
+**Off by default.** A tab that Claude drives is automation too. Until the user writes `boards.yemenyp.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no tab is opened on this board and the scan report names it as not read,
+with the clause. With the line it is read as before, in the user's name. The refusal stands either way. What follows was
+measured before the clause was read (#2273).
 
 ## The zero is not established as a zero
 

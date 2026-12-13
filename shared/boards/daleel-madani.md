@@ -5,6 +5,7 @@
 <!-- hosts: daleel-madani.org -->
 <!-- script: none -->
 <!-- countries: LB -->
+<!-- terms-read: personal-use · https://daleel-madani.org/terms-and-conditions · 2026-12-13 -->
 <!-- content: measured · **188 adverts stated by the site and the list SERVED in a tab on 2026-09-28 — «Displaying 1 - 20 of 188», 20 per page over a sliding pager, so ten pages.** *The interstitial resolves BY ITSELF after ~12 s: no click, no captcha, no puzzle, and the site writes what is happening («Cette page s'affiche pendant que le site verifie que vous n'etes pas un bot»). Borne 2 is respected and the distinction is the one that matters — nothing was defeated, a real browser was served after ITS OWN verification.* **Per advert the list carries: title, organisation, country, region and city, contract type, and the application DEADLINE.** *The declared HTTP client stays refused — 403 «Just a moment...», both size and fingerprint moving on the 2026-09-27 re-measurement — and the two facts coexist without contradicting: the challenge closes the HTTP route and opens to a browser.* **THIS LINE EXISTS BECAUSE THE MEASUREMENT WAS ALREADY IN THIS CARD AND NOTHING READ IT: the 2026-09-17 `content: indeterminate` line below says «nothing of the board was read», and being FIRST it was the one the tooling parsed** — `read_cards()` does a `setdefault`, so the first occurrence wins. *A new measurement that nothing reads has exactly the shape of a measurement made: it is in the file, it is dated, it is right, and no artefact carries it.* · 2026-09-28 -->
 <!-- content: indeterminate · **`/jobs` answers HTTP 403, 5 551 then 5 572 B, md5 c37422907d09 / c120d88602b2 — «Just a moment...», a Cloudflare managed challenge (the `revolico` class: same title, moving fingerprint) — under the declared identity, twice; the rules file could not be read (absence of rules, `certain: False`); nothing of the board was read** · 2026-09-17 -->
 <!-- witness: partial — **188 stated by the site in its own «Displaying 1 - 20 of 188» string, and 20 adverts served per page over a pager of ten pages**; the count is the HOST's and not our extraction, and no page beyond the first was walked, so the walk is PARTIAL. *The pager's last page was never requested, so the board's size rests on the site's own statement alone* · 2026-09-28 -->
@@ -70,3 +71,13 @@ GET https://daleel-madani.org/jobs   403, 5 551 B, md5 c37422907d09 ; 403, 5 572
 (borne 2); whether a tab is served without a click is a browser-time
 question (Revolico and Mabumbe were, 2026-09-14). INDÉTERMINÉ; the issue
 says what blocks.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+A copyright notice of Lebanon Support: «reproduction, modification, storage in a retrieval system or retransmission, in
+any form or by any means, electronic, mechanical or otherwise, is strictly prohibited without prior written permission».
+No robot is named. **The reading applied** (the owner's rule: the most permissive reading): a clause on reproduction or
+storage that names no robot is read at its narrowest (as for Nortempo, Cyprus Work and Job.is): one person reading adverts
+for their own search, for their own use, republishes nothing.

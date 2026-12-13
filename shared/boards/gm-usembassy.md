@@ -5,6 +5,7 @@
 <!-- hosts: gm.usembassy.gov -->
 <!-- script: none -->
 <!-- countries: GM -->
+<!-- terms-read: none-found · https://gm.usembassy.gov/ · 2026-12-13 -->
 <!-- content: out-of-domain · **`/jobs/` (200, 165 430 B, md5 e5178ea5338d identical on two reads) is the Mission's «Job Opportunities» page: prose, a link to the Electronic Recruitment Application (ERA) site and an applicant guide PDF on `common.usembassy.gov`; no position listed, no count, no JobPosting; `_robots.allowed('gm.usembassy.gov','/jobs/')` → open, certain** · 2026-09-20 -->
 <!-- witness: none — no list on this host · 2026-09-20 -->
 
@@ -19,3 +20,9 @@ adapter.*
 _robots.allowed('gm.usembassy.gov', '/jobs/')   open
 GET https://gm.usembassy.gov/jobs/   200 ×2 — prose and a link to ERA
 ```
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the embassy's home page (it links a privacy policy and the State Department's terms for its social media accounts). Nothing was found to quote; this is not a permission.

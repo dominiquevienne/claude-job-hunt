@@ -22,3 +22,7 @@ resolve either time.
 
 **A name that does not resolve is neither a refusal nor a closure.** Whether
 it leaves the feasible set is the owner's decision; a control read is due.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the name does not resolve. Not read is not forbidden.

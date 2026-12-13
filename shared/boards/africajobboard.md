@@ -19,3 +19,7 @@ adapter.*
 _robots.allowed('africajobboard.com', '/')   open
 GET https://africajobboard.com/   200 ×2 — WordPress «Sandbox»
 ```
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: in a tab the home page holds one word, «Sandbox». Not read is not forbidden.

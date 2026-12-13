@@ -31,3 +31,7 @@ GET https://www.svgjobsonline.com/   503 ×2 by the declared client (06:23:34, 0
 
 **«Live again soon» has lasted three days.** Nothing read, not «closed»:
 #751 stays `blocked` with this date; next control 2026-09-28.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 503, and in a tab the page says the website «will be live again soon». Not read is not forbidden.

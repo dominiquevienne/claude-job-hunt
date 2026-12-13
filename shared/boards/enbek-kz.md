@@ -5,6 +5,7 @@
 <!-- hosts: enbek.kz, www.enbek.kz -->
 <!-- script: none -->
 <!-- countries: KZ -->
+<!-- terms-read: no-clause · https://enbek.kz/kk/page/termsofuse · 2026-12-13 -->
 <!-- content: indeterminate · 2 hosts (`enbek.kz`, `www.enbek.kz`), same rules, read twice and certain: open on 4 permitted paths tried (`/`, `/ru`, `/kk`, 1 vacancy page) and **closed in writing on every listing route, 5 paths tried** — `Disallow: /*/search/*` and `/*/вакансии/*` to `User-agent: *`; no sitemap is declared and `/sitemap.xml` redirects to the home page; so nothing enumerates the board by a permitted path, and its size is what the site says it is, not what was counted · 2026-09-11 13:12 UTC -->
 <!-- witness: none by a permitted route — the site states counters (below) and no permitted path returns advertisements to compare them with · 2026-09-11 -->
 
@@ -113,3 +114,10 @@ hand it to `cover-letter`, which reads one page; that page is permitted.
 ## The owner's decision: no `override_robots`
 
 Asked whether to use `override_robots` on the listing routes this host refuses in writing (bound 1), the owner answered on 2026-12-08, word for word: «non pour enbek». Nothing is built; the card stays as it is, its listing routes refused in writing.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab («Қолданушылардың келісімі», the user agreement linked from the footer): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The agreement, in Kazakh, sets the users' duties (§ 5.2: true data, no impersonation, what may not be posted). No robot,
+no rule on reading or copying the adverts and no reserved use is named.

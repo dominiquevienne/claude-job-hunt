@@ -108,3 +108,7 @@ Cloudflare saying it cannot reach the site, not the site saying no.
 Next control **2026-09-28**, the date the five siblings already carry — from now
 on the six are read together, which is what their card asked for and what this
 control finally makes possible.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page links «Terms and Conditions and Privacy Policy» at `/terms/`, which answered HTTP 404 with no body. Not read is not forbidden.
