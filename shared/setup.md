@@ -1462,6 +1462,8 @@ address and its date are on the card):
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
+| `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
+| `helloworld-rs.md` | any automated use of the system |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

@@ -37,3 +37,7 @@ without an adapter, until the owner decided on 2026-12-10 (below).
 ## The owner's decision: « sort du faisable »
 
 Decided by the owner on 2026-12-10 (Q43), relayed by the pilot, verbatim: « 24, 26, 28, 29, 37, 38, 43: je suis tes recommendations ». This host leaves the feasible — its list is refused in writing by `robots.txt`: sorting, ajax and search paging (measured 2026-12-09); `override_robots`, set by the user, stays possible. The decision bears on this OBJECT, not on a class; `override_robots`, set by the user, stays possible, and would reopen the list for that user.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: plain HTTP got no answer (transport failure) and the terms page found by a web search, `https://www.alo.bg/agreement.html`, did not load in a browser tab either. Not read is not forbidden.
