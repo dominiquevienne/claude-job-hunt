@@ -57,3 +57,7 @@ date) and each posting's page, in the user's Chrome; the count is the
 table's own «Page N of M» and its rows. Never: the captcha (not solved, not
 asked), the application (an account on the tenant's Njoyn), the
 `JobMatchSubscription` alerts.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the host's root answers 303 to our client, and in a tab shows only a server name, without links. Not read is not forbidden.

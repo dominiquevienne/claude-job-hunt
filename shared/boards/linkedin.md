@@ -487,3 +487,6 @@ them and did not generalise. Three pages, two days, one account (2026-09-14:
 constraint row and the search advice above are rewritten accordingly; the
 pace rule is untouched — the extra cards are on a page already loaded.
 
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `bin/fetch-body.py` refused <https://www.linkedin.com/legal/user-agreement> before sending: the host's `robots.txt` closes everything to `claude-user`, a refusal that names this project and binds every route, a tab included. Not read is not forbidden.
