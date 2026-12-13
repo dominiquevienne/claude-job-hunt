@@ -34,3 +34,7 @@ subsection.** The search form has no ad-type field (`category_id`, `city_id`, `q
 the slug. Until then it is a card only.
 
 **Never:** an advert page, any «търся работа» advert, the phone numbers, sign-in.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: neither the home page served to plain HTTP nor the one in a browser tab links any terms of use (footer: contact, sitemap, popular searches, login). Not read is not forbidden.

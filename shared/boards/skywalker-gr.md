@@ -70,3 +70,6 @@ date, place, contract and salary, the ad page for the rest. The footer's
 «561.617» is the site's lifetime total, not the list's. No script: the
 declared client is challenged (#404).
 
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: a browser tab showed a Cloudflare challenge («Un instant…») on the home page; stopped there without clicking. Not read is not forbidden.

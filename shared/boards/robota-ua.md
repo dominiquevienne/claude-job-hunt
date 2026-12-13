@@ -5,6 +5,7 @@
 <!-- hosts: robota.ua, www.robota.ua -->
 <!-- script: none -->
 <!-- countries: UA -->
+<!-- terms-read: no-clause · https://images.cf-rabota.com.ua/2026/08/terms_of_use_seeker_08.2026.pdf · 2026-12-13 -->
 <!-- content: measured · **95594 vacancies stated by `https://robota.ua/zapros/ukraine` («95 594 вакансії») in a real browser tab, 12:55:40–12:56:50 UTC — the document answered 200 itself (`navigate`, 0 redirect), no interstitial and no widget; pager `/zapros/ukraine/params;page=N` up to 4 780. The root states «95 594 актуальних вакансій від 25 710 компаній». Rules read from the tab (616 B): `*` refuses only `/data/content/`, `/cvphotos/`, `/banner.aspx`, `/Export/*`** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://robota.ua/` 403 ×2 (5 493 / 5 492 B, md5 moving, `server: cloudflare`), «Just a moment...»; `/robots.txt` 403 (5 533 B), rules unread, `certain: False`. A press study reports 108 100 active vacancies at the end of August — reported, not measured** · 2026-12-07 -->
 <!-- witness: the list's own «95 594 вакансії» · 2026-12-08 -->
@@ -64,3 +65,9 @@ GET https://robota.ua/robots.txt   403
 ```
 
 A tab next — never a solver.
+
+## What the terms of use say
+
+Read on 2026-12-13 by `bin/fetch-body.py` (the PDF the footer's «Умови користування» link opens), in Ukrainian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+The terms for job seekers, Robota International LLC, § 3.4: no malicious software, no action that disrupts the site, no unlawful collection or processing of other users' personal data, no spam. No robot, no rule on reading or copying the adverts is named.
