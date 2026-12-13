@@ -23,3 +23,7 @@ the verdict is what each card records.*
 
 **No adapter is declared here, and that is the finding rather than an
 omission.**
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page, in a browser tab, now says only «Questa piattaforma è ufficialmente chiusa e non più disponibile» (this platform is officially closed and no longer available); there are no terms to read. Not read is not forbidden.
