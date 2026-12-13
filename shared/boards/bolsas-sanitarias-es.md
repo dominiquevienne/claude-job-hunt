@@ -171,12 +171,12 @@ either `hosts:` line, and the two lines a Spanish page carries come from two
 cards declaring `countries: ES`, never from the shared host, because
 `bin/country-boards.py` does not read `hosts:` at all.
 
-## What the terms of use say
+## Terms of use, host by host
 
-Read on 2026-12-13 by `bin/fetch-body.py`, the legal notices of the regions this card names: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in Spanish too) were searched, then their paragraphs read.
+Read on 2026-12-13 (#2273), one attempt per host; the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in Spanish too) were searched, then their paragraphs read. **What two regions say does not hold for the third**: the line `terms-read` above is the reading of the hosts read, and the Andalusian hosts stay not read.
 
-- **Madrid** («Aviso legal y privacidad», www.comunidad.madrid): «La Comunidad de Madrid permitirá la reutilización de todos los contenidos y datos difundidos por medio de este sitio», on condition that the source and the date of extraction are named and the information is not altered. Its paragraph on artificial intelligence concerns the site's own assistant.
-- **Euskadi** («Aviso legal», <https://www.euskadi.eus/informacion/-/informacion-legal/>, the notice the Osakidetza footer links): the intellectual property belongs to the Basque administration, and only an «utilización no autorizada» harming those rights is pursued. No rule on reading is named.
-- **Andalucía** (`www.sspa.juntadeandalucia.es`): not read. Our client gets 403, and a browser tab shows «Access Denied».
-
-No robot is named in the two texts read. **The reading applied** is the most permissive of the two (Q52); Andalucía's terms are to be read when its host answers.
+| host | what was read |
+| :-- | :-- |
+| `www.comunidad.madrid`, `sede.comunidad.madrid` | `no-clause`: «Aviso legal y privacidad» (<https://www.comunidad.madrid/atencion-ciudadano/aviso-legal-privacidad>, by `bin/fetch-body.py`): «La Comunidad de Madrid permitirá la reutilización de todos los contenidos y datos difundidos por medio de este sitio», on condition that the source and the date of extraction are named («se mencione la fuente, se indique la fecha de extracción o uso de la información») and the information is not altered. No robot named; its paragraph on artificial intelligence concerns the site's own assistant |
+| `www.euskadi.eus`, `www.osakidetza.euskadi.eus` | `no-clause`: «Aviso legal» (<https://www.euskadi.eus/informacion/-/informacion-legal/>, the notice the Osakidetza footer links, by `bin/fetch-body.py`): the intellectual property is the Basque administration's, and only an «utilización no autorizada» harming it is pursued. No robot and no rule on reading |
+| `www.sspa.juntadeandalucia.es`, `ws027.sspa.juntadeandalucia.es` | **not read**: our client gets 403 on the home page, and a browser tab shows «Access Denied». Not read is not forbidden |
