@@ -55,3 +55,7 @@ GET https://www.myjobo.com/   200 ×2 — see the content line
 ```
 
 The list, its pager and the ad are the adapter's first line (its `adapter` issue).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the footer link «Terms of Use» (<https://www.myjobo.com/cms/terms-of-use>) leads to «Page Not Found», without a browser and in a tab alike. Not read is not forbidden.

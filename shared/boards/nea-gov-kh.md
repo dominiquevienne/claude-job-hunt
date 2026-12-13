@@ -136,3 +136,7 @@ listing is server-rendered — because nothing past the door was read. **The
 08.09 sentence «blocks access while expressing no intention at all» is
 confirmed on the transport and refined on the rules: the `*` group grants,
 and the only refusal that names us names the other token.**
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page holds 19 characters of text without a browser, and did not load in a tab. Not read is not forbidden.

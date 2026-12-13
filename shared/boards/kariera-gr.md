@@ -5,6 +5,7 @@
 <!-- hosts: www.kariera.gr, kariera.gr -->
 <!-- script: none -->
 <!-- countries: GR -->
+<!-- terms-read: no-clause · https://www.kariera.gr/documents/terms-and-conditions · 2026-12-13 -->
 <!-- content: measured · **5 959 advertisements stated by the site** — `<title>5959 διαθέσιμες θέσεις εργασίας</title>` on `/jobs`, an `ItemList` of 50 per page in JSON-LD, a pager to page 120 (120 × 50 ≥ 5 959), advertisement addresses `/jobs/<category>/<id>`; pages 1 and 2 read from a connected browser tab (50 + 50), the full walk not made; a JobPosting per advertisement; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own count in its `<title>` («5959 διαθέσιμες θέσεις εργασίας»), the same on page 2, and the page's `ItemList` of 50 — the walk to confirm it is 120 pages and was not made · 2026-09-13 -->
 <!-- route: browser · 5959 · 2026-09-13 -->
@@ -76,3 +77,9 @@ JobPosting on a page → close. *The 5 959 is the site's; 100 were read.*
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Not an AfricaWork host** (#233: «another managed block naming ClaudeBot»); same 25-byte provider default. The other Greek host of the list, `www.skywalker.gr`, answers a challenge in the same minute — **the rules file predicts nothing about the transport.**
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the declared client gets a Cloudflare challenge on the home page), in Greek: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Όροι και προϋποθέσεις» (terms and conditions, last updated 31 July 2023), ΚΑΡΙΕΡΑ Α.Ε. § 5 keeps the site's copyright for Kariera without forbidding any use; the security rules forbid overloading, flooding and sending automated promotional e-mails. No robot, no rule on reading or copying the adverts is named. The footer's «AI Info Page» (`/ai-info`, 22 September 2026) presents the company to AI assistants and restricts nothing.

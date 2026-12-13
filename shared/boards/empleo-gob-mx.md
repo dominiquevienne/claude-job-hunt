@@ -75,3 +75,6 @@ Jalisco, back, «list», Nuevo León.
 **150 read, of 2,478 in these three entities and 62,638 nationally.** No sign-in was asked for and no
 challenge appeared. Nothing was de-duplicated, and no advert was opened.
 
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the footer links «Políticas y condiciones» (<https://www.empleo.gob.mx/politicas>), but that page answered «403 Forbidden» in a tab. Not read is not forbidden.

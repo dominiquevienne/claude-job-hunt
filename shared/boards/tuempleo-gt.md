@@ -21,3 +21,7 @@ account to see its offers, according to the AGN note of November 2024. **We stop
 sign-in.** No host of it was read.
 
 **Never:** any attempt past the block, sign-in, account creation, the CV.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed a Cloudflare challenge; nothing was clicked. Not read is not forbidden.

@@ -5,6 +5,7 @@
 <!-- hosts: www.tecoloco.com.hn, www.tecoloco.com.gt, www.tecoloco.com.sv, www.tecoloco.com.ni, www.tecoloco.com.do -->
 <!-- script: none -->
 <!-- countries: HN GT SV NI DO -->
+<!-- terms-read: no-clause · https://www.tecoloco.com.hn/politica · 2026-12-13 -->
 <!-- content: measured · **the declared client gets the provider's static 403 (25 B, `9ccabba20b9f`, the `jobstore`/`hays` bytes) on the root — the rules open (`_robots.allowed('www.tecoloco.com.hn','/')` → open, certain); a connected tab is served everything: `/empleos` lists 40 advertisements a page with a pager `?Page=N` to 33 (page 33: 20) and a `PerPage=40|80|100` switch — 32 × 40 + 20 = 1 300 on the day; the page prints no total but the counts of its 19 job areas (Mercadeo | Ventas 412, Finanzas 181, Banca 89 … Telecomunicaciones 5 — 1 317 in all, an ad may sit in more than one) and of 15 industries; each ad `/<id>/<slug>.aspx` (ids 1 098 212 … 1 108 661) carries a JobPosting JSON-LD — title, url, datePosted, validThrough, description, industry, employmentType, baseSalary, hiringOrganization (the employer — «MERHONSA»), jobLocation with locality, country and geo — and prints «Ubicación», «Tipo de contratación», «Fecha de Publicación», «Fecha de Expiración», «Nivel de experiencia»; the root's `/listado` is the area index, `/trabajos-en-<departamento>` and `/empleo-<area>` the facets; the country selector is a form (Costa Rica 16, El Salvador 21, Guatemala 29, Nicaragua 41, Panamá 45, República Dominicana 53) over one domain per country: `www.tecoloco.com.gt/empleos` served to the tab too — 40 a page, a pager to 100; on 2026-09-16 05:3x UTC the other fronts measured from a tab: `.sv` «TOTAL DE OFERTAS ACTIVAS: 3855», 97 pages (96 × 40 + 15 = 3 855, equal); `.ni` 1 579, 40 pages (39 × 40 + 19); `.do` 124, 4 pages; `.gt` 1 267, 32 pages (its pager read «to 100» on 2026-09-14); `.pa` DNS SERVFAIL on 1.1.1.1 and 8.8.8.8 (the tab's «could not connect» of 2026-09-14), `.cr` NXDOMAIN on both — the selector's Costa Rica (value 16) points at no `www.tecoloco.com.cr`; the 2026-09-14 «domain permission» refusal of `.sv` was the `navigate` tool inside a `browser_batch`, not the site** · 2026-09-16 -->
 <!-- witness: none the list prints as a total — the pager's last page is the count (32 × 40 + 20 = 1 300, read on page 1 and page 33), beside the site's own area counts (1 317 with overlap); nothing was served to the declared client, so no script prints anything · 2026-09-14 -->
 <!-- route: browser · 1300 · 2026-09-16 -->
@@ -72,3 +73,11 @@ item, or standalone, is navigated. No HTTP request is made on the refusal
 allowlist is involved. **Conduct:** a first visit to a domain goes standalone
 or first in its batch; a «not allowed» from a later item is re-read
 standalone before anything is written about the host.
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The footer link «Términos y Condiciones» leads to a page of 26 341 characters, in Spanish, mostly on personal data (rights,
+retention, cookies, automated profiling of candidates by the site). No robot, no rule on reading or copying the adverts is
+named.

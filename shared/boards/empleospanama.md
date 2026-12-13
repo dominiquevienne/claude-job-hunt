@@ -5,6 +5,7 @@
 <!-- hosts: empleospanama.gob.pa -->
 <!-- script: none -->
 <!-- countries: PA -->
+<!-- terms-read: none-found · https://empleospanama.gob.pa/ · 2026-12-13 -->
 <!-- route: browser · 240 · 2026-12-09 -->
 <!-- content: measured · **declared tab sample, 2026-12-09, tab closed before 20:35:50 UTC, 10 actions: 240 distinct offer ids (`span_VACANTEID_*`, 753–1061) over pages 1–8 of 24, 30 a page, against «Registros: 704» once the default «Salud» filter was cleared (698 at 20:28 — the total moves)** · 2026-12-09 -->
 <!-- content: measured · **«Registros: 698» on `/btpvacantecww` once the site's own default filter («Categoria contiene Salud», 9) is cleared by its «Opciones → Limpiar filtros»; «Página 1 de 24», about 30 a page; read in a tab, 2026-12-09, closed before 20:29:02 UTC** · 2026-12-09 -->
@@ -71,3 +72,8 @@ filtros», then «Sig» ×7 → pages 1 to 8 of 24, **30 cards each, 240 distinc
 against **«Registros: 704»**. No sign-in was asked for and no challenge appeared. Nothing was
 de-duplicated, and no advert was opened.
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the ministry board's home page. Nothing was found to quote; this is not a permission.
