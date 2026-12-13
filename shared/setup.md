@@ -1471,6 +1471,9 @@ address and its date are on the card):
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
 | `bestjobs-md.md` | § 3: scraping, the terms of bestjobs.eu |
+| `malt-fr.md` | § 10.2 «Interdiction du scraping»: robots, dedicated software |
+| `glassdoor-fr.md` | «Vous vous engagez à ne pas»: automated software or agents |
+| `monster-fr.md` | monCVparfait terms: «moissonner» (harvest) |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
