@@ -301,8 +301,12 @@ def cmd_ad(a):
         fields.setdefault(cls, text(fm.group("v")))
     dm = DETAILS_RE.search(body) or DETAILS_LOOSE_RE.search(body)
     op, cl, site = OPEN_RE.search(body), CLOSE_RE.search(body), SITE_RE.search(body)
-    no = fields.get("job-externalJobNo") or m.group("no")
+    # #2395: the id is the address's number, as `jobs` takes it, so one advert has one ledger_id; the
+    # number the page prints (`ELMO-00001375` on Guild Group's host) can differ and is kept apart.
+    no = m.group("no")
+    job_no = fields.get("job-externalJobNo")
     rec = _declared({"source": BOARD, "country": (a.country_code or "").upper() or None, "ledger_id": f"{BOARD}:{host}:{no}", "id": no, "url": url,
+           "job_no": job_no if job_no and job_no != no else None,
            "title": text(h2.group(1)), "company": htmlmod.unescape(site.group(1)).strip() if site and site.group(1).strip() else None,
            "place": fields.get("location"), "work_type": fields.get("work-type"),
            "categories": [c.strip() for c in (fields.get("categories") or "").split(",") if c.strip()] or None,
