@@ -70,3 +70,7 @@ GET https://dev.bg/              429 ×2 «Too Many Requests»
 
 A 429 on a first request is a limit aimed at the client class; a slower
 control read is the next measure.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `https://dev.bg/terms/` answered 429 to our client (Cloudflare, 10:18:11 UTC); not retried. Not read is not forbidden.

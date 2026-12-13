@@ -37,3 +37,7 @@ here (ids 145024 to 145419) were compared with them: **0 in common**. The other 
 not compared one by one. Nothing is de-duplicated.
 
 **Never:** «Regístrate», «Ingresa», an application, a finished call, a name of an appointed person.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `robots.txt` and the home page both answered HTTP 403 (118 bytes, not saved) at 10:59:41Z, so the page that would link the terms was not opened. Not read is not forbidden; it goes to the failure review of 2026-12-16.

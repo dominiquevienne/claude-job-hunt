@@ -5,6 +5,7 @@
 <!-- hosts: www.jobs.bg, jobs.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- terms-read: personal-use · https://www.jobs.bg/terms.php · 2026-12-13 -->
 <!-- content: measured · **«23852 Обяви за работа» stated by `https://www.jobs.bg/front_job_search.php` (its title; the root says «Търсене в 23 852 обяви», «Днес: 885») in a real browser tab, 12:39:40–12:40:30 UTC — both documents answered 200 themselves (`navigate`, 0 redirect, no reload), no interstitial and no widget; 20 adverts `/job/<id>`, 20 more on each scroll** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.jobs.bg/` 403 ×2 (5 468 / 5 469 B, md5 moving, `server: cloudflare`), «Just a moment...»; `/robots.txt` 403 (5 508 B), rules unread, `certain: False` — the same as the country page recorded** · 2026-12-07 -->
 <!-- witness: the list's own «23852 Обяви за работа» · 2026-12-08 -->
@@ -72,3 +73,9 @@ GET https://www.jobs.bg/robots.txt   403
 ```
 
 A tab next — never a solver.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the declared client gets a Cloudflare challenge on the home page), in Bulgarian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Условия за ползване» (terms of use), § 3.3: the user may not use, copy, modify or distribute content that is not theirs «за цели, различни от или несъвместими с ползването на Услугите и с предназначението на Сайта» (for purposes other than, or incompatible with, the use of the Services and the site's purpose) without prior written consent. No robot is named. **The reading applied:** a clause on copying that names no robot is read at its narrowest; one person reading adverts to look for a job uses the site for its purpose.

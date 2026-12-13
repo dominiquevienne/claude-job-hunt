@@ -5,6 +5,8 @@
 <!-- hosts: www.bestjobs.md, bestjobs.md -->
 <!-- script: none -->
 <!-- countries: MD -->
+<!-- terms-read: forbids-automation · https://www.bestjobs.eu/legal/terms · 2026-12-13 -->
+<!-- terms: forbids-automation · § 3: scraping, the terms of bestjobs.eu · 2026-12-13 -->
 <!-- content: out-of-domain · **owner's decision, 2026-12-08 (Q22, «&nbsp;22 oui&nbsp;»): BestJobs leaves the Moldova page.** The Moldovan address is not a Moldovan board: it redirects to the regional board's Romanian list, and that board's own Moldova and Chișinău pages served 24 cards each on 2026-12-08 (09:01:03Z, 09:01:34Z), every one located «Remote», none in Moldova. The measurement it rests on is the previous `content:` line, kept below as dated history · 2026-12-08 -->
 <!-- content-2026-12-08-measured: measured · **2026-12-08 09:01:03Z and 09:01:34Z: `/ro/locuri-de-munca-in-chisinau` (named by the city sitemap) and `/ro/locuri-de-munca-in-moldova` (its breadcrumb) served 24 cards each from `__NEXT_DATA__`, every one located «Remote», none in Moldova; the breadcrumb files Moldova under «Străinătate».** Earlier, 2026-12-07: the Moldovan address redirects to `/locuri-de-munca`, rules open · 2026-12-08 -->
 <!-- witness: none — no count stated · 2026-12-07 -->
@@ -51,3 +53,14 @@ leaves the table and both denominators, and appears as a dated note under the ta
 (`bin/country-boards.py`, `out_of_domain_of`). An empty `countries:` would have made it «undeclared»
 instead, a count of cards that say nothing, which is not what the owner decided.
 
+## Refused in writing by the publisher
+
+> «Strict interzise: Frauda, hărțuirea, discriminarea, informațiile false, colectarea neautorizată de date (scraping), testarea vulnerabilităților sistemului, hacking-ul și transmiterea de malware.»
+
+<https://www.bestjobs.eu/legal/terms>, read 2026-12-10 for `bestjobs-ro.md`. On 2026-12-13 a browser tab sent to `https://www.bestjobs.md/legal/terms` was redirected to `www.bestjobs.eu`, so the Moldovan address is served by the regional board and these are its terms. `www.bestjobs.eu` is paused for this clause; it was not read again.
+
+In English: strictly forbidden: fraud, harassment, discrimination, false information, unauthorised collection of data (scraping), testing the system's vulnerabilities, hacking and sending malware. The next sentence excepts the official integrations (API, webhooks), which nothing here uses. No sum of money is named.
+
+**Off by default** (owner, 2026-12-10, Q46). A tab that Claude drives is automation too. Until the user writes `boards.bestjobs-md.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no request and no tab go to this board, and the scan report names it as not read,
+with the clause. With the line it is read in the user's name. The refusal stands either way.

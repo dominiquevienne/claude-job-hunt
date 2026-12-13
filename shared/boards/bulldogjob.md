@@ -25,3 +25,7 @@ list path `/companies/jobs` (with `?page=N` and `/s/<filter>,<value>` filters) c
 **The recipe.** Open `/companies/jobs`; read the advert ids (50 a page); follow the page's own pager,
 whose items are buttons. The address then becomes `/companies/jobs/s/page,2`. Stop at the first
 challenge or sign-in. **Internships are mixed in** («Staż»), to be counted apart. No advert was opened.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the footer's «Regulamin» opens `https://bulldogjob.pl/terms/general`, a PDF; our client gets 403 on it (10:41:26 UTC) and the tab's PDF viewer gives no text to read. Not read is not forbidden.

@@ -5,6 +5,7 @@
 <!-- hosts: uzt.lt -->
 <!-- script: none -->
 <!-- countries: LT -->
+<!-- terms-read: no-clause · https://uzt.lt/salygos-ir-taisykles · 2026-12-13 -->
 <!-- content: indeterminate · **a real tab, 2026-12-09 10:22:37 UTC: `https://uzt.lt/` titled «Un instant…» — Cloudflare's challenge in the browser's locale, shown to the user's own Chrome (bound 2): stopped, not waited out, not clicked** — the tab route is closed by the challenge; the vacancies' address still unread · 2026-12-09 -->
 <!-- content: indeterminate · **1 host: `uzt.lt/` 403 ×2 «Just a moment...» (5 440 / 5 444 B, md5 moving, Cloudflare) at 23:05:38 and 23:05:42 UTC, and `/robots.txt` 403 (5 483 B) at 23:05:27 UTC** — no list read, no count; the vacancies' address not found by a web search, none composed · 2026-12-08 -->
 <!-- witness: none — no page of the service was served to our client · 2026-12-08 -->
@@ -31,3 +32,9 @@ click, no reload. Neither route to UŽT itself is open.
 the portal's own `locationCodes` filter, exercised by cd 2026-12-09 10:30:26–10:42:28 UTC,
 **3 531 of 3 531**, equal to the host's `POSITION_LOCATION` facet and under its declared ceiling
 of 10 000. Whether EURES carries UŽT's own vacancies is not established here.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the declared client gets a Cloudflare challenge), in Lithuanian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Sąlygos ir taisyklės» (terms and rules), Užimtumo tarnyba, § 21: without written consent it is forbidden to copy the system's program code, to decompile it, and to use its content «komerciniais tikslais, kai tai draudžiama teisės aktais» (for commercial purposes where the law forbids it). No robot and no rule on reading the adverts is named.
