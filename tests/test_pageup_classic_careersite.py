@@ -85,6 +85,21 @@ class TheClassicSiteWithoutCw(unittest.TestCase):
         self.assertEqual(sent, [f"https://{HOST}/en/job/512/store-manager"])
         self.assertEqual((rows[0]["title"], rows[0]["company"], rows[0]["closes"]), ("Store Manager", "Acme", "2026-12-31T10:00:00Z"))
 
+    def test_the_advert_keeps_the_id_its_listing_row_gave(self):
+        """#2395: the shape read on Guild Group's host on 2026-12-13 -- the address says 494023, the page
+        prints a job number of another form. One advert, one ledger_id, whichever command read it."""
+        page = listing([row(494023, "Claims Specialist")])
+        _, rows, err, _ = run(["jobs", "--tenant", f"https://{HOST}/en/listing/"], CLASSIC, lambda url: (200, page))
+        ad = AD.replace('<span class="job-externalJobNo">512</span>', '<span class="job-externalJobNo">ELMO-00001375</span>')
+        code, one, err2, _ = run(["ad", "--url", rows[0]["url"]], CLASSIC, lambda url: (200, ad))
+        self.assertEqual(code, 0, err2)
+        self.assertEqual((one[0]["id"], one[0]["ledger_id"]), (rows[0]["id"], rows[0]["ledger_id"]))
+        self.assertEqual((one[0]["id"], one[0]["job_no"]), ("494023", "ELMO-00001375"))
+
+    def test_a_job_number_equal_to_the_address_is_not_repeated(self):
+        code, one, err, _ = run(["ad", "--url", f"https://{HOST}/en/job/512/store-manager"], CLASSIC, lambda url: (200, AD))
+        self.assertEqual((code, one[0]["id"], one[0]["job_no"]), (0, "512", None), err)
+
     def test_an_address_without_a_locale_is_still_refused(self):
         code, _, err, sent = run(["jobs", "--tenant", f"https://{HOST}/listing/"], CLASSIC, lambda url: (200, ""))
         self.assertEqual((code, sent), (2, []))

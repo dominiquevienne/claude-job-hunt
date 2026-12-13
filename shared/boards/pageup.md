@@ -54,6 +54,12 @@ cannot be read. Both hosts are paused since 2026-12-12/13; no advert of
 theirs is kept or emitted. The second host's listing names no employer: an
 advert header image was the first sign.
 
+**One advert, one id (#2395).** `jobs` and `ad` both take the id from the
+advert's address (`/job/<no>/`), so the same advert keeps one `ledger_id`.
+The job number the page prints can differ (`ELMO-00001375` against
+`494023` on Guild Group's host, 2026-12-13); `ad` gives it apart, as
+`job_no`, only when it differs.
+
 **Withheld:** the application gateway links, the texts scrubbed of e-mail
 addresses and telephones, `contacts_withheld` on every record, the country
 stamped from `--country-code` (the site names none) and said.
