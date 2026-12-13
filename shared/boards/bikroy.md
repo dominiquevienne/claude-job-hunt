@@ -5,6 +5,7 @@
 <!-- hosts: bikroy.com -->
 <!-- script: none -->
 <!-- countries: BD -->
+<!-- terms-read: competing-use · https://bikroy.com/rules.html · 2026-12-13 -->
 <!-- witness: the site's own «1860 results for Jobs in Bangladesh» on `/jobs`, read from a connected tab (no challenge shown, 2026-09-14 10:33–10:35 UTC), with the type facets beside it («Full-Time • 1 441 ads», «Contract • 200 ads», «Freelance • 32 ads»); the pager is client-side — `?page=N` is rewritten to `/jobs` — so a walk is the list scrolled, not addressed; nothing is served to the declared client (the Cloudflare challenge, never defeated) · 2026-09-14 -->
 <!-- route: browser · 1860 · 2026-09-14 -->
 **In the #222 candidate list from the Bangladesh country page as a «403
@@ -77,3 +78,12 @@ tab, /jobs?page=75                  404
 `/jobs`, the pager clicked (its state is not an address), the ad's
 `/ad/<slug>` as the key, the card, the ad page for the text — telephone
 numbers withheld. No script: the declared client is challenged (#404).
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+§ 7.16: «You will not copy, modify, distribute any other User Content without consent of the respective user»; § 7.17:
+«You will not harvest or otherwise collect information about users, including email addresses, phone numbers, without
+their consent». No robot is named. **The reading applied:** one person reading adverts for their own search distributes
+nothing and collects no information about users.

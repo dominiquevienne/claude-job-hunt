@@ -5,6 +5,7 @@
 <!-- hosts: www.revolico.com -->
 <!-- script: none -->
 <!-- countries: CU -->
+<!-- terms-read: competing-use · https://help.revolico.com/es/articles/7263759-condiciones-de-uso · 2026-12-13 -->
 <!-- content: indeterminate · the root answers HTTP 403 with a 5 642-byte Cloudflare interstitial titled `Just a moment...`; nothing of the site was read · 2026-09-07 -->
 <!-- witness: none the site states — «Empleos» is a classifieds section without a count; from a connected tab (no challenge shown, 2026-09-14 10:22–10:27 UTC) the search `?category=empleos_` pages to `page=23` (page 30 empty), about a hundred items a page and some forty on the last — about 2 200, the walk's own rough figure, mixing job offers, job seekers («Busco empleo») and goods; nothing is served to the declared client (the moving «Just a moment…», never defeated) · 2026-09-14 -->
 <!-- route: browser · 2200 · 2026-09-14 -->
@@ -90,3 +91,11 @@ tail, the price and the title from the card, the ad page for the text —
 telephone numbers in the text (they are the way to apply here) withheld.
 No script: the declared client is challenged (#404).
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (linked from the footer of `www.revolico.com`): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The rules bind those who post: «No está permitido utilizar sistemas o herramientas para la publicación o renovación
+masiva y/o automática de anuncios, sin el previo consentimiento escrito por Revolico. No está permitido copiar, procesar o
+distribuir el texto y/o las fotos o imágenes de terceros sin su previa autorización.» No robot that reads is named.
+**The reading applied:** the plugin posts nothing and republishes nothing; it reads for one person.

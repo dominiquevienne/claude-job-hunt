@@ -362,3 +362,7 @@ it too. No challenge is shown; there is nothing to click, and nothing was tried 
 
 *Not established:* whether the site refuses this address, this country or every visitor abroad, and whether it lasts. A user
 elsewhere may still be served: run `computrabajo.py` and read its exit code. A 403 is a refusal, never «no vacancy».
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: its hosts are paused on this project's list (403 even on `robots.txt`, 2026-12-11), so no request was sent. Not read is not forbidden.

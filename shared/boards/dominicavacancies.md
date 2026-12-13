@@ -20,3 +20,7 @@ GET https://dominicavacancies.com/   200 ×2 — 163 B, cPanel's default-page re
 ```
 
 **Not a board today**: the domain answers with its host's placeholder, the search engine's description is of a site that is not there. Out of the country's denominators (the pilot's point of 2026-09-16 on `bestzambiajobs`); a host that could come back — dated here, not concluded.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the name does not resolve. Not read is not forbidden.

@@ -46,3 +46,7 @@ GET https://hirefromsyria.com/               200 ×2, identical — a talent pla
 **No adapter issue**: a platform that matches profiles is not a board that
 publishes ads — as far as its root shows. A later reading that finds a list
 reopens this card.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: in a tab the footer shows «الشروط والأحكام» (terms and conditions), but the link leads to `#`, no address. Not read is not forbidden.

@@ -21,3 +21,7 @@ GET https://www.taasuka.gov.il/   403 ×2 (134 B, via Google's front end)
 **A transport refusal does not stop the browser route** (`shared/robots-policy.md`),
 under its bounds; whether the 403 aims at this client or at everyone is the
 next measure. Not «closed».
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed a page titled «403». Not read is not forbidden.

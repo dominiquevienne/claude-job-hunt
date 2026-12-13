@@ -5,6 +5,7 @@
 <!-- hosts: mercado.gratis -->
 <!-- script: none -->
 <!-- countries: GW -->
+<!-- terms-read: none-found · https://mercado.gratis/ · 2026-12-13 -->
 <!-- content: measured · **2026-09-21 09:26–09:27 UTC, the declared client, the guard on the exact path. Rules (`/robots.txt`): `* Allow: /`, refused `/admin/`, `*/feed`, `/ajax/`, `/assets/`, `/vendor/`; sitemap index `/pt/gw/sitemaps.xml`. `/pt/categoria/empregos/ofertas-de-emprego` 200 (599 201 B, «Empregos e Ofertas de Emprego em Guiné Bissau»): the category's filter form (Área de Emprego, Horário, Intervalo de Salário — «Turismo - Рotelaria» with a Cyrillic Р in the template), fourteen city links `?location=<city>&c=497&sc=799`, the sidebar's category list with its counts — **«Empregos (0)»** beside «Veículos (295)» — and **not one advert link on the page** (every link is a category, a city filter, «registre», «publicados/crio» = post an ad). **The «497 Empregos» of 2026-09-13 (#421, #550) is the `<option value="497">Empregos</option>` of the search form — the category's id — not a counter.** The declared sitemap index for the country lists `pages.xml`, `categories.xml`, `cities.xml` and no posts file. Two reads of the category page: the counts identical** · 2026-09-21 -->
 <!-- witness: the site's own sidebar count «Empregos (0)» and the absence of any advert link on its job category page; the country's sitemap index without a posts file · 2026-09-21 -->
 
@@ -26,3 +27,9 @@ category empty on a given day is a measurement, not a closure.
 **Not established, consigned as read:** the six links of 2026-09-13 (their
 addresses were not kept) and the origin of the Cyrillic glyph in the
 template.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page is short without a browser): the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

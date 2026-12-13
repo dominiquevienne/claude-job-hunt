@@ -5,6 +5,7 @@
 <!-- hosts: careeriraq.com -->
 <!-- script: none -->
 <!-- countries: IQ -->
+<!-- terms-read: none-found · https://careeriraq.com/ · 2026-12-13 -->
 <!-- content: measured · **a real tab, 2026-12-10 07:47:40 UTC: 25 distinct adverts `/jobs/<slug>` on pages 1 and 2, all posted at most 3 weeks before; each page shows the same 8 promoted adverts, then 10 of its own; the pager goes to 10.** Page 10 (07:48:12 UTC) holds adverts of 21/06/2026 to 07/07/2026: past 60 days, not counted · 2026-12-10 -->
 <!-- content: indeterminate · **1 bundle of 522 239 B read, 1 data call found, 0 sent**: the «Jobs feed» of `/` (37 783 B, Vite) is `GET https://<project>.supabase.co/rest/v1/jobs?select=title,location,salary_min,salary_max,currency,poster_name,…` with the project's anonymous key, embedded once in `/assets/index-YNbCP7PB.js`. The rules (160 B) give `*` `Allow: /`. Nothing was sent to Supabase: the owner's decision on that key is asked (#1797) · 2026-12-08 -->
 <!-- witness: none — no total is stated; pages 3 to 9 were not read · 2026-12-10 -->
@@ -37,3 +38,9 @@ not extracted from the tab, printed or stored. No script. At most 10 actions, st
 **The question** is the one Nortempo raised (#1025, owner's Q17): reading the feed the way
 the page does, with a key re-read from the public bundle on every run and never written. It
 went to the owner through the pilot; the decision of 2026-12-10 is above.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

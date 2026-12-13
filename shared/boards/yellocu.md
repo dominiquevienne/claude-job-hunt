@@ -5,11 +5,29 @@
 <!-- hosts: www.yellocu.com -->
 <!-- script: none -->
 <!-- countries: CU -->
+<!-- terms-read: forbids-automation · https://www.yellocu.com/terms-of-use · 2026-12-13 -->
+<!-- terms: forbids-automation · access by automated means · 2026-12-13 -->
 <!-- content: out-of-domain · the site describes itself as `Local Business Network in Cuba | Online Business Directory`, and its homepage carries 0 occurrences of `empleo`, `trabajo`, `oferta`, `vacante`, `curriculum` or `contratar` · 2026-09-07 -->
 <!-- witness: not applicable — nothing here is counted, because the object is not advertisements -->
 
 **Cuba's country page listed this host among its job sources, ranked 5, «ouvert
 — à construire». It is a business directory.**
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its «Terms of use» (Global Business Directory LLC), among what the user must not do:
+
+> «access Cuba Business Directory Website through any automated means (including, without limitation, through the use of scripts or webcrawlers)»
+
+<https://www.yellocu.com/terms-of-use>, read 2026-12-13 by `bin/fetch-body.py`. No sum of money is named.
+
+Only internet search engines are allowed automated access («Automated access … by or on behalf of internet search
+engines is permitted»); this plugin is not one. The same publisher runs both directories, under the same text.
+
+**Off by default.** A tab that Claude drives is automation too. Until the user writes `boards.yellocu.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no tab is opened on this board and the scan report names it as not read,
+with the clause. With the line it is read as before, in the user's name. The refusal stands either way. What follows was
+measured before the clause was read (#2273).
 
 ## What it says it is, in its own words
 

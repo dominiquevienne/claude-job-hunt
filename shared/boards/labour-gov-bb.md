@@ -5,6 +5,7 @@
 <!-- hosts: labour.gov.bb, www.labour.gov.bb -->
 <!-- script: none -->
 <!-- countries: BB -->
+<!-- terms-read: none-found · https://labour.gov.bb/ · 2026-12-13 -->
 <!-- content: measured · rules read twice and certain — 187 bytes, `*` refused nothing, `Crawl-delay: 10`, a WordPress sitemap index; `identity()` answers `claude-user`, `verdict()` sweeps — and the transport answers 200 at the root (the ministry's site) and at `/employment-services/online-job-centre/`, whose title is «Barbados Job Register» and whose only job link goes out to `https://barbadosjobregister.gov.bb/`: 0 advertisements on this host · 2026-09-12 11:21 UTC -->
 <!-- witness: the page text and its outbound links — the register is another host, on #222's list (a 403 to the plain client, browser not measured); nothing to enumerate here -->
 
@@ -53,3 +54,9 @@ the plain client, browser route not measured.*
 - **The board is `barbadosjobregister.gov.bb`** — #222's list, «+0» at lot
   16 of #195; its measurement is that host's, not this card's.
 - **No script, no configuration**, and nothing for `cover-letter` here.
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the department's home page (it links a privacy policy only). Nothing was found to quote; this is not a permission.

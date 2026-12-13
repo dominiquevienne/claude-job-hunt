@@ -15,3 +15,7 @@ not a refusal and not a closure**: it says the host did not answer our client fr
 it runs, on one night. It was not retried in a loop; a later re-measure — or a tab —
 says whether it answers. Until then Armenia is read by `jobam.py` and `hrge.py --tenant 21`
 (`hr-am.md`).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

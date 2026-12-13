@@ -17,3 +17,7 @@ host names. *A measurement, not an adapter.*
 _robots.allowed('sz.mustakbil.com', '/jobs/eswatini')   open, certain
 GET https://sz.mustakbil.com/jobs/eswatini             404 ×2 — «0 jobs in Eswatini»
 ```
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `sz.mustakbil.com` is paused on this project's list, under the terms of `mustakbil.com` read for `mustakbil-pk.md`, so no request was sent. Not read is not forbidden.
