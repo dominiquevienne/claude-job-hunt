@@ -1,6 +1,6 @@
 # Board measurement — Emplea+, FEDECAMARA (`empleamas.fedecamarahn.org`, Honduras): the chambers of commerce's job exchange — **138 offers read in a real tab, 55 of them 60 days old or less**
 
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-13 -->
 
 <!-- hosts: empleamas.fedecamarahn.org, app.fedecamarahn.org -->
 <!-- script: none -->
@@ -29,6 +29,14 @@
 - **Old offers are never removed**: 83 of 138 are over 60 days old, set aside and counted.
 - Many employers are hidden («Empresa requiere contratar»).
 - «Postular» needs an account: never clicked.
+
+## 2026-12-13: the request that carries the list (#2135)
+
+**Read by `code` in a real tab, 19:18:07Z, navigation only.** There was no challenge and no sign-in. `app.fedecamarahn.org/robots.txt` serves the app shell (19:16:59Z, 1 681 B): no rules.
+
+- `/offers_public_available` shows «20 oferta(s) encontrada(s)» (the page, not the board), newest first: 1 and 2 days old at the top.
+- **The list is loaded by `POST https://api.fedecamarahn.org/api/OfertaLaboral/GetOfertasLaboralesPublic`** (200), beside a `POST …/countofertaslaborales`.
+- Host and path are recorded; nothing was replayed. **It is a POST to a filtered search, and this project never POSTs a filter form**, so the route stays the browser and the recipe above holds.
 
 **Ticket:** #2135 (adapter).
 
