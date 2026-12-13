@@ -5,6 +5,7 @@
 <!-- hosts: www.jobz.pk, jobz.pk -->
 <!-- script: none -->
 <!-- countries: PK -->
+<!-- terms-read: no-clause · https://www.jobz.pk/terms-conditions.php · 2026-12-13 -->
 <!-- witness: none the site states — a directory of employer and newspaper pages, not a counted list; from a connected tab (no challenge shown, 2026-09-14 10:39–10:42 UTC) the newspaper feed `/dawn_jobs/` carries 25 entries dated «14-Sep-2026» and no pager — the day's republished Dawn advertisements; six such feeds (Jang, Express, The News, Dawn, Nawaiwaqt, Mashriq), 655 employer / topic pages linked from `/latest-jobs-in-pakistan/`; nothing is served to the declared client (the Cloudflare challenge, never defeated) · 2026-09-14 -->
 <!-- route: browser · 25 · 2026-09-14 -->
 **In the #222 candidate list from the Pakistan country page as a «403
@@ -79,3 +80,8 @@ tab: the six `/<paper>_jobs/` feeds, the dated entries of the day, the
 entry's page for the scanned advertisement and its text; no JobPosting
 was seen. No script: the declared client is challenged (#404).
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Terms & Conditions», 6 297 characters. No robot, no rule on reading or copying the adverts and no reserved use is named.

@@ -5,6 +5,7 @@
 <!-- hosts: jobs.aircotedivoire.com -->
 <!-- script: none -->
 <!-- countries: CI -->
+<!-- terms-read: none-found · https://jobs.aircotedivoire.com/ · 2026-12-13 -->
 <!-- content: out-of-domain · **the root (200, 84 772 B, md5 817c0f59dbeb identical on two reads) is «Bienvenue sur notre site carrières - Air Côte d'Ivoire», built on Teamtailor (48 mentions, `teamtailor-cdn.com/assets/careersite-…`): `/jobs`, `/jobs.rss`, three `/jobs/<id>-<slug>` postings; no count, no JobPosting on the front; `_robots.allowed('jobs.aircotedivoire.com','/')` → open, certain** · 2026-09-20 -->
 <!-- witness: none — an employer's site, three postings · 2026-09-20 -->
 
@@ -19,3 +20,9 @@ adapter.*
 _robots.allowed('jobs.aircotedivoire.com', '/')   open
 GET https://jobs.aircotedivoire.com/   200 ×2 — a Teamtailor careers site, 3 postings, /jobs.rss
 ```
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the career site (it links a cookie policy and a data-privacy page only). Nothing was found to quote; this is not a permission.

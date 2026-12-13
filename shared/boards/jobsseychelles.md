@@ -34,3 +34,7 @@ on these 16 bytes answer the same today** (jobsstlucia.lc, jobsseychelles.sc,
 jobsantigua.ag, jobsstvincent.com, jobsindominica.com; jobsnassaubahamas.com
 was not in this control). Nothing read, still not «closed»: #748 stays
 `blocked` with this date; next control 2026-09-28.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page links «Terms and Conditions and Privacy Policy» at `/terms/`, which answered HTTP 404 with no body. Not read is not forbidden.

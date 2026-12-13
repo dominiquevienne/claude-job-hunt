@@ -11,3 +11,7 @@
 The ministry's current platform, Oson Ish, is read by `osonish.py` (#1823). `uzjobs.md`
 had already recorded a timeout on this host. Nothing is declared closed: an unanswering host
 is not a closed one. Next: remeasure at another hour.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

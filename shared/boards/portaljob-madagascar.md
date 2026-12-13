@@ -5,6 +5,7 @@
 <!-- hosts: www.portaljob-madagascar.com -->
 <!-- script: none -->
 <!-- countries: MG -->
+<!-- terms-read: no-clause · https://www.portaljob-madagascar.com/page/mentions-legales · 2026-12-13 -->
 <!-- content: indeterminate · the root serves 8 593 o carrying an Inertia.js `data-page` payload of 3 783 o — 32 sectors and 6 contract types, and zero advertisements, because the component is `Home`; `/sitemap.xml` is HTTP 404 and no route to a listing is declared anywhere read · 2026-09-07 -->
 <!-- witness: the list's own «6414 Offres d'emplois trouvées» on `/emploi/liste`, read from a connected tab (2026-09-14 11:04 UTC); the declared client gets the Inertia shell on every route — `/emploi/liste` (component `emploi/Index`, `search: []`) and `/emploi/view/<slug><id>` (component `emploi/Show`) — because the list and the ad come from `/api/emploi/annonces`, which answers 403 «Access not allowed» to the declared client (one request, 11:08 UTC; the rules open `*` to it, `ClaudeBot` named and refused does not bind `Claude-User`); the home's «+10 000 annonces par mois» is marketing · 2026-09-14 -->
 <!-- route: browser · 6414 · 2026-09-14 -->
@@ -239,3 +240,9 @@ shell on every route and the API behind it refuses the client (#404).
 Madagascar's other board, Asako.mg, is a script since the same day
 (`asako.md`, 253).
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page is empty without a browser): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Mentions légales», 1 941 characters. No robot, no rule on reading or copying the adverts is named. The other link,
+«Conditions générales de vente», governs paid services to employers.

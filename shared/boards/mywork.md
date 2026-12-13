@@ -73,3 +73,7 @@ reason — not a refusal, not an absence: a move.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Not an AfricaWork host**; the 25-byte refusal is the provider default shared with every static host of #233 — **the body says who fronts the site, not who runs it.** One of three Vietnamese hosts of #233 — `topdev.vn` answers 200 and `careerlink.vn` a Turnstile in the same minute: the rules file predicts nothing about the transport.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed Cloudflare's «Attention Required!» page. Nothing was clicked. Not read is not forbidden.

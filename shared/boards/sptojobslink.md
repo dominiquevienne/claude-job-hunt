@@ -5,6 +5,7 @@
 <!-- hosts: sptojobslink.com -->
 <!-- script: none -->
 <!-- countries: FJ -->
+<!-- terms-read: none-found · https://sptojobslink.com/ · 2026-12-13 -->
 <!-- content: measured · **2 548 job posts in the sitemap its rules declare** (`wp-sitemap-posts-jobs-vacancies-1.xml` 2 000 + `-2.xml` 548, `<lastmod>` on all, 2025-08-01 → 2026-09-11; 116 in September 2026, 207 in August), read from a connected browser tab; the `/jobs/` page shows exactly 100 cards (31-08 → 10-09-2026), no pager — a cap, not a count; the site states no total · 2026-09-12 -->
 <!-- witness: none the site states — the `/jobs/` page carries no figure and no pager; the only external anchor is the sitemap's own `<lastmod>` distribution (116 posts dated September against the page's 100 cards from 31 August on), which bounds the live window without stating it · 2026-09-12 -->
 <!-- route: browser · 2548 · 2026-09-12 -->
@@ -100,3 +101,9 @@ no JSON-LD, no JobPosting
   the cards name most; Cook Islands and others appear, and the
   `taxonomies-location-1.xml` child (not read) would give the list.
 - **No script ships.** The route is a browser tab and fetches from it.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

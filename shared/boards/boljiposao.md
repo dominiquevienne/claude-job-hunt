@@ -25,3 +25,7 @@ The owner's rule of 18.09.2026 (extended 06.10) classes as non-feasible only a P
 SERVICE, national or regional, that does not resolve or whose transport fails. This host is not one,
 and declaring any other host closed needs the owner's express validation. The dated measure above
 stands; the host stays in the feasible denominator as «a measure to redo» until the owner decides.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page answered HTTP 200 with no body, and the tab showed an empty page. Not read is not forbidden.

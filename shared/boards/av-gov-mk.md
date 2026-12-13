@@ -6,6 +6,7 @@
 <!-- script: none -->
 <!-- route: browser · 30 · 2026-12-09 -->
 <!-- countries: MK -->
+<!-- terms-read: none-found · https://av.gov.mk/ · 2026-12-13 -->
 <!-- content: measured · **one tab, 2026-12-09 10:22:45–10:23:08 UTC: `OglasSearch.aspx` served with no interstitial (bound 0), 6 offers, «Страна 1 од 100»; the page's own pager «next» clicked, the pager advancing on each click; pages 5–9 read — 30 offers, 30 distinct, occupation / published / valid until / employer / place / municipality on 30 of 30; «Валиден до» 11.12.2026 or 07.04.2027** — a counted sample; pages 1–4 were passed by an earlier click and not read · 2026-12-09 -->
 <!-- content: indeterminate · **2 hosts: `av.gov.mk` (rules 231 B, `*` open but technical folders and `*.pdf`) links `e-rabota.av.gov.mk/OglasSearch.aspx` (rules 404 — no rules, certain); the page (200, 572 576 B, 2026-12-09 00:28:34 UTC) renders 6 offers and a pager «Страна 1 од 100»; the other 99 pages are reached only through a DevExpress callback** — not built; 6 read, no count stated · 2026-12-09 -->
 <!-- witness: the pager's own «Страна N од M» advancing on each click — it counts pages, never offers · 2026-12-09 -->
@@ -55,3 +56,9 @@ the sample is pages 5–9, said as such.
 
 **Trap:** «од 100» counts pages, not offers, and may be a cap rather than the end — it is
 printed beside the offers read, never multiplied into a total.
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the agency's home page (its «Правилници» are regulations, not terms of use). Nothing was found to quote; this is not a permission.

@@ -13,3 +13,7 @@ ad pages on `www.topcv.vn/viec-lam/…`); nothing was composed. The rules permit
 the transport refuses the sitemap. **What stays open:** a browser tab at a later slot (bound
 0: is the block for clients only; what list the site shows, and where its data comes from,
 read before the tab opens). A block page is recorded, never worked around.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed a page titled «Un instant…», the mark of a check for robots. Nothing was clicked. Not read is not forbidden.

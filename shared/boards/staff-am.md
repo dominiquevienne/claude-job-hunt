@@ -5,6 +5,8 @@
 <!-- hosts: staff.am, www.staff.am -->
 <!-- script: none -->
 <!-- countries: AM -->
+<!-- terms-read: forbids-automation · https://staff.am/terms-of-use · 2026-12-13 -->
+<!-- terms: forbids-automation · § 7 (11) and (12): robots, scraping · 2026-12-13 -->
 <!-- content: measured · **1 305 distinct advertisement addresses** in the sitemap its rules declare (`/assets/staff-am-sitemap.xml`, 7 children: files 6 and 7 carry the `/jobs/<category>/<slug>` entries, 341 + 964, `<lastmod>` on them), read from a connected browser tab at 10:34 UTC; the site states no count on any open path — its listing is drawn from `api.staff.am/en/v4/jobs`, which answers 401 to a call without the app's own token · 2026-09-13 -->
 <!-- witness: none the site states on an open path — the list endpoint that would carry a total is behind the app's credential (401 «Your request was made with invalid credentials»), and the adapter does not present under it; the sitemap's own `<lastmod>` distribution bounds the live set without stating it · 2026-09-13 -->
 <!-- route: browser · 1305 · 2026-09-13 -->
@@ -17,6 +19,23 @@ transport, not a decision about the host.** Every fetch under the declared
 identity, the guard on the exact path first, by `bin/fetch-body.py
 --allow-refusal` — the four records carry the status, the bytes, the md5 and
 the `cf-ray` that answered.
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its «Terms of use», § 7, among what the user agrees not to do:
+
+> «use or attempt to use any engine, software, tool, agent, or other device or mechanism (including without limitation browsers, spiders, robots, avatars, or intelligent agents) to navigate or search staff.am other than the search engine and search agents available from staff.am and other than generally available third-party mobile web browsers»
+
+<https://staff.am/terms-of-use>, read 2026-12-13 by `bin/fetch-body.py`. No sum of money is named.
+
+The same terms forbid to «Aggregate, copy, or duplicate in any manner any of the staff.am Content», and to introduce
+automated agents «to scrape, strip, or mine data from staff.am without our express written permission». The AI clauses of
+§ 11 concern staff.am's own assistant, not reading.
+
+**Off by default.** A tab that Claude drives is automation too. Until the user writes `boards.staff-am.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no tab is opened on this board and the scan report names it as not read,
+with the clause. With the line it is read as before, in the user's name. The refusal stands either way. What follows was
+measured before the clause was read (#2273).
 
 ## The rules — reopened by the doctrine of 2026-09-07 and by #230
 

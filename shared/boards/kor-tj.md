@@ -23,3 +23,7 @@ Its vacancy count is not stated.
 
 **What stays open:** a re-measure of `www.kor.tj`; then, if it answers, an allow-list that
 never touches the CV side.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: «No route to host» for our client, and the tab loaded nothing. Not read is not forbidden.

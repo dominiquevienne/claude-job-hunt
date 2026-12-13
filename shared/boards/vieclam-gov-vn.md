@@ -17,3 +17,7 @@ superseded. Nothing was composed.
 
 **What lifts it:** the host answers our client. Re-measure at an `ab` slot, or a browser tab
 (bound 0: what list it shows and where its data comes from, read before the tab opens).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

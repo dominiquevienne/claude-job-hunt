@@ -5,6 +5,7 @@
 <!-- hosts: jobinlaos.com, api.jobsmerch.com -->
 <!-- script: none -->
 <!-- countries: LA -->
+<!-- terms-read: personal-use · https://jobinlaos.com/terms · 2026-12-13 -->
 <!-- route: none · non faisable — l'API de la plateforme dont ce front dépend (`api.jobsmerch.com`) rend 522 sur TOUS ses chemins et le front ne la proxifie pas (404 sous son propre hôte, et le bundle appelle l'apiBase complet du tiers) ; le front répond 200 mais ne porte aucune annonce ; lèverait le blocage en une requête : `api.jobsmerch.com/api/v1/jobs` rendant autre chose qu'un 522, ticket #653 `blocked` · 2026-09-25 -->
 <!-- content: measured · **the front answers (200, 47 897 B) but carries no advertisement: `__NUXT_DATA__` is 384 B / 19 elements with none. The root declares `apiBase: "https://api.jobsmerch.com/api/v1"` — a third party — and `api.jobsmerch.com` answers **522, 16 B** on `/`, `/robots.txt` AND `/api/v1/jobs`. The board is NOT closed: its front serves, and the PLATFORM's origin is off.** · 2026-09-25 -->
 <!-- witness: none — the front serves no advertisement and the API serves nothing · 2026-09-25 -->
@@ -93,3 +94,12 @@ Five cards, all `script: none`: `108-jobs`, `cvconnect-la`, `jobinlaos`,
 defeat it and we ask nobody to defeat it) and #742 as well (a silent host).
 **#654 CVConnect and #655 MyWorld Laos are not measured: the country is not
 exhausted.**
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The licence grants «one copy of the materials (information or software) on Jobsmerch's website for personal,
+non-commercial transitory viewing only», under which the user may not «modify or copy the materials» or use them for a
+commercial purpose or a public display. No robot is named. **The reading applied:** one person's own search is a personal,
+non-commercial use.

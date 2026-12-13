@@ -25,3 +25,7 @@ does it show, where does the list's data come from — read before the tab opens
 pilot's decision on giving our client the CA's published intermediate, which still verifies
 the chain. Until then Kyrgyzstan is read by `lalafo_kg.py` and `diesel_elcat.py`; the first
 state portal, `jumush-kg.md`, closed its connection again on 2026-12-09 03:51 UTC.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the certificate check failed for our client, and the tab showed «Forbidden». Not read is not forbidden.
