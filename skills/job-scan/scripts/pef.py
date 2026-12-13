@@ -11,7 +11,7 @@ asked; no advert page is opened.
 THE ROUTE: the list is server-rendered. Each entry is a `div.job-block`: the link `/ar/Jobs/Details/<id>` and the title
 in its `<h4>`, the publisher under it, then a list: the place when there is one, «تاريخ الاعلان» (posted), «نهاية
 الاعلان» (closes), «عدد الشواغر» (vacancies: a number, or «غير محدد», unspecified), then the working time and the sector.
-Dates are written `YYYY‏/MM‏/DD` with right-to-left marks. The page's own script carries a
+Dates are written `YYYY/MM/DD` with a right-to-left mark (U+200F) before each slash. The page's own script carries a
 `job-block` template (`' + jobs[i].id + '`) for its sorting: scripts are removed before the blocks are read. The pager writes its last page under «الأخيرة»; every page
 from 1 to it is read.
 
@@ -99,7 +99,7 @@ def fetch(url):
 
 def text(s):
     s = htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))
-    return re.sub(r"\s+", " ", s.replace("‏", "").replace("‎", "")).strip()
+    return re.sub(r"\s+", " ", s.replace("\u200f", "").replace("\u200e", "")).strip()
 
 
 def _date(s):
