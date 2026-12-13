@@ -1459,6 +1459,9 @@ address and its date are on the card):
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
 | `seek-au.md` | § 7 d: robots, scraping |
+| `makesense-jobs.md` | robot, spider |
+| `medienjobs-ch.md` | point 5: bots |
+| `ictjobs-ch.md` | point 5: bots |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

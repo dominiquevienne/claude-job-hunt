@@ -5,6 +5,7 @@
 <!-- hosts: www.lanbide.euskadi.eus, apps.lanbide.euskadi.net -->
 <!-- script: none -->
 <!-- countries: ES -->
+<!-- terms-read: personal-use · https://www.lanbide.euskadi.eus/informazioa/erabiltzeko-baldintzak-eta-segurtasun-politika/weblan01-content/eu/ · 2026-12-13 -->
 <!-- host-forms-basis: read — `lanbide.euskadi.eus` and `www.lanbide.euskadi.eus` serve the SAME 31 692 B rules file (`state: read`, `certain: True`); the offers host `apps.lanbide.euskadi.net` serves NONE (`state: no-rules`, `certain: False`, rules file timed out after 3 attempts); `lanbide.euskadi.net` is NXDOMAIN on this resolver and `euskadi.net` fails TLS hostname verification — four forms, four different answers · 2026-10-05 -->
 <!-- content: measured · **the offers are on a DIFFERENT HOST AND A DIFFERENT TLD, and that host does not answer: `apps.lanbide.euskadi.net` resolves to `185.161.116.6` IDENTICALLY on 1.1.1.1 and 8.8.8.8, and TCP 443 times out after 8 s — while `www.lanbide.euskadi.eus` resolves to `185.161.116.22`, the SAME /24, and connects in 0,0 s. So it is not this connection: a neighbouring address in the same range answers instantly. The route was found by reading the declared sitemap: `/sitemap.xml` (328 B) is an index of two language sitemaps, and `sitemap_es_superior.xml` (6 717 B, 30 `<loc>`) names FIVE URLs on `apps.lanbide.euskadi.net`, of which the offer search `OF_BUSQUEDA_OFERTAS?LG=C&ML=OFEMEN1` — an Oracle mod_plsql application (`PACKAGE.PROCEDURE` naming, e.g. `ALTA_LANBIDE.GE_ALTA_LANBIDE_INI`). WHAT THE RULES DO AND DO NOT COVER: the information site's `robots.txt` is 31 692 B with **928 `Disallow` rules and zero `Allow`**, and NOT ONE of the 928 matches an offer or employment keyword in Spanish, Basque or English — but they are the rules of the `.eus` host and they do not govern the `.net` one. AND THE RATE, on the only host that answers: the information site's 31 692 B of rules declare NO `Crawl-delay`, so the 2 s of our own pace are the ones that apply; the offers host declares nothing at all, its rules file having timed out. METHOD: guard taken on each host form separately; `fetch-body.py` waited 10 s before its first request because the rules file had timed out (a delay, not a refusal, #283), and the application timed out too** · 2026-10-05 -->
 
@@ -105,3 +106,9 @@ GET apps…/apps/OF_BUSQUEDA_OFERTAS?LG=C&ML=OFEMEN1              URLError: time
 dig @1.1.1.1 / @8.8.8.8  apps.lanbide.euskadi.net  ->  185.161.116.6  (identique)
 TCP 185.161.116.6:443  timeout 8 s   ·   TCP 185.161.116.22:443  ok 0,0 s
 ```
+
+## What the terms of use say
+
+Read on 2026-12-13, in Basque: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Erabiltzeko baldintzak» (terms of use): reproducing, distributing or communicating the content «helburu komertzialekin» (for commercial purposes) without Lanbide's permission is forbidden; the user may view, print, copy and store it «bere -eta ez besteren- erabilera pertsonal eta pribaturako» (for their own personal and private use only). No robot is named.
