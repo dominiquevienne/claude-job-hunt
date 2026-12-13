@@ -67,7 +67,6 @@ iisda.md
 indeed.md
 inep-mz.md
 infoempleo.md
-infojobs-it.md
 iraq-hosts.md
 ish-mehnat-uz.md
 isinolsun.md
