@@ -6,6 +6,7 @@
 <!-- script: none -->
 <!-- route: browser · 138 · 2026-12-09 -->
 <!-- countries: AO -->
+<!-- terms-read: none-found · https://sepe.gov.ao/ · 2026-12-13 -->
 <!-- content: measured · **one tab, 2026-12-09 16:14–16:16 UTC: `/emprego` rendered with no challenge, no sign-in request and no interstitial, «148 ofertas abertas», «A mostrar 1–5 de 148»; the site's own pager walked to «A mostrar 146–148 de 148», «Página seguinte» disabled at the end — 138 distinct `/emprego/<id>` read out of the 148 the page states, the gap of 10 NOT explained** · 2026-12-09 -->
 <!-- witness: the board's own «148 ofertas abertas» and «A mostrar N–M de 148» · 2026-12-09 -->
 
@@ -50,3 +51,9 @@ neither of them established: the order shifting during the walk, or a page read 
 completed.
 
 **Never:** sign-in, «Criar conta», an application, an offer's own page, the closed offers.
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page (it links a privacy policy only). Nothing was found to quote; this is not a permission.

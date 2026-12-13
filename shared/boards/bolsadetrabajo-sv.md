@@ -19,3 +19,7 @@ was read.
 the owner validated (18.09, 06.10). Re-read on 2026-12-16.
 
 **Never:** a bypassed certificate, the job-seeker sign-in, the CV.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the certificate failed to verify to our client; in a tab the landing page holds 288 characters and no link. Not read is not forbidden.

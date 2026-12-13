@@ -22,3 +22,7 @@ answer → `blocked` with its motive» (18.09, 06.10) on 2026-12-08, as for Taas
 (#1525): a bare 403 to the client AND in the tab, no challenge. **Blocked, every
 route, on 2026-12-08 — not «closed»**: a measured state, lifted by an event.
 Nothing was tried beyond one tab.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed a Cloudflare challenge; nothing was clicked. Not read is not forbidden.

@@ -5,6 +5,7 @@
 <!-- hosts: www.khmer24.com, khmer24.com -->
 <!-- script: none -->
 <!-- countries: KH -->
+<!-- terms-read: none-found · https://www.khmer24.com/ · 2026-12-13 -->
 <!-- content: measured · **52 advertisement links on the first page of `/en/c-jobs`** (`/en/<slug>-adid-<n>`), read from a connected browser tab; the site states no count for the section — a classifieds site (Sell, Jobs) whose `/en/jobs` landing carries the category list and whose ads live under `/en/c-jobs`; no JobPosting on the listing; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: none the site states — no total on the section or its landing; 52 is one page's links, not a count · 2026-09-13 -->
 <!-- route: browser · 52 · 2026-09-13 -->
@@ -70,3 +71,9 @@ opened.*
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Not an AfricaWork host**; the 25-byte refusal is the provider default shared with every static host of #233 — **the body says who fronts the site, not who runs it.** A classifieds site with a jobs section; the third Cambodian host of the lot, and the third static refusal.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page (the footer links privacy, membership, safety tips and posting rules, not terms of use). Nothing was found to quote; this is not a permission.

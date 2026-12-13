@@ -5,6 +5,8 @@
 <!-- hosts: www.3amal.com, 3amal.com -->
 <!-- script: none -->
 <!-- countries: EG -->
+<!-- terms-read: forbids-automation · https://www.3amal.com/terms-conditions-use · 2026-12-13 -->
+<!-- terms: forbids-automation · § 3 «Conduct Rules»: bots · 2026-12-13 -->
 <!-- content: measured · **49 distinct advertisement addresses** over `/job-vacancies-search-egypt?page=0…` (25 + 24; the next page empty), read from a connected browser tab, **against «49 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «49 Job ads found», read on every page and printed beside the distinct count («49 emitted, site states 49 — equal») · 2026-09-13 -->
 <!-- route: browser · 49 · 2026-09-13 -->
@@ -14,6 +16,23 @@ transport, not a decision about the host.** Every fetch under the declared
 identity, the guard on the exact path first, by `bin/fetch-body.py
 --allow-refusal` — the four records carry the status, the bytes, the md5 and
 the `cf-ray` that answered.
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its «Terms & Conditions of Use», § 3 «Conduct Rules»:
+
+> «Not to use bots or alike»
+
+<https://www.3amal.com/terms-conditions-use>, read 2026-12-13 by `bin/fetch-body.py`. No sum of money is named.
+
+This is the AfricaWork template: `southsudanjob.md`, `malawijob.md` and the other boards of that network were found refusing
+with the same sentence. The same terms grant «the authorization of reproduction […] solely to you in digital form on your
+computer for viewing pages seen by your browser».
+
+**Off by default.** A tab that Claude drives is automation too. Until the user writes `boards.3amal.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no tab is opened on this board and the scan report names it as not read,
+with the clause. With the line it is read as before, in the user's name. The refusal stands either way. What follows was
+measured before the clause was read (#2273).
 
 ## The rules — reopened by the doctrine of 2026-09-07 and by #230
 
