@@ -5,6 +5,7 @@
 <!-- hosts: jobs.af, api.jobs.af -->
 <!-- script: none -->
 <!-- countries: AF -->
+<!-- terms-read: no-clause · https://jobs.af/terms · 2026-12-13 -->
 <!-- content: measured · 292 distinct advertisement ids read through the page's own API from a browser tab (3 pages of 100: 100 + 100 + 92), **and `meta.totalItems` states 292, the UI repeats `Active Jobs (292)` — equal**; the browser route, walked end to end · 2026-09-12 -->
 <!-- witness: the site's own `meta.totalItems` and the UI counter, read in the same minute as the walk and printed beside the distinct count («292 emitted, site states 292 — equal»); 242 on 2026-09-08 by the same two anchors — the board moves within the day · 2026-09-12 -->
 <!-- route: browser · 292 · 2026-09-12 -->
@@ -165,3 +166,9 @@ values such as `link`, and no application path was exercised.*
 advertisement in the first page was published at 04:51 UTC that morning — this
 board moves within the day, and the number is a reading rather than a
 property.*
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Terms of Service», 9 199 characters. No robot, no rule on reading or copying the adverts and no reserved use is named.

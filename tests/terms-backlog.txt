@@ -51,7 +51,6 @@ emploimali.md
 employmentvanuatu.md
 endalia.md
 esocial-az.md
-expat-dakar.md
 fig-careers.md
 find-ish-kg.md
 glassdoor-fr.md
@@ -83,7 +82,6 @@ jobline.md
 joblist-md.md
 jobmada.md
 jobmali.md
-jobs-af.md
 jobs-bg.md
 jobs-kg.md
 jobsantigua.md
@@ -105,7 +103,6 @@ justjoinit.md
 kariera-gr.md
 karieri.md
 karirhub.md
-kariyer.md
 kazibongo.md
 kenjo.md
 kor-tj.md
@@ -158,7 +155,6 @@ rozee.md
 rozgar.md
 sajjil.md
 scienceinlesotho.md
-senego.md
 servicios-regionales-es-2.md
 servicios-regionales-es.md
 shoghl-mcls.md
@@ -194,6 +190,5 @@ workforce-australia.md
 worknet-ge.md
 worknet-kr.md
 yemenjobs-org.md
-yenibiris.md
 yep-gm.md
 zaposlitev-net.md

@@ -22,3 +22,7 @@ the sign-in page. **We stop at the first sign-in.** Other ANPEJ adverts appear o
 **Never:** sign-in, account creation (`/user/register`), the CV, the appointment calendar.
 
 **A measure to redo** when the public offers page shows offers again.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page of the «Guichet unique ANPEJ» holds 604 characters in a tab and links no terms. Not read is not forbidden.
