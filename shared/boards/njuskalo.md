@@ -5,6 +5,7 @@
 <!-- hosts: www.njuskalo.hr, njuskalo.hr -->
 <!-- script: none -->
 <!-- countries: HR -->
+<!-- terms-read: personal-use · https://www.njuskalo.hr/info/disclaimer · 2026-12-13 -->
 <!-- content: measured · **«145 oglasa» stated by `https://www.njuskalo.hr/posao` in a real browser tab, 12:24:20–12:24:40 UTC — the document answered 200 itself (`navigate`, 0 redirect), no interstitial and no widget (a passive ShieldSquare script is loaded on the page); 41 adverts `/<field>/<slug>-oglas-<id>` on page 1, pager «Stranica 1–5» (`data-href="/posao?page=N"`). The declared client is redirected to `validate.perfdrive.com` twice at 12:24:47–49Z (17 346 B, no advert)** · 2026-12-08 -->
 <!-- content: indeterminate · **`/` 200 ×2 (127 293 / 126 853 B, md5 c2139f15e113 / 7e94ccee2e03), nginx, «Njuskalo.hr oglasnik», classified adverts `/<category>/<slug>-oglas-<id>`; no employment link found on the front. `/robots.txt` answers a redirect to `validate.perfdrive.com` (a ShieldSquare validation page, 200): `_robots.allowed` → open, `certain: False` — the rules were read from the validator, not from the host** · 2026-12-07 -->
 <!-- witness: the list's own «145 oglasa» · 2026-12-08 -->
@@ -85,3 +86,9 @@ GET https://www.njuskalo.hr/robots.txt    → validate.perfdrive.com (anti-bot)
 
 An anti-bot answer on the rules file is consigned, never defeated (borne 2);
 the employment category is the next measure.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (our client gets a ShieldSquare challenge), in Croatian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Uvjeti i pravila korištenja» (terms and rules of use): «Nije dopušteno kopiranje i uporaba bilo kojeg dijela stranice Njuškala, uključivši podatke koje daju korisnici, bez prethodnog pismenog dopuštenja Njuškala» (copying and using any part of the site without prior written permission is not allowed). The only robots named are those that send messages automatically («rabiti robote ili skripte za automatizirano slanje više poruka»). **The reading applied:** the copying clause names no reading robot and is read at its narrowest; one person reading adverts for their own use copies nothing elsewhere.

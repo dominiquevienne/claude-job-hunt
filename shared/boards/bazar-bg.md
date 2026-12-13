@@ -5,6 +5,7 @@
 <!-- hosts: bazar.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- terms-read: none-found · https://bazar.bg/ · 2026-12-13 -->
 <!-- content: indeterminate · **«Работа» (`/obiavi/rabota`, 200, 335 462 B, 18:35:18 UTC) states «1 218 обяви» and serves 68 `/obiava-<id>/<slug>` links on page 1 with a `?page=N` pager — but of the first 30 slugs, fewer than a third read as an employer's offer; the rest are services offered, buying or selling, MLM «additional income» and people looking for work; no «offers» subsection and no ad-type field exist to separate them, and a slug alone is not a classifier to emit by (pilot, 2026-12-09)** · 2026-12-09 -->
 <!-- witness: the board's own «1 218 обяви» on `/obiavi/rabota`; nothing emitted · 2026-12-09 -->
 
@@ -35,6 +36,6 @@ the slug. Until then it is a card only.
 
 **Never:** an advert page, any «търся работа» advert, the phone numbers, sign-in.
 
-## The terms of use have not been read
+## What the terms of use say
 
-Not read (2026-12-13, #2273), one attempt: neither the home page served to plain HTTP nor the one in a browser tab links any terms of use (footer: contact, sitemap, popular searches, login). Not read is not forbidden.
+Read on 2026-12-13: neither the home page served to plain HTTP nor the one in a browser tab links any terms of use (footer: contact, sitemap, popular searches, login).
