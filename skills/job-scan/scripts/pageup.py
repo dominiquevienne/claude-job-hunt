@@ -11,7 +11,15 @@ the employer's own host with the same `/cw/<lang>/` paths. **A second,
 newer product exists — the «careersite» (`<hash>.careersite.pageuppeople.com`
 and employers' hosts such as `careers.sapowernetworks.com.au/jobs/search`,
 where tenant 511 redirects): Rails cards, ten a page, no stated count read —
-NOT this adapter** (measured 2026-09-21, named in the card). One host per
+NOT this adapter** (measured 2026-09-21, named in the card). **Both products also live on
+`<hash>.careersite.pageuppeople.com` hosts (#2383, 2026-12-12/13)**: the classic
+one there drops the `/cw/` segment (`/en/listing/`, `/en/job/<no>/<slug>`,
+Flight Centre 376 = 376), and an `/en/listing/` address does not prove it —
+Airservices Australia's is the Rails product. The rules tell them apart: the
+careersite refuses `/pages/*/blocks/` and `/jobs/search?query=`, the classic
+site `/admin`, `/awake`, `/uat`… `classic_only` reads them from the guard's
+own read before any listing or advert, and a careersite stops the run (2)
+naming `pageup_careersite.py`. One host per
 run; every other host refused before the gate (7); the application gateway
 `secure.pageuppeople.com` / `secure.dc2.pageuppeople.com` never touched.
 Rules (`careers.pageuppeople.com/robots.txt`, 1 B BOM + 33 lines,
@@ -58,6 +66,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
+import _robots
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 BOARD = "pageup"
@@ -66,8 +75,8 @@ NEVER = {"secure.pageuppeople.com", "secure.dc2.pageuppeople.com", "www.pageuppe
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 MAX_PAGES = 400
-LISTING_RE = re.compile(r"^(?P<prefix>(?:/\d+)?)/cw/(?P<lang>[a-z]{2}(?:-[a-z]{2})?)/listing/?$", re.I)
-AD_RE = re.compile(r"^(?P<prefix>(?:/\d+)?)/cw/(?P<lang>[a-z]{2}(?:-[a-z]{2})?)/job/(?P<no>\d+)(?:/(?P<slug>[^/]*))?/?$", re.I)
+LISTING_RE = re.compile(r"^(?P<prefix>(?:/\d+)?(?:/cw)?)/(?P<lang>[a-z]{2}(?:-[a-z]{2})?)/listing/?$", re.I)
+AD_RE = re.compile(r"^(?P<prefix>(?:/\d+)?(?:/cw)?)/(?P<lang>[a-z]{2}(?:-[a-z]{2})?)/job/(?P<no>\d+)(?:/(?P<slug>[^/]*))?/?$", re.I)
 TR_RE = re.compile(r'<tr(?P<attrs>[^>]*)>(?P<body>.*?)</tr>', re.S)
 LINK_RE = re.compile(r'<a class="job-link" href="(?P<href>[^"]+)">(?P<title>.*?)</a>', re.S)
 LOC_RE = re.compile(r'<span class="location">(.*?)</span>', re.S)
@@ -114,16 +123,35 @@ def th(n):
 
 
 def tenant_of(s):
-    """(host, prefix, lang) — a bare id is `careers.pageuppeople.com/<id>/cw/en/`; an address on any host with `/cw/<lang>/listing/` is its own tenant."""
+    """(host, prefix, lang) — a bare id is `careers.pageuppeople.com/<id>/cw/en/`; an address on any host with `[/cw]/<lang>/listing/` is its own tenant, the prefix keeping its `/cw` or not (#2383: `*.careersite.pageuppeople.com/en/listing/`)."""
     s = (s or "").strip()
     if re.fullmatch(r"\d+", s):
-        return VENDOR_HOST, f"/{s}", "en"
+        return VENDOR_HOST, f"/{s}/cw", "en"
     parts = urllib.parse.urlsplit(s if "://" in s else "https://" + s)
     host = parts.netloc.lower()
     m = LISTING_RE.match(parts.path or "/")
     if not host or host in NEVER or not m:
-        die(f"{s!r}: not a PageUp careers listing (an id, or https://<host>[/<id>]/cw/<lang>/listing/)")
+        die(f"{s!r}: not a PageUp careers listing (an id, or https://<host>[/<id>][/cw]/<lang>/listing/)")
     return host, m.group("prefix"), m.group("lang")
+
+
+# #2383: the newer «careersite» (Rails) refuses these two paths in its rules; the classic site
+# refuses `/admin`, `/awake`, `/uat`… instead. The same as `pageup_careersite.SIGNATURE`.
+CAREERSITE = ("/pages/*/blocks/", "/jobs/search?query=")
+
+
+def rules_of(host):
+    """The host's rules as the guard already read them (no request of its own), or "" when unread."""
+    return (_robots._fetch(host) or {}).get("body") or ""
+
+
+def classic_only(host):
+    """#2383: the two products share `*.careersite.pageuppeople.com` and even `/en/listing/` addresses —
+    told apart by the rules, before any listing or advert is asked."""
+    rules = rules_of(host)
+    if all(s in rules for s in CAREERSITE):
+        die(f"https://{host}/robots.txt: the rules of PageUp's newer careersite (they refuse {' and '.join(CAREERSITE)}), "
+            "not the classic site this adapter reads -- use pageup_careersite.py list --host " + host, EXIT_BROKEN)
 
 
 def gate(url):
@@ -214,8 +242,9 @@ def row(r, host, cc, company=None):
 def cmd_jobs(a):
     host, prefix, lang = tenant_of(a.tenant)
     _HOST["name"] = host
+    classic_only(host)
     cc = (a.country_code or "").upper() or None
-    base = f"https://{host}{prefix}/cw/{lang}/listing/"
+    base = f"https://{host}{prefix}/{lang}/listing/"
     seen, out, stated, page, items = set(), [], None, 1, a.page_items
     while page <= MAX_PAGES:
         url = f"{base}?page={page}&page-items={items}"
@@ -245,7 +274,7 @@ def cmd_jobs(a):
     n = len(out)
     if cc:
         note(f"country {cc} stamped from --country-code — the site names none.")
-    note(f"{th(n)} emitted from {host}{prefix} over {page} page(s) of {items} — the site states {th(stated)} (the first page's rows plus its «More Jobs» remainder): " + ("equal." if stated == n else f"{th(abs(stated - n))} " + ("short." if stated > n else "more emitted than stated.")))
+    note(f"{th(n)} emitted from {host}{prefix.removesuffix('/cw')} over {page} page(s) of {items} — the site states {th(stated)} (the first page's rows plus its «More Jobs» remainder): " + ("equal." if stated == n else f"{th(abs(stated - n))} " + ("short." if stated > n else "more emitted than stated.")))
     if stated != n:
         sys.exit(EXIT_PARTIAL)
 
@@ -255,9 +284,10 @@ def cmd_ad(a):
     host = parts.netloc.lower()
     m = AD_RE.match(parts.path or "")
     if not host or host in NEVER or not m:
-        die(f"{a.url!r}: not a PageUp advert address (https://<host>[/<id>]/cw/<lang>/job/<no>/<slug>)")
+        die(f"{a.url!r}: not a PageUp advert address (https://<host>[/<id>][/cw]/<lang>/job/<no>/<slug>)")
     _HOST["name"] = host
-    url = f"https://{host}{m.group('prefix')}/cw/{m.group('lang')}/job/{m.group('no')}/{m.group('slug') or ''}"
+    classic_only(host)
+    url = f"https://{host}{m.group('prefix')}/{m.group('lang')}/job/{m.group('no')}/{m.group('slug') or ''}"
     st, body = request(url)
     status_of(st, url)
     if "can't provide additional information about this job" in body or "jobnotfound=true" in body:
