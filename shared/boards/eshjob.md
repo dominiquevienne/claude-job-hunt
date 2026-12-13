@@ -5,6 +5,7 @@
 <!-- hosts: eshjob.com -->
 <!-- script: none -->
 <!-- countries: IQ -->
+<!-- terms-read: none-found · https://eshjob.com/ · 2026-12-13 -->
 <!-- content: measured · **1 677 posts** declared by the site's own «Showing 1 to 20 of 1677 results», read from a connected browser tab, and the pager closes on it exactly — 83 pages of 20 plus a last page of 17 = 1 677 (pages 1, 2 and 84 read, 20 + 20 + 17 cards, 0 overlap between 1 and 2); 1 735 on 2026-09-08 by the same sentence · 2026-09-12 -->
 <!-- witness: a field census over the 20 cards of page 1, not an adapter — the question was which fields EXIST and which are only a sentence -->
 <!-- route: browser · 1677 · 2026-09-12 -->
@@ -167,3 +168,9 @@ of 20 here and is not a rate.*
 feed was a message of thanks for a recovered colleague, filed under
 `Education`.* **The site's 1 735 counts posts in a job feed, and a post is not
 necessarily a vacancy.**
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

@@ -14,3 +14,7 @@
 - Whether the portal lists vacancies at all is **not** established.
 - ANETI is a national public employment service. If it keeps not answering, the owner's
   class decision (18.09, extended 06.10) puts #1788 under `blocked` with a reason.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the TLS connection was cut for our client (`www.emploi.nat.tn`), and the tab loaded nothing. Not read is not forbidden.

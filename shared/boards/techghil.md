@@ -5,6 +5,7 @@
 <!-- hosts: network.techghil.mr, techghil.mr -->
 <!-- script: none -->
 <!-- countries: MR -->
+<!-- terms-read: none-found · https://network.techghil.mr/ · 2026-12-13 -->
 <!-- content: measured · **a real tab, 2026-12-10 07:45:53 then about 07:47 UTC: `/fr/jobs` states 2 488 offers «ouvertes»; its own filter «Moins d'un mois» reduces them to 87 (3 months: 285; 6 months: 569), and the «Grille» view lists them with title, city, age, contract, employer and level.** No sign-in, no challenge. The one full read of 2026-12-08 had found 42 of 2 482 still before their deadline · 2026-12-10 -->
 <!-- content: indeterminate · **2 482 «ouvertes» stated, 42 with a deadline today or later on 2026-12-08** — one read of the proxy at 17:29:48–17:33:17Z (104/104 pages, 2 482 distinct: 2 321 past their own deadline, 119 not «Validée»). The route sends the page's `x-agent-token` header; that class («a header or key the page itself sends») is with the owner, so no adapter ships and the proxy is not called again until he decides · 2026-12-08 -->
 <!-- witness: the page states «2488», then «87 offres sont ouvertes» under the filter · 2026-12-10 -->
@@ -41,3 +42,9 @@ so the rules are read (`User-Agent: *`, `Allow: /`, `Disallow: /dashboard`).
 
 **The apex, `techghil.mr`**, serves our client Cloudflare's «Attention Required!» captcha
 (403, on `/` and `/sitemap.xml`, 2026-12-08). It is never defeated.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

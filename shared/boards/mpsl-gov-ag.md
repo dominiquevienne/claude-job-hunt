@@ -23,3 +23,7 @@ GET https://mpsl.gov.ag/   client: CERTIFICATE_VERIFY_FAILED ×2 (leaf only in t
 ```
 
 **The failure is the server's chain, not a refusal:** a browser completes the chain by itself and is served. Whether the ministry lists vacancies somewhere behind its banner is unknown — the served front does not link one. The adapter's first line: the banner's target (in a browser), then the list if there is one — over a route that verifies the chain the way a browser does, never by disabling verification.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the TLS handshake timed out for our client, and the page did not load in a tab. Not read is not forbidden.

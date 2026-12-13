@@ -129,3 +129,7 @@ GET https://somon.tj/vakansii/dushanbe/   403, 5 649 B, md5 moving ×2 — «Jus
 `unegui.md`, `revolico.md`): not defeated, not asked of the user (borne 2);
 a tab decides whether it is served without a click. INDÉTERMINÉ; the
 issue says what blocks.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the footer's «Пользовательское соглашение» (<https://somon.tj/about/rules/>) names no robot, but § 6.2 sends the reader to a separate licence agreement that the page does not link, and only one attempt is made. Not read is not forbidden.

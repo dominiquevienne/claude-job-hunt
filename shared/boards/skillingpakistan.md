@@ -3,6 +3,7 @@
 <!-- verified: 2026-12-09 -->
 <!-- hosts: skillingpakistan.gov.pk -->
 <!-- countries: PK -->
+<!-- terms-read: none-found · https://skillingpakistan.gov.pk/ · 2026-12-13 -->
 <!-- script: none -->
 <!-- content: measured · 0 advertisements — `/jobs` (200, 704 920 B, 2026-12-09 15:02:45 UTC, Claude-User, no challenge marker) still renders a table server-side whose only row reads "No jobs available", as on 2026-09-07 · 2026-12-09 -->
 <!-- witness: none possible — a board that states its own emptiness leaves no count for a second source to confirm · 2026-09-07 -->
@@ -162,3 +163,9 @@ repository's cards end with *"Verified against the live site"* for a reason.
 adapter is half an hour's work.
 
 *`verified:` corrected 2026-09-08 from 2026-09-03 to 2026-09-07 (#188-adjacent guard): this card's `content:` carries a measurement of 2026-09-07 and the commit that wrote it exercised the host, so the card's age was understated. **The measurement was right and the header was behind** — `adapter-age.sh` was filing it older than it is.*
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

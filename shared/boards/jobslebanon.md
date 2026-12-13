@@ -5,6 +5,7 @@
 <!-- hosts: jobslebanon.net -->
 <!-- script: none -->
 <!-- countries: LB -->
+<!-- terms-read: no-clause · https://jobslebanon.net/terms/ · 2026-12-13 -->
 <!-- content: measured · **the root (200, 279 219 B, md5 3ec7fa5e9829 / 8a552ce57133) is a page-builder WordPress site whose links are `/contact/`, `/employer-services/`, `/due-diligence-in-lebanon/`, `/about/` — no job, vacancy or listing link, no count, no JobPosting; `_robots.allowed('jobslebanon.net','/')` → open, certain** · 2026-09-17 -->
 <!-- witness: none — no list on the root · 2026-09-17 -->
 
@@ -24,3 +25,9 @@ GET https://jobslebanon.net/               200 ×2 — an agency's front, no job
 
 **No adapter issue**: a title that says «vacancies» and a page that lists
 none — an agency's site, not a board, as far as its root shows.
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Terms of Service», 6 601 characters. No robot, no rule on reading or copying the adverts and no reserved use is named.

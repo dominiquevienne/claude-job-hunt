@@ -5,6 +5,7 @@
 <!-- hosts: www.jobsforlebanon.com -->
 <!-- script: none -->
 <!-- countries: LB -->
+<!-- terms-read: competing-use · https://www.jobsforlebanon.com/terms-and-conditions · 2026-12-13 -->
 <!-- content: measured · **the root (200, 121 869 B, md5 09f8b2cdd286 / 7e523095f86c) is a WordPress front («Jobs for Lebanon», remote work with Lebanese entrepreneurs) whose job-related links are three `/oneclick-ui/company/JobsForHumanity/…` embeds — another organisation's listing widget — and no list of its own; no count, no JobPosting; `_robots.allowed('www.jobsforlebanon.com','/')` → open, certain** · 2026-09-17 -->
 <!-- witness: none — no own list · 2026-09-17 -->
 
@@ -24,3 +25,14 @@ GET https://www.jobsforlebanon.com/               200 ×2 — a programme's fron
 
 **No adapter issue**: the listings belong to the embedded third party;
 the programme's site publishes none of its own on the root.
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The terms bind employers (§ 3.2 f: no «software or automated agents or scripts … to generate automated searches,
+requests and queries, or to strip or mine data from the Services») and, in the candidate portal run on SmartRecruiters,
+forbid to «Use automatic means to access content or data from other users» and to «Harvest, collect, gather or assemble
+information or data regarding other users without their consent». **The reading applied** (the owner's rule: the most
+permissive reading): the first binds an employer's account, the second protects other users' data; reading published
+adverts for one person does neither.

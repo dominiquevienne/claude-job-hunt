@@ -57,3 +57,7 @@ was read. **«Madagascar's `jobmada.com` refuses every robot in writing» is wha
 this card can write; whether the site is alive behind that line, it cannot.**
 What would change it: the operator changing the file, which the next reader
 measures with the same two requests.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: its `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.
