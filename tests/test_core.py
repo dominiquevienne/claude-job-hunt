@@ -38707,6 +38707,7 @@ class AClassicCareersSiteWhoseMoreJobsCountIsWhatRemainsAfterThePage(unittest.Te
     def _run(self, mod, argv, answers):
         sent = []
         mod.gate = lambda url: {"allowed": True}
+        mod.rules_of = lambda host: ""  # #2383: the classic rules (no careersite signature), never read here
 
         class _NoPace(dict):
             def setdefault(self, k, v):
