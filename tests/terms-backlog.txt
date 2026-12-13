@@ -72,7 +72,6 @@ hrlink.md
 hrmanager.md
 ictjob-lu.md
 iisda.md
-indeed.md
 inep-mz.md
 infoempleo.md
 infojobs-br.md
