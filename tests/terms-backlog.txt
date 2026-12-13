@@ -23,7 +23,6 @@ bolsadetrabajo-sv.md
 bolsas-sanitarias-es.md
 bulldogjob.md
 calisma-gov-ct-tr.md
-chile-public-sector.md
 cleaneye-job.md
 cliclavoro-it.md
 computrabajo.md
@@ -98,7 +97,6 @@ kariyer.md
 kazibongo.md
 kenjo.md
 kor-tj.md
-labour-gov-gy.md
 lakodoposla.md
 lavoroperte-it.md
 leboncoin-fr.md
@@ -164,7 +162,6 @@ trabajopolis.md
 trabalhabrasil.md
 tuempleo-gt.md
 usajobs.md
-usnlx-ny.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 webcruiter.md
