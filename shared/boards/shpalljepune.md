@@ -5,6 +5,7 @@
 <!-- hosts: shpalljepune.com -->
 <!-- script: none -->
 <!-- countries: XK -->
+<!-- terms-read: competing-use · https://shpalljepune.com/terms · 2026-12-13 -->
 <!-- witness: none the list states — the site's «14782» is a lifetime counter of postings, not the list's; from a connected tab (no challenge shown, 2026-09-14 10:33–10:36 UTC) `/jobs` pages `?page=2 … 9`, page 9 the last with 13 cards, page 1 with at least 20 (the finder's cap): about 173 if twenty a page, the walk's own figure; nothing is served to the declared client (the Cloudflare challenge, never defeated) · 2026-09-14 -->
 <!-- route: browser · 173 · 2026-09-14 -->
 **In the #222 candidate list from the Kosovo country page as a «403
@@ -71,3 +72,9 @@ tab, /jobs?page=9            served — 13 cards, «Next »» disabled: the last
 ```
 
 **`route: browser · 173 · 2026-09-14`** — about 173 if twenty a page (8 × 20 + 13), the walk's own figure; the site states no list count («14782» is lifetime). Tenders («Kërkesë për ofertë», «Ftesë për Ofertë») sit among the postings and are told apart by their title. What a session does from a tab: `/jobs?page=N` to the last, the card's «Shiko detajet» address as the key, the closing date and town from the card, the ad page for the text. No script: the declared client is challenged (#404).
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the declared client gets a Cloudflare challenge), in Albanian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Kushtet & Rregullat» (terms and rules), Appkonik LLC, § 4: for the content the platform itself creates, «nuk lejohet çfarëdo keqpërdorimi apo riprodhim i përmbajtjes së njejtë nga mediumet tjera» (no misuse or reproduction of the same content by other media is allowed). No robot is named. **The reading applied:** the clause aims at other media republishing; one person reading adverts republishes nothing.

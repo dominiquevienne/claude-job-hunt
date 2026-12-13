@@ -5,7 +5,8 @@
 <!-- hosts: www.helloworld.rs -->
 <!-- script: none -->
 <!-- countries: RS -->
-<!-- terms-read: personal-use · https://www.helloworld.rs/uslovi-koriscenja · 2026-12-13 -->
+<!-- terms-read: forbids-automation · https://www.helloworld.rs/uslovi-koriscenja · 2026-12-13 -->
+<!-- terms: forbids-automation · any automated use of the system · 2026-12-13 -->
 <!-- content: measured · **`/oglasi-za-posao/` (200, 08:21:55 UTC) states «Posao (166 oglasa)»; the first page holds 31 ids and the next, by its own pager, 30 others, none in common** · 2026-12-10 -->
 <!-- witness: the site's own 166 · 2026-12-10 -->
 
@@ -23,8 +24,16 @@
 
 **Never:** an account, a CV or a job-seeker section, a contact.
 
-## What the terms of use say
+## Refused in writing by the publisher
 
-Read on 2026-12-13, in a tab (plain HTTP gets an empty application shell): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+> «bilo koje automatsko korišćenje sistema, kao što je, ali ne ograničavajući se na korišćenje skripti za slanje slika ili video zapisa»
 
-«Uslovi korišćenja» (terms of use), Infostud. The only bots named are harmful code: «virusa, botova, crva ili nekih drugih računarskih kodova» that interrupt, destroy or limit a system (viruses, bots, worms), and «bilo koje automatsko korišćenje sistema» is given the example of scripts that upload images or videos. The footer says the site's content belongs to Infostud and that «Zabranjeno je njegovo preuzimanje bez dozvole» (taking it without permission is forbidden). **The reading applied:** neither clause names reading by a robot; the copying clause is read at its narrowest, as for Nortempo.
+<https://www.helloworld.rs/uslovi-koriscenja>, read 2026-12-13 in a tab (plain HTTP gets an empty application shell), among the examples the terms give of «aktivnosti koja je nedozvoljena ili zabranjena na Servisu» (activity that is not allowed or forbidden on the Service).
+
+In English: any automated use of the system, such as but not limited to the use of scripts to send images or videos.
+
+Read again on 2026-12-13 with the widened word list (#2273): the first reading had taken the example for the whole clause; «ali ne ograničavajući se na» (but not limited to) makes the example one case of it. No sum of money is named. The rules file names no AI agent as allowed, so nothing more permissive stands against the clause (Q52).
+
+**Off by default** (owner, 2026-12-10, Q46). A tab that Claude drives is automation too. Until the user writes `boards.helloworld-rs.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no request and no tab go to this board, and the scan report names it as not read,
+with the clause. With the line it is read in the user's name. The refusal stands either way.
