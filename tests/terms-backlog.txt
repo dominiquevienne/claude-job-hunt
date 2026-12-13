@@ -49,7 +49,6 @@ esocial-az.md
 expat-dakar.md
 fig-careers.md
 find-ish-kg.md
-glassdoor-fr.md
 gowork-pl.md
 grafton-cz.md
 grafton-sk.md
@@ -101,14 +100,11 @@ kor-tj.md
 labour-gov-gy.md
 lakodoposla.md
 lavoroperte-it.md
-leboncoin-fr.md
 linkedin.md
 lmis-mol-jo.md
 mabumbe.md
-malt-fr.md
 melr-gh.md
 mohrss-cn.md
-monster-fr.md
 mpsl-gov-ag.md
 mustakbil.md
 myanmarjob-gov.md
@@ -132,7 +128,6 @@ pracezarohem.md
 profesia-cz.md
 profesia.md
 profession.md
-proman-fr.md
 prospective.md
 puna-gov-al.md
 raadsojobs.md
