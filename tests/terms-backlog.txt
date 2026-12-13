@@ -12,7 +12,6 @@ anpej-sn.md
 ashby.md
 bakeca.md
 barbadosjobregister.md
-bazar-bg.md
 bdjobs.md
 bebee.md
 beetween.md
