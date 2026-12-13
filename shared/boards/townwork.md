@@ -61,3 +61,6 @@ page prints, the list scrolled to its end (no pager link), the id from
 `/viewjob/jobid_<hex>/`, the ad's JobPosting, the telephone withheld. No
 script: the declared client gets the challenge (#404).
 
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page answers 307 towards a session path that the host's `robots.txt` refuses to every client; the redirect was not followed. Not read is not forbidden.

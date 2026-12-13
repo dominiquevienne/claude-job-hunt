@@ -4,6 +4,36 @@
 
 <!-- hosts: my.indeed.com -->
 <!-- countries: * -->
+<!-- terms-read: permitted-in-writing · https://ch.indeed.com/legal?hl=en · 2026-12-13 -->
+
+**Terms of use, read on 2026-12-13 at 10:44–10:45Z (#2273).** Two texts were read:
+- `https://www.indeed.com/legal`, which this host served as `en-CH`;
+- `https://ch.indeed.com/legal?hl=en`, the address the first page itself links for Switzerland.
+
+Both carry the same clause in the Site Rules, under «DO NOT, directly or indirectly»: «Use any automated system (bots,
+scrapers, spiders, AI or Agentic AI) to access, data-mine, or submit content to the Site, in bulk or otherwise, without
+Indeed’s express written permission (we conditionally grant permission to crawl the Site solely as outlined in our robots.txt
+file).» The sentence after it forbids crawling, scraping or extracting data from «any part of the Site», and access to train a
+third-party AI model. A second clause forbids «automation, scripting, or bots to automate the Indeed Apply process»: applying
+stays the user's own act.
+
+The clause itself sends the reader to `robots.txt`. That file, read the same morning on both hosts (13 731 bytes, the same md5
+`0467b41eb34b`), names our user agent in words. The group commented «Rules for traditional search engines and for
+retrieval/grounding bots» lists `User-agent: Claude-User` and opens with `Allow: /`. Under that group, `allowed()` answers open
+and certain on `/jobs?q=…&l=…` and on `/viewjob?jk=…`. `ClaudeBot` and `anthropic-ai` are in the «Foundational (Training)
+bots» group, which does not bind a user's own search.
+
+Allowed in writing: «# Rules for traditional search engines and for retrieval/grounding bots. … User-agent: Claude-User … Allow: /»
+
+**The reading:** the more permissive text applies (Q52, `shared/reading-terms.md`): the terms grant crawling as `robots.txt`
+outlines it, and `robots.txt` opens the site to `Claude-User` by name. The board is not off by default. It reads only what the
+`Claude-User` group allows, in the user's own browser, and never applies on the user's behalf. If `Claude-User` leaves that
+group, or the parenthesis leaves the terms, the clause applies in full and the board is to be turned off.
+
+**Scope of this reading.** Only the Swiss terms, and the `www` page served for Switzerland, were read. Other country sites
+were not, because their addresses are not linked from these pages. On 2026-12-13 `code-afrique` read `jp.indeed.com/legal`
+(linked from rikunabi-next): personal, non-commercial use, and bots forbidden only to automate applications. `ru.indeed.com`
+refuses every crawler in its `robots.txt` (below). A country whose own terms differ gets its own line here when it is read.
 **Re-tested 2026-09-02: the browser requirement holds.** `ch.indeed.com/robots.txt` answers 200 in `text/plain` (13 097 bytes), so the rules are readable — but `ch.indeed.com/jobs?q=…` answers **HTTP 403** to a plain client. The listing needs the user's own browser, exactly as this file says.
 
 Country-scoped: `ch.indeed.com`, `fr.indeed.com`, `www.indeed.com`… The search

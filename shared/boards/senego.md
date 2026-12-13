@@ -5,6 +5,7 @@
 <!-- hosts: senego.com -->
 <!-- script: none -->
 <!-- countries: SN -->
+<!-- terms-read: none-found · https://senego.com/ · 2026-12-13 -->
 <!-- content: out-of-domain · **the root (200, 168 116 B, md5 19bffbbb581b identical on two reads) is a news front dated «dimanche 20 septembre 2026» — articles, an account, «Soutenir Senego»; the only job-related link is an article («fausses promesses d'emploi, N victimes identifiées»); no job section, no list, no JobPosting; `_robots.allowed('senego.com','/')` → open, certain** · 2026-09-20 -->
 <!-- witness: none — not a board · 2026-09-20 -->
 
@@ -19,3 +20,9 @@ adapter.*
 _robots.allowed('senego.com', '/')   open
 GET https://senego.com/   200 ×2 — a news front
 ```
+
+## What the terms of use say
+
+Read on 2026-12-13: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page (it links a privacy policy only). Nothing was found to quote; this is not a permission.

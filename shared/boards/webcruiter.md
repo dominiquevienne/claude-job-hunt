@@ -59,3 +59,7 @@ deadline, the advert's page), the advert by its own page. Never: the refusal
 crossed without the user's own key; the contacts an advert names (Webcruiter
 adverts carry the hiring manager's name and telephone — withheld); the
 application (`/cv?…`, an account).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the host's `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.

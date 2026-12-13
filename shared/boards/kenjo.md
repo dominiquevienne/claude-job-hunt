@@ -52,3 +52,7 @@ route, no script, the issue `blocked` with this measurement.
 
 Same form as Webcruiter (#465) and, for the «nothing to write from» half,
 HRlink (#473).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the tenant host's `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.
