@@ -140,7 +140,6 @@ somon-tj.md
 sparkhire.md
 springprofessional-es.md
 ss-ge.md
-successfactors.md
 svgjobsonline.md
 taasuka.md
 talentlyft.md

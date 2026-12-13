@@ -4,6 +4,7 @@
 <!-- script: successfactors.py -->
 <!-- verified: 2026-09-11 -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://jobs.bcv.ch/ · 2026-12-13 -->
 
 An ATS, not a board: one employer per host, no search across employers.
 Employers front it with a vanity domain of their own (`jobs.<employer>.ch`,
@@ -153,6 +154,17 @@ host's `robots.txt` says `Disallow: /` to everyone), so the user opened it in th
 - **The reading:** `personal-use`. Nothing names robots, scraping, extraction or automatic means, and no sum of money is set. One
   person's own job search is neither public nor commercial. Keep what is read on the user's machine and publish none of it.
 - **It is BCV's, not the platform's.** Each SuccessFactors employer has its own terms, so this result is not in this card's header.
+
+**The platform's own terms: none found (2026-12-13, #2273), and that is the header's result.** As for iCIMS (#2379), the header
+speaks for the hosts SAP runs, and each employer's own domain keeps its own terms. Searched at 12:51:44–45Z, one request
+each: the two hosted careers pages this card names. Neither links any SAP text.
+- `jobs.bcv.ch` links only BCV's «Conditions d'utilisation», above.
+- `jobs.sicpa.com` links SICPA's privacy policy, and LinkedIn's User Agreement under «Terms and Conditions». That is the
+  employer's choice for its apply widget, not SAP's.
+
+SAP's own hosts here serve assets (`rmkcdn.successfactors.com`) and documents (`performancemanager5.successfactors.eu`, closed
+to everyone by its `robots.txt`). No SAP address was composed. **Each employer's terms are read on its own domain before its
+first list**, as BCV's were (`personal-use`, 2026-12-11).
 
 **And the template predicts the ROUTE, not the PARSING.** Re-measured on
 `jobs.sicpa.com` the same day: `/search/` in a browser carries **40** `/job/` links for
