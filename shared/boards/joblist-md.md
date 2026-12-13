@@ -20,3 +20,7 @@ GET https://joblist.md/   200 ×2 — «Platforma nu este disponibilă»
 
 **A maintenance notice is not a closure**: the operator says «improvements»,
 not «closed». A control read is due; the adverts are at `999-md.md`.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page answers «Joblist.md - Platforma nu este disponibilă» (the platform is not available) and links only to 999.md; there is no terms page to read. Not read is not forbidden.

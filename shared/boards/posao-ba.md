@@ -31,3 +31,7 @@ stands; the host stays in the feasible denominator as «a measure to redo» unti
 ## The owner's decision: « sort du faisable »
 
 Decided by the owner on 2026-12-08 (Q1), relayed by the pilot: this host leaves the feasible — the address redirects to `serda.ba`, the Sarajevo Regional Development Agency, and serves no job board (measured 2026-12-07). The decision bears on this OBJECT, not on a class; a later measurement that finds a job board served here reopens it.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the host now serves the site of SERDA, the Sarajevo regional development agency, which links only a privacy notice (`serda.ba/assets/img/politika_privatnosti.pdf`); there are no job-board terms to read. Not read is not forbidden.

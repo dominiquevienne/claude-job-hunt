@@ -56,3 +56,7 @@ date, and the control is the way it will be reopened.*
 
 **What is NOT claimed:** that the Department has no employment service, or that
 Northern Cyprus has no public route. This card measures one site on two days.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: no answer to plain HTTP (transport failure, robots.txt included), and a browser tab showed an error page. Not read is not forbidden.
