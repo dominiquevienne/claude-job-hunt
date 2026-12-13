@@ -5,6 +5,7 @@
 <!-- hosts: lavoroperte.regione.emilia-romagna.it -->
 <!-- script: none -->
 <!-- countries: IT -->
+<!-- terms-read: no-clause · https://www.agenzialavoro.emr.it/note-legali · 2026-12-13 -->
 <!-- content: measured · **a connected tab, 2026-12-09 12:49:13Z, opened `/offerte-lavoro/vacancy/cerca` and the page ran its own search on load — no click, no interstitial — stating «357 risultati», five cards a page, each linking `/offerte-lavoro/<province>/<slug>/<id>`.** The root still leads to a CAS login (`/MyCas/login`, 12:12Z), and that login page links to the public search. Rules (122 B, 12:12:15Z) refuse only `/MyAccount/register/confirm/`. Each advert page carries a `JobPosting` with `validThrough` and shows «Scade il ( DD-MM-YYYY )». · 2026-12-09 -->
 <!-- witness: the search's own «357 risultati», read once in a tab — a statement of the board, not our count · 2026-12-09 -->
 <!-- route: browser · 357 · 2026-12-09 -->
@@ -40,3 +41,9 @@ bind its child; the same applies to a parent's PERMISSION.*
 **No adapter is declared here, and that is the finding rather than an
 omission** — what an adapter needs is named in the `content:` line above, and
 the issue carries it as its reserve.
+
+## What the terms of use say
+
+Read on 2026-12-13 by `bin/fetch-body.py` (the «Note legali e copyright» that the portal's footer links, on the regional agency's site): the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in Italian too) were searched, then their paragraphs read.
+
+The texts are published under the Creative Commons Attribution 4.0 licence and «possono pertanto essere riprodotti, distribuiti, comunicati, esposti, rappresentati e modificati, per qualsiasi fine, anche commerciale»; only the marks and logos are reserved. No robot is named.

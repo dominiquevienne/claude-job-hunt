@@ -9,7 +9,6 @@ alo-bg.md
 aneti.md
 anpej-sn.md
 ashby.md
-bakeca.md
 barbadosjobregister.md
 bdjobs.md
 bebee.md
@@ -24,7 +23,6 @@ bolsas-sanitarias-es.md
 bulldogjob.md
 calisma-gov-ct-tr.md
 cleaneye-job.md
-cliclavoro-it.md
 computrabajo.md
 cscsomaliland.md
 cv-lv.md
@@ -53,7 +51,6 @@ gowork-pl.md
 grafton-cz.md
 grafton-sk.md
 green-japan.md
-helplavoro.md
 hh.md
 hirefromsyria.md
 hiringroom.md
@@ -62,7 +59,6 @@ hrmanager.md
 ictjob-lu.md
 inep-mz.md
 infoempleo.md
-infojobs-it.md
 iraq-hosts.md
 ish-mehnat-uz.md
 isinolsun.md
@@ -98,7 +94,6 @@ kazibongo.md
 kenjo.md
 kor-tj.md
 lakodoposla.md
-lavoroperte-it.md
 leboncoin-fr.md
 linkedin.md
 lmis-mol-jo.md
@@ -117,7 +112,6 @@ nea-gov-kh.md
 neo-gov-lb.md
 ngcareers.md
 njoyn.md
-openjobmetis.md
 oraclecloud.md
 paperpk.md
 persmind.md
@@ -144,7 +138,6 @@ senego.md
 servicios-regionales-es-2.md
 servicios-regionales-es.md
 shoghl-mcls.md
-siisl-it.md
 skywalker-gr.md
 smartjob-th.md
 somon-tj.md
