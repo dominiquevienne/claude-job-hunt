@@ -5,6 +5,7 @@
 <!-- hosts: www.pracuj.pl, pracuj.pl -->
 <!-- script: none -->
 <!-- countries: PL -->
+<!-- terms-read: personal-use · https://grupapracuj.pl/file/fc438d2b-fd43-4a47-abb1-0fc5039532b3 · 2026-12-13 -->
 <!-- content: measured · **46 267 grouped postings — the pager closes at page 926 (925 × 50 + 17 on the last page, re-read), equal to the page's own `groupedOffersTotalCount: 46267`**; the same page states `offersTotalCount: 59534` (a grouped posting counted once per location) and, in its heading, «78 403 oferty pracy» = 59 534 + `jobCenterOffersCount: 18869` — three figures, three questions, none corrected into another; read from a connected browser tab (`fetch('/praca?pn=N')`, 16:21–16:22 UTC), the declared client answering 403 with a 5 696-byte «Just a moment...» whose md5 moves · 2026-09-13 -->
 <!-- witness: the pager closing under the reader — page 925 carries 50 group ids, 926 carries 17, 927 and 928 carry 0 — and the arithmetic lands on the page's `groupedOffersTotalCount` to the unit; the heading's «78 403» is the sum of two other keys on the same page, checked by addition · 2026-09-13 -->
 <!-- route: browser · 46267 · 2026-09-13 -->
@@ -91,3 +92,9 @@ one to try by HTTP first, since the challenge may not sit on it).
   listing does not page; a second product of the group, not read.
 - **How often `baseSalary` is published** — null on one; the listing has
   `salaryDisplayText` per group, empty on the one read.
+
+## What the terms of use say
+
+Read on 2026-12-13 by `bin/fetch-body.py` (the PDF «Podróże przez Pracuj.pl – nasze usługi. Regulamin», in force from 22.09.2026, that the footer's «Regulamin» page links), in Polish: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+§ 5.4 d: the user may not «kopiować, modyfikować, rozpowszechniać, transmitować lub wykorzystywać jakichkolwiek utworów i baz danych dostępnych w naszym serwisie» except within permitted use («dozwolonego użytku», for example to use the service). The publisher keeps the right to restrict access to detect «ruchu automatycznego» (automated traffic); that is a right of the publisher, not a prohibition. No robot is named in a prohibition. **The reading applied:** a clause on copying that names no robot is read at its narrowest.

@@ -8,7 +8,6 @@ afgjobs.md
 africajobboard.md
 alo-bg.md
 aneti.md
-anofm.md
 anpej-sn.md
 ashby.md
 bakeca.md
@@ -18,7 +17,6 @@ bdjobs.md
 bebee.md
 beetween.md
 belize-employment-services.md
-bestjobs-md.md
 bestjobs-mg.md
 bestzambiajobs.md
 biznetwork.md
@@ -43,9 +41,7 @@ dominicavacancies.md
 duapune.md
 dvinci.md
 e-work-am.md
-editus-lu.md
 ejob-mn.md
-ejobs-ro.md
 empleate-ve.md
 empleo-gob-mx.md
 empleospanama.md
@@ -81,7 +77,6 @@ iraq-hosts.md
 ish-mehnat-uz.md
 isinolsun.md
 jadarat.md
-jobeo-ch.md
 jobfluent.md
 jobinja.md
 joblab-by.md
@@ -135,9 +130,7 @@ nea-gov-kh.md
 neo-gov-lb.md
 ngcareers.md
 njoyn.md
-njuskalo.md
 occ-mx.md
-oglasnik-hr.md
 openjobmetis.md
 oraclecloud.md
 paperpk.md
@@ -149,7 +142,6 @@ pracasme.md
 pracazarohom.md
 pracecz.md
 pracezarohem.md
-pracuj.md
 profesia-cz.md
 profesia.md
 profession.md
@@ -196,7 +188,6 @@ verangola.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 webcruiter.md
-werk-nl.md
 werkzoeken.md
 workday.md
 workforce-australia.md

@@ -17,3 +17,7 @@
 This tab showed one. A later dated re-read may differ.
 
 **Never:** any attempt past the challenge, sign-in, the CV.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: a browser tab showed a Cloudflare challenge («Un instant…») on the home page, and our client got 403 on `robots.txt` and the home page; stopped there without clicking. Not read is not forbidden.

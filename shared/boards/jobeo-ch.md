@@ -5,6 +5,7 @@
 <!-- hosts: www.jobeo.ch -->
 <!-- script: none -->
 <!-- countries: CH -->
+<!-- terms-read: no-clause · https://www.jobeo.ch/conditions-generales-utilisation · 2026-12-13 -->
 <!-- content: measured · the board declares 1 130 advertisements and exactly 20 are reachable by any route its `robots.txt` permits — every query parameter tried returns the identical first twenty, and pagination lives behind `/jobsearch/api/`, which is disallowed · 2026-09-08 -->
 <!-- witness: served by the site — `"total":1130` in the listing's own payload, present and identical on `/jobs` and on `/jobs?page=2` · 2026-09-08 -->
 
@@ -125,3 +126,9 @@ not a browser.** The 20 reachable advertisements were read by the plugin's
 own client on paths the rules permit; the pilot's Atlas counted `jobeo-ch`
 among six hand-listed browser routes, and it never was one. *Whether it is a
 coverage at all is the 20-of-1 130 question the card already states.*
+
+## What the terms of use say
+
+Read on 2026-12-13 by `bin/fetch-body.py`, in French: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Conditions générales» of JOBEO SA (in force from 30.03.2014): they govern the publishing customers (import of their adverts, subscriptions, payment). No robot, no rule on reading or copying the adverts is named.
