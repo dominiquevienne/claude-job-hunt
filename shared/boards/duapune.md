@@ -71,3 +71,6 @@ the ad page for the text. No script: the declared client gets the
 provider's 25-byte 403 (#404). GjejPunë24, the other Albanian board, is
 `route: none`; Duapune is the country's board from a tab.
 
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: «Kushtet e Përdorimit» (<https://duapune.com/terms-of-use>) names no robot, but says the forbidden uses and technical use are set in a separate regime, «Përdorimet e ndaluara të Platformës», that the page does not link; only one attempt is made. Not read is not forbidden.

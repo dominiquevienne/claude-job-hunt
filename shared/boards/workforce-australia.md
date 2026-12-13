@@ -14,3 +14,7 @@ issue #1846.** `bin/fetch-body.py` read the rules and recorded the refusal witho
 anything else (`kind: rules-refusal`, `rule_kind: host-closed`). Nothing is declared closed
 by us: the host's own file says it. The file sets no `Crawl-delay`. Australia is read meanwhile by `careerone.py`,
 `adzuna.py` and `caglobalint.py`.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: its `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.

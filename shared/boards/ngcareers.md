@@ -22,3 +22,7 @@ _robots.allowed('ngcareers.com', '/')   open, certain False
 GET https://ngcareers.com/   301 → https://www.jobberman.com/   (curl)
 GET https://ngcareers.com/   200 ×2 after the redirect — Jobberman Nigeria's front
 ```
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `ngcareers.com` redirects to `www.jobberman.com`, a host paused on this project's list for its own terms (§ 22, robots and screen scraping, see `jobberman.md`), so the redirected page was not read. Not read is not forbidden.

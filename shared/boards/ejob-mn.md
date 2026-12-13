@@ -17,3 +17,7 @@ address. The App Store lists the app as «ejob.mn» (id 1663419445).
 **`ejob.mn` does not resolve.** No `www.` or other variant was composed. **What stays open:**
 the address from an official page of the ministry or of its General Office for Labour and
 Welfare Services, then a measure; whether the platform exists only as an app is not known.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the name does not resolve. Not read is not forbidden.

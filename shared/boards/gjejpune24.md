@@ -5,6 +5,7 @@
 <!-- hosts: gjejpune24.com, www.gjejpune24.com -->
 <!-- script: none -->
 <!-- countries: AL -->
+<!-- terms-read: no-clause · https://gjejpune24.com/sq/agb · 2026-12-13 -->
 <!-- content: indeterminate · the tab is served (no challenge) and the page never fills: `/pune` (the card's path) is a Next.js «404: This page could not be found», `/` redirects to `/sq` titled «Punë në Evropë – gjej-pune.com» and renders skeleton placeholders with **zero characters of text after nine seconds and no data call** — not a listing, not an empty listing, a shell; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: none — nothing on the page states anything; the title names another brand (gjej-pune.com, «jobs in Europe») · 2026-09-13 -->
 <!-- route: none · the page renders a skeleton and never fills — zero text, no data request, after nine seconds in a tab; the site's own title says «Punë në Evropë – gjej-pune.com», another brand · 2026-09-13 -->
@@ -76,3 +77,10 @@ that fills.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Same 1 836-byte managed block and same 25-byte refusal** as `duapune.com` (lot 1) and the AfricaWork hosts (#233 lists it under «another managed block naming ClaudeBot») — **one read of this host, dated, not a verdict copied from a sibling**: the third Albanian host of the list, `albaniajobs.al`, answers 200 in the same minute.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page is nearly empty without a browser): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Kushtet e Përgjithshme të Përdorimit» (general terms of use), 9 544 characters, in Albanian: operator, premium
+subscriptions and their renewal. No robot, no rule on reading or copying the adverts is named.

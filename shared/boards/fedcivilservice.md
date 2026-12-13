@@ -5,6 +5,7 @@
 <!-- hosts: fedcivilservice.gov.ng, www.fedcivilservice.gov.ng -->
 <!-- script: none -->
 <!-- countries: NG -->
+<!-- terms-read: none-found · https://fedcivilservice.gov.ng/ · 2026-12-13 -->
 <!-- content: measured · **no vacancy on any page the site links**: `/page-vacancies` (200, 28 501 B) is a description of the Recruitment Board's mission with no listing; `/page-job_application_process` (200) says «Page currently under construction»; `/advert_tenders` answers 404; `/circulars` (200) says «This list is currently empty»; `/news` (200) carries promotion and examination notices (the latest 9 Sep 2026) as PDFs, none a recruitment; the rules request answers the site's own 404 page — an absence, certain, open; read by the declared client, 01:0x UTC · 2026-09-14 -->
 <!-- witness: none — the site states no count and lists no vacancy; the measurement is the set of pages read, each with its code and size · 2026-09-14 -->
 <!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3 => exclure. Plus disponible ») — measured: the site publishes no vacancy listing — a recruitment exercise, when the commission runs one, is announced as a news item with a PDF; there is nothing for a script to render (#404: a script that yields nothing does not count) · 2026-09-14 -->
@@ -58,3 +59,9 @@ has given it. The `route: none` line
 leads with it, dated, so the Atlas and the country page (#404: a card
 declaring `route: none` is «non faisable», excluded from the feasible
 denominator) read a decision and not a measurement. A recruitment exercise, when the commission announces one, is a news item with a PDF: the owner has excluded the board as a board, not the commission's news page.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from the commission's home page (its «Privacy Policy» link leads to `#`). Nothing was found to quote; this is not a permission.

@@ -5,6 +5,7 @@
 <!-- hosts: www.cyprusjobs.com, cyprusjobs.com -->
 <!-- script: none -->
 <!-- countries: CY -->
+<!-- terms-read: no-clause · https://www.cyprusjobs.com/en/page/terms-and-conditions · 2026-12-13 -->
 <!-- content: measured · **208 advertisements stated by the site** — «Found 208 Jobs» on `/en/listing` (the `/jobs` path redirects there), 20 advertisement links a page under `/en/listing/…`, a pager on the query string; page 1 read from a connected browser tab; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own «Found 208 Jobs» on its listing; the walk to confirm it was not made · 2026-09-13 -->
 <!-- route: browser · 208 · 2026-09-13 -->
@@ -69,3 +70,9 @@ opened.*
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Not an AfricaWork host** (#233: «another managed block naming ClaudeBot»); the sibling `www.cypruswork.com`, measured in the same minute of this lot, **answers 200 under the same managed block** — the rules file predicts nothing about the transport, which is why each host got its own dated read.
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Terms and Conditions», 6 918 characters. No robot, no rule on reading or copying the adverts and no reserved use is named.

@@ -5,6 +5,7 @@
 <!-- hosts: careerfair.nea.gov.kh, www.careerfair.nea.gov.kh -->
 <!-- script: none -->
 <!-- countries: KH -->
+<!-- terms-read: none-found · https://careerfair.nea.gov.kh/ · 2026-12-13 -->
 <!-- content: measured · **534 advertisements by the pager's arithmetic** — `/jobs` serves 30 `/jobs/detail/<id>` a page, a pager «1 2 3 … 17 18», page 18 carries 24: 17 × 30 + 24 = 534 (pages 1, 2 and 18 read from a connected browser tab, 0 shared between 1 and 2); the site states no total; the National Employment Agency's career-fair board, beside `nea.gov.kh`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the pager's last page — 24 on page 18 against 30 on the others closes the arithmetic at 534; no figure is stated by the site · 2026-09-13 -->
 <!-- route: browser · 534 · 2026-09-13 -->
@@ -72,3 +73,9 @@ the pager closes at 534» → an advertisement page (not opened) → close.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **The NEA's career-fair host**, sibling of `www.nea.gov.kh` — the same 25-byte refusal one second apart. *Whether it publishes vacancies of its own or mirrors the portal is not established: nothing was served.*
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 500 to our client): the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

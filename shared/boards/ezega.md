@@ -5,6 +5,7 @@
 <!-- hosts: www.ezega.com, ezega.com -->
 <!-- script: none -->
 <!-- countries: ET -->
+<!-- terms-read: none-found · https://www.ezega.com/ · 2026-12-13 -->
 <!-- content: measured · **1 advertisement served** — the «Featured Jobs» strip on `/jobs/AllPostedJobs` carries one (Sales Engineer, KAMUR MODERN LIVING, Addis Ababa, Sep 08 2026) and the «Latest Jobs» list answers «No Active Jobs available for the selected criteria»; read from a connected browser tab; the site states no count; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own sentence «No Active Jobs available for the selected criteria» under its latest-jobs table, beside one featured row — a zero the site states, not one a reader produced · 2026-09-13 -->
 <!-- route: browser · 1 · 2026-09-13 -->
@@ -76,3 +77,9 @@ day the latest-jobs table is not empty.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **Not an AfricaWork host** (#233: «another managed block naming ClaudeBot»); its refusal is the same 25-byte provider default — **the body says who fronts the site, not who runs it.** The second Ethiopian host of the list, `www.ethiopiawork.com`, answers the same bytes two seconds later: one read each, dated.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page. Nothing was found to quote; this is not a permission.

@@ -20,3 +20,7 @@ _robots.allowed('jobshq.com.sl', '/')   open, certain False (the rules file coul
 dig @1.1.1.1 jobshq.com.sl   NXDOMAIN      dig @8.8.8.8 jobshq.com.sl   NXDOMAIN
 GET https://jobshq.com.sl/   the name does not resolve ×2
 ```
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the name does not resolve. Not read is not forbidden.

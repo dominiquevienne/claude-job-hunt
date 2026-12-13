@@ -5,6 +5,7 @@
 <!-- hosts: www.sudancareers.com, sudancareers.com -->
 <!-- script: none -->
 <!-- countries: SD -->
+<!-- terms-read: no-clause · https://www.sudancareers.com/terms-conditions-use · 2026-12-13 -->
 <!-- content: measured · **28 distinct advertisement addresses** over `/job-vacancies-search-sudan?page=0…` (25 + 3; the next page empty), read from a connected browser tab, **against «28 Job ads found» stated by the page — equal**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; no challenge met by the tab on the 13th where the declared client met one on the 11th; the rules as on the 11th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «28 Job ads found», read on every page and printed beside the distinct count («28 emitted, site states 28 — equal»); the declared client's challenge («Attention Required!», 5 515 B, md5 moving) on `/` on the 11th · 2026-09-13 -->
 <!-- route: browser · 28 · 2026-09-13 -->
@@ -59,3 +60,10 @@ tab: fetch /job-vacancies-search-sudan?page=0,1,2     25 · 3 · 0  →  **28 di
 ```
 
 **The procedure is `ghanajob.md`'s six steps** — guard on the exact listing path first (`*` open, certain), one tab, `fetch('?page=0,1,2…')` 1.5 s apart until a page carries no card, the site's own count read on every page and printed beside the distinct count. The challenge this card recorded on the 11th was for the declared client; the tab was served on its first request. *Whether the challenge is for the client alone or intermittent is not decided by two days; both are recorded.* The smallest AfricaWork inventory read so far — a country at war, 28 advertisements.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Terms & Conditions of Use», 22 992 characters. No robot is named; the ban on copying or reproducing binds recruiters, and
+concerns the CVs they receive.

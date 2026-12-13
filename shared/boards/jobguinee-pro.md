@@ -5,6 +5,7 @@
 <!-- hosts: www.jobguinee-pro.com, jobguinee-pro.com -->
 <!-- script: none -->
 <!-- countries: GN -->
+<!-- terms-read: no-clause · https://www.jobguinee-pro.com/terms-of-service · 2026-12-13 -->
 <!-- content: indeterminate · 1 host, rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the root and a listing path answer HTTP 403 to that client on 2 fetches each: 25 bytes, md5 `9ccabba20b9f` all four times — the static provider default (`Your request was blocked.`), the same bytes as `www.jobstore.com` and `www.hays.fr`; nothing of the site was read · 2026-09-12 10:55 UTC -->
 <!-- witness: the site's own «493 offres d'emploi disponibles en Guinée» and «Affichage de 1–20 sur 493 offres» on `/jobs`, read from a connected tab (no challenge, 2026-09-14 10:59–11:02 UTC); the home's category counts («42 offres», «15 offres» …); 20 cards a page, the pager a client control (no `?page=` address); nothing is served to the declared client (403, 25 B, the provider default) · 2026-09-14 -->
 <!-- route: browser · 493 · 2026-09-14 -->
@@ -85,3 +86,9 @@ No script: the declared client gets the provider's 25-byte 403 (#404).
 Guinea's other board, EmploiGuinée, is `route: browser · 57` the same
 day.
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Conditions d'utilisation», 9 238 characters. No robot, no rule on reading or copying the adverts is named; the mentions of
+artificial intelligence describe the site's own tools.

@@ -18,3 +18,7 @@ The challenge is a **200** carrying Incapsula's script, the same 212 bytes twice
 antirobot aimed at the client. **It is recorded, never defeated.** Whether a tab is served
 (bound 0) has not been measured; that is a later slot, one tab. Until then Albania is read
 by `albaniajobs.py`, `punajuaj.py` (#1853) and EURES.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page holds 11 characters without a browser, and the tab showed an empty page. Not read is not forbidden.
