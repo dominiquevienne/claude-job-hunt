@@ -35,3 +35,7 @@ client.** The browser control (other cipher suites) remains the one that
 could distinguish «TLS broken for everyone» from «TLS broken for this
 client» — not done in this control. Not «closed»: #745 stays `blocked` with
 this date; next control 2026-09-28.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: no answer from the host: `robots.txt` and the home page both failed in the TLS handshake (`URLError`, `[SSL] unknown error`) at 10:50:59Z; nothing was bypassed. Not read is not forbidden; it goes to the failure review of 2026-12-16.

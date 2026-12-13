@@ -5,6 +5,7 @@
 <!-- hosts: www.bakeca.it, bakeca.it -->
 <!-- script: none -->
 <!-- countries: IT -->
+<!-- terms-read: personal-use · https://www.bakeca.it/info/termini/ · 2026-12-13 -->
 <!-- content: measured · **the section is `/annunci/offerte-di-lavoro/`, not `/offerte-lavoro/`** — that path, measured on 2026-10-06, serves the HOME page in a tab. A connected tab, 2026-12-08 13:06:47Z, was served the section directly — no interstitial — titled «Offerte di Lavoro in Italia…», stating **«62.126 annunci»**, 25 adverts on the page under `/dettaglio/<category>/…`, no JSON-LD `JobPosting`. The declared client: HTTP 403, 15 452 B, on the same section the same minute (13:09Z) · 2026-12-08 -->
 <!-- witness: the section's own «62.126 annunci», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
 <!-- route: browser · 62126 · 2026-12-08 -->
@@ -29,3 +30,9 @@ omission.**
 ## Tab measurement, 2026-12-08
 
 Lot du pilote du 08.12 (cd), règle d'`ab` : un onglet connecté, `navigate` seul, sans rechargement, interstitiel, widget ni case cochée — page servie = borne 0 et la route navigateur compte ; « Un instant… » / Turnstile = borne 2, onglet abandonné. Garde prise sur l'URL exacte (`allowed()` True) dans un appel distinct, avant l'onglet. The list lives at `/annunci/offerte-di-lavoro/` (the «Lavoro» link of the home page); `/offerte-lavoro/`, the path of 2026-10-06, renders the home page. The section was served without a challenge at 13:06:47Z: **«62.126 annunci»**, 25 adverts a page. The HTTP client still gets 403 there (15 452 B, 13:09Z), so the browser route is the one that counts. No adapter.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (our client gets 403 on the home page): the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in Italian too) were searched, then their paragraphs read.
+
+«Termini e condizioni d'uso», § 4 «Diritti riservati»: «è, pertanto, vietata la riproduzione e/o l'utilizzazione, integrale o parziale, a titolo gratuito od oneroso, di qualsivoglia risorsa del sito» (reproducing or using any resource of the site is forbidden); users also undertake not to reproduce or distribute copyright material without the right to. No robot is named. **The reading applied:** a clause on copying that names no robot is read at its narrowest; one person reading adverts for their own use reproduces nothing.

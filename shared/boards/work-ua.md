@@ -5,6 +5,7 @@
 <!-- hosts: www.work.ua, work.ua -->
 <!-- script: none -->
 <!-- countries: UA -->
+<!-- terms-read: no-clause · https://www.work.ua/about-us/conditions/ · 2026-12-13 -->
 <!-- content: measured · **a real tab, 2026-12-10: 77332 ids were the sitemap's on 2026-12-08; the pages now display. `/jobs/` at 07:23:10 UTC, no challenge shown, title «87 000 вакансій в Україні»; `/jobs-remote/` at 07:25:24 UTC, «4 198 актуальних вакансій», 15 advert ids on page 1 and 15 on page 2 through its own pager (to page 300), none in common.** The tab of 2026-12-08 had met the challenge; whether a clearance kept by the browser explains the difference is not established · 2026-12-10 -->
 <!-- content: indeterminate · **re-checked 2026-12-09 (level 6), one read: `https://www.work.ua/` 403, 11 967 B, md5 6aca476d0342, Cloudflare's JavaScript challenge (`_cf_chl_opt`), 21:09:42Z; rules read, `/` and `/jobs/` allowed. No tab (bound 2: the tab of 2026-12-08 met the challenge). The 77332 vacancy ids of the declared sitemaps, read on 2026-12-08, were not re-read: the route is the Q40 question** · 2026-12-09 -->
 <!-- content: indeterminate · **77332 distinct vacancies `/jobs/<id>/` listed by the declared `sitemap_index.xml` → `export/google-maps/sitemap_ua_v1…v4.xml` (25 000 + 25 000 + 25 000 + 2 332), read by `bin/fetch-body.py`, 2026-12-08 12:53:02–12:53:34 UTC, 200 each, no challenge; lastmod 2026-11 for 25 330 and 2026-12 for 52 001. A real browser tab got the challenge itself on `/` at 12:52:40Z («Un instant…», 403): bound 2, nothing read there** · 2026-12-08 -->
@@ -70,3 +71,9 @@ The owner answered Q40 on 2026-12-10 («40: oui»): when our client is challenge
 challenge, stop: that happened on 2026-12-08.
 
 *The 87 000 is the site's title, not our count.*
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the declared client gets a Cloudflare challenge), in Ukrainian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Правила та умови використання сервісу» (rules and terms of use), Work Ukraine LLC: the user's duties concern what they publish (truthful adverts, one account per employer, no discrimination). No robot, no rule on reading or copying the adverts is named.

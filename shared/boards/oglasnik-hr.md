@@ -5,6 +5,7 @@
 <!-- hosts: oglasnik.hr, www.oglasnik.hr -->
 <!-- script: none -->
 <!-- countries: HR -->
+<!-- terms-read: personal-use · https://oglasnik.hr/info/uvjeti-koristenja · 2026-12-13 -->
 <!-- content: measured · **«Prikazujemo 36 od 36» stated by `https://oglasnik.hr/ponuda-poslova` in a real browser tab, 12:10:40–12:11:20 UTC — the document answered 200 itself (`navigate`, 0 redirect), no interstitial and no widget; 36 adverts `/ponuda-poslova/<slug>-oglas-<n>`, one page. The declared client still gets 403 «Just a moment...» twice at 12:11:42Z (5 531 / 5 533 B, md5 moving)** · 2026-12-08 -->
 <!-- content: indeterminate · **`http://www.oglasnik.hr/ponuda-poslova` (the address EURES gives) redirects to `https://oglasnik.hr/ponuda-poslova`, 403 ×2 (5 532 / 5 533 B, md5 moving, `server: cloudflare`), «Just a moment...» — a JavaScript challenge. The 377-byte rules file opens the path to `*`, certain** · 2026-12-07 -->
 <!-- witness: the list's own «Prikazujemo 36 od 36» · 2026-12-08 -->
@@ -53,3 +54,9 @@ GET http://www.oglasnik.hr/ponuda-poslova           403 ×2 via oglasnik.hr «Ju
 ```
 
 A challenge is consigned, never defeated (borne 2); a tab next.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (our client gets a Cloudflare challenge on the home page), in Croatian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Uvjeti korištenja» (terms of use): the publisher will bar users who «kopiraju sadržaje objavljene na Web stranicama te ih objavljuju na drugom mediju oglašavanja ili koriste u komercijalne svrhe» (copy the content and publish it in another advertising medium or use it commercially); article 11 forbids copying the content in whole or in part without written approval. No robot is named. **The reading applied:** a clause on copying that names no robot is read at its narrowest.

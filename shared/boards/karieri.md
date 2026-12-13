@@ -5,6 +5,8 @@
 <!-- hosts: www.karieri.bg, karieri.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- terms-read: forbids-automation · https://www.economedia.bg/show.php?guid=550170&lang=bg · 2026-12-13 -->
+<!-- terms: forbids-automation · Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training · 2026-12-13 -->
 <!-- content: measured · **10 adverts `/job/<id>_<slug>` on `https://www.karieri.bg/jobs` in a real browser tab, 12:49:30–12:51:30 UTC — the document answered 200 itself (`navigate`, 0 redirect), no interstitial and no widget; the page states no count and has no pager. The declared job sitemap (`sitemap_jobpositions.xml` → `sitemap_jobpositions_0.xml.gz`, lastmod 2026-11-26) lists 11: 8 in common, 2 newer only on the list (5231, 5233), 3 only in the sitemap (5224–5226)** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://www.karieri.bg/` 403 ×2 (5 481 / 5 484 B, md5 moving, `server: cloudflare`), «Just a moment...»; `/robots.txt` 200 (1 316 B), `*` open on `/`, three sitemaps declared — `sitemap_jobpositions.xml` answers 403 (5 580 B), the same challenge** · 2026-12-07 -->
 <!-- witness: the declared job sitemap — 11 entries, 8 shared with the 10 listed · 2026-12-08 -->
@@ -64,3 +66,17 @@ GET https://www.karieri.bg/sitemap_jobpositions.xml   403
 ```
 
 A tab next — never a solver.
+
+## Refused in writing by the publisher
+
+> «Всяко автоматизирано извличане, индексиране, сканиране, сваляне или анализиране на текст, данни, изображения или друго съдържание от Сайтовете и Приложенията на Икономедиа без изричното писмено съгласие е строго забранено. Забраната обхваща използването на каквито и да било автоматизирани системи, софтуер, роботи (bots), паяци (spiders), скриптове (scripts), "scrapers" или "crawlers".»
+
+<https://www.economedia.bg/show.php?guid=550170&lang=bg>, read 2026-12-13 in a tab, § 5 «Защита срещу автоматизирано анализиране и обучение на ИИ». Karieri.bg's own terms (<https://www.karieri.bg/terms>, read the same day) say that they form ONE contract with «Общите условия за ползване на сайтовете на Икономедиа», so this clause binds the board.
+
+In English: any automated extraction, indexing, scanning, downloading or analysis of text, data, images or other content from Economedia's sites without express written consent is strictly forbidden; the ban covers any automated system, software, robots (bots), spiders, scripts, scrapers or crawlers. The same section forbids using the content to train AI.
+
+§ 6 announces technical blocking and a claim for all damages, and names no sum. The rules file names no AI agent as allowed (it refuses GPTBot, ChatGPT-User, CCBot and others), so nothing more permissive stands against the clause (Q52).
+
+**Off by default** (owner, 2026-12-10, Q46). A tab that Claude drives is automation too. Until the user writes `boards.karieri.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no request and no tab go to this board, and the scan report names it as not read,
+with the clause. With the line it is read in the user's name. The refusal stands either way.

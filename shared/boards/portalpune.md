@@ -5,6 +5,7 @@
 <!-- hosts: portalpune.com -->
 <!-- script: none -->
 <!-- countries: XK -->
+<!-- terms-read: personal-use · https://portalpune.com/terms-and-conditions · 2026-12-13 -->
 <!-- witness: the site's own «192 konkurse aktive» on `/jobs`, read from a connected tab (no challenge shown, 2026-09-14 10:37 UTC) — 192 distinct `/jobs/<id>-<slug>` on the one page, equal; the home's «408 Vende të lira pune» is positions and «36.361 Konkurse të publikuara» lifetime, neither this count; nothing is served to the declared client (the Cloudflare challenge, never defeated) · 2026-09-14 -->
 <!-- route: browser · 192 · 2026-09-14 -->
 **In the #222 candidate list from the Kosovo country page as a «403
@@ -76,3 +77,8 @@ different on each. What a session does from a tab: `/jobs`, the id from
 `/jobs/<id>-<slug>`, the card, the ad page for the text. No script: the
 declared client is challenged (#404).
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the declared client gets a Cloudflare challenge), in Albanian: the words for robots, bots, spiders, extraction, mining, copying, penalties and artificial intelligence (in the page's language too) were searched, then their paragraphs read.
+
+«Kushtet e përdorimit» (terms of use): Portal Pune keeps the copyright on what it publishes, and «Ndalohet përdorimi i punës së Portal Pune për përfitime nga palët e treta pa pëlqimin me shkrim nga menaxhmenti» (using Portal Pune's work for the benefit of third parties without written consent is forbidden). No robot is named. **The reading applied:** one person reading adverts for their own job search benefits no third party.

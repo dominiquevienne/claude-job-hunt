@@ -1467,6 +1467,10 @@ address and its date are on the card):
 | `infojobs-br.md` | candidates' legal notice: «Robot/Crawler» |
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
+| `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
+| `helloworld-rs.md` | any automated use of the system |
+| `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
+| `bestjobs-md.md` | § 3: scraping, the terms of bestjobs.eu |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

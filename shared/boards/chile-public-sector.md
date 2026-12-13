@@ -3,6 +3,7 @@
 <!-- verified: 2026-12-09 -->
 <!-- hosts: sence.gob.cl, www.trabajaenelestado.cl, www.practicasparachile.cl, directoresparachile.cl, adp.serviciocivil.cl, www.empleospublicos.cl -->
 <!-- countries: CL -->
+<!-- terms-read: none-found · https://sence.gob.cl/ · 2026-12-13 -->
 <!-- content: measured · **re-measured 2026-12-09 (level 6), guards before 20:51:49 UTC: `adp.serviciocivil.cl` still `Disallow: /` (host closed, read); `directoresparachile.cl` and `www.empleospublicos.cl` no longer serve their `Disallow: /` — robots.txt answers 403 (`no-rules-403`, an absence of rules under #283), and `/` answers our client nginx's default 403 (118 B, md5 bad2e8579dcd, ×2 each). In a tab: Directores para Chile is served, 81 open calls (its own card, `directoresparachile.md`, browser route); Empleos Públicos is served, «280 Convocatorias — Mostrando 12 de 280» on its home page (tab closed before 20:52:56 UTC), no route declared; `www.practicasparachile.cl` 200 ×2 (16 112 B, md5 0050a75ac2e6 identical; internships, never mixed); `sence.gob.cl` rules read, allowed** · 2026-12-09 -->
 <!-- witness: Empleos Públicos' own «Mostrando 12 de 280 resultados disponibles» beside its «280 Convocatorias», read once in a tab; Directores para Chile's witness is on its own card · 2026-12-09 -->
 
@@ -163,3 +164,17 @@ The guards were read before 20:51:49 UTC.
   which are never mixed with adverts.
 - `sence.gob.cl`: its rules were read and the path is allowed. It is still not a board.
 
+## Terms of use, host by host
+
+Searched on 2026-12-13 between 10:59:40 and 11:00:07Z (#2273), one attempt per host. **No host of this card links terms of use from its home page.**
+
+| host | what was read |
+| :-- | :-- |
+| `sence.gob.cl` | home 200: links only «Política de privacidad»; no terms |
+| `www.trabajaenelestado.cl` | home 200: no terms, no legal link; `robots.txt` answered 403, an absence of rules (#283) |
+| `www.practicasparachile.cl` | home 200: «Condiciones de Uso» and «Políticas de Privacidad» link to `#`, no address; `/robots.txt` serves the home page itself |
+| `directoresparachile.cl` | **not read**: 403 on `robots.txt` and on the home page — see its own card |
+| `www.empleospublicos.cl` | **not read**: 403 on `robots.txt` and on the home page — see its own card |
+| `adp.serviciocivil.cl` | **not read**: no answer |
+
+The result `none-found` holds for the three hosts read. The three others go to the failure review of 2026-12-16; not read is not forbidden.

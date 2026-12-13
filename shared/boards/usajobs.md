@@ -28,3 +28,7 @@ and there was no sign-in.
 
 **Never:** `/Search/ExecuteSearch` by script, any `RequestVerificationToken`, sign-in or `/applicant/…`,
 an advert page.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page links «Terms and conditions» on `usajobshelp.opm.gov`, which answered HTTP 403 (5 638 bytes, not saved) at 11:00:28Z. Not read is not forbidden; it goes to the failure review of 2026-12-16.
