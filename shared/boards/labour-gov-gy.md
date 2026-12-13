@@ -5,6 +5,7 @@
 <!-- hosts: labour.gov.gy, www.labour.gov.gy -->
 <!-- script: none -->
 <!-- countries: GY -->
+<!-- terms-read: none-found · https://labour.gov.gy/ · 2026-12-13 -->
 <!-- content: out-of-domain · **the ministry's WordPress is served to the declared client on 2026-09-21 — `/` 200 ×2 (06:32:49 UTC, 208–211 KB; the provider refusal of 2026-09-12 gone), `/jobs-bank/` 200 ×2 (06:33:09, 06:33:10 UTC; 128 760 B) — and lists nothing itself: the «Jobs Bank» page is a text about the National Job Bank whose one outbound link is `https://jobs.gov.gy/`, the board (measured the same minute, card `jobs-gov-gy.md`); rules read, `*` open, `ClaudeBot` still named and refused, no Crawl-delay; nothing to enumerate on this host** · 2026-09-21 -->
 <!-- content-2026-09-12: indeterminate · 1 host, rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the root and a listing path answer HTTP 403 to that client on 2 fetches each: 25 bytes, md5 `9ccabba20b9f` all four times — the static provider default (`Your request was blocked.`), the same bytes as `www.jobstore.com` and `www.hays.fr`; nothing of the site was read · 2026-09-12 11:56 UTC -->
 <!-- witness: the page text and its one outbound link — the board is another host, `jobs.gov.gy`, measured on its own card; nothing to enumerate here · 2026-09-21 -->
@@ -94,3 +95,7 @@ shape as Barbados (`labour-gov-bb.md` → `barbadosjobregister.gov.bb`):
 `jobs.gov.gy`, served, «187 Jobs Found» — is measured on `jobs-gov-gy.md`,
 and #314 (the ministry's offers, if it publishes any) is lifted from
 `blocked` on that reading: it does, on that host.
+
+## Terms of use
+
+Searched on 2026-12-13 at 10:59:37Z (#2273): the home page of `labour.gov.gy` (200, 211 232 bytes) links no terms of use, no legal notice and no privacy page; its only «policies» link is the co-operatives law page. `robots.txt` is Cloudflare's managed file with content signals. Nothing was found to quote; this is not a permission.

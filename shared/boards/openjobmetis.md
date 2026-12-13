@@ -5,6 +5,7 @@
 <!-- hosts: openjobmetis.it, www.openjobmetis.it -->
 <!-- script: none -->
 <!-- countries: IT -->
+<!-- terms-read: none-found · https://www.openjobmetis.it/it · 2026-12-13 -->
 <!-- content: measured · **a connected tab, 2026-12-08, was served `/robots.txt` (13:46:35Z, the stock Drupal file: `*` refuses `/search/`, `/node/*`, `/admin/`, the user paths; `Sitemap: /sitemap.xml`), `/it` (13:46:41Z) and `/it/candidati/offerte-di-lavoro` (13:47:04Z) directly — no interstitial.** The list states **«1717 offerte di lavoro trovate»**, 30 adverts on the page under `/it/candidati/offerte-di-lavoro/<slug>-<id>`; no JSON-LD `JobPosting`. The declared client got an Incapsula page (200, 212 B) the same morning (01:02Z, #1080) · 2026-12-08 -->
 <!-- witness: the list's own «1717 offerte di lavoro trovate», read once in a tab — a statement of the board, not our count · 2026-12-08 -->
 <!-- route: browser · 1717 · 2026-12-08 -->
@@ -67,3 +68,7 @@ file of this repository.
 ## Tab measurement, 2026-12-08
 
 Pilot's batch of 08.12 (cd), `ab`'s rule: a connected tab, `navigate` only, with no reload, interstitial, widget or ticked box. A page served = limit 0, and the browser route counts. «Just a moment» / Turnstile / captcha = limit 2, tab abandoned. The guard was taken on the exact URL before the tab, and where the client could not read the rules, they were READ IN THE TAB first. The rules were read in the tab (the stock Drupal file, nothing on `/it/candidati/`). The list was served without a challenge: **1717 offerte**, 30 a page. The HTTP client is still challenged (#1080), so there is no adapter; the browser route counts.
+
+## What the terms of use say
+
+Read on 2026-12-13 in a tab: the home page links no terms of use; its footer gives only the privacy policy.

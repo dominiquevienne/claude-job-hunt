@@ -19,3 +19,7 @@ A third-party guide names this address; no official page naming it was read.
 **Ticket:** #2093 (adapter, blocked). Re-read on 2026-12-16.
 
 **Never:** a sign-in, a proxy, anything that gets round the block.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed a Cloudflare challenge; nothing was clicked. Not read is not forbidden.

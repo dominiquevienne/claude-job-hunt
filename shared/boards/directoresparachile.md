@@ -30,3 +30,7 @@ one of five portals in `chile-public-sector.md` on 2026-09-03. Its `robots.txt` 
 DOM only. No call is opened, and the «Postule aquí» links are never followed.
 
 **Never:** the sign-in («Iniciar Sesión») and account pages, the applications, any finished call.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: `robots.txt` and the home page both answered HTTP 403 (118 bytes, not saved) at 10:59:40Z, so the page that would link the terms was not opened. Not read is not forbidden; it goes to the failure review of 2026-12-16.

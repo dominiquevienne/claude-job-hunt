@@ -38,3 +38,7 @@ WebForms, the list page and the `offerdetails.aspx` ad, two tenants.
 
 Endalia's own recruiting on `career.endalia.com` is a Teamtailor site —
 covered by `teamtailor.py`, not a measurement of this family.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the tenant host answered 502 Bad Gateway, to our client and in a tab alike. Not read is not forbidden.

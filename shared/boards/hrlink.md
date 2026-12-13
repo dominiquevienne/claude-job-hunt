@@ -39,3 +39,7 @@ read twice, so the list's shape can be measured; or a list endpoint on
 `ats.hrlink.pl` (a `fix=`-keyed page) found by someone who uses the
 system. Until then #473 says so and stays `blocked` (waiting for an
 event).
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the name `ats.hrlink.pl` does not resolve. Not read is not forbidden.

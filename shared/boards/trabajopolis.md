@@ -125,3 +125,6 @@ ends, the id from `/trabajo/<id>/`, the count the page prints beside the
 walk, the ad's JobPosting; closed ads («Cerradas», 37) are in the count
 and marked on the card.
 
+## The terms of use were not read again
+
+Not read again (2026-12-13, #2273), one attempt: the home page links «Términos de Uso» at `/terminos-de-uso`, which answered HTTP 403 with the 642 KB challenge page (not saved) at 11:00:28Z. The clause V.2 read on 2026-09-14 and quoted above stays the last reading; it goes to the failure review of 2026-12-16.

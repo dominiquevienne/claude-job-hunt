@@ -6,6 +6,7 @@
 <!-- script: none -->
 <!-- route: browser · 165 · 2026-12-09 -->
 <!-- countries: US -->
+<!-- terms-read: personal-use · https://myjobsny.usnlx.com/terms/ · 2026-12-13 -->
 <!-- content: measured · **SAMPLE, not the board: one tab, 2026-12-09, ended before 18:06:04 UTC, `/jobs/` (the site's own search-form action) rendered with no challenge: 15 adverts, then «MORE» clicked 10 times (the first a real click, then `click()` on the site's own button, 1.5 s pause) — 15 → 30 → … → 165 distinct `/<city-st>/<slug>/<GUID>/job/` out of the «214,263 Jobs» the page states; the site's selection, never the whole board** · 2026-12-09 -->
 <!-- witness: the board's own «214,263 Jobs» on `/jobs/` · 2026-12-09 -->
 
@@ -30,3 +31,7 @@ links on the page at the end, the city suffix reads NY 81, NJ 44, CT 25, RI 6, P
 is not a New York count. **No advert was opened.**
 
 **Never:** an advert page, the NLx API by script, any `x-origin` header, the Maps key, sign-in.
+
+## Terms of use
+
+Read on 2026-12-13 at 11:00:29Z (#2273), at the «Terms & Conditions» link of the home page: the National Labor Exchange's own terms. §&nbsp;8, «License to Use by Job Seekers Users», grants access «only for your personal use seeking employment opportunities for yourself» and a copy «solely for your personal, noncommercial use». No clause names robots, crawlers, scraping or automated means (the extended list of words, searched in full); «applicant harvesting» (§&nbsp;5) is fake job postings, an employer's offence. `robots.txt` (114 bytes) opens `/` to every agent except feeds. Result: `personal-use`.

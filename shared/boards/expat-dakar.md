@@ -5,6 +5,7 @@
 <!-- hosts: www.expat-dakar.com, expat-dakar.com -->
 <!-- script: none -->
 <!-- countries: SN -->
+<!-- terms-read: personal-use · https://www.expat-dakar.com/conditions-utilisation · 2026-12-13 -->
 <!-- witness: the site's own «327 résultats trouvés» on `/emploi`, read from a connected tab on page 1 and page 32 (no challenge shown, 2026-09-14 10:31–10:33 UTC) — ten cards a page, `?page=2 … 32` and a «Suivant »» to 33: 327 in 33 pages; the «14 Offres d'emploi» beside it is the category's sub-filter; nothing is served to the declared client (the Cloudflare challenge, never defeated) · 2026-09-14 -->
 <!-- route: browser · 327 · 2026-09-14 -->
 **In the #222 candidate list from the Senegal country page as a «403
@@ -78,3 +79,12 @@ cards                        /annonce/<slug>; the ad page not read; the page's J
 card, the ad page for the text — telephone numbers (the way to apply on a
 classifieds site) withheld. No script: the declared client is challenged
 (#404).
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the home page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Conditions et Charte d'utilisation», 20 395 characters. Users «ne pouvez pas : reproduire tout ou une partie de ce site,
+sur un autre serveur ou dans un autre lieu. redistribuer ou divulguer toute information obtenue sur ce site à un tiers».
+No robot is named. **The reading applied** (a clause on reproduction with no robot, as the pilot ruled for Nortempo and
+Cyprus Work on 2026-12-13): one person, their own search, nothing passed on.
