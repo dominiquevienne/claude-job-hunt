@@ -268,3 +268,7 @@ not a rival reading of the same board but a different object behind the same
 portal — nothing is removed from either `hosts:` line, and the two lines a
 Spanish page carries come from two cards declaring `countries: ES`, never from
 the shared host, because `bin/country-boards.py` does not read `hosts:` at all.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the «Avís Legal» that the Labora footer links is a PDF (`/documents/166000883/166315932/Avis+legal.pdf/…`); our client gets no answer from `labora.gva.es` (transport failure) and a browser tab's PDF viewer gives no text. Not read is not forbidden.
