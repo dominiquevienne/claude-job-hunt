@@ -19,3 +19,7 @@ GET https://job.cleaneye.go.kr/   URLError: timed out ×2
 ```
 
 **A timeout is neither a refusal nor a closure.** A control read is due.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

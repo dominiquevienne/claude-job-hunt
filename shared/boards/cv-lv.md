@@ -80,3 +80,7 @@ hidden)»** → close.
   it to `cover-letter`; whether that page is served to a browser is not
   established here.
 - **CV-Online's stack** (`www.cv.ee`, shipped as `cvonline.py`; `www.cvonline.lt`): the same rules shape and the same Next.js search service — **and this host refuses the client where `cv.ee` serves it, in the same minute.** The adapter accepts `--host www.cv.lv` and names this refusal; the country is declared nowhere until a transport answers.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the footer links «Lietošanas noteikumi» (<https://www.cv.lv/lv/terms>), but that page holds only the site's menus, without a browser and in a tab alike. Not read is not forbidden.

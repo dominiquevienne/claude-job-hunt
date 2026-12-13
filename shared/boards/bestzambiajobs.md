@@ -77,3 +77,7 @@ language you may not speak tells you it is not a job board.
   was never enumerated, so there is no denominator. *`iraq-hosts.md` shows what
   it takes to get one: a population the source defines mechanically, censused
   whole.*
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: in a tab the domain serves an unrelated page (a review of a Turkish streaming site): the board is no longer there. Not read is not forbidden.

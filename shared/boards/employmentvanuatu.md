@@ -20,3 +20,7 @@ GET https://employmentvanuatu.gov.vu/   timeout ×2
 
 `route: none` under the validated class: a public employment service whose
 transport fails. Its `adapter` ticket is labelled `blocked`.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

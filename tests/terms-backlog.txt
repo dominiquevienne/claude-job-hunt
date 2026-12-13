@@ -1,13 +1,11 @@
 # #2273 — cards written before 2026-12-10 that do not record whether the publisher's terms were read.
 # Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
-104-com-tw.md
 3amal.md
 accessgambia.md
 afghanjobfinder.md
 afgjobs.md
 africajobboard.md
-afriqueemplois.md
 alo-bg.md
 aneti.md
 anofm.md
@@ -30,8 +28,6 @@ bolsadetrabajo-sv.md
 bolsas-sanitarias-es.md
 bulldogjob.md
 calisma-gov-ct-tr.md
-careerfair-nea-gov-kh.md
-carierista.md
 catho.md
 chile-public-sector.md
 cleaneye-job.md
@@ -41,7 +37,6 @@ cscsomaliland.md
 cv-lv.md
 cvonline-lt.md
 cvvp-lv.md
-cyprusjobs.md
 deloglasnik.md
 dev-bg.md
 directoresparachile.md
@@ -61,13 +56,10 @@ employmentvanuatu.md
 endalia.md
 esocial-az.md
 expat-dakar.md
-ezega.md
-fedcivilservice.md
 fig-careers.md
 find-ish-kg.md
 forasna.md
 gallito.md
-gjejpune24.md
 glassdoor-fr.md
 gowork-pl.md
 grafton-cz.md
@@ -93,10 +85,8 @@ iraq-hosts.md
 ish-mehnat-uz.md
 isinolsun.md
 jadarat.md
-job-cameroun.md
 jobeo-ch.md
 jobfluent.md
-jobguinee-pro.md
 jobinja.md
 joblab-by.md
 jobline.md
@@ -126,7 +116,6 @@ jora-au.md
 jumush-kg.md
 justjoinit.md
 kariera-gr.md
-kariera-mk.md
 karieri.md
 karirhub.md
 kariyer.md
@@ -184,7 +173,6 @@ prospective.md
 puna-gov-al.md
 raadsojobs.md
 rabota-by.md
-rcsc-vacancies.md
 rikunabi-next.md
 robertwalters-es.md
 robota-ua.md
@@ -192,7 +180,6 @@ rozee.md
 rozgar.md
 sajjil.md
 scienceinlesotho.md
-seek-au.md
 senego.md
 sepe-ao.md
 service-bund.md
@@ -209,7 +196,6 @@ sparkhire.md
 springprofessional-es.md
 ss-ge.md
 successfactors.md
-sudancareers.md
 svgjobsonline.md
 taasuka.md
 talentlyft.md
@@ -221,7 +207,6 @@ townwork.md
 trabajopolis.md
 trabalhabrasil.md
 tuempleo-gt.md
-unegui.md
 usajobs.md
 usnlx-ny.md
 uzt-lt.md

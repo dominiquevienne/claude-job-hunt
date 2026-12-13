@@ -12,3 +12,7 @@
 **Measured 2026-12-08 22:27:55 UTC, third board tried for Australia; issue #1846.** The
 named group (Googlebot, Bingbot, `anthropic-ai`, GPTBot and others) is allowed everything
 but the ad and search pages; `*` gets `Disallow: /`. The file sets no `Crawl-delay`. Nothing is declared closed by us.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: its `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.

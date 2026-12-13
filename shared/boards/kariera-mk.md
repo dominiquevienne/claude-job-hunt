@@ -5,6 +5,7 @@
 <!-- hosts: kariera.mk -->
 <!-- script: none -->
 <!-- countries: MK -->
+<!-- terms-read: no-clause · https://kariera.mk/footer/9958/uslovi-za-koristenje · 2026-12-13 -->
 <!-- content: measured · **291 cards** in the exhausted front-page feed from a connected browser tab (268 «активен до» + 23 «плата од», a clean partition, 197 with an employer grouping) — 282 on 2026-09-08 by the same instrument; the site states no total, and the 391 floor (53 employer pages) is the 8th's · 2026-09-12 -->
 <!-- witness: at least 391 live advertisements, counted through the company pages rather than the feed; the archive is a different question — `sitemap.xml` holds 17 604 `/job/` URLs -->
 <!-- route: browser · 291 · 2026-09-12 -->
@@ -267,3 +268,10 @@ is what #181 asks a card to say out loud.
 there is no structured second reading available on this host either.*
 *A second Macedonian board is named in the coverage queue and is still not
 measured here.*
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Услови за користење» (terms of use), 8 474 characters, in Macedonian: rules for adverts and forbidden goods. No robot,
+no rule on reading or copying the adverts is named.

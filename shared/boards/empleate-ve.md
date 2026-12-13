@@ -74,3 +74,7 @@ that renders nothing», #404 — but it renders less than the issue promises).
 Nothing was read that could carry a recruiter; the ad page is 403 today. The
 13.09 root cards show title, employer name and place — the employer is
 public, no person's name was on a card.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed «403 Forbidden». Not read is not forbidden.

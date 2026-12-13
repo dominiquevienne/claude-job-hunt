@@ -5,6 +5,7 @@
 <!-- hosts: www.job-cameroun.com, job-cameroun.com -->
 <!-- script: none -->
 <!-- countries: CM -->
+<!-- terms-read: no-clause · https://www.job-cameroun.com/cgu · 2026-12-13 -->
 <!-- content: measured · **3 982 distinct advertisement ids** over `/offres?page=1…200` (199 × 20 + 2; page 201 empty), read from a connected browser tab 16:38–16:48 UTC, **against «3,982 offres trouvées» stated on every page — equal**; a one-based pager of 20, `/offre/<id>-<slug>` addresses, a JobPosting per advertisement (validThrough = datePosted + 30 days on the one read, employer «Recruteur privé — <town>», salary null, applications by WhatsApp in the body); **this is not AfricaWork** — the 25-byte 403 the declared client gets on `/` is the same vendor default, but the site behind it is a classifieds-style board of its own; the rules as on the 11th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «3,982 offres trouvées», read on every one of the 200 pages and printed beside the distinct count («3 982 emitted, site states 3 982 — equal»); the declared client's 25-byte 403 on `/`, the vendor default · 2026-09-13 -->
 <!-- route: browser · 3982 · 2026-09-13 -->
@@ -68,3 +69,10 @@ tab: fetch /offre/4379-…        200, 30 421 B — JobPosting: title · datePos
 ```
 
 **This card called the host AfricaWork on the 11th, from the 25-byte 403 the declared client gets — the family's vendor default.** The body behind that default is not the family's template: no `/recherche-jobs-<country>`, a one-based `?page=N` of 20, `/offre/<id>-<slug>`, categories by query string, a «Publier une offre» button and a phone number in every advertisement. **A refusal body identifies the vendor, never the site** — `bestzambiajobs.md` said it first, and this is the second host where it mattered. The procedure that fits is the plain pager walk, not `ghanajob.md`'s six steps (zero-based); the witness is the same — the page's own count beside the distinct count, equal on the day.
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«CGU», 5 018 characters. No robot, no rule on reading or copying the adverts is named; the one mention of artificial
+intelligence says the site's own self-assessment does not use any.

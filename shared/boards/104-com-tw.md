@@ -5,6 +5,7 @@
 <!-- hosts: 104.com.tw, www.104.com.tw -->
 <!-- script: none -->
 <!-- countries: TW -->
+<!-- terms-read: none-found · https://www.104.com.tw/ · 2026-12-13 -->
 <!-- witness: none — the search's own «共 1000+ 筆» is a floor, its pager «第 1 / 150 頁» the reachable bound; nothing past the challenge was read by a client · 2026-09-16 -->
 <!-- content: measured · **the declared client gets a moving-md5 challenge on `/robots.txt`, `/` and `/jobs/search/` (2026-09-11, 2026-09-13); a connected tab on 2026-09-16 05:3x UTC was served, without any click, the unfiltered search `/jobs/search/?keyword=` — «共 1000+ 筆», a page selector «第 1 / 150 頁», `&page=150` served with 17+ titles, so 150 × 20 ≈ 3 000 ads reachable through the pager and the site's display capped at «1000+» (the Taipei filter `area=6001001000` alone shows «1000+» too); `/jobs/main/` states «96,000+ foreigner-friendly job openings»; the ad `/job/<code>` prints the title, the employer (a link), «2026/09/10更新», «上班地點» with a street address, «月薪45,500~62,500元», and a contact person (a name) — never emitted** · 2026-09-16 -->
 <!-- route: browser · 3000 · 2026-09-16 -->
@@ -117,3 +118,9 @@ site**: «Navigation to this domain is not allowed» is what `navigate` prints
 as a non-first item of a `browser_batch` toward a domain not yet visited in
 the session — measured 4/4 on `tecoloco.md` today; this host was served at
 the first try.
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the page answered 403 to our client): the links of the page were searched for terms, conditions and legal notices.
+
+No terms of use are linked from its home page (the footer links its privacy centre). Nothing was found to quote; this is not a permission.

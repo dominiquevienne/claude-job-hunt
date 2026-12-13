@@ -107,3 +107,7 @@ a verdict about the site.*
 **#773 stays `blocked` with this date**, and what lifts it is unchanged: one
 read that returns a status — any status, a refusal included, since a refusal is
 a body and a body can be measured.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: in a tab `jobmali.com` redirects to HugeDomains, which offers the domain for sale: the board is no longer there. Not read is not forbidden.
