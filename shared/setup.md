@@ -1462,6 +1462,11 @@ address and its date are on the card):
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
+| `3amal.md` | § 3 «Conduct Rules»: bots |
+| `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
+| `infojobs-br.md` | candidates' legal notice: «Robot/Crawler» |
+| `sudancareers.md` | § 3 «Conduct Rules»: bots |
+| `enbek-kz.md` | § 5.3.1: automatic devices |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec

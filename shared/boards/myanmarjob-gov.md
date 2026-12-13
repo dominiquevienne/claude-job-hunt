@@ -30,3 +30,7 @@ country, or be down. INDÉTERMINÉ — a tab (not connected on the day) and a
 later reading decide. The national portal's own vacancies page
 (`myanmar-gov-vacancies.md`) is served and stands in as the public entry
 until then.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.

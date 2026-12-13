@@ -101,3 +101,7 @@ declaration and gets it right. Recorded so nobody re-opens it as an encoding
 bug.
 
 *`verified:` corrected 2026-09-08 from 2026-09-03 to 2026-09-07 (#188-adjacent guard): this card's `content:` carries a measurement of 2026-09-07 and the commit that wrote it exercised the host, so the card's age was understated. **The measurement was right and the header was behind** — `adapter-age.sh` was filing it older than it is.*
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the certificate failed to verify, and the tab showed the browser's privacy error; it was not bypassed. Not read is not forbidden.

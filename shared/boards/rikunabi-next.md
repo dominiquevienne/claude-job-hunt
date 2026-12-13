@@ -5,6 +5,7 @@
 <!-- hosts: next.rikunabi.com -->
 <!-- script: none -->
 <!-- countries: JP -->
+<!-- terms-read: personal-use · https://jp.indeed.com/legal?hl=ja · 2026-12-13 -->
 <!-- content: indeterminate · 1 host, rules read twice and certain — 64 `Disallow` to `*`, every one a query-string pattern (`/*?jobKey=` …), no path and no Sitemap line; the root answers 200 and REDIRECTS a session-less client to `/session/destroy/?type=webSso` (15 144 B, a Next.js shell with no visible text); `/sitemap.xml` 404; the two listing paths this card knew (`/rnc/docs/cp_s00700.jsp`, `/job/`) 404 — no listing route found by a permitted path, 5 paths tried · 2026-09-11 18:40 UTC -->
 <!-- witness: the site's own per-area count — «1392件» with «1〜100件目を表示中» on `/job_search/area-tokyo/`, read from a connected tab at 10:46 UTC; the home's «掲載求人数 1,816,000件以上» is the site's marketing total (partner listings included), not this list's; nothing of the board is served to the declared client — every page, the area lists included, answers 200 with the `/session/destroy` shell (re-read 10:42 UTC) · 2026-09-14 -->
 <!-- route: browser · 1392 · 2026-09-14 -->
@@ -81,3 +82,14 @@ id from `/viewjob/jk<hex>/`, the ad's JobPosting. No script: the
 declared client gets the shell (#404). The `Crawl-delay` lines are
 Applebot's (30) and bingbot's (5); none binds `*`.
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The footer link «利用規約・プライバシーポリシー» leads to a help page whose «Indeed利用規約» link
+(`cdn.p.recruit.co.jp/terms/rnn-t-1001/`) redirects to Indeed's Japanese terms: RikuNabi NEXT now runs under Indeed's.
+Section A: a job seeker may use the site and its content «就職活動または求職に関する情報収集という個人的、非商業的な目的»
+(for the personal, non-commercial purpose of looking for work). Bots are forbidden to automate applications («Indeed
+エントリーのプロセスを自動化するために、[…]ボットを使用することは禁止されています»); scraping is named only in the employers'
+Smart Sourcing rules. No sum is named. **The reading applied:** one person, their own search, nothing applied for by a
+machine.

@@ -5,6 +5,7 @@
 <!-- hosts: www.pivot.com.py, app.pivot.com.py -->
 <!-- script: none -->
 <!-- countries: PY -->
+<!-- terms-read: personal-use · https://www.pivot.com.py/terminos-de-uso · 2026-12-13 -->
 <!-- content: measured · **`/robots.txt` 404 on `www.` (no rules, certain); the root (200, 80 957 B, identical to the 13.09 read) is a Nuxt shell — `#nuxt-loading`, no card, links to `https://app.pivot.com.py:8080/AvisosEmpleos/` and to the JSF menu `Empleos/faces/app/menu/MainEmpleos.xhtml`; `app.pivot.com.py:8080/AvisosEmpleos/` (200, 9 197 B) is a page with one iframe, `faces/appLib/lib/runProcedure1.xhtml?…paraProcName=/app/update/EmpleosBrw.xhtml`; that frame (200, 9 643 B) is a PrimeFaces 12 page with a `jsessionid`, a ViewState and no row — the list arrives by the application's partial-submit POSTs, stateful, bound to the session; a connected tab on 2026-09-16 06:23 UTC was served the browse: «Mostrando 1-12 de 920 avisos de empleo», a pager 1 … 10 ⏭ and a per-page selector (12), cards with the title, «Localidad», «Área Ocupacional», «Ocupación», «Aviso #» (58316 …), «Días publicados» and a «Más información» button that opens a dialog — «Cargo ofrecido», «Localidad/Ciudad», «Perfil/Funciones/Requisitos», «Área laboral», «Aviso #» — with NO employer and no contact on the ad (the «vidriera» is anonymised; «Solicitar este empleo» is a candidate account)** · 2026-09-16 -->
 <!-- witness: the browse's own «Mostrando 1-12 de 920 avisos de empleo», read from a connected tab · 2026-09-16 -->
 <!-- route: browser · 920 · 2026-09-16 -->
@@ -54,3 +55,11 @@ withhold beyond the candidate account, never touched.
 Nothing about the employers (not published); nothing about the ads' dates
 beyond «Días publicados» (a relative age). «+800» on the marketing root is
 the site's claim; 920 is the browse's own figure on the day.
+
+## What the terms of use say
+
+Read on 2026-12-13: the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Términos de Uso», 21 707 characters, in Spanish. § 3.2: PIVOT gives job seekers «una autorización de uso limitado, y no
+exclusivo, para su uso personal, no comercial». Users may not «reproducir, modificar, mostrar, vender o distribuir el
+contenido del Portal» outside the authorisations given. No robot is named.

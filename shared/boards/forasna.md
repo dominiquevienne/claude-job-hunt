@@ -5,6 +5,7 @@
 <!-- hosts: forasna.com -->
 <!-- script: none -->
 <!-- countries: EG -->
+<!-- terms-read: no-clause · https://forasna.com/privacy-policy · 2026-12-13 -->
 <!-- content: measured · **the declared client gets a 403 challenge on the root and the two guessed sitemap paths (5 645–5 717-byte «Just a moment...», md5 moving at constant size, 2026-09-11); a connected tab was served everything without any click on 2026-09-16 05:3x UTC: the root («2833 وظائف خالية» in its header block), the list `/وظائف-خالية` stating «2,974 وظائف خالية» — 30 cards on page 1, then `?&start=N` in steps of 20 (`start=20` opens on the 21st card of page 1; `start=2960` lists 14 = 2 974 − 2 960, the last), each card the title, employer, governorate/district, experience, openings, gender, hours, area / speciality, base salary in EGP or «غير معلن», benefits; the ad `/job/p/<slug>-<id>` prints employer, workplace, posting age, headcount, requirements (experience, licence, gender, English, age, degree), salary, hours, area, speciality, the description — and the employer's applicant counters; no JobPosting JSON-LD looked for from the tab** · 2026-09-16 -->
 <!-- witness: none — the list's own «2,974» is the count beside the walk; the rules declare no Sitemap line -->
 <!-- route: browser · 2974 · 2026-09-16 -->
@@ -109,3 +110,10 @@ directly at 14:56:19 UTC (200, no interstitial, no widget) and states **«وظا
 a failure; `LY` is **not** added to `countries:`, since no Libyan advert was
 there to exercise.
 
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the home page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+The footer link «اتفاقية الاستخدام» (terms of use) leads to «اتفاقية الاستخدام وسياسة الخصوصية», 15 118 characters, in
+Arabic: what personal data the site collects and how it uses it. No robot, no rule on reading or copying the adverts is
+named.
