@@ -41,7 +41,6 @@ empleo-gob-mx.md
 empleospublicos-cl.md
 emploimali.md
 employmentvanuatu.md
-endalia.md
 esocial-az.md
 fig-careers.md
 find-ish-kg.md
@@ -53,7 +52,6 @@ green-japan.md
 hh.md
 hirefromsyria.md
 hiringroom.md
-hrlink.md
 hrmanager.md
 ictjob-lu.md
 inep-mz.md
@@ -88,7 +86,6 @@ jumush-kg.md
 justjoinit.md
 karirhub.md
 kazibongo.md
-kenjo.md
 kor-tj.md
 lakodoposla.md
 leboncoin-fr.md
