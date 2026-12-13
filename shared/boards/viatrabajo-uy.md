@@ -22,3 +22,7 @@ denied by Geolocation» page over HTTP. The browser showed an error page. No car
 the owner validated (18.09, 06.10). Re-read on 2026-12-16.
 
 **Never:** a bypassed certificate, the job-seeker sign-in, the CV.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: the certificate failed to verify, and the tab showed the browser's privacy error; it was not bypassed. Not read is not forbidden.

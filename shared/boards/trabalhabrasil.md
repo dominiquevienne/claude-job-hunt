@@ -11,3 +11,7 @@
 
 Both routes are refused: our client at the transport, and the browser by a block page. Stopped
 there, nothing clicked.
+
+## The terms of use have not been read
+
+Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed «Acesso Bloqueado». Not read is not forbidden.

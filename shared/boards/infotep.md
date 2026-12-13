@@ -5,6 +5,7 @@
 <!-- hosts: www.infotep.gob.do, infotep.gob.do -->
 <!-- script: none -->
 <!-- countries: DO -->
+<!-- terms-read: no-clause · https://infotep.gob.do/terminos-de-uso/ · 2026-12-13 -->
 <!-- content: out-of-domain · **not a board** — the tab on `/` is served (200, 90 654 B, Joomla, «Instituto Nacional de Formación Técnico Profesional | INFOTEP - Inicio»): a vocational-training institute whose «oferta» is its *oferta formativa* (courses, by regional directorate), whose «Plazas Vacantes» page is the institute's own hiring (served, 46 038 B, a menu page), and whose `/empleo` — the listing path the 12th guessed — is the server's own 404 (nginx, 1 690 B); no advertisement, no listing, no count anywhere read; the declared client met a challenge on the 11th, the tab did not on the 13th; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: none — nothing to count: the host publishes training offers and its own vacancies page, not employers' advertisements; read from a tab 16:55 UTC · 2026-09-13 -->
 <!-- route: none · not a board — the Dominican national training institute (INFOTEP); its «oferta» is courses; the country's board question is not answered by this host · 2026-09-13 -->
@@ -77,3 +78,9 @@ on the transport and never saw the site; the 13th saw it, and it is not
 a board.* The country's question — a public employment service with a
 listing — is not answered here (the `empleateya` / `mt.gob.do` family is
 where a Dominican public listing would live, not measured in this pass).
+
+## What the terms of use say
+
+Read on 2026-12-13, in a tab (the home page answered 403 to our client): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
+
+«Términos de Uso» of the portal, 6 339 characters, in Spanish. No robot, no rule on reading or copying the content is named.

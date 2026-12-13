@@ -106,6 +106,8 @@ scrubbed · the `loadUrl` check dropped.
 Read on 2026-12-12, in a tab (HTTP answered 403 to this project): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
 
 UKG's terms bind «this site and related sub-domains» of `www.ukg.com`: «No content or material from the Site may be
-copied, reproduced, republished, uploaded, posted, transmitted, displayed, sold, licensed, or distributed in any way.» No
-robot is named. The adapter reads `recruiting.ultipro.com`, which is not a sub-domain of `ukg.com`; no terms linked from
+copied, reproduced, republished, uploaded, posted, transmitted, displayed, sold, licensed, or distributed in any way.» The same
+terms say: «You may not use any robot, spider, scraper or other automated means to access the Site or any UKG accounts,
+computer systems or networks» (this sentence was missed on 2026-12-12 and found on a second reading on 2026-12-13). The
+adapter reads `recruiting.ultipro.com`, which is not a sub-domain of `ukg.com`; no terms linked from
 that host were read. **The reading applied:** one person, their own search, nothing published.

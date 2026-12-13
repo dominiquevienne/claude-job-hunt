@@ -5,7 +5,8 @@
 <!-- hosts: enbek.kz, www.enbek.kz -->
 <!-- script: none -->
 <!-- countries: KZ -->
-<!-- terms-read: no-clause · https://enbek.kz/kk/page/termsofuse · 2026-12-13 -->
+<!-- terms-read: forbids-automation · https://enbek.kz/kk/page/termsofuse · 2026-12-13 -->
+<!-- terms: forbids-automation · § 5.3.1: automatic devices · 2026-12-13 -->
 <!-- content: indeterminate · 2 hosts (`enbek.kz`, `www.enbek.kz`), same rules, read twice and certain: open on 4 permitted paths tried (`/`, `/ru`, `/kk`, 1 vacancy page) and **closed in writing on every listing route, 5 paths tried** — `Disallow: /*/search/*` and `/*/вакансии/*` to `User-agent: *`; no sitemap is declared and `/sitemap.xml` redirects to the home page; so nothing enumerates the board by a permitted path, and its size is what the site says it is, not what was counted · 2026-09-11 13:12 UTC -->
 <!-- witness: none by a permitted route — the site states counters (below) and no permitted path returns advertisements to compare them with · 2026-09-11 -->
 
@@ -15,6 +16,24 @@ Russian and Kazakh interfaces (`/ru`, `/kk`), UTF-8, Cyrillic paths for the
 CV and vacancy sections. *Measured 2026-09-11, 13:12–13:16 UTC, every fetch
 through `bin/fetch-body.py` under the declared identity, the guard taken on
 the exact path first.*
+
+## Refused in writing by the publisher
+
+The publisher refuses automated access in its «Пайдаланушы келісімі» (user agreement), § 5.3.1:
+
+> «Портал мазмұнына қол жеткізу, сатып алу, көшіру немесе қадағалау үшін кез келген құрылғыларды, бағдарламаларды, процедураларды, алгоритмдер мен әдістерді, автоматты құрылғыларды немесе баламалы қол процестерін пайдалану»
+
+In English: using any device, program, procedure, algorithm or method, automatic device or equivalent manual process to access, acquire, copy or monitor the portal's content.
+
+<https://enbek.kz/kk/page/termsofuse>, read 2026-12-13 in a tab. No sum of money is named.
+
+**Corrected on 2026-12-13.** This card said `no-clause` from 2026-12-12: the search for the clause missed this paragraph.
+Read again in a tab on 2026-12-13.
+
+**Off by default.** A tab that Claude drives is automation too. Until the user writes `boards.enbek-kz.terms_acknowledged: true`
+in their own `config.yml` (`shared/setup.md` 5j), no tab is opened on this board and the scan report names it as not read,
+with the clause. With the line it is read as before, in the user's name. The refusal stands either way. What follows was
+measured before the clause was read (#2273).
 
 ## The rules — read twice, certain, and they name the listing
 
@@ -114,10 +133,3 @@ hand it to `cover-letter`, which reads one page; that page is permitted.
 ## The owner's decision: no `override_robots`
 
 Asked whether to use `override_robots` on the listing routes this host refuses in writing (bound 1), the owner answered on 2026-12-08, word for word: «non pour enbek». Nothing is built; the card stays as it is, its listing routes refused in writing.
-
-## What the terms of use say
-
-Read on 2026-12-13, in a tab («Қолданушылардың келісімі», the user agreement linked from the footer): the words for robots, extraction, copying, penalties and artificial intelligence were searched, then their paragraphs read.
-
-The agreement, in Kazakh, sets the users' duties (§ 5.2: true data, no impersonation, what may not be posted). No robot,
-no rule on reading or copying the adverts and no reserved use is named.
