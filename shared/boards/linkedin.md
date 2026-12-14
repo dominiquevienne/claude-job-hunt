@@ -26,6 +26,15 @@ Easy Apply form (`cover-letter`).
 > search, and it says which layout was served — or that none was recognised.**
 > One account, one evening, a 3440 px window in the foreground.
 
+> **2026-12-14 (#2417): the list changed again.** «No results found» and «0
+> results» were not in the zero guard, so a genuine zero read `BROKEN`. The
+> `currentJobId` links were in the detail pane, not in the list, so a 99+ search
+> counted one id. The list item is now `div[role=button][componentkey=<id>]`,
+> and on a 99+ search the keys appear only after a real scroll and about 3 s.
+> **The check below counts keys, after a scroll and a wait.** Measured by the
+> owner's session on four searches; **`code` did not open LinkedIn**. The live
+> confirmation is the owner's next `/job-scan`.
+
 ## Configuration
 
 This adapter runs only when it is switched on in the user's `config.yml`:
@@ -155,8 +164,8 @@ instead of six hundred of noise. Unquoted keywords are matched very loosely (a
 ## The ad id and its URL
 
 The id is `data-occludable-job-id` on the result card in the card layout, and
-the `currentJobId` of the list's links in the id layout (the health check
-returns it either way). In the ledger it is
+the numeric `componentkey` of the list item in the key layout (the health
+check returns it either way). In the ledger it is
 recorded **prefixed**, as `linkedin:<ID>`. Rebuild the canonical URL from it:
 
 ```
@@ -185,35 +194,52 @@ zero-result page the suggestion block is rendered *inside* it. Seven unrelated
 ads were about to enter the ledger as new Laravel matches in Switzerland for a
 query whose true answer is zero. Issue #46.
 
+**First, scroll the list for real, then wait** (2026-12-14, #2417): take a
+`screenshot`, then `computer{action:"scroll", coordinate:<a point over the result
+list>, scroll_direction:"down", scroll_amount:5}`, then `computer{action:"wait",
+duration:3}`. On a 99+ search the list carried **no** numeric key 4 s after
+loading, and **26** after a real five-notch scroll and 3 s; the one-result
+search carried its key without a scroll. Scrolling from page JS does not
+hydrate (constraint table). **The check counts only after that wait.**
+
 **So run this first — the health check — and act on it before mapping any
 card.** It returns no URL (a path segment and two booleans, never
 `location.href`), so it is never blocked:
 
 ```js
 (()=>{const t=document.body.innerText;
- const ZERO=[/No matching jobs found/i,/Aucune offre correspondante/i];
+ const ZERO=[/No matching jobs found/i,/Aucune offre correspondante/i,/No results found/i,/^\s*0\s+results?\b/m];
  const SUGG=[/Jobs you may be interested in/i,/Offres susceptibles de vous int/i];
  const cards=document.querySelectorAll('li[data-occludable-job-id]').length;
- const ids=[...new Set([...document.querySelectorAll('a[href*="currentJobId"]')]
-   .map(a=>(/[?&]currentJobId=(\d+)/.exec(a.getAttribute('href')||'')||[])[1]).filter(Boolean))];
- const q=new URLSearchParams(location.search), noResults=ZERO.some(r=>r.test(t));
+ const ids=[...new Set([...document.querySelectorAll('div[role="button"][componentkey]')]
+   .map(e=>e.getAttribute('componentkey')||'').filter(k=>/^\d{9,11}$/.test(k)))];
+ const pane=new Set([...document.querySelectorAll('a[href*="currentJobId"]')]
+   .map(a=>(/[?&]currentJobId=(\d+)/.exec(a.getAttribute('href')||'')||[])[1]).filter(Boolean)).size;
+ const h=/^[ \t]*(\d[\d,.' ]*?)(\+?)[ \t]+(?:results?|résultats?)\b/im.exec(t);
+ const header=h?h[1].replace(/\D/g,'')+h[2]:null;
+ const q=new URLSearchParams(location.search), noResults=ZERO.some(r=>r.test(t))||header==='0';
  return JSON.stringify({
    noResults, suggestions: SUGG.some(r=>r.test(t)),
    knownLanguage: /\b(jobs?|results?|offres?|résultats?)\b/i.test(t),
    route: location.pathname.split('/')[2]||'',
    locationKept: q.has('location'), sortKept: q.has('sortBy'),
-   cards, idCount: ids.length, ids: ids.slice(0,40),
-   layout: noResults?'zero':cards>0?'cards':ids.length>0?'ids':'BROKEN'
+   header, cards, idCount: ids.length, paneIds: pane, ids: ids.slice(0,30),
+   layout: noResults?'zero':cards>0?'cards':ids.length>0?'keys':'BROKEN'
  });})()
 ```
 
 - **`layout: "BROKEN"` → stop this board and report it broken** — neither the
-  card layout nor the id layout was found, and the page did not say it was a
-  zero. **Never record it as a search that returned nothing.** That is the
+  card layout nor the key layout was found, and the page did not say it was a
+  zero. **That includes a list header that states results (`header` not null
+  and not `"0"`) while no key was counted after the scroll and the wait: it is
+  never 0 results.** **Never record it as a search that returned nothing.** That is the
   state #1408 measured on the old check: 0 cards, read as an empty list.
   Report it through `board-request` (*an adapter that has stopped working*).
 - **`noResults` true → the search is a genuine zero.** Report the zero and
-  **discard every card and every id on the page**, whatever the count.
+  **discard every card and every id on the page**, whatever the count. On
+  `/jobs/search-results/` the zero reads «No results found» with «0 results»
+  in the list header (2026-12-14, #2417); both are in `ZERO`, and `header`
+  `"0"` is a zero too.
 - **`suggestions` true while `noResults` is false** → the page mixes both.
   Extract, and say in the run report that a suggestion block was present.
 - **`knownLanguage` false** → *the guard could not read this interface
@@ -222,12 +248,12 @@ card.** It returns no URL (a path segment and two booleans, never
   returned results** — the two strings above are the only ones measured, and
   the banner is localised.
 - **`layout: "cards"`** → the card layout: *Extracting search results* below.
-- **`layout: "ids"`** → the layout served on 2026-12-04: *The id layout* below.
-  **The zero banner was not measured in this layout** (the one search of
-  2026-12-04 had results), so a zero that renders recommendations as
-  `currentJobId` links would read as results here: **check every title against
-  the query** before anything enters the ledger, and say in the run report that
-  the zero guard is unverified in this layout.
+- **`layout: "keys"`** → the list served on 2026-12-14: *The key layout* below.
+  The ids are the list items' numeric `componentkey`. **`currentJobId` links
+  are not list ids any more**: on 2026-12-14 the only ones on the page were in
+  the detail pane, so a 99+ search read as one result. They are counted apart
+  as `paneIds` and never enter `ids`. The run report says *"<idCount> keys of
+  <header> stated"*; a 99+ list hydrates only what was scrolled.
 - **`locationKept` false while the URL asked for a `location`** → LinkedIn
   dropped the place. Say it in the run report — *"LinkedIn ignored the location
   <place>; the list is LinkedIn's choice"* — and keep the commute filter of
@@ -296,10 +322,16 @@ the detail pane while the tab is hidden.** Do not build on the foreground
 behaviour — it depends on where the user's attention is, which the plugin does
 not control and must never assume.
 
-## The id layout (2026-12-04, #1408)
+## The key layout (2026-12-14, #2417)
 
-The list's ids come from the health check (`ids`, at most 40 returned;
-`idCount` is the whole). **No card text is read in this layout** — no selector
+*On 2026-12-04 (#1408) the list's ids were read from its `currentJobId` links.
+On 2026-12-14 those links were in the detail pane only, and the list item became
+`div[role=button][componentkey=<id>]`, whose text starts with the title. The
+check no longer reads ids from links: a page with links and no key is
+`BROKEN`.*
+
+The list's ids come from the health check (`ids`, at most 30 returned;
+`idCount` is the whole), read after the scroll and the wait above. **No card text is read in this layout** — no selector
 for it was measured — so each ad is read by its own URL:
 
 ```
@@ -359,7 +391,7 @@ behaviour.
 
 ### Fallback — a real click, the card layout only
 
-**In the id layout these selectors match nothing (2026-12-04, #1408): `t` and
+**In the id layout these selectors match nothing (2026-12-04, #1408), nor in the key layout (2026-12-14, #2417): `t` and
 `m` come back as two empty strings, which is a broken route, not an ad without
 a title.** Use `/jobs/view/<ID>/` there. In the card layout, when
 `#job-details` comes back empty, do what the constraint table says:

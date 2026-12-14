@@ -58602,36 +58602,51 @@ class AWitnessThatCanNameAContactIsNeverLeftUnanswered(unittest.TestCase):
 
 
 class TheLinkedInHealthCheckNamesTheLayoutItWasServedOrSaysItIsBroken(unittest.TestCase):
-    """**#1408, 2026-12-04.** LinkedIn's `/jobs/search/` began landing on
-    `/jobs/search-results/`, and every selector `shared/boards/linkedin.md` read
-    the list with counted 0 — `li[data-occludable-job-id]` 0, `#job-details` 0 —
-    on a page that carried 30 `a[href*="currentJobId"]` links. The old zero
-    guard returned `cards: 0`, nothing raised, and the sweep read as an empty
-    search: the silent failure #1398 forbids.
+    """**#1408, 2026-12-04, then #2417, 2026-12-14.** LinkedIn's `/jobs/search/`
+    lands on `/jobs/search-results/`. On 2026-12-04 the list's ids were its
+    `currentJobId` links; on 2026-12-14 those links sat in the detail pane only
+    (a 99+ search counted ONE id), the list item became
+    `div[role=button][componentkey=<numeric id>]`, and a genuine zero said «No
+    results found» / «0 results», which the guard did not know, so it read
+    `BROKEN`.
 
-    The card's check now runs here, under node, on a fake DOM in the four
-    states: the card layout, the layout of 2026-12-04 (ids from the links,
-    `location`/`sortBy` gone from the arrival URL), a declared zero, and a page
-    that is none of them — which must say `BROKEN`, never 0 results.
+    The card's check runs here, under node, on a fake DOM: the key layout, the
+    pane-only page (99+ stated, no key: `BROKEN`, never one result), the two new
+    zeros and the old one, figures that are NOT zeros, the card layout, and a
+    page that is none of them.
     """
 
     STUB = r"""
 function page(o){
   const lis=Array.from({length:o.cards||0},(_,k)=>({k}));
   const links=(o.links||[]).map(h=>({getAttribute:n=>n==='href'?h:null}));
+  const keys=(o.keys||[]).map(k=>({getAttribute:n=>n==='componentkey'?k:null}));
   global.document={body:{innerText:o.text||'Jobs · 25 results'},
     querySelectorAll(sel){ if(sel==='li[data-occludable-job-id]') return lis;
-                           if(sel==='a[href*="currentJobId"]') return links; return []; }};
+                           if(sel==='a[href*="currentJobId"]') return links;
+                           if(sel==='div[role="button"][componentkey]') return keys; return []; }};
   global.location={pathname:o.path, search:o.search};
-  return JSON.parse((SNIPPET));
+  const raw=(SNIPPET); const r=JSON.parse(raw); r._len=raw.length; return r;
 }
-const ids=['4497321236','4496095578','4496751596','4497675764','4497519685','4490000001','4490000002','4490000003','4490000004','4490000005'];
-const links=[].concat(...ids.map(i=>[`/jobs/search-results/?currentJobId=${i}&keywords=x`, `/jobs/search-results/?keywords=x&currentJobId=${i}`, `https://www.linkedin.com/jobs/search-results/?currentJobId=${i}`]));
+const SR='/jobs/search-results/', Q='?keywords=%22Tech%20Lead%22&f_TPR=r259200';
+const key=Array.from({length:26},(_,k)=>String(4497321236+k));
+const many=Array.from({length:60},(_,k)=>String(4400000000+k));
+const pane=['/jobs/search-results/?currentJobId=4497321236&keywords=x','https://www.linkedin.com/jobs/search-results/?keywords=x&currentJobId=4497321236'];
+const old=[].concat(...key.slice(0,10).map(i=>[`/jobs/search-results/?currentJobId=${i}&keywords=x`]));
 console.log(JSON.stringify({
-  served: page({links:links.concat(['/jobs/search-results/?currentJobIdx=9','/feed/']), path:'/jobs/search-results/', search:'?currentJobId=4497321236&keywords=%22IT%20manager%22&f_TPR=r604800'}),
+  keys:   page({keys:key.concat(key.slice(0,5),['auto-component-1f0e','7','123456789012','']), links:pane, text:'Tech Lead\n99+ results\nAI Implementation Lead', path:SR, search:Q}),
+  many:   page({keys:many, text:'2 259 results', path:SR, search:Q}),
+  pane:   page({links:pane, text:'Tech Lead\n99+ results\nShare negative feedback', path:SR, search:Q}),
+  old:    page({links:old, text:'25 results', path:SR, search:Q}),
+  zeroNew:page({links:pane, text:'Laravel\n0 results\nNo results found\nTry shortening or rephrasing your search.', path:SR, search:Q}),
+  zeroHdr:page({keys:key.slice(0,3), text:'Laravel\n0 results', path:SR, search:Q}),
+  zeroBan:page({keys:key.slice(0,3), text:'No results found', path:SR, search:Q}),
+  zeroOld:page({cards:8, text:'No matching jobs found · Jobs you may be interested in', path:'/jobs/search/', search:'?keywords=x&location=Switzerland'}),
+  ten:    page({keys:key.slice(0,10), text:'x\n10 results\n', path:SR, search:Q}),
+  hundred:page({keys:key.slice(0,10), text:'x\n100 results', path:SR, search:Q}),
+  one:    page({keys:key.slice(0,1), text:'x\n1 result', path:SR, search:Q}),
   cards:  page({cards:8, path:'/jobs/search/', search:'?keywords=x&location=Switzerland&sortBy=R'}),
-  zero:   page({cards:8, text:'No matching jobs found · Jobs you may be interested in', path:'/jobs/search/', search:'?keywords=x&location=Switzerland'}),
-  broken: page({path:'/jobs/search-results/', search:'?keywords=x'}),
+  broken: page({path:SR, search:'?keywords=x', text:'Jobs'}),
 }));
 """
 
@@ -58642,26 +58657,47 @@ console.log(JSON.stringify({
         m = re.search(r"```js\n(.*?)```", text[i:], re.S)
         return m.group(1).strip()
 
-    def test_each_served_state_gets_its_own_verdict_and_an_unknown_one_is_broken(self):
+    def _run(self, snippet):
         import shutil, subprocess, tempfile
         if not shutil.which("node"):
             self.skipTest("node is not installed here — the check's logic is exercised where it is")
         fd, t = tempfile.mkstemp(suffix=".js")
-        os.write(fd, self.STUB.replace("(SNIPPET)", self._snippet()).encode()); os.close(fd)
+        os.write(fd, self.STUB.replace("(SNIPPET)", snippet).encode()); os.close(fd)
         try:
             r = subprocess.run(["node", t], capture_output=True, text=True, encoding="utf-8", timeout=180)
         finally:
             os.unlink(t)
         self.assertEqual(r.returncode, 0, r.stderr[:500])
-        out = json.loads(r.stdout)
-        s = out["served"]
-        self.assertEqual((s["layout"], s["cards"], s["idCount"], s["ids"][:2], s["route"], s["locationKept"], s["sortKept"]),
-                         ("ids", 0, 10, ["4497321236", "4496095578"], "search-results", False, False))   # 30 links, 10 ids: one id per ad, whatever the link's order of parameters
+        return json.loads(r.stdout)
+
+    def test_the_key_layout_counts_numeric_list_keys_and_never_the_pane(self):
+        out = self._run(self._snippet())
+        k = out["keys"]
+        self.assertEqual((k["layout"], k["idCount"], k["ids"][:2], k["paneIds"], k["header"], k["route"], k["locationKept"]),
+                         ("keys", 26, ["4497321236", "4497321237"], 1, "99+", "search-results", False))
+        self.assertNotIn("7", k["ids"]); self.assertNotIn("123456789012", k["ids"])     # 9 to 11 digits, nothing else
+        m = out["many"]
+        self.assertEqual((m["layout"], m["idCount"], len(m["ids"]), m["header"]), ("keys", 60, 30, "2259"))
+        self.assertLess(m["_len"], 1000)                                               # shared/page-js-output-ceiling.md
+        self.assertEqual((out["one"]["layout"], out["one"]["header"]), ("keys", "1"))
+
+    def test_a_stated_list_with_no_key_is_broken_never_one_result_nor_zero(self):
+        out = self._run(self._snippet())
+        p = out["pane"]
+        self.assertEqual((p["layout"], p["idCount"], p["paneIds"], p["noResults"], p["header"]), ("BROKEN", 0, 1, False, "99+"))
+        o = out["old"]                                                                 # the 2026-12-04 page: links, no key
+        self.assertEqual((o["layout"], o["idCount"], o["paneIds"]), ("BROKEN", 0, 10))
+        b = out["broken"]
+        self.assertEqual((b["layout"], b["cards"], b["idCount"], b["noResults"], b["header"]), ("BROKEN", 0, 0, False, None))
+
+    def test_each_zero_is_a_zero_and_no_other_figure_is(self):
+        out = self._run(self._snippet())
+        for name in ("zeroNew", "zeroHdr", "zeroBan", "zeroOld"):
+            self.assertEqual((name, out[name]["layout"], out[name]["noResults"]), (name, "zero", True))
+        for name, hdr in (("ten", "10"), ("hundred", "100"), ("one", "1"), ("keys", "99+")):
+            self.assertEqual((name, out[name]["noResults"], out[name]["header"]), (name, False, hdr))
         c = out["cards"]
         self.assertEqual((c["layout"], c["cards"], c["route"], c["locationKept"], c["sortKept"]), ("cards", 8, "search", True, True))
-        self.assertEqual((out["zero"]["layout"], out["zero"]["noResults"]), ("zero", True))
-        b = out["broken"]
-        self.assertEqual((b["layout"], b["cards"], b["idCount"], b["noResults"]), ("BROKEN", 0, 0, False))
 
     def test_the_check_returns_no_url_and_the_card_says_what_broken_means(self):
         snip = self._snippet()
@@ -58669,6 +58705,8 @@ console.log(JSON.stringify({
         text = (pathlib.Path(SCRIPTS).parent.parent.parent / "shared" / "boards" / "linkedin.md").read_text(encoding="utf-8")
         self.assertIn("**Never record it as a search that returned nothing.**", text)
         self.assertIn("stop the board and report it broken", text)
+        self.assertIn("**The check counts only after that wait.**", text)
+        self.assertIn('scroll_direction:"down", scroll_amount:5}', text)
 
 
 class ACardThatReturnsADescriptionFromPageJsNamesTheOutputCeiling(unittest.TestCase):
