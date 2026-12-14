@@ -143,7 +143,8 @@ class TheWalk(unittest.TestCase):
         self.assertIn("read 61 offers against 70 stated", err)
 
     def test_an_offer_met_again_on_a_later_page_is_emitted_once(self):
-        code, recs, err, *_ = run(2, {1: [offer(1)], 2: [offer(1)]}, full=True)
+        code, recs, err, asked, _ = run(21, {1: [offer(1)], 2: [offer(1)]}, full=True)   # 21 stated: two pages
+        self.assertEqual([p for _, p in asked], [0, 1, 2])
         self.assertEqual(len(recs), 1)
 
     def test_no_count_or_no_first_page_is_partial_never_an_empty_board(self):
