@@ -1,6 +1,6 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
-Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py` and `makesense_jobs.py`;
+Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py` and `medienjobs_ch.py`;
 `hospital_jobs_ch.py`, `journal_palaces.py` and `caducee.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
