@@ -41,7 +41,6 @@ empleospublicos-cl.md
 emploimali.md
 employmentvanuatu.md
 esocial-az.md
-fig-careers.md
 find-ish-kg.md
 gowork-pl.md
 grafton-cz.md
@@ -89,7 +88,6 @@ linkedin.md
 lmis-mol-jo.md
 mabumbe.md
 melr-gh.md
-mohrss-cn.md
 mpsl-gov-ag.md
 mustakbil.md
 myanmarjob-gov.md
