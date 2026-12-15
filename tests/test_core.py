@@ -66707,6 +66707,71 @@ class TheExportDerivesAndLeavesNothingGuessed(unittest.TestCase):
                          "is folded on both sides")
         self.assertEqual(counts["alias"], 1)
 
+    # #2425: the ledger's `Company` cell carries what the heading does not.
+    EMP2425 = ("# Employers\n\n---\n\n"
+               "## Acme\n\n- **aliases** — Acme | A-cme\n\n"
+               "## Acme Corp\n\n- **aliases** — Acme Corp | Acme\n- **domains** — acmecorp.example\n\n"
+               "## Acme Agro\n\n- **aliases** — Acme Agro | Acme Agro Corp. Ltd.\n\n"
+               "## Beta\n\n- **aliases** — Beta Labs\n\n"
+               "## Gamma\n\n- **aliases** — Shared Name\n\n"
+               "## Delta\n\n- **aliases** — Shared Name\n")
+
+    def _rows2425(self, *companies):
+        mod, lr = self._mod(), self._resolver()
+        lt, em = lr.ledger(), lr.employers()
+        facts = mod.employer_facts(self._write("employers.md", self.EMP2425), em)
+        loaded, _s = lt.load(self._ledger(*[
+            (f"linkedin:{n}", "Dev", c, "V", "2026-12-01", "80", "-", "applied 2026-12-02", "JR:missing")
+            for n, c in enumerate(companies, 1)]), lt.HEADER_ALIASES)
+        return mod.candidatures([lt.annotate(r) for r in loaded], lt.sent, em.fold, facts)
+
+    def test_the_ledger_name_is_matched_through_the_aliases_bullet_too(self):
+        """The issue's third row: the alias list holds the ledger's own string."""
+        rows, counts = self._rows2425("Acme Agro Corp. Ltd.", "Beta Labs")
+        self.assertEqual([r["alias_entreprise"] for r in rows],
+                         ["Acme Agro|Acme Agro Corp. Ltd.", "Beta Labs"])
+        self.assertEqual((counts["alias"], counts["sans_employeur"]), (2, []))
+
+    def test_a_trailing_parenthetical_is_removed_once_and_the_heading_wins(self):
+        rows, counts = self._rows2425("Acme (cabinet de conseil)",
+                                      "Acme Corp (pour une maison de négoce genevoise)",
+                                      "Acme (la fondatrice)")
+        self.assertEqual([r["alias_entreprise"] for r in rows],
+                         ["Acme|A-cme", "Acme Corp|Acme", "Acme|A-cme"],
+                         "«Acme» is a heading AND an alias of Acme Corp: the heading wins")
+        self.assertEqual(rows[1]["domaines_expediteurs"], "acmecorp.example")
+        self.assertEqual(counts["employeur_ambigu"], [])
+
+    def test_two_sections_claiming_one_alias_is_named_and_nothing_is_taken(self):
+        rows, counts = self._rows2425("Shared Name (client)")
+        self.assertEqual((rows[0]["alias_entreprise"], rows[0]["domaines_expediteurs"]), ("", ""))
+        self.assertEqual(counts["employeur_ambigu"],
+                         [("Shared Name (client)", ("delta", "gamma"))])
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self._mod().say_employers(counts)
+        self.assertIn("AMBIGUOUS", err.getvalue())
+        self.assertIn("delta, gamma", err.getvalue())
+
+    def test_a_row_matched_nowhere_is_named_not_silent(self):
+        rows, counts = self._rows2425("Omega SA", "Acme (x) (y)")
+        self.assertEqual([r["alias_entreprise"] for r in rows], ["", ""],
+                         "one parenthetical only: a guess past that is not a match")
+        self.assertEqual(counts["sans_employeur"], ["Omega SA", "Acme (x) (y)"])
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            self._mod().say_employers(counts)
+        self.assertIn("2 row(s) match NO employers.md section", err.getvalue())
+        self.assertIn("Omega SA", err.getvalue())
+
+    def test_push_names_the_rows_it_ADDS_bare_and_not_those_already_held(self):
+        mod = self._mod()
+        held = [list(mod.CANDIDATURES), ["a:1", "Held SA"]]
+        union = [{"id": "a:1", "entreprise": "Held SA"},
+                 {"id": "a:2", "entreprise": "New SA"},
+                 {"id": "a:3", "entreprise": "Filled SA", "alias_entreprise": "Filled"}]
+        self.assertEqual(mod.added_without_alias(held, union), ["New SA"])
+
     def test_facts_without_their_folding_are_refused(self):
         """A lookup with the wrong folding finds NOTHING and says nothing."""
         mod = self._mod()
