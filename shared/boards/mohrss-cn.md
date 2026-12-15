@@ -5,6 +5,7 @@
 <!-- hosts: job.mohrss.gov.cn -->
 <!-- script: mohrss_cn.py -->
 <!-- countries: CN -->
+<!-- terms-read: personal-use · http://job.mohrss.gov.cn/cjobs/jobfairinfo/wzsyzn · 2026-12-15 -->
 <!-- content: measured · **`mohrss_cn.py list` (default `--pages 5`) on 2026-12-09 06:02:19–06:03:23 UTC: 5 pages, 100 distinct ads, newest first (posted 2026-12-07 → 12-08, closing up to 2027-03-07), against «当前第 1 页 /共 122990条» (6,150 pages of 20)** — title, occupation, employer, district, city, monthly pay, openings, posted, closes, relaying office and source page on 100 of 100; relayed by 4 local offices (Suizhou 51, Huanggang 39, Xiantao 8, Changchun 1); contacts withheld on 0 · 2026-12-09 -->
 <!-- witness: «共 N条» printed beside the pages read — a declared sample, never its denominator · 2026-12-09 -->
 
@@ -46,7 +47,16 @@ own id.
 6: a later page failed, brought nothing new, or had no form to the next one; or a row could not be
 read. The rows read are printed. 7/8: the rules refuse or cannot be read.
 
-## The terms of use have not been read
+## What the terms of use say
 
-Not read (2026-12-11, #2273): the page «网站声明» that the site links is on `www.cjob.gov.cn`, a name that did not resolve on
-the only attempt. Not read is not forbidden.
+Read on 2026-12-15 by `bin/fetch-body.py` as Claude-User, at the address in this card's header: the page «网站声明»
+that the home page links, on the board's own host. The earlier attempt (2026-12-11) had followed a link to
+`www.cjob.gov.cn`, a name that did not resolve. No sentence names robots, crawlers or automated access.
+
+> «任何媒体或互联网站不得擅自转载本网站由其他单位提供的招聘信息和服务内容，如需转载，必须与相应提供单位或招聘单位直接联系获得合法授权。»
+
+In English: no media outlet or website may reprint, without permission, the recruitment information supplied to
+this site by other bodies. Reprinting needs the supplying body's authorisation. The disclaimer that follows
+forbids reprinting or republishing the site's own material without written authorisation. **The reading
+applied:** these clauses limit republication, not reading; a person reads the list for their own search and
+the plugin republishes nothing.
