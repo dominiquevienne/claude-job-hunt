@@ -96,6 +96,11 @@ report, not a plan to carry out.
   `employers.md` carries the optional `aliases` and `domains` bullets. The
   contract allows it. **It is also the half that matters for matching mail**, so
   name it rather than letting the user discover that the two columns are blank.
+  **A ledger row finds its section by heading OR by an `aliases` value**, then
+  the same with one trailing parenthetical removed («Acme (cabinet de
+  conseil)» → «Acme») (#2425). Two sections claiming one alias is named
+  AMBIGUOUS and nothing is taken. The run names the rows matched nowhere, and
+  `push` names every row it ADDS with both columns empty: relay that line.
 - **`canal` is empty on an id with no board prefix**, and `statut_pre` is empty
   when no `JR:` marker was recorded — which is a fourth state the three
   declared values do not cover.
