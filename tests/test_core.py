@@ -64089,6 +64089,155 @@ class ANewPushCancelsOnlyItsOwnPullRequest(unittest.TestCase):
                      "`runs-on: ubuntu-latest` and nowhere else, so a POSIX-only "
                      "bank covers the whole domain of the object -- this is a "
                      "DECLARED scope, not a gap")
+class TheReleaseRunsCoreOnItsOwnBranchBeforeMerging(unittest.TestCase):
+    """**Q61, the owner, 2026-12-14** («Pour la protection de main, je valide
+    ton oui»). The release PR used to carry NO check: a push with the
+    `GITHUB_TOKEN` triggers no workflow, so a required-status rule on `main`
+    would have refused that merge forever. A `workflow_dispatch` with the same
+    token DOES start a run, and its checks attach to the SHA.
+
+    The step is EXTRACTED from the workflow and run under bash with `gh`
+    stubbed: the new run is found by event, exact SHA AND a creation after the
+    dispatch (an older run on the same SHA, which the resume path leaves, is
+    never taken); a run that never appears is ABSENT after a short delay, not a
+    45-minute wait; the seven Linux and Windows jobs must be there AND green,
+    macOS read and ignored; a job with no step is named as the platform, not as
+    the code.
+    """
+
+    WF = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                      ".github", "workflows", "release.yml")
+    GATE = "Are core's seven Linux and Windows jobs green on the release branch?"
+    SHA = "c0ffee0000000000000000000000000000000001"
+
+    def _src(self):
+        with io.open(self.WF, encoding="utf-8") as fh:
+            return fh.read()
+
+    def _step(self, nom, src=None):
+        s = self._src() if src is None else src
+        i = s.index("- name: " + nom)
+        j = s.index("run: |", i)
+        lignes = s[j:].split("\n")[1:]
+        base = len(lignes[0]) - len(lignes[0].lstrip())
+        out = []
+        for l in lignes:
+            if l.strip() and (len(l) - len(l.lstrip())) < base:
+                break
+            out.append(l[base:] if len(l) >= base else "")
+        return "\n".join(out).rstrip() + "\n"
+
+    @staticmethod
+    def _jobs(red=(), noshow=(), drop=0):
+        names = ["ubuntu-latest · python 3.12", "ubuntu-24.04 · python 3.9",
+                 "windows-latest · python 3.12", "windows-latest · python 3.9",
+                 "every script imports · ubuntu-24.04", "every script imports · windows-latest",
+                 "bin/*.sh survive a Windows checkout"]
+        names = names[:len(names) - drop]
+        jobs = []
+        for n in names:
+            if n in noshow:
+                jobs.append({"name": n, "conclusion": "cancelled", "steps": []})
+            else:
+                jobs.append({"name": n, "conclusion": "failure" if n in red else "success",
+                             "steps": [{"name": "s"}] * 5})
+        jobs += [{"name": "macos-latest · python 3.12", "conclusion": "failure", "steps": [{"name": "s"}]},
+                 {"name": "macos-latest · python 3.9", "conclusion": "cancelled", "steps": []}]
+        return {"jobs": jobs}
+
+    def _tire(self, runs, jobs=None, status="completed", sh=None):
+        import subprocess
+        sh = sh or self._step(self.GATE)
+        with tempfile.TemporaryDirectory() as d:
+            for nom, obj in (("runs.json", runs), ("jobs.json", jobs or self._jobs())):
+                with io.open(os.path.join(d, nom), "w", encoding="utf-8") as fh:
+                    json.dump(obj, fh)
+            with io.open(os.path.join(d, "status"), "w") as fh:
+                fh.write(status + "\n")
+            bink = os.path.join(d, "bin"); os.mkdir(bink)
+            gh = os.path.join(bink, "gh")
+            with io.open(gh, "w", encoding="utf-8") as fh:
+                fh.write('#!/bin/sh\necho "$*" >> "$D/calls"\n'
+                         'case "$1 $2" in\n'
+                         '  "workflow run") exit 0 ;;\n'
+                         '  "run list") cat "$D/runs.json" ;;\n'
+                         '  "run view") case "$*" in *"-q .status"*) cat "$D/status" ;; *) cat "$D/jobs.json" ;; esac ;;\n'
+                         '  *) echo "unexpected gh $*" >&2; exit 9 ;;\n'
+                         'esac\n')
+            os.chmod(gh, 0o755)
+            r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", sh], cwd=d, capture_output=True, text=True,
+                               env={**os.environ, "PATH": bink + os.pathsep + os.environ["PATH"], "D": d,
+                                    "BRANCHE": "release/v9.9.9", "SHA": self.SHA, "GH_TOKEN": "x",
+                                    "APPARITION": "0", "PLAFOND": "0", "PAS": "0"}, timeout=60)
+            calls = io.open(os.path.join(d, "calls")).read() if os.path.exists(os.path.join(d, "calls")) else ""
+            return r.returncode, r.stdout + r.stderr, calls
+
+    def _run(self, rid, sha=None, when="2099-01-01T00:00:00Z", event="workflow_dispatch"):
+        return {"databaseId": rid, "headSha": sha or self.SHA, "createdAt": when, "event": event}
+
+    OLD = "2000-01-01T00:00:00Z"
+
+    def test_seven_green_jobs_on_the_new_run_let_the_merge_go_and_macos_is_ignored(self):
+        code, log, calls = self._tire([self._run(1, when=self.OLD), self._run(2)])
+        self.assertEqual(code, 0, log)
+        self.assertIn("workflow run core.yml --ref release/v9.9.9", calls)
+        self.assertIn("run view 2 ", calls)
+        self.assertNotIn("run view 1 ", calls)                 # the older run on the same SHA is not the new one
+        self.assertIn("7 jobs Linux et Windows verts", log)
+
+    def test_an_older_run_or_another_sha_or_a_push_run_is_absent_not_waited_for(self):
+        for name, runs in (("older", [self._run(1, when=self.OLD)]),
+                           ("other sha", [self._run(3, sha="f" * 40)]),
+                           ("push event", [self._run(4, event="push")]),
+                           ("none", [])):
+            with self.subTest(name):
+                code, log, calls = self._tire(runs)
+                self.assertEqual(code, 1, log)
+                self.assertIn("ABSENT", log)
+                self.assertNotIn("run view", calls)
+
+    def test_a_red_linux_job_refuses_and_says_core_is_red(self):
+        code, log, _ = self._tire([self._run(2)], self._jobs(red=("ubuntu-24.04 · python 3.9",)))
+        self.assertEqual(code, 1, log)
+        self.assertIn("core est rouge", log)
+        self.assertNotIn("PLATEFORME", log)
+
+    def test_a_job_that_never_ran_is_named_as_the_platform(self):
+        code, log, _ = self._tire([self._run(2)], self._jobs(noshow=("windows-latest · python 3.9",)))
+        self.assertEqual(code, 1, log)
+        self.assertIn("PLATEFORME", log)
+        self.assertNotIn("core est rouge", log)
+
+    def test_six_jobs_are_not_seven(self):
+        code, log, _ = self._tire([self._run(2)], self._jobs(drop=1))
+        self.assertEqual(code, 1, log)
+        self.assertIn("au lieu de 7", log)
+
+    def test_a_run_that_does_not_finish_in_time_refuses(self):
+        code, log, _ = self._tire([self._run(2)], status="in_progress")
+        self.assertEqual(code, 1, log)
+        self.assertIn("pas fini", log)
+
+    def test_the_gate_sits_between_the_push_and_the_merge_and_the_token_may_dispatch(self):
+        s = self._src()
+        names = re.findall(r"- name: (.*)", s)
+        self.assertEqual(names[-3:], ["Bump, tag, push", self.GATE, "Open the release PR, merge it, publish"])
+        merge = self._step("Open the release PR, merge it, publish")
+        self.assertIn('gh pr merge "$branche"', merge)
+        self.assertNotIn("gh pr merge", self._step("Bump, tag, push"))
+        self.assertNotIn("gh pr merge", self._step(self.GATE))
+        self.assertRegex(s, r"\n  actions: write\n")
+        self.assertNotIn("aucune règle de statuts requis ne doit être posée", s)
+        # the defaults the workflow runs with: short to appear, 45 min to finish
+        gate = self._step(self.GATE)
+        self.assertIn("apparition=${APPARITION:-300}; plafond=${PLAFOND:-2700}", gate)
+        self.assertNotIn("${{", gate)                          # GitHub would evaluate it inside run:
+
+
+@unittest.skipUnless(os.name == "posix", "the step under test runs on "
+                     "`runs-on: ubuntu-latest` and nowhere else, so a POSIX-only "
+                     "bank covers the whole domain of the object -- this is a "
+                     "DECLARED scope, not a gap")
 class AQuietNightAfterAReleaseIsNotAFailureAndTheGrandeurIsTheTree(unittest.TestCase):
     """**`release.yml` step 3, #1288.** A release publishes its tag on the
     version commit and THEN merges its own PR, so `main` sits ONE commit after

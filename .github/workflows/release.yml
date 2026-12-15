@@ -63,7 +63,10 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  # **`write`, et non plus `read` (Q61, propriétaire, 14.12).** La release lance
+  # elle-même `core.yml` sur sa branche (`gh workflow run`), ce qui exige
+  # `actions: write` ; lire les runs n'en demandait que la lecture.
+  actions: write
   # **`main` n'accepte plus d'ecriture directe (#967, route 1 choisie par le
   # proprietaire).** Il n'y a pas d'organisation sur ce depot — `owner.type`
   # vaut `User` — donc aucun acteur `Integration` n'est nommable dans une
@@ -173,7 +176,8 @@ jobs:
           echo "$cur → $next ($kind)"
           echo "next=$next" >> "$GITHUB_OUTPUT"
 
-      - name: Bump, tag, publish
+      - name: Bump, tag, push
+        id: push
         if: steps.moved.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -225,11 +229,109 @@ jobs:
             # branche et tag passent ensemble ou pas du tout.
             git push --atomic origin "HEAD:refs/heads/$branche" "refs/tags/v$next"
           fi
-          # **La PR, idempotente : créée si absente, puis fusionnée.** Elle ne
-          # portera AUCUN check — un push au `GITHUB_TOKEN` ne déclenche aucun
-          # workflow, et `core` n'a jamais tourné sur un commit de release. C'est
-          # pourquoi aucune règle de statuts requis ne doit être posée sur
-          # `main` : elle refuserait cette fusion pour toujours, en silence.
+          # **Le commit que la branche porte, lu au distant et non supposé.** Sur
+          # le chemin de reprise `HEAD` n'est pas le commit de release : c'est le
+          # TAG qui le désigne, et la branche doit pointer exactement dessus.
+          sha=$(git rev-parse "v$next^{commit}")
+          distant=$(git ls-remote origin "refs/heads/$branche" | cut -f1)
+          [ "$distant" = "$sha" ] || {
+            echo "::error::la branche $branche pointe '$distant' au distant et le tag v$next pointe $sha — on ne teste pas un autre commit que celui qu'on fusionnerait."; exit 1; }
+          echo "next=$next" >> "$GITHUB_OUTPUT"
+          echo "branche=$branche" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Are core's seven Linux and Windows jobs green on the release branch?
+        if: steps.moved.outputs.go == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCHE: ${{ steps.push.outputs.branche }}
+          SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          # **Q61 (propriétaire, 14.12) : la release lance les tests sur SA
+          # branche avant de fusionner.** Un push au `GITHUB_TOKEN` ne déclenche
+          # aucun workflow, mais un `workflow_dispatch` au `GITHUB_TOKEN`, si :
+          # c'est l'exception que GitHub documente. Ses checks s'attachent au
+          # SHA, donc la PR de release les porte et une règle de statuts requis
+          # sur `main` peut enfin être posée sans bloquer cette fusion.
+          #
+          # **Le run ne peut pas être annulé par un autre** : hors pull request,
+          # le groupe de concurrence de `core.yml` est l'id du run lui-même
+          # (`core.yml`, ligne `group:` : le numéro de la PR, à défaut l'id du run).
+          #
+          # **Trois délais, et ils ne se confondent pas.** Un run qui n'APPARAÎT
+          # pas en quelques minutes est ABSENT — ce n'est pas une attente de
+          # 45 min. Un run apparu a 45 min pour FINIR. Les valeurs se lisent de
+          # l'environnement pour que le banc les réduise ; le workflow ne les
+          # pose pas.
+          apparition=${APPARITION:-300}; plafond=${PLAFOND:-2700}; pas=${PAS:-15}
+          # L'instant AVANT le dispatch : un run plus ancien sur le même SHA (le
+          # chemin de reprise en laisse un) ne doit jamais être pris pour le neuf.
+          t0=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run core.yml --ref "$BRANCHE"
+          rid=""; ecoule=0
+          while [ -z "$rid" ]; do
+            rid=$(gh run list --workflow=core.yml --branch "$BRANCHE" --event workflow_dispatch \
+                    --limit 20 --json databaseId,headSha,createdAt,event \
+                  | python3 -c 'import json,sys
+          sha, t0 = sys.argv[1], sys.argv[2]
+          runs = [r for r in json.load(sys.stdin)
+                  if r.get("event") == "workflow_dispatch" and r.get("headSha") == sha and r.get("createdAt", "") >= t0]
+          runs.sort(key=lambda r: r["createdAt"])
+          print(runs[0]["databaseId"] if runs else "")' "$SHA" "$t0")
+            [ -n "$rid" ] && break
+            if [ "$ecoule" -ge "$apparition" ]; then
+              echo "::error::aucun run \`core\` lancé sur $BRANCHE ($SHA) après ${apparition} s : le verdict est ABSENT, et un verdict absent n'est pas un succès. La PR n'est pas fusionnée ; le tag reste au distant et le tir suivant reprendra par le chemin de reprise."
+              exit 1
+            fi
+            sleep "$pas"; ecoule=$((ecoule + pas))
+          done
+          echo "core lancé sur $SHA : run $rid"
+          ecoule=0
+          while :; do
+            etat=$(gh run view "$rid" --json status -q .status)
+            [ "$etat" = "completed" ] && break
+            if [ "$ecoule" -ge "$plafond" ]; then
+              echo "::error::le run $rid de \`core\` n'a pas fini en ${plafond} s (état $etat). La PR n'est pas fusionnée ; le tag reste au distant et le tir suivant reprendra."
+              exit 1
+            fi
+            sleep "$pas"; ecoule=$((ecoule + pas))
+          done
+          # **Sept jobs Linux et Windows, présents ET verts, lus par leur nom.**
+          # macOS ne bloque pas (propriétaire, 10.12). Un job `steps=0` n'a pas
+          # tourné : c'est la plateforme, pas le code, et le message le dit.
+          gh run view "$rid" --json jobs | python3 -c 'import json,sys
+          rid = sys.argv[1]
+          jobs = [j for j in json.load(sys.stdin)["jobs"] if "macos" not in j["name"].lower()]
+          bad = [j for j in jobs if j.get("conclusion") != "success"]
+          for j in jobs:
+              print("  %-40s %s (%d steps)" % (j["name"], j.get("conclusion"), len(j.get("steps") or [])))
+          if len(jobs) != 7:
+              print("::error::run %s : %d jobs Linux et Windows au lieu de 7 — un verdict incomplet n est pas un succès. La PR n est pas fusionnée." % (rid, len(jobs)))
+              sys.exit(1)
+          if bad:
+              plateforme = [j["name"] for j in bad if not (j.get("steps") or [])]
+              if plateforme and len(plateforme) == len(bad):
+                  print("::error::run %s : %s n ont pas tourné (0 step) — c est la PLATEFORME, pas un échec du code. La PR n est pas fusionnée ; relancer quand GitHub a des machines." % (rid, ", ".join(plateforme)))
+              else:
+                  print("::error::run %s : %s — core est rouge sur ce commit. La PR n est pas fusionnée." % (rid, ", ".join("%s=%s" % (j["name"], j.get("conclusion")) for j in bad)))
+              sys.exit(1)
+          print("core : 7 jobs Linux et Windows verts sur ce commit, run %s" % rid)' "$rid"
+
+      - name: Open the release PR, merge it, publish
+        if: steps.moved.outputs.go == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          next: ${{ steps.push.outputs.next }}
+          branche: ${{ steps.push.outputs.branche }}
+        run: |
+          # **Le titre est celui du dernier commit RÉEL, le parent du tag** — sur
+          # les deux chemins, puisque le step précédent ne passe rien d'autre.
+          title=$(git log -1 --format='%s' "v$next^")
+          # **La PR, idempotente : créée si absente, puis fusionnée.** Elle porte
+          # les checks du run `core` que le step précédent a lancé sur sa
+          # branche et attendu verts : c'est ce qui permet une règle de statuts
+          # requis sur `main` (Q58, Q61, 14.12). Avant le 14.12 elle n'en portait
+          # aucun, et une telle règle l'aurait refusée pour toujours, en silence.
           if ! gh pr view "$branche" --json number >/dev/null 2>&1; then
             gh pr create --base main --head "$branche" \
               --title "chore: release $next" \
