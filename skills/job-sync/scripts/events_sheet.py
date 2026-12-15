@@ -663,6 +663,71 @@ def employer_facts(path, mod):
     return out
 
 
+_QUALIFIER = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def employer_of(societe, facts, fold):
+    """`(facts, why)` of the employers.md section a ledger `Company` cell names (#2425).
+
+    The ledger's cell often carries what the heading does not: a parenthetical
+    («Acme (cabinet de conseil)»), a legal form («Acme Agro Corp. Ltd.»). So the
+    cell is matched, folded, first against the headings, then against every
+    `aliases` value; then the same with ONE trailing parenthetical removed.
+    A heading wins over an alias. **Two sections claiming the same alias is an
+    ambiguity**: it is named and nothing is taken, never resolved silently, as
+    `employers.py lookup` does with two matching sections (#94).
+
+    `why` is `None` when found, `"ambiguous"` with the headings, or `"none"`.
+    """
+    by_alias = {}
+    for head, f in facts.items():
+        for v in f.get("aliases", []):
+            k = fold(v)
+            if k and k != head:
+                by_alias.setdefault(k, set()).add(head)
+    tries = [societe or ""]
+    bare = _QUALIFIER.sub("", tries[0])
+    if bare and bare != tries[0]:
+        tries.append(bare)
+    for t in tries:
+        k = fold(t)
+        if not k:
+            continue
+        if k in facts:
+            return facts[k], None
+        heads = by_alias.get(k, set())
+        if len(heads) == 1:
+            return facts[next(iter(heads))], None
+        if len(heads) > 1:
+            return {}, ("ambiguous", sorted(heads))
+    return {}, ("none", [])
+
+
+def say_employers(counts):
+    """The lines that tell a row's two alias columns came out EMPTY, and why (#2425)."""
+    note(f"employers.md: {counts['alias']} row(s) carry an alias, "
+         f"{counts['domaines']} carry sender domains — both optional, and "
+         f"an absent bullet is empty and not an error")
+    if counts["sans_employeur"]:
+        names = sorted(set(counts["sans_employeur"]))
+        shown = ", ".join(names[:10]) + (f" and {len(names) - 10} more" if len(names) > 10 else "")
+        note(f"{len(counts['sans_employeur'])} row(s) match NO employers.md section "
+             f"declaring an alias or a domain, by heading or by `aliases` (a trailing "
+             f"parenthetical removed too): {shown} — their two columns "
+             f"leave EMPTY; an `aliases` bullet carrying the ledger's name fills them")
+    for name, heads in sorted(counts["employeur_ambigu"]):
+        note(f"«{name}» is claimed by {len(heads)} employers.md sections "
+             f"({', '.join(heads)}): AMBIGUOUS, nothing taken — keep the alias "
+             f"in one section only")
+
+
+def added_without_alias(held, union):
+    """The `entreprise` of every row the union ADDS to the tab with both alias columns empty."""
+    had = {r[0] for r in held[1:] if r}
+    return sorted(r.get("entreprise", "") for r in union if r.get("id") not in had
+                  and not r.get("alias_entreprise") and not r.get("domaines_expediteurs"))
+
+
 def candidatures(rows, sent, fold=None, facts=None, rejected_from=None):
     """The `candidatures` rows derived from the ledger, plus what was NOT.
 
@@ -704,7 +769,7 @@ def candidatures(rows, sent, fold=None, facts=None, rejected_from=None):
     counts = {"lues": len(rows), "jamais_envoyees": 0, "inconnues": [],
               "retenues_rejected": 0, "sans_date_envoi": 0,
               "sans_statut_pre": 0, "sans_canal": 0, "alias": 0,
-              "domaines": 0}
+              "domaines": 0, "sans_employeur": [], "employeur_ambigu": []}
     for row in rows:
         if not sent(row):
             counts["jamais_envoyees"] += 1
@@ -737,7 +802,11 @@ def candidatures(rows, sent, fold=None, facts=None, rejected_from=None):
         canal = board_of(row.get("id"))
         if not canal:
             counts["sans_canal"] += 1
-        f = facts.get(fold(row.get("societe", "")), {}) if facts else {}
+        f, why = employer_of(row.get("societe", ""), facts, fold) if facts else ({}, None)
+        if why and why[0] == "ambiguous":
+            counts["employeur_ambigu"].append((row.get("societe", ""), tuple(why[1])))
+        elif why:
+            counts["sans_employeur"].append(row.get("societe", ""))
         if f.get("aliases"):
             counts["alias"] += 1
         if f.get("domains"):
@@ -840,9 +909,7 @@ def cmd_export(a):
              f"under a kind this table does not name — NAMED and never folded "
              f"onto `applied`: {', '.join(sorted(set(counts['inconnues'])))}")
     if a.employers:
-        note(f"employers.md: {counts['alias']} row(s) carry an alias, "
-             f"{counts['domaines']} carry sender domains — both optional, and "
-             f"an absent bullet is empty and not an error")
+        say_employers(counts)
     else:
         note("no --employers given: `alias_entreprise` and "
              "`domaines_expediteurs` leave EMPTY, which the contract allows")
@@ -920,6 +987,15 @@ def cmd_push(a):
     if counts["retenues_rejected"]:
         note(f"{counts['retenues_rejected']} `rejected` row(s) HELD BACK: "
              f"`--rejected-from <YYYY-MM-DD>` is what releases them")
+    if a.employers:
+        say_employers(counts)
+    bare = added_without_alias(held, union)
+    if bare:
+        #  #2425: the kept cells dominate the control line, so a row ADDED
+        #  bare is invisible there; insertion is when the contract wants both.
+        note(f"{len(bare)} row(s) ADDED with BOTH alias columns EMPTY: "
+             f"{', '.join(bare)} — the contract wants them at insertion; an "
+             f"`aliases` bullet in employers.md carrying the ledger's name fills them")
 
     if not a.apply:
         w = csv.writer(sys.stdout, lineterminator="\n")
