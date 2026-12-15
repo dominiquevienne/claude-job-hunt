@@ -142,12 +142,15 @@ localised:
 (()=>{const t=document.body.innerText.slice(0,1500);
  return JSON.stringify({
    cards: document.querySelectorAll('.job_seen_beacon').length,
-   suspicious: /v[ée]rifi|captcha|robot|human|unusual traffic|Cloudflare/i.test(t)
+   suspicious: /v[ée]rification|captcha|robot|human|unusual traffic|Cloudflare|Ray ID/i.test(t)
  });})()
 ```
 
-Zero cards, or `suspicious` true, means **hand over to the user** — never
-improvise around it.
+**`suspicious` true means hand over to the user**, never improvise around it.
+
+**Zero cards alone is not a challenge.** Read it with the zero-result check of trap 1 below (`aucun_resultat`, with its positive witness that this is the results page). That check tells a real zero from a page that is not the board. A real zero counts for THAT search only, and only if its URL carries no `fromage` (see «Building a search URL»). Zero cards that the check does not explain still go to the user. (2026-12-15, #2428.)
+
+**The stem was `v[ée]rifi` until 2026-12-15.** It also matched «Vérifiez l'orthographe», the spelling hint on Indeed's ordinary no-results page, so every genuine zero read as a challenge (#2428). It is now `v[ée]rification`, the word of the challenge observed on 2026-08-28 («Vérification supplémentaire requise»), and `Ray ID` is added from the same page.
 
 **Pace accordingly.** Indeed is the least tolerant board that ships here: a few
 searches per run, several seconds between page views, and no batch-opening of
@@ -157,7 +160,7 @@ results. The throttle lands on the user's own account and IP.
 
 ```
 https://<domain>/jobs?q=<terms>&l=<place>&hl=<language>
-   &fromage=7      # posted within N days — verified with 7
+   &sort=date      # newest first. Use THIS for recency (2026-12-15, #2428)
    &radius=25      # around the location. Accepted; the UNIT (km or miles) was
                    # not verified, so treat it as approximate, never as the
                    # commute rule
@@ -165,7 +168,26 @@ https://<domain>/jobs?q=<terms>&l=<place>&hl=<language>
 ```
 
 Verified: `?q=développeur PHP&l=Suisse` returns results; `&start=10` returns a
-different first ad, so paging works; `&fromage=7` and `&radius=25` are accepted.
+different first ad, so paging works; `&radius=25` is accepted.
+
+**Never add `fromage=` (posted within N days): since 2026-12-15 it gives a FALSE ZERO** (#2428). It was accepted
+with `7` on 2026-09-02. On 2026-12-15 around 07:00 UTC, in the user's own logged-in Chrome with no challenge on any
+page, `ch.indeed.com`, same term, same place, consecutive views:
+
+| Parameters after `q=informatique&l=Lausanne, VD&hl=fr` | Result |
+| :-- | :-- |
+| none | «plus de 50 emplois», 15 cards |
+| `&sort=date` | 15 cards |
+| `&fromage=1&sort=date` | the no-results page, 0 cards |
+| `&radius=50&fromage=3` | the no-results page, 0 cards |
+
+Three more searches with `fromage=1` were zero too: 5 of 5 with it, against 2 of 2 with cards without it. The page
+looks like an empty market. It shows Indeed's no-results banner and the «Emplois similaires» block, with no error.
+
+**Instead:** `&sort=date`, newest first. The run that found this read the first page so, and no publication date was available to it, so the N-day window could not be applied: say that in the run, never present the page as «the last N days».
+
+**Not established:** whether Indeed dropped the parameter or only `ch.indeed.com` refuses it; whether `radius` plays
+a part (`fromage=1` without it was already zero); other domains. Measure before writing `fromage` back here.
 
 Roughly **10 to 16 cards** hydrate per page — enough that a broad search plus
 paging beats many narrow ones.
