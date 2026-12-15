@@ -1,13 +1,13 @@
-# Board measurement — jobs that make sense (`jobs.makesense.org`, France): social-impact and NGO jobs — **4 997 adverts in its sitemap, plain HTTP, 1 s between requests**
+# Board adapter — jobs that make sense (`jobs.makesense.org`, France): social-impact and NGO jobs — **4 866 French adverts in its sitemap, 1 s between requests; off by default, the terms forbid robots**
 
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-14 -->
 
 <!-- hosts: jobs.makesense.org -->
-<!-- script: none -->
+<!-- script: makesense_jobs.py -->
 <!-- countries: FR -->
 <!-- terms-read: forbids-automation · https://jobs.makesense.org/fr/p/conditions-generales · 2026-12-13 -->
 <!-- terms: forbids-automation · robot, spider · 2026-12-13 -->
-<!-- content: measured · **`sitemap-jobs.xml` (200, 08:17:38 UTC) holds 4 997 adverts in French and the same number in English, `lastmod` from 2026-10-27 to 2026-12-09; one category list states 69 and its two first pages hold 20 and 19, none in common** · 2026-12-10 -->
+<!-- content: measured · **`makesense_jobs.py list --max-ads 3`, 2026-12-14 10:08 UTC, exit 0: 4 866 French adverts in the sitemap (9 742 addresses, each advert in French and English), 3 opened, 3 emitted: 2 CDI, 1 CDD** · 2026-12-14 -->
 <!-- witness: the sitemap's 4 997; the site itself only says «more than 10 000» · 2026-12-10 -->
 
 **What it is:** The job board of the makesense association, in no card and no issue before. Its rules ask for a 1 s delay.
@@ -23,7 +23,28 @@
 
 **Stopped on 2026-12-10: the terms of use.** Read that day at `https://jobs.makesense.org/fr/p/conditions-generales`. The user undertakes not to «utiliser un robot, notamment d'exploration (spider)» to retrieve or index the content, without prior agreement. The same list forbids extracting the adverts. Our reading (`shared/reading-terms.md`): the clause names robots, so it binds the sweep itself. No adapter is delivered and nothing more is asked of this host until the project's owner decides.
 
-**Ticket:** #2181 (adapter).
+**Ticket:** #2181 (adapter), shipped 2026-12-14 as `makesense_jobs.py`, **switched off**.
+
+## The adapter
+
+**Written from one reading, under the owner's decision of 2026-12-14 (Q56, «1. oui»):** on a site that forbids robots in
+writing, a few pages may be read once to write an adapter that ships off. The host was lifted from the development pause by
+the pilot at 10:05 UTC and paused again after the reading. Nine requests, all as Claude-User with 1 s between them and no
+list page: `robots.txt`, `sitemap-jobs.xml` (5 771 187 B, 10:06:01 UTC), three French adverts for the test fixtures, then
+the live run (the sitemap and three adverts, 10:08 UTC).
+
+**The route:** `sitemap-jobs.xml` lists each advert twice, `/fr/jobs/<slug>-<id>` and `/en/jobs/…`; the adapter keeps the
+French address, opens the newest `lastmod` first and reads each page's `JobPosting`. At 1 s a request the 4 866 French
+adverts take about 85 minutes, so a run opens 30 (`--max-ads`, or `--full`) and says how many it did not open.
+
+**Two facts read on three adverts (denominator 3, not a frequency):**
+- **The kind of contract is not in the `JobPosting`.** `employmentType` said `FULL_TIME` for two CDI and `OTHER` for an
+  unsolicited application. The page shows the kind as a tag (`meta__tag`: «CDI», «Autres»); the row carries it as `kind`.
+  Volunteering, civic service and skills sponsorship are emitted and counted apart on the run's last line; «Stage» and
+  «Alternance» set `training`.
+- **`validThrough` was `datePosted` + 30 days on all three**, and two were past it on 2026-12-14 while the sitemap still
+  listed them and the page offered «Candidater» with no notice of expiry. The adapter follows the publisher's date, as every
+  adapter does: such an advert is set aside as past its closing date.
 
 **Never:** an account, a CV or a job-seeker section, a contact.
 

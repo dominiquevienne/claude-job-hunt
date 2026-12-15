@@ -1,17 +1,22 @@
 # Board measurement — Monster Italia (`monster.it`, Italy): there is no Italian job list any more — `monster.it` redirects to `www.monster.com/it/`, a CV-builder page whose only job link leads to the US site
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-14 -->
 
 <!-- hosts: www.monster.it, monster.it, www.monster.com -->
 <!-- script: none -->
 <!-- countries: IT -->
 <!-- terms-read: forbids-automation · https://www.ilcvperfetto.it/termini-di-utilizzo · 2026-12-12 -->
 <!-- terms: forbids-automation · scraping · 2026-12-12 -->
+<!-- route: none · fermé toutes voies — déclaré fermé par le propriétaire le 14.12.2026 (verbatim, réponse 3 de la série du 14.12 : « 3. oui » ; question posée : Monster Italie et Monster France déclarés fermés, la redirection menant à un outil de CV sans annonces) — `monster.it` redirects to `www.monster.com/it/`, a CV-builder page with no advert · 2026-12-14 -->
 <!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 10.12.2026, par OBJET et non par classe (§2 sexies), Q26 — there is no Italian job board there any more: `monster.it` redirects to a CV-builder page with no advert (measured 2026-12-08, #1063) · 2026-12-10 -->
 <!-- content: measured · **a connected tab, 2026-12-08 13:45:25Z: `https://www.monster.it/robots.txt` was REDIRECTED to `https://www.monster.com/it/`**, served directly (no interstitial), titled «Monster e ilCVperfetto CV online»: 1 159 characters announcing a CV builder in partnership with ilCVperfetto, with no advert, no search and no count. Its one job link, «Trova il tuo prossimo lavoro», points to `https://www.monster.com/` (the US site). The declared client got CloudFront 403s on every address the same morning (02:37Z, #1063). **No Italian list exists to route to** · 2026-12-08 -->
 <!-- witness: none — the page lists no advert and states no figure · 2026-12-08 -->
 <!-- content-2026-10-06: measured · **read 2026-10-06: `www.monster.it/` answers HTTP 403 with 774 B** under the declared identity. **AND THE REDIRECTION IS TWO HOSTS, NOT AN ARROW: `monster.it` publishes NO readable rules (`state: no-rules`, `certain: False`, so an absence of rules and therefore open under the 2026-09-13 decision) while `www.monster.com` serves one (`state: read`, `certain: True`).** *Two different states, each guarded separately, because `robots.txt` binds a HOST and not a brand — the same shape as `inpa.gov.it` / `www.inpa.gov.it` in tranche 1.* Neither writes a **`Crawl-delay`**, so the 2 s of our own pace apply. What remains: whether `monster.com/it` serves the Italian adverts to a plain client, and borne 0 on the 403 before any browser route is considered · 2026-10-06 -->
 <!-- witness-2026-10-06: none — a 774-byte refusal states nothing · 2026-10-06 -->
+
+## Declared closed by the owner, 2026-12-14
+
+**The owner declared Monster Italy and Monster France closed on 2026-12-14** (answer 3 of that day: «3. oui»). The reason: the redirect leads to a CV tool with no adverts. The board leaves the feasible set by this decision: no route, the browser included, and no adapter. Earlier measurements stay below as history.
 
 ## Refused in writing by the publisher
 
