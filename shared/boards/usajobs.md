@@ -65,6 +65,13 @@ and `NV` by its prefix). The rule (pilote, 2026-12-16): **distinct ids = sum of 
 explained duplicates**, every duplicate named on stderr with its codes; one unexplained duplicate keeps the
 run partial (exit 6).
 
+**The full run that closed #2032** (2026-12-16, 12:53:01Z–12:54:05Z, `main` at 53a83988,
+`list --max-calls 60`): **32 calls**, exit 0, the key and the e-mail in neither output.
+`emitted 13076 of 13930` — two slices stating 6053 and 7877, each read to the end; **854 ids read in
+both, all 854 explained** (`OrganizationCodes` «DD/NV…»: Navy announcements that `DD` also returns), **0
+unexplained**; 13 930 − 854 = **13 076 distinct announcements**, the board's open stock that day. The
+midday «10000 of 10000» had seen 77 % of it.
+
 **`schedule_codes`** is read from `PositionSchedule[].Code`: the `Name` beside it is empty on the API
 (5 records read raw on 2026-12-16 at 12:15:23Z, all `{"Name": "", "Code": "1"}`).
 
