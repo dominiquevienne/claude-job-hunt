@@ -7,7 +7,7 @@
 <!-- countries: ML -->
 <!-- content: indeterminate · the rules file timed out on every one of 12 attempts across 4 reads (apex and www, 14:00–14:17 UTC); no byte received, no status, no rule · 2026-09-11 -->
 <!-- witness: none — no body was ever received: four reads of the rules file, twelve attempts, every one a timeout · 2026-09-11 -->
-<!-- route: none · non faisable — muet, 12 dépassements de délai sur 4 lectures le 11.09.2026, #773 (décision du propriétaire du 18.09 : hôte muet = ticket adapter+blocked) · 2026-09-20 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 16.12.2026 (Q64 « oui », relayée par le pilote), par OBJET et non par classe (§2 sexies) — `https://jobmali.com/` redirects to a domain reseller's page (`www.hugedomains.com/domain_profile.cfm?d=jobmali.com`), which served our client a Cloudflare check: the domain is for sale (measured 2026-12-16 01:29Z) · 2026-12-16 -->
 
 **This card is a measurement and not an adapter, and the measurement is an
 absence of answer, dated.** *`jobmali.com` was named in the Atlas's «twenty
@@ -107,6 +107,14 @@ a verdict about the site.*
 **#773 stays `blocked` with this date**, and what lifts it is unchanged: one
 read that returns a status — any status, a refusal included, since a refusal is
 a body and a body can be measured.
+
+## Décision du propriétaire — sort du faisable
+
+**Décision du propriétaire, 16.12.2026 (Q64) : « oui » — sort du faisable**, relayed by the pilot, on the
+measurement of 2026-12-16 between 01:29:20 and 01:29:53Z by `bin/fetch-body.py` as Claude-User, two requests:
+`robots.txt` 200, 26 B (`User-agent: *`, empty `Disallow`); `https://jobmali.com/` redirected to `https://www.hugedomains.com/domain_profile.cfm?d=jobmali.com`, which answered 403, 5 638 B, a Cloudflare «Just a moment…» check (nothing clicked, the reseller's page not read).
+The `route: none` line carries the decision. It bears on this OBJECT, not on a class; a later measurement that finds a
+job board served here reopens it. Issue #773 closes on it. The host leaves the outage report #1398.
 
 ## The terms of use have not been read
 
