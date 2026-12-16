@@ -122,7 +122,6 @@ townwork.md
 trabajopolis.md
 trabalhabrasil.md
 tuempleo-gt.md
-usajobs.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 webcruiter.md

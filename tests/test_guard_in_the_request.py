@@ -12,7 +12,7 @@ import unittest
 SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "job-scan", "scripts")
 ASKS = {"robots_allowed", "robots_verdict"}
 # the four keyed APIs `shared/robots-policy.md` names: their key is the permission
-KEYED = {"adzuna.py", "arbeitsagentur.py", "francetravail.py", "labonnealternance.py"}
+KEYED = {"adzuna.py", "arbeitsagentur.py", "francetravail.py", "labonnealternance.py", "usajobs.py"}  # usajobs: #2032, #100 applied 2026-12-16
 
 
 def ungated(source):

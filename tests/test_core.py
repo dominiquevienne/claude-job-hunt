@@ -3172,6 +3172,10 @@ class EveryNetworkReaderAsksOrSaysWhyNot(unittest.TestCase):
                              "with a 1-byte 403. The docstring's human "
                              "reading was of www.arbeitsagentur.de, a "
                              "different host. HELD: same class",
+        "usajobs.py": "documented federal API under the user's key — "
+                      "data.usajobs.gov publishes `Disallow: /` to `*`; "
+                      "#100 (owner, 2026-09-04) applied to it by the pilote "
+                      "on 2026-12-16 (#2032): key and row caps are the gate",
     }
 
     # **`hiringcafe.py` was here and is not any more, 2026-09-07.** Its reason
