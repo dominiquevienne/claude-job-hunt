@@ -7,6 +7,8 @@
 <!-- host-forms: www.pracazarohom.sk -->
 <!-- host-forms-basis: read — every card links `/dl/jd/<id>` relative to the host; `pracezarohem.py` names the host in `BOARDS["sk"]` and builds every address on it · 2026-09-14 -->
 <!-- countries: SK -->
+<!-- terms-read: forbids-automation · https://www.almacareer.legal/user/slovakia/documents · 2026-12-16 -->
+<!-- terms: forbids-automation · § 4.11 (a) · 2026-12-16 -->
 <!-- content: measured · **`/ponuky` (200) is a Next.js page whose `__NEXT_DATA__` carries 50 adverts and `adverts.numFound` — 18 586 on the day — and a count per region (Bratislavský 6 666, Trnavský 2 058, Nitriansky 2 024, Žilinský 1 949 … 8 regions); `?page=2` carries 50 other adverts; 100 read in two pages** — read by the declared client, the guard on the exact path (the rules, 270 B and the same on both hosts: `/b2c`, `/apply`, `/cv`, `/deeplink*` refused; the sitemaps named are 90 files of ~49 000 FACET rows each — region × profession listings, and the Slovak host serves the Czech ones — not ads, not read); a card: id `PROF-<uuid>` (from Profesia), title, company, place and address, the salary the card prints («od 1 000 €» on the cards, no period), the age in the site's words, `personalAgency`, the employer's Atmoskop rating; the ad `/dl/jd/<id>` (the same template) carries `advert` in its state — title, company, `salaryDetailed`, labelled `jobProperties`, `jobText`, locations, `validEnd`, `replyMethod` — **and `recruiter` {name, email, phone}: never emitted; the texts scrubbed of e-mail addresses and Czech/Slovak telephone numbers; the app deep link (`b2c.pzr.sk`) and the `?mode=b2b` address never followed** · 2026-09-14 -->
 <!-- witness: the page's own `adverts.numFound` — printed beside every walk with the regions the site counts («… the site states 18 586 on www.pracazarohom.sk/ponuky — walked by request, not a shortfall»); a page serving page 1's adverts again exits 6, as does a page without an advert in its state · 2026-09-14 -->
 
@@ -102,7 +104,23 @@ six mutations on a detached worktree (`python3 -B`), six red — the
 host's listing path not used, the key not on the record, `numFound` not
 read, «od» read as a range, the recruiter emitted, the text not scrubbed.
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Tried on 2026-12-11 (#2273). The site links its terms to `almacareer.com`, which redirects to `www.almacareer.legal`. The rules of that host say
-`ai-input=no`: the publisher asks that its pages not be read into an AI system. The redirect was not followed. Not read is not forbidden.
+The publisher, Alma Career Slovakia s.r.o., refuses automated access in its «Terms of Use of Alma Career Electronic Systems for Users»,
+§ 4.11 (a):
+
+> «The User shall not be authorised: (a) to process data in the Electronic Systems automatically or perform data mining in a similar manner or use Alma Career databases in addition to the scope necessary to meet the purpose of the Electronic System»
+
+<https://www.almacareer.legal/user/slovakia/documents>, read 2026-12-16. Our client could not fetch it: the address of the terms redirected to a page whose
+content signals ask not to be read into an AI system (2026-12-15). The text was **downloaded by the owner on 2026-12-16** as
+the archive of «Legal Documents for User in slovakia», «valid and effective as of 1. 1. 2025» (§ 13.4), and read
+locally. No directive of `robots.txt` repeats it, so `allowed()` cannot see it.
+
+Scope: the same terms count «attempts to automatically or collectively read or copy the content of the Electronic Systems» as a substantial breach (§ 4.7 (e)), and a «User» is anyone who uses the sites, registered or not; text of 1. 1. 2025, downloaded by the owner on 2026-12-16.
+§ 5.6 limits use to «his/her own need». The Slovak and the Czech texts are the
+same on these clauses. The board's product terms for users name no robot. No sum is set, and no clause speaks of artificial
+intelligence.
+
+**Off by default.** Until the user writes `boards.pracazarohom.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `pracezarohem.py` sends nothing to this host, not even for `robots.txt`, and the scan report names the board as
+not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.
