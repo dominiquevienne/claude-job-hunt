@@ -5,7 +5,7 @@
 <!-- hosts: www.posao.ba, posao.ba -->
 <!-- script: none -->
 <!-- countries: BA -->
-<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 08.12.2026, par OBJET et non par classe (§2 sexies), Q1 — the address redirects to `serda.ba`, the Sarajevo Regional Development Agency, and serves no job board (measured 2026-12-07) · 2026-12-08 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 16.12.2026 (Q64 « oui », relayée par le pilote), par OBJET et non par classe (§2 sexies) — the address still redirects to `serda.ba`, the Sarajevo Regional Development Agency, and serves no job board (measured 2026-12-16 01:29Z) · 2026-12-16 -->
 <!-- content: indeterminate · **`https://www.posao.ba/` redirects to `https://serda.ba/`, 200 ×2 (46 632 / 46 631 B, md5 5c6c9702bae0 / 773fa31e85ad), Apache, «SERDA.BA - Sarajevska regionalna razvojna agencija» — an agency site (history, projects, regional development), no job list. `www.posao.ba/robots.txt` answers 10 365 B declaring `Sitemap:http://serda.ba/index.php?sitemap_index.xml` — the rules of the site it redirects to, not of a board** · 2026-12-07 -->
 <!-- witness: none — no board served · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
@@ -31,6 +31,14 @@ stands; the host stays in the feasible denominator as «a measure to redo» unti
 ## The owner's decision: « sort du faisable »
 
 Decided by the owner on 2026-12-08 (Q1), relayed by the pilot: this host leaves the feasible — the address redirects to `serda.ba`, the Sarajevo Regional Development Agency, and serves no job board (measured 2026-12-07). The decision bears on this OBJECT, not on a class; a later measurement that finds a job board served here reopens it.
+
+## Décision du propriétaire — sort du faisable
+
+**Décision du propriétaire, 16.12.2026 (Q64) : « oui » — sort du faisable**, relayed by the pilot, on the
+measurement of 2026-12-16 between 01:29:20 and 01:29:53Z by `bin/fetch-body.py` as Claude-User, two requests:
+`robots.txt` 200, 10 365 B; `https://www.posao.ba/` 200, 46 401 B, redirected to `https://serda.ba/`, titled «SERDA.BA - Sarajevska regionalna razvojna agencija», no board content.
+The `route: none` line carries the decision. It bears on this OBJECT, not on a class; a later measurement that finds a
+job board served here reopens it. Issue #1510 closes on it. The host leaves the outage report #1398.
 
 ## The terms of use have not been read
 

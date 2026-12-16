@@ -5,6 +5,7 @@
 <!-- hosts: www.bestzambiajobs.com -->
 <!-- script: none -->
 <!-- countries: ZM -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire du 16.12.2026 (Q64 « oui », relayée par le pilote), par OBJET et non par classe (§2 sexies) — the origin does not answer: Cloudflare returns 522 on the root (measured 2026-12-16 01:29Z) · 2026-12-16 -->
 <!-- content: out-of-domain · HTTP 200 serving a Turkish sports-streaming page, its sitemap index pointing entirely at a 3rd domain, and 0 occurrences of `zambia`, `job` or `vacancy` — this host publishes no advertisements at all · 2026-09-05 -->
 <!-- witness: none possible — the question is what the host SERVES, and no second source states that; the rules file states the opposite of the truth -->
 <!-- hosts-source: named by a "best job sites in Zambia" listing — the same listing that named `gozambiajobs`, `jobsearchzm` and `jobzambia`; no hostname composed · 2026-09-05 -->
@@ -77,6 +78,14 @@ language you may not speak tells you it is not a job board.
   was never enumerated, so there is no denominator. *`iraq-hosts.md` shows what
   it takes to get one: a population the source defines mechanically, censused
   whole.*
+
+## Décision du propriétaire — sort du faisable
+
+**Décision du propriétaire, 16.12.2026 (Q64) : « oui » — sort du faisable**, relayed by the pilot, on the
+measurement of 2026-12-16 between 01:29:20 and 01:29:53Z by `bin/fetch-body.py` as Claude-User, two requests:
+`robots.txt` 200, 1 248 B, Cloudflare's own content-signals text; `https://www.bestzambiajobs.com/` 522, 16 B («error code: 522») after about 20 s — the network in front answers, the site's own server does not. In September the host served a Turkish sports-streaming page.
+The `route: none` line carries the decision. It bears on this OBJECT, not on a class; a later measurement that finds a
+job board served here reopens it. The host leaves the outage report #1398.
 
 ## The terms of use have not been read
 

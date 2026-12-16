@@ -44,6 +44,7 @@ no `Crawl-delay` (1 s is ours); `Sitemap: /sitemap.php`. Measured
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import _refusal
 import argparse
 import html as htmlmod
 import json
@@ -88,8 +89,19 @@ def note(msg):
     print(f"[profesia] {msg}", file=sys.stderr)
 
 
+# #2273, Q65: Alma Career's «Terms of Use of Alma Career Electronic Systems for Users» (1. 1. 2025), the same text in
+# Slovakia and Czechia, forbid automated processing and data mining: off by default (shared/setup.md 5j).
+REFUSED = {"board": "profesia", "host": "www.profesia.sk", "by": "terms", "clause": "§ 4.11 (a)",
+           "says": "The User shall not be authorised: (a) to process data in the Electronic Systems automatically or perform data mining in a similar manner or use Alma Career databases in addition to the scope necessary to meet the purpose of the Electronic System",
+           "note": "the same terms count «attempts to automatically or collectively read or copy the content of the Electronic Systems» as a substantial breach (§ 4.7 (e)), and a «User» is anyone who uses the sites, registered or not; text of 1. 1. 2025, downloaded by the owner on 2026-12-16",
+           "boards": {"www.profesia.sk": "profesia", "www.profesia.cz": "profesia-cz"},
+           "words": {"www.profesia.cz": {"says": "The User shall not be authorised: (a) to process data in the Electronic Systems automatically or perform data mining in a similar manner or use Alma Career databases in addition to the scope necessary to meet the purpose of the Electronic System", "at": "https://www.almacareer.legal/user/czechia/documents"}},
+           "at": "https://www.almacareer.legal/user/slovakia/documents", "read": "2026-12-16"}
+
+
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED, parts.netloc)     # #2273/Q65: before the rules file is asked for
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
