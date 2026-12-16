@@ -1,34 +1,76 @@
-# Board measurement — USAJOBS (`www.usajobs.gov`, United States, federal): «8186 jobs» open to the public; the site's search is a POST with a token, the official API needs a key (Q42); a declared tab SAMPLE of 225 (#2032)
+# Board adapter — USAJOBS (`data.usajobs.gov`, United States, federal): the official Search API under the user's key (#2032)
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-16 -->
 
-<!-- hosts: www.usajobs.gov -->
-<!-- script: none -->
-<!-- route: browser · 225 · 2026-12-09 -->
+<!-- hosts: data.usajobs.gov -->
+<!-- script: usajobs.py -->
+<!-- robots: keyed-api -->
 <!-- countries: US -->
-<!-- content: measured · **SAMPLE, not the board: one tab, 2026-12-09, ended before 18:06:04 UTC; `/search/results/` renders «Please refine your search» with no parameters, and a real click on the page's own link «Jobs open to the public» (`/Search/Results?hp=public`) gave «1 – 25 of 8186 jobs»; then a real click on «2» and `click()` on the site's page numbers 3–10 (1.5 s pause) — 225 distinct `/job/<id>` over pages 1 and 3–10, page 2 not captured (read before its render); the site's selection, never the whole board** · 2026-12-09 -->
-<!-- witness: the board's own «of 8186 jobs» for «Jobs open to the public» · 2026-12-09 -->
+<!-- terms-read: no-clause · https://developer.usajobs.gov/guides/terms-of-service · 2026-12-16 -->
 
-**What it is:** the federal government's official employment site.
+**What it is:** the federal government's official employment site (`www.usajobs.gov`), read through
+the publisher's own API, `GET https://data.usajobs.gov/api/search`, with a key issued per account.
 
-**Rules and transport (2026-12-09, `bin/fetch-body.py`, Claude-User):** the guard was taken on each
-exact path in a separate step. `robots.txt` (`*`) disallows `/Content/`, `/Scripts/`, `/foresee/` and
-`/Service References/`. Its declared `Sitemap: /sitemap.xml` answers **404** (18:03:12Z). `/` returned
-200, 62 936 B, at 18:02:34Z, and the form action `/search/results/` returned 200, 318 066 B, at
-18:02:54Z: a shell with 0 adverts in the HTML.
+**It needs a key** (owner's Q42; the key is granted). `USAJOBS_API_KEY` and `USAJOBS_EMAIL`, the
+address the key was issued to, are read by `_secrets`: the environment, then the workspace's
+`credentials.env`, then `~/.usajobs.env` (chmod 600). **Neither value is ever printed**: the
+script's messages name the path asked, never a header. A key is requested at
+`developer.usajobs.gov/apirequest`.
 
-**Why it is not a script.** `/js/searchmain.js` (200, 181 079 B, 18:03:01Z), read in read-only mode,
-does `fetch("/Search/ExecuteSearch",{method:"POST",headers:{…,RequestVerificationToken:…}})`. A token,
-so the stop rule of 08.12 applies. The official API `data.usajobs.gov` needs an **`Authorization-Key`
-issued per account**. Whether to request one is the owner's decision (Q42, #2032); nothing has been
-created.
+```bash
+python3 usajobs.py count --keyword "data scientist"
+python3 usajobs.py list  --keyword "data scientist" --location "Denver, Colorado"
+```
 
-**The tab sample:** see `content:`. **No advert was opened.** No advert link carried `target=_blank`,
-and there was no sign-in.
+## What the API asks for, and what it allows
 
-**Never:** `/Search/ExecuteSearch` by script, any `RequestVerificationToken`, sign-in or `/applicant/…`,
-an advert page.
+**Three headers** (developer.usajobs.gov, tutorial «Search jobs», read 2026-12-16): `Host:
+data.usajobs.gov`, `User-Agent` set to **the account's e-mail**, and `Authorization-Key`. The
+`User-Agent` is therefore not ours: the API's identity rule wins on its own header. Our declaration
+(`_ua.UA`) travels beside it in `X-Client-Agent`, so the route still introduces itself.
 
-## The terms of use have not been read
+**The limits** (developer.usajobs.gov/guides/rate-limiting, read 2026-12-16): «Maximum of 500 rows
+per page», «Maximum of 10,000 rows per query», and the search «Defaults to only "Public" jobs». So
+`list` asks 500 a page and stops at the 10 000th row, and prints `emitted N of M` against the API's
+own `SearchResultCountAll`. **Measured 2026-12-16 at 11:17:19Z, no filter: `SearchResultCountAll`
+was exactly 10000**, while the site showed «8186 jobs» open to the public on 2026-12-09. So the
+count itself may stop at the cap: a query that states 10 000 is to be narrowed (keyword, place).
 
-Not read (2026-12-13, #2273), one attempt: the home page links «Terms and conditions» on `usajobshelp.opm.gov`, which answered HTTP 403 (5 638 bytes, not saved) at 11:00:28Z. Not read is not forbidden; it goes to the failure review of 2026-12-16.
+**The terms** (https://developer.usajobs.gov/guides/terms-of-service, read 2026-12-16 with
+`bin/fetch-body.py`, HTTP 200 as Claude-User): the announcements are «Public Data» under an open
+licence, which «may be copied, stored, reformatted, adapted, analyzed, published, redistributed»; an
+API Consumer may not «Circumvent authentication requirements, rate limits, or other technical
+safeguards». No clause forbids automated access: the API is the automated route.
+
+## Why the robots guard is not consulted
+
+`data.usajobs.gov/robots.txt` closes the whole host to every agent (`User-agent: *` /
+`Disallow: /`, read by `_robots` on 2026-12-16 at 11:15Z). **The owner settled this for APIs under a
+key on 2026-09-04 (#100)**: «Si une API est disponible, on en conclut que l'entrée, si elle est
+bloquée, l'est techniquement — jeton, quota. Le check n'est pas de notre ressort.» The pilote applied
+it to this host on 2026-12-16 (#2032): the publisher issues the key for this host, documents
+`/api/search`, and licenses the data for reuse. What stops this route is read in the API's answer —
+401/403 on the key, the row caps — and the card says so with `robots: keyed-api`.
+
+## The trial (2026-12-16)
+
+One bounded call, `list --max-pages 1 --per-page 25`, 11:17:19Z–11:17:20Z: **25 records of 25**, each
+with `title`, `url` (`https://www.usajobs.gov:443/job/<id>`), `ledger_id`, `employer`, `closes`,
+`salary_min_stated`, `location_text` and `summary`; exit 6 (partial, by design: one page of a count
+of 10 000). The key and the e-mail were in neither stdout nor stderr (checked on both files).
+
+**Contacts.** The terms say announcements «may include names and business contact information for
+agency points of contact». `AgencyContactEmail`, `AgencyContactPhone` and `AgencyContactName` are
+never emitted; when one was present, `withheld_fields` names it and `contacts_withheld` is `true`.
+None of the 25 trial records carried one, and no e-mail address appeared in their output.
+
+**Never:** an advert page (`PositionURI` is emitted, not read), `www.usajobs.gov/Search/ExecuteSearch`
+or its `RequestVerificationToken`, sign-in or `/applicant/…`.
+
+## Before the key (2026-12-09)
+
+The site's own search is a POST with a `RequestVerificationToken` (`/js/searchmain.js`), so it never
+had a script route. A declared tab sample on 2026-12-09 read «1 – 25 of 8186 jobs» for «Jobs open to
+the public» and 225 distinct `/job/<id>`: the site's selection, never the whole board. The site's
+«Terms and conditions» on `usajobshelp.opm.gov` answered HTTP 403 on 2026-12-13; the API's own terms,
+above, are the ones that govern this route.

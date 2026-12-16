@@ -492,8 +492,9 @@ Settled by the owner on 2026-09-04, on #100:
 > bloquée, l'est techniquement — jeton, quota. Le check n'est pas de notre
 > ressort."*
 
-**So four adapters do not call `_robots`** — `adzuna`, `arbeitsagentur`,
-`francetravail`, `labonnealternance` — and it is no longer an accident of the
+**So five adapters do not call `_robots`** — `adzuna`, `arbeitsagentur`,
+`francetravail`, `labonnealternance`, and since 2026-12-16 `usajobs` (#2032: the
+pilote applied #100 to `data.usajobs.gov`, whose key is free and self-service) — and it is no longer an accident of the
 code that each card happened to explain. **What stops you on an API host is
 read in its answer: a 401, a 429, a quota.** Those hosts publish
 `Disallow: /` to everyone, so consulting the guard would stop a route the
@@ -502,7 +503,7 @@ owner has decided to take.
 **Nothing inherits this by omission.** The exemption covers a keyed API whose
 door is explicitly closed and which the operator offers free and self-service.
 An adapter that simply stops importing the guard has not acquired it, and a
-case asserts the set is still exactly those four.
+case asserts the set is still exactly those five.
 
 **And the exemption is from the verdict, not from the identity.** This half
 has already broken once: on the day it was written, **two of the four were
