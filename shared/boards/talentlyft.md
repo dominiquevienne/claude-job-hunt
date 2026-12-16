@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `talentlyft.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `www.`, `help.`, `careers.` and `app.` are not tenants · 2026-09-20 -->
 <!-- script: talentlyft.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://help.talentlyft.com/en/articles/21993-terms-and-conditions · 2026-12-15 -->
 <!-- content: measured · **two tenants with jobs, 2026-09-20 14:3x–14:4x UTC, the declared client, the guard on the exact path first, each site read twice. Rules (`<tenant>.talentlyft.com/robots.txt`, 200, 202 B, the same on both): `Crawl-delay: 150` / `Disallow: /JobList` / `/ArticleList` / `/joblist` / `/articlelist` / `/JobsSimple` / `/js` / `Sitemap: https://<tenant>.talentlyft.com/sitemap.xml` — **and no `User-agent:` line**: `_robots.allowed()` reads a file without a group as addressed to nobody (allowed on `/`, `/jobs/<slug>` and `/sitemap.xml`; `/JobList` INDETERMINATE — «writes Disallow: /JobList, which matches this path» — and an indeterminate is not probed), `crawl_delay` None (no group to carry it). The site (200; Secret Level 263 009 B ×2 same md5, Flyer One Ventures 269 009 B ×2 same md5) is a server-rendered shell whose `#jobs-list-<id>` is empty at load and filled by the page's script from `window.tlApp` (`pageId`, `websiteId`, `subdomain`, `jobs: [{id, layoutId, filterDepartments…}]`) — the list call is the refused `/JobList`, never requested. The sitemap (200; Secret Level 1 157 B: 5 `/jobs/<slug>` entries with `lastmod` + the root; Flyer One 3 574 B: 16 + the root); the job page `/jobs/full-stack-engineer-ceUz` (200, 285 159 B) carries one schema.org JobPosting (title, datePosted, employmentType «FULL_TIME», hiringOrganization, jobLocation.address with streetAddress «Los Angeles, CA, United States of America (Remote)», addressLocality, addressRegion, postalCode, addressCountry «US», description as escaped HTML). `talentlyft.py` live: `ad` on that page; `jobs --max-pages 1` on Secret Level — «the sitemap names 5 job page(s); reading 1 at the written Crawl-delay of 150 s», 1 emitted, the second request waited the 150 s** · 2026-09-20 -->
 <!-- witness: the sitemap's own list of `/jobs/` entries — a count of pages named, not a count the site states; `talentlyft.py jobs` prints it beside the emitted number and says so · 2026-09-20 -->
 <!-- route: http · 21 · 2026-09-20 -->
@@ -74,7 +75,6 @@ vendor's hosts refused; bad tenants). Mutation bench on a detached copy,
 the description not scrubbed · the country filter dropped · gone pages
 unnamed · a non-sitemap read as empty · the vendor's host read in `ad`.
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: The rules file of the example career site writes a `Disallow` with no `User-agent` line: the guard cannot say whether it
-applies, and an indeterminate is not probed. Not read is not forbidden.
+Read at the address in this card's header: the «Terms» linked from <https://talentlyft.com/>, fetched by `bin/fetch-body.py` on 2026-12-15. No sentence names robots, scraping or automated access.

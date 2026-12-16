@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `ats.py:268` builds it as a literal. The `hosts:` line above names `jobs.ashbyhq.com`, which no code path fetches · 2026-09-07 -->
 <!-- script: ats.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://www.ashbyhq.com/resources/terms · 2026-12-16 -->
 <!-- content: measured · per-tenant feed, not a board: `list --provider ashby --tenant docker` returns 65 postings, 65 of 65 kept, one request; the host still answers HTTP 401 to /robots.txt, which since #201 is an absence of rules (`allowed: True`, `certain: False`) · 2026-09-11 11:28 UTC -->
 <!-- witness: none found — the posting-api feed states no total; «65 of 65 kept» compares the feed with itself, and one tenant is not the host · 2026-09-11 -->
 
@@ -210,6 +211,6 @@ answers **HTTP 401 on its rules file**, which was `host-closed` that day.
 **Since #201 (2026-09-11) that 401 is an absence of rules and `list` runs** —
 see the REOPENED section at the top; `docker` returned 65 postings.
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: The page that would link them answered 404. Not read is not forbidden.
+Read at the address in this card's header: the «Ashby Customer Terms of Service» (last updated September 29, 2025), read in a browser tab on 2026-12-16 because the page is built by a script. No sentence names robots, scraping or automated access. They bind Ashby's customers, for instance not to «access the Service in order to build a competitive product or service».

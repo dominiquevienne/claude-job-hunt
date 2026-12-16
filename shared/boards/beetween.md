@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `beetween.py:DOMAIN` with the career site as its subdomain (`tenant_of`), or the employer's own host when the user names it (`welcoop.nos-recrutements.fr`, the address Welcoop's adverts link — the same API); one host per run, every other refused before the gate; `app.beetween.com` (the vendor's apply page) and `apehi.beetween.com` (its backend) only for `ad` on a relayed address · 2026-09-21 -->
 <!-- script: beetween.py -->
 <!-- countries: * -->
+<!-- terms-read: personal-use · https://beetween.com/terms-conditions/ · 2026-12-15 -->
 <!-- content: measured · **three career sites with adverts and one empty, 2026-09-21 06:49–06:53 UTC, the declared client, the guard on the exact path first. Rules: `<tenant>.jobs.beetween.com/robots.txt` 22 B `User-agent: * / Allow: /` on every site (md5 f77c87f977e0); `app.beetween.com/robots.txt` the Nuxt shell (4 065 B, the same for every path — `unrecognised`, no rules, `certain: False`); `apehi.beetween.com/robots.txt` a 74 B 404. The career site (Vue, `/js/app.<hash>.js`, API `/api` on the same host — read in the bundle: `hl.post("job/list")`, `hl.get("job/<wid>")`, `client/information`): `GET /api/client/information` names the employer (`completeName`); `POST /api/job/list` {page, rows} answers `numFound` and full records — `beetween.py jobs` live: **Proxiserve 216 emitted over 3 pages (100 + 100 + 16), numFound 216 — equal; Welcoop 31 = 31 (adverts linking `welcoop.nos-recrutements.fr`, the same API answers there); Joker Interim 31 = 31; Comptoir Des Voyages 0 = 0**; `rows=500` answered all 216 at once. A record: `id`, `wid` (ten characters), `title`, three HTML texts, `creationDate`, `city`, `region`, `country`, `gpsCoordinates`, `logo`, `contractType`, `salaryMin`/`Max`/`Unit`, `language`, `url`, `agency`, `categories`; `GET /api/job/<wid>` the same with `salaryCurrency`, an unknown wid HTTP 500. The vendor's apply page `app.beetween.com/WeaselWeb/p/#/apply/job/<wid>xx/<slug>` (the FHF and France Travail address; a hash route, nothing reaches the server) calls `GET https://apehi.beetween.com/WeaselWeb/api/jobs/byWid/<wid>` (its chunk `87ea881.js`, `fetchPost`): 200, 10 937 B — `recruitmentTitle`, `description`, `location`, `company` («Centre Hospitalier Coeur de Corrèze»), `locale`; an unknown subdomain answers 404 on `/api/client/information` (exit 3)** · 2026-09-21 -->
 <!-- witness: the site's own `numFound` — `beetween.py jobs` walks one hundred a page to it and prints it beside the emitted count («216 emitted — the site states 216: equal», «short» when the pages end before it) · 2026-09-21 -->
 <!-- route: http · 216 · 2026-09-21 -->
@@ -68,6 +69,10 @@ backend host and the relayed address kept, bad addresses and tenants
 refused, another host never sent (7) — 8 mutations on the committed file,
 8 red (2026-09-21).
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: The career site links «Mentions Légales», but that page holds 83 characters of text even in a tab. Not read is not forbidden.
+Read at the address in this card's header: the «Terms and Conditions» linked from <https://beetween.com/>, fetched by `bin/fetch-body.py` on 2026-12-15. No sentence names robots or automated access. One clause limits what may be taken from the vendor's website:
+
+> «you are not authorized […] to use or extract in whole or in part the databases used by the Website»
+
+**The reading applied:** the clause limits what is taken from Beetween's own website. One person reading an employer's adverts for their own search keeps them on their own machine and publishes none of them.
