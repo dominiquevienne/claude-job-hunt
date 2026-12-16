@@ -28,7 +28,7 @@ def load():
     return mod
 
 
-def item(i, title="IT Specialist", contact=True):
+def item(i, title="IT Specialist", contact=True, sched="1"):
     details = {"JobSummary": "Summary.", "WhoMayApply": {"Name": "United States Citizens"}}
     if contact:
         details.update({"AgencyContactEmail": "hr@agency.invalid", "AgencyContactPhone": "000-000-0000"})
@@ -40,29 +40,53 @@ def item(i, title="IT Specialist", contact=True):
         "PublicationStartDate": "2026-12-01T00:00:00.0000", "ApplicationCloseDate": "2026-12-31T23:59:59.9970",
         "PositionRemuneration": [{"MinimumRange": "90000", "MaximumRange": "120000", "RateIntervalCode": "PA",
                                   "Description": "Per Year"}],
-        "PositionSchedule": [{"Name": "Full-time"}], "JobGrade": [{"Code": "GS"}],
+        "PositionSchedule": [{"Name": "", "Code": sched}], "JobGrade": [{"Code": "GS"}],
         "UserArea": {"Details": details}}}
 
 
-def answer(items, total):
-    return {"SearchResult": {"SearchResultCount": len(items), "SearchResultCountAll": total,
-                             "SearchResultItems": items}}
+def code_list(*codes):
+    """`(code, parent)` pairs, in the shape of /api/codelist/agencysubelements."""
+    return {"CodeList": [{"id": "AgencySubElement", "ValidValue": [
+        dict({"Code": c, "Value": c, "IsDisabled": "No"}, **({"ParentCode": p} if p else {})) for c, p in codes]}]}
 
 
-class Run:
-    def __init__(self, mod, pages):
-        self.mod, self.pages, self.asked = mod, pages, []
+class Api:
+    """A fabricated USAJOBS: `jobs` are `(id, organization, schedule)`; the count AND the rows stop at `cap`.
+
+    `families` maps an Organization code to the organizations it also returns (the undocumented case of `DD`)."""
+
+    def __init__(self, mod, jobs, codes, cap=100, fail_at=None, families=None):
+        self.mod, self.jobs, self.codes, self.cap = mod, jobs, codes, cap
+        self.fail_at, self.families, self.asked = fail_at, families or {}, []
+        mod.QUERY_CAP = cap
         mod.credentials = lambda: (KEY, MAIL)
         mod._PACE.wait = lambda: None
         mod.api = self.api
 
-    def api(self, params, creds):
-        self.asked.append(dict(params))
-        n = params["Page"]
-        return (200, self.pages[n - 1]) if n <= len(self.pages) else (200, answer([], 0))
+    def api(self, params, creds, url=None):
+        self.asked.append((url or "search", dict(params)))
+        if self.fail_at and len(self.asked) == self.fail_at:
+            return 429, None
+        if url == self.mod.CODELIST:
+            return 200, self.codes
+        sel = self.jobs
+        if "Organization" in params:
+            want = set()
+            for c in params["Organization"].split(";"):
+                want |= {c} | set(self.families.get(c, ()))
+            sel = [j for j in sel if j[1] in want]
+        if "PositionScheduleTypeCode" in params:
+            sel = [j for j in sel if j[2] == params["PositionScheduleTypeCode"]]
+        per, page = params["ResultsPerPage"], params["Page"]
+        reach = sel[:self.cap]
+        rows = [item(j[0], sched=j[2]) for j in reach[(page - 1) * per: page * per]]
+        return 200, answer(rows, min(len(sel), self.cap))
+
+    def searches(self):
+        return [p for u, p in self.asked if u == "search"]
 
     def list(self, **kw):
-        a = argparse.Namespace(keyword=None, location=None, max_pages=20, per_page=500)
+        a = argparse.Namespace(keyword=None, location=None, max_calls=60, per_page=10)
         vars(a).update(kw)
         out, err, code = io.StringIO(), io.StringIO(), 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -73,43 +97,95 @@ class Run:
         return [json.loads(x) for x in out.getvalue().splitlines() if x.strip()], err.getvalue(), code
 
 
-class TheWalk(unittest.TestCase):
-    def test_every_row_is_emitted_and_the_count_is_the_apis(self):
-        r = Run(load(), [answer([item(i) for i in range(500)], 700), answer([item(i) for i in range(500, 700)], 700)])
-        rows, err, code = r.list()
-        self.assertEqual(len(rows), 700)
-        self.assertEqual(code, 0)
-        self.assertIn("emitted 700 of 700", err)
-        self.assertEqual([p["Page"] for p in r.asked], [1, 2])
-        self.assertTrue(all(p["ResultsPerPage"] == 500 for p in r.asked))
+def jobs(org, n, start, sched="1"):
+    return [(start + i, org, sched) for i in range(n)]
 
-    def test_a_short_walk_says_so_and_exits_partial(self):
-        r = Run(load(), [answer([item(i) for i in range(500)], 1200)])
-        rows, err, code = r.list(max_pages=1)
-        self.assertEqual(len(rows), 500)
-        self.assertEqual(code, 6)
-        self.assertIn("emitted 500 of 1200", err)
-        self.assertIn("--max-pages 1", err)
+
+def answer(items, total):
+    return {"SearchResult": {"SearchResultCount": len(items), "SearchResultCountAll": total,
+                             "SearchResultItems": items}}
+
+
+THREE = code_list(("AA", None), ("AA01", "AA"), ("BB", None), ("CC", None))
+
+
+class BelowTheCap(unittest.TestCase):
+    def test_one_query_read_to_the_end_and_no_code_list(self):
+        api = Api(load(), jobs("AA", 70, 0), THREE)
+        rows, err, code = api.list()
+        self.assertEqual((len(rows), code), (70, 0))
+        self.assertIn("emitted 70 of 70 (SearchResultCountAll), 7 call(s)", err)
+        self.assertEqual([u for u, _ in api.asked], ["search"] * 7)
 
     def test_the_page_never_asks_more_than_500(self):
-        r = Run(load(), [answer([item(1)], 1)])
-        r.list(per_page=5000)
-        self.assertEqual(r.asked[0]["ResultsPerPage"], 500)
-
-    def test_the_walk_stops_at_the_10000th_row(self):
-        full = answer([item(i) for i in range(500)], 25000)
-        r = Run(load(), [full] * 30)
-        rows, err, code = r.list(max_pages=30)
-        self.assertEqual(len(r.asked), 20, "500 × 20 = the API's 10 000 rows per query")
-        self.assertIn("10 000 rows per query", err)
-        self.assertIn("narrow the query", err)
-        self.assertEqual(code, 6)
+        api = Api(load(), jobs("AA", 3, 0), THREE)
+        api.list(per_page=5000)
+        self.assertEqual(api.searches()[0]["ResultsPerPage"], 500)
 
     def test_a_row_without_a_title_is_counted_not_emitted(self):
-        r = Run(load(), [answer([item(1), item(2, title="")], 2)])
-        rows, err, code = r.list()
-        self.assertEqual([x["id"] for x in rows], ["1"])
+        mod = load()
+        api = Api(mod, jobs("AA", 2, 0), THREE)
+        real = api.api
+
+        def untitled(params, creds, url=None):
+            code, data = real(params, creds, url)
+            data["SearchResult"]["SearchResultItems"][1]["MatchedObjectDescriptor"]["PositionTitle"] = ""
+            return code, data
+        mod.api = untitled
+        rows, err, code = api.list()
+        self.assertEqual([x["id"] for x in rows], ["0"])
         self.assertIn("1 row(s) without an id or a title", err)
+
+
+class AtTheCap(unittest.TestCase):
+    def test_split_by_department_until_each_part_is_below_the_cap(self):
+        api = Api(load(), jobs("AA", 60, 0) + jobs("BB", 50, 100) + jobs("CC", 30, 200), THREE)
+        rows, err, code = api.list()
+        self.assertEqual(len(rows), 140)
+        self.assertEqual(len({r["id"] for r in rows}), 140)
+        self.assertEqual(code, 0, err)
+        self.assertIn("emitted 140 of 140 (the sum of 2 slice counts", err)
+        self.assertIn("140 distinct ids inside the slices", err)
+        orgs = [p.get("Organization") for p in api.searches() if p["Page"] == 1]
+        self.assertEqual(orgs, [None, "AA;BB;CC", "AA", "BB;CC"], "the code list's top codes, halved")
+        self.assertNotIn("AA01", ";".join(o or "" for o in orgs), "a child code is not a department")
+
+    def test_a_department_still_at_the_cap_goes_by_schedule(self):
+        api = Api(load(), jobs("AA", 90, 0) + jobs("AA", 60, 100, sched="2") + jobs("BB", 5, 200),
+                  code_list(("AA", None), ("BB", None)))
+        rows, err, code = api.list()
+        self.assertEqual(len(rows), 155)
+        self.assertEqual(code, 0, err)
+        self.assertIn("slice Organization=AA schedule=1: states 90", err)
+        self.assertIn("slice Organization=AA schedule=2: states 60", err)
+
+    def test_an_organization_missing_from_the_code_list_is_named(self):
+        api = Api(load(), jobs("ZZ", 5, 0) + jobs("AA", 60, 100) + jobs("BB", 50, 200), THREE)
+        rows, err, code = api.list()
+        self.assertEqual(code, 6)
+        self.assertIn("5 id(s) seen on a capped page and in no slice", err)
+
+    def test_an_overlap_shows_as_a_sum_above_the_distinct_ids(self):
+        api = Api(load(), jobs("DD", 10, 0) + jobs("AF", 70, 100) + jobs("BB", 30, 200),
+                  code_list(("DD", None), ("AF", "DD"), ("BB", None)), families={"DD": ("AF",)})
+        rows, err, code = api.list()
+        self.assertEqual(len({r["id"] for r in rows}), 110)
+        self.assertIn("emitted 110 of 180", err, "AF 70 + BB 30 + DD 80 (DD returns AF too)")
+        self.assertEqual(code, 6)
+
+    def test_the_cap_on_calls_is_never_passed_and_is_said_before(self):
+        api = Api(load(), jobs("AA", 60, 0) + jobs("BB", 50, 100) + jobs("CC", 30, 200), THREE)
+        rows, err, code = api.list(max_calls=8)
+        self.assertLessEqual(len(api.asked), 8)
+        self.assertEqual(code, 6)
+        self.assertIn("more call(s) and", err)
+
+    def test_a_429_stops_the_run_and_is_not_asked_again(self):
+        api = Api(load(), jobs("AA", 60, 0) + jobs("BB", 50, 100), THREE, fail_at=3)
+        rows, err, code = api.list()
+        self.assertEqual(len(api.asked), 3)
+        self.assertIn("HTTP 429", err)
+        self.assertEqual(code, 6)
 
 
 class TheRecord(unittest.TestCase):
@@ -122,6 +198,7 @@ class TheRecord(unittest.TestCase):
         self.assertEqual(rec["salary_min_stated"], "90000")
         self.assertEqual(rec["salary_interval"], "Per Year")
         self.assertEqual(rec["salary_currency"], "USD")
+        self.assertEqual(rec["schedule_codes"], ["1"])
 
     def test_the_points_of_contact_leave_and_are_named(self):
         rec = load().record(item(7))

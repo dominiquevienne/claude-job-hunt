@@ -20,6 +20,7 @@ script's messages name the path asked, never a header. A key is requested at
 ```bash
 python3 usajobs.py count --keyword "data scientist"
 python3 usajobs.py list  --keyword "data scientist" --location "Denver, Colorado"
+python3 usajobs.py list                  # everything: split by department past the cap, ≤ 60 calls
 ```
 
 ## What the API asks for, and what it allows
@@ -30,11 +31,30 @@ data.usajobs.gov`, `User-Agent` set to **the account's e-mail**, and `Authorizat
 (`_ua.UA`) travels beside it in `X-Client-Agent`, so the route still introduces itself.
 
 **The limits** (developer.usajobs.gov/guides/rate-limiting, read 2026-12-16): «Maximum of 500 rows
-per page», «Maximum of 10,000 rows per query», and the search «Defaults to only "Public" jobs». So
-`list` asks 500 a page and stops at the 10 000th row, and prints `emitted N of M` against the API's
-own `SearchResultCountAll`. **Measured 2026-12-16 at 11:17:19Z, no filter: `SearchResultCountAll`
-was exactly 10000**, while the site showed «8186 jobs» open to the public on 2026-12-09. So the
-count itself may stop at the cap: a query that states 10 000 is to be narrowed (keyword, place).
+per page», «Maximum of 10,000 rows per query», and the search «Defaults to only "Public" jobs».
+
+**The count stops at the cap too.** Measured 2026-12-16, 12:13:25Z–12:13:44Z, 11 calls of one row
+each: the unfiltered query states 10000, **Full-Time alone (`PositionScheduleTypeCode=1`) states
+10000**, and schedules 2, 3, 4 and 6 state 613, 78, 689 and 453 (5 states 0). So the stock is at least
+11 833, and a midday run that emitted «10000 of 10000» had read only what one query can return.
+`DatePosted` (0–60 days, cumulative: 5335 at 7 days, 9323 at 30, 10000 at 60) cannot split it.
+
+**So `list` splits a query that states 10 000** (#2032, pilote's order of 2026-12-16):
+1. the department codes come from the API's own list, `GET /api/codelist/agencysubelements`
+   («No authorization required»): every code with no `ParentCode`, plus every two-letter code (`AF`,
+   `AR` and `NV` have `DD` as parent; whether `Organization=DD` returns them is not documented);
+2. `Organization=<codes;…>` is halved until each part states less than 10 000;
+3. a single department still at the cap goes by `PositionScheduleTypeCode` 1–6.
+
+Each part below the cap is a slice whose count is real, and it is read to the end. One announcement
+has one organization, so the slices should be disjoint, **and the run checks it rather than assuming
+it**: «emitted N of M», M the sum of the slice counts, and the distinct ids inside the slices must
+equal M. An overlap shows as M above N; an organization missing from the code list shows as ids seen
+on a capped page and in no slice. `--max-calls` (default 60) bounds everything, code list and probes
+included, and a slice that would pass it is not started beyond its first page.
+
+**`schedule_codes`** is read from `PositionSchedule[].Code`: the `Name` beside it is empty on the API
+(5 records read raw on 2026-12-16 at 12:15:23Z, all `{"Name": "", "Code": "1"}`).
 
 **The terms** (https://developer.usajobs.gov/guides/terms-of-service, read 2026-12-16 with
 `bin/fetch-body.py`, HTTP 200 as Claude-User): the announcements are «Public Data» under an open
@@ -54,7 +74,7 @@ it to this host on 2026-12-16 (#2032): the publisher issues the key for this hos
 
 ## The trial (2026-12-16)
 
-One bounded call, `list --max-pages 1 --per-page 25`, 11:17:19Z–11:17:20Z: **25 records of 25**, each
+One bounded call, `list --max-pages 1 --per-page 25` (the flag of that first version), 11:17:19Z–11:17:20Z: **25 records of 25**, each
 with `title`, `url` (`https://www.usajobs.gov:443/job/<id>`), `ledger_id`, `employer`, `closes`,
 `salary_min_stated`, `location_text` and `summary`; exit 6 (partial, by design: one page of a count
 of 10 000). The key and the e-mail were in neither stdout nor stderr (checked on both files).
