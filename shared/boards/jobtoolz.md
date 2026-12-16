@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `jobtoolz.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; `api.jobtoolz.com` (the page's bearer-token API, refused `/*?` in writing) is never requested; the vendor's `jobs.jobtoolz.com` is its own jobsite, not a board · 2026-09-21 -->
 <!-- script: jobtoolz.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://jobtoolz.com/terms/ · 2026-12-15 -->
 <!-- content: measured · **two tenants named, one read, 2026-09-20 14:5x and 2026-09-21 04:1x UTC, the declared client, the guard on the exact path first, the page read twice. Rules (`cnh-industrial.jobtoolz.com/robots.txt`, 78 B, the same on `api.jobtoolz.com`): `googlebot` `Allow: *`; `User-agent: *` / `Disallow: /*?` / `Disallow: /*.pdf$` — every address with a query string is refused in writing to `*`, on the tenant host and on the API host; no Crawl-delay. The jobsite `/en` (200, 127 483 B ×2, same md5) is server-rendered with `Jobtoolz.api = {url: 'https://api.jobtoolz.com', token: 'eyJ…'}` (a public page token, never used — its calls would carry query strings) and the list INLINE: `<div id="jobs" x-data="window.jobComponent([{id, title, button, url, image_url, location, types, filters: {filterIds, locationId, types}}, …], 8, [locations], [types], [filter groups])">` — five jobs for CNH Industrial Belgium, paged client-side 8 a page, filtered by location, type and category groups («Filter by type»: Engineering, Internship, Service, Software); the jobs' `url` point at the employer's white-labelled domain (`www.cnhind-belgium.be/en/<slug>`), whose `build/jobsites/assets/app.js` (181 853 B, read once) carries no list call; the same slug is served on the tenant host — `/en/harvesting-automation-concept-systems-engineer` (200, 88 884 B) with one schema.org JobPosting (title, datePosted, employmentType ["FULL_TIME"], hiringOrganization «CNH», jobLocation.address with streetAddress «Léon Claeysstraat 3a», addressLocality «Zedelgem», postalCode «8210», addressCountry «BE», description). `altebra.jobtoolz.com` (Altenova): TLS `tlsv1 alert internal error` to the declared client on 20.09 and no answer to `curl` on 21.09 — not read. `jobtoolz.py jobs` live: CNH Industrial 5 emitted, «the inline list is the board: no count is stated»; `ad` on the job above** · 2026-09-21 -->
 <!-- witness: none — the page states no count; the inline list is the board and `jobtoolz.py jobs` says so · 2026-09-21 -->
 <!-- route: http · 5 · 2026-09-21 -->
@@ -70,6 +71,6 @@ the tenant-host address not rebuilt · a missing component read as empty ·
 the street emitted · the description not scrubbed · the query kept in the
 ad address · the vendor's host read in `ad`.
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: HTTP answered 403 to this project; in a tab, the page redirected to the employer's own site (`www.cnhind-belgium.be`). Not read is not forbidden.
+Read at the address in this card's header: the «Terms of Use» linked from <https://jobtoolz.com/>, fetched by `bin/fetch-body.py` on 2026-12-15. They are licence terms for Jobtoolz's subscribers. No sentence names robots, scraping or automated access.

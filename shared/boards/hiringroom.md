@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `hiringroom.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `www`, `jobs` (the aggregated portal) and the apex are not tenants · 2026-09-21 -->
 <!-- script: hiringroom.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://hiringroom.com/hiringroom/terminos_y_condiciones · 2026-12-15 -->
 <!-- content: measured · **three tenants, 2026-09-21 06:34–06:38 UTC, the declared client, the guard on the exact path first, each list read twice. Rules: `/robots.txt` on a tenant answers HTTP 404 with the application's own page (81 896 B) — no rules, `certain: True`; the vendor's apex publishes 149 B closing a few non-job paths (13.09). `/jobs` (200; KPMG Argentina 220 869 B, Frávega 124 516 B) prints «Ver N vacantes», declares `typePortal = "external"` and renders the first twenty cards; its `main.js` (25 008 B) fills the list by `POST /jobs/getVacanciesForPortal/<page>` (form fields `typePortal`, `selectedPage`, the ticked filters) whose JSON answers `result: success`, `data.total_vacancies`, `data.htmlContent` (the cards), `data.paginationLabel` («21-40 de 49 vacantes»); the page past the last answers no card («61-49 de 49»). `hiringroom.py jobs` live: **KPMG Argentina 49 emitted over 3 pages (20 + 20 + 9), the call states 49 — equal; Ecuaquímica 39 = 39; Frávega 0 = 0 (an empty board that says so)**; one advert read (KPMG «Consultor Data Analyst»: location, area, Full-time / Híbrido / Senior, «Hace 2 meses», three sections). An unknown subdomain answers 404 (exit 3)** · 2026-09-21 -->
 <!-- witness: the list call's own `total_vacancies` (the page's «Ver N vacantes» when the call states none) — `hiringroom.py jobs` prints it beside the emitted count after the walk to the empty page: «49 emitted — the list call states 49: equal», «short» when the walk ended before the total (a page of repeats), and says when `--max-pages` cut it · 2026-09-21 -->
 <!-- route: http · 49 · 2026-09-21 -->
@@ -75,6 +76,6 @@ the committed file, 8 red (2026-09-21).
 
 **Crawl-delay** — **none written** — the tenant `/robots.txt` answers 404 with the application's own page (81 896 B, recorded above) — no rules file on the host the route actually uses, hence no directive. Established by this card's OWN reading, with no new request. **Bound: the vendor apex's 149 B file (13.09) is NOT enumerated and is a DIFFERENT host — `robots.txt` binds a host and not a brand (§3 bis), and the apex is not the route** (#907).
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: The example career site of the card answers 404, in a tab too: its page no longer exists. Not read is not forbidden.
+Read at the address in this card's header: the «Términos y condiciones de contratación» linked from <https://hiringroom.com/>, fetched by `bin/fetch-body.py` on 2026-12-15. They are the terms of HiringRoom's customer contract. No sentence names robots, scraping or automated access.

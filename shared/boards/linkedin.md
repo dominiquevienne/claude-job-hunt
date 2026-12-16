@@ -2,6 +2,8 @@
 
 <!-- hosts: www.linkedin.com -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://www.linkedin.com/legal/user-agreement · 2026-12-16 -->
+<!-- terms: forbids-automation · § 8.2 «Don'ts», items 2, 3 and 13 · 2026-12-16 -->
 
 Read this **before improvising** any LinkedIn automation. Every line below was
 established by trial; ignoring one costs many wasted round-trips, and two of
@@ -519,6 +521,28 @@ them and did not generalise. Three pages, two days, one account (2026-09-14:
 constraint row and the search advice above are rewritten accordingly; the
 pace rule is untouched — the extra cards are on a page already loaded.
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Not read (2026-12-13, #2273), one attempt: `bin/fetch-body.py` refused <https://www.linkedin.com/legal/user-agreement> before sending: the host's `robots.txt` closes everything to `claude-user`, a refusal that names this project and binds every route, a tab included. Not read is not forbidden.
+The publisher refuses automated access in its User Agreement, «Effective on November 3, 2025», § 8.2 «Don'ts»
+(«You agree that you will not:»):
+
+> «2. Develop, support or use software, devices, scripts, robots or any other means or processes (such as crawlers, browser plugins and add-ons or any other technology) to scrape or copy the Services, including profiles and other data from the Services;»
+
+> «13. Use bots or other unauthorized automated methods to access the Services, add or download contacts, send or redirect messages, create, comment on, like, share, or re-share posts, or otherwise drive inauthentic engagement;»
+
+The same list also forbids, in item 3, to «Override any security feature or bypass or circumvent any access controls
+or use limits of the Services (such as search results, profiles, or videos)». Item 4 forbids copying, using,
+displaying or distributing information obtained from the Services without the consent of its owner. Item 11 forbids
+selling or otherwise monetizing the Services «or related data» without LinkedIn's consent.
+
+<https://www.linkedin.com/legal/user-agreement>, read 2026-12-16 from a copy **downloaded by the owner** that day in
+their own browser: a 16-page PDF of page images, read locally by character recognition. Our client may not fetch the
+page itself: `robots.txt` gives `Claude-User` `Disallow: /`. The numbering of items 7 to 19 was checked on the page image.
+Nothing was requested from `linkedin.com` to read it.
+
+Scope: the whole of LinkedIn's Services, the job search included. A tab that Claude drives in the user's own session
+uses a browser plugin, which item 2 names. The reading is not strained: this is `forbids-automation`.
+
+**Off by default.** Until the user writes `boards.linkedin.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), no tab is opened on LinkedIn, and the scan report names it as not read, with the clause. With
+the line it is read as before, in the user's own browser and in the user's name. The refusal stands either way.

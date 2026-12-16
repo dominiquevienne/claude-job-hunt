@@ -7,6 +7,8 @@
 <!-- host-forms: {host} -->
 <!-- host-forms-basis: read — `taleo.py:332`; `--host` is REQUIRED with no default, `norm_host()` (`taleo.py:161`) normalises that same argument, `--section` (`taleo.py:333`, `norm_section()` at `taleo.py:168`) is required too, and every route is `https://{host}/careersection/{section}/…`, so guard and fetch agree; the tenant read on 2026-09-14 is in `hosts:` · 2026-09-14 -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://www.oracle.com/legal/terms/ · 2026-12-15 -->
+<!-- terms-scope: vendor · Q63 · 2026-12-16 -->
 <!-- content: measured · **`dubaiholding.taleo.net/careersection/jum_ext_quickapply` (Jumeirah): 32 emitted over 2 pages by `taleo.py list --host dubaiholding.taleo.net --section jum_ext_quickapply --all` (04:21 UTC), `listRequisition.nbElements` 32, the page prints «(32 jobs found)» — equal; a location on 32 of 32, a posting date on 32, Bahrain 20 and Oman 12; one job read (Sales Manager, 2600001H — title, location, job field, organisation, the description as text). Six guessed tenant hosts (emerson, tetrapak, mattel, cn, bbraun, tdbank) do not resolve on 2026-09-14** · 2026-09-14 -->
 <!-- witness: `listRequisition.nbElements` in the field section of every `joblist.ajax` answer — the count the portal itself states, printed beside the emitted count («N emitted over P page(s), portal states N — equal», exit 6 on a gap), and the page's «(N jobs found)» printed beside it when the two differ; a portal whose answer carries no `nbElements` is said to «state no count», not compared; the default walk is bounded (`--pages 10`) and says so, `--all` reads to the end · 2026-09-14 -->
 
@@ -103,7 +105,10 @@ such section, an island without a job) · 6 partial (a walk short of the
 stated count, HTTP ≠ 200, a page that is not a Taleo careersection) · 7
 refused by the rules · 8 rules undecidable.
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: In a tab, the footer of `www.oracle.com` links a copyright notice (<https://www.oracle.com/legal/copyright.html>); Oracle's
-terms of use are one link further, and only one attempt is made. Not read is not forbidden.
+Read at the address in this card's header: Oracle's «Terms of Use» (Taleo is Oracle's), linked from <https://www.oracle.com/legal/copyright.html>, fetched by `bin/fetch-body.py` on 2026-12-15. «The Site» is Oracle's own website:
+
+> «You agree not to use any robot, spider, scraper or other automated means to access the Site or any Oracle accounts, computer systems or networks without Oracle’s express written permission.»
+
+The sentence speaks of the vendor's own site or API, not of an employer's careers pages. **The owner's decision Q63 (2026-12-16): no ATS adapter is turned off on the strength of its vendor's terms.** They are quoted here, dated, and the adapter stays as it was. Each employer's own terms, on its own domain, are another matter. The line `terms-scope: vendor` says so to `tests/test_terms_read.py`.
