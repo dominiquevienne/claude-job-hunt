@@ -18,6 +18,7 @@ BACKLOG = os.path.join(ROOT, "tests", "terms-backlog.txt")
 FROZEN = 1009                    # names on 2026-12-10; only ever lowered
 RESULTS = ("forbids-automation", "competing-use", "permitted-in-writing", "personal-use", "no-clause", "none-found", "unreadable")
 LINE = re.compile(r"(" + "|".join(RESULTS) + r") · (https?://\S+) · (20\d\d-\d\d-\d\d)")
+VENDOR = re.compile(r"vendor · Q63 · 20\d\d-\d\d-\d\d")   # owner, 2026-12-16: an ATS vendor's own terms turn no ATS adapter off
 
 
 def backlog():
@@ -46,8 +47,11 @@ def complaint(name, text, excused):
     if m.group(1) == "forbids-automation" and "terms" not in d and not d.get("route", "none").startswith("none") and not _cards.card_script(text):
         return (f"{name}: its terms forbid automated access and it has a route, so it owes a `terms:` line and the section «Refused in "
                 f"writing by the publisher»: without them the user is never asked (shared/setup.md 5j).")
+    vendor = VENDOR.fullmatch(d.get("terms-scope", ""))
+    if m.group(1) == "forbids-automation" and d.get("terms-scope") is not None and not vendor:
+        return f"{name}: `terms-scope:` is not `vendor · Q63 · YYYY-MM-DD`: {d['terms-scope'][:60]!r}"
     if _cards.card_script(text) and not d.get("route", "").startswith("none"):
-        if m.group(1) == "forbids-automation" and "terms" not in d:
+        if m.group(1) == "forbids-automation" and "terms" not in d and not vendor:
             return f"{name}: its terms forbid automated access and it ships a script. Withdraw it; only the owner opens it (`terms:`)."
         if m.group(1) == "unreadable":
             return f"{name}: it ships a script and its terms were never read. Read them in a tab first."
@@ -67,6 +71,15 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
             with self.subTest(more):
                 said = complaint("a.md", card(line, more=more), set())
                 self.assertIsNone(said) if ok else self.assertIn("Allowed in writing", said)
+
+    def test_an_ats_vendors_refusal_keeps_its_adapter_only_when_the_card_says_whose_terms_they_are(self):
+        """Q63 (owner, 2026-12-16): «on n'éteint aucun adaptateur ATS sur la foi des conditions de son éditeur»."""
+        line = "forbids-automation · https://v.example/terms · 2026-12-16"
+        for more, ok in (("", False), ("<!-- terms-scope: vendor · Q63 · 2026-12-16 -->\n", True),
+                         ("<!-- terms-scope: vendor -->\n", False), ("<!-- terms-scope: employer · Q63 · 2026-12-16 -->\n", False)):
+            with self.subTest(more):
+                said = complaint("v.md", card(line, more=more), set())
+                self.assertIsNone(said) if ok else self.assertIsNotNone(said)
 
     def test_every_card_records_it_or_is_older_than_the_rule(self):
         excused, bad, n = set(backlog()), [], 0

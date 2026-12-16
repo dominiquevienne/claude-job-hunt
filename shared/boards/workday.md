@@ -4,6 +4,8 @@
 <!-- script: workday.py -->
 <!-- verified: 2026-09-08 -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://www.workday.com/en-us/legal/site-terms.html · 2026-12-15 -->
+<!-- terms-scope: vendor · Q63 · 2026-12-16 -->
 
 **The tenant's own `robots.txt` lists its career sites — `workday.py sites`
 reads them.** Measured on four tenants 2026-09-02: swisscom, novartis, roche
@@ -216,7 +218,10 @@ request**; `list` is unaffected. *`ats.py resolve` no longer behaves this way:
 #1167 moved it to `shared/employer-ats.md`, so the two commands now answer
 differently and only this one still refuses.*
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: The footer of `www.workday.com` links a legal index (<https://www.workday.com/en-us/legal.html>); Workday's terms and
-conditions are one link further, and only one attempt is made. Not read is not forbidden.
+Read at the address in this card's header: the «Workday Website Terms», linked from <https://www.workday.com/en-us/legal.html>, fetched by `bin/fetch-body.py` on 2026-12-15. Among what a visitor may not do on «our Sites», Workday's own; the same list also forbids to «Bypass or ignore instructions contained in our robots.txt file»:
+
+> «Use any data mining, robots or similar data gathering or extraction methods designed to scrape or extract data from our Sites;»
+
+The sentence speaks of the vendor's own site or API, not of an employer's careers pages. **The owner's decision Q63 (2026-12-16): no ATS adapter is turned off on the strength of its vendor's terms.** They are quoted here, dated, and the adapter stays as it was. Each employer's own terms, on its own domain, are another matter. The line `terms-scope: vendor` says so to `tests/test_terms_read.py`.

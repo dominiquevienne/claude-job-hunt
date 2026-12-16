@@ -8,11 +8,9 @@ africajobboard.md
 alo-bg.md
 aneti.md
 anpej-sn.md
-ashby.md
 barbadosjobregister.md
 bdjobs.md
 bebee.md
-beetween.md
 belize-employment-services.md
 bestjobs-mg.md
 bestzambiajobs.md
@@ -31,7 +29,6 @@ dev-bg.md
 directoresparachile.md
 dominicavacancies.md
 duapune.md
-dvinci.md
 e-work-am.md
 ejob-mn.md
 empleate-ve.md
@@ -47,8 +44,6 @@ grafton-sk.md
 green-japan.md
 hh.md
 hirefromsyria.md
-hiringroom.md
-hrmanager.md
 ictjob-lu.md
 inep-mz.md
 infoempleo.md
@@ -72,7 +67,6 @@ jobsnassaubahamas.md
 jobsseychelles.md
 jobsstlucia.md
 jobsstvincent.md
-jobtoolz.md
 jobweb-la.md
 jobwebrwanda.md
 jora-au.md
@@ -95,14 +89,12 @@ nea-gov-kh.md
 neo-gov-lb.md
 ngcareers.md
 njoyn.md
-oraclecloud.md
 paperpk.md
 persmind.md
 philjobnet.md
 posao-ba.md
 pracasme.md
 profession.md
-prospective.md
 puna-gov-al.md
 raadsojobs.md
 rabota-by.md
@@ -115,13 +107,10 @@ shoghl-mcls.md
 skywalker-gr.md
 smartjob-th.md
 somon-tj.md
-sparkhire.md
 springprofessional-es.md
 ss-ge.md
 svgjobsonline.md
 taasuka.md
-talentlyft.md
-taleo.md
 topcv.md
 townwork.md
 trabajopolis.md
@@ -132,7 +121,6 @@ viatrabajo-uy.md
 vieclam-gov-vn.md
 webcruiter.md
 werkzoeken.md
-workday.md
 workforce-australia.md
 worknet-ge.md
 worknet-kr.md
