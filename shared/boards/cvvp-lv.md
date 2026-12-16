@@ -5,6 +5,7 @@
 <!-- hosts: cvvp.nva.gov.lv -->
 <!-- script: cvvp.py -->
 <!-- countries: LV -->
+<!-- terms-read: no-clause · https://cvvp.nva.gov.lv/pielikumi/CVVP_lietosanas_noteikumi.pdf · 2026-12-16 -->
 <!-- content: measured · **`cvvp.py list` walked `/data/pub_vakance_list` 100 at a time on 2026-12-08 16:35–16:36 UTC: 33 pages, 3 242 distinct vacancies**, title, employer, posted, until, pay and place on all 3 242; Rīga 1 421, Daugavpils 128, Liepāja 108 · 2026-12-08 -->
 <!-- witness: none — the view returns no total and the grid states none · 2026-12-08 -->
 
@@ -34,6 +35,16 @@ or a building cannot be told from a village, so the place starts at the parish
 part alone, and it ends at the municipality. On the run: 0 places with a digit, 0 with
 more than two parts.
 
-## The terms of use have not been read
+## What the terms of use say
 
-Tried on 2026-12-11 (#2273). The address the site gives for its terms, a PDF, answered 404 on the only attempt. Not read is not forbidden.
+Read on 2026-12-16 at the address in this card's header: the two-page PDF «Portāla lietošanas noteikumi», which the
+portal's footer links once its script has built the page (seen in a browser tab), fetched by `bin/fetch-body.py` as
+Claude-User. The attempt of 2026-12-11 had answered 404. No sentence names robots, crawlers, automated access or a
+limit to personal use. The one clause on reuse asks for the source to be named:
+
+> «citējot vai atsaucoties uz Portālā iegūto informāciju, norādīt informācijas avotu – pārpublicēšanas gadījumā atsauce uz autortiesību īpašnieku ir obligāta.»
+
+In English: when quoting or referring to information obtained on the portal, name the source; on republication a
+reference to the copyright holder is compulsory. Clause 4.5 forbids unauthorised actions against the portal's speed
+and security. **The reading applied:** the adapter reads 100 vacancies per request and keeps each advert's own
+address, which names the source.
