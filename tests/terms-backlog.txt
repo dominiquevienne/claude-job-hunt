@@ -26,7 +26,6 @@ computrabajo.md
 cscsomaliland.md
 cv-lv.md
 cvonline-lt.md
-cvvp-lv.md
 deloglasnik.md
 dev-bg.md
 directoresparachile.md
