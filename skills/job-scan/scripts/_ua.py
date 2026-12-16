@@ -53,7 +53,7 @@ BOT_TOKEN = "ClaudeBot"
 # thing and send another.
 
 
-UA = (f"Mozilla/5.0 (compatible; {TOKEN}; claude-job-hunt/1.257.1; "
+UA = (f"Mozilla/5.0 (compatible; {TOKEN}; claude-job-hunt/1.257.2; "
       f"+https://github.com/dominiquevienne/claude-job-hunt)")
 
 
