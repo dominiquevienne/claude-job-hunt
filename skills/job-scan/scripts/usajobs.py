@@ -3,7 +3,7 @@
 own Search API with the user's key (#2032, the owner's Q42).
 
     usajobs.py count [--keyword WORD] [--location PLACE]
-    usajobs.py list  [--keyword WORD] [--location PLACE] [--max-pages N] [--per-page N]
+    usajobs.py list  [--keyword WORD] [--location PLACE] [--max-calls N] [--per-page N]
 
 THE KEY. The API answers only with three headers: `Host`, `User-Agent` set to the e-mail address the key was issued to,
 and `Authorization-Key`. Both values come from `_secrets` (`USAJOBS_API_KEY`, `USAJOBS_EMAIL`: the environment, the
@@ -19,10 +19,17 @@ automated route. They also say that public announcements «may include names and
 points of contact»: those are not emitted, and `withheld_fields` says which ones were dropped (#1959).
 
 THE LIMITS (developer.usajobs.gov/guides/rate-limiting, read 2026-12-16): «Maximum of 500 rows per page», «Maximum of
-10,000 rows per query», and the search «Defaults to only "Public" jobs». So `list` asks 500 a page and stops at the
-10 000th row; when the API states more than that (`SearchResultCountAll`), the run says how many it could not reach,
-and the query is to be narrowed. **The count printed beside every walk is the API's own**, and the run prints
-«emitted N of M» against it.
+10,000 rows per query», and the search «Defaults to only "Public" jobs». So `list` asks 500 a page.
+
+THE COUNT STOPS AT THE CAP TOO (measured 2026-12-16, 12:13Z): the unfiltered query and Full-Time alone both state
+exactly 10000, while the other five schedules add 1833. A query that states 10 000 is therefore not counted but SPLIT
+(#2032, pilote's order of 2026-12-16): by department, with `Organization` codes from the API's own code list, halved
+until each part states less than 10 000; a single department still at the cap goes by `PositionScheduleTypeCode`.
+Each part below the cap is a slice whose count is real, and it is read to the end. One announcement has one
+organization, so the slices are disjoint, and the run checks it: «emitted N of M» where M is the sum of the slice
+counts, and the distinct ids found inside the slices must equal M. Ids seen on a capped page and in no slice are
+counted and named — they are what the split missed. `--max-calls` (60) bounds everything, and a slice that would pass
+it is not started beyond its first page.
 
 THE ROBOTS GUARD IS NOT CONSULTED, and that is a decision, not an omission. `data.usajobs.gov/robots.txt` closes the
 whole host to every agent (`User-agent: *` / `Disallow: /`, read 2026-12-16). The owner settled #100 on 2026-09-04 for
@@ -52,6 +59,10 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "data.usajobs.gov"
 SEARCH = f"https://{HOST}/api/search"
+# «No authorization required» (developer.usajobs.gov, «Agency subelements»); asked with the same headers all the same.
+CODELIST = f"https://{HOST}/api/codelist/agencysubelements"
+# `PositionScheduleTypeCode`, 1 to 6 (Full-Time … Multiple Schedules), from the Search reference.
+SCHEDULES = ("1", "2", "3", "4", "5", "6")
 PER_PAGE = 500            # «Maximum of 500 rows per page»
 QUERY_CAP = 10000         # «Maximum of 10,000 rows per query»
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
@@ -85,7 +96,7 @@ _PACE = Pace(HOST, own=2.0)
 
 
 class Budget:
-    """A run never asks more than `cap` pages, whatever the count says."""
+    """A run never asks more than `cap` calls, whatever the count says: probes, the code list and pages alike."""
 
     def __init__(self, cap):
         self.cap, self.spent = cap, 0
@@ -97,10 +108,10 @@ class Budget:
         return True
 
 
-def api(params, creds):
-    """One search call: (status, parsed JSON or None). The path is what an error names, never the headers."""
+def api(params, creds, url=None):
+    """One call: (status, parsed JSON or None). The path is what an error names, never the headers."""
     key, mail = creds
-    url = SEARCH + "?" + urllib.parse.urlencode(params)
+    url = (url or SEARCH) + ("?" + urllib.parse.urlencode(params) if params else "")
     _PACE.wait()
     # The API's own identity rule: `User-Agent` is the account's e-mail. Ours travels beside it, so the
     # route still introduces itself (#100: the exemption is from the robots verdict, not from the identity).
@@ -164,7 +175,8 @@ def record(item):
         # `PositionRemuneration` carries no currency field; federal pay is set in US dollars, and this
         # field says so rather than leaving a bare figure (the unit is the board's, not inferred per ad).
         "salary_currency": "USD" if (pay.get("MinimumRange") or pay.get("MaximumRange")) else None,
-        "schedule": names(d.get("PositionSchedule")),
+        # The name is empty on the API (measured 2026-12-16: `{"Name": "", "Code": "1"}`); the code is what it fills.
+        "schedule_codes": names(d.get("PositionSchedule"), "Code"),
         "offering": names(d.get("PositionOfferingType")),
         "grade": names(d.get("JobGrade"), "Code"),
         "categories": names(d.get("JobCategory")),
@@ -209,54 +221,151 @@ def cmd_count(a):
     print(json.dumps({"query": query(a), "count_all": n}, ensure_ascii=False))
 
 
-def cmd_list(a):
-    creds = credentials()
-    per = max(1, min(a.per_page, PER_PAGE))
-    budget = Budget(a.max_pages)
-    seen, emitted, skipped, stated, page, stopped = set(), 0, 0, None, 0, None
-    while True:
-        if (page * per) >= QUERY_CAP:
-            stopped = "the API's 10 000 rows per query"
-            break
-        if not budget.take():
-            stopped = f"--max-pages {a.max_pages}"
-            break
-        page += 1
-        code, data = api(dict(query(a), ResultsPerPage=per, Page=page), creds)
+class Walk:
+    """One run of `list`: every slice it read, every id it emitted, and the calls it spent.
+
+    A slice is a query the API answers below its cap: its `SearchResultCountAll` is then a real count, and the run
+    reads it to the end. A query that states 10 000 is not a slice but a node: it is split (by department, then by
+    work schedule) and its own first page counts for nothing but the ids it emits.
+    """
+
+    def __init__(self, a, creds):
+        self.base, self.creds = query(a), creds
+        self.per = max(1, min(a.per_page, PER_PAGE))
+        self.budget = Budget(a.max_calls)
+        self.seen, self.in_slices, self.slices = set(), set(), []
+        self.emitted = self.skipped = 0
+        self.stopped = None
+
+    def call(self, params, url=None):
+        if self.stopped:
+            return None
+        if not self.budget.take():
+            self.stopped = f"--max-calls {self.budget.cap}"
+            return None
+        code, data = api(params, self.creds, url=url)
         if code != 200:
-            note(f"page {page}: HTTP {code} — stopped here.")
-            stopped = f"HTTP {code} on page {page}"
-            break
-        sr = result(data)
-        if stated is None:
-            stated = count_all(sr)
-        items = sr.get("SearchResultItems") or []
+            note(f"{params}: HTTP {code} — stopped here, not asked again.")
+            self.stopped = f"HTTP {code}"
+            return None
+        return data
+
+    def emit(self, items, ids):
         for it in items:
             rec = record(it)
             if rec is None:
-                skipped += 1
+                self.skipped += 1
                 continue
-            if rec["id"] in seen:
+            ids.add(rec["id"])
+            if rec["id"] in self.seen:
                 continue
-            seen.add(rec["id"])
+            self.seen.add(rec["id"])
             print(json.dumps(rec, ensure_ascii=False))
-            emitted += 1
-        if len(items) < per or (stated is not None and page * per >= stated):
-            break
-    of = f"{stated}" if stated is not None else "an unstated number"
-    msg = f"emitted {emitted} of {of} (SearchResultCountAll), {page} page(s) of {per}"
-    if skipped:
-        msg += f"; {skipped} row(s) without an id or a title"
-    if stopped:
-        msg += f"; stopped by {stopped}"
+            self.emitted += 1
+
+    def read(self, extra, label):
+        """Page 1 of `extra`; to the end if the API states less than its cap. Returns the stated count, or None."""
+        q = dict(self.base, **extra)
+        data = self.call(dict(q, ResultsPerPage=self.per, Page=1))
+        if data is None:
+            return None
+        sr = result(data)
+        stated = count_all(sr)
+        ids = set()
+        self.emit(sr.get("SearchResultItems") or [], ids)
+        if stated is None or stated >= QUERY_CAP:
+            return stated
+        pages = -(-stated // self.per)
+        if self.budget.spent + pages - 1 > self.budget.cap:
+            # Said before it is spent: a slice that cannot be finished is not started past its first page.
+            self.stopped = (f"--max-calls {self.budget.cap}: the slice {label} ({stated}) needs {pages - 1} more "
+                            f"call(s) and {self.budget.cap - self.budget.spent} remain")
+            self.slices.append((label, stated, len(ids)))
+            self.in_slices |= ids
+            return stated
+        for page in range(2, pages + 1):
+            data = self.call(dict(q, ResultsPerPage=self.per, Page=page))
+            if data is None:
+                break
+            items = result(data).get("SearchResultItems") or []
+            self.emit(items, ids)
+            if len(items) < self.per:
+                break
+        self.slices.append((label, stated, len(ids)))
+        self.in_slices |= ids
+        return stated
+
+    def split(self, codes):
+        """Halve a list of department codes until each half is below the cap; one capped department goes by schedule."""
+        if self.stopped or not codes:
+            return
+        label = "Organization=" + ";".join(codes) if len(codes) <= 3 else f"{len(codes)} departments {codes[0]}…{codes[-1]}"
+        stated = self.read({"Organization": ";".join(codes)}, label)
+        if stated is None or stated < QUERY_CAP:
+            return
+        if len(codes) > 1:
+            mid = len(codes) // 2
+            self.split(codes[:mid])
+            self.split(codes[mid:])
+            return
+        for sched in SCHEDULES:
+            if self.stopped:
+                return
+            got = self.read({"Organization": codes[0], "PositionScheduleTypeCode": sched},
+                            f"Organization={codes[0]} schedule={sched}")
+            if got is not None and got >= QUERY_CAP:
+                self.slices.append((f"Organization={codes[0]} schedule={sched}", got, None))
+
+
+def departments(walk):
+    """The top of the agency tree, from the API's own code list: every code with no parent, and every two-letter code.
+
+    `AF`, `AR` and `NV` have `DD` as parent; whether `Organization=DD` also returns their announcements is not
+    documented, so they are asked on their own, and an overlap would show as a sum above the distinct ids.
+    """
+    data = walk.call({}, url=CODELIST)
+    if data is None:
+        return None
+    try:
+        values = data["CodeList"][0]["ValidValue"]
+    except (KeyError, IndexError, TypeError):
+        die("/api/codelist/agencysubelements: no `CodeList[0].ValidValue` — not the code list.")
+    return sorted({v["Code"] for v in values
+                   if isinstance(v, dict) and v.get("Code") and (not v.get("ParentCode") or len(v["Code"]) == 2)})
+
+
+def cmd_list(a):
+    walk = Walk(a, credentials())
+    root = walk.read({}, "the query")
+    if root is not None and root >= QUERY_CAP and not walk.stopped:
+        note(f"the query states {root}, the API's cap: split by department (Organization), then by work schedule.")
+        codes = departments(walk)
+        if codes:
+            walk.split(codes)
+    capped = [s for s in walk.slices if s[2] is None]
+    total = sum(s[1] for s in walk.slices if s[2] is not None)
+    outside = len(walk.seen - walk.in_slices)
+    if root is not None and root < QUERY_CAP:
+        msg = f"emitted {walk.emitted} of {root} (SearchResultCountAll)"
+    else:
+        msg = (f"emitted {walk.emitted} of {total} (the sum of {len(walk.slices) - len(capped)} slice counts, each below "
+               f"the {QUERY_CAP} cap); {len(walk.in_slices)} distinct ids inside the slices")
+    msg += f", {walk.budget.spent} call(s)"
+    if walk.skipped:
+        msg += f"; {walk.skipped} row(s) without an id or a title"
+    if outside:
+        msg += f"; {outside} id(s) seen on a capped page and in no slice — the split missed them"
+    if capped:
+        msg += "; still at the cap: " + ", ".join(s[0] for s in capped)
+    if walk.stopped:
+        msg += f"; stopped by {walk.stopped}"
     note(msg + ".")
-    # Measured 2026-12-16: the unfiltered query states exactly 10000, so the count itself may stop at the cap.
-    if stated and stated >= QUERY_CAP:
-        note(f"the API states {stated}, the {QUERY_CAP} rows one query may return at most (its count may stop there "
-             f"too): narrow the query to reach the rest.")
-    if not emitted and stated:
+    for label, stated, got in walk.slices:
+        note(f"  slice {label}: states {stated}, read {got if got is not None else 'not read (capped)'}")
+    if not walk.emitted:
         sys.exit(EXIT_BROKEN)
-    if stated is not None and emitted < stated:
+    target = root if root is not None and root < QUERY_CAP else total
+    if walk.stopped or capped or outside or walk.emitted != target or len(walk.in_slices) != target:
         sys.exit(EXIT_PARTIAL)
 
 
@@ -269,7 +378,8 @@ def main():
         s.add_argument("--keyword")
         s.add_argument("--location")
         if name == "list":
-            s.add_argument("--max-pages", type=int, default=20, help="pages asked at most (20 × 500 = the API's cap)")
+            s.add_argument("--max-calls", type=int, default=60,
+                           help="calls asked at most, code list and probes included (a slice that would pass it is not started)")
             s.add_argument("--per-page", type=int, default=PER_PAGE)
         s.set_defaults(fn=fn)
     a = p.parse_args()
