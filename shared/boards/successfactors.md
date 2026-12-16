@@ -161,14 +161,20 @@ each: the two hosted careers pages this card names. Neither links any SAP text.
 - `jobs.bcv.ch` links only BCV's «Conditions d'utilisation», above.
 - `jobs.sicpa.com` links SICPA's privacy policy, and LinkedIn's User Agreement under «Terms and Conditions». Not SAP's.
 
-**SICPA's terms (`jobs.sicpa.com`, exercised by this card): designated, not read (2026-12-13, #2273).** The employer
-itself names, as its «Terms and Conditions», `https://www.linkedin.com/legal/user-agreement`. Our client may not fetch it:
-`www.linkedin.com/robots.txt` gives `Claude-User` `Disallow: /` (read the same day at 11:07:05Z). No sentence of it is
-quoted here, because none was read. The link most likely points to a generic text, sitting next to LinkedIn's cookie and
-privacy links that a LinkedIn apply widget brings, rather than to terms SICPA wrote for its careers site. That is an
-inference, not SICPA's word. **Until the text is read** (as BCV's was, opened by the user in their own browser), SICPA is
-neither cleared nor turned off. If that text forbids automated access and SICPA has no more permissive text, SICPA is off by
-default (Q46), and the user may go past it.
+**SICPA's terms (`jobs.sicpa.com`, exercised by this card): LinkedIn's User Agreement, which forbids automated access
+(read 2026-12-16, #2273).** The employer itself names, as its «Terms and Conditions», `https://www.linkedin.com/legal/user-agreement`.
+Our client may not fetch it (`www.linkedin.com/robots.txt` gives `Claude-User` `Disallow: /`). The text was downloaded by
+the owner on 2026-12-16 and read locally: version «Effective on November 3, 2025», § 8.2 «Don'ts», item 2:
+
+> «Develop, support or use software, devices, scripts, robots or any other means or processes (such as crawlers, browser plugins and add-ons or any other technology) to scrape or copy the Services, including profiles and other data from the Services;»
+
+The clause speaks of «the Services», LinkedIn's own, and not of `jobs.sicpa.com`. SICPA links no other text. Read
+prudently, SICPA's only designated terms forbid automated access, and nothing more permissive stands beside them, so
+**SICPA falls under Q46: off by default, and the user may go past it for this employer.** This card has no switch per
+employer yet: a tenant is read only when the user lists its host in `employers:`, and nothing today asks first. That
+gate is not built (#2273). The same quote and its scope are on
+`linkedin.md`, «Refused in writing by the publisher». The platform header above is unchanged: SAP's own hosts link no
+terms.
 
 SAP's own hosts here serve assets (`rmkcdn.successfactors.com`) and documents (`performancemanager5.successfactors.eu`, closed
 to everyone by its `robots.txt`). No SAP address was composed. **Each employer's terms are read on its own domain before its
