@@ -5,6 +5,8 @@
 <!-- hosts: per-tenant -->
 <!-- script: oraclecloud.py -->
 <!-- countries: * -->
+<!-- terms-read: forbids-automation · https://www.oracle.com/legal/terms/ · 2026-12-15 -->
+<!-- terms-scope: vendor · Q63 · 2026-12-16 -->
 One employer at a time, by host. **The biggest ATS family this repository did
 not cover.**
 
@@ -157,7 +159,10 @@ python3 $S search --host eqtm.fa.us2.oraclecloud.com --limit 1
 # → .../sites/fmolhs-careers/requisitions/job/…, not .../sites/CX_3001/…
 ```
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: In a tab, the footer of `www.oracle.com` links a copyright notice (<https://www.oracle.com/legal/copyright.html>); Oracle's
-terms of use are one link further, and only one attempt is made. Not read is not forbidden.
+Read at the address in this card's header: Oracle's «Terms of Use», linked from <https://www.oracle.com/legal/copyright.html>, fetched by `bin/fetch-body.py` on 2026-12-15. «The Site» is Oracle's own website:
+
+> «You agree not to use any robot, spider, scraper or other automated means to access the Site or any Oracle accounts, computer systems or networks without Oracle’s express written permission.»
+
+The sentence speaks of the vendor's own site or API, not of an employer's careers pages. **The owner's decision Q63 (2026-12-16): no ATS adapter is turned off on the strength of its vendor's terms.** They are quoted here, dated, and the adapter stays as it was. Each employer's own terms, on its own domain, are another matter. The line `terms-scope: vendor` says so to `tests/test_terms_read.py`.

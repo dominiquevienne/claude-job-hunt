@@ -7,6 +7,7 @@
 <!-- host-forms-basis: read — `prospective.py:62` names the one host as a literal; `tenant_of` (`prospective.py:100`) takes the center's number from `--tenant` or from an address on that host; `request()` (`prospective.py:112`) refuses any other host before the gate — the tenant's own domain in the list's links (`jobs.css.ch`, `jobs.ekz.ch`) is kept as `employer_url` and never sent to · 2026-09-21 -->
 <!-- script: prospective.py -->
 <!-- countries: * -->
+<!-- terms-read: no-clause · https://prospective.ch/wp-content/uploads/2023/11/AGB.pdf · 2026-12-16 -->
 <!-- content: measured · **two centers with positions and one on the vendor's template, 2026-09-21 07:50–07:52 UTC, the declared client, the guard on the exact path, two reads each (identical bodies). Rules: one file (5 592 B) — `*` with an empty `Disallow:` and a list of `Allow:` lines for share images on the vendor's S3; no Crawl-delay. GET `/public/v1/careercenter/<id>/` (200; CSS `1000981` 42 331 B, EKZ `1003036` 55 946 B, ZHAW `1002929` 664 B — «Career Center project template», no form) renders the tenant's own template around `#careercenter-form` (POST to itself: `offset`, `limit` 12, `lang`, `query`, `place`, `radius`, `viewport`, the `filter_NN` selects) and fills `#jobListAndPagination` by that POST on load; the POST's answer (CSS 44 923 B, EKZ 55 940 B) holds `#jobs` with `.job` items — a link to the tenant's domain ending in the ad's UUID (`jobs.css.ch/offene-stellen/<slug>/<uuid>`), a `.job-title` or the link's `title`, a `.place-of-work` / `.job-city` — and a pager `sendPagination(<offset>)`; the CSS template prints `.jobs-total .total` **«42 Jobs»**, the EKZ one prints none; **`limit=100` honoured** (EKZ 99 146 B, 64 items — the whole board). The ad `/public/v1/jobs/892e45e0-…` (200) carries one JobPosting — title, description, datePosted, validThrough (2036-09-17 — a far date, as the employer set it), employmentType `["PART_TIME"]`, hiringOrganization «CSS Versicherung», jobLocation with streetAddress, postalCode, locality, region, addressCountry «Schweiz» (a name). Exercised: `jobs --tenant 1000981 --country-code ch` → 42 emitted, 42 stated (2 requests, the stamp said); the CSS ad → the posting, its street and postal code withheld; `1002929` → exit 6 with the template's sentence** · 2026-09-21 -->
 <!-- witness: the template's own `.total` where it prints one (CSS 42), compared to the emitted count; where it does not (EKZ) the run says the list is the board · 2026-09-21 -->
 <!-- route: http · 42 · 2026-09-21 -->
@@ -75,7 +76,6 @@ walk's end on «nothing new» dropped · the stated total ignored · the
 street emitted · the scrub dropped in the ad · the stamp note dropped ·
 the template check dropped · the `track=` token kept · another host sent.
 
-## The terms of use have not been read
+## What the vendor's terms say
 
-Not read (2026-12-12, #2273), one attempt: The page `prospective.ch` links its «AGB» as a PDF (<https://prospective.ch/wp-content/uploads/2023/11/AGB.pdf>), and that PDF holds
-scanned pages: 146 characters of text. A scanned page is not read as `none-found`. Not read is not forbidden.
+Read at the address in this card's header: the AGB of Prospective Media Services, a scanned PDF fetched by `bin/fetch-body.py` on 2026-12-15 and read on 2026-12-16 by local character recognition (6 pages). They govern the vendor's customers who post adverts. No sentence names robots, scraping or automated access.
