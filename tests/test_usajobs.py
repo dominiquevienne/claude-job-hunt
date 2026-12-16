@@ -28,8 +28,10 @@ def load():
     return mod
 
 
-def item(i, title="IT Specialist", contact=True, sched="1"):
+def item(i, title="IT Specialist", contact=True, sched="1", orgs=None):
     details = {"JobSummary": "Summary.", "WhoMayApply": {"Name": "United States Citizens"}}
+    if orgs:
+        details["OrganizationCodes"] = orgs
     if contact:
         details.update({"AgencyContactEmail": "hr@agency.invalid", "AgencyContactPhone": "000-000-0000"})
     return {"MatchedObjectId": str(i), "MatchedObjectDescriptor": {
@@ -79,7 +81,7 @@ class Api:
             sel = [j for j in sel if j[2] == params["PositionScheduleTypeCode"]]
         per, page = params["ResultsPerPage"], params["Page"]
         reach = sel[:self.cap]
-        rows = [item(j[0], sched=j[2]) for j in reach[(page - 1) * per: page * per]]
+        rows = [item(j[0], sched=j[2], orgs=j[3] if len(j) > 3 else j[1]) for j in reach[(page - 1) * per: page * per]]
         return 200, answer(rows, min(len(sel), self.cap))
 
     def searches(self):
@@ -97,8 +99,8 @@ class Api:
         return [json.loads(x) for x in out.getvalue().splitlines() if x.strip()], err.getvalue(), code
 
 
-def jobs(org, n, start, sched="1"):
-    return [(start + i, org, sched) for i in range(n)]
+def jobs(org, n, start, sched="1", codes=None):
+    return [(start + i, org, sched, codes or org) for i in range(n)]
 
 
 def answer(items, total):
@@ -165,12 +167,24 @@ class AtTheCap(unittest.TestCase):
         self.assertEqual(code, 6)
         self.assertIn("5 id(s) seen on a capped page and in no slice", err)
 
-    def test_an_overlap_shows_as_a_sum_above_the_distinct_ids(self):
-        api = Api(load(), jobs("DD", 10, 0) + jobs("AF", 70, 100) + jobs("BB", 30, 200),
+    def test_an_overlap_named_by_both_codes_is_explained_and_counted_once(self):
+        # Measured 2026-12-16: `Organization=DD` returns «DD/NV27» announcements that `NV` returns too.
+        api = Api(load(), jobs("DD", 10, 0) + jobs("AF", 70, 100, codes="DD/AF01") + jobs("BB", 30, 200),
                   code_list(("DD", None), ("AF", "DD"), ("BB", None)), families={"DD": ("AF",)})
         rows, err, code = api.list()
         self.assertEqual(len({r["id"] for r in rows}), 110)
         self.assertIn("emitted 110 of 180", err, "AF 70 + BB 30 + DD 80 (DD returns AF too)")
+        self.assertIn("70 id(s) read in two slices (70 extra), 70 explained", err)
+        self.assertIn("180 − 70 = 110", err)
+        self.assertIn("twice: 100 OrganizationCodes='DD/AF01' in Organization=AF and Organization=DD", err)
+        self.assertEqual(code, 0, err)
+
+    def test_an_overlap_no_code_explains_keeps_the_run_partial(self):
+        api = Api(load(), jobs("DD", 10, 0) + jobs("AF", 70, 100, codes="AF01") + jobs("BB", 30, 200),
+                  code_list(("DD", None), ("AF", "DD"), ("BB", None)), families={"DD": ("AF",)})
+        rows, err, code = api.list()
+        self.assertIn("70 unexplained", err)
+        self.assertIn("TWICE, UNEXPLAINED: 100", err)
         self.assertEqual(code, 6)
 
     def test_the_cap_on_calls_is_never_passed_and_is_said_before(self):
@@ -199,6 +213,8 @@ class TheRecord(unittest.TestCase):
         self.assertEqual(rec["salary_interval"], "Per Year")
         self.assertEqual(rec["salary_currency"], "USD")
         self.assertEqual(rec["schedule_codes"], ["1"])
+        self.assertIsNone(rec["organization_codes"])
+        self.assertEqual(load().record(item(8, orgs="DD/NV27"))["organization_codes"], "DD/NV27")
 
     def test_the_points_of_contact_leave_and_are_named(self):
         rec = load().record(item(7))
