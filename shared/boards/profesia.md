@@ -5,6 +5,8 @@
 <!-- hosts: www.profesia.sk, profesia.sk -->
 <!-- script: profesia.py -->
 <!-- countries: SK -->
+<!-- terms-read: forbids-automation · https://www.almacareer.legal/user/slovakia/documents · 2026-12-16 -->
+<!-- terms: forbids-automation · § 4.11 (a) · 2026-12-16 -->
 <!-- content: measured · rules read twice and certain on both hosts (2 204 B on `.sk`, 2 201 B on `.cz`, the same file to a few lines: `*` refused 44 paths — language facets, forms, CV routes, `search_offers*form=` — no AI agent named; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `/sitemap.php` (7 264 199 B on `.sk`, 645 638 B on `.cz`) holds 20 407 `<loc>` of which **14 749** advertisements `/praca/<employer>/O<id>` and 5 658 facets on `.sk`, 1 844 of which 1 094 `/prace/…/O<id>` and 750 facets on `.cz`; the listing pages' own search payload states `"count":14773` and `"count":1095` — 24 short and 1 short, two witnesses, neither corrected by the other; no JSON-LD on the advertisement, microdata `datePosted` and labels in two layouts, the employer's `C<id>` apart from the advertisement's `O<id>` · 2026-09-13 17:13 UTC -->
 <!-- witness: the listing page's own `"count":N … "scenario":"standard"` (14 773 on `.sk`, 1 095 on `.cz`, 2026-09-13 17:13 UTC) beside the sitemap's advertisement-shaped URLs (14 749, 1 094) — printed by `profesia.py list` as «n emitted, site states N — k short», never merged; the visible «10000 pracovných ponúk» is a capped popup and is never read -->
 
@@ -121,8 +123,23 @@ was inert, not the guard, and it now has 4 against 3.*
 - `profesia.py list --limit 2` and `--host www.profesia.cz --limit 1` at
   17:12:57–17:13:01 UTC: the four `[profesia]` lines quoted above verbatim.
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Not read (2026-12-12, #2273): in a tab, the footer links «Produktové podmienky pre klientov» on `www.almacareer.com/legal/sk`,
-the same publisher whose terms host says `ai-input=no` (see `jobscz.md`). Not followed. HTTP answered 403 to this project.
-Not read is not forbidden.
+The publisher, Alma Career Slovakia s.r.o., refuses automated access in its «Terms of Use of Alma Career Electronic Systems for Users»,
+§ 4.11 (a):
+
+> «The User shall not be authorised: (a) to process data in the Electronic Systems automatically or perform data mining in a similar manner or use Alma Career databases in addition to the scope necessary to meet the purpose of the Electronic System»
+
+<https://www.almacareer.legal/user/slovakia/documents>, read 2026-12-16. Our client could not fetch it: the address of the terms redirected to a page whose
+content signals ask not to be read into an AI system (2026-12-15). The text was **downloaded by the owner on 2026-12-16** as
+the archive of «Legal Documents for User in slovakia», «valid and effective as of 1. 1. 2025» (§ 13.4), and read
+locally. No directive of `robots.txt` repeats it, so `allowed()` cannot see it.
+
+Scope: the same terms count «attempts to automatically or collectively read or copy the content of the Electronic Systems» as a substantial breach (§ 4.7 (e)), and a «User» is anyone who uses the sites, registered or not; text of 1. 1. 2025, downloaded by the owner on 2026-12-16.
+§ 5.6 limits use to «his/her own need». The Slovak and the Czech texts are the
+same on these clauses. The board's product terms for users name no robot. No sum is set, and no clause speaks of artificial
+intelligence.
+
+**Off by default.** Until the user writes `boards.profesia.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `profesia.py` sends nothing to this host, not even for `robots.txt`, and the scan report names the board as
+not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.

@@ -7,6 +7,8 @@
 <!-- host-forms: www.jobs.cz -->
 <!-- host-forms-basis: read — `jobscz.py:HOST`, a single literal; every card link is `https://www.jobs.cz/rpd/<id>/…` and the pager root-relative · 2026-09-14 -->
 <!-- countries: CZ -->
+<!-- terms-read: forbids-automation · https://www.almacareer.legal/user/czechia/documents · 2026-12-16 -->
+<!-- terms: forbids-automation · § 4.11 (a) · 2026-12-16 -->
 <!-- content: measured · **«Našli jsme 16 019 nabídek» stated for the whole country and «7 681» for Prague, 60 emitted from each in two pages of 30 — bounded by request** — read by the declared client through plain GETs, 00:21 UTC; **the country-wide page 1 (`/prace/`, `/prace/?page=1`) is the site's entry page rendered on the client and carries no card — the walk without a locality starts at page 2 by the site's own behaviour and the note says so; `--locality praha` is served from page 1**; the salary tag («45 000 – 60 000 Kč») read as a CZK range without a period on 19 of 30 country cards and 18 of 30 Prague cards; the rules (349 B) `*` with `/api/`, `/iapi/`, account paths refused, nothing touched, no sitemap, no Crawl-delay; **the ad's contact block — a person's name, an address, a telephone — is never read, and the text is scrubbed** · 2026-09-14 -->
 <!-- witness: the page's own «Našli jsme N nabídek» (the figure in a `<strong>` with a no-break space — read from the text), printed beside the emitted count on every walk; a bounded walk says so; the country walk names the 30 of page 1 it cannot reach · 2026-09-14 -->
 
@@ -120,7 +122,23 @@ the employer, the phone scrub dropped (a first M3, «the no-break space
 not stripped in `num()`», was equivalent — `text()` normalises it before
 any figure is read — and was replaced, not counted).
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Tried on 2026-12-11 (#2273). The site links its terms to `almacareer.com`, which redirects to `www.almacareer.legal`. The rules of that host say
-`ai-input=no`: the publisher asks that its pages not be read into an AI system. Seen on the sister site pracezarohem.cz; nothing was asked for this one. Not read is not forbidden.
+The publisher, Alma Career Czechia s.r.o., refuses automated access in its «Terms of Use of Alma Career Electronic Systems for Users»,
+§ 4.11 (a):
+
+> «The User shall not be authorised: (a) to process data in the Electronic Systems automatically or perform data mining in a similar manner or use Alma Career databases in addition to the scope necessary to meet the purpose of the Electronic System»
+
+<https://www.almacareer.legal/user/czechia/documents>, read 2026-12-16. Our client could not fetch it: the address of the terms redirected to a page whose
+content signals ask not to be read into an AI system (2026-12-15). The text was **downloaded by the owner on 2026-12-16** as
+the archive of «Legal Documents for User in czechia», «valid and effective as of 1. 1. 2025» (§ 13.4), and read
+locally. No directive of `robots.txt` repeats it, so `allowed()` cannot see it.
+
+Scope: the same terms count «attempts to automatically or collectively read or copy the content of the Electronic Systems» as a substantial breach (§ 4.7 (e)), and a «User» is anyone who uses the sites, registered or not; text of 1. 1. 2025, downloaded by the owner on 2026-12-16.
+§ 5.6 limits use to «his/her own need». The Slovak and the Czech texts are the
+same on these clauses. The board's product terms for users name no robot. No sum is set, and no clause speaks of artificial
+intelligence.
+
+**Off by default.** Until the user writes `boards.jobscz.terms_acknowledged: true` in their own `config.yml`
+(`shared/setup.md` 5j), `jobscz.py` sends nothing to this host, not even for `robots.txt`, and the scan report names the board as
+not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.

@@ -59,7 +59,6 @@ jobmada.md
 jobmali.md
 jobs-kg.md
 jobsantigua.md
-jobscz.md
 jobshq.md
 jobsindominica.md
 jobsinguyana.md
@@ -95,11 +94,6 @@ persmind.md
 philjobnet.md
 posao-ba.md
 pracasme.md
-pracazarohom.md
-pracecz.md
-pracezarohem.md
-profesia-cz.md
-profesia.md
 profession.md
 puna-gov-al.md
 raadsojobs.md
