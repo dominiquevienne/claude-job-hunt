@@ -53,6 +53,18 @@ equal M. An overlap shows as M above N; an organization missing from the code li
 on a capped page and in no slice. `--max-calls` (default 60) bounds everything, code list and probes
 included, and a slice that would pass it is not started beyond its first page.
 
+**The slices are not disjoint, and the run says by how much.** First split run, 2026-12-16
+12:32:26Z–12:33:29Z, 32 calls: two halves stating 6047 and 7869, read in full, **13 063 distinct ids
+for a sum of 13 916**. Three counts at 12:34:07Z–12:34:10Z named the overlap: `Organization=DD` states
+4015, `NV` 1325, `DD;NV` 4487 — **853 announcements in both**, exactly the gap; the first one `DD` returns
+carries `OrganizationCodes` «DD/ARCE», the first of `NV` «DD/NV27». So `DD` returns part of the Navy (853
+of 1325) and not the rest: dropping the child codes would lose 472 announcements, and they are kept.
+Instead each record carries **`organization_codes`** (`UserArea.Details.OrganizationCodes`), and an id
+read in two slices is **explained** when its codes name every slice that returned it (`DD/NV27` names `DD`,
+and `NV` by its prefix). The rule (pilote, 2026-12-16): **distinct ids = sum of the slice counts − the
+explained duplicates**, every duplicate named on stderr with its codes; one unexplained duplicate keeps the
+run partial (exit 6).
+
 **`schedule_codes`** is read from `PositionSchedule[].Code`: the `Name` beside it is empty on the API
 (5 records read raw on 2026-12-16 at 12:15:23Z, all `{"Name": "", "Code": "1"}`).
 

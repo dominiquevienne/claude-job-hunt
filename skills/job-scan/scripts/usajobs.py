@@ -44,6 +44,7 @@ No advert page is ever requested: the announcement's address (`PositionURI`) is 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -180,6 +181,9 @@ def record(item):
         "offering": names(d.get("PositionOfferingType")),
         "grade": names(d.get("JobGrade"), "Code"),
         "categories": names(d.get("JobCategory")),
+        # «DD/NV27»: the department and the subelement. An announcement can be returned by two Organization codes
+        # (measured 2026-12-16: `DD` 4015, `NV` 1325, `DD;NV` 4487 — 853 in both); this is how a duplicate is explained.
+        "organization_codes": details.get("OrganizationCodes"),
         "who_may_apply": (details.get("WhoMayApply") or {}).get("Name") if isinstance(details.get("WhoMayApply"), dict) else None,
         "summary": details.get("JobSummary") or d.get("QualificationSummary"),
         "withheld_fields": withheld or None,
@@ -234,6 +238,7 @@ class Walk:
         self.per = max(1, min(a.per_page, PER_PAGE))
         self.budget = Budget(a.max_calls)
         self.seen, self.in_slices, self.slices = set(), set(), []
+        self.codes_of, self.member = {}, {}     # id -> OrganizationCodes; id -> [(slice label, its Organization codes)]
         self.emitted = self.skipped = 0
         self.stopped = None
 
@@ -257,11 +262,33 @@ class Walk:
                 self.skipped += 1
                 continue
             ids.add(rec["id"])
+            self.codes_of.setdefault(rec["id"], rec.get("organization_codes"))
             if rec["id"] in self.seen:
                 continue
             self.seen.add(rec["id"])
             print(json.dumps(rec, ensure_ascii=False))
             self.emitted += 1
+
+    def keep(self, label, stated, ids, org):
+        self.slices.append((label, stated, len(ids)))
+        self.in_slices |= ids
+        for i in ids:
+            self.member.setdefault(i, []).append((label, tuple((org or "").split(";")) if org else ()))
+
+    def duplicates(self):
+        """Each id read in two slices or more: (id, its OrganizationCodes, labels, explained).
+
+        Explained when every slice that returned it is named by its `OrganizationCodes`: one of the codes there is a
+        code of the slice's `Organization`, or starts with a two-letter department code of it (`NV27` under `NV`)."""
+        out = []
+        for i, where in sorted(self.member.items()):
+            if len(where) < 2:
+                continue
+            raw = self.codes_of.get(i) or ""
+            tokens = [t for t in re.split(r"[/;,\s]+", raw) if t]
+            named = lambda org: any(t == c or (len(c) == 2 and t.startswith(c)) for t in tokens for c in org)  # noqa: E731
+            out.append((i, raw, [w[0] for w in where], all(named(org) for _, org in where)))
+        return out
 
     def read(self, extra, label):
         """Page 1 of `extra`; to the end if the API states less than its cap. Returns the stated count, or None."""
@@ -280,8 +307,7 @@ class Walk:
             # Said before it is spent: a slice that cannot be finished is not started past its first page.
             self.stopped = (f"--max-calls {self.budget.cap}: the slice {label} ({stated}) needs {pages - 1} more "
                             f"call(s) and {self.budget.cap - self.budget.spent} remain")
-            self.slices.append((label, stated, len(ids)))
-            self.in_slices |= ids
+            self.keep(label, stated, ids, extra.get("Organization"))
             return stated
         for page in range(2, pages + 1):
             data = self.call(dict(q, ResultsPerPage=self.per, Page=page))
@@ -291,8 +317,7 @@ class Walk:
             self.emit(items, ids)
             if len(items) < self.per:
                 break
-        self.slices.append((label, stated, len(ids)))
-        self.in_slices |= ids
+        self.keep(label, stated, ids, extra.get("Organization"))
         return stated
 
     def split(self, codes):
@@ -345,11 +370,17 @@ def cmd_list(a):
     capped = [s for s in walk.slices if s[2] is None]
     total = sum(s[1] for s in walk.slices if s[2] is not None)
     outside = len(walk.seen - walk.in_slices)
+    dups = walk.duplicates()
+    extra = sum(len(w) - 1 for _, _, w, _ in dups)
+    unexplained = [d for d in dups if not d[3]]
     if root is not None and root < QUERY_CAP:
         msg = f"emitted {walk.emitted} of {root} (SearchResultCountAll)"
     else:
         msg = (f"emitted {walk.emitted} of {total} (the sum of {len(walk.slices) - len(capped)} slice counts, each below "
                f"the {QUERY_CAP} cap); {len(walk.in_slices)} distinct ids inside the slices")
+    if dups:
+        msg += (f"; {len(dups)} id(s) read in two slices ({extra} extra), {len(dups) - len(unexplained)} explained by "
+                f"OrganizationCodes naming both, {len(unexplained)} unexplained; {total} − {extra} = {total - extra}")
     msg += f", {walk.budget.spent} call(s)"
     if walk.skipped:
         msg += f"; {walk.skipped} row(s) without an id or a title"
@@ -362,10 +393,12 @@ def cmd_list(a):
     note(msg + ".")
     for label, stated, got in walk.slices:
         note(f"  slice {label}: states {stated}, read {got if got is not None else 'not read (capped)'}")
+    for i, raw, labels, ok in dups:
+        note(f"  {'twice' if ok else 'TWICE, UNEXPLAINED'}: {i} OrganizationCodes={raw!r} in " + " and ".join(labels))
     if not walk.emitted:
         sys.exit(EXIT_BROKEN)
-    target = root if root is not None and root < QUERY_CAP else total
-    if walk.stopped or capped or outside or walk.emitted != target or len(walk.in_slices) != target:
+    target = root if root is not None and root < QUERY_CAP else total - extra
+    if walk.stopped or capped or outside or unexplained or walk.emitted != target or len(walk.in_slices) != target:
         sys.exit(EXIT_PARTIAL)
 
 
