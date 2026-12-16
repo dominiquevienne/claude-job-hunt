@@ -1474,6 +1474,7 @@ address and its date are on the card):
 | `malt-fr.md` | § 10.2 «Interdiction du scraping»: robots, dedicated software |
 | `glassdoor-fr.md` | «Vous vous engagez à ne pas»: automated software or agents |
 | `monster-fr.md` | monCVparfait terms: «moissonner» (harvest) |
+| `linkedin.md` | User Agreement § 8.2 «Don'ts», items 2, 3 and 13 |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
