@@ -83,7 +83,6 @@ karirhub.md
 kazibongo.md
 kor-tj.md
 lakodoposla.md
-linkedin.md
 lmis-mol-jo.md
 mabumbe.md
 melr-gh.md
