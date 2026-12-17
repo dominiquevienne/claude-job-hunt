@@ -78891,6 +78891,7 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.slept = []
         mod.sleep = self.slept.append
         mod.today = lambda: datetime.date(2026, 12, 8)
+        mod.today_utc = mod.today      # the 60-day bound reads the same frozen day: on the real one, «42 days ago» left the walk on 2026-12-27
         return mod
 
     @staticmethod
@@ -78994,12 +78995,15 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.assertEqual(r["withheld_fields"], ["e-mail", "telephone"])
 
     def test_an_offer_stops_at_sixty_days(self):
+        # 2026-12-17: the clock was `real + 10 days` against a posting fixed by `_mod()`'s 2026-12-08, so the
+        # case went red on its own once the real day passed 2026-12-16. Both clocks now come from the fixture.
         mod = self._mod()
-        L, real = mod.LIST, mod.today_utc()
-        pages = {L: (200, self._page([2, 1], total=2))}                        # «42 days ago»
-        mod.today_utc = lambda: real + datetime.timedelta(days=10)
+        L = mod.LIST
+        posted = mod.today() - datetime.timedelta(days=42)                    # «42 days ago», read on `_mod()`'s day
+        pages = {L: (200, self._page([2, 1], total=2))}
+        mod.today_utc = lambda: posted + datetime.timedelta(days=60)          # the 60th day: still kept
         self.assertEqual(len(self._run(mod, pages)[0]), 2)
-        mod.today_utc = lambda: real + datetime.timedelta(days=60)
+        mod.today_utc = lambda: posted + datetime.timedelta(days=61)          # the 61st: set aside
         recs, raw, err, code, asked = self._run(mod, pages)
         self.assertEqual((recs, code), ([], 0))
         self.assertIn("0 open today among the 2 read", err)
