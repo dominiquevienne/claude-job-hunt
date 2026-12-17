@@ -183,6 +183,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           next="${{ steps.bump.outputs.next }}"
+          # **Une reprise ne finit QUE le travail de CE main** (Q70, 17.12). Le
+          # tag v1.257.2 a été posé sur un commit dont le test était rouge ; le
+          # correctif a atterri sur main, et chaque tir suivant a repris le
+          # même tag, retesté le même commit rouge, et échoué — une impasse
+          # dont `allow_red_ci` ne sort pas. Un tag que ce step aurait posé a
+          # pour PARENT le HEAD qu'il a bumpé : si le parent du tag distant
+          # n'est pas notre HEAD, le tag appartient à un autre main. On le
+          # laisse en place (orphelin, jamais supprimé ici) et on prend le
+          # numéro suivant libre.
+          reprise=no
+          while git ls-remote --exit-code --tags origin "refs/tags/v$next" >/dev/null 2>&1; do
+            git fetch -q --force origin "refs/tags/v$next:refs/tags/v$next"
+            parent=$(git rev-parse "v$next^{commit}^")
+            if [ "$parent" = "$(git rev-parse HEAD)" ]; then
+              reprise=yes; break
+            fi
+            echo "::warning::v$next existe au distant mais son parent $parent n'est pas ce main ($(git rev-parse HEAD)) — tag laissé en place, numéro suivant."
+            next=$(python3 -c 'import sys;a,b,c=[int(x) for x in sys.argv[1].split(".")];print("%d.%d.%d" % (a,b,c+1))' "$next")
+          done
           # **A round-trip through `json`, verified to be a one-line diff** on
           # this file as it stands — its two-space indent and key order survive.
           python3 -c 'import json,sys,pathlib;p=pathlib.Path(".claude-plugin/plugin.json");d=json.loads(p.read_text());d["version"]=sys.argv[1];p.write_text(json.dumps(d,indent=2,ensure_ascii=False)+chr(10))' "$next"
@@ -216,9 +235,8 @@ jobs:
           # l'état dont on ne sort pas seul que décrivait l'ancien commentaire.
           # Donc : si le tag existe déjà au distant, on ne le recrée pas — on
           # FINIT le travail commencé.
-          if git ls-remote --exit-code --tags origin "refs/tags/v$next" >/dev/null 2>&1; then
-            echo "::notice::v$next existe deja au distant — un tir precedent a pousse sans fusionner ; on finit au lieu de recommencer."
-            git fetch --force origin "refs/tags/v$next:refs/tags/v$next"
+          if [ "$reprise" = yes ]; then
+            echo "::notice::v$next existe deja au distant et descend de ce main — un tir precedent a pousse sans fusionner ; on finit au lieu de recommencer."
           else
             git commit -am "chore: release $next"
             git tag -a "v$next" -m "v$next — $title"

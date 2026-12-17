@@ -64473,6 +64473,178 @@ class AQuietNightAfterAReleaseIsNotAFailureAndTheGrandeurIsTheTree(unittest.Test
         self.assertIn("`core` is ``", log_mut)
 
 
+@unittest.skipUnless(os.name == "posix", "the step under test runs on "
+                     "`runs-on: ubuntu-latest` and nowhere else -- a DECLARED "
+                     "scope, not a gap")
+class AReleaseResumesOnlyATagCutFromThisMain(unittest.TestCase):
+    """**`release.yml`, step « Bump, tag, push », Q70 (17.12.2026).** The tag
+    `v1.257.2` was pushed on `ac2806ea`, whose `core` was red; the fix landed
+    on `main` (#2446, `3e1bd64c`), and every later run took the resume path,
+    fetched the SAME tag, retested the SAME red commit and failed. With no
+    `feat:` in the window `next` is 1.257.2 on every run: a deadlock that
+    `allow_red_ci` does not lift, because the branch gate is not the one it
+    waives.
+
+    **The discriminant is the tag's PARENT.** A tag this step pushes sits on
+    the bump commit it made on top of HEAD; a resume is legitimate only when
+    that parent IS the HEAD being released. Otherwise the tag belongs to
+    another `main`: it is LEFT where it is (never deleted here) and the next
+    free patch number is taken.
+
+    The step is EXTRACTED from the workflow and run under bash against a bare
+    local `origin`; both directions, and each mutation proven to create its
+    defect on the input before any colour is read (§4 ter)."""
+
+    WF = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        ".github", "workflows", "release.yml")
+    NOM = "Bump, tag, push"
+
+    def _step(self):
+        with io.open(self.WF, encoding="utf-8") as fh:
+            s = fh.read()
+        i = s.index("- name: " + self.NOM)
+        j = s.index("run: |", i)
+        lignes = s[j:].split("\n")[1:]
+        base = len(lignes[0]) - len(lignes[0].lstrip())
+        out = []
+        for l in lignes:
+            if l.strip() and (len(l) - len(l.lstrip())) < base:
+                break
+            out.append(l[base:] if len(l) >= base else "")
+        return "\n".join(out).rstrip() + "\n"
+
+    @staticmethod
+    def _ecrire(d, version):
+        os.makedirs(os.path.join(d, ".claude-plugin"), exist_ok=True)
+        os.makedirs(os.path.join(d, "skills", "job-scan", "scripts"), exist_ok=True)
+        with io.open(os.path.join(d, ".claude-plugin", "plugin.json"), "w") as fh:
+            fh.write('{\n  "name": "x",\n  "version": "%s"\n}\n' % version)
+        with io.open(os.path.join(d, "skills", "job-scan", "scripts", "_ua.py"), "w") as fh:
+            fh.write('UA = "claude-job-hunt/%s"\n' % version)
+
+    def _tire(self, sh, perime):
+        """`(exit, GITHUB_OUTPUT, log, tags au distant)` for one state.
+
+        Both states carry `v1.0.1` at origin on a bump commit `T` cut from
+        `B`, with `release/v1.0.1` on `T`. `perime=False`: HEAD is `B` (a run
+        that pushed and did not merge). `perime=True`: a fix `C` landed on top
+        of `B`, HEAD is `C` -- the state of 17.12."""
+        import subprocess
+        with tempfile.TemporaryDirectory() as racine:
+            nu = os.path.join(racine, "origin.git")
+            d = os.path.join(racine, "w")
+            subprocess.run(["git", "init", "-q", "--bare", nu], check=True)
+            os.mkdir(d)
+            g = lambda *a: subprocess.run(("git",) + a, cwd=d, check=True,
+                                          capture_output=True, text=True).stdout.strip()
+            g("init", "-q", "-b", "main")
+            g("config", "user.email", "t@example.invalid"); g("config", "user.name", "t")
+            g("remote", "add", "origin", nu)
+            self._ecrire(d, "1.0.0")
+            g("add", "-A"); g("commit", "-qm", "v1.0.0 content"); g("tag", "-a", "v1.0.0", "-m", "v1.0.0")
+            with io.open(os.path.join(d, "f.txt"), "w") as fh:
+                fh.write("B\n")
+            g("add", "-A"); g("commit", "-qm", "fix: B")
+            b = g("rev-parse", "HEAD")
+            self._ecrire(d, "1.0.1")
+            g("commit", "-qam", "chore: release 1.0.1"); g("tag", "-a", "v1.0.1", "-m", "v1.0.1")
+            t = g("rev-parse", "HEAD")
+            g("push", "-q", "origin", "HEAD:refs/heads/release/v1.0.1", "refs/tags/v1.0.1")
+            g("reset", "-q", "--hard", b)
+            if perime:
+                with io.open(os.path.join(d, "f.txt"), "w") as fh:
+                    fh.write("C\n")
+                g("commit", "-qam", "fix: C")
+            g("push", "-q", "origin", "HEAD:refs/heads/main", "refs/tags/v1.0.0")
+            g("tag", "-d", "v1.0.1")   # the runner's checkout does not carry it
+            head = g("rev-parse", "HEAD")
+            sortie = os.path.join(racine, "out.txt")
+            io.open(sortie, "w").close()
+            r = subprocess.run(["bash", "-e", "-c", sh], cwd=d, text=True,
+                               capture_output=True,
+                               env={**os.environ, "GITHUB_OUTPUT": sortie})
+            with io.open(sortie) as fh:
+                out = dict(l.split("=", 1) for l in fh.read().split() if "=" in l)
+            distant = subprocess.run(["git", "ls-remote", nu], check=True,
+                                     capture_output=True, text=True).stdout
+            tags = {}
+            for l in distant.splitlines():
+                sha, ref = l.split("\t")
+                if ref.startswith("refs/tags/") and ref.endswith("^{}"):
+                    tags[ref[len("refs/tags/"):-3]] = sha
+            parent = ""
+            if out.get("sha"):
+                parent = g("rev-parse", out["sha"] + "^")
+            return (r.returncode, out, r.stdout + r.stderr,
+                    {"tags": tags, "T": t, "B": b, "head": head, "parent": parent})
+
+    def _sh(self, src=None):
+        sh = self._step() if src is None else src
+        self.assertEqual(1, sh.count("${{ steps.bump.outputs.next }}"))
+        sh = sh.replace("${{ steps.bump.outputs.next }}", "1.0.1")
+        self.assertNotIn("${{", sh)
+        return sh
+
+    # ---- the extraction itself
+
+    def test_the_extraction_is_the_step_and_only_the_step(self):
+        sh = self._step()
+        self.assertIn('git push --atomic origin', sh)
+        self.assertIn('parent=$(git rev-parse "v$next^{commit}^")', sh)
+        self.assertNotIn("- name:", sh)
+        # never deletes a tag, whatever the branch
+        self.assertNotIn("push --delete", sh)
+        self.assertNotIn(" :refs/tags", sh)   # an empty-source refspec
+        self.assertNotIn("tag -d", sh)
+
+    # ---- both directions
+
+    def test_a_tag_cut_from_this_main_is_resumed_not_recreated(self):
+        code, out, log, e = self._tire(self._sh(), perime=False)
+        self.assertEqual(0, code, log)
+        self.assertEqual("1.0.1", out.get("next"), log)
+        self.assertEqual(e["T"], out.get("sha"), log)
+        self.assertEqual({"v1.0.0", "v1.0.1"}, set(e["tags"]))
+        self.assertIn("descend de ce main", log)
+
+    def test_a_tag_cut_from_another_main_is_left_and_the_next_number_taken(self):
+        code, out, log, e = self._tire(self._sh(), perime=True)
+        self.assertEqual(0, code, log)
+        self.assertEqual("1.0.2", out.get("next"), log)
+        self.assertEqual("release/v1.0.2", out.get("branche"))
+        # the new tag is cut from THIS main, and the stale one has not moved
+        self.assertEqual(e["head"], e["parent"])
+        self.assertEqual(out.get("sha"), e["tags"].get("v1.0.2"))
+        self.assertEqual(e["T"], e["tags"].get("v1.0.1"))
+        self.assertIn("tag laissé en place", log)
+
+    # ---- mutated, each mutation proven to create its defect
+
+    def test_without_the_parent_check_the_deadlock_of_the_17th_returns(self):
+        sh = self._step()
+        vieux = 'if [ "$parent" = "$(git rev-parse HEAD)" ]; then'
+        self.assertEqual(1, sh.count(vieux))
+        mut = sh.replace(vieux, 'if true; then', 1)
+        self.assertNotEqual(mut, sh, "the mutation did not mutate")
+        _, src_out, _, _ = self._tire(self._sh(sh), perime=True)
+        _, mut_out, log, e = self._tire(self._sh(mut), perime=True)
+        self.assertNotEqual(mut_out, src_out, "EQUIVALENT MUTANT")
+        # the regression reproduced: the stale tag's commit is what gets tested
+        self.assertEqual("1.0.1", mut_out.get("next"), log)
+        self.assertEqual(e["T"], mut_out.get("sha"))
+
+    def test_never_resuming_would_cut_a_second_tag_for_an_unmerged_release(self):
+        sh = self._step()
+        vieux = 'if [ "$parent" = "$(git rev-parse HEAD)" ]; then'
+        mut = sh.replace(vieux, 'if false; then', 1)
+        self.assertNotEqual(mut, sh, "the mutation did not mutate")
+        _, src_out, _, _ = self._tire(self._sh(sh), perime=False)
+        _, mut_out, log, _ = self._tire(self._sh(mut), perime=False)
+        self.assertNotEqual(mut_out, src_out, "EQUIVALENT MUTANT")
+        self.assertEqual("1.0.2", mut_out.get("next"), log)
+
+
 class ATimorWorkVacancyCarriesItsDeadlineAndTheNavCarriesSomebodyElsesTags(unittest.TestCase):
     """**`timorwork.py`, measured 2026-11-09 12:13-12:15 UTC (#686).**
 
