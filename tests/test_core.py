@@ -78891,6 +78891,7 @@ class DypaWalksItsHotJobsPagesAgainstTheStatedCount(unittest.TestCase):
         self.slept = []
         mod.sleep = self.slept.append
         mod.today = lambda: datetime.date(2026, 12, 8)
+        mod.today_utc = mod.today      # the 60-day bound reads the same frozen day: on the real one, «42 days ago» left the walk on 2026-12-27
         return mod
 
     @staticmethod
