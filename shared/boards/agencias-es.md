@@ -1,8 +1,8 @@
 # Board measurement — Spain's staffing networks (Adecco · Randstad · Eurofirms · Nortempo): the country page's warning about `randstad.es` is **confirmed mechanically and its symmetric case is refuted** — Randstad Spain IS a distinct site the Swiss adapter cannot reach, while `adecco.es` is NOT a site at all but a locale path of the global `.com`, byte-identical on `/` and on `/robots.txt`
 
-<!-- verified: 2026-12-13 -->
+<!-- verified: 2026-12-18 -->
 
-<!-- hosts: www.randstad.es, www.adecco.es, www.eurofirms.es -->
+<!-- hosts: www.randstad.es, www.adecco.es, www.eurofirms.es, jobs.eurofirms.com -->
 <!-- script: none -->
 <!-- countries: ES -->
 <!-- terms-read: personal-use · https://www.eurofirms.com/es/es/aviso-legal/ · 2026-12-12 -->
@@ -143,6 +143,19 @@ eurofirms   —                                                 rien ne repond a
   dans le secteur PRIVE, trois fois sur quatre. Ce n'est pas une
   particularite administrative.
 ```
+
+## Eurofirms, 2026-12-18 (#1025): the offers live on `jobs.eurofirms.com`, and that host answers over HTTP
+
+**The TLS failure is the corporate site's, and it is now explained.** `www.eurofirms.es` and `www.eurofirms.com` both fail our client's verification («unable to get local issuer certificate», 07:38:27Z and 07:38:34Z). One read of the chain the server sends (`openssl s_client -showcerts`, 07:38:45Z, verification untouched): **the server sends only its own certificate**, `CN=*.eurofirms.com`, issued by «DigiCert Global G2 TLS RSA SHA256 2020 CA1», **without that intermediate**; «Verify return code: 21 (unable to verify the first certificate)». That confirms the hypothesis of 2026-12-08. A browser fetches the missing intermediate itself, which is why a tab works. Our client never does, and TLS verification is never weakened.
+
+**The offers are not on that host.** The corporate site's «Encuentra trabajo» leads to `https://jobs.eurofirms.com/es/es/buscador-Ofertas-Empleo`, on another host with a complete chain:
+- `robots.txt` (07:39:15Z, 200, 64 B): `User-agent: *` and no `Disallow`; it declares `https://jobs.eurofirms.com/sitemap.xml`.
+- `/sitemap.xml`: an index of 15 files, five per locale (`es-ES`, `ca-ES`, `pt-PT`): towns, functions, functions×provinces, functions×towns, **offers**.
+- `/sitemap_es-ES_offers.xml` (188 519 B): **1 356 `<loc>`, 1 356 distinct**, all `/es/es/<town>/<slug>-<office>-<number>`; `lastmod` 2026-12 (914), 2026-11 (437), and 5 older.
+- The search page, in a tab, states **«1373 resultados»** (07:39:41Z), 20 offers a page. Sitemap and list differ by 17 on the same minute.
+- One offer, `/es/es/trubia/tornero-a-156-004054`, over HTTP (07:39:58Z): 200, 105 762 B, with a `JobPosting`: `title`, `description`, `qualifications`, `datePosted`, `validThrough` (posted 2026-12-18, valid to 2027-01-02), `hiringOrganization`, `jobLocation`, `employmentType`, `workHours`, `identifier`. Another offer listed the same minute answered **404** over HTTP; whether it had just closed was not established.
+
+**So an HTTP adapter is possible** on `jobs.eurofirms.com`: the offers sitemap enumerates, the advert carries its closing date. The terms are those of the group (`personal-use`, 2026-12-12). None has been written yet.
 
 ## Randstad Spain in a browser tab — the recipe (2026-12-13, #1025)
 

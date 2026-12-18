@@ -290,7 +290,7 @@ read; `READ` means its reporting calls were read in the source.*
 | `jobsbotswana` | **present** | `{raw} <loc> in the sitemap, {len(rows)} advertisements` | RUN |
 | `keejob` | **present** | `{raw} <url> in the sitemap, {len(rows)} distinct` | READ |
 | `kalibrr` | **present** | `{len(rows)} ads returned of {reported} reported` | READ |
-| `vieclam24h` | **present** | `{kept} ad(s) of {total} matching` | READ |
+| `vieclam24h` | **present** | `{len(urls)} ad URL(s) in {n_read} of the {n_declared} job sitemap file(s); {asked} advert page(s) read, {gone} gone, {kept} kept` — since #2458 (2026-12-18) the site's own search total is refused to everyone and never read | RUN |
 | `platsbanken` | **present** | `{total} match and the window is {CEILING}` | READ |
 | `todasvagas` | **present** | `--limit takes the FIRST {a.limit} of {raw}` | READ |
 | `mycareer` | **present** | `{raw} rows read, {len(rows)} distinct` | RUN |
