@@ -10,7 +10,6 @@ aneti.md
 anpej-sn.md
 barbadosjobregister.md
 bdjobs.md
-bebee.md
 belize-employment-services.md
 bestjobs-mg.md
 bestzambiajobs.md
@@ -41,18 +40,14 @@ find-ish-kg.md
 gowork-pl.md
 grafton-cz.md
 grafton-sk.md
-green-japan.md
 hh.md
 hirefromsyria.md
-ictjob-lu.md
 inep-mz.md
 infoempleo.md
 iraq-hosts.md
 ish-mehnat-uz.md
 isinolsun.md
 jadarat.md
-jobinja.md
-joblab-by.md
 jobline.md
 joblist-md.md
 jobmada.md
@@ -71,7 +66,6 @@ jobweb-la.md
 jobwebrwanda.md
 jora-au.md
 jumush-kg.md
-justjoinit.md
 karirhub.md
 kazibongo.md
 kor-tj.md
@@ -94,7 +88,6 @@ persmind.md
 philjobnet.md
 posao-ba.md
 pracasme.md
-profession.md
 puna-gov-al.md
 raadsojobs.md
 rabota-by.md
@@ -108,7 +101,6 @@ skywalker-gr.md
 smartjob-th.md
 somon-tj.md
 springprofessional-es.md
-ss-ge.md
 svgjobsonline.md
 taasuka.md
 topcv.md

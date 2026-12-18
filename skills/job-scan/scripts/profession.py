@@ -41,6 +41,7 @@ read. Measured 2026-09-13 17:20 UTC (#359; page Hongrie of 2026-09-01:
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import _refusal
 import argparse
 import html as htmlmod
 import json
@@ -86,8 +87,21 @@ def note(msg):
     print(f"[profession] {msg}", file=sys.stderr)
 
 
+# #2273, Q68: the profession.hu Felhasználási Feltételek forbid automated access: off by default (shared/setup.md 5j).
+REFUSED = {"board": "profession",
+           "host": "www.profession.hu",
+           "by": "terms",
+           "clause": "chapter VI, point 1",
+           "says": "A Szolgáltató kifejezetten tiltja az általa közzétett bármely tartalom, előállított adatbázis automatizált rendszerek vagy automatikus szoftverek útján történő adatgyűjtését és felhasználását (data scraping).",
+           "means": "The Provider expressly forbids the collection and use, by automated systems or automatic software, of any content it publishes or any database it produced (data scraping).",
+           'note': "the same point forbids software, scripts or robots, crawlers and browser extensions included, aimed at copying the service, systematically copying data or text and data mining, and forbids using the site's content to develop any software, including training machine learning or artificial intelligence (AI) systems; no sum is set; Felhasználási Feltételek of 2026-12-07, printed by the owner on 2026-12-18",
+           "at": "https://www.profession.hu/ff/contract/10117",
+           "read": "2026-12-18"}
+
+
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED)     # #2273/Q68: before the rules file is asked for
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

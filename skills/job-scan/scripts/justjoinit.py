@@ -48,6 +48,7 @@ logo, the coordinates.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import _refusal
 import argparse
 import datetime
 import html as htmlmod
@@ -107,8 +108,20 @@ def note(msg):
     print(f"[justjoinit] {msg}", file=sys.stderr)
 
 
+# #2273, Q68: the Just Join IT Regulamin forbid automated access: off by default (shared/setup.md 5j).
+REFUSED = {"board": "justjoinit",
+           "host": "justjoin.it",
+           "by": "terms",
+           "clause": "§ 11.3",
+           "says": "In particular, no one may automatically extract any data from the Website without our express written consent.",
+           'note': "the same paragraph calls any use of the site's content without express written consent a breach of copyright and of the database right, with civil and criminal liability; the Polish text says the same («Zakazane jest w szczególności automatyczne pobieranie przez kogokolwiek bez wyraźnej pisemnej zgody Usługodawcy danych zawartych w Serwisie»); no sum is set and no clause speaks of artificial intelligence; Regulamin of 2026-11-04, downloaded by the owner on 2026-12-18",
+           "at": "https://justjoin.it/terms-and-privacy-policies",
+           "read": "2026-12-18"}
+
+
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED)     # #2273/Q68: before the rules file is asked for
     a = robots_allowed(parts.netloc, full_path(parts), agents=("claude-user",))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

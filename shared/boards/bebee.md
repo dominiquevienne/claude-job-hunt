@@ -5,6 +5,8 @@
 <!-- hosts: bebee.com -->
 <!-- script: bebee.py -->
 <!-- countries: CH -->
+<!-- terms-read: forbids-automation · https://bebee.com/terms · 2026-12-18 -->
+<!-- terms: forbids-automation · § 10.2 · 2026-12-18 -->
 <!-- content: measured · the sitemap index `robots.txt` declares moved from 3 407 children and 2 102 job files in the morning to 3 799 and 2 494 in the afternoon of the same day — **this index moves within a day**, so a single reading of it is a moment and not a size; the Swiss country held 9 numbered files carrying 432 533 addresses under `/ch/jobs/` (8 x 50 000 + 32 533) spanning 2026-03-27 to 2026-09-07, and its `delta-` files went from 4 to 10 across the same day · 2026-09-08 -->
 <!-- witness: none — nothing was fetched beyond the homepage and `robots.txt`, and the homepage carries no inventory to corroborate -->
 
@@ -225,7 +227,16 @@ make a run's denominator unreproducible.*
 - **`countries: CH`** because Switzerland is the only country exercised. *The
   index declares 99, `us` alone holds 1 191 files, and none was read.*
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Tried on 2026-12-11 (#2273). `robots.txt` closes the whole site to this project's name (`claude-user`, `Disallow: /`), so the page that links the terms was
-not opened under that name. Not read is not forbidden.
+The bebee terms of use (french version), § 10.2, refuse automated access:
+
+> «Sont expressément interdits : la création de faux profils, l'usurpation d'identité, l'envoi de spam, le scraping non autorisé, l'utilisation de bots ou scripts automatisés, l'interférence avec le fonctionnement de la Plateforme»
+
+In English: Expressly forbidden: fake profiles, identity theft, spam, unauthorised scraping, the use of automated bots or scripts, interference with the Platform
+
+<https://bebee.com/terms>, read 2026-12-18. PDF printed by the owner from this address on 2026-12-18 and read locally (#2273, Q68); no request was sent.
+
+Scope: the PDF is an image, read by OCR; no sum is set; § 12 describes beBee's own use of artificial intelligence and forbids nothing to the reader; robots.txt already closes the whole site to claude-user; printed by the owner on 2026-12-18.
+
+**Off by default.** Until the user writes `boards.bebee.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `bebee.py` sends nothing to this host, not even for `robots.txt`, and the scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.
