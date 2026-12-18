@@ -61,6 +61,7 @@ from dormant import read_boards            # noqa: E402  the config parser
 from _robots import allowed as robots_allowed, full_path
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+from _decode import decode_body
 DEFAULT_CONFIG = os.path.join(
     os.environ.get("JOB_HUNT_HOME",
                    os.path.expanduser("~/Documents/job_applications")),
@@ -293,8 +294,78 @@ def identify_chain(hops):
     return row
 
 
-def probe(host):
-    """Ask a host what it is, for providers a hostname cannot reveal.
+# **Teamtailor on an employer's own domain, #2433.** `emploi.evam.ch` is a
+# Teamtailor career site: measured 2026-12-18 on its `/jobs` (148 669 bytes),
+# `teamtailor-cdn.com` 10 times (images, assets-aws, fonts) and NO
+# `<tenant>.teamtailor.com` link -- only `app.` and `www.`, the platform's
+# own. The CDN is the fingerprint. The tenant is the subdomain
+# (`shared/boards/teamtailor.md`: the vanity host is a stale mirror and is
+# never what the adapter reads), so it is named only when the page shows it.
+TT_FINGERPRINT = "teamtailor-cdn.com"
+TT_TENANT_RE = re.compile(r"https?://([a-z0-9][a-z0-9-]*)\.teamtailor\.com",
+                          re.I)
+TT_PLATFORM = frozenset(("app", "www"))   # seen on evam, never a tenant
+TT_READ_MAX = 2_000_000
+
+
+def teamtailor_in(body):
+    """`(is_teamtailor, tenant_or_None)` from a page body.
+
+    A tenant is named only when exactly ONE non-platform subdomain appears:
+    two would be a guess between them, and a wrong tenant is not an error the
+    adapter would raise.
+    """
+    if TT_FINGERPRINT not in body:
+        return False, None
+    seen = {m.lower() for m in TT_TENANT_RE.findall(body)} - TT_PLATFORM
+    return True, (seen.pop() if len(seen) == 1 else None)
+
+
+def probe_teamtailor(url):
+    """One GET of the page the chain landed on, under the host's rules."""
+    parts = urllib.parse.urlsplit(url)
+    gate = robots_allowed(parts.netloc, full_path(parts))
+    if gate["allowed"] is not True:
+        note(f"teamtailor probe not sent to {url} — {gate['reason']}")
+        return None
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with _gated.urlopen(req, timeout=20) as r:
+            body = decode_body(r.read(TT_READ_MAX),
+                               getattr(r, "headers", None))[0]
+    except (urllib.error.URLError, OSError, ValueError) as exc:
+        print(f"[tenant-offer] the teamtailor probe could not read {url} "
+              f"({exc}) — **treated as 'not identified', which is weaker "
+              f"than 'not Teamtailor'.**", file=sys.stderr)
+        return None
+    is_tt, tenant = teamtailor_in(body)
+    if not is_tt:
+        return None
+    host = (parts.hostname or "").lower()
+    row = {"provider": "teamtailor", "tenant": tenant, "host": host,
+           "redirector": False, "probed": "page fingerprint " + TT_FINGERPRINT}
+    if tenant is None:
+        row["tenant_unresolved"] = (
+            f"{host!r} serves Teamtailor's assets but names no "
+            f"<tenant>.teamtailor.com. The adapter reads that subdomain, never "
+            f"the employer's own domain (a stale mirror, teamtailor.md), so no "
+            f"tenant is offered: find the employer's teamtailor.com address "
+            f"before adding one.")
+    return row
+
+
+def probe(host, url=None):
+    """Ask a host what it is, for providers a hostname cannot reveal: a
+    SuccessFactors locale first, then a Teamtailor fingerprint on the page the
+    chain landed on (#2433)."""
+    hit = probe_successfactors(host)
+    if hit or not url:
+        return hit
+    return probe_teamtailor(url)
+
+
+def probe_successfactors(host):
+    """Ask a host whether it is a SuccessFactors tenant.
 
     **A SuccessFactors tenant usually lives on the employer's own domain** —
     `jobs.sicpa.com` contains nothing to match on, and it is exactly the case
@@ -341,7 +412,7 @@ def cmd_read(a):
     landed, hops = final_url(a.url, follow=not a.no_follow)
     row = identify_chain(hops)
     if row["provider"] is None and a.probe:
-        hit = probe(urllib.parse.urlparse(landed).hostname or "")
+        hit = probe(urllib.parse.urlparse(landed).hostname or "", landed)
         if hit:
             hit["identified_at"] = landed
             row = hit
@@ -374,20 +445,27 @@ def cmd_scan(a):
         landed, hops = final_url(u, follow=not a.no_follow)
         row = identify_chain(hops)
         if row["provider"] is None and a.probe:
-            row = probe(urllib.parse.urlparse(landed).hostname or "") or row
-        if not row["provider"] or not row["tenant"]:
+            row = probe(urllib.parse.urlparse(landed).hostname or "",
+                        landed) or row
+        if not row["provider"]:
             key = ("unknown", row["host"])
+        elif not row["tenant"]:
+            # **A provider without its tenant is not an unknown provider**
+            # (#2433): the row names it and says what is missing.
+            key = (row["provider"], None, row["host"])
         else:
             key = (row["provider"], row["tenant"])
         seen.setdefault(key, {"count": 0, "example": u, "resolved": landed,
-                              "hops": len(hops) - 1})
+                              "hops": len(hops) - 1,
+                              "why": row.get("tenant_unresolved")})
         seen[key]["count"] += 1
-    for (provider, tenant), info in sorted(seen.items(),
-                                           key=lambda kv: -kv[1]["count"]):
+    for key, info in sorted(seen.items(), key=lambda kv: -kv[1]["count"]):
+        provider, tenant = key[0], key[1]
         board = cfg.get(provider)
         known = bool(board and tenant
                      and str(tenant).lower() in board["tenants"])
         state = ("no-adapter" if provider == "unknown" else
+                 "tenant-unresolved" if tenant is None else
                  "board-not-configured" if board is None else
                  "board-disabled" if not board["enabled"] else
                  "tenant-already-configured" if known else
@@ -406,6 +484,8 @@ def cmd_scan(a):
                 "which is why a tenant is only ever added from an ad that was "
                 "actually seen"
                 if state == "tenant-missing" else None),
+            **({"host": key[2], "tenant_unresolved": info["why"]}
+               if state == "tenant-unresolved" else {}),
         }, ensure_ascii=False))
     note(f"{len(urls)} URL(s) read, {len(seen)} distinct provider/tenant pair(s). "
          f"**Nothing was written**: adding a tenant is the user's line in their "
@@ -426,7 +506,8 @@ def main():
     r.add_argument("--probe", action="store_true",
                    help="when no hop names a provider, ask the host itself. "
                         "One extra request, and the only way to see a "
-                        "SuccessFactors tenant on the employer's own domain")
+                        "SuccessFactors tenant or a Teamtailor site on the "
+                        "employer's own domain")
     r.set_defaults(func=cmd_read)
 
     s = sub.add_parser("scan", help="a run's apply URLs against the config")
@@ -435,8 +516,8 @@ def main():
     s.add_argument("--no-follow", action="store_true", dest="no_follow")
     s.add_argument("--probe", action="store_true",
                    help="ask a host that no hop identified — one extra request "
-                        "each, and it is what finds a SuccessFactors tenant on "
-                        "an employer's own domain")
+                        "each, and it is what finds a SuccessFactors tenant or "
+                        "a Teamtailor site on an employer's own domain")
     s.set_defaults(func=cmd_scan)
     a = p.parse_args()
     return a.func(a)
