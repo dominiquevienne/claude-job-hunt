@@ -2,15 +2,16 @@
 """Fetch Vietnamese ads from Vieclam24h — 110 fields per ad, and the adapter
 reads sixteen of them on purpose.
 
-One of Vietnam's largest boards. **No key, no cookie, no browser**: every
-search page carries its results in the page's own `__NEXT_DATA__`, and
+One of Vietnam's largest boards. **No key, no cookie, no browser.** **The
+site's search, `/tim-kiem-viec-lam-nhanh?q=…`, is refused to everyone
+(`Disallow: /*?q`), so `search` sends none (#2458)**: every ad page carries its
+record in the page's own `__NEXT_DATA__`, and
 `robots.txt` — 356 bytes of `text/plain` — declares a sitemap index whose job
 files hold **17 089 ad URLs**.
 
-  GET /tim-kiem-viec-lam-nhanh?q=<terms>&page=<n>
-      → 200 text/html; `props.initialState.api.getJobList.data`
-        30 items a page, with `total_items` and `last`
-  GET /file/sitemap/sitemap-index.xml → the sitemap families
+  GET /file/sitemap/sitemap-index.xml → the sitemap families; `job-*` names
+      cdn1.vieclam24h.vn/file/sitemap/job/tintuyendung-N.xml, 5 000 ads each
+      (cdn1's own robots.txt answers 403: no rules read, certain False, #283)
   GET /<category>/<slug>c<c>p<p>id<id>.html
       → one ad; `props.initialState.api.jobDetailHiddenContact.data`, 110 keys
 
@@ -75,6 +76,10 @@ from _withheld import present, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
 NEXT = re.compile(r'id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
+# #1089 / #2458: what a `search` run must produce to count as working — measured LIVE on
+# 2026-12-18 08:16:36–08:17:21Z (see the card): title, url, ledger_id filled on 5 of 5.
+RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("search",)}
+
 # **The allow-list.** Every field the card may carry, and nothing else is
 # copied out of the payload. See the header: the record holds a named
 # recruiter's phone, email and address, and the board's own account manager.
@@ -123,21 +128,20 @@ def get(path):
             die(f"{url}: {a['reason']}", 8)
         if a["allowed"] is False:
             die(f"{url}: {a['reason']}", 7)
-    req = urllib.request.Request(url, headers={
-        "User-Agent": UA,
-        # Without these two the same URL answers 403. Header sniffing, not a
-        # refusal — and the path itself is now asked about above.
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
-    })
+    # #2458, measured 2026-12-18 08:15–08:17Z: the SAME advert answered 403 to this
+    # script, which then sent a browser's `Accept`/`Accept-Language` pair, and 200
+    # to `bin/fetch-body.py`, which sends our declared `User-Agent` alone. The pair
+    # was needed on 2026-09-02 and is refused today: the script now sends what the
+    # canonical client sends, and nothing that looks like a browser.
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
         with _gated.urlopen(req, timeout=45) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
         if e.code == 403:
-            die(f"{url}: HTTP 403. This site refuses a request with no "
-                f"`Accept`/`Accept-Language`; if this script is sending them "
-                f"and is still refused, the sniffing changed.", 5)
+            die(f"{url}: HTTP 403 to our declared client. On 2026-12-18 this host served "
+                f"the same advert to `User-Agent` alone; a refusal now means its filter "
+                f"moved again. Nothing else is tried.", 5)
         return e.code, ""
     except (urllib.error.URLError, OSError) as e:
         die(f"{url}: {e}")
@@ -199,60 +203,103 @@ def card(item):
     return out
 
 
+def ad_urls(files=None, delay=1.0):
+    """Every advert address the job sitemaps name — the route the rules leave open.
+
+    `robots.txt` declares `/file/sitemap/sitemap-index.xml`; its `job-*` family names
+    `tintuyendung-N.xml` files on `cdn1.vieclam24h.vn`, each up to 5 000 advert pages.
+    Returns (urls, files read, files declared)."""
+    code, idx = get("/file/sitemap/sitemap-index.xml")
+    if code != 200:
+        die(f"sitemap index: HTTP {code}")
+    jobs = [f for f in sitemap_locs(idx) if "/job-" in f]
+    if not jobs:
+        die("the sitemap index names no `job-*` file — the index changed; a "
+            "misreading, not an empty board.", 6)
+    subs = []
+    for f in jobs:
+        code, body = get(f)
+        if code != 200:
+            die(f"{f}: HTTP {code}", 6)
+        subs += sitemap_locs(body)
+    todo = subs[:files] if files else subs
+    urls, seen = [], set()
+    for sub in todo:
+        time.sleep(delay)
+        code, body = get(sub)
+        if code != 200:
+            die(f"{sub}: HTTP {code}", 6)
+        for u in sitemap_locs(body):
+            if "?" in u or u in seen:
+                continue
+            seen.add(u)
+            urls.append(u)
+    return urls, len(todo), len(subs)
+
+
+def read_ad(url):
+    """(code, the advert's payload or None)."""
+    code, html = get(url)
+    if code != 200:
+        return code, None
+    d = payload(html, url)
+    try:
+        return code, d["props"]["initialState"]["api"]["jobDetailHiddenContact"]["data"]
+    except KeyError:
+        die("the ad payload moved — `jobDetailHiddenContact` is not where it "
+            "was.")
+
+
 def cmd_search(a):
+    """#2458: **`/*?q` is refused to everyone, so no search is sent** — not the
+    site's search page, not a rebuilt one. The adverts come from the job
+    sitemaps, each read on its own page; `--keyword` filters the titles read,
+    here, and is never sent to the site."""
     v = robots_verdict("vieclam24h.vn")
     if not v["sweep"]:
         die(f"vieclam24h.vn: {v['reason']}", 8 if v["sweep"] is None else 7)
-    seen, kept, total, last = set(), 0, None, None
-    for page in range(1, a.pages + 1):
-        q = urllib.parse.urlencode({"q": a.keyword or "", "page": page})
-        code, html = get(f"/tim-kiem-viec-lam-nhanh?{q}")
-        if code != 200:
-            die(f"search page {page}: HTTP {code}")
-        d = payload(html, f"search page {page}")
-        try:
-            data = d["props"]["initialState"]["api"]["getJobList"]["data"]
-        except KeyError:
-            die("the search payload moved — `getJobList` is not where it was.")
-        if total is None:
-            total, last = data.get("total_items"), data.get("last")
-        items = data.get("items") or []
-        if not items:
-            note(f"page {page} carried no item — stopping.")
-            break
-        for it in items:
-            if it.get("id") in seen:
-                continue
-            seen.add(it.get("id"))
-            print(json.dumps(card(it), ensure_ascii=False))
-            kept += 1
-            if a.limit and kept >= a.limit:
-                break
+    urls, n_read, n_declared = ad_urls(a.files, a.delay)
+    want = (a.keyword or "").casefold().strip()
+    kept, asked, gone = 0, 0, 0
+    for u in urls[:a.max_ads] if a.max_ads else urls:
         if a.limit and kept >= a.limit:
             break
         time.sleep(a.delay)
+        asked += 1
+        code, job = read_ad(u)
+        if job is None:
+            if code in (404, 410):
+                gone += 1
+                continue
+            note(f"{u}: HTTP {code} — stopped here.")
+            break
+        if want and want not in (job.get("title") or "").casefold():
+            continue
+        c = card(job)
+        c["url"] = u
+        print(json.dumps(c, ensure_ascii=False))
+        kept += 1
     if kept == 0:
         note(zero_note("vieclam24h", what=a.keyword))
-    note(f"{kept} ad(s) of {total} matching, across {last} page(s) of 30.")
+    note(f"{len(urls)} ad URL(s) in {n_read} of the {n_declared} job sitemap file(s); "
+         f"{asked} advert page(s) read, {gone} gone (404/410), {kept} kept"
+         + (f" whose title holds «{a.keyword}»" if want else "")
+         + ". The sitemap's <lastmod> is one rebuild stamp, so the order is the file's, not the date's.")
     note("the card carries the sixteen fields named in KEEP and copies "
          "nothing else: the payload also holds a named recruiter's phone, "
          "email and address, and the board's own account manager. A field "
          "that is never read cannot leak.")
+    if asked and kept == 0 and not want:
+        sys.exit(2)
 
 
 def cmd_ad(a):
     v = robots_verdict("vieclam24h.vn")
     if not v["sweep"]:
         die(f"vieclam24h.vn: {v['reason']}", 8 if v["sweep"] is None else 7)
-    code, html = get(a.url)
-    if code != 200:
+    code, job = read_ad(a.url)
+    if job is None:
         die(f"{a.url}: HTTP {code}", 3)
-    d = payload(html, a.url)
-    try:
-        job = d["props"]["initialState"]["api"]["jobDetailHiddenContact"]["data"]
-    except KeyError:
-        die("the ad payload moved — `jobDetailHiddenContact` is not where it "
-            "was.")
     c = card(job)
     c["url"] = a.url
     # The description is job data and is kept; the contact block is not.
@@ -268,19 +315,8 @@ def cmd_sitemap(a):
     v = robots_verdict("vieclam24h.vn")
     if not v["sweep"]:
         die(f"vieclam24h.vn: {v['reason']}", 8 if v["sweep"] is None else 7)
-    code, idx = get("/file/sitemap/sitemap-index.xml")
-    if code != 200:
-        die(f"sitemap index: HTTP {code}")
-    families = sitemap_locs(idx)
-    jobs = [f for f in families if "/job-" in f]
-    urls = []
-    for f in jobs:
-        code, body = get(f)
-        for sub in sitemap_locs(body):
-            code2, body2 = get(sub)
-            urls += sitemap_locs(body2)
-            time.sleep(a.delay)
-    note(f"{len(urls)} ad URL(s) across the job sitemaps. The index also "
+    urls, n_read, n_declared = ad_urls(a.files, a.delay)
+    note(f"{len(urls)} ad URL(s) in {n_read} of the {n_declared} job sitemap file(s). The index also "
          f"declares occupation, province and district families, which are "
          f"search landing pages rather than ads — count the job files only.")
     for u in urls[:a.limit] if a.limit else urls:
@@ -295,10 +331,11 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    s = sub.add_parser("search", help="read the search results")
-    s.add_argument("--keyword")
-    s.add_argument("--pages", type=int, default=1)
-    s.add_argument("--limit", type=int)
+    s = sub.add_parser("search", help="adverts from the job sitemaps, each read on its own page (#2458: the site's search is refused to everyone)")
+    s.add_argument("--keyword", help="kept if the title holds it — filtered here, never sent to the site")
+    s.add_argument("--limit", type=int, default=30, help="adverts kept (default 30)")
+    s.add_argument("--max-ads", type=int, default=300, dest="max_ads", help="advert pages read at most (default 300)")
+    s.add_argument("--files", type=int, help="read only the first N tintuyendung files (5 000 addresses each)")
     s.add_argument("--delay", type=float, default=1.5)
     s.set_defaults(func=cmd_search)
 
@@ -310,6 +347,7 @@ def main():
     m = sub.add_parser("sitemap", help="every ad URL, from the job sitemaps")
     m.add_argument("--limit", type=int)
     m.add_argument("--delay", type=float, default=1.0)
+    m.add_argument("--files", type=int, help="read only the first N tintuyendung files")
     m.set_defaults(func=cmd_sitemap)
 
     a = p.parse_args()
