@@ -2,10 +2,11 @@
 
 <!-- hosts: co.computrabajo.com, cl.computrabajo.com, pe.computrabajo.com, mx.computrabajo.com, ar.computrabajo.com, ec.computrabajo.com, ve.computrabajo.com, cr.computrabajo.com, pa.computrabajo.com, gt.computrabajo.com, bo.computrabajo.com, do.computrabajo.com, uy.computrabajo.com, sv.computrabajo.com, hn.computrabajo.com, ni.computrabajo.com, py.computrabajo.com, pr.computrabajo.com -->
 <!-- script: computrabajo.py -->
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-18 -->
 <!-- countries: CO CL PE MX AR EC VE PA CR GT HN NI SV DO BO PY UY PR -->
 <!-- countries-basis: read — the eighteen `hosts:` above end in `pr.computrabajo.com`, the body's own list reads `… py pr`, and `computrabajo.py:58` declares `pr`. **`US` stood here alone against all four, and the title says Latin America** · 2026-09-08 -->
-<!-- content: indeterminate · **403 in a real tab too, on `pe` at 13:19:20 UTC and on `co` at 13:19:30 UTC, 2026-12-10: a bare «403 Forbidden», the page our client gets on `co`, `mx`, `pe` and `ar` (#2258). No list was read** · 2026-12-10 -->
+<!-- content: indeterminate · **2026-12-18, under the owner's Q72 («q72: browser»): a real tab still gets a bare «403 Forbidden» (13 characters, no challenge) on `co` `/robots.txt` (08:01:28Z), `co` `/` (08:01:33Z) and `mx` `/` (08:01:40Z). No list, no rules and no terms could be read** · 2026-12-18 -->
+<!-- content-2026-12-10: indeterminate · **403 in a real tab too, on `pe` at 13:19:20 UTC and on `co` at 13:19:30 UTC, 2026-12-10: a bare «403 Forbidden», the page our client gets on `co`, `mx`, `pe` and `ar` (#2258). No list was read** · 2026-12-10 -->
 <!-- content-2026-09-08: indeterminate · exercised on all four sole-route countries (`co`, `bo`, `py`, `uy`) and each exits 8 — `robots.txt` answers HTTP 202 with a 0-byte body, so the guard cannot be read and nothing was fetched. **An unknown, not a zero** · 2026-09-08 -->
 
 **Eighteen national sites, one adapter, and one rule file with no exception.**
@@ -363,6 +364,22 @@ it too. No challenge is shown; there is nothing to click, and nothing was tried 
 *Not established:* whether the site refuses this address, this country or every visitor abroad, and whether it lasts. A user
 elsewhere may still be served: run `computrabajo.py` and read its exit code. A 403 is a refusal, never «no vacancy».
 
+## The tab of 2026-12-18 (Q72): still the same 403
+
+```
+/robots.txt   a real tab   co   403, «403 Forbidden», 08:01:28Z
+/             a real tab   co   403, the same page,  08:01:33Z
+/             a real tab   mx   403, the same page,  08:01:40Z
+```
+
+The owner decided on 2026-12-18 (Q72, verbatim «q72: browser») that this board is read in a tab, stopping without a click on
+any challenge (Q40). The tab shows no challenge, only the bare refusal: there is nothing to click and nothing was tried to get
+round it. Three requests, then stopped. **A refusal, never «no vacancy»**; still not established whether it aims at this
+address, this country or every visitor abroad.
+
 ## The terms of use have not been read
+
+Not read on 2026-12-18 either: the home page that links them answers 403 in a tab.
+
 
 Not read (2026-12-13, #2273), one attempt: its hosts are paused on this project's list (403 even on `robots.txt`, 2026-12-11), so no request was sent. Not read is not forbidden.
