@@ -1,12 +1,31 @@
 # Board adapter — beBee (a platform, and jobs are one section of six)
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: bebee.com -->
 <!-- script: bebee.py -->
 <!-- countries: CH -->
 <!-- content: measured · the sitemap index `robots.txt` declares moved from 3 407 children and 2 102 job files in the morning to 3 799 and 2 494 in the afternoon of the same day — **this index moves within a day**, so a single reading of it is a moment and not a size; the Swiss country held 9 numbered files carrying 432 533 addresses under `/ch/jobs/` (8 x 50 000 + 32 533) spanning 2026-03-27 to 2026-09-07, and its `delta-` files went from 4 to 10 across the same day · 2026-09-08 -->
 <!-- witness: none — nothing was fetched beyond the homepage and `robots.txt`, and the homepage carries no inventory to corroborate -->
+
+**2026-12-18, the contract-backlog review (`bebee.py list --country ch --files 1 --limit 5 --fetch` exits 7 at 08:13:28Z on
+`/sitemaps`).** The rules held by our guard that morning put `claudebot`, `claude-user` and `claude-searchbot` in **ONE group**
+(with `perplexitybot` and `perplexity-user`), so ClaudeBot's rules are Claude-User's and the more permissive of the two (Q41)
+changes nothing. That group: `Allow` on `/*/jobs/`, `/*/people/`, `/*/blog/`, `/*/services/`, `/*/companies/`, `/*/salaries/`,
+`/*/skills/`, `/*/industry/`; then `Disallow: /`, `/*?`, `/*/jobs/*?`, `/*/people/*?`. What `allowed()` answers:
+
+```
+/sitemaps              refused   Disallow: /     the index robots.txt declares, and where `list` starts
+/sitemaps/jobs         allowed   Allow: /*/jobs$  but it answers a Next.js error page, 53 082 B, 0 <loc> (08:3xZ)
+/sitemaps/jobs/ch[/N]  allowed   Allow: /*/jobs/  only known through the refused index; no number is guessed
+/ch/jobs/              allowed   Allow: /*/jobs/  first page only: 65 job links, the pager is ?page=N, refused
+/ch/jobs/<slug>        allowed   Allow: /*/jobs/  the advert
+```
+
+**What remains without guessing a path and without a query:** the first page of `/ch/jobs/` and of each
+`/ch/jobs/industry/<sector>`, then each advert. That is a sample, not the board. **No route was built on it** and nothing
+was tried past these reads. The full sweep stays with the `override_robots` the user can set for `bebee.com`. The adverts' ids
+read `techmap_ch_<n>`: the Swiss list is fed by a third party's collection, which the card does not take further.
 
 **The rules, read again on 2026-12-10 at 08:00:03Z** (`bebee.com/robots.txt`): one group names `ClaudeBot` and `Claude-User` together, opens `/*/jobs/` (and seven other sections)
 to both, and closes the rest with `Disallow: /`. So the job pages and the numbered job sitemaps are allowed without a query string,

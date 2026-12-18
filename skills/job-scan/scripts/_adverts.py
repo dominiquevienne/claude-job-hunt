@@ -1,6 +1,6 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
-Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py`, `medienjobs_ch.py` and `mantu.py`;
+Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py`, `medienjobs_ch.py`, `mantu.py` and `itewiki.py`;
 `hospital_jobs_ch.py`, `journal_palaces.py` and `caducee.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
@@ -91,7 +91,8 @@ def day(s):
 
 COUNTRIES = {"france": "FR", "suisse": "CH", "monaco": "MC", "belgique": "BE", "luxembourg": "LU", "canada": "CA",
              "saint barthelemy": "BL", "polynesie francaise": "PF", "etats unis": "US", "senegal": "SN", "maroc": "MA",
-             "espagne": "ES", "italie": "IT", "allemagne": "DE", "royaume uni": "GB", "portugal": "PT"}
+             "espagne": "ES", "italie": "IT", "allemagne": "DE", "royaume uni": "GB", "portugal": "PT",
+             "finland": "FI", "suomi": "FI"}
 
 
 def country_code(name):

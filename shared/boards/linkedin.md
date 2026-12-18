@@ -17,6 +17,12 @@ extraction snippet was corrected.
 Applies to both skills: scanning search results (`job-scan`) and filling an
 Easy Apply form (`cover-letter`).
 
+> **2026-12-18 (#1241), a pass in the owner's signed-in session: a description is read with no
+> click.** The constraint table was brought into line: the real click is no longer the rule for
+> `currentJobId` nor for `/jobs/view/<ID>/`, `document.hidden` says nothing about whether the user
+> sees the window, `/jobs/search-results/` is never opened directly, and about 20 s are left
+> between two ads (one logout at about 5 s, none on 5 reads at about 18 s: one case, no cause claimed).
+
 > **2026-12-04 (#1408): the search page LinkedIn serves changed, and every
 > selector this file read the list and the detail pane with matched 0.**
 > `/jobs/search/` now lands on `/jobs/search-results/`, dropping `location` and
@@ -123,10 +129,11 @@ log in rather than trying to authenticate.
 
 | Constraint | Consequence |
 | :-- | :-- |
-| The automated tab is **usually** `document.hidden === true` (its window is in the background) | `setTimeout` is throttled to ~1 s per tick. An in-page loop of 25 × 200 ms sleeps **times out the 45 s CDP budget**. Never sleep in page JS — use `computer{action:"wait"}` between steps inside a `browser_batch`. **It is not an invariant** — see the last trap |
+| `document.hidden` **does not say whether the user sees the window** (requalified 2026-12-18, #1241) | Measured `true` with Chrome in the background (2026-08-28, 2026-09-21). On 2026-12-18 a Brave window **hidden by the owner behind a full-screen terminal** still reported `hidden=false`, `visibilityState=visible`, `hasFocus=true`, and the description came back whole (7 158 characters). So it is read, never assumed, and never used to decide a route. When it is `true`, `setTimeout` is throttled to ~1 s per tick and an in-page loop of 25 × 200 ms sleeps **times out the 45 s CDP budget**: never sleep in page JS — use `computer{action:"wait"}` between steps inside a `browser_batch` |
 | The results list is virtualized **and** the tab is hidden | Only the **first ~7 job cards** hydrate at the first extraction. Scrolling from page JS (`window`, the container, `scrollIntoView`) does **not** hydrate more — **a real wheel scroll does** (`computer{scroll}` on the list): 7 → 13 → 22 of 25 on one page, 2026-09-21, the tab hidden; 7 → 16 and 9 → 18 after a click and a scroll, 2026-09-14 (#586). So: extract, `computer{scroll, down, 5}` over the list, `wait 3`, extract again — two or three times for 25 cards; and keep the searches narrow, the account's cadence is the same |
-| The job description pane only loads on a **real** mouse click on a card — *the card layout before 2026-12-04* | `element.click()` from JS updates the URL but renders nothing. `/jobs/view/<id>/` standalone rendered nothing either **then**; on 2026-12-04, in a wide foreground window, it rendered the whole description on **4 ads of 4** (#1408). In the card layout: `screenshot` → read the card's y-position → `computer{left_click}` at those coordinates |
+| **No click is needed to read a description** (settled 2026-12-18, #1241) | `/jobs/search/?currentJobId=<ID>` → `wait 5` → `get_page_text` returned the named ad's whole description with no click: **13 of 13** narrow (2026-11-01), **5 of 5** wide (2026-12-04), **5 of 5** narrow at 729 px (2026-12-18, each ad confirmed by its `/jobs/view/<id>` link, 4 849 to 13 240 characters). `/jobs/view/<ID>/` carries it too: **4 of 4** wide (2026-12-04), **1 of 1** narrow (2026-12-18, 5 564 characters). *Before 2026-12-04, in the card layout, the pane loaded only on a real click and the standalone ad page showed nothing; that reading no longer holds.* The real click stays the **fallback** of the card layout only, when the text comes back without *About the job*: `screenshot` → card's y-position → `computer{left_click}`. `element.click()` from JS never replaces it |
 | `/jobs/search/` redirects to `/jobs/search-results/` (2026-12-04, #1408) | `location` and `sortBy` are **gone from the arrival URL**; `keywords`, `f_TPR` and `currentJobId` survive. The one list measured was centred on the profile's area, not on the requested place — one query, so not established. **The health check reports `locationKept`/`sortKept`; a dropped place is said in the run report, never absorbed** |
+| `/jobs/search-results/?…` **opened directly** answers `/404/` (2026-12-18, #1241, #1408) | Never navigate to it. Enter by `/jobs/search/?…&currentJobId=<ID>`, which still redirects there and keeps the named ad |
 | `fetch()` of `/jobs/view/...` or `/jobs-guest/jobs/api/...` | Returns HTTP **999** or an empty body. There is no API shortcut |
 | `localStorage` is unavailable in the injected world | Silently no-ops. Accumulate results in the tool output, not in the page |
 | Returning `location.href` (or anything carrying a query string or cookie) from `javascript_tool` | The whole result is replaced by `[BLOCKED: Cookie/query string data]`. **Never return URLs from page JS** — rebuild them from the job ID |
@@ -138,6 +145,12 @@ log in rather than trying to authenticate.
 Pace it like a human reading job ads: a few dozen page views, not hundreds. Do
 not batch-open every result — the session gets throttled, and the throttle lands
 on the user's real account, not on a scraper.
+
+**One measured fact about cadence, denominator 1 (2026-12-18, #1241).** The 2nd ad, opened about **5 s** after the 1st, came
+back as the GUEST page with the «Sign in to view more jobs» window: the session had been logged out. The read stopped with no
+click, and the owner signed in again. Then, at about **18 s** between ads, **0 logouts on 5 reads**. One case does not say
+why — an expired session, or an answer to the pace — so no cause is claimed. **Leave about 20 s between two ads**, and if the
+guest page or a sign-in window appears, stop without clicking and tell the user: signing in is theirs alone.
 
 ## Building a search URL
 
@@ -324,6 +337,11 @@ the detail pane while the tab is hidden.** Do not build on the foreground
 behaviour — it depends on where the user's attention is, which the plugin does
 not control and must never assume.
 
+*Requalified 2026-12-18 (#1241): on that day a window hidden by the owner
+still reported `hidden=false` to the driven page, and the description came back
+whole. What the extension's page reports is not where the user's attention is,
+in either direction; the route no longer depends on it (see the constraint table).*
+
 ## The key layout (2026-12-14, #2417)
 
 *On 2026-12-04 (#1408) the list's ids were read from its `currentJobId` links.
@@ -383,13 +401,12 @@ two-pane list. The viewport was not chosen; it is how the window opened.
 > `document.hidden` was `false`.* **What is new is the count, the URL shape,
 > and that `get_page_text` carries the whole description where page JS cannot.**
 
-**Still open, and not settled by this run:** `document.hidden` was read once
-for the session and never per ad; the window was never sent to the background;
-the wide two-pane layout and `/jobs/view/<ID>/` were not tested that day — the
-constraint table's older reading of `/jobs/view/<ID>/` stands until someone
-re-measures it. **The constraint table remains right about what to DO when the
-tab is hidden**, and nothing here licenses building on the foreground
-behaviour.
+**Settled since (#1241):** the wide two-pane layout, 5 of 5 (2026-12-04); a
+narrow window at 729 px, 5 of 5 (2026-12-18); `/jobs/view/<ID>/` in both
+widths; and a window the owner hid behind another one, whose tab still reported
+itself visible and returned the whole description (2026-12-18). The page driven
+by the extension never presented the «hidden» case during a read. This route is
+the first one; the constraint table says what replaces it.
 
 ### Fallback — a real click, the card layout only
 
