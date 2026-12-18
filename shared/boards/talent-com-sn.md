@@ -1,30 +1,32 @@
 # Board adapter — Talent.com Senegal (`sn.talent.com`, Senegal): the aggregator's Senegalese adverts — `talentcom.py --country sn`, **147 in the sitemap on 2026-12-10, 86 emitted, 54 older than 60 days set aside**
 
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: sn.talent.com -->
 <!-- script: talentcom.py -->
 <!-- countries: SN -->
-<!-- terms-read: forbids-automation · https://ao.talent.com/terms-of-service · 2026-12-10 -->
+<!-- terms-read: forbids-automation · https://sn.talent.com/terms-of-service · 2026-12-18 -->
 <!-- content: measured · **`talentcom.py search --country sn`, 2026-12-10 07:20:14–07:25:12Z, exit 6: 1 of the 1 view-fr file read; 147 listed, 147 asked; 86 emitted, 1 gone (404/410), 6 without a readable JobPosting; 0 past their validThrough; 54 with no validThrough and posted more than 60 days ago.** `datePosted` of the 140 dated adverts read: 2025-10-06 to 2026-12-09; `addressCountry` SN on all 140 · 2026-12-10 -->
 <!-- witness: the 147 addresses of the `view-fr` sitemap the host's rules declare; the host states no other total that was read · 2026-12-10 -->
-<!-- terms: forbids-automation · the list of prohibited uses · 2026-12-10 -->
+<!-- terms: forbids-automation · 5. Utilisation interdite de nos Services · 2026-12-18 -->
 
 ## Refused in writing by the publisher
 
-The publisher refuses automated access in its terms of use, the list of prohibited uses:
+The publisher refuses automated access in its terms of use, § 5. Utilisation interdite de nos Services:
 
-> «duplicar, reproduzir, distribuir ou divulgar qualquer parte dos Serviços em qualquer meio, incluindo, sem limitação, através de qualquer "raspagem" automatizada ou não automatizada para qualquer fim»
+> «dupliquer, reproduire, distribuer ou divulguer toute partie des Services sur tout support, y compris, sans s’y limiter, par tout « moissonnage » automatisé ou non automatisé à quelque fin que ce soit»
 
-In English: to duplicate, reproduce, distribute or disclose any part of the Services in any medium, including, without limitation, by any automated or non-automated "scraping" for any purpose.
+In English: to duplicate, reproduce, distribute or disclose any part of the Services on any medium, including, without limitation, by any automated or non-automated "harvesting" for any purpose.
 
-<https://ao.talent.com/terms-of-service>, read 2026-12-10. No directive of `robots.txt` repeats it, so
+<https://sn.talent.com/terms-of-service>, read 2026-12-18. No directive of `robots.txt` repeats it, so
 `allowed()` cannot see it.
 
-Scope: read on the Angolan edition of the terms; those of this country were not read.
+Scope: read on the Senegalese edition of the terms, in French, last updated 2026-11-24.
 
-Read on the Angolan edition (`ao.talent.com`), in Portuguese. The terms of `fr.` and `sn.` were not read: that they say the
-same is expected of one company, not established.
+Read on Senegal's own edition on 2026-12-18 07:14:26Z (`bin/fetch-body.py`, Claude-User, a single read under Q56 while the
+host's pause was lifted): the clause is the French wording of the one first read on the Angolan edition on 2026-12-10. The
+same list adds that no automated system, «robots» included, may send more requests than a human reasonably could in the
+same time.
 
 **Off by default.** Until the user writes `boards.talent-com-sn.terms_acknowledged: true` in their own `config.yml`
 (`shared/setup.md` 5j), `talentcom.py` sends nothing to this site, not even for `robots.txt`, no tab is opened on it, and the

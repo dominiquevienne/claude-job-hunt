@@ -86,7 +86,13 @@ REFUSED = {"board": "talent-com-fr", "host": "fr.talent.com", "by": "terms", "cl
                    "without limitation, by any automated or non-automated \"scraping\" for any purpose",
            "boards": {"fr.talent.com": "talent-com-fr", "sn.talent.com": "talent-com-sn"},
            "note": "read on the Angolan edition of the terms; those of this country were not read",
-           "at": "https://ao.talent.com/terms-of-service", "read": "2026-12-10"}
+           "at": "https://ao.talent.com/terms-of-service", "read": "2026-12-10",
+           # **Senegal read on its own edition, 2026-12-18 (#2054)**: the same clause, in French.
+           "words": {"sn.talent.com": {"clause": '5. Utilisation interdite de nos Services',
+                                       "says": 'dupliquer, reproduire, distribuer ou divulguer toute partie des Services sur tout support, y compris, sans s’y limiter, par tout « moissonnage » automatisé ou non automatisé à quelque fin que ce soit',
+                                       "means": 'to duplicate, reproduce, distribute or disclose any part of the Services on any medium, including, without limitation, by any automated or non-automated "harvesting" for any purpose',
+                                       "note": 'read on the Senegalese edition of the terms, in French, last updated 2026-11-24',
+                                       "at": "https://sn.talent.com/terms-of-service", "read": "2026-12-18"}}}
 
 
 def die(msg, code=EXIT_BROKEN):
