@@ -18,12 +18,12 @@ STUB = r"""
 const el = o => Object.assign({ getAttribute: k => (o.attrs || {})[k] ?? null,
                                 querySelector: () => null, textContent: '', innerText: '' }, o);
 function page(spec) {
-  const arts = (spec.arts || []).map(a => el({
+  const arts = (spec.arts || []).map(a => Object.assign(el({
     querySelector: s => s.startsWith('h2 a') ? el({ attrs: { href: a.href } })
-                      : s.startsWith('time') ? (a.time ? el({ attrs: { datetime: a.time } }) : null) : null }));
+                      : s.startsWith('time') ? (a.time ? el({ attrs: { datetime: a.time } }) : null) : null }), { type: a.type || 'emploi' }));
   const pager = (spec.pager || []).map(n => el({ attrs: { href: 'https://yop.l-frii.com/offres-emploi/page/' + n + '/' } }));
   return {
-    querySelectorAll: s => s.startsWith('main.site-main') ? arts : s.startsWith('a[href*') ? pager : [],
+    querySelectorAll: s => s.startsWith('main.site-main') ? arts.filter(a => !/\.type-/.test(s) || s.includes('.type-' + a.type)) : s.startsWith('a[href*') ? pager : [],
     querySelector: s => s === '.entry-content' ? (spec.body == null ? null : el({ innerText: spec.body }))
                       : s.startsWith('h1') ? el({ textContent: spec.title || '' })
                       : s.startsWith('article time') ? (spec.pub ? el({ attrs: { datetime: spec.pub } }) : null) : null };
@@ -65,6 +65,7 @@ class TheLFriiRecipeRunsAsWrittenOnTheCard(unittest.TestCase):
         arts = [{"href": "https://yop.l-frii.com/a-%d/" % i, "time": "2026-12-%02dT08:00:00+00:00" % d}
                 for i, d in enumerate([18, 17, 12, 9])]
         arts.append({"href": "/no-date/", "time": None})
+        arts.append({"href": "/sport-headline/", "time": "2026-12-18T07:00:00+00:00", "type": "post"})
         [r] = self.run_js(lst, [{"arts": arts, "pager": [2, 3, 3791]}])
         self.assertEqual(r["posts"], 5)
         self.assertEqual(r["undated"], 1)
@@ -92,7 +93,11 @@ class TheLFriiRecipeRunsAsWrittenOnTheCard(unittest.TestCase):
              "body": "Période d’ouverture : 17/12/2026 – 31/12/2026Format MM/JJ/AAAA"},
             {"title": "Ambiguous", "pub": "2026-12-01",
              "body": "Période d’ouverture : 01/02/2026 – 03/04/2026"},
+            {"title": "Short", "pub": "2026-12-18", "body": "Date limite : 05/01/2027"},
+            {"title": "Clear", "pub": "2026-12-18", "body": "Date limite : 15/01/2027"},
         ])
+        self.assertEqual((out[2]["deadline"], out[2]["kind"]), (None, "ambiguous"))
+        self.assertEqual((out[3]["deadline"], out[3]["kind"]), ("2027-01-15", "dd/mm"))
         self.assertEqual((out[0]["deadline"], out[0]["kind"]), ("2026-12-31", "dd/mm"))
         self.assertEqual((out[1]["deadline"], out[1]["kind"], out[1]["why"]), (None, "ambiguous", "window"))
         self.assertTrue(out[1]["expired"], "no deadline and published 17 days ago: outside a 7-day window")
