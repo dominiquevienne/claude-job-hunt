@@ -1324,7 +1324,7 @@ address and its date are on the card):
 | `infostud-rs.md` | «Smernice», the list of what is not allowed |
 | `nofluffjobs.md` | § 2 (9) |
 | `talent-com-fr.md` | the list of prohibited uses |
-| `talent-com-sn.md` | the list of prohibited uses |
+| `talent-com-sn.md` | 5. Utilisation interdite de nos Services |
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
