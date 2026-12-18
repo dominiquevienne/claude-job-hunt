@@ -86,6 +86,14 @@ jobs:
         with:
           fetch-depth: 0
           fetch-tags: true
+          # **Q69 (propriétaire, 18.12) : la branche de release se pousse avec
+          # `RELEASE_TOKEN`** (jeton fine-grained sur ce seul dépôt, Contents et
+          # Pull requests en écriture). `checkout` le garde pour les `git push`
+          # qui suivent. Secret vide ou absent : le `GITHUB_TOKEN`, comme avant
+          # ; l'étape de vérification le dit par un `::warning::`. Un push sur
+          # `release/*` ne lance rien : `core.yml` ne se déclenche au `push` que
+          # sur `main`.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
 
       - name: Has main moved since the last tag?
         id: moved
@@ -262,8 +270,14 @@ jobs:
         if: steps.moved.outputs.go == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
+          # **Q69.** Le jeton n'est lu que par `gh pr create`, passé dans
+          # l'environnement de cette seule commande ; jamais imprimé, jamais
+          # sous trace du shell. Le `GITHUB_TOKEN` reste celui de `gh run` et de
+          # `gh workflow run` : le jeton fine-grained n'a pas le droit Actions.
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           BRANCHE: ${{ steps.push.outputs.branche }}
           SHA: ${{ steps.push.outputs.sha }}
+          NEXT: ${{ steps.push.outputs.next }}
         run: |
           # **Q61 (propriétaire, 14.12) : la release lance les tests sur SA
           # branche avant de fusionner.** Un push au `GITHUB_TOKEN` ne déclenche
@@ -285,17 +299,41 @@ jobs:
           # L'instant AVANT le dispatch : un run plus ancien sur le même SHA (le
           # chemin de reprise en laisse un) ne doit jamais être pris pour le neuf.
           t0=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-          gh workflow run core.yml --ref "$BRANCHE"
+          # **Q69 (18.12) : avec `RELEASE_TOKEN`, la PR s'ouvre ICI, avant
+          # l'attente, et SON run `pull_request` est le verdict.** Ouverte par
+          # un jeton personnel, elle lance `core` sans approbation. Garder AUSSI
+          # le `workflow_dispatch` ferait deux runs sur le même SHA, aux checks
+          # de mêmes noms : celui de la PR, encore en cours quand l'autre a fini
+          # vert, retiendrait la fusion stricte plus longtemps que les six essais
+          # du step suivant. Un seul run, donc.
+          #
+          # Sans jeton, ou si la PR existe déjà (chemin de reprise : aucun
+          # nouveau commit, donc aucun run `pull_request` neuf), le
+          # `workflow_dispatch` d'avant.
+          evenement=workflow_dispatch
+          if [ -z "${RELEASE_TOKEN:-}" ]; then
+            echo "::warning::le secret RELEASE_TOKEN est absent ou vide : retour au GITHUB_TOKEN. La PR de release sera ouverte par github-actions, son run pull_request attendra une approbation, et le verdict vient d'un workflow_dispatch."
+          elif gh pr view "$BRANCHE" --json number >/dev/null 2>&1; then
+            echo "::notice::une PR existe déjà pour $BRANCHE (reprise) : aucun run pull_request neuf ne partira sans nouveau commit, le verdict vient d'un workflow_dispatch."
+          else
+            GH_TOKEN="$RELEASE_TOKEN" gh pr create --base main --head "$BRANCHE" \
+              --title "chore: release $NEXT" \
+              --body "Bump automatique vers v$NEXT (#967 : main n'accepte plus d'ecriture directe). Le tag v$NEXT est deja pousse et pointe le commit de cette branche ; il devient un ancetre de main a la fusion, donc git describe le trouve."
+            evenement=pull_request
+          fi
+          if [ "$evenement" = workflow_dispatch ]; then
+            gh workflow run core.yml --ref "$BRANCHE"
+          fi
           rid=""; ecoule=0
           while [ -z "$rid" ]; do
-            rid=$(gh run list --workflow=core.yml --branch "$BRANCHE" --event workflow_dispatch \
+            rid=$(gh run list --workflow=core.yml --branch "$BRANCHE" --event "$evenement" \
                     --limit 20 --json databaseId,headSha,createdAt,event \
                   | python3 -c 'import json,sys
-          sha, t0 = sys.argv[1], sys.argv[2]
+          sha, t0, ev = sys.argv[1], sys.argv[2], sys.argv[3]
           runs = [r for r in json.load(sys.stdin)
-                  if r.get("event") == "workflow_dispatch" and r.get("headSha") == sha and r.get("createdAt", "") >= t0]
+                  if r.get("event") == ev and r.get("headSha") == sha and r.get("createdAt", "") >= t0]
           runs.sort(key=lambda r: r["createdAt"])
-          print(runs[0]["databaseId"] if runs else "")' "$SHA" "$t0")
+          print(runs[0]["databaseId"] if runs else "")' "$SHA" "$t0" "$evenement")
             [ -n "$rid" ] && break
             if [ "$ecoule" -ge "$apparition" ]; then
               echo "::error::aucun run \`core\` lancé sur $BRANCHE ($SHA) après ${apparition} s : le verdict est ABSENT, et un verdict absent n'est pas un succès. La PR n'est pas fusionnée ; le tag reste au distant et le tir suivant reprendra par le chemin de reprise."
@@ -303,7 +341,7 @@ jobs:
             fi
             sleep "$pas"; ecoule=$((ecoule + pas))
           done
-          echo "core lancé sur $SHA : run $rid"
+          echo "core lancé sur $SHA ($evenement) : run $rid"
           ecoule=0
           while :; do
             etat=$(gh run view "$rid" --json status -q .status)
