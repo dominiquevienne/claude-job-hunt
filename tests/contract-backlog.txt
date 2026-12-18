@@ -18,5 +18,4 @@ jobology.py
 jobstore.py
 oposiciones.py
 philjobnet.py
-vieclam24h.py
 zrs.py
