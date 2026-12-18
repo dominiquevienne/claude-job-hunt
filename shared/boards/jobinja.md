@@ -5,6 +5,7 @@
 <!-- hosts: jobinja.ir -->
 <!-- script: jobinja.py -->
 <!-- countries: IR -->
+<!-- terms-read: no-clause · https://jobinja.ir/knowledge/job-seeker-faq/pages/job-seeker-tos · 2026-12-18 -->
 <!-- content: measured · **2026-09-22 07:49–07:55 UTC, le client déclaré, la garde sur le chemin exact. Règles (relues ce jour) : `User-agent: *` — `Disallow:` (directive vide : rien n'est refusé) puis `Disallow: /style_guide/` ; **une chaîne de requête est donc permise ici**, contrairement à `jobvision.ir` dont les règles refusent `*?*`, et le `?page=N` de la liste EST la route. `/jobs` 200 (250 680 B) énonce **«۱۶,۲۰۱ فرصت ‌شغلی» + «فعال»** — 16 201 opportunités ACTIVES, en chiffres persans — et vingt cartes `li.o-listView__item` : titre et adresse `/companies/<employeur>/jobs/<id>/<slug persan>` (paramètres de suivi `_ref`/`_t` **retirés de ce qui est émis**), employeur, ville, âge relatif («امروز»). Le pager nomme sa dernière page : **811** (811 × 20 = 16 220, soit les 16 201 énoncés plus une page partielle). `jobinja.py jobs --pages 3` en direct : **60 émis**, le compte énoncé ayant bougé à 16 203 entre deux lectures — une liste vivante. L'annonce (101 193 B) : un `JobPosting` — `title`, `hiringOrganization.name`, `datePosted`, `baseSalary` (devise IRT, valeur, unité), `employmentType`, `jobLocation`, `jobLocationType` — à côté des champs libellés de la page (موقعیت مکانی, نوع همکاری, حداقل سابقه کار, حقوق, حداقل مدرک تحصیلی) ; un id absent → 404 (exit 3)** · 2026-09-22 -->
 <!-- witness: le compte que la page énonce elle-même, «۱۶,۲۰۱ فرصت ‌شغلی» marqué «فعال» (actives), lu en chiffres persans et imprimé à côté du compte émis ; une lecture bornée par `--pages` le DIT et n'est pas comparée au total · 2026-09-22 -->
 <!-- route: http · 16201 · 2026-09-22 -->
@@ -102,7 +103,10 @@ Nothing about the board's markup, its ids or its contacts — not read.
 Nothing about the operator's intention beyond the rules file, which refuses
 nothing on `/`. *A host served today is a host served today.*
 
-## The terms of use have not been read
+## What the terms of use say
 
-Not read (2026-12-11, #2273): in a tab the home page showed a visible check for robots, and the reading stopped there. The
-address of the terms is not known. Not read is not forbidden.
+<https://jobinja.ir/knowledge/job-seeker-faq/pages/job-seeker-tos>, read 2026-12-18 (PDF printed by the owner from this address on 2026-12-18 and read locally (#2273, Q68); no request was sent).
+
+the job-seekers' terms: «هر گونه انتشار مجدد مطالب وبسايت جابینجا … بدون کسب اجازه كتبی از جابینجا و بدون ذکر منبع، ممنوع است» (in English: any republication of the site's content … without written permission and without citing the source is forbidden)
+
+The terms forbid republication without permission and commercial use in publications; no clause names robots, crawlers, automatic means, artificial intelligence or a sum. A user reading for their own search republishes nothing. The board stays on.

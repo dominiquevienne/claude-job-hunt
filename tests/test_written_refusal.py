@@ -287,12 +287,18 @@ OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", 
         "liepin": ["--path", "/city-bj/career/10101/"], "founditgulf": ["--host", "www.foundit.com.ph"],
         "toptrabajos": ["--country", "AR"], "zhaopin": ["--position", "java"],
         "randstadfr": ["--host", "cz", "--limit", "1"], "icims": ["--host", "careers.icims.com"],
-        "governmentjobs": ["--keyword", "dev"], "umantis": ["--host", "recruitingapp-1234.umantis.com"]}     # what a sweep of this adapter cannot start without
+        "governmentjobs": ["--keyword", "dev"], "umantis": ["--host", "recruitingapp-1234.umantis.com"],
+        "bebee": ["--country", "ch"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 
 
+UNDECLARED = {"bebee": "list"}     # a script with no RUN_CONTRACT yet (tests/contract-backlog.txt): its own sweep command
+
+
 def checked_sweep(stem):
+    if stem in UNDECLARED:
+        return UNDECLARED[stem]
     with open(os.path.join(SCRIPTS, stem + ".py"), encoding="utf-8") as fh:
         return checked_run.sweeps(checked_run.declared(fh.read()))[0]
 

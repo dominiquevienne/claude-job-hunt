@@ -5,6 +5,8 @@
 <!-- hosts: www.profession.hu, profession.hu -->
 <!-- script: profession.py -->
 <!-- countries: HU -->
+<!-- terms-read: forbids-automation · https://www.profession.hu/ff/contract/10117 · 2026-12-18 -->
+<!-- terms: forbids-automation · chapter VI, point 1 · 2026-12-18 -->
 <!-- content: measured · rules read twice and certain (1 896 B, `*` refused 45 paths — accounts, applications, the PDFs, and **`/en/`** —, no AI agent named; `identity()` answers `claude-user`, `verdict()` sweeps) — and the transport answers 200: `sitemap-listings-index-hu.xml` names 23 sector files that hold 12 427 `<loc>`, **12 415** distinct advertisements `/allas/<slug>-<id>` (10 in two sectors) and 2 `/en/advertisement/…` twins set aside; `/allasok` titles «19329 db» — 6 914 short, two witnesses never merged; a `JobPosting` on the advertisement with the employer's `Organization/<id>`, no `jobLocation` (the place is page microdata), and a `validThrough` that is the read time plus thirty days · 2026-09-13 17:23 UTC -->
 <!-- witness: the listing page's own title «Állások, munkák és állásajánlatok - 19329 db - 2026 Szeptember» (2026-09-13 17:23 UTC) beside the 12 415 advertisement-shaped URLs of the 23 sector sitemaps — «12 415 emitted, site states 19 329 — 6 914 short», printed by `profession.py list`, never merged -->
 
@@ -94,7 +96,16 @@ advertisement's id, `valid_through` passed through, `AD_RE` widened to
 - `profession.py list --limit 1` at 17:22:46–17:23:11 UTC: the two
   `[profession]` lines quoted above verbatim; `ad` at 17:23:12 UTC.
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Tried on 2026-12-11 (#2273). The terms exist, behind the link «Felhasználási feltételek», but `robots.txt` closes their address to everyone
-(`Disallow: /ff/contract/`). Not read is not forbidden.
+The profession.hu felhasználási feltételek, chapter VI, point 1, refuse automated access:
+
+> «A Szolgáltató kifejezetten tiltja az általa közzétett bármely tartalom, előállított adatbázis automatizált rendszerek vagy automatikus szoftverek útján történő adatgyűjtését és felhasználását (data scraping).»
+
+In English: The Provider expressly forbids the collection and use, by automated systems or automatic software, of any content it publishes or any database it produced (data scraping).
+
+<https://www.profession.hu/ff/contract/10117>, read 2026-12-18. PDF printed by the owner from this address on 2026-12-18 and read locally (#2273, Q68); no request was sent.
+
+Scope: the same point forbids software, scripts or robots, crawlers and browser extensions included, aimed at copying the service, systematically copying data or text and data mining, and forbids using the site's content to develop any software, including training machine learning or artificial intelligence (AI) systems; no sum is set; Felhasználási Feltételek of 2026-12-07, printed by the owner on 2026-12-18.
+
+**Off by default.** Until the user writes `boards.profession.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `profession.py` sends nothing to this host, not even for `robots.txt`, and the scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.

@@ -5,6 +5,8 @@
 <!-- hosts: justjoin.it -->
 <!-- script: justjoinit.py -->
 <!-- countries: PL -->
+<!-- terms-read: forbids-automation · https://justjoin.it/terms-and-privacy-policies · 2026-12-18 -->
+<!-- terms: forbids-automation · § 11.3 · 2026-12-18 -->
 <!-- content: measured · **`justjoinit.py list`, 2026-12-10 07:26:08–07:32:47Z, exit 0: 9 990 emitted from 9 990 distinct offers, naming 18 064 city URLs, on 200 pages read, 0 unread; the site states 20 776; 0 closed, 10 repeats, 754 without an established country.** · 2026-12-10 -->
 <!-- witness: the list's own heading («20777 job offers» at 07:16Z, 20 776 at 07:26Z), which the walk cannot reach; the site's sitemap of active offers held 11 164 addresses at 07:17Z · 2026-12-10 -->
 
@@ -56,6 +58,14 @@ presence of a salary all equal what the card shows.
 the employer's consent and information clauses. **What can still slip through:** a title is the
 employer's own text. «Talent pool» offers are emitted as the board publishes them.
 
-## The terms of use have not been read
+## Refused in writing by the publisher
 
-Tried on 2026-12-11 (#2273). The terms exist, at <https://justjoin.it/terms-and-privacy-policies>, but `robots.txt` closes that address to everyone. Not read is not forbidden.
+The just join it regulamin, § 11.3, refuse automated access:
+
+> «In particular, no one may automatically extract any data from the Website without our express written consent.»
+
+<https://justjoin.it/terms-and-privacy-policies>, read 2026-12-18. PDF printed by the owner from this address on 2026-12-18 and read locally (#2273, Q68); no request was sent.
+
+Scope: the same paragraph calls any use of the site's content without express written consent a breach of copyright and of the database right, with civil and criminal liability; the Polish text says the same («Zakazane jest w szczególności automatyczne pobieranie przez kogokolwiek bez wyraźnej pisemnej zgody Usługodawcy danych zawartych w Serwisie»); no sum is set and no clause speaks of artificial intelligence; Regulamin of 2026-11-04, downloaded by the owner on 2026-12-18.
+
+**Off by default.** Until the user writes `boards.justjoinit.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `justjoinit.py` sends nothing to this host, not even for `robots.txt`, and the scan report names the board as not read, with the clause. With the line it reads as before, in the user's name. The refusal stands either way.
