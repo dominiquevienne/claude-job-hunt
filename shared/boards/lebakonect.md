@@ -1,11 +1,12 @@
-# Board measurement — Lebakonect (`lebakonect.gov.vu`, Vanuatu): a government job board supported by IOM — **on 2026-12-09 the host answers, and every page is the application's own error page (HTTP 500)** — `/`, `/job/list`, `/search`; its rules path answers 404 (`absent`); indeterminate, a measure to redo; no adapter yet
+# Board measurement — Lebakonect (`lebakonect.gov.vu`, Vanuatu): a government job board supported by IOM — **on 2026-12-18 `/search` serves its list again (200, 114 job links with posting and closing dates)**, after HTTP 500 on every page on 2026-12-09; its rules path answers 404 (`absent`); no adapter yet
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: lebakonect.gov.vu -->
 <!-- script: none -->
 <!-- countries: VU -->
 <!-- terms-read: unreadable · https://lebakonect.gov.vu/ · 2026-12-10 -->
+<!-- content: measured · **re-measured 2026-12-18 16:44:30 UTC, one read: `/search` answers 200, 538 316 B, «Leba Konect», 114 distinct `/job/<slug>` links, each card with «Posted N days ago», «Apply before: <date>» and the employer — the application that failed with HTTP 500 on 2026-12-09 serves its list again; an HTTP route is now possible (no adapter yet)** · 2026-12-18 -->
 <!-- content: indeterminate · **re-measured 2026-12-09 04:15:28–04:17:50 UTC, one read each: `/robots.txt` 404 (absent, certain); `/search`, `/job/list` (the menu's «Find Jobs») and `/` all answer HTTP 500, 12 174 B, the ASP.NET page «Error. An error occurred while processing your request.» with a Request ID — each after about 45 s; 0 job links** — the host that timed out on 2026-12-07 now answers, and its application fails on every page · 2026-12-09 -->
 <!-- content: indeterminate · **`https://lebakonect.gov.vu/search`: `TimeoutError: The read operation timed out` on two reads at 20 s (09:09 UTC); its rules path answered 404 (`absent`, certain). A search showed Port Vila listings with application deadlines in July 2025** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-09 -->

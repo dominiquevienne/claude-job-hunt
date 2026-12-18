@@ -1,11 +1,12 @@
 # Board measurement — Ministry of Tourism job portal (`tourism.gov.bz`, Belize): a search engine names `tourism.gov.bz/job/` as the tourism sector's portal where employers post vacancies — **the path answers 404 «Page not found» today**; the ministry's site is served; indeterminate; no adapter yet
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: tourism.gov.bz -->
 <!-- script: none -->
 <!-- countries: BZ -->
 <!-- terms-read: none-found · https://tourism.gov.bz/ · 2026-12-10 -->
+<!-- content: indeterminate · **re-measured 2026-12-18 16:49:11 UTC: `https://tourism.gov.bz/job/` HTTP 404, 72 512 B, the ministry's «Page not found», as on 2026-12-07 and 2026-12-08** · 2026-12-18 -->
 <!-- content: indeterminate · **the path given answered 404 on 2026-12-07; on 2026-12-08 the ministry's own sitemap index lists eight content types and none is jobs, and its page sitemap lists 26 pages and none is a job page or links one: the portal is not on this host any more, and where it went is not known** · 2026-12-08 -->
 <!-- witness: none — no portal found at the path given · 2026-12-07 -->
 

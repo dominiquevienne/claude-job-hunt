@@ -1,11 +1,12 @@
 # Board adapter — Tanqeeb (per-country, Arabic-speaking markets)
 
-<!-- verified: 2026-12-08 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: per-country -->
 <!-- script: none -->
 <!-- countries: DZ EG PS SY YE -->
 <!-- terms-read: unreadable · https://palestine.tanqeeb.com/ · 2026-12-10 -->
+<!-- content: indeterminate · **re-measured 2026-12-18 16:50:14 UTC (the 60 s `Crawl-delay` honoured): `https://palestine.tanqeeb.com/` HTTP 202, 0 B, as on 2026-12-08 when the header said `x-amzn-waf-action: challenge`; HTTP only, no tab** · 2026-12-18 -->
 <!-- content: indeterminate · all five hosts (palestine, algerie, egypt, syria, yemen) answer their root with HTTP 202, 0 bytes, `server: awselb/2.0` and `x-amzn-waf-action: challenge` — an AWS WAF challenge, never worked around (bound 2); the rules (200) open `/` to `*` · 2026-12-08 -->
 <!-- content-2026-12-08-morning: indeterminate · palestine.tanqeeb.com now serves its rules (200), but its sitemap and its root still answer HTTP 202 with a 0-byte body; the other hosts as on 2026-09-05 · 2026-12-08 -->
 <!-- witness: bin/fetch-body.py, declared client, one root read per host, 2026-12-08 15:14:41Z–15:18:45Z (Crawl-delay 60 s honoured); provenance kept the header since #1716 -->

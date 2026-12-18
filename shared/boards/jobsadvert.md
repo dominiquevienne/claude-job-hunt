@@ -1,11 +1,12 @@
 # Board measurement — Jobs Advert (`jobsadvert.com`, Eswatini): named by the country page — **the root times out on two reads** while the rules path answers 404 (no rules, `absent`); indeterminate, a measure to redo; no adapter yet
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: jobsadvert.com -->
 <!-- script: none -->
 <!-- countries: SZ -->
 <!-- terms-read: unreadable · https://jobsadvert.com/ · 2026-12-10 -->
+<!-- content: indeterminate · **re-measured 2026-12-18 16:44:30–16:47:37 UTC: `https://jobsadvert.com/` `URLError: timed out`, asked twice — unchanged since 2026-12-07** · 2026-12-18 -->
 <!-- content: indeterminate · **`https://jobsadvert.com/`: `URLError: timed out` on two reads at 25 s (08:59 UTC); its rules path answered 404 (`absent`, certain). The country page had recorded a guard that stayed silent on 2026-09-04** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 

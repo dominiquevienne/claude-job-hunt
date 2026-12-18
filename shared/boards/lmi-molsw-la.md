@@ -1,11 +1,12 @@
 # Board measurement — the Ministry of Labour and Social Welfare's labour-market site (Laos): the public employment service — **the 2019 address resolves no more, and the site launched in August 2024 is named with no address**; nothing read; no adapter
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-18 -->
 
 <!-- hosts: lmi.molsw.gov.la, www.lmi.molsw.gov.la -->
 <!-- script: none -->
 <!-- countries: LA -->
 <!-- terms-read: unreadable · https://lmi.molsw.gov.la/ · 2026-12-11 -->
+<!-- content: indeterminate · **re-measured 2026-12-18 16:50:20 UTC: `http://lmi.molsw.gov.la/` does not resolve (`Errno 8`, nodename nor servname known), as on 2026-12-09** · 2026-12-18 -->
 <!-- content: indeterminate · **2 names, both from the link targets of Open Development Mekong (2019): `lmi.molsw.gov.la` and `www.lmi.molsw.gov.la` — `nodename nor servname provided` on `/robots.txt`, one attempt each, 2026-12-09 04:09:16 UTC; the 2024 site's address found in 0 of 4 sources read** — no rules, no page, no count · 2026-12-09 -->
 <!-- witness: none — neither name resolves · 2026-12-09 -->
 
