@@ -49,6 +49,7 @@ never by a date two publishers set separately.**
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+import _refusal
 import argparse
 import collections
 import datetime
@@ -90,8 +91,21 @@ def note(msg):
     print(f"[bebee] {msg}", file=sys.stderr)
 
 
+# #2273, Q68: the beBee terms of use (French version) forbid automated access: off by default (shared/setup.md 5j).
+REFUSED = {"board": "bebee",
+           "host": "bebee.com",
+           "by": "terms",
+           "clause": "§ 10.2",
+           'says': "Sont expressément interdits : la création de faux profils, l'usurpation d'identité, l'envoi de spam, le scraping non autorisé, l'utilisation de bots ou scripts automatisés, l'interférence avec le fonctionnement de la Plateforme",
+           "means": "Expressly forbidden: fake profiles, identity theft, spam, unauthorised scraping, the use of automated bots or scripts, interference with the Platform",
+           'note': "the PDF is an image, read by OCR; no sum is set; § 12 describes beBee's own use of artificial intelligence and forbids nothing to the reader; robots.txt already closes the whole site to claude-user; printed by the owner on 2026-12-18",
+           "at": "https://bebee.com/terms",
+           "read": "2026-12-18"}
+
+
 def gate(url):
     parts = urllib.parse.urlsplit(url)
+    _refusal.stop(REFUSED)     # #2273/Q68: before the rules file is asked for
     a = robots_allowed(parts.netloc, full_path(parts))
     if a["allowed"] is None:
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)

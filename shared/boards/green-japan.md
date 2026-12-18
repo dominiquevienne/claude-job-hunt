@@ -7,6 +7,7 @@
 <!-- host-forms: www.green-japan.com -->
 <!-- host-forms-basis: read — `greenjapan.py:BASE`, a single literal; addresses come from the sitemap as served · 2026-09-12 -->
 <!-- countries: JP -->
+<!-- terms-read: personal-use · https://www.green-japan.com/contents/terms · 2026-12-18 -->
 <!-- content: measured · 27 167 distinct advertisement ids in `sitemap/jobs.xml` (27 167 `<loc>`, 3 824 companies, no `<lastmod>`), and `/search` states 27 167 — equal; `greenjapan.py sitemap` at 08:20 UTC, after the index `/sitemap.xml` began to answer 404 (the job file never moved) · 2026-12-10 -->
 <!-- content: measured · 28 284 distinct advertisement ids in `sitemap/jobs.xml` (28 284 `<loc>`, all `/company/<company>/job/<id>`, 3 958 companies, no `<lastmod>`), and **`/search` states 求人を28284件掲載 — equal**; `greenjapan.py sitemap` at 09:36 UTC · 2026-09-12 -->
 <!-- witness: the site's own count on a second page — `/search`, meta description «求人を28284件掲載», read in the same run and printed beside the sitemap's count («28 284 emitted, site states 28 284 — equal»; «k short» whenever they part) · 2026-09-12 -->
@@ -114,7 +115,10 @@ page); `--no-site-total` makes it one.
 `greenjapan.py sitemap`: 28 284 distinct, site states 28 284 — equal.
 `ad` on 301424: the fields above, `validThrough` and `YEN` flagged.
 
-## The terms of use have not been read
+## What the terms of use say
 
-The terms exist, at <https://www.green-japan.com/contents/terms>, but `robots.txt` closes that address to everyone
-(`Disallow: /contents/terms`), so this project has not opened them (2026-12-11, #2273). Not read is not forbidden.
+<https://www.green-japan.com/contents/terms>, read 2026-12-18 (PDF printed by the owner from this address on 2026-12-18 and read locally (#2273, Q68); no request was sent).
+
+第11条（会員の禁止事項）: «Greenを通じて入手した情報を、複製、販売、出版その他私的利用の範囲を超えて使用する行為» (in English: using information obtained through Green beyond private use, by copying, selling, publishing or otherwise)
+
+Copying is limited to private use, and no clause names robots, crawlers, automatic means or artificial intelligence. One person's own search is private use. The board stays on.

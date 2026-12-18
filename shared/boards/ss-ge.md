@@ -5,6 +5,7 @@
 <!-- hosts: ss.ge -->
 <!-- script: ssge.py -->
 <!-- countries: GE -->
+<!-- terms-read: no-clause · https://ss.ge/ka/home/help?index=13 · 2026-12-18 -->
 Georgia's largest classifieds site. Its jobs section holds **1 705 live
 advertisements**, and this adapter finds every one of them **without fetching a
 single advertisement page.**
@@ -176,7 +177,8 @@ python3 $S ad --url "https://jobs.ss.ge/ka/details/molare-88215005"   # exits 6
 under a path `ss.ge/robots.txt` refuses by name**, and the adapter says so
 rather than sweeping them.
 
-## The terms of use have not been read
+## What the terms of use say
 
-Not read (2026-12-12, #2273), one attempt: HTTP answered 403 to this project; in a tab, `ss.ge` redirected to `home.ss.ge`, whose page was titled «Un instant…», the
-mark of a check for robots. Nothing was clicked. Not read is not forbidden.
+<https://ss.ge/ka/home/help?index=13>, read 2026-12-18 (fetched by `fetch-body.py` as Claude-User at 08:51:46Z (HTTP 200, md5 1cda2304fb08, provenance beside the body) and read locally (#2273, Q68)).
+
+The page holds the rules for publishing listings and for users. Its only sentence on copying says the site takes no responsibility when agents copy an owner's listing. No clause names robots, crawlers, automatic means, artificial intelligence or a sum. The board stays on.

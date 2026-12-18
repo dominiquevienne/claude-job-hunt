@@ -5,6 +5,7 @@
 <!-- hosts: joblab.by -->
 <!-- script: joblab.py -->
 <!-- countries: BY -->
+<!-- terms-read: no-clause · https://joblab.by/about.php · 2026-12-18 -->
 <!-- content: measured · **`joblab.py list` read `/vacancy.php` once on 2026-12-08 at 15:55:39 UTC: 30 rows** — title, pay, city, employer, terms and date on all 30; Minsk 11, Brest 4 · 2026-12-08 -->
 <!-- witness: the page states «12741 вакансия» (15:54:50 and 15:55:39 UTC) — printed beside the 30 read; the rules refuse the pager, so the 30 are a sample, never a ratio of coverage · 2026-12-08 -->
 
@@ -47,7 +48,8 @@ the adapter  joblab.py list       30 rows, one request, 15:55:39 UTC
 the whole board was found open**, and no sum of categories stands for one — no
 adapter is built for it from this measurement.
 
-## The terms of use have not been read
+## What the terms of use say
 
-The terms exist: the footer link «Соглашение» points to <https://joblab.by/about.php>, but `robots.txt` closes that address to
-everyone (`Disallow: /about.php`), so this project has not opened it (2026-12-12, #2273). Not read is not forbidden.
+<https://joblab.by/about.php>, read 2026-12-18 (PDF printed by the owner from this address on 2026-12-18 and read locally (#2273, Q68); no request was sent).
+
+The agreement sets rules for posting adverts (§ 4: no duplicates, no wrong category, no contact details in the wrong field) and for the site's own processing of personal data (§ 5.7 speaks of processing «с использованием средств автоматизации» — by the site, not by a reader). No clause names robots, scraping, copying, artificial intelligence or a sum. The board stays on.
