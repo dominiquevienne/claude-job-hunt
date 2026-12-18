@@ -64238,6 +64238,103 @@ class TheReleaseRunsCoreOnItsOwnBranchBeforeMerging(unittest.TestCase):
         self.assertNotIn("${{", gate)                          # GitHub would evaluate it inside run:
 
 
+class WithReleaseTokenThePullRequestRunIsTheOnlyVerdict(TheReleaseRunsCoreOnItsOwnBranchBeforeMerging):
+    """**Q69, the owner, 2026-12-18**: the repository secret `RELEASE_TOKEN` (a
+    fine-grained token on this repository only, Contents and Pull requests in
+    write) pushes the release branch and OPENS the release PR, so that `core`'s
+    `pull_request` run starts without an approval.
+
+    **And then that run is the verdict, alone.** Keeping the `workflow_dispatch`
+    too would put two runs on one SHA whose checks share their names; the PR's,
+    still running when the other is green, would hold the strict merge longer
+    than the next step's six tries. So: token present and no PR yet → open it
+    with the token, dispatch nothing, wait for the `pull_request` run. Token
+    absent or empty → a `::warning::` and the dispatch of before. PR already
+    there (the resume path: no new commit, no new `pull_request` run) → the
+    dispatch. The token is never printed. The same extracted step, under bash,
+    `gh` stubbed and told which token each call carried."""
+
+    TOKEN = "github_pat_FAKE_never_printed_0123456789"
+
+    def _tire_pr(self, runs, token, pr_exists=False):
+        import subprocess
+        sh = self._step(self.GATE)
+        with tempfile.TemporaryDirectory() as d:
+            for nom, obj in (("runs.json", runs), ("jobs.json", self._jobs())):
+                with io.open(os.path.join(d, nom), "w", encoding="utf-8") as fh:
+                    json.dump(obj, fh)
+            with io.open(os.path.join(d, "status"), "w") as fh:
+                fh.write("completed\n")
+            bink = os.path.join(d, "bin"); os.mkdir(bink)
+            gh = os.path.join(bink, "gh")
+            with io.open(gh, "w", encoding="utf-8") as fh:
+                fh.write('#!/bin/sh\n'
+                         'if [ "$GH_TOKEN" = "$WANT" ]; then t=release; else t=github; fi\n'
+                         'echo "[$t] $*" >> "$D/calls"\n'
+                         'case "$1 $2" in\n'
+                         '  "workflow run") exit 0 ;;\n'
+                         '  "pr view") [ "$PR_EXISTS" = 1 ] && { echo \'{"number": 7}\'; exit 0; }; exit 1 ;;\n'
+                         '  "pr create") exit 0 ;;\n'
+                         '  "run list") cat "$D/runs.json" ;;\n'
+                         '  "run view") case "$*" in *"-q .status"*) cat "$D/status" ;; *) cat "$D/jobs.json" ;; esac ;;\n'
+                         '  *) echo "unexpected gh $*" >&2; exit 9 ;;\n'
+                         'esac\n')
+            os.chmod(gh, 0o755)
+            env = {**os.environ, "PATH": bink + os.pathsep + os.environ["PATH"], "D": d,
+                   "BRANCHE": "release/v9.9.9", "SHA": self.SHA, "NEXT": "9.9.9", "GH_TOKEN": "x",
+                   "RELEASE_TOKEN": token, "WANT": self.TOKEN, "PR_EXISTS": "1" if pr_exists else "0",
+                   "APPARITION": "0", "PLAFOND": "0", "PAS": "0"}
+            r = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", sh], cwd=d, capture_output=True,
+                               text=True, env=env, timeout=60)
+            calls = io.open(os.path.join(d, "calls")).read() if os.path.exists(os.path.join(d, "calls")) else ""
+            return r.returncode, r.stdout + r.stderr, calls
+
+    def test_the_token_opens_the_pr_and_its_pull_request_run_is_waited_for(self):
+        code, log, calls = self._tire_pr([self._run(2, event="workflow_dispatch"), self._run(5, event="pull_request")],
+                                         self.TOKEN)
+        self.assertEqual(code, 0, log)
+        self.assertIn("[release] pr create --base main --head release/v9.9.9", calls)
+        self.assertIn("--title chore: release 9.9.9", calls)
+        self.assertNotIn("workflow run", calls)                    # no second run on the same SHA
+        self.assertIn("run list --workflow=core.yml --branch release/v9.9.9 --event pull_request", calls)
+        self.assertIn("run view 5 ", calls)
+        self.assertNotIn("run view 2 ", calls)
+        self.assertNotIn("[release] run", calls)                    # gh run keeps the GITHUB_TOKEN
+        self.assertNotIn(self.TOKEN, log)
+        self.assertIn("(pull_request) : run 5", log)
+
+    def test_an_absent_or_empty_token_falls_back_to_the_dispatch_and_says_so(self):
+        code, log, calls = self._tire_pr([self._run(2)], "")
+        self.assertEqual(code, 0, log)
+        self.assertIn("::warning::le secret RELEASE_TOKEN est absent ou vide", log)
+        self.assertIn("workflow run core.yml --ref release/v9.9.9", calls)
+        self.assertNotIn("pr create", calls)
+        self.assertNotIn("pr view", calls)
+
+    def test_a_pr_already_open_is_the_resume_path_and_core_is_dispatched(self):
+        code, log, calls = self._tire_pr([self._run(2)], self.TOKEN, pr_exists=True)
+        self.assertEqual(code, 0, log)
+        self.assertNotIn("pr create", calls)
+        self.assertIn("workflow run core.yml --ref release/v9.9.9", calls)
+        self.assertIn("::notice::une PR existe déjà", log)
+        self.assertNotIn(self.TOKEN, log)
+
+    def test_with_the_token_a_dispatch_run_alone_is_absent_not_taken(self):
+        code, log, calls = self._tire_pr([self._run(2, event="workflow_dispatch")], self.TOKEN)
+        self.assertEqual(code, 1, log)
+        self.assertIn("ABSENT", log)
+
+    def test_the_workflow_wires_the_token_and_never_traces_it(self):
+        s = self._src()
+        self.assertIn("token: ${{ secrets.RELEASE_TOKEN || github.token }}", s)
+        self.assertIn("RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}", s)
+        self.assertNotRegex(s, r"set -[a-z]*x|xtrace")
+        self.assertNotRegex(s, r"echo[^\n]*\$\{?RELEASE_TOKEN")
+        self.assertEqual(s.count("secrets.RELEASE_TOKEN"), 2)
+        # the merge step keeps its own idempotent create for the fallback path
+        self.assertIn('if ! gh pr view "$branche"', self._step("Open the release PR, merge it, publish"))
+
+
 @unittest.skipUnless(os.name == "posix", "the step under test runs on "
                      "`runs-on: ubuntu-latest` and nowhere else, so a POSIX-only "
                      "bank covers the whole domain of the object -- this is a "

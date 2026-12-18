@@ -1,14 +1,29 @@
 # Board adapter — Vieclam24h (Vietnam)
 
-<!-- verified: 2026-09-08 -->
+<!-- verified: 2026-12-18 -->
 
-<!-- hosts: vieclam24h.vn -->
+<!-- hosts: vieclam24h.vn, cdn1.vieclam24h.vn -->
 <!-- script: vieclam24h.py -->
 <!-- countries: VN -->
 <!-- terms-read: no-clause · https://vieclam24h.vn/dieu-khoan-su-dung.html · 2026-12-10 -->
-<!-- content: indeterminate · exercised and exits 7 — the sitemap host `cdn1.vieclam24h.vn` answers HTTP 403 to its own rules file with a 111-byte object-storage `AccessDenied` document, so nothing was read · 2026-09-08 -->
+<!-- content: measured · **2026-12-18 (#2458): `search --files 1 --limit 5 --max-ads 8` read 5 advert pages and kept 5, title, url and ledger_id on every one, from the first of the 3 job sitemap files (5 000 addresses), 08:16:36–08:17:21Z.** No `?q` was sent · 2026-12-18 -->
+<!-- witness: none — the only total the site states sits on its search page, refused to everyone (`Disallow: /*?q`) and not read; the 5 000 addresses of one sitemap file are a count of addresses, not of live adverts · 2026-12-18 -->
+<!-- content-2026-09-08: indeterminate · exercised and exits 7 — the sitemap host `cdn1.vieclam24h.vn` answers HTTP 403 to its own rules file with a 111-byte object-storage `AccessDenied` document, so nothing was read · 2026-09-08 -->
 
-> **The `search` command is refused by `robots.txt` and now stops.** The file
+> **Since 2026-12-18 (#2458), `search` reads the sitemap, never the site's search.**
+> The site's search, `/tim-kiem-viec-lam-nhanh?q=…`, is refused to everyone
+> (`Disallow: /*?q` in the `*` group). We honour that intention, so no search is
+> rebuilt another way: `search` walks the job sitemaps, reads each advert on its
+> own page, and applies `--keyword` to the titles it has read, here. The
+> sitemap's `<lastmod>` is one rebuild stamp on all 5 000 addresses of a file
+> (`2026-12-18`), so it cannot filter by date.
+>
+> **The headers changed too.** On 2026-12-18 the same advert answered 403 to the
+> script, which sent a browser's `Accept`/`Accept-Language` pair, and 200 to
+> `bin/fetch-body.py`, which sends our declared `User-Agent` alone. The script now
+> sends only that. The pair below was needed in September and is refused today.
+>
+> **Before that, the `search` command was refused by `robots.txt` and stopped.** The file
 > closes `/*?q` to `User-agent: *`, and the search loop fetched
 > `/tim-kiem-viec-lam-nhanh?q=…`. The adapter asked `verdict()` — *is this host
 > closed outright* — which answers **yes, sweep** for this host, and never asked
@@ -110,7 +125,13 @@ established**; the amounts — 8 to 15 million against Vietnamese salaries — a
 consistent with VND per month, which is an inference and is written here as
 one. The card carries the raw pair and `salary_stated`.
 
-## A bare request is refused and an ordinary browser is not
+## A bare request is refused and an ordinary browser is not — measured 2026-09-02, REVERSED on 2026-12-18
+
+**2026-12-18 (#2458):** the same advert, `…id3117672.html`, answered **403** to the
+script sending the pair below and **200** (497 689 B) to `bin/fetch-body.py`
+sending our declared `User-Agent` alone. The script now sends only that. What
+follows is the September measurement, kept as history.
+
 
 ```
 curl -A '<browser UA>' …/…id3054296.html                → 403
@@ -128,12 +149,26 @@ normal request normally.
 
 ## Reading
 
+Since 2026-12-18 (#2458):
+
+```
+GET /file/sitemap/sitemap-index.xml                       (vieclam24h.vn)
+GET /file/sitemap/daily/job-0.xml                         (cdn1.vieclam24h.vn)
+GET /file/sitemap/job/tintuyendung-N.xml  → 5 000 ad URLs each (cdn1)
+GET /<category>/<slug>c<c>p<p>id<id>.html
+    → props.initialState.api.jobDetailHiddenContact.data — 110 keys
+```
+
+`cdn1`'s own `robots.txt` answers 403: no rules read, `certain: False`, which
+the rule of 2026-09-13 (#283) treats as an absence of rules. The rules of
+`vieclam24h.vn` declare that index and leave the advert pages open.
+
+Before, and **no longer sent** (`Disallow: /*?q` to everyone):
+
 ```
 GET /tim-kiem-viec-lam-nhanh?q=<terms>&page=<n>
     → props.initialState.api.getJobList.data
       30 items a page, with `total_items` and `last`
-GET /<slug>id<id>.html
-    → props.initialState.api.jobDetailHiddenContact.data — 110 keys
 ```
 
 *ke toan* (accounting) returned **973 matches across 33 pages** of 30.
@@ -151,7 +186,7 @@ families** on a CDN host: `job`, `employer`, `blog`, and nine of search
 landing pages — `nganhnghe` (occupations), `tinhthanh` (provinces),
 `quanhuyen` (districts), `sub-occupation` ×6, `level-occupation`.
 
-**Only the job family is ads.** `job-0.xml` points at four files:
+**Only the job family is ads.** On 2026-12-18 `job-0.xml` pointed at three files, the first with 5 000 distinct ad URLs. On 2026-09-02 it pointed at four:
 
 ```
 tintuyendung-0..3.xml → 4 180 + 4 282 + 4 373 + 4 254 = 17 089 ad URLs
@@ -168,22 +203,24 @@ boards:
     enabled: true
     searches:
       - keyword: "kế toán"
-    pages: 2
+    limit: 30
+    max_ads: 300
     delay: 1.5
 ```
 
 | Key | Required | Notes |
 | :-- | :-- | :-- |
 | `enabled` | yes | False or absent → not scanned |
-| `searches` | no | `keyword` → `q=`. Without one the sweep is the unfiltered board |
-| `pages` | no | 30 ads a page; the payload states `last` |
-| `delay` | no | Seconds between pages, default 1.5 |
+| `searches` | no | `keyword`: kept if the advert's title holds it, filtered here and **never sent to the site** (#2458). Without one the sweep keeps every advert read |
+| `limit` | no | Adverts kept, default 30 |
+| `max_ads` | no | Advert pages read at most, default 300; one request each |
+| `delay` | no | Seconds between requests, default 1.5 |
 
 No credentials, no login, no browser.
 
 ## Zero-shaped answers
 
-**1. A 403 that is not a refusal** — send `Accept` and `Accept-Language`.
+**1. A 403** — on 2026-09-02 it went away with `Accept` and `Accept-Language`; on 2026-12-18 that pair was what got refused. The script sends our `User-Agent` alone and stops on a 403.
 
 **2. A salary pair present on every ad and empty on one in ninety.** Read the
 value.
