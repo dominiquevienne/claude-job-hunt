@@ -34,7 +34,7 @@ globalThis.Date = class extends RealDate {
   static now() { return RealDate.parse('2026-12-18T09:00:00Z'); }
   static parse(s) { return RealDate.parse(s); }
 };
-const specs = JSON.parse(process.argv[process.argv.length - 1]);
+const specs = JSON.parse(require("fs").readFileSync(0, "utf8"));
 const out = specs.map(sp => { globalThis.document = page(sp); return eval(SNIPPET); });
 console.log(JSON.stringify(out));
 """
@@ -52,8 +52,9 @@ class TheLFriiRecipeRunsAsWrittenOnTheCard(unittest.TestCase):
 
     def run_js(self, snippet, specs):
         src = "const SNIPPET = " + json.dumps(snippet) + ";\n" + STUB
-        r = subprocess.run(["node", "-e", src, json.dumps(specs)],
-                           capture_output=True, text=True, timeout=60)
+        # utf-8 both ways, through stdin: on Windows `text=True` alone decodes node's output as cp1252
+        r = subprocess.run(["node", "-e", src], input=json.dumps(specs), capture_output=True,
+                           text=True, encoding="utf-8", timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)
 
