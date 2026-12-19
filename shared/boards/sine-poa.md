@@ -1,12 +1,12 @@
-# Board measurement — Sine Municipal de Porto Alegre (`prefeitura.poa.br`, Porto Alegre, Brazil, #1833): the city's SINE posts publish each week's open vacancies as a PDF attached to a news item
+# Board adapter — Sine Municipal de Porto Alegre (`prefeitura.poa.br`, Porto Alegre, Brazil, #2483): the city's SINE posts publish each week's open vacancies as a PDF attached to a news item; `sinepoa.py` emits its rows while the week is open, the sum checked against the sheet's total
 
 <!-- verified: 2026-12-19 -->
 
 <!-- hosts: prefeitura.poa.br -->
-<!-- script: none -->
+<!-- script: sinepoa.py -->
 <!-- countries: BR -->
 <!-- terms-read: none-found · https://prefeitura.poa.br/smidh/noticias/sine-municipal-inicia-semana-com-cerca-de-11-mil-vagas-de-emprego · 2026-12-19 -->
-<!-- content: measured · the «Sine Municipal» tag page `/taxonomy/term/11489` (11:02:28Z) lists the weekly notices; the latest, «Sine Municipal inicia a semana com cerca de 1,1 mil vagas de emprego» (11:02:37Z), links two PDFs under `/sites/default/files/usu_doc/noticias/2026/12/11/`: `VAGAS 11_20 DEZ 2026.pdf` (11:02:45Z, 23 258 B, 3 pages, created 2026-12-11) and the same week's list for people with disabilities (not read). **84 rows, 1 064 posts read = 1 064 stated** on the sheet's last line; each row is an occupation and a count, nothing else; 0 e-mail, 0 telephone, 0 employer name · 2026-12-19 -->
+<!-- content: measured · the «Sine Municipal» tag page `/taxonomy/term/11489` (11:02:28Z) lists the weekly notices; the latest, «Sine Municipal inicia a semana com cerca de 1,1 mil vagas de emprego» (11:02:37Z), links two PDFs under `/sites/default/files/usu_doc/noticias/2026/12/11/`: `VAGAS 11_20 DEZ 2026.pdf` (11:02:45Z, 23 258 B, 3 pages, created 2026-12-11) and the same week's list for people with disabilities (not read). **84 rows, 1 064 posts read = 1 064 stated** on the sheet's last line; each row is an occupation and a count, nothing else; 0 e-mail, 0 telephone, 0 employer name. **Live run of `sinepoa.py jobs`, 11:16:16–11:16:24Z: 84 rows emitted, 1 064 posts read = 1 064 stated, 0 stray line, window 2026-12-11 to 2026-12-20** · 2026-12-19 -->
 <!-- witness: the sheet's own closing figure, 1 064, equal to the sum of its 84 rows · 2026-12-19 -->
 
 **Found for #1833**, which asked for the regional SINE lists that are public, read without a
@@ -39,7 +39,19 @@ notice page or the tag page. The only footer link goes to the city's IT company,
 - **Applying is in person or through the national tools.** The sheet carries no link per row;
   the worker goes to the Sine Municipal or uses Sine Fácil.
 
-**An adapter is possible and would be thin.** The tag page gives the latest notice, the
-notice gives the PDF, and the PDF gives occupation and count, checked against the closing
-figure. Whether that is worth a script is the pilot's call. No issue `adapter` is opened by
-this card.
+## The adapter, `sinepoa.py` (#2483)
+
+The pilote approved it on 2026-12-19: every board deserves an adapter, even a thin one.
+
+- **The chain:** tag page → the newest notices, in the page's order, at most four → the first
+  PDF whose name gives a week (the disabilities list and a fair's list are passed over) → the
+  rows. Three requests on 2026-12-19, plus one for a notice that linked no week.
+- **The check:** the rows' sum against the sheet's closing line. A difference, a line that
+  joins no row, or no closing line makes the run partial (exit 6).
+- **What is open:** a row is emitted while today in Porto Alegre (UTC−3) is not past the
+  window's last day; `open_by: weekly-sheet`, `window`, no `closes`. Past 7 days after the
+  window, the run is partial.
+- **What a record does NOT carry, said plainly:** `location`, `salary` and `employer` are null;
+  `url` is the sheet; `service` names the Sine Municipal, which handles the posts and is not the
+  place of work. A reader who wants the place must ask the Sine Municipal.
+- **Not read yet:** the same week's list for people with disabilities, a second step of #2483.
