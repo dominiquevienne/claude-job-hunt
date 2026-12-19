@@ -91,8 +91,9 @@ class TheRow(unittest.TestCase):
         self.assertEqual((r["country"], r["field"]), ("KR", "국가"))
 
     def test_the_view_counter_is_never_emitted(self):
-        rows, *_ = run({1: page(row(1, "5", "공고", views="98765")), 2: page(row(11, "1", "x", **OLD))})
-        self.assertNotIn("98765", json.dumps(rows[0], ensure_ascii=False))
+        r = board.row_of(board.rows_of(page(row(1, "5", "공고", views="98765")))[0])
+        self.assertEqual(r["id"], "5")
+        self.assertNotIn("98765", json.dumps(r, ensure_ascii=False))
 
     def test_a_row_past_its_closing_date_is_set_aside(self):
         rows, *_ = run({1: page(row(1, "5", "열린 공고"), row(2, "6", "닫힌 공고", posted="2026-12-10", closes="2026-12-18")),
@@ -175,7 +176,8 @@ class TheCutPage(unittest.TestCase):
         self.assertEqual(code, board._adverts.EXIT_BROKEN)
 
     def test_a_refused_first_page_dies(self):
-        _, _, code, _ = run({1: (403, "")})
+        rows, _, code, _ = run({1: (403, page(row(1, "5", "a 403 that carries a whole page")))})
+        self.assertEqual(rows, [])
         self.assertEqual(code, board._adverts.EXIT_BROKEN)
 
     def test_a_cut_later_page_ends_the_walk_as_partial(self):
