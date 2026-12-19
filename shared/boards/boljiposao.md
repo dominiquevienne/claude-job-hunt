@@ -5,6 +5,7 @@
 <!-- hosts: www.boljiposao.com, boljiposao.com -->
 <!-- script: none -->
 <!-- countries: BA -->
+<!-- terms-read: unreadable · https://www.boljiposao.com/ · 2026-12-19 -->
 <!-- content: indeterminate · **`https://www.boljiposao.com/` 200 ×2, 0 bytes (md5 d41d8cd98f00 — the empty string), `server: cloudflare`. `/robots.txt` 200, 1 248 B, the managed Content-Signals preamble and no directive — `_robots.allowed` → open, `certain: False`** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 **Found by the Bosnia and Herzegovina search of #1365 (a country never
@@ -29,3 +30,7 @@ stands; the host stays in the feasible denominator as «a measure to redo» unti
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page answered HTTP 200 with no body, and the tab showed an empty page. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+One attempt by `code-europe`, `hote-libre` first, never asked again. The root answered **200 with 0 bytes** (09:29:14Z), and in a tab with no challenge (09:40:05Z) the page is blank: no title, no text, no link. Not read is not forbidden, and nothing is declared closed.

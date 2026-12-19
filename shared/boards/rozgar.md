@@ -7,7 +7,7 @@
 <!-- countries: PK -->
 <!-- content: indeterminate · the sitemap holds 3 URLs, frozen since 2020, and the 327 kB homepage carries 0 `JobPosting` — no enumerable surface was found on 2 paths · 2026-09-05 -->
 <!-- witness: none found — nothing on the site states a total, and the sitemap counts pages rather than advertisements -->
-<!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: a mobile application with a web landing page — no list, no count, no advertisement reachable from the web (2026-09-14) · 2026-09-14 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire (14.09) — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: a mobile application with a web landing page — no list, no count, no advertisement reachable from the web (2026-09-14) · 2026-09-14 -->
 <!-- hosts-source: third brand of the house that operates `rozee.pk`, itself found through `mihnati.com`'s declaration · 2026-09-05 -->
 
 **Not disqualified. Not qualifiable.** The distinction matters and this card
