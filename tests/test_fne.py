@@ -145,6 +145,9 @@ class Fne(unittest.TestCase):
         for over in ({LIST: (503, "")}, {SITEMAP: (503, "")}):
             rc, rows, err, _ = self._run(m, self._site([1], **over))
             self.assertEqual(rc, m.EXIT_BROKEN, over)
+        # a stated zero must not hide a sitemap that failed: only the sitemap's own check can say so
+        rc, rows, err, _ = self._run(m, self._site([], count=0, **{SITEMAP: (503, "")}))
+        self.assertEqual(rc, m.EXIT_BROKEN)
 
     def test_an_empty_sitemap_with_offers_stated_is_broken_and_a_stated_zero_is_not(self):
         m = self._m()
