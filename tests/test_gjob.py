@@ -105,6 +105,9 @@ class Gjob(unittest.TestCase):
         self.assertEqual(recs[0]["teaser"], "Ring [telephone withheld] eller skriv [e-mail withheld]")
         self.assertEqual(recs[0].get("contacts_withheld"), True)
         self.assertNotIn("34 12 34", out)
+        _, out, recs, _, _ = self._run(m, {API: answer([vac(1, title="Læge søges, kontakt chef@x.example")])})
+        self.assertEqual(recs[0]["title"], "Læge søges, kontakt [e-mail withheld]")
+        self.assertNotIn("chef@x.example", out)
 
     def test_a_duplicate_id_or_an_unreadable_row_is_partial(self):
         m = self._m()
