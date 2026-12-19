@@ -119,9 +119,9 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
         for more in (excluded, outside):
             with self.subTest(more):
                 self.assertIsNone(complaint("new.md", card(script="none", more=more), set()))
-                self.assertIn("no `terms-read:`", complaint("new.md", card(more=more), set()))          # a script still owes it
+                self.assertIn("no `terms-read:`", complaint("new.md", card(more=more), set()) or "")    # a script still owes it
         prose = "\nThe owner once wrote « sort du faisable » about a neighbour.\n<!-- content: measured · out-of-domain later · 2026-12-19 -->\n"
-        self.assertIn("no `terms-read:`", complaint("new.md", card(script="none", more=prose), set()))  # prose is no declaration
+        self.assertIn("no `terms-read:`", complaint("new.md", card(script="none", more=prose), set()) or "")  # prose is no declaration
 
     def test_each_result_is_accepted_and_another_shape_is_not(self):
         for r in RESULTS:
