@@ -5,6 +5,7 @@
 <!-- hosts: jobsnassaubahamas.com -->
 <!-- script: none -->
 <!-- countries: BS -->
+<!-- terms-read: unreadable · https://jobsnassaubahamas.com/terms/ · 2026-12-19 -->
 <!-- route: none · WRITTEN refusal in the `*` group on the very objects an adapter needs — `/jobs/`, `/jobs/page/2/`, `/job/<slug>/`, `/job-tag/` and `/employer/` each return `allowed=False` from the EXECUTED guard with its deciding rule NAMED (`state: read`, `certain: True`, rules 475 B, md5 aeb5c8f791543c4ec29908f96fd9e8b0, read 2026-11-10 08:52:50Z, one token `claude-user`); borne 1, so closed to every route, the browser included. `/` is permitted and carries no ad, so the paths the letter permits that would serve the SAME resource — `/wp-json/`, `/job-sitemap.xml`, `/?s=…&post_type=job` — are refused by INTENTION and were NOT retrieved. Reversible the day the file changes, or on the owner's own `override_robots` (#403), which is his to pose and never ours · 2026-11-10 -->
 <!-- content: measured · **on 2026-11-10 the origin ANSWERS again — the 522 of 16.09 and 23.09 is over — and the rules are READ: HTTP 200, 475 B, md5 aeb5c8f791543c4ec29908f96fd9e8b0, one `*` group with eighteen `Disallow` lines and a trailing `Allow: /`.** The eighteen name `/category/ /tag/ /job/ /job-tag/ /jobs/ /employer/ /employer-category/ /employer-location/ /employers/ /candidate/ /candidate-category/ /candidate-location/ /candidate-tag/ /candidates/ /product-category/ /product-tag/ /attribute-name/ /brand/`, so the ad path AND the listing path are both refused in writing and there is nothing left to retrieve. `Host:` and `Sitemap:` are ABSENT — read on the bytes and confirmed by `sitemaps_for()` and `ignored_for()`, both empty, never inferred from `group_for()`, which drops those two directives. No `Crawl-delay`, so the cadence would be ours; two requests were spent on this host today, the pilot's control and this guard. **NOT established: whether the refusal is NEW. The 13.09 body was never kept, so there is no earlier rules file to compare, and the 522 of 16–23.09 made the file unreadable — absence of rules, `certain: False`, #283.** · 2026-11-10 -->
 <!-- witness: none — nothing of the board was read by any route and no count is claimed; the only figures here are the rules file's own (475 B, eighteen `Disallow`, md5 aeb5c8f791543c4ec29908f96fd9e8b0) -->
@@ -112,3 +113,7 @@ control finally makes possible.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page links «Terms and Conditions and Privacy Policy» at `/terms/`, which answered HTTP 404 with no body. Not read is not forbidden.
+
+## Terms of use
+
+*Read 2026-12-19 for #2273.* The root (HTTP 200, 2026-12-19 09:28:32Z) links «Terms and Conditions and Privacy Policy» at `/terms/`. `bin/fetch-body.py` on it got **HTTP 404**, 0 B (09:28:46Z). The terms exist by the site's own link and did not answer. This card ships no script, and its `route: none` (a written refusal of the job paths) stands either way.

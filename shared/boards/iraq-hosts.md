@@ -236,3 +236,7 @@ bias this census exists to remove.*
 Guards taken on the exact path, in a turn of its own, before every fetch.
 Twenty-one fetches in all, each through `bin/fetch-body.py` with provenance
 written beside the body. No host was composed.
+
+## Terms of use
+
+*Note of 2026-12-19 (#2273):* this is a grouped card: 19 hosts and as many publishers, so one `terms-read:` line cannot speak for them. It stays in `tests/terms-backlog.txt`, and it is to be split as soon as one of its hosts gets an adapter. That host's card then reads its own terms first (pilote, 2026-12-19: a grouped line is filed whole or not at all).

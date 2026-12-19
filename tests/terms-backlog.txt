@@ -3,7 +3,6 @@
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
 bdjobs.md
 bulldogjob.md
-calisma-gov-ct-tr.md
 computrabajo.md
 directoresparachile.md
 hh.md
@@ -11,10 +10,7 @@ infoempleo.md
 iraq-hosts.md
 ish-mehnat-uz.md
 jobmada.md
-jobsnassaubahamas.md
-jobsstvincent.md
 jobwebrwanda.md
-jora-au.md
 jumush-kg.md
 karirhub.md
 kor-tj.md
@@ -23,13 +19,9 @@ mabumbe.md
 mustakbil.md
 myanmarjob-gov.md
 paperpk.md
-persmind.md
 philjobnet.md
-puna-gov-al.md
 raadsojobs.md
 sajjil.md
-servicios-regionales-es-2.md
-skywalker-gr.md
 smartjob-th.md
 svgjobsonline.md
 taasuka.md
@@ -40,7 +32,6 @@ tuempleo-gt.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 werkzoeken.md
-workforce-australia.md
 worknet-ge.md
 worknet-kr.md
 yep-gm.md
