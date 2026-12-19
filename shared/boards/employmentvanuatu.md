@@ -5,6 +5,7 @@
 <!-- hosts: employmentvanuatu.gov.vu -->
 <!-- script: none -->
 <!-- countries: VU -->
+<!-- terms-read: unreadable · https://employmentvanuatu.gov.vu/ · 2026-12-19 -->
 <!-- content: indeterminate · **`https://employmentvanuatu.gov.vu/`: `URLError: timed out` on two reads at 20 s (09:09 UTC); no rules read (`certain: False`). A search showed Port Vila listings on its front (office administrator, financial controller) and its own «About the site»** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 <!-- route: none -->
@@ -24,3 +25,7 @@ transport fails. Its `adapter` ticket is labelled `blocked`.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+One attempt by `code-europe`, `hote-libre` first, never asked again. The rules file timed out (an absence of rules, #283), then the root gave no answer, asked twice (timed out), 09:43:21Z. Not read is not forbidden, and nothing is declared closed.

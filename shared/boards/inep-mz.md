@@ -5,6 +5,7 @@
 <!-- hosts: emprego.inep.gov.mz, inep.gov.mz -->
 <!-- script: none -->
 <!-- countries: MZ -->
+<!-- terms-read: unreadable · https://emprego.inep.gov.mz/ · 2026-12-19 -->
 <!-- content: indeterminate · **3 reads, 0 answers: `emprego.inep.gov.mz` `/robots.txt` and `/public/vagas` fail `CERTIFICATE_VERIFY_FAILED` (self-signed, `CN=TRAEFIK DEFAULT CERT`, since 2026-11-19), `inep.gov.mz/` timed out** — 2026-12-09 09:44–09:47Z; rules unread (`certain: False`, #283). Not closed; re-read 2026-12-16 · 2026-12-09 -->
 <!-- witness: none read · 2026-12-09 -->
 
@@ -29,3 +30,7 @@ The Mozambique page did not name it.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the certificate failed to verify, and the tab showed the browser's privacy error; it was not bypassed. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+One attempt by `code-europe`, `hote-libre` first, never asked again. The root presents a **self-signed certificate** (`CERTIFICATE_VERIFY_FAILED`), 09:44:05Z. A certificate error is not passed over. Not read is not forbidden, and nothing is declared closed.

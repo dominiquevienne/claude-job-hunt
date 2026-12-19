@@ -5,6 +5,7 @@
 <!-- hosts: find-ish.gov.kg -->
 <!-- script: none -->
 <!-- countries: KG -->
+<!-- terms-read: unreadable · https://find-ish.gov.kg/ · 2026-12-19 -->
 <!-- content: indeterminate · **a real browser tab opened `https://find-ish.gov.kg/` on 2026-12-09 at 06:09:30 UTC: HTTP 403, 363 B transferred, the page reads «Forbidden» and a «Transaction ID» — the browser verifies the chain (it fetches the missing intermediate) and is refused all the same, one load, no retry** — so adding the intermediate to our client would reach the same refusal; nothing of the board was seen; whether the refusal targets clients or everyone is not measured (bound 0: one tab, no second client to compare) · 2026-12-09 -->
 <!-- content: indeterminate · **1 host: `find-ish.gov.kg` — `/robots.txt` and `/` both fail certificate verification («unable to get local issuer certificate»), one attempt each, 2026-12-09 03:52 UTC; `openssl s_client` shows a chain of 1: `CN=find-ish.gov.kg`, issued by «Sectigo Public Server Authentication CA DV R36», the intermediate not sent** — no page read, no count · 2026-12-09 -->
 <!-- witness: none — nothing read past the handshake · 2026-12-09 -->
@@ -29,3 +30,7 @@ state portal, `jumush-kg.md`, closed its connection again on 2026-12-09 03:51 UT
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the certificate check failed for our client, and the tab showed «Forbidden». Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+One attempt by `code-europe`, `hote-libre` first, never asked again. The root's certificate could not be verified (`unable to get local issuer certificate`), 09:43:40Z. A certificate error is not passed over. Not read is not forbidden, and nothing is declared closed.
