@@ -2,8 +2,6 @@
 # Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
 aneti.md
-anpej-sn.md
-barbadosjobregister.md
 bdjobs.md
 belize-employment-services.md
 boljiposao.md
@@ -12,19 +10,14 @@ bulldogjob.md
 calisma-gov-ct-tr.md
 cleaneye-job.md
 computrabajo.md
-deloglasnik.md
 directoresparachile.md
 e-work-am.md
 ejob-mn.md
 empleate-ve.md
-empleo-gob-mx.md
-empleospublicos-cl.md
 employmentvanuatu.md
 esocial-az.md
 find-ish-kg.md
 gowork-pl.md
-grafton-cz.md
-grafton-sk.md
 hh.md
 hirefromsyria.md
 inep-mz.md
@@ -32,7 +25,6 @@ infoempleo.md
 iraq-hosts.md
 ish-mehnat-uz.md
 jadarat.md
-jobline.md
 joblist-md.md
 jobmada.md
 jobsantigua.md

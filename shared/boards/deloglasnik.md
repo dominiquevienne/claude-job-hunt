@@ -5,6 +5,7 @@
 <!-- hosts: deloglasnik.si -->
 <!-- script: none -->
 <!-- countries: SI -->
+<!-- terms-read: none-found · https://deloglasnik.si/ · 2026-12-19 -->
 <!-- content: measured · **`https://deloglasnik.si/` 200 ×2 (4 449 B, md5 687464efd1fa identical), served from Amazon S3, titled «Prosta delovna mesta, zaposlitev in karierni nasveti | Deloglasnik» and carrying only the operator's notice: «po skrbnem premisleku smo sprejeli odločitev, da s 31. marcem 2025 prenehamo z delovanjem Deloglasnika v Sloveniji», followed by Alma Career's boards elsewhere (MojPosao.hr, vrabotuvanje.com, MojPosao.ba, Prace.cz, Profesia.sk, CVonline.lt, CV.ee, CV.lv, Jobly.fi)** · 2026-12-07 -->
 <!-- witness: the operator's own notice at the root · 2026-12-07 -->
 <!-- route: none · non faisable — l'exploitant déclare lui-même sa plateforme fermée (classe validée par le propriétaire le 06.10.2026) · 2026-12-07 -->
@@ -20,3 +21,7 @@ GET https://deloglasnik.si/   200 ×2 — the operator's closure notice
 ```
 
 Not «closed» by us: closed by its operator, in writing, on its own root.
+
+## Terms of use
+
+*Read 2026-12-19 for #2273.* `bin/fetch-body.py` on the root (HTTP 200, 4 449 B, 2026-12-19 09:01Z): the page links no terms, only the operator's other sites. **The page is the operator's own closure notice, read again on 2026-12-19:** «po skrbnem premisleku smo sprejeli odločitev, da s 31. marcem 2025 prenehamo z delovanjem Deloglasnika v Sloveniji» (after careful consideration, we decided to stop operating Deloglasnik in Slovenia on 31 March 2025). The `route: none` line above records it under the class the owner validated on 06.10 (an operator that declares its own platform closed).
