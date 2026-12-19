@@ -26,12 +26,21 @@ def backlog():
         return [ln.strip() for ln in fh if ln.strip() and not ln.startswith("#")]
 
 
+def not_owed(text):
+    """A card with no script that is closed in writing owes no reading: the owner's exclusion
+    (`route: none · … sort du faisable …`) or a site outside the domain (`content: out-of-domain`) (#2273, 2026-12-19)."""
+    d = _cards.declarations(text)
+    if _cards.card_script(text):
+        return False
+    return "sort du faisable" in d.get("route", "") or d.get("content", "").startswith("out-of-domain")
+
+
 def complaint(name, text, excused):
     """What is wrong with one card, or None."""
     d = _cards.declarations(text)
     said = d.get("terms-read")
     if said is None:
-        return None if name in excused else (
+        return None if name in excused or not_owed(text) else (
             f"{name}: no `terms-read:` line. Read the publisher's terms before its list, and say what they hold "
             f"(shared/reading-terms.md, «Read them first»).")
     m = LINE.fullmatch(said)
@@ -102,6 +111,17 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
         self.assertIn("no `terms-read:`", complaint("new.md", card(), {"old.md"}))
         self.assertIn("no `terms-read:`", complaint("new.md", card(script="none"), {"old.md"}))       # a measured card owes it too
         self.assertIsNone(complaint("old.md", card(), {"old.md"}))
+
+    def test_a_card_closed_in_writing_owes_no_reading_unless_it_ships_a_script(self):
+        """The 20 cards that left the backlog on 2026-12-19: 15 excluded by the owner, 5 outside the domain."""
+        excluded = "<!-- route: none · non faisable — « sort du faisable », décision du propriétaire -->\n"
+        outside = "<!-- content: out-of-domain · a shop, not a board · 2026-12-19 -->\n"
+        for more in (excluded, outside):
+            with self.subTest(more):
+                self.assertIsNone(complaint("new.md", card(script="none", more=more), set()))
+                self.assertIn("no `terms-read:`", complaint("new.md", card(more=more), set()))          # a script still owes it
+        prose = "\nThe owner once wrote « sort du faisable » about a neighbour.\n<!-- content: measured · out-of-domain later · 2026-12-19 -->\n"
+        self.assertIn("no `terms-read:`", complaint("new.md", card(script="none", more=prose), set()))  # prose is no declaration
 
     def test_each_result_is_accepted_and_another_shape_is_not(self):
         for r in RESULTS:

@@ -5,6 +5,7 @@
 <!-- hosts: www.cv.lv, cv.lv -->
 <!-- script: none -->
 <!-- countries: LV -->
+<!-- terms-read: personal-use · https://hr.cv.lv/darba-mekletajs · 2026-12-19 -->
 <!-- content: measured · **2 286 advertisements stated by the site** — «Rādīt 2286 rezultātus» on `/lv/search`, and the same stack's API from the tab: `/api/v1/vacancy-search-service/search?limit=1&offset=0` → `total 2276`, `…&showHidden=true` → `total 2286` — the UI's figure is the `showHidden` one, exactly as on `cv.ee`; read from a connected browser tab; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own `total` in its search API, read twice with and without `showHidden` from the tab, and the UI's «Rādīt 2286 rezultātus» matching the second — three figures, two questions, all stated · 2026-09-13 -->
 <!-- route: browser · 2286 · 2026-09-13 -->
@@ -84,3 +85,7 @@ hidden)»** → close.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the footer links «Lietošanas noteikumi» (<https://www.cv.lv/lv/terms>), but that page holds only the site's menus, without a browser and in a tab alike. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+`https://www.cv.lv/lv/terms` (the address the card cited) serves the terms in an iframe; its `src` was read in a tab (no challenge), then fetched by `bin/fetch-body.py` (HTTP 200, 08:36:56Z). The part for jobseekers who are not registered or not signed in, point 1.2: «Jūs varat izmantot datus, kas ietverti Datubāzē, lai sazinātos ar darba devējiem […] lai pieteiktos uz noteiktu darbavietu. Jūs nedrīkstat veikt Datubāzes izrakstus vai kopijas, vai izmantot to citiem mērķiem.» — the data may be used to contact employers and apply; no extracts or copies of the database, no other purpose. **Nothing names robots, scraping or automated means**, nothing about AI, no sum. The registered jobseekers' part, point 2.5, says the same and adds «izņemot Pakalpojumu izmantošanu».
