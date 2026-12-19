@@ -1103,6 +1103,7 @@ board being covered and a card naming it.
 | SmartJob.az (Azerbaijan) | `smartjob-az.md` | **`smartjobaz.py` (#2288, 2026-12-10): 801 adverts in the sitemap, the 100 changed last opened by default, 60 of 60 emitted in the run made.** |
 | Busy.az (Azerbaijan) | `busy-az.md` | **Measured 2026-12-10: A general board — 1 432 adverts stated; its terms refuse automated collection; ticket adapter #2293.** |
 | Oson Ish, osonish.uz (Uzbekistan) | `osonish.md` | **Adapter `osonish.py` SHIPPED 2026-12-08 (#1823): the public employment service's national list and the 14 region lists its server renders — 296 distinct rows against the 14 957 the pages state, a declared sample (`/api/` is refused in writing)**; no advert page, no CV | — |
+| Argos, civil-service vacancies (Uzbekistan) | `argos-uz.md` | **Measured 2026-12-19, nothing read: `robots.txt` timed out.** | — |
 | ish.mehnat.uz (Uzbekistan) | `ish-mehnat-uz.md` | **Measured 2026-12-08 (#1824): the ministry's older portal — rules and root time out to our client; indeterminate, to be remeasured** (its current platform is Oson Ish, `osonish.md`) | — |
 | Ish-bor.uz (Uzbekistan) | `ish-bor.md` | **`ishbor.py` (#2285, 2026-12-10): 2 766 adverts stated, the newest 3 pages by default, 34 of 36 emitted in the run made; no employer, the name is the account's.** |
 | OLX.uz, работа (Uzbekistan) | `olx-uz.md` | **Measured 2026-12-10: The jobs of a classifieds site — 52 adverts a page, 25 pages; its terms refuse automated access, whatever the purpose; ticket adapter #2300.** |
