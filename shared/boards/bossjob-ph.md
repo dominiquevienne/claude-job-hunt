@@ -75,7 +75,7 @@ the recent adverts: it reads what the site puts first.
 2. Read each `a.card-ux-r2[href^="/en-us/job/"]`. The ledger key is `bossjob-ph:<id>`, the digits ending the address. The card's
    text gives the fields above; `employer` is the card's own.
 3. **More: `?page=N` as the page writes it, three pages at most**, 30 cards. A page that adds no new id ends the sweep.
-4. `checked_run.py browser bossjob-ph --listed <cards read> --title … --url …`. The run is declared **«sample N, the site's selection,
+4. `checked_run.py browser bossjob-ph --listed <cards read> --title <first card's title> --url <its address> --list-only` (#2472): the contract is held on the first card, since no advert page is read, and the run says so. The run is declared **«sample N, the site's selection,
    sorted by relevance»**, never the board.
 
 **Never:** an advert page, including the pane's «Full page» link (on 2026-12-09 each fired `/bossjob-api-server/jobs/<id>/view`, a view counter we would
