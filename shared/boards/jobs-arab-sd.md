@@ -42,3 +42,6 @@ run says **«0 open today» with the newest date**: the dormant case, as at Kari
 never emitted** (#75). No advert page is opened. Only `/sd/` is exercised; the site's other
 `/<cc>/` sections are not declared.
 
+**2026-12-19 (#2504), two changes to this section's reading.**
+- **The age the list writes is now read.** The list writes its freshest cards as «منذ 5 أيام» («5 days ago»), not as a day. Until then, those cards were counted as undated and never emitted: the newest adverts were the ones lost. A run of 14:36:10Z: 17 cards on page 1, the list states 30, 4 emitted, 13 marked `job--notvalid`, 0 undated, newest 2026-12-14.
+- **`/page/2/` answers 403 from Cloudflare** (13:36:05Z and 14:36Z), read on 2026-12-09. The run names it and exits 6.
