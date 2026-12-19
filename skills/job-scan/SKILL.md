@@ -274,7 +274,10 @@ this skill owns the scoring, the ledger and the reporting.
   ```
 
   `<card>` is the slug of `shared/boards/<card>.md`. Only the body's LENGTH is
-  passed, never its text. It logs the sweep as `<card>.browser` in the same
+  passed, never its text. **A card whose recipe never opens an advert page**
+  (108.jobs and Bossjob count views) says so: its step passes `--list-only`
+  instead of `--text-chars`, and the first CARD's title and address are checked
+  (#2472). It logs the sweep as `<card>.browser` in the same
   `runs.jsonl`, exits 0 only when the contract held, and on any class writes
   the `board-request` report and prints its `REPORT` line, exactly as a
   script run does. LinkedIn's health check (`shared/boards/linkedin.md`) runs
