@@ -68,6 +68,7 @@ class TheAge(unittest.TestCase):
 
     def test_an_unknown_age_stays_undated_and_is_counted(self):
         self.assertIsNone(board.ago("قليل", TODAY))
+        self.assertIsNone(board.ago("5 قرون", TODAY), "a number with an unknown unit is no date")
         code, rows, err, _ = run({B + board.SECTIONS["ye"][1]: card(1, when=ago("قليل")) + card(2)}, "ye")
         self.assertEqual([r["id"] for r in rows], ["2"])
         self.assertIn("1 undated", err)
