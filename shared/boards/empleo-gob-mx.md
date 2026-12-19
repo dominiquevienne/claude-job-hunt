@@ -5,6 +5,7 @@
 <!-- hosts: www.empleo.gob.mx -->
 <!-- script: none -->
 <!-- countries: MX -->
+<!-- terms-read: personal-use · https://www.empleo.gob.mx/politicas · 2026-12-19 -->
 <!-- route: browser · 150 · 2026-12-09 -->
 <!-- content: measured · **«Ofertas de empleo actuales 62,638» on `/PortalDigital`; a declared tab sample of 150 = 3 entities × 50 cards (Ciudad de México 1,521, Jalisco 716, Nuevo León 241 «empleos»), read by the site's own clicks in 8 actions, 2026-12-09, tab closed before 20:05:54 UTC; the page's own candidate search is never read** · 2026-12-09 -->
 <!-- content: indeterminate · **served, but empty without its scripts: `/PortalDigital` 200, 10 663 B, md5 725c13ab8aab (19:52:04Z), «Portal del Empleo», an Angular shell with no offer in the HTML. `robots.txt` answers the same 200 HTML shell, so no rules were read (an absence of rules, `certain: False`). The site's own bundle (`main-es2015.567219167c3b4d1395de.js`, 200, 12 759 643 B, 19:52:29Z, read once, read-only) sets `urlService: "/api"` and searches with `this.http.post` on `/api/Login/busquedaSinSesion` and `/api/Login/busqueda/empleos`, detail on `/api/Login/detalleOfertaEmpleo`. Two interceptors: Angular's XSRF one (a cookie token copied into a header on every relative POST) and a JWT one (`Authorization` once signed in). **Never called by us; token class — to the pilot before any route**** · 2026-12-09 -->
@@ -78,3 +79,7 @@ challenge appeared. Nothing was de-duplicated, and no advert was opened.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the footer links «Políticas y condiciones» (<https://www.empleo.gob.mx/politicas>), but that page answered «403 Forbidden» in a tab. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+Linked from the portal as «Políticas y condiciones». `bin/fetch-body.py` got HTTP 403 (179 B), so it was read in a tab (no challenge) on 2026-12-19: «La copia, descarga y/o impresión de información y/o material incluido en el sitio, que no esté expresamente permitida por el Portal del Empleo, es exclusiva para uso personal y no comercial del usuario». **Nothing names robots, scraping or automated means**, nothing about AI, no sum.

@@ -7,7 +7,7 @@
 <!-- countries: BB -->
 <!-- content: measured · **403 «Request is Blocked by Firewall», 30 bytes, to a real browser as well** — the tab on `/` and `fetch('/')` from it, 16:26 UTC, the same body the declared client got (15:29 UTC, twice); a refusal rendered to everyone from here is not a client filter (borne 0) — whether it is a geography filter is not established; nothing of the register was read · 2026-09-13 -->
 <!-- witness: none — nothing served to any client from this machine; the 30-byte firewall page is the only body, from the declared client and from a browser tab · 2026-09-13 -->
-<!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: the firewall refuses everyone from here — «Request is Blocked by Firewall» to the declared client and to a real browser on 2026-09-13 and 2026-09-14, the apex a certificate error · 2026-09-14 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire (14.09) — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: the firewall refuses everyone from here — «Request is Blocked by Firewall» to the declared client and to a real browser on 2026-09-13 and 2026-09-14, the apex a certificate error · 2026-09-14 -->
 **The register the Ministry of Labour's site points to as its «Online Job
 Centre» (`labour-gov-bb.md`), and the only board of its country in this
 repository.** *A measurement and not an adapter, and a short one, because
