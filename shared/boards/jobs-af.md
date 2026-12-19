@@ -1,14 +1,15 @@
 # Board adapter — Jobs.af (Afghanistan): refused to our client, and its own API states the count
 
-<!-- verified: 2026-09-12 -->
+<!-- verified: 2026-12-19 -->
 
 <!-- hosts: jobs.af, api.jobs.af -->
 <!-- script: none -->
 <!-- countries: AF -->
 <!-- terms-read: no-clause · https://jobs.af/terms · 2026-12-13 -->
+<!-- content: measured · **remeasured 2026-12-19 by `code` (2 requests): the 25-byte 403 has lifted — `https://jobs.af/` 200, 345 804 B (16:55:19Z) — but `robots.txt` (661 B, 16:55:15Z) now carries, under `*`, `Disallow: /jobs` beside `/companies`, `/talents`, `/rfps`, `/scholarships` and the account paths.** The pilot's ruling (2026-12-19): the intent of that `Disallow` is honoured, so the same jobs are not read from `api.jobs.af` either; its `robots.txt` was not read. No HTTP route, and no Q60 replay · 2026-12-19 -->
 <!-- content: measured · 292 distinct advertisement ids read through the page's own API from a browser tab (3 pages of 100: 100 + 100 + 92), **and `meta.totalItems` states 292, the UI repeats `Active Jobs (292)` — equal**; the browser route, walked end to end · 2026-09-12 -->
 <!-- witness: the site's own `meta.totalItems` and the UI counter, read in the same minute as the walk and printed beside the distinct count («292 emitted, site states 292 — equal»); 242 on 2026-09-08 by the same two anchors — the board moves within the day · 2026-09-12 -->
-<!-- route: browser · 292 · 2026-09-12 -->
+<!-- route: none · the intent of `Disallow: /jobs` in `jobs.af/robots.txt`, read 2026-12-19, honoured by the pilot's decision of 2026-12-19 for the API host too — a rule read, not a host declared closed · 2026-12-19 -->
 
 **No `host-forms:` is declared, because no script ships to reach a form** —
 the same reason `kariera-mk.md` gives. *Both hosts are named in `hosts:`

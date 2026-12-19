@@ -1,14 +1,15 @@
 # Board adapter — Kariera.mk (North Macedonia): refused to our client, open to a browser
 
-<!-- verified: 2026-09-12 -->
+<!-- verified: 2026-12-19 -->
 
 <!-- hosts: kariera.mk -->
 <!-- script: none -->
 <!-- countries: MK -->
 <!-- terms-read: no-clause · https://kariera.mk/footer/9958/uslovi-za-koristenje · 2026-12-13 -->
+<!-- content: measured · **remeasured 2026-12-19 by `code` (2 requests): the 25-byte 403 has lifted — `https://kariera.mk/` 200, 85 129 B (16:55:27Z) — but `robots.txt` (10 576 B, 16:55:23Z) refuses `/APICalls.aspx` (and `/apicalls.aspx`) in all three of its groups, the one naming `Claude-User` and `ClaudeBot` included.** The «Вчитај уште огласи» feed is a POST to `/APICalls.aspx/JobsLazy`: a `Disallow` we have read, so it binds every route, the tab included. No Q60 replay · 2026-12-19 -->
 <!-- content: measured · **291 cards** in the exhausted front-page feed from a connected browser tab (268 «активен до» + 23 «плата од», a clean partition, 197 with an employer grouping) — 282 on 2026-09-08 by the same instrument; the site states no total, and the 391 floor (53 employer pages) is the 8th's · 2026-09-12 -->
 <!-- witness: at least 391 live advertisements, counted through the company pages rather than the feed; the archive is a different question — `sitemap.xml` holds 17 604 `/job/` URLs -->
-<!-- route: browser · 291 · 2026-09-12 -->
+<!-- route: browser · 27 · 2026-12-19 -->
 
 **The apex is the only form measured.** `www.kariera.mk` serves the apex's
 rules and the guard reports it as such; this card claims nothing about that

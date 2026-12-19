@@ -1,11 +1,12 @@
 # Board measurement — nea.gov.kh (Cambodia): rules open to us, the vendor default at the door, a browser served — the only host of its country
 
-<!-- verified: 2026-09-12 -->
+<!-- verified: 2026-12-19 -->
 
 <!-- hosts: nea.gov.kh, www.nea.gov.kh -->
 <!-- script: none -->
 <!-- countries: KH -->
 <!-- terms-read: no-clause · https://www.nea.gov.kh/common/termsOfUse.do · 2026-12-19 -->
+<!-- content: measured · **remeasured 2026-12-19 by `code` (2 requests): the 25-byte 403 has lifted — `https://www.nea.gov.kh/` 200, 1 748 B (16:55:43Z), a script redirect to `/index.do` with Cloudflare's passive beacon and no challenge; `robots.txt` 200, 2 676 B (16:55:39Z), Cloudflare's managed template: `*` open, `ClaudeBot` refused by name, `Claude-User` under `*`.** The list is the page's search FORM (`POST /vacancy/dtlSearch.do`, server-rendered HTML), not an XHR: a form is never submitted (the gpc-ps rule), so no Q60 replay (pilot, 2026-12-19) · 2026-12-19 -->
 <!-- content: measured · **100 vacancies** on `/vacancy/popularVacancy.do` from a connected browser tab (100 distinct 32-hex `condSeq` ids, no pager — a round number, a cap as much as a count; their headcount sums to 8 053), while the site's own vacancy search answered «ទាំងអស់ : 0» and an in-page «page not found» to a blank query; the site states «90,639» as *workers to be recruited*, a headcount aggregate and not a vacancy count · 2026-09-12 -->
 <!-- witness: the site's «ចំនួនកម្លាំងពលកម្មត្រូវជ្រើសរើស : 90,639» — a headcount figure on every page, not comparable to the 100 rows (which sum to 8 053 heads); the search that would state a vacancy total is broken on the day, so no page states one · 2026-09-12 -->
 <!-- route: browser · 100 · 2026-09-12 -->
