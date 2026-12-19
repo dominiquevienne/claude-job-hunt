@@ -152,6 +152,7 @@ class BdJobsLive(unittest.TestCase):
 
     def test_the_default_cap(self):
         m = self._m()
+        self.assertEqual(m.MAX_ADS, 60, "the card announces 60 pages of about 1 MB: change both together")
         rows = [(f"s{i}", "2026-12-10T00:00:00Z") for i in range(m.MAX_ADS + 3)]
         pages = {SITEMAP: (200, sitemap(rows))}
         pages.update({AD + s: (200, advert(ident=s)) for s, _ in rows})
