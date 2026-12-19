@@ -111,6 +111,9 @@ def cards(page):
 
 def cmd_list(a, get=None, today=None):
     get, today = get or READER.get, today or datetime.date.today()
+    if _adverts.empty_queries(a.query):
+        READER.die(f"--query {_adverts.empty_queries(a.query)[0]!r} keeps no letter or digit: it would match nothing, "
+                   f"so nothing is read (#2481).")
     code, page = get(SEARCH)
     found = cards(page) if code == 200 else []
     if not found:
