@@ -1,11 +1,12 @@
 # Board adapter — NodeFlair (Singapore): reopened by the 2026-09-07 doctrine, and the transport refuses the client with a static 403 — and served to a browser
 
-<!-- verified: 2026-09-13 -->
+<!-- verified: 2026-12-19 -->
 
 <!-- hosts: www.nodeflair.com, nodeflair.com -->
 <!-- script: none -->
 <!-- countries: SG -->
 <!-- terms-read: unreadable · https://www.nodeflair.com/ · 2026-12-11 -->
+<!-- content: measured · **remeasured 2026-12-19 by `code` (2 requests): still refused — `https://www.nodeflair.com/` 403, 5 488 B, `server: cloudflare` (16:55:34Z), no longer the 25-byte static body; `robots.txt` 200, 2 676 B (16:55:31Z), Cloudflare's managed template (`*` open, `ClaudeBot` refused by name).** Not a Q60 candidate: our client is refused at the door · 2026-12-19 -->
 <!-- content: measured · **«10,000+ jobs» stated by the page and `total_listings_count: 10000` by its own API** (`/api/v2/jobs?page=1` from the tab — 12 listings a page with `job_path`, `position`, `title`, `salary_min/max`, `currency`, `remuneration_frequency`, `tech_stacks`): a cap, not a count — the site says «10,000+» and the API says exactly 10 000; an aggregator over Asian job sites and career pages, Singapore first; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own `total_listings_count` beside its own «10,000+» — the two agree that the figure is a ceiling; no page states the count above it · 2026-09-13 -->
 <!-- route: browser · 10000 · 2026-09-13 -->
