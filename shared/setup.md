@@ -1465,6 +1465,7 @@ address and its date are on the card):
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
 | `mps-gov-bb.md` | Restrictions: data mining, harvesting, extracting |
+| `bdjobslive.md` | § 2, Prohibited uses |
 | `infojobs-br.md` | candidates' legal notice: «Robot/Crawler» |
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
