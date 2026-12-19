@@ -129,6 +129,12 @@ class TheRow(unittest.TestCase):
         self.assertEqual([r["id"] for r in rows], ["5"])
 
 
+    def test_an_empty_query_dies_before_any_request(self):
+        rows, asked, code, note = run({1: page(row(1, "5", "a"))}, query=["·"])
+        self.assertEqual((rows, asked, code), ([], [], board._adverts.EXIT_BROKEN))
+        self.assertIn("keeps no letter or digit", note)
+
+
 class TheWalk(unittest.TestCase):
     def test_pages_are_asked_by_get_with_page_index(self):
         _, asked, *_ = run({1: page(row(1, "5", "a")), 2: page(row(11, "6", "b")), 3: page(row(21, "1", "x", **OLD))})

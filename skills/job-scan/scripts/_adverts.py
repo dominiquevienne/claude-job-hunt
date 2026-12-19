@@ -1,7 +1,7 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
 Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py`, `medienjobs_ch.py`, `mantu.py` and `itewiki.py`;
-`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py`, `lebakonect.py` and `gojobs.py` use its reader and its rules on rows.
+`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py`, `lebakonect.py`, `gojobs.py` and `gazette_mv.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
 
@@ -64,21 +64,44 @@ def scrub(s):
                      else "[telephone withheld]", s)
 
 
+LATIN_PLAIN = str.maketrans({"ł": "l", "ø": "o", "đ": "d", "ð": "d", "þ": "th", "æ": "ae", "œ": "oe", "ı": "i",
+                             "ħ": "h", "ŧ": "t", "ŀ": "l"})
+
+
 def fold(s):
-    """«Pflegefachfrau Zürich» and an address's «pflegefachfrau-zuerich» meet here."""
+    """«Pflegefachfrau Zürich» and an address's «pflegefachfrau-zuerich» meet here.
+
+    **Letters and digits of every script are kept** (#2481): until 2026-12-19 everything outside
+    `[a-z0-9]` was erased, so «집배원», «бухгалтер» or «محاسب» folded to nothing. Diacritics are
+    still dropped, then the text is recomposed (NFC), so a Hangul syllable stays one syllable.
+    """
     s = htmlmod.unescape(urllib.parse.unquote(s or "")).lower()
     for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
         s = s.replace(a, b)
     s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
-    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+    # Latin letters NFD does not decompose: an address writes «lodz», «tromso», «dakovo».
+    s = s.translate(LATIN_PLAIN)
+    return re.sub(r"[\W_]+", " ", unicodedata.normalize("NFC", s)).strip()
+
+
+def empty_queries(queries):
+    """The queries that keep no letter or digit once folded («-», «!!»): they would match nothing."""
+    return [q for q in queries or () if not fold(q)]
 
 
 def wanted(address, queries):
-    """True when the address carries every word of one of the queries, or when none is given."""
+    """True when the address carries every word of one of the queries, or when none is given.
+
+    A query that folds to nothing is an error, never a filter that rejects every advert in silence
+    (#2481): `ValueError` names it. An adapter checks `empty_queries()` before its first request.
+    """
     if not queries:
         return True
+    bad = empty_queries(queries)
+    if bad:
+        raise ValueError(f"--query {bad[0]!r} keeps no letter or digit: it would match nothing")
     a = fold(address)
-    return any(all(w in a for w in fold(q).split()) for q in queries if fold(q))
+    return any(all(w in a for w in fold(q).split()) for q in queries)
 
 
 def day(s):
@@ -228,6 +251,9 @@ def walk(reader, adverts, row_of, queries=(), max_ads=None, max_age=MAX_AGE, lim
     once its advert is closed and its `JobPosting` gone.
     """
     get, today = get or reader.get, today or datetime.date.today()
+    if empty_queries(queries):
+        reader.die(f"--query {empty_queries(queries)[0]!r} keeps no letter or digit: it would match nothing, "
+                   f"so nothing is read (#2481).")
     match = [(i, u) for i, u in adverts if wanted(u, queries)]
     if not ordered:
         match.sort(key=lambda x: int(re.sub(r"\D", "", x[0]) or 0), reverse=True)

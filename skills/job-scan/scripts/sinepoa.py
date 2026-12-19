@@ -10,16 +10,19 @@ Found through the site's own pages, never guessed. The tag page «Sine Municipal
 (`/taxonomy/term/11489`) lists the city's notices, newest first. The weekly one («Sine Municipal
 inicia a semana com cerca de 1,1 mil vagas de emprego») links two PDFs under
 `/sites/default/files/usu_doc/noticias/YYYY/MM/DD/`: the week's list, `VAGAS 11_20 DEZ 2026.pdf`,
-and the same week's list for people with disabilities, `…_PESSOAS COM DEFICIÊNCIA.pdf`, which is
-NOT read here (a second step, #2483). **The links are taken from the pages, never built.** The
-notices are tried in the tag page's order, at most `NOTICES_TRIED`, until one links a week's
-sheet. A run makes three requests or a few more: the tag page, a notice, the PDF.
+and the same week's list for people with disabilities, `…_PESSOAS COM DEFICIÊNCIA.pdf` (12 rows,
+66 posts on 2026-12-19), read too when its name gives the SAME window. Its rows say
+`reserved_for: "people with disabilities"`, and nothing more about the post than the general list
+does. **The links are taken from the pages, never built.** The notices are tried in the tag page's
+order, at most `NOTICES_TRIED`, until one links a week's sheet. A run makes four requests or a few
+more: the tag page, a notice, the two PDFs. A notice that links no disabilities list for the window
+is said in the run's note, not failed.
 
 THE SHEET
 
 One column of occupations and one column of post counts, and a closing line that is only a
 number, the sheet's total: 84 rows and 1 064 posts on 2026-12-19, equal to that line. **The sum
-of the rows is checked against it**, and a difference makes the run partial. An occupation too
+of each sheet's rows is checked against its own line**, and a difference makes the run partial. An occupation too
 long for its cell continues on the next line, about 10 points lower, with no count. It joins the
 row just above it on the same page («Auxiliar de mecânico diesel (exceto de veículos» /
 «automotores)»). A line with no count and no row within `JOIN_WITHIN` above it is stray, counted
@@ -96,6 +99,7 @@ STALE_DAYS = 7
 # Porto Alegre is UTC−3 all year: Brazil abolished daylight saving in 2019 (Decree 9.772).
 BRT = datetime.timezone(datetime.timedelta(hours=-3))
 OPEN_BY = "weekly-sheet"
+RESERVED = "people with disabilities"   # the second list of the same notice, «PESSOAS COM DEFICIÊNCIA»
 SERVICE = "Sine Municipal de Porto Alegre"
 
 PHONE_RE = _withheld.phone(r"\+?\(?\d[\d\s().-]{7,}\d")
@@ -108,7 +112,8 @@ EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 
 # What a `jobs` run must produce to count as working: title, url, ledger_id on every vacancy
 # emitted. **SCOPE: the rows of the ONE weekly sheet the newest notice links, while its window is
-# open; the sum checked against the sheet's closing total.** The disabilities list is not read.
+# open, and the same notice's disabilities list for the same window; each sum checked against its
+# own sheet's closing total.**
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("jobs",)}
 
 
@@ -220,10 +225,13 @@ def parse(pages):
     return [tuple(r) for r in rows], total, stray
 
 
-def records(rows, sheet_url, win):
+def records(rows, sheet_url, win, reserved=None):
+    """One record per row. A row of the disabilities list says so in `reserved_for`, and its id is
+    drawn apart, so «Vigia» on both lists keeps two ids."""
     out, seen = [], {}
     for occ, posts in rows:
-        h = hashlib.sha1(occ.encode("utf-8")).hexdigest()[:12]
+        key = occ if reserved is None else f"{RESERVED}\x1f{occ}"
+        h = hashlib.sha1(key.encode("utf-8")).hexdigest()[:12]
         seen[h] = seen.get(h, 0) + 1
         rid = h if seen[h] == 1 else f"{h}-{seen[h]}"
         out.append(declare({
@@ -235,6 +243,7 @@ def records(rows, sheet_url, win):
             "salary": None,
             "service": SERVICE,
             "posts": posts,
+            "reserved_for": reserved,
             "window": {"from": win[0], "to": win[1]},
             "open_by": OPEN_BY,
         }))
@@ -247,8 +256,9 @@ def local_today(now=None):
 
 
 def find_sheet(get):
-    """The tag page → the newest notices → the first week's sheet one of them links.
-    Returns (notice url, sheet url, file name) or dies."""
+    """The tag page → the newest notices → the first week's sheet one of them links, and the
+    same notice's disabilities list for the SAME window, when it has one.
+    Returns (notice url, sheet url, file name, disabilities sheet url or None) or dies."""
     code, page = get(TAG)
     if code != 200:
         die(f"{TAG}: HTTP {code}")
@@ -260,30 +270,51 @@ def find_sheet(get):
         if code != 200:
             note(f"{notice}: HTTP {code}, next notice.")
             continue
+        week, reserved = None, []
         for href, name in SHEET_LINK.findall(body):
             name = urllib.parse.unquote(name)
-            if DISABILITY.search(name):
-                continue
             if window(name) is None:      # a fair's or a one-day list, not a week's sheet
                 note(f"{notice}: «{name}» names no week, next link.")
                 continue
-            return notice, absolute(href), name
+            if DISABILITY.search(name):
+                reserved.append((absolute(href), name))
+            elif week is None:
+                week = (absolute(href), name)
+        if week:
+            pcd = next((u for u, n in reserved if window(n) == window(week[1])), None)
+            return notice, week[0], week[1], pcd
     die(f"{TAG}: none of the {min(len(notices), NOTICES_TRIED)} newest notice(s) links a week's sheet "
         f"— a misreading, not an empty week.", EXIT_PARTIAL)
 
 
-def cmd_jobs(a, get=fetch, today=None):
-    today = today or local_today()
-    notice, sheet, name = find_sheet(get)
-    win = window(name)
-    code, raw = get(sheet, binary=True)
+def read_sheet(get, url):
+    """(rows, stated total or None, stray) of one sheet, or dies."""
+    code, raw = get(url, binary=True)
     if code != 200 or not raw:
-        die(f"{sheet}: HTTP {code}")
+        die(f"{url}: HTTP {code}")
     rows, total, stray = parse(_sheet.runs_by_page(raw))
     if not rows:
-        die(f"{sheet}: no row read — the sheet changed; a misreading.", EXIT_PARTIAL)
-    read = sum(p for _o, p in rows)
-    recs = records(rows, sheet, win)
+        die(f"{url}: no row read — the sheet changed; a misreading.", EXIT_PARTIAL)
+    return rows, total, stray
+
+
+def cmd_jobs(a, get=fetch, today=None):
+    today = today or local_today()
+    notice, sheet, name, pcd = find_sheet(get)
+    win = window(name)
+    sheets = [(sheet, None, *read_sheet(get, sheet))]
+    if pcd:
+        sheets.append((pcd, RESERVED, *read_sheet(get, pcd)))
+    recs, bad, parts = [], False, []
+    for url, reserved, rows, total, stray in sheets:
+        read = sum(p for _o, p in rows)
+        recs += records(rows, url, win, reserved)
+        bad = bad or total is None or read != total or bool(stray)
+        parts.append(f"{'the disabilities list' if reserved else 'the general list'} {url}: {len(rows)} row(s), "
+                     f"{read} post(s) read against {total if total is not None else 'no'} stated, "
+                     f"{stray} stray line(s)")
+    if not pcd:
+        parts.append("no disabilities list for this window in the notice")
     open_ = today <= win[1]
     emitted = 0
     if open_:
@@ -294,11 +325,10 @@ def cmd_jobs(a, get=fetch, today=None):
             emitted += 1
     head = (f"{emitted} vacancy row(s) emitted" if open_
             else f"0 emitted: the newest sheet's window ended {win[1]}, before today ({today})")
-    note(f"{head}. Sheet {sheet} (from {notice}), window {win[0]} to {win[1]}; {len(rows)} row(s), "
-         f"{read} post(s) read against {total if total is not None else 'no'} stated; {stray} stray line(s). "
-         f"A row carries no place, salary or employer.")
+    note(f"{head}. From {notice}, window {win[0]} to {win[1]}; " + "; ".join(parts)
+         + ". A row carries no place, salary or employer.")
     stale = (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(win[1])).days > STALE_DAYS
-    if total is None or read != total or stray or stale:
+    if bad or stale:
         sys.exit(EXIT_PARTIAL)
 
 
