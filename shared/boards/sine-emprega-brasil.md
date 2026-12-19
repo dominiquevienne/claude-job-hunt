@@ -21,6 +21,7 @@
    says the vacancies appear in the worker's registration, filtered on their municipality
    and profile. A login wall is never got past, whatever the cipher.
 
-**Not measured yet:** the states and cities that publish SINE's open vacancies themselves
-(Minas Gerais «Encontrar uma vaga de emprego», Belo Horizonte's spreadsheets). Each is a
-regional public service, to be measured on its own card.
+**The regional lists, each on its own card.** Belo Horizonte's daily sheet has an adapter,
+`sine-bh.md` (#1845); on 2026-12-19 at 11:03Z it read the sheet for 21 December and emitted 106
+rows. Minas Gerais sends its vacancies here, to the national portal (`sine-mg.md`). Porto
+Alegre publishes a weekly sheet, measured 2026-12-19 and not yet scripted (`sine-poa.md`).
