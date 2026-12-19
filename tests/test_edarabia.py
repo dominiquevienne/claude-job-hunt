@@ -17,6 +17,9 @@ if SCRIPTS not in sys.path:
 import edarabia as m  # noqa: E402
 
 H = "https://www.edarabia.com"
+# Fixed identifiers, written here: `hash()` is salted per process, and a drawn id once carried
+# "2222", the digits the contact test asserts absent (macOS 3.12, run on #2463, 2026-12-18).
+IDS = {"old-one": "31001", "new-one": "31002", "a": "31003", "b": "31004", "c": "31005"}
 
 
 def lst(slugs, total, country="Kuwait", nxt=None):
@@ -29,7 +32,7 @@ def lst(slugs, total, country="Kuwait", nxt=None):
 
 def ad(slug, posted="2019-06-19T13:56:15+04:00", country="KW", description="<p>Teach the children.</p>", **more):
     d = {"@context": "https://schema.org/", "@type": "JobPosting", "title": slug.replace("-", " ").title(), "description": description,
-         "identifier": {"@type": "PropertyValue", "name": "Edarabia", "value": str(abs(hash(slug)) % 99999)}, "datePosted": posted,
+         "identifier": {"@type": "PropertyValue", "name": "Edarabia", "value": IDS[slug]}, "datePosted": posted,
          "validThrough": "2027-01-10T23:59:59+04:00", "employmentType": "FULL_TIME",
          "hiringOrganization": {"@type": "Organization", "name": "Example School"},
          "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Kuwait City", "addressCountry": country}}, **more}
@@ -66,7 +69,7 @@ class TheDayThatCountsIsDatePosted(unittest.TestCase):
 
     def test_the_text_is_not_emitted_and_its_contact_is_declared(self):
         r = run({f"{H}/jobs/kuwait/": lst(["a"], 1), f"{H}/a/": ad("a", description="Send to hr@example.org or +965 2222 3333")}, max_age=0)[0][0]
-        self.assertEqual(r["withheld_fields"], ["email", "telephone"])
+        self.assertEqual((r["withheld_fields"], r["id"]), (["email", "telephone"], "31003"))
         for x in ("example.org", "2222", "Send"):
             self.assertNotIn(x, json.dumps(r))
 
