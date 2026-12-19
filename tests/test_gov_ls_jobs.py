@@ -93,6 +93,14 @@ class TheEntry(unittest.TestCase):
         self.assertEqual(([r["id"][:6] for r in rows], len(asked)), (["vacant"], 1))
         self.assertIn("set aside: 5 that are not a post", note)
 
+    def test_an_eoi_that_names_a_position_is_still_set_aside(self):
+        rows, *_ = run({1: page(entry("eoi", "EOI FOR THE POSITION OF M&E CONSULTANT - 10/12/2026"), HEALTH, last=1)})
+        self.assertEqual([r["id"][:6] for r in rows], ["vacant"])
+
+    def test_a_refused_circular_page_gives_no_date(self):
+        rows, *_ = run({1: page(entry("j", "JUDICIARY VACANCIES"), last=1)}, {"j": (403, own("2026-12-01"))})
+        self.assertEqual(rows[0]["posted"], None)
+
     def test_an_advert_and_a_position_are_posts(self):
         rows, *_ = run({1: page(entry("a", "CIRCULAR NO.2 OF 2026 PS's ADVERT - 01/12/2026"),
                                 entry("b", "Corrigendum of DPS Position - 02/12/2026"),
