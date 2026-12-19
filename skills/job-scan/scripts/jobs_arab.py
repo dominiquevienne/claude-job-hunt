@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Jobs-Arab (`www.jobs-arab.com`), Sudan section: the country list and the `/page/N/` it writes,
-each card dated by the list itself, emitted when posted within the window.
+"""Jobs-Arab (`www.jobs-arab.com`), Sudan and Libya sections: the country list and the `/page/N/` it
+writes, each card dated by the list itself, emitted when posted within the window.
 
-  jobs_arab.py list [--days 60] [--limit N]
+  jobs_arab.py list [--section sd|ly] [--days 60] [--limit N]
 
 THE RULES (#1973): `*` allows the list, its pager and the adverts (token `claude-user`); every
-URL is guarded with `agents=("claude-user",)`. **Only `/sd/` is exercised**; no other `/<cc>/`
-section is read or declared until measured.
+URL is guarded with `agents=("claude-user",)`. **Only `/sd/` (#1973) and `/ly/` (#2499) are
+exercised**; no other `/<cc>/` section is read or declared until measured.
+
+LIBYA (#2499), measured 2026-12-19 13:25:45Z: `/ly/job-location/ليبيا/` is the same template, 17
+cards a page, and states `numberOfItems` 529 -- about 32 pages, newest first. **The walk stops at
+the first page whose every dated card was posted before the window** (the list is newest first,
+so nothing after it is younger); the Sudan list, 29 cards, never reached that cut.
 
 THE ROUTE
 
@@ -48,12 +53,15 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.jobs-arab.com"
 BASE = f"https://{HOST}"
-LIST = "/sd/job-location/%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86/"   # «السودان», as the page writes it
+# section -> (country code, the place the list is named by, as its page writes it, percent-encoded)
+SECTIONS = {"sd": ("SD", "/sd/job-location/%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86/"),   # «السودان»
+            "ly": ("LY", "/ly/job-location/%D9%84%D9%8A%D8%A8%D9%8A%D8%A7/")}               # «ليبيا»
+LIST = SECTIONS["sd"][1]
 WINDOW_DAYS = 60
 MONTHS = {"يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "إبريل": 4, "مايو": 5, "يونيو": 6, "يوليو": 7,
           "أغسطس": 8, "اغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12}
 CARD = re.compile(r'<li class="(job(?:\s+[\w-]+)*)">(.*?)</li>', re.S)
-TITLE = re.compile(r'<a href="https://www\.jobs-arab\.com(/sd/jobs/(\d+)/)">(.*?)</a>', re.S)
+TITLE = re.compile(r'<a href="https://www\.jobs-arab\.com(/(sd|ly)/jobs/(\d+)/)">(.*?)</a>', re.S)
 PLACE = re.compile(r'<div class="job-location">(.*?)</div>', re.S)
 DATE = re.compile(r'<div class="job-date">\s*<strong>\s*(\d{1,2})\s+(\S+)\s*</strong>\s*<span class="year">(\d{4})</span>')
 STATED = re.compile(r'"@type":"ItemList".*?"numberOfItems":(\d+)')
@@ -116,33 +124,37 @@ def posted(block):
         return None
 
 
-def cards(page):
+def cards(page, section="sd"):
+    """The section's cards; a card that links into another section is not one of them."""
     out = []
     for cls, block in CARD.findall(page):
         t = TITLE.search(block)
-        if not t:
+        if not t or t.group(2) != section:
             continue
         p, d = PLACE.search(block), posted(block)
-        out.append({"source": "jobs_arab", "country": "SD", "ledger_id": f"jobs_arab:sd:{t.group(2)}", "id": t.group(2),
-                    "url": BASE + t.group(1), "title": text(t.group(3)) or None, "place": (text(p.group(1)) if p else "") or None,
+        out.append({"source": "jobs_arab", "country": SECTIONS[section][0], "ledger_id": f"jobs_arab:{section}:{t.group(3)}",
+                    "id": t.group(3), "url": BASE + t.group(1), "title": text(t.group(4)) or None,
+                    "place": (text(p.group(1)) if p else "") or None,
                     "posted": d.isoformat() if d else None, "_notvalid": "job--notvalid" in cls.split()})
     return out
 
 
-def pages_named(page):
-    return {int(n) for n in re.findall(r'href="(?:https://www\.jobs-arab\.com)?' + re.escape(LIST) + r'page/(\d+)/"', page, re.I)}
+def pages_named(page, path=LIST):
+    return {int(n) for n in re.findall(r'href="(?:https://www\.jobs-arab\.com)?' + re.escape(path) + r'page/(\d+)/"', page, re.I)}
 
 
 def cmd_list(a, get=None, today=None):
     get = get or fetch
     today = today or datetime.date.today()
+    section = getattr(a, "section", "sd")
+    path = SECTIONS[section][1]
     cut = today - datetime.timedelta(days=a.days)
     seen, emitted, old, undated, newest, stated, unread, notvalid = set(), 0, 0, 0, None, None, [], 0
-    last, n = 1, 1
+    last, n, stop = 1, 1, None
     while n <= last:
-        url = BASE + LIST + ("" if n == 1 else f"page/{n}/")
+        url = BASE + path + ("" if n == 1 else f"page/{n}/")
         code, page = get(url)
-        got = cards(page) if code == 200 else []
+        got = cards(page, section) if code == 200 else []
         if not got:
             if n == 1:
                 die(f"{url}: HTTP {code}, no card — the markup changed; a misreading, not an empty board.", EXIT_PARTIAL)
@@ -152,7 +164,10 @@ def cmd_list(a, get=None, today=None):
         if stated is None:
             s = STATED.search(page)
             stated = int(s.group(1)) if s else None
-        last = max([last] + list(pages_named(page)))
+        last = max([last] + list(pages_named(page, path)))
+        days = [r["posted"] for r in got if r["posted"]]
+        if days and len(days) == len(got) and max(days) < cut.isoformat() and n < last:
+            stop = n
         for rec in got:
             if rec["id"] in seen:
                 continue
@@ -172,7 +187,10 @@ def cmd_list(a, get=None, today=None):
             print(json.dumps({k: rec.get(k) for k in KEEP}, ensure_ascii=False))
             emitted += 1
         n += 1
-    head = f"{len(seen)} distinct card(s) on {n - 1} page(s), the list states {stated if stated is not None else 'no count'}"
+        if stop:
+            break
+    head = (f"{len(seen)} distinct card(s) on {n - 1} page(s), the list states {stated if stated is not None else 'no count'}"
+            + (f"; stopped at page {stop} of {last}, every card on it posted before {cut.isoformat()}" if stop else ""))
     tail = (f"{notvalid} marked `job--notvalid` by the site itself, {old} unmarked but posted before {cut.isoformat()} (the {a.days}-day window), {undated} undated; newest posted {newest or 'unknown'}")
     if emitted:
         note(f"{head}; **{emitted} emitted**; {tail}.")
@@ -183,9 +201,10 @@ def cmd_list(a, get=None, today=None):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description="Jobs-Arab, Sudan section: the list and its pager, under a posting window.")
+    p = argparse.ArgumentParser(description="Jobs-Arab, Sudan and Libya sections: the list and its pager, under a posting window.")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s_ = sub.add_parser("list", help="walk the Sudan list and its /page/N/")
+    s_ = sub.add_parser("list", help="walk the section's list and its /page/N/")
+    s_.add_argument("--section", choices=sorted(SECTIONS), default="sd", help="sd: Sudan (default), ly: Libya")
     s_.add_argument("--days", type=int, default=WINDOW_DAYS, help=f"posting window in days (default {WINDOW_DAYS})")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
