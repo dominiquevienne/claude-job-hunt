@@ -74,7 +74,8 @@ class TheAge(unittest.TestCase):
         self.assertEqual(board.posted("Posted an hour ago", TODAY), "2026-12-19")
 
     def test_another_form_is_no_date(self):
-        for said in ("Posted yesterday", "Posted 3 decades ago", "2 days ago", ""):
+        for said in ("Posted yesterday", "Posted 3 decades ago", "2 days ago", "",
+                     "Reposted 2 days ago", "Posted 2 days ago, updated 1 hour ago"):
             with self.subTest(said=said):
                 self.assertIsNone(board.posted(said, TODAY))
 
