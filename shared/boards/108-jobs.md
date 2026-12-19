@@ -65,8 +65,8 @@ not a route**: the pause list holds it for this card («API seule, pas l'onglet�
 4. **Kept apart, never read as adverts:** the tenders, which sit in the same list under `/bidding/<id>` (8 on
    2026-12-19), and the posts taken from social networks (`/facebook-search`).
 5. `checked_run.py browser 108-jobs --listed <distinct ids> --witness <the count stated> --title <first card's
-   title> --url <its address> --text-chars <length of the first card's own text>`. **The card's text is the only
-   body this route reads**: an advert page is never opened (below), so its length stands for the body.
+   title> --url <its address> --list-only` (#2472): the contract is held on the first card, since an advert page is
+   never opened (below), and the run says that no advert page was read.
 
 **Never:** an advert page (`/job_detail/<id>` itself) — **it shows a view counter, «ຍອດເຂົ້າຊົມ: 70»**, on the
 one opened on 2026-12-19 08:34:56 UTC to see what it holds, and every opening adds to it; it carried no text

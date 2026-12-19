@@ -409,6 +409,9 @@ def run(script, args, log=None, now=None, out=None, err=None):
 # is the same for every browser card, because what the session reads is the same: an advert has
 # a title, an address, and a body. No text of the advert is kept — its length only.
 BROWSER_CONTRACT = {"fields": ("title", "url", "text")}
+# #2472: a recipe that reads the list and never an advert page (the page counts views: 108.jobs, Bossjob).
+# Its contract is the list's own: the first card's title and its address, which carries the key.
+LIST_ONLY_CONTRACT = {"fields": ("title", "url")}
 BOARDS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "shared", "boards"))
 
 
@@ -482,12 +485,16 @@ def tab(card, log=None, now=None, err=None, boards=None, url=None):
 
 
 def browser(card, listed, title=None, url=None, text_chars=0, witness=None, status=None,
-            antibot=False, mismatch=None, log=None, now=None, err=None, boards=None):
+            antibot=False, mismatch=None, log=None, now=None, err=None, boards=None, list_only=False):
     """Check a browser sweep's contract on its FIRST advert; log it, report it; return the code.
 
     `listed`: the adverts the list page showed; `title`, `url`, `text_chars`: the first advert as
     read; `witness`: the count the site itself states, when it states one; `status`, `antibot`:
     what the browser landed on; `mismatch`: in words, what did not behave as the card says.
+
+    `list_only` (#2472): the card's recipe reads the list and never opens an advert page. The
+    contract is then held on the first CARD (title, address), no body is asked for, and the run
+    says that no advert page was read. A body passed with it is our defect: nothing was read.
     """
     err = err or sys.stderr
     boards = boards or BOARDS
@@ -495,10 +502,14 @@ def browser(card, listed, title=None, url=None, text_chars=0, witness=None, stat
         err.write(f"CONTRACT {card}: own_defect (exit {code('own_defect')}) — no card "
                   f"shared/boards/{card}.md: the caller named a board that does not exist; nothing logged.\n")
         return code("own_defect")
+    if list_only and (text_chars or 0) > 0:
+        err.write(f"CONTRACT {card}.browser: own_defect (exit {code('own_defect')}) — `--list-only` with a body of "
+                  f"{text_chars} characters: a list-only recipe reads no advert page; nothing logged.\n")
+        return code("own_defect")
     adapter = card + ".browser"
     records = [] if not listed else [{"title": (title or "").strip(), "url": (url or "").strip(),
                                       "text": "x" if (text_chars or 0) > 0 else ""}]
-    count, empty = check(BROWSER_CONTRACT, records)
+    count, empty = check(LIST_ONLY_CONTRACT if list_only else BROWSER_CONTRACT, records)
     count = listed or 0
     classe = classify(status=status, antibot=antibot, records=count, witness=witness,
                       empty_fields=empty, method_mismatch=bool(mismatch))
@@ -507,12 +518,16 @@ def browser(card, listed, title=None, url=None, text_chars=0, witness=None, stat
              "command": "first-ad", "child_exit": None, "class": classe, "records": count,
              "empty_fields": empty, "contract": "declared", "verified": classe is None,
              "unverified": False, "exit": code(classe) if classe else 0}
+    if list_only:
+        entry["list_only"] = True
     words = "; ".join(x for x in (
         f"listed {count}" + (f", the site states {witness}" if witness is not None else ""),
         f"status {status}" if status is not None else "",
         "a challenge page" if antibot else "",
-        f"title {'read' if (title or '').strip() else 'EMPTY'}, url {'read' if (url or '').strip() else 'EMPTY'}, "
-        f"body {text_chars or 0} characters" if listed else "",
+        (f"first card: title {'read' if (title or '').strip() else 'EMPTY'}, url {'read' if (url or '').strip() else 'EMPTY'}; "
+         "list only, no advert page read" if list_only else
+         f"title {'read' if (title or '').strip() else 'EMPTY'}, url {'read' if (url or '').strip() else 'EMPTY'}, "
+         f"body {text_chars or 0} characters") if listed else ("list only, no advert page read" if list_only else ""),
         f"not as the card says: {mismatch}" if mismatch else "") if x)
     if classe:
         _num, action, decider, kind = CLASSES[classe]
@@ -608,6 +623,8 @@ def main(argv=None):
     b.add_argument("--status", type=int, help="the HTTP status the page landed on, when not 200")
     b.add_argument("--antibot", action="store_true", help="the page is a challenge, a captcha, a wall")
     b.add_argument("--mismatch", help="in words: what did not behave as the card says")
+    b.add_argument("--list-only", action="store_true",
+                   help="the card's recipe reads the list and never an advert page (#2472): the first CARD is checked, no body")
     a = p.parse_args(argv)
     if a.cmd == "run":
         script = a.script
@@ -618,7 +635,7 @@ def main(argv=None):
         return tab(a.card, log=a.log, url=a.url)
     if a.cmd == "browser":
         return browser(a.card, a.listed, a.title, a.url, a.text_chars, a.witness, a.status,
-                       a.antibot, a.mismatch, log=a.log)
+                       a.antibot, a.mismatch, log=a.log, list_only=a.list_only)
     log = a.log or default_log()
     if not log:
         print("no workspace resolved (JOB_HUNT_HOME unset): nothing to read", file=sys.stderr)

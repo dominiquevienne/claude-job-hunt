@@ -5,6 +5,7 @@
 <!-- hosts: candidate.webcruiter.com, www.webcruiter.no -->
 <!-- script: none -->
 <!-- countries: * -->
+<!-- terms-read: unreadable · https://www.webcruiter.no/ · 2026-12-19 -->
 <!-- content: measured · **rules read twice on each host, 2026-09-20 13:2x UTC, the declared client. `candidate.webcruiter.com/robots.txt` (200, 1 085 B ×2, md5 e6df8957646f ×2): `User-agent: Googlebot` / `Allow: /home/alladverts/`, `/home/companyAdverts/`, `/brannjobb/`, `/kirkejobb/` in nine locales, then `User-agent: * / Disallow: /` — the listing paths are opened to one named crawler and refused to everyone else; `www.webcruiter.no/robots.txt` (200, 130 and 128 B, md5 cd184ea0a63c / a9e9cfdb1347 — a byte moves): `User-agent: Googlebot` / `Allow: /wcmain/advertviewpublic.aspx`, `/wcmain2/advertviewpublic.aspx`, then `User-agent: * / Disallow: /`; `www.webcruiter.com` publishes no rules file (404) and is the vendor's marketing site. `_robots.allowed()` on `/` of both hosts: allowed False, certain, rule `/`. Tenants named by the family's signature in a search engine (2026-09-20): Trondheim kommune (`companylock=7254`), NRK (`238765`), Bærum kommune (`67504050`), Kristiansand kommune (`650010`), Arendal kommune (`3293781034`), Grimstad (`3293780607`) — all under `/nb-no/Home/companyadverts`. No page was requested on either host — the refusal is written and it covers every path** · 2026-09-20 -->
 <!-- witness: none reachable by a permitted path — the count would live on the refused `companyadverts` page · 2026-09-20 -->
 
@@ -63,3 +64,7 @@ application (`/cv?…`, an account).
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the host's `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+Both hosts write `User-agent: * / Disallow: /` (`bin/fetch-body.py` refused before sending, between 09:18:15 and 09:19:44Z by the provenance and `date -u` around them): the rules bind every route, a tab included (bound 1), so no page — and no terms — can be read. Not read is not forbidden.

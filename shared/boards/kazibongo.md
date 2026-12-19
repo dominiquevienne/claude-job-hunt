@@ -7,7 +7,7 @@
 <!-- countries: TZ -->
 <!-- content: measured · **403 «Forbidden», 9 bytes, to a real browser as well** — the tab on `/jobs` and `fetch()` of `/` and `/jobs` from it, 16:25 UTC, the same nine bytes the declared client got; `www.` does not connect from the tab either; a refusal rendered to everyone is the operator's (borne 0), so no route is open by any legitimate means and nothing of the board was read · 2026-09-13 -->
 <!-- witness: none — nothing served to any client; the 9-byte «Forbidden» is the only body, from the declared client (15:29 UTC, twice) and from a browser tab (16:25 UTC) · 2026-09-13 -->
-<!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: «Forbidden», 9 bytes, to the declared client and to a real browser on 2026-09-13 and 2026-09-14 · 2026-09-14 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire (14.09) — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: «Forbidden», 9 bytes, to the declared client and to a real browser on 2026-09-13 and 2026-09-14 · 2026-09-14 -->
 
 **Tanzania's named board, in the #222 candidate list as a single-host
 country.** *This card is a measurement and not an adapter, and it is a

@@ -5,6 +5,7 @@
 <!-- hosts: www.trabajopolis.bo -->
 <!-- script: none -->
 <!-- countries: BO -->
+<!-- terms-read: forbids-automation · https://www.trabajopolis.bo/terminos-de-uso · 2026-12-19 -->
 <!-- content: measured · **the root answers 200 (418 KB, «Más de 115.000 ofertas de empleo gestionadas» — a lifetime claim, not a list count); every list route answers HTTP 403 with a 642 KB page titled «Trabajópolis - Trabajos en Bolivia» that says «debemos verificar que usted no es un robot … Enable JavaScript and cookies to continue», md5 moving between two reads of the same address (e33bc678400a / 57788834d653), and the page cites the terms of use: clause V.2 forbids access «mediante bots, arañas o cualquier medio automático»; `/buscar-trabajos`, `/empleos/la-paz`, `/categorias/informatica` and `/sitemap.xml` all answer that page (00:49–00:50 UTC)** · 2026-09-14 -->
 <!-- witness: the list's own «Página N | 1141 ofertas de trabajo (1104 Abiertas, 37 Cerradas)» on `/recientes`, printed on every page and read on page 1 twice and on page 104 — 103 pages of 11 and a last of 8 = 1 141, equal to the statement; read from a connected tab (the declared client is challenged); the root's «115.000» is a lifetime claim, not this count · 2026-09-14 -->
 <!-- route: browser · 1141 · 2026-09-14 -->
@@ -128,3 +129,7 @@ and marked on the card.
 ## The terms of use were not read again
 
 Not read again (2026-12-13, #2273), one attempt: the home page links «Términos de Uso» at `/terminos-de-uso`, which answered HTTP 403 with the 642 KB challenge page (not saved) at 11:00:28Z. The clause V.2 read on 2026-09-14 and quoted above stays the last reading; it goes to the failure review of 2026-12-16.
+
+## Terms of use (read 2026-12-19, #2273)
+
+The root answered 200 (406 370 B, 09:18:43Z) and its footer links «Términos de Uso» (`/terminos-de-uso`). That page answered **403** to our client (641 995 B, 09:19:05Z, not kept) and loaded in a tab with no challenge (09:20:51Z), «Fecha de publicación: 03 de octubre de 2012»: «No recopilarás contenido o información de otros usuarios, ni accederás de otro modo a Trabajopolis.bo, utilizando medios automáticos (como harvesting bots, exploids, robots, arañas o scrapers) sin nuestro permiso por escrito.» The clause the card has cited since 2026-09-14 (`terms: forbids-automation · clause V.2`), read again.
