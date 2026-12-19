@@ -27,6 +27,7 @@ FAIR = f"{B}/smidh/noticias/mutirao-para-pessoas-com-deficiencia-oferece-125-vag
 WEEK = f"{B}/smidh/noticias/sine-municipal-inicia-semana-com-cerca-de-11-mil-vagas-de-emprego"
 FILES = "/sites/default/files/usu_doc/noticias/2026/12/11/"
 SHEET = f"{B}{FILES}VAGAS%2011_20%20DEZ%202026.pdf"
+PCD = f"{B}{FILES}VAGAS%2011_20%20DEZ%202026_PESSOAS%20COM%20DEFICI%C3%8ANCIA.pdf"
 
 TAG = (f'<a href="/smidh/noticias/mutirao-para-pessoas-com-deficiencia-oferece-125-vagas-nesta-sexta">F</a>'
        f'<a href="/smidh/noticias/sine-municipal-inicia-semana-com-cerca-de-11-mil-vagas-de-emprego">W</a>'
@@ -49,6 +50,10 @@ def sheet(total="17", extra=()):
     return [p1, p2]
 
 
+def pcd_sheet(total="27"):
+    return [run(500.0, "Vigia", "25") + run(480.0, "Técnico de enfermagem", "2") + [(450.0, 245.6, total, 12.0)]]
+
+
 class SinePoa(unittest.TestCase):
 
     def _m(self):
@@ -57,16 +62,17 @@ class SinePoa(unittest.TestCase):
         spec.loader.exec_module(m)
         return m
 
-    def _run(self, m, pages, today="2026-12-19", tag=TAG, week=WEEK_PAGE):
+    def _run(self, m, pages, today="2026-12-19", tag=TAG, week=WEEK_PAGE, pcd=None):
         asked = []
         pages_by_url = {m.TAG: tag, FAIR: FAIR_PAGE, WEEK: week}
+        pcd = pcd if pcd is not None else pcd_sheet()
 
         def get(url, binary=False):
             asked.append(url)
             if binary:
-                return 200, b"%PDF"
+                return 200, url.encode()
             return (200, pages_by_url[url]) if url in pages_by_url else (404, "")
-        m._sheet = argparse.Namespace(runs_by_page=lambda raw: pages)
+        m._sheet = argparse.Namespace(runs_by_page=lambda raw: pcd if raw == PCD.encode() else pages)
         out, err = io.StringIO(), io.StringIO()
         rc = None
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -80,17 +86,17 @@ class SinePoa(unittest.TestCase):
         m = self._m()
         rc, recs, err, asked = self._run(m, sheet())
         self.assertIsNone(rc, err)
-        self.assertEqual(asked, [m.TAG, FAIR, WEEK, SHEET])
-        self.assertEqual([(r["title"], r["posts"]) for r in recs], [
+        self.assertEqual(asked, [m.TAG, FAIR, WEEK, SHEET, PCD])
+        self.assertEqual([(r["title"], r["posts"]) for r in recs if r["reserved_for"] is None], [
             ("Advogado", 1), ("Ajudante de açougueiro (comércio)", 9),
             ("Auxiliar de mecânico diesel (exceto de veículos automotores)", 2), ("Auxiliar de segurança", 5)])
-        self.assertIn("17 post(s) read against 17 stated; 0 stray", err)
+        self.assertIn("17 post(s) read against 17 stated, 0 stray", err)
 
     def test_a_row_says_what_it_does_not_carry(self):
         m = self._m()
         _, recs, _, _ = self._run(m, sheet())
         self.assertEqual({(r["location"], r["salary"], r["employer"], r["url"], r["open_by"], r["service"])
-                          for r in recs},
+                          for r in recs if r["reserved_for"] is None},
                          {(None, None, None, SHEET, "weekly-sheet", "Sine Municipal de Porto Alegre")})
         self.assertEqual(recs[0]["window"], {"from": "2026-12-11", "to": "2026-12-20"})
         self.assertNotIn("closes", recs[0])
@@ -113,7 +119,7 @@ class SinePoa(unittest.TestCase):
     def test_a_closed_window_emits_nothing_and_a_week_past_it_is_partial(self):
         m = self._m()
         rc, recs, err, _ = self._run(m, sheet(), today="2026-12-20")
-        self.assertEqual((rc, len(recs)), (None, 4))
+        self.assertEqual((rc, len(recs)), (None, 6))
         rc, recs, err, _ = self._run(m, sheet(), today="2026-12-21")
         self.assertEqual((rc, recs), (None, []))
         self.assertIn("window ended 2026-12-20, before today (2026-12-21)", err)
@@ -157,10 +163,51 @@ class SinePoa(unittest.TestCase):
         pages[0] += run(250.0, "Advogado", "1")
         _, recs, _, _ = self._run(m, pages)
         ids = [r["id"] for r in recs if r["title"] == "Advogado"]
+        self.assertTrue(all(r["reserved_for"] is None for r in recs if r["title"] == "Advogado"))
         self.assertEqual(len(ids), 2)
         self.assertEqual(ids[1], ids[0] + "-2")
         _, again, _, _ = self._run(m, sheet())
         self.assertEqual(again[0]["id"], ids[0])
+
+    def test_the_disabilities_list_is_read_marked_and_checked_against_its_own_total(self):
+        m = self._m()
+        rc, recs, err, _ = self._run(m, sheet())
+        self.assertIsNone(rc, err)
+        pcd = [r for r in recs if r["reserved_for"] == "people with disabilities"]
+        self.assertEqual([(r["title"], r["posts"], r["url"]) for r in pcd],
+                         [("Vigia", 25, PCD), ("Técnico de enfermagem", 2, PCD)])
+        self.assertEqual({(r["location"], r["salary"], r["employer"]) for r in pcd}, {(None, None, None)})
+        self.assertIn("the disabilities list " + PCD + ": 2 row(s), 27 post(s) read against 27 stated", err)
+        rc, _, err, _ = self._run(m, sheet(), pcd=pcd_sheet(total="28"))
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertIn("27 post(s) read against 28 stated", err)
+
+    def test_the_same_occupation_on_both_lists_keeps_two_ids(self):
+        m = self._m()
+        pages = sheet(total="20")
+        pages[0] += run(250.0, "Vigia", "3")
+        _, recs, _, _ = self._run(m, pages)
+        vigia = [r for r in recs if r["title"] == "Vigia"]
+        self.assertEqual(sorted(str(r["reserved_for"]) for r in vigia), ["None", "people with disabilities"])
+        self.assertEqual(len({r["id"] for r in vigia}), 2)
+
+    def test_a_week_without_a_disabilities_list_is_said_not_failed(self):
+        m = self._m()
+        week = f'<a href="{B}{FILES}VAGAS%2011_20%20DEZ%202026.pdf">week</a>'
+        rc, recs, err, asked = self._run(m, sheet(), week=week)
+        self.assertIsNone(rc, err)
+        self.assertNotIn(PCD, asked)
+        self.assertEqual(len(recs), 4)
+        self.assertIn("no disabilities list for this window", err)
+
+    def test_a_disabilities_list_of_another_window_is_not_taken(self):
+        m = self._m()
+        week = (f'<a href="{B}{FILES}VAGAS%2001_10%20DEZ%202026_PESSOAS%20COM%20DEFICI%C3%8ANCIA.pdf">old</a>'
+                f'<a href="{B}{FILES}VAGAS%2011_20%20DEZ%202026.pdf">week</a>')
+        rc, recs, err, asked = self._run(m, sheet(), week=week)
+        self.assertIsNone(rc, err)
+        self.assertEqual(asked[-1], SHEET)
+        self.assertTrue(all(r["reserved_for"] is None for r in recs))
 
 
 if __name__ == "__main__":
