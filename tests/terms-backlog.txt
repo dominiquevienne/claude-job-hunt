@@ -1,42 +1,18 @@
 # #2273 — cards written before 2026-12-10 that do not record whether the publisher's terms were read.
 # Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
-aneti.md
 bdjobs.md
-belize-employment-services.md
-boljiposao.md
-bolsadetrabajo-sv.md
 bulldogjob.md
 calisma-gov-ct-tr.md
-cleaneye-job.md
 computrabajo.md
 directoresparachile.md
-e-work-am.md
-ejob-mn.md
-empleate-ve.md
-employmentvanuatu.md
-esocial-az.md
-find-ish-kg.md
-gowork-pl.md
 hh.md
-hirefromsyria.md
-inep-mz.md
 infoempleo.md
 iraq-hosts.md
 ish-mehnat-uz.md
-jadarat.md
-joblist-md.md
 jobmada.md
-jobsantigua.md
-jobshq.md
-jobsindominica.md
-jobsinguyana.md
-jobsinyangon.md
 jobsnassaubahamas.md
-jobsseychelles.md
-jobsstlucia.md
 jobsstvincent.md
-jobweb-la.md
 jobwebrwanda.md
 jora-au.md
 jumush-kg.md
@@ -46,16 +22,13 @@ lakodoposla.md
 mabumbe.md
 mustakbil.md
 myanmarjob-gov.md
-neo-gov-lb.md
 paperpk.md
 persmind.md
 philjobnet.md
 puna-gov-al.md
 raadsojobs.md
-rozgar.md
 sajjil.md
 servicios-regionales-es-2.md
-shoghl-mcls.md
 skywalker-gr.md
 smartjob-th.md
 svgjobsonline.md
@@ -70,5 +43,4 @@ werkzoeken.md
 workforce-australia.md
 worknet-ge.md
 worknet-kr.md
-yemenjobs-org.md
 yep-gm.md

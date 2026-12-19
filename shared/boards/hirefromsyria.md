@@ -5,6 +5,7 @@
 <!-- hosts: hirefromsyria.com -->
 <!-- script: none -->
 <!-- countries: SY -->
+<!-- terms-read: unreadable · https://hirefromsyria.com/pages/legal/terms.html · 2026-12-19 -->
 <!-- content: indeterminate · **the root has become an SPA SHELL on Firebase, so what this card measured on 2026-09-17 is no longer what the host serves** — root **200, 58 296 B, md5 `c8e7d39d3f95`** and **39 CHARACTERS of visible text** against the 39 541 B of matching-service prose the line below describes; the internal hrefs are `/assets`, `/app` and `/favicon.ico`, the ld+json carries only `Organization` and `WebSite`, and the scripts are `page-fragments.min.js` and `firebase/integrations-config.min.js`. The data route the shell calls has NOT been established, so this is a measurement TO REDO. **No `route: none` is written here on purpose: a route to nothing on a host WE judge dead is the owner's verdict and not ours (§2 sexies), and `classify()` says so in its own comment** — an indeterminate counts in `faisable`, so no published ratio moves and only the gloss stops claiming · 2026-11-06 -->
 <!-- witness: none — 39 characters of visible text carry no list and no count, and the Firebase data route is not established, so there is nothing to corroborate yet · 2026-11-06 -->
 <!-- content: measured · **the root (200, 39 541 B, md5 af219c804fe5 identical on two reads) presents a matching service for Syrian talents (registration, companies, support services) and carries no job, vacancy or career link and no count; `_robots.allowed('hirefromsyria.com','/')` → open, certain; nothing past the root read** · 2026-09-17 -->
@@ -50,3 +51,7 @@ reopens this card.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: in a tab the footer shows «الشروط والأحكام» (terms and conditions), but the link leads to `#`, no address. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+One attempt by `code-europe`, `hote-libre` first, never asked again. The root answered 200 (58 919 B, 09:43:42Z). The page declares its terms as a fragment, `data-page-fragment-src="./pages/legal/terms.html"`; that address answered **404** (83 800 B, not kept). In a tab with no challenge (09:48:50Z) the fragment stays empty and the page shows no terms link. The terms are announced and did not answer. Not read is not forbidden, and nothing is declared closed.

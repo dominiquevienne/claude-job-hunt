@@ -5,6 +5,7 @@
 <!-- hosts: job.cleaneye.go.kr -->
 <!-- script: none -->
 <!-- countries: KR -->
+<!-- terms-read: unreadable · https://job.cleaneye.go.kr/ · 2026-12-19 -->
 <!-- content: indeterminate · **`https://job.cleaneye.go.kr/`: `URLError: timed out` on two reads (06:23–06:28 UTC); no rules read (`certain: False`)** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 <!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait) · 2026-12-07 -->
@@ -23,3 +24,7 @@ GET https://job.cleaneye.go.kr/   URLError: timed out ×2
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+One attempt by `code-europe`, `hote-libre` first, never asked again. No answer to the root, asked twice (timed out), between 09:29:14 and 09:36:32Z. Not read is not forbidden, and nothing is declared closed.
