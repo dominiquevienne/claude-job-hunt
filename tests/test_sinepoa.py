@@ -148,7 +148,7 @@ class SinePoa(unittest.TestCase):
         pages[0] += run(250.0, "Vigia (51) 99876-5432", "3")
         _, recs, _, _ = self._run(m, pages)
         r = [r for r in recs if r["title"].startswith("Vigia")][0]
-        self.assertEqual((r["title"], r["contacts_withheld"]), ("Vigia [telephone withheld]", True))
+        self.assertEqual((r["title"], r.get("contacts_withheld")), ("Vigia [telephone withheld]", True))
         self.assertFalse(any("99876" in json.dumps(x) for x in recs))
 
     def test_the_same_row_twice_keeps_two_ids_and_an_id_survives_the_week(self):
