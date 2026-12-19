@@ -23,7 +23,7 @@
 - A row past its closing date is not emitted; a row still open is, whatever its age. A **results notice** — «합격자» (the people who passed) or «결과 안내» in the title — is not a post and is set aside: 63 of the 271 open rows on 2026-12-19.
 - The walk stops at the first page whose every row was posted more than `--max-age` days ago, or after `--pages` (30). **On 2026-12-19, 30 pages covered five posting days** (2026-12-15 to 12-19, 80 to 93 rows a day): a deeper first sweep needs a larger `--pages`.
 - The icon's label goes in `field`: 국가 (national, 143 of 271), 교육 (education, 54), 지자체 (local government, 40), 공공 (public bodies, 33).
-- `--query` compares words case-folded under NFKC, so a Hangul word matches. The shared `_adverts.wanted` folds to `[a-z0-9]` and would erase it.
+- `--query` goes through the shared `_adverts.wanted`, which keeps Hangul since #2481 (before, it folded every non-Latin word to nothing and rejected everything). A query of punctuation alone is an error, before any request.
 - A first page without a whole result table is a misreading (exit 2); a later page that does not read ends the walk as partial (exit 6).
 
 **Found by the Korea search of #1376 (a country never searched) — the hosts

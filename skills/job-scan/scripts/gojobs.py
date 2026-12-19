@@ -35,7 +35,6 @@ import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import datetime
 import re
-import unicodedata
 
 import _adverts
 from _adverts import text
@@ -56,19 +55,6 @@ ROW = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 VIEW = re.compile(r"fn_apmView\('(\d+)',\s*'(\d+)'\)")
 DAY = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
-
-
-def wanted(said, queries):
-    """True when `said` carries every word of one of the queries, or when none is given.
-
-    `_adverts.wanted` folds to `[a-z0-9]` and so erases Hangul: a Korean query became empty and
-    matched nothing. Here words are compared case-folded under NFKC, whatever their script.
-    """
-    if not queries:
-        return True
-    norm = lambda s: unicodedata.normalize("NFKC", s or "").casefold()  # noqa: E731
-    said = norm(said)
-    return any(all(w in said for w in norm(q).split()) for q in queries if norm(q).split())
 
 
 def page_url(n):
@@ -114,6 +100,9 @@ def row_of(tr):
 
 def cmd_list(a, get=None, today=None):
     get, today = get or READER.get, today or datetime.date.today()
+    if _adverts.empty_queries(a.query):
+        READER.die(f"--query {_adverts.empty_queries(a.query)[0]!r} keeps no letter or digit: it would match nothing, "
+                   f"so nothing is read (#2481).")
     seen = set()
     n = dict.fromkeys(("pages", "rows", "broken", "repeated", "notice", "closed", "old", "asked", "training", "emitted"), 0)
     stop = "the page cap"
@@ -149,7 +138,7 @@ def cmd_list(a, get=None, today=None):
             if why:
                 n[why] += 1
                 continue
-            if not wanted(f"{r['title']} {r['employer'] or ''}", a.query):
+            if not _adverts.wanted(f"{r['title']} {r['employer'] or ''}", a.query):
                 n["asked"] += 1
                 continue
             if a.limit and n["emitted"] >= a.limit:
