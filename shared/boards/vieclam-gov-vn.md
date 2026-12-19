@@ -1,10 +1,11 @@
 # Board measurement — Sàn giao dịch việc làm quốc gia (`vieclam.gov.vn`, Vietnam): the National Job Exchange, the public employment service — **the host does not answer our client**; no rules read, no list read; no adapter yet
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-19 -->
 
 <!-- hosts: vieclam.gov.vn -->
 <!-- script: none -->
 <!-- countries: VN -->
+<!-- content: indeterminate · **re-measured 2026-12-19, ten days and another hour later: `/robots.txt` (14:54:28Z) and `/` (15:13:16Z) timed out again, one attempt each** — nothing read, as before · 2026-12-19 -->
 <!-- content: indeterminate · **`vieclam.gov.vn` resolves to 14.225.39.124; `/robots.txt` timed out (06:49:07 UTC) and `/` timed out (06:51:58–06:54:34 UTC), one attempt each; `www.vieclam.gov.vn` has no DNS record (06:51:47 UTC)** — nothing read; the rules file unread is an absence of rules, `certain: False` (#283); whether the host filters by country or was down is not measured · 2026-12-09 -->
 <!-- witness: none — nothing read · 2026-12-09 -->
 
