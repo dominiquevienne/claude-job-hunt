@@ -5,6 +5,7 @@
 <!-- hosts: persmind.com -->
 <!-- script: none -->
 <!-- countries: SA -->
+<!-- terms-read: unreadable · https://persmind.com/ · 2026-12-19 -->
 <!-- content: indeterminate · **robots.txt read with certainty at 03:27:11 UTC: the `claude-user` group closes `/` (`host-closed`). No page was requested and no tab was opened** · 2026-12-10 -->
 <!-- witness: none — no list was read; a search result quotes its own page on over 5 700 openings in July 2026, reported and not measured · 2026-12-10 -->
 
@@ -27,3 +28,7 @@ advert, without personal data.
 ## The terms of use have not been read
 
 Not read (2026-12-12, #2273), one attempt: its `robots.txt` closes the whole host to `Claude-User`, which binds every route, a tab included; the page that would link the terms was not opened. Not read is not forbidden.
+
+## Terms of use
+
+*Read 2026-12-19 for #2273.* **Not requested.** On 2026-12-19 at 09:32:34Z, `bin/fetch-body.py` refused before sending: its `robots.txt` closes everything to `User-agent: claude-user`, a refusal that names an agent we would arrive as. A `Disallow` we have read binds every route, the tab included, so no page of the host was opened and its terms could not be looked for. This card ships no script.

@@ -7,7 +7,6 @@ belize-employment-services.md
 boljiposao.md
 bolsadetrabajo-sv.md
 bulldogjob.md
-calisma-gov-ct-tr.md
 cleaneye-job.md
 computrabajo.md
 directoresparachile.md
@@ -32,13 +31,10 @@ jobshq.md
 jobsindominica.md
 jobsinguyana.md
 jobsinyangon.md
-jobsnassaubahamas.md
 jobsseychelles.md
 jobsstlucia.md
-jobsstvincent.md
 jobweb-la.md
 jobwebrwanda.md
-jora-au.md
 jumush-kg.md
 karirhub.md
 kor-tj.md
@@ -48,15 +44,11 @@ mustakbil.md
 myanmarjob-gov.md
 neo-gov-lb.md
 paperpk.md
-persmind.md
 philjobnet.md
-puna-gov-al.md
 raadsojobs.md
 rozgar.md
 sajjil.md
-servicios-regionales-es-2.md
 shoghl-mcls.md
-skywalker-gr.md
 smartjob-th.md
 svgjobsonline.md
 taasuka.md
@@ -67,7 +59,6 @@ tuempleo-gt.md
 viatrabajo-uy.md
 vieclam-gov-vn.md
 werkzoeken.md
-workforce-australia.md
 worknet-ge.md
 worknet-kr.md
 yemenjobs-org.md
