@@ -25,10 +25,11 @@ def card(slug, title, employer="Exploration Investment Company Botswana (EICB)",
          published="2026-12-19T10:05:17+02:00", deadline="31-12-2026"):
     """The shape of a card of `/jobs/` on 2026-12-19 (`deadline=None`: no «Deadline»)."""
     said = f"<span>Deadline {deadline}</span>" if deadline else ""
+    when = f'<span>Published <time datetime="{published}">19-12-2026</time></span>' if published else ""
     return f'''<article class="trj-card">
 <a class="trj-card__logo" href="https://jobs4bw.com/job/{slug}/" tabindex="-1" aria-hidden="true"><img class="trj-logo" alt="{employer}"></a><div class="trj-card__body"><h3 class="trj-card__title"><a href="https://jobs4bw.com/job/{slug}/">{title}</a>
 <span class="trj-badge trj-badge--n">New</span></h3><p class="trj-card__meta">
-<span class="trj-emp"><a href="https://jobs4bw.com/employer/{firm}/">{employer}</a></span>			<span class="trj-loc">{town}</span>			<span>Published <time datetime="{published}">19-12-2026</time></span>
+<span class="trj-emp"><a href="https://jobs4bw.com/employer/{firm}/">{employer}</a></span>			<span class="trj-loc">{town}</span>			{when}
 {said}</p><p class="trj-card__tags">
 <span class="trj-badge">Jobs</span></p></div></article>'''
 
@@ -115,6 +116,11 @@ class TheWalk(unittest.TestCase):
         rows, asked, _, note = run({1: page(card("a", "A")), 2: page(card("o", "O", **OLD)), 3: page(card("c", "C"))})
         self.assertEqual((len(asked), [r["id"] for r in rows]), (2, ["a"]))
         self.assertIn("every card was published more than 60 days ago", note)
+
+    def test_an_undated_card_keeps_the_walk_going(self):
+        _, asked, *_ = run({1: page(card("a", "A")), 2: page(card("o", "O", **OLD), card("u", "U", published=None)),
+                            3: page(card("p", "P", **OLD))})
+        self.assertEqual(len(asked), 3)
 
     def test_the_page_cap_bounds_the_walk(self):
         _, asked, _, note = run({n: page(card(str(n), "A")) for n in range(1, 7)}, pages=3)
