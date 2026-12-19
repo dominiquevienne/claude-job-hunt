@@ -5,6 +5,7 @@
 <!-- hosts: www.cvonline.lt, cvonline.lt -->
 <!-- script: none -->
 <!-- countries: LT -->
+<!-- terms-read: personal-use · https://puslapiai.cvonline.lt/salygos-ieskantiems-darbo · 2026-12-19 -->
 <!-- content: measured · **3 590 advertisements stated by the site** — «Rodyti 3590 rezultatus» on `/lt/search`, and the same stack's API from the tab: `/api/v1/vacancy-search-service/search?limit=1&offset=0` → `total 1650`, `…&showHidden=true` → `total 3590` — the UI's figure is the `showHidden` one, as on `cv.ee` and `cv.lv`, and here the two differ by 1 940; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the site's own `total` in its search API, read with and without `showHidden` from the tab, the UI's «Rodyti 3590 rezultatus» matching the second · 2026-09-13 -->
 <!-- route: browser · 3590 · 2026-09-13 -->
@@ -79,3 +80,7 @@ served, and from a tab the same calls the page makes.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the footer links «Taisyklės ir sąlygos» (<https://www.cvonline.lt/lt/terms>), but that page holds only the site's menus, without a browser and in a tab alike. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+`https://www.cvonline.lt/lt/terms` (the address the card cited) serves the terms in an iframe; its `src` was read in a tab (no challenge), then fetched by `bin/fetch-body.py` (HTTP 200, 08:37:29Z). The part for jobseekers who are not registered or not signed in, point 1.2: «Duomenų bazėje esančius duomenis galite sąžiningai naudoti kandidatuodami į tam tikrą darbą ar pareigas […]. Jūs neturite teisės kopijuoti Duomenų bazės ar daryti jos išrašų arba naudotis Duomenų baze bet kokiais kitais tikslais.» — the data may be used to apply for a job; no copy or extract of the database, no other purpose. **Nothing names robots, scraping or automated means**, nothing about AI, no sum. Same publisher group as CV.lv (Alma Career), same wording.
