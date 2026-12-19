@@ -6,7 +6,7 @@
 <!-- script: sinepoa.py -->
 <!-- countries: BR -->
 <!-- terms-read: none-found · https://prefeitura.poa.br/smidh/noticias/sine-municipal-inicia-semana-com-cerca-de-11-mil-vagas-de-emprego · 2026-12-19 -->
-<!-- content: measured · the «Sine Municipal» tag page `/taxonomy/term/11489` (11:02:28Z) lists the weekly notices; the latest, «Sine Municipal inicia a semana com cerca de 1,1 mil vagas de emprego» (11:02:37Z), links two PDFs under `/sites/default/files/usu_doc/noticias/2026/12/11/`: `VAGAS 11_20 DEZ 2026.pdf` (11:02:45Z, 23 258 B, 3 pages, created 2026-12-11) and the same week's list for people with disabilities (not read). **84 rows, 1 064 posts read = 1 064 stated** on the sheet's last line; each row is an occupation and a count, nothing else; 0 e-mail, 0 telephone, 0 employer name. **Live run of `sinepoa.py jobs`, 11:16:16–11:16:24Z: 84 rows emitted, 1 064 posts read = 1 064 stated, 0 stray line, window 2026-12-11 to 2026-12-20** · 2026-12-19 -->
+<!-- content: measured · the «Sine Municipal» tag page `/taxonomy/term/11489` (11:02:28Z) lists the weekly notices; the latest, «Sine Municipal inicia a semana com cerca de 1,1 mil vagas de emprego» (11:02:37Z), links two PDFs under `/sites/default/files/usu_doc/noticias/2026/12/11/`: `VAGAS 11_20 DEZ 2026.pdf` (11:02:45Z, 23 258 B, 3 pages, created 2026-12-11) and the same week's list for people with disabilities, `…_PESSOAS COM DEFICIÊNCIA.pdf` (11:27:51Z, 6 131 B, 1 page: **12 rows, 66 posts = 66 stated**). **84 rows, 1 064 posts read = 1 064 stated** on the sheet's last line; each row is an occupation and a count, nothing else; 0 e-mail, 0 telephone, 0 employer name. **Live run of `sinepoa.py jobs` with both lists, 11:55:31–11:55:42Z: 96 rows emitted, 84 general (1 064 = 1 064) and 12 reserved for people with disabilities (66 = 66), 0 stray line.** Earlier live run of `sinepoa.py jobs`, 11:16:16–11:16:24Z: 84 rows emitted, 1 064 posts read = 1 064 stated, 0 stray line, window 2026-12-11 to 2026-12-20** · 2026-12-19 -->
 <!-- witness: the sheet's own closing figure, 1 064, equal to the sum of its 84 rows · 2026-12-19 -->
 
 **Found for #1833**, which asked for the regional SINE lists that are public, read without a
@@ -54,4 +54,11 @@ The pilote approved it on 2026-12-19: every board deserves an adapter, even a th
 - **What a record does NOT carry, said plainly:** `location`, `salary` and `employer` are null;
   `url` is the sheet; `service` names the Sine Municipal, which handles the posts and is not the
   place of work. A reader who wants the place must ask the Sine Municipal.
-- **Not read yet:** the same week's list for people with disabilities, a second step of #2483.
+- **The list for people with disabilities** (second step of #2483, 2026-12-19). The same notice
+  links it, with the same window in its name and «PESSOAS COM DEFICIÊNCIA» after it. It has the
+  same shape and is checked the same way, against its own closing line. **What its row carries:**
+  an occupation, a number of posts, and the fact that the posts are reserved for people with
+  disabilities (`reserved_for: "people with disabilities"`). **What it does not carry:** a place,
+  a salary, an employer, the kind of disability accepted, or any adjustment to the post. Its id is
+  drawn apart, so «Vigia» on both lists keeps two ids. A week whose notice links no such list
+  emits the general list and says so; a list named for another window is not taken.
