@@ -5,6 +5,7 @@
 <!-- hosts: www.myjobo.com -->
 <!-- script: none -->
 <!-- countries: MW -->
+<!-- terms-read: unreadable · https://www.myjobo.com/cms/terms-of-use · 2026-12-19 -->
 <!-- content: measured · **THE DOMAIN IS PARKED AND THE BOARD IS GONE.** The root, `/search-jobs` and the apex `myjobo.com` all answer HTTP 200 with the SAME 709 B, `md5 7429192af95d` — a registrar parking lander (`window.LANDER_SYSTEM="PW"`, `ap:"parking"`, assets on `img1.wsimg.com/parking-lander/`, server `openresty`) — against 105 173 B and two moving md5 on this same root on 2026-09-17. Both public resolvers agree on the addresses, so this is not a resolver artefact. Read with `bin/fetch-body.py` as the declared client, the guard taken on each exact path in a turn of its own. **The state stays `measured` and NOT `out-of-domain`: that one leaves the table and both denominators, and for a parking page the precedent is that the owner validated it himself — a host WE judge dead without it saying so is his call, not ours.** · 2026-10-30 -->
 <!-- witness: the host's OWN `/sitemap.xml`, 158 B, declares exactly ONE url, `/lander` — a count that does not come from our extraction, and it names the parking page · 2026-10-30 -->
 <!-- content: measured · **the root (200, 105 173 B, md5 b089b655f423 / d3827d740239 — a rendered element moves) links `/search-jobs` and 29 `/search-jobs?state_id=N` district filters and prints «0 jobs» counters on its front blocks; no JobPosting; `_robots.allowed('www.myjobo.com','/')` → open, certain; the search page and the ad not read — whether the district counters are live is the adapter's first line** · 2026-09-17 -->
@@ -59,3 +60,7 @@ The list, its pager and the ad are the adapter's first line (its `adapter` issue
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the footer link «Terms of Use» (<https://www.myjobo.com/cms/terms-of-use>) leads to «Page Not Found», without a browser and in a tab alike. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+The site's own footer links «Terms of Use» at `../cms/terms-of-use`, the address the card cited. `bin/fetch-body.py` got HTTP 200 (08:35:55Z), but the page is the application shell; in a tab (no challenge) it renders **«Page Not Found»** and no terms. The terms exist by the site's own link and did not answer. This card ships no script; one would owe a reading first.

@@ -5,6 +5,7 @@
 <!-- hosts: dev.bg -->
 <!-- script: none -->
 <!-- countries: BG -->
+<!-- terms-read: personal-use · https://dev.bg/terms/ · 2026-12-19 -->
 <!-- content: measured · **305 adverts stated by the category `https://dev.bg/company/jobs/back-end-development/` in its title, «305 backend обяви за работа (88 нови)», in a real browser tab, 12:43:50–12:44:30 UTC (the body says «306 обяви» beside it) — the document answered 200 itself (`navigate`, 0 redirect), no interstitial and no widget; 20 adverts `/company/jobads/<slug>/`, a FacetWP pager of 16 pages. No country-wide total was read: `/jobs/` and `/company/jobs/` redirect to the root. The declared client still gets 429 on its FIRST request at 12:43:13Z (267 B, no `Retry-After`)** · 2026-12-08 -->
 <!-- content: indeterminate · **`https://dev.bg/` 429 ×2 (267 B, md5 9cd5b0b89ecb identical, `server: cloudflare`), «429 Too Many Requests — The user has sent too many requests in a given amount of time», on the first request of the session; `/robots.txt` 200 (124 B), `*` open on `/`** · 2026-12-07 -->
 <!-- witness: each category's own title, «<n> <field> обяви за работа» — 305 for back-end · 2026-12-08 -->
@@ -74,3 +75,7 @@ control read is the next measure.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: `https://dev.bg/terms/` answered 429 to our client (Cloudflare, 10:18:11 UTC); not retried. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+`bin/fetch-body.py` got HTTP 429 (08:35:54Z); read in a tab, which showed no challenge («Общи Условия», last updated 17.08.2026). Point 2.6: «Никой няма право да използва по какъвто и да е начин, да копира, модифицира или разпространявате съдържание от Сайта за цели, различни от или несъвместими с ползването на Услугите и с предназначението на Сайта, без изричното предварително писмено съгласие на DEV.BG.» — no use, copy or distribution of the content for purposes other than, or incompatible with, the services and the site's purpose. **Nothing names robots, scraping or automated means** (every «автоматичн…» in the text is about the site's own processing), nothing about AI, no sum.

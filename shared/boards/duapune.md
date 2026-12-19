@@ -5,6 +5,7 @@
 <!-- hosts: duapune.com -->
 <!-- script: none -->
 <!-- countries: AL -->
+<!-- terms-read: unreadable · https://duapune.com/terms-of-use · 2026-12-19 -->
 <!-- content: indeterminate · 1 host, rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the root answers HTTP 403 to that client on 2 fetches: 25 bytes, md5 `9ccabba20b9f` both times — the static provider default (`Your request was blocked.`), the same bytes as `www.jobstore.com` and `www.hays.fr`; nothing of the site was read · 2026-09-11 22:10 UTC -->
 <!-- witness: the search page's own «892 postime aktive» on `/search/advanced/filter`, read from a connected tab on page 1 and page 18 (10:54–10:58 UTC) — 50 cards a page, `?page=2 … 18`, page 18 carrying 42: 17 × 50 + 42 = 892, equal; the header's «907 Punë aktive» is another counter of the same site (the search's figure is the list's); the city facet Tiranë 711; nothing is served to the declared client (403, 25 B, the provider default) · 2026-09-14 -->
 <!-- route: browser · 892 · 2026-09-14 -->
@@ -74,3 +75,7 @@ provider's 25-byte 403 (#404). GjejPunë24, the other Albanian board, is
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: «Kushtet e Përdorimit» (<https://duapune.com/terms-of-use>) names no robot, but says the forbidden uses and technical use are set in a separate regime, «Përdorimet e ndaluara të Platformës», that the page does not link; only one attempt is made. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+**Not requested**: `bin/fetch-body.py` refused before sending, because `duapune.com/robots.txt` closes everything to `User-agent: claude-user`, a refusal that names an agent we would arrive as. A `Disallow` we have read binds every route, the tab included, so the terms were not opened. This card ships no script.
