@@ -7,7 +7,7 @@
 <!-- countries: SK -->
 <!-- content: measured · **`/robots.txt` answers HTTP 403 with 22 955 B titled «Security Verification | SME» (captcha/challenge words in the body, md5 moving between two reads: 1e18b5674616 / 4b15655603a4) — no rules readable, an absence of rules under #283; `/` and `/ponuky` answer HTTP 402, 55 B, `{"message":"Please contact the site owner for access."}`, md5 48817d6864f7 identical on three reads (02:41–02:42 UTC), the same body the country search read on 2026-09-13 16:59; `www.praca.sk` redirects here and meets the same 402** · 2026-09-14 -->
 <!-- witness: none — no page was served to the declared client, so no count of the site's own was read · 2026-09-14 -->
-<!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: the host sends a real browser to www.sme.sk, the daily's front page — the board no longer lives here (2026-09-14); the declared client gets a 402 · 2026-09-14 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire (14.09) — validé par le propriétaire le 14.09.2026 (verbatim : « 1, 2, 3, 4, 5 => exclue ») — measured: the host sends a real browser to www.sme.sk, the daily's front page — the board no longer lives here (2026-09-14); the declared client gets a 402 · 2026-09-14 -->
 
 **Two refusals of two kinds, and the one that matters for the browser
 branch is the static one.** Issue #346 (Slovakia; #291 bloc C) named a
