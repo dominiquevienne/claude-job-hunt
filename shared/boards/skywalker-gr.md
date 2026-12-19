@@ -5,6 +5,7 @@
 <!-- hosts: www.skywalker.gr, skywalker.gr -->
 <!-- script: none -->
 <!-- countries: GR -->
+<!-- terms-read: personal-use · https://www.skywalker.gr/el/oroi-xrhshs · 2026-12-19 -->
 <!-- content: indeterminate · 1 host, rules read twice and certain — `ClaudeBot` named and refused, `*` open, so `identity()` answers `claude-user` and since #230 `verdict()` sweeps under it — and the root and a listing path answer HTTP 403 to that client on 2 fetches each: 5642 bytes titled «Just a moment...», md5 `dd28c2fd29b0` then `91686e7b0ac0` at constant size — a challenge, nothing of the site was read · 2026-09-12 11:56 UTC -->
 <!-- witness: the site's own «Βρέθηκαν 1375 Αποτελέσματα» on `/el/aggelies-ergasias`, read from a connected tab on page 1 and page 55 (10:28–10:31 UTC; no challenge shown) — 25 a page, `?page=2 … 55`, page 55 carrying 25: 55 × 25 = 1 375, equal; the footer's «561.617 Συνολικές αναρτημένες θέσεις εργασίας» is a lifetime total, not this count; nothing is served to the declared client (the moving «Just a moment…», never defeated) · 2026-09-14 -->
 <!-- route: browser · 1375 · 2026-09-14 -->
@@ -73,3 +74,7 @@ declared client is challenged (#404).
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: a browser tab showed a Cloudflare challenge («Un instant…») on the home page; stopped there without clicking. Not read is not forbidden.
+
+## Terms of use
+
+*Read 2026-12-19 for #2273.* The client gets HTTP 403; read in a tab (no challenge) on 2026-12-19, the address taken from the site's footer «Όροι χρήσης». Section 5, «Αποδεκτή Χρήση»: candidates get a «μη αποκλειστικό δικαίωμα πρόσβασης και χρήσης της Πλατφόρμας, μόνο για την προσωπική σας χρήση αναφορικά με την αναζήτηση εργασίας» (a non-exclusive right of access and use, only for your personal use in looking for work). They may open and save one copy of its material, and may not sell or pass it on. **Nothing names robots, scraping or automated means** (the one «αυτοματοποιημένα» is the site's own alert e-mails), nothing about AI, no sum.
