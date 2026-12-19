@@ -27,7 +27,8 @@
 **What does not read today.** `/page/2/` and beyond answer 403 from Cloudflare to the declared client. Page 1 is served.
 - **Where the run stops:** at page 2, exit 6 (partial), with the URL named.
 - **What is read:** page 1 only, which holds the 17 newest adverts, 18 days of posting on 2026-12-19.
-- **What was not tried:** the browser route (Q40: allowed if a tab shows no challenge).
+- **The tab, 2026-12-19 13:36Z (Q40, pilot's go):** `hote-libre`, then a connected tab on `/ly/job-location/ليبيا/page/2/`. It showed Cloudflare's challenge, «Vérification de sécurité en cours», titled «Un instant…». **Stopped, nothing clicked, the tab closed.** Page 1 stays the reach.
+- **Sudan is hit too:** `/sd/job-location/السودان/page/2/`, read once over HTTP at 13:36:05Z, answers 403 from Cloudflare (5 794 B, md5 `a90bd960…`, body not kept). It was read on 2026-12-09. `jobs-arab-sd.md` is not changed here; its walk names the page and exits 6, as here.
 
 **The rules:** `robots.txt` (13:25:28Z) refuses only WordPress paths, `/author/` and `?department=` to `*`. `allowed()` on the list path: open, certain.
 
