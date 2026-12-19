@@ -1,7 +1,7 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
 Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py`, `medienjobs_ch.py`, `mantu.py` and `itewiki.py`;
-`hospital_jobs_ch.py`, `journal_palaces.py` and `caducee.py` use its reader and its rules on rows.
+`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py` and `lebakonect.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
 
