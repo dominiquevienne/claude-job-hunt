@@ -5,6 +5,7 @@
 <!-- hosts: clients.njoyn.com -->
 <!-- script: none -->
 <!-- countries: * -->
+<!-- terms-read: none-found · https://clients.njoyn.com/cl4/xweb/Xweb.asp?page=joblisting&CLID=71850 · 2026-12-19 -->
 <!-- content: measured · **rules read (200, 369 B): ten named bots each closed with `Disallow: /` — `claudebot` among them, `claude-user` not named and no `*` group, so the guard sweeps under `claude-user` (the owner's decision of 2026-09-07: the group naming one token does not bind the other); no Crawl-delay. Transport, 2026-09-19 23:47–23:57 UTC, the declared client: the FIRST request (`/cl4/xweb/Xweb.asp?page=joblisting&CLID=71850`, CNSC) answered 200, 32 764 B — a classic ASP table (Job Number, Job Title, City, Posting Date, Closing Date; 10 rows, «Page 1 of 1», 20 `page=jobdetails` links); the second request of the same URL ten minutes later and every request after it (CIBC Mellon `cl2 … clid=51330`, York Region `cl2 … clid=60295`) answered 200 with 15 085 B of «Radware Captcha Page» («your activity and behavior on this site made us think that you are a bot») after a redirect to `validate.perfdrive.com` carrying our User-Agent — a bot-manager challenge, moving md5 (427ef0ffa8af, 32421a4b4d8d, 92cc4722acec, 9d2cf3e4747f, 479e510983d2), never defeated, nobody asked to. A connected tab, 2026-09-20 00:0x UTC: CNSC served — 10 postings, «Page 1 of 1»; CIBC Mellon served — 14 postings, «Page 1 of 1»** · 2026-09-20 -->
 <!-- witness: the list's own «Page 1 of 1» and its rows — read in a tab: CNSC 10, CIBC Mellon 14 on 2026-09-20 · 2026-09-20 -->
 <!-- route: browser · 24 · 2026-09-20 -->
@@ -61,3 +62,7 @@ asked), the application (an account on the tenant's Njoyn), the
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the host's root answers 303 to our client, and in a tab shows only a server name, without links. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+The root answers 303 to our client (145 B, 09:18:36Z, not kept). The card's own tenant list (CNSC, `CLID=71850`) loaded in a tab with no challenge (09:21:15Z). It links only the tenant's terms, «Terms and conditions» → `https://www.cnsc-ccsn.gc.ca/eng/terms-and-conditions/`, and the Government of Canada's privacy page; **no terms of Njoyn, the vendor**. A tenant's terms bind its own content, not the ATS; under Q63 a vendor's terms would turn no adapter off anyway.

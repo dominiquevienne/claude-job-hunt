@@ -5,6 +5,7 @@
 <!-- hosts: mywork.com.vn, www.mywork.com.vn -->
 <!-- script: none -->
 <!-- countries: VN -->
+<!-- terms-read: unreadable · https://mywork.com.vn/ · 2026-12-19 -->
 <!-- content: measured · **redirects to `vieclam24h.vn`** — `/tim-viec-lam` lands on `https://vieclam24h.vn/?redirect_from=mw&…&utm_campaign=merge`, «Tìm việc làm nhanh, tuyển dụng hiệu quả tại Việc Làm 24h», a board this repository already covers (`vieclam24h.md`); the campaign parameter says «merge»; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the redirect's own query string — `redirect_from=mw`, `utm_campaign=merge` — read from the tab's address bar · 2026-09-13 -->
 <!-- route: none · mywork.com.vn redirects to vieclam24h.vn with utm_campaign=merge — the board was merged into one already covered; nothing of its own to read · 2026-09-13 -->
@@ -77,3 +78,7 @@ reason — not a refusal, not an absence: a move.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: HTTP answered 403 to this project, and the tab showed Cloudflare's «Attention Required!» page. Nothing was clicked. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+The root answered **403** to `bin/fetch-body.py` (5 688 B, 09:18:15Z, recorded without its body), and a tab showed Cloudflare's «Attention Required! — Sorry, you have been blocked» (403); nothing was clicked, and the refusal is not asked again. The card's own reading stands: the board was merged into vieclam24h.vn, whose card carries its own terms.

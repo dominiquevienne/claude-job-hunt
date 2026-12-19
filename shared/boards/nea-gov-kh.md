@@ -5,6 +5,7 @@
 <!-- hosts: nea.gov.kh, www.nea.gov.kh -->
 <!-- script: none -->
 <!-- countries: KH -->
+<!-- terms-read: no-clause · https://www.nea.gov.kh/common/termsOfUse.do · 2026-12-19 -->
 <!-- content: measured · **100 vacancies** on `/vacancy/popularVacancy.do` from a connected browser tab (100 distinct 32-hex `condSeq` ids, no pager — a round number, a cap as much as a count; their headcount sums to 8 053), while the site's own vacancy search answered «ទាំងអស់ : 0» and an in-page «page not found» to a blank query; the site states «90,639» as *workers to be recruited*, a headcount aggregate and not a vacancy count · 2026-09-12 -->
 <!-- witness: the site's «ចំនួនកម្លាំងពលកម្មត្រូវជ្រើសរើស : 90,639» — a headcount figure on every page, not comparable to the 100 rows (which sum to 8 053 heads); the search that would state a vacancy total is broken on the day, so no page states one · 2026-09-12 -->
 <!-- route: browser · 100 · 2026-09-12 -->
@@ -140,3 +141,7 @@ and the only refusal that names us names the other token.**
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page holds 19 characters of text without a browser, and did not load in a tab. Not read is not forbidden.
+
+## Terms of use (read 2026-12-19, #2273)
+
+The root is a script redirect to `/index.do` (200, 79 840 B, 09:19:04Z), whose footer links «Terms of use» (`/common/termsOfUse.do`) and «Privacy policy». That page answered 200 (41 882 B, 09:19:15Z) and, in a tab with no challenge (09:19:56Z), its main block holds only its heading, «Terms Of Use — លក្ខខណ្ឌនៃការប្រើប្រាស់», and no text. Terms read that hold nothing: no robot named, no limit on copying. The language switch was not clicked.

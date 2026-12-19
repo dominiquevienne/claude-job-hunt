@@ -8,7 +8,7 @@
 <!-- content: measured · order of magnitude 52 readable advertisements, from 2 607 `<loc>` in `jobs.xml` of which the `.php` form is 52; 4 292 URLs in the index of which 1 685 are not advertisements · 2026-09-05 -->
 <!-- witness: none found — the site serves no counter, and the sitemap's own totals count pages rather than advertisements. **And none is possible from 2026-09-07**: the host answers 403 to its own `robots.txt`, so nothing above can be re-read · figures 2026-09-05, closure 2026-09-07 -->
 <!-- hosts-source: declared by `www.mihnati.com/robots.txt`, read with `bin/fetch-body.py` · 2026-09-05 -->
-<!-- route: none · non faisable — validé par le propriétaire le 14.09.2026 (verbatim : « 6. exclure, non fonctionnel ») — measured: the sitemap yields 2 688 addresses and every advertisement redirects to a client-rendered RozeeGPT shell whose API is refused in writing (2026-09-14 00:4x UTC) · 2026-09-14 -->
+<!-- route: none · non faisable — « sort du faisable », décision du propriétaire (14.09) — validé par le propriétaire le 14.09.2026 (verbatim : « 6. exclure, non fonctionnel ») — measured: the sitemap yields 2 688 addresses and every advertisement redirects to a client-rendered RozeeGPT shell whose API is refused in writing (2026-09-14 00:4x UTC) · 2026-09-14 -->
 
 **Not built, and the figure is why.** Found because `mihnati.com` — a card of
 this repository — declares **`https://www.rozee.pk/sitemap/sitemap_index.xml`**
