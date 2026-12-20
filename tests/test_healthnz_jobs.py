@@ -112,6 +112,8 @@ class TheRow(unittest.TestCase):
         self.assertIsNone(board.value("<OCCUPATION>"))
         self.assertEqual(board.value("<b>x</b>  y"), "x y")
         self.assertIsNone(board.value(None))
+        self.assertIsNone(board.value(5))
+        self.assertEqual(board.row_of(job(jobreference=239544))["reference"], None)
 
     def test_the_days(self):
         self.assertEqual(board.day("01-Feb-2027"), datetime.date(2027, 2, 1))
