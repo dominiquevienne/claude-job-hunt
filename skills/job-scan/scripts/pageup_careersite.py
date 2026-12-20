@@ -11,8 +11,11 @@ it refuses `/pages/*/blocks/` and `/jobs/search?query=`, writes `Crawl-delay: 5`
 The classic site's rules refuse `/admin`, `/awake`, `/uat`… instead (#2383).
 
 THE ROUTE, read 2026-12-12: the sitemap the rules declare lists every advert (`/jobs/<slug>`, with `lastmod`); each advert
-page carries a full `JobPosting` (`datePosted`, `validThrough`, place, `employmentType`). The search page is never asked:
-its rows are not in the served HTML, and its `?query=` is refused. 5 s between requests is the host's.
+page carries a full `JobPosting` (`datePosted`, `validThrough`, place, `employmentType`). The search page is never asked
+here: on SA Power Networks' site (2026-12-08) its rows were not in the served HTML, and its `?query=` is refused. That is
+not true of every instance: the «career pages» of two governments, `search.jobs.wa.gov.au` and
+`careers.jobs.tas.gov.au` (2026-12-20), serve their cards and their count in `/jobs/search`, and `_careerpages.py`
+reads them (`wa_jobs.py`, `tas_jobs.py`). 5 s between requests is the host's.
 
 `validThrough` IS NOT A CLOSING DATE: the 16 adverts read on 2026-12-12 all said 2027-03-11T19:30:39Z, posted between
 2026-09-23 and 2026-12-10 alike -- the time the page was made, plus 90 days. It is not emitted; the posting date and
