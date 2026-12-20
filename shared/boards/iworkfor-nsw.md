@@ -15,7 +15,11 @@
 
 **Rules** (`/robots.txt`, read 2026-12-20, Cloudflare's managed file): `User-agent: *` gets `Content-Signal: search=yes,ai-train=no,use=reference` and `Allow: /`. `ClaudeBot`, `anthropic-ai` and `Claude-Web` are refused `/` by name. Claude-User is not named, so it falls under `*` (decision of 2026-09-07: a refusal that names ClaudeBot does not bind Claude-User). The signal `ai-train=no` concerns training, which this plugin never does.
 
-**Terms:** none found. The footer links Accessibility, Privacy and security, How search works, and Contact and Help, plus «Copyright © 2026»; there are no terms of use. `/privacy` names no robot, scraping, crawling or automation. Class: `none-found`.
+**Terms:** none found. Where they were looked for, in the tab, between 09:45:19Z (our client's 403) and 09:46:48Z (the tab closed); the exact minute of each reading was not noted:
+- `https://iworkfor.nsw.gov.au/`: every link whose text says terms, conditions, copyright, disclaimer, privacy, legal or accessibility. Only `/accessibility` and `/privacy` came back. The footer reads «NSW Government · Accessibility · Privacy and security · How search works · Contact and Help · Copyright © 2026», and no terms of use are linked.
+- `https://iworkfor.nsw.gov.au/privacy`, the whole text (10 195 characters): no robot, scraping, crawling, spider, harvesting or AI. «automatically» appears only in the visitor-logging sentence.
+
+Class: `none-found`.
 
 ## The tab of 2026-12-20
 
