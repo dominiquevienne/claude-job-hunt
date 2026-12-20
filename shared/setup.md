@@ -1459,6 +1459,7 @@ address and its date are on the card):
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
 | `seek-au.md` | § 7 d: robots, scraping |
+| `seek-nz.md` | § 7 d: robots, scraping |
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
