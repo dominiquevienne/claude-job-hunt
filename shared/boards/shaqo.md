@@ -1,14 +1,15 @@
-# Board measurement — Shaqo.com (Somaliland / Somalia): refused to our client, served to a browser, and a GraphQL count that names the archive unless the page's own date filter is added
+# Board adapter — Shaqo.com (Somaliland / Somalia, #2551): **the transport opened (200 on 2026-12-20)**, and the home page renders the whole live list on the server — `shaqo.py` reads it from one GET of «/», no GraphQL
 
-<!-- verified: 2026-09-12 -->
+<!-- verified: 2026-12-20 -->
 
 <!-- hosts: shaqo.com, www.shaqo.com -->
-<!-- script: none -->
+<!-- script: shaqo.py -->
 <!-- countries: SO SOL -->
-<!-- terms-read: no-clause · https://shaqo.com/terms · 2026-12-11 -->
+<!-- terms-read: no-clause · https://www.shaqo.com/terms · 2026-12-20 -->
+<!-- content: measured · **`/` answers 200 to our client (10:21:08Z, 1 016 473 B; a 25-byte 403 on 2026-09-05).** Its «Recent Jobs» block shows 22 cards, and the Apollo cache it ships holds the query behind them — `job(limit: 30, closing_date > now, status = APPROVED, type ≠ Tender)` — with **22 rows, under the limit: the whole live non-tender list**. Live run of `shaqo.py` 10:23:42Z: 22 emitted (Somalia 13, Somaliland 3, Kenya 3, Djibouti 3; 2 consultancies), closing 2026-12-21 to 2027-01-08, exit 0 · 2026-12-20 -->
 <!-- content: measured · **23 live advertisements** — `job_aggregate` with the page's own filter (`status = APPROVED`, `closing_date > now`) states 23, and the `job` query with the same filter returns 23 distinct ids (12 full-time, 5 tenders, 4 consultancies, 1 internship, 1 training; Hargeisa 3, «Somalia» 10, Mogadishu, Galkayo, Dhusamareeb, Djibouti 1); the same aggregate WITHOUT the date filter states 4 574 — the archive; from a connected browser tab at 12:11 UTC · 2026-09-12 -->
-<!-- witness: the site's own `job_aggregate` — the count its explore page asks Hasura for — read twice with two filters and printed beside the walk: «23 emitted, site states 23 (live) — equal; 4 574 approved ever»; the explore page itself shows 10 and a one-page pager, and neither of those is the count · 2026-09-12 -->
-<!-- route: browser · 23 · 2026-09-12 -->
+<!-- witness: the home page's own query, `job(limit: 30, …)`: 22 rows under its limit of 30, printed beside the emitted count; rows equal to the limit make the run partial · 2026-12-20 -->
+<!-- route: http · 22 · 2026-12-20 -->
 
 **The only commercial board based in Somaliland — HarHub Building, Hargeisa
 — and it serves Somalia and Djibouti as much as Somaliland: 3 of its 23 live
@@ -120,6 +121,42 @@ the HTTP route.
 
 ## What the terms of use say
 
-Read on 2026-12-11, at the address in this card's header: the page was searched, then the matching paragraphs read.
+**Read whole on 2026-12-20 (10:32:14Z), before the adapter's list was trusted:** `/terms`, the only legal link on `/`
+(«Terms and Conditions»). The page is server-rendered: a «Terms of Use» section that begins «By creating an account
+on shaqo.com, you agree to the following», then a «Privacy Policy Update».
+- They bind **account holders**: CV visibility, contact by employers, job alerts, how applications are processed.
+- Then the site's **liability** (third-party links, data loss, events beyond its control) and the personal data it
+  collects (cookies included).
+- **No clause names automated reading, copying, scraping or artificial intelligence.** Class: `no-clause`.
 
-It is about the liability of the site and personal data. Nothing on copying or on robots.
+*An earlier reading (2026-12-11) had searched the page and read only the matching paragraphs, with the same class.*
+
+## The adapter (2026-12-20, #2551)
+
+**What changed:** on 2026-12-20 the declared client got **200 on `/`** (10:21:08Z, 1 016 473 B). On
+2026-09-05 it got a 25-byte 403. The rules are Cloudflare's managed template: `*` gets `Allow: /` with
+`Content-Signal: search=yes, ai-train=no, use=reference`. ClaudeBot, anthropic-ai and Claude-Web are
+refused, and Claude-User is not named. A user's own job search is not training.
+
+**No replay is needed.** `/` is rendered on the server. Its «Recent Jobs» block shows one card per
+live job, and the Apollo cache it ships (`window.__NUXT__ … ROOT_QUERY`) holds the query behind it:
+`job(limit: 30, order_by: created_at desc, where: {closing_date > now, status = APPROVED, type ≠ Tender})`.
+On 2026-12-20 it held **22 rows, under the limit of 30, so the block is the whole live non-tender
+list.** (This is not the September `job_aggregate` count: that one was read by a POST from a tab, and
+this adapter sends none.)
+
+`shaqo.py jobs` asks for **one address, `/`**:
+- From the cache, by uuid: the title, place, type, and `closing_date` and `created_at`. The cache is a
+  minified function, so a repeated value is written as a parameter name, and the adapter resolves it
+  from the function's own argument list.
+- From the card: the employer.
+- The record also carries `consultancy`, `internship` and `training` flags. Tenders are left out by
+  the site's own query.
+- The country comes from the place, only when it names one plainly: Somaliland towns → SOL, Djibouti,
+  Kenya, Somali towns → SO; otherwise null.
+- **Partial (exit 6)** when the rows reach the query's limit (more may exist), or when a row has no
+  title.
+- No GraphQL request, no job page, no description, no contact.
+
+**Live run 2026-12-20, 10:23:42Z:** 22 emitted (Somalia 13, Somaliland 3, Kenya 3, Djibouti 3; 2
+consultancies), closing 2026-12-21 to 2027-01-08, exit 0.
