@@ -69,7 +69,7 @@ class TheRequest(unittest.TestCase):
 
     def test_the_answer(self):
         self.assertEqual(board.jobs_of(answer(job())[1])[0]["rtfId"], 104487)
-        for body in ("", "<html>error</html>", '{"success": false, "data": []}', '{"success": true, "data": null}', "[]"):
+        for body in ("", "<html>error</html>", '{"success": false, "data": []}', '{"success": true, "data": null}', '{"success": true, "data": "x"}', "[]"):
             self.assertIsNone(board.jobs_of(body), body)
 
 
