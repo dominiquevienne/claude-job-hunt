@@ -1,11 +1,12 @@
-# Board adapter — CaribbeanJobs.com (`www.caribbeanjobs.com`, Jamaica and Trinidad and Tobago): shipped as `caribbeanjobs.py --country JM|TT`: every list a country's landing page links, each with its own pager, deduplicated by advert id — **JM 363, TT 174 emitted; no total stated**; ClaudeBot refused by name, Claude-User under `*`
+# Board adapter — CaribbeanJobs.com (`www.caribbeanjobs.com`, Jamaica, Trinidad and Tobago, Barbados, Dominica, St Vincent and the Grenadines): shipped as `caribbeanjobs.py --country JM|TT|BB|DM|VC`: every list a country's landing page links, each with its own pager, deduplicated by advert id — **JM 363, TT 174 emitted; no total stated**; ClaudeBot refused by name, Claude-User under `*`
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-20 -->
 
 <!-- hosts: www.caribbeanjobs.com -->
 <!-- script: caribbeanjobs.py -->
-<!-- countries: JM TT -->
+<!-- countries: JM TT BB DM VC -->
 <!-- terms-read: no-clause · https://www.caribbeanjobs.com/about/terms · 2026-12-10 -->
+<!-- content: measured · **#2557, 2026-12-20: three more instances, each linked by `/job-locations`, and promoted cards read.** `--country BB` 10:44:05Z, exit 0: 12 lists linked by `/Barbados`, 13 pages, 0 unread; 122 card appearances, 72 repeats; **50 emitted**. `--country DM` 10:44:32Z, exit 0: the whole-country list `/East-Caribbean/Dominica-Jobs` linked by `/Dominica`, **1 emitted**, a promoted card the parser of #1982 had missed. `--country VC` 10:44:36Z, exit 0: `/East-Caribbean/St-Vincent-and-the-Grenadines-Jobs`, **9 emitted**. `/Bahamas` links no Bahamas list (its 6 cards are site-wide Jamaican recommendations), so it is not an instance · 2026-12-20 -->
 <!-- content: measured · **`caribbeanjobs.py list --country JM`, 2026-12-09 17:23:02–17:25:11Z, exit 0: 36 lists linked by `/Jamaica`, 64 pages read, 0 unread; 1 114 card appearances, 751 of them an advert already met in another list; 363 emitted. `--country TT`, 17:25:11–17:26:34Z, exit 0: 35 lists, 41 pages, 0 unread; 496 appearances, 322 repeats; 174 emitted. 6 adverts are in both countries' lists.** The site states no total. ab's measurement of 15:52Z is kept below. · 2026-12-09 -->
 <!-- witness: none — no total stated; the lists overlap across categories and regions · 2026-12-09 -->
 
@@ -43,3 +44,25 @@ shown, «Updated DD/MM/YYYY», places, URL. **The card's short description is ne
 `/St-Lucia` and `/Antigua-and-Barbuda` exist too (ab, 15:52Z). **They are not declared** until
 the adapter has exercised them.
 
+## Three more instances, and the promoted cards (2026-12-20, #2557)
+
+`/job-locations` (200, 10:42:01Z) links the country landing pages of the Caribbean. Four of them were read, each once,
+with no address composed:
+
+| Landing page | What it links | Instance |
+|---|---|---|
+| `/Barbados` | 12 lists `/Barbados/<Category-or-Region>-Jobs`, the Jamaican shape | **`BB`**: every list, as for JM and TT |
+| `/Dominica` | one whole-country list, `/East-Caribbean/Dominica-Jobs` (plus its `?PerPage=` variants, not used) | **`DM`**: that list only, with its own pager |
+| `/St-Vincent-and-the-Grenadines` | `/East-Caribbean/St-Vincent-and-the-Grenadines-Jobs` | **`VC`**: that list only |
+| `/Bahamas` | no Bahamas list; its 6 cards are the site's Jamaican «recommended» adverts | **none**: no path is guessed |
+
+The whole-country link is written in **double quotes** on those landing pages. For `DM` and `VC`, the category lists of
+other countries that a landing page also links are never read.
+
+**Promoted cards.** Dominica's only advert is a promoted card: `class="module job-result job-card highlighted"`, and its
+link is `/<slug>-Job-<id>.aspx?p=1|application_confirmed' alt=promoted`. The patterns of #1982 required a bare
+`job-card` and a link ending at `.aspx'`, **so they skipped every promoted card, on Jamaica and Trinidad as well**. Both
+forms are read now, and the URL is cut before `?`. The JM and TT runs of 2026-12-09 were not repeated, so their figures
+above may be short by their promoted cards.
+
+The live runs are on the first `content:` line of this card.
