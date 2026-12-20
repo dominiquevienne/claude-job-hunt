@@ -123,6 +123,7 @@ class TheAnswer(unittest.TestCase):
         self.assertIsNone(board.page_of(json.dumps({"actions": [{"state": "SUCCESS", "returnValue": {
             "returnValue": {"jobListings": {}, "jobListingCount": 1}}}]})))
         self.assertIsNone(board.page_of(""))
+        self.assertIsNone(board.page_of(answer([job()], "559")[1]))
 
 
 class TheRecord(unittest.TestCase):
@@ -154,6 +155,12 @@ class TheRecord(unittest.TestCase):
         self.assertEqual(r["withheld_fields"], [])
         self.assertFalse(board._adverts.finish(r)["contacts_withheld"])
 
+    def test_a_name_alone_is_declared_and_is_not_a_contact(self):
+        r = board.row_of(job(contacts=False, jobContact=NAME))
+        self.assertEqual(r["withheld_fields"], ["contact:name"])
+        self.assertNotIn("contacts_withheld", r)
+        self.assertTrue(board.row_of(job(contacts=False, jobContactPhone=PHONE))["contacts_withheld"])
+
     def test_no_pay_is_none(self):
         r = board.row_of(job(low=0.0, high=None))
         self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"], r["salary_unit"]),
@@ -180,7 +187,13 @@ class TheRun(unittest.TestCase):
         self.assertEqual(sent, [(board.AURA, 0, None), (board.AURA, 15, None)])
         self.assertEqual(len(rows), 20)
         self.assertIn("stopped at the stated count", err)
-        self.assertIn("the site states 20", err)
+        self.assertIn("the site states 20;", err)
+
+    def test_a_count_that_ends_on_a_full_page_asks_no_more(self):
+        p1 = [job(ident=ident(i)) for i in range(15)]
+        p2 = [job(ident=ident(i)) for i in range(15, 30)]
+        code, rows, err, _, sent = run({(0, None): answer(p1, 30), (15, None): answer(p2, 30)})
+        self.assertEqual((code, len(rows), len(sent)), (0, 30, 2), err)
 
     def test_an_empty_page_ends_the_pass(self):
         p1 = [job(ident=ident(i)) for i in range(15)]
