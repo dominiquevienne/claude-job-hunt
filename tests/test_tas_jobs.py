@@ -90,26 +90,33 @@ class TheCard(unittest.TestCase):
         self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"], r["salary_unit"]),
                          (131122, 138984, "AUD", "YEAR"))
 
+    def test_an_empty_fact_is_no_fact(self):
+        r = board.row_of(card(agency=" ", kind=" "))
+        self.assertEqual((r["employer"], r["employment_type"]), (None, None))
+
     def test_pro_rata_is_still_a_yearly_range(self):
         r = board.row_of(card(salary="$81,010 to $87,431 pro rata, per annum"))
         self.assertEqual((r["salary_min"], r["salary_max"]), (81010, 87431))
 
     def test_the_band_and_odd_forms_give_no_pay(self):
         for s in (None, "$120k - $149k", "$9,000 to $9,500 per annum", "$90,000 to $80,000 per annum",
-                  "$90,000 to $95,000 per hour", "From $90,000"):
+                  "$90,000 to $95,000 per hour", "From $90,000",
+                  "about $90,000 to $95,000 per annum", "$90,000 to $95,000 per annum plus super"):
             r = board.row_of(card(salary=s))
             self.assertEqual((r["salary_min"], r["salary_max"], r["salary_unit"]), (None, None, None), s)
 
     def test_the_closing_day_either_way_round(self):
         self.assertEqual(board.closing("Closing at: 6 Jan 2027 - 11:55pm AEDT"), "2027-01-06")
         self.assertEqual(board.closing("Closing at: Jan 6 2027 - 16:00 AWST"), "2027-01-06")
-        for s in ("Closing at: 31 Feb 2027 - 11:55pm AEDT", "Closes 6 Jan 2027", "Closing at: 6 January 2027", None):
+        for s in ("Closing at: 31 Feb 2027 - 11:55pm AEDT", "Closes 6 Jan 2027", "Closing at: 6 January 2027", None,
+                  "Not Closing at: 6 Jan 2027"):
             self.assertIsNone(board.closing(s), s)
 
     def test_a_card_without_address_title_or_closing_day_does_not_read(self):
         self.assertIsNone(board.row_of(card(slug="../admin")))
         self.assertIsNone(board.row_of(card().replace("careers.jobs.tas.gov.au", "search.jobs.wa.gov.au")))
         self.assertIsNone(board.row_of(card(title=" ")))
+        self.assertIsNone(board.row_of(card().replace("careers.jobs.tas.gov.au", "careersXjobs.tas.gov.au")))
         self.assertIsNone(board.row_of(card(closes=None)))
 
     def test_the_count_and_the_pages(self):
