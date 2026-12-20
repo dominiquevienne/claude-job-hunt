@@ -35,3 +35,5 @@ sitemap's `lastmod` (not a publication date). No employer, no place, no offer pa
 
 CV.ee (`cv-ee.md`) showed 2 427 offers «mediated by Töötukassa» in September: the
 public service's offers also reach the user through `cvonline.py`, with their fields.
+
+**The State's own vacancies are here too** (2026-12-20). The Ministry of Finance's guide for public-sector institutions, «Juhend tööpakkumiste sisestamiseks ametiasutustele» (2023-11), tells them to post their vacancies in e-Töötukassa and to flag the civil-servant posts. It was read by `bin/fetch-body.py` at 13:44:07Z from `https://www.fin.ee/sites/default/files/documents/2023-11/Juhend%20t%C3%B6%C3%B6pakkumiste%20sisestamiseks%20ametiasutustele.pdf`. So Estonia's State recruitment portal is this board, already read by `tootukassa.py`, and no separate card was opened (pilot's step 2, 2026-12-20).
