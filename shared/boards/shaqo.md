@@ -5,7 +5,7 @@
 <!-- hosts: shaqo.com, www.shaqo.com -->
 <!-- script: shaqo.py -->
 <!-- countries: SO SOL -->
-<!-- terms-read: no-clause · https://shaqo.com/terms · 2026-12-11 -->
+<!-- terms-read: no-clause · https://www.shaqo.com/terms · 2026-12-20 -->
 <!-- content: measured · **`/` answers 200 to our client (10:21:08Z, 1 016 473 B; a 25-byte 403 on 2026-09-05).** Its «Recent Jobs» block shows 22 cards, and the Apollo cache it ships holds the query behind them — `job(limit: 30, closing_date > now, status = APPROVED, type ≠ Tender)` — with **22 rows, under the limit: the whole live non-tender list**. Live run of `shaqo.py` 10:23:42Z: 22 emitted (Somalia 13, Somaliland 3, Kenya 3, Djibouti 3; 2 consultancies), closing 2026-12-21 to 2027-01-08, exit 0 · 2026-12-20 -->
 <!-- content: measured · **23 live advertisements** — `job_aggregate` with the page's own filter (`status = APPROVED`, `closing_date > now`) states 23, and the `job` query with the same filter returns 23 distinct ids (12 full-time, 5 tenders, 4 consultancies, 1 internship, 1 training; Hargeisa 3, «Somalia» 10, Mogadishu, Galkayo, Dhusamareeb, Djibouti 1); the same aggregate WITHOUT the date filter states 4 574 — the archive; from a connected browser tab at 12:11 UTC · 2026-09-12 -->
 <!-- witness: the home page's own query, `job(limit: 30, …)`: 22 rows under its limit of 30, printed beside the emitted count; rows equal to the limit make the run partial · 2026-12-20 -->
@@ -121,9 +121,15 @@ the HTTP route.
 
 ## What the terms of use say
 
-Read on 2026-12-11, at the address in this card's header: the page was searched, then the matching paragraphs read.
+**Read whole on 2026-12-20 (10:32:14Z), before the adapter's list was trusted:** `/terms`, the only legal link on `/`
+(«Terms and Conditions»). The page is server-rendered: a «Terms of Use» section that begins «By creating an account
+on shaqo.com, you agree to the following», then a «Privacy Policy Update».
+- They bind **account holders**: CV visibility, contact by employers, job alerts, how applications are processed.
+- Then the site's **liability** (third-party links, data loss, events beyond its control) and the personal data it
+  collects (cookies included).
+- **No clause names automated reading, copying, scraping or artificial intelligence.** Class: `no-clause`.
 
-It is about the liability of the site and personal data. Nothing on copying or on robots.
+*An earlier reading (2026-12-11) had searched the page and read only the matching paragraphs, with the same class.*
 
 ## The adapter (2026-12-20, #2551)
 
