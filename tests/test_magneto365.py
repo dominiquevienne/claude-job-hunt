@@ -101,6 +101,11 @@ class ARun(unittest.TestCase):
         self.assertIn("of the 327718 stated", err)
         self.assertFalse([u for u in asked if "?" in u or "paginator" in u])
 
+    def test_a_card_of_another_instance_on_the_page_is_not_counted_as_this_one_s(self):
+        page = list_page("ve", [row(31001)], 36).replace("</html>", f'<h2><a href="{B}/co/empleos/otro-41002">Otro</a></h2></html>')
+        got, err, code, asked = self.run_list({B + "/": (200, ROOT), f"{B}/ve/trabajos/buscar": (200, page)}, country="VE")
+        self.assertIn("VE: 1 emitted of the 1 on the first page (1 cards shown)", err)
+
     def test_an_unreadable_row_makes_the_run_partial_after_the_others(self):
         pages = {B + "/": (200, ROOT), f"{B}/ve/trabajos/buscar": (200, list_page("ve", [row(31001), row(None)], 2))}
         got, err, code, asked = self.run_list(pages, country="VE")
