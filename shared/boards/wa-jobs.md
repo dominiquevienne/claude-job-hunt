@@ -30,7 +30,7 @@ with the clause. With the line it is read in the user's name. The refusal stands
 
 **Written from one reading, under the owner's decision of 2026-12-14 (Q56):** on a site that forbids automation in writing, a few pages may be read once to write an adapter that ships off. Eight requests, all as Claude-User: both `robots.txt`, the hub's root, `www.wa.gov.au/robots.txt` and the terms, the search's root, its sitemap, and `/jobs/search`. **No run has been made**: the list was read once.
 
-- **The route is the list without a query**, `/jobs/search?page=N`, 20 jobs a page, the pager counting from 1 (30 pages on 2026-12-20). The header states the count, and a pass reads to it. `Crawl-delay: 5` binds: a full pass is about 30 requests, 5 s apart.
+- **The route is the list without a query** (`_careerpages.py`, shared with Tasmania's `tas-jobs.md`), `/jobs/search?page=N`, 20 jobs a page, the pager counting from 1 (30 pages on 2026-12-20). The header states the count, and a pass reads to it. `Crawl-delay: 5` binds: a full pass is about 30 requests, 5 s apart.
 - **`--query` is never sent**: the rules refuse `/jobs/search?query=`. It keeps the jobs whose title, department or occupation carry its words.
 - **No posted day.** A card carries only its closing time («Closing at: Jan 1 2027 - 16:00 AWST»), so a job is set aside only when that day has passed.
 - **The record:** title, department, employment type(s) (a card can list several), level, branch, place, occupation, closing day. **Pay** is the site's salary band («From $90,000», «Over $160,000»), and only its floor is emitted (`salary_min`, never a maximum). That was on 20 of the 20 cards read.

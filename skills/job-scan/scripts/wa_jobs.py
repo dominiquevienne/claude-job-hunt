@@ -30,12 +30,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
 import datetime
-import html
 import re
 
 import _adverts
+import _careerpages
 import _refusal
-from _adverts import text
+from _careerpages import closing, page_url as _page_url, total_of  # noqa: F401  (the tests read them here)
 from _robots import allowed as robots_allowed  # noqa: F401  (the guard's own rules; tests cut it here)
 
 HOST = "search.jobs.wa.gov.au"
@@ -43,13 +43,8 @@ SOURCE = "wa_jobs"
 LIST = f"https://{HOST}/jobs/search"
 PAGES = 40
 PER = 20
-CARD = re.compile(r'<article class="col-12 job-search-results-card-col".*?</article>', re.S)
-LINK = re.compile(r'<h3 class="card-title[^"]*">\s*<a id="[^"]*" href="https://search\.jobs\.wa\.gov\.au'
-                  r'/jobs/([a-z0-9][a-z0-9-]{0,300})">(.*?)</a>', re.S)
-FIELD = re.compile(r'<i class="[^"]*"(?: aria-hidden="true")?(?: aria-label="([^"]*)")?[^>]*></i>\s*'
-                   r'<span id="[^"]*">\s*(.*?)\s*</span>', re.S)
-TOTAL = re.compile(r"Displaying <b>(\d+)(?:&nbsp;|\s)*-(?:&nbsp;|\s)*(\d+)</b> of <b>([\d,]+)</b> in total")
-CLOSE = re.compile(r"^Closing at: ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})\b")
+CARD = _careerpages.CARD
+LINK = _careerpages.link(HOST)
 BAND = re.compile(r"^(?:From|Over) \$([\d,]+)$")
 YEARLY = 10000
 
@@ -73,22 +68,7 @@ READER.gate = gate              # every request of the reader passes here first
 
 
 def page_url(n):
-    return LIST if n == 1 else f"{LIST}?page={n}"
-
-
-def total_of(body):
-    m = TOTAL.search(body or "")
-    return int(m.group(3).replace(",", "")) if m else None
-
-
-def closing(said):
-    m = CLOSE.match(said or "")
-    if not m:
-        return None
-    try:
-        return datetime.datetime.strptime(" ".join(m.groups()), "%b %d %Y").date().isoformat()
-    except ValueError:
-        return None
+    return _page_url(LIST, n)
 
 
 def band(said):
@@ -103,12 +83,8 @@ def row_of(card):
     if not m:
         return None
     slug = m.group(1)
-    title = text(html.unescape(re.sub(r"<[^>]+>", " ", m.group(2)))) or None
-    facts = {}
-    for label, v in FIELD.findall(card):
-        v = text(html.unescape(re.sub(r"<[^>]+>", " ", v)))
-        if v:
-            facts.setdefault(label or "", []).append(v)
+    title = _careerpages.title_of(m)
+    facts = _careerpages.facts(card)
 
     def one(k):
         return (facts.get(k) or [None])[0]
@@ -128,63 +104,7 @@ def row_of(card):
 
 def cmd_list(a, get=None, today=None):
     _refusal.stop(REFUSED)          # before any request, the rules file's included
-    get, today = get or READER.get, today or datetime.date.today()
-    if _adverts.empty_queries(a.query):
-        READER.die(f"--query {_adverts.empty_queries(a.query)[0]!r} keeps no letter or digit: it would match nothing, "
-                   f"so nothing is read (#2481).")
-    seen = set()
-    n = dict.fromkeys(("pages", "cards", "broken", "unread", "closed", "repeated", "asked", "emitted"), 0)
-    stop, total = "the page cap", None
-    for p in range(1, a.pages + 1):
-        url = page_url(p)
-        code, body = get(url)
-        cards = CARD.findall(body) if code == 200 else []
-        if p == 1:
-            total = total_of(body) if code == 200 else None
-        if not cards:
-            if code != 200 or total is None:
-                n["unread"] += 1
-                stop = f"page {p}, HTTP {code}" + (", no count stated" if code == 200 else "")
-            else:
-                stop = "a page without a job: the end of the list"
-            break
-        n["pages"] += 1
-        for c in cards:
-            n["cards"] += 1
-            r = row_of(c)
-            if r is None:
-                n["broken"] += 1
-                if n["broken"] <= 5:
-                    href = re.search(r'href="https://search\.jobs\.wa\.gov\.au(/jobs/[^"]*)"', c)
-                    READER.note(f"page {p}: a card that does not read -- "
-                                + (href.group(1) if href else "no job address in it"))
-                continue
-            if r["id"] in seen:
-                n["repeated"] += 1
-                continue
-            seen.add(r["id"])
-            if _adverts.verdict(r, today) == "closed":
-                n["closed"] += 1
-                continue
-            if a.query and not _adverts.wanted(f"{r['title']} {r['employer'] or ''} {r['field'] or ''}", a.query):
-                n["asked"] += 1
-                continue
-            if a.limit and n["emitted"] >= a.limit:
-                continue
-            n["emitted"] += 1
-            _adverts.emit(r)
-        if total is not None and p * PER >= total:
-            stop = "the stated count"
-            break
-    if not n["pages"] and total != 0:
-        READER.die(f"{LIST}: no page of the list read -- a misreading, not an empty board.")
-    READER.note(f"{n['pages']} page(s) of {PER} read, {n['cards']} card(s), stopped at {stop}; the site states "
-                f"{total}; set aside: {n['closed']} closed, {n['repeated']} met twice"
-                + (f", {n['asked']} not carrying the words asked for" if a.query else "")
-                + f"; {n['broken']} card(s) that do not read, {n['unread']} page(s) unread; "
-                  f"**{n['emitted']} job(s) emitted**.")
-    if n["broken"] or n["unread"]:
-        sys.exit(_adverts.EXIT_PARTIAL)
+    _careerpages.walk(a, get or READER.get, today or datetime.date.today(), READER, LIST, PER, row_of, HOST)
 
 
 def main(argv=None):
