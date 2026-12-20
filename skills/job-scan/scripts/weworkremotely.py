@@ -126,9 +126,7 @@ def eligible(v):
     """«🇨🇦 Canada, 🇬🇧 United Kingdom of Great Britain and Northern Ireland, and 🇵🇱 Poland» → the three names, split on the flags."""
     if not v:
         return []
-    if not FLAG_RE.search(v):                      # no flags: the field is one name, kept whole
-        return [v.strip()]
-    parts = re.split(r"[\U0001F1E6-\U0001F1FF]{2}", v)   # each country opens with its flag; «and» may sit inside a name
+    parts = re.split(r"[\U0001F1E6-\U0001F1FF]{2}", v)   # each country opens with its flag; «and» may sit inside a name; no flag, one name
     return [re.sub(r"^(?:and\s+)|[,\s]+(?:and)?$", "", p.strip()).strip(" ,") for p in parts if p.strip(" ,")]
 
 
