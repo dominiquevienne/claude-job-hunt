@@ -102,6 +102,7 @@ class ARun(unittest.TestCase):
 class WhatIsNeverSent(unittest.TestCase):
     def test_only_the_front_and_its_category_pages_and_never_the_api(self):
         m = load()
+        m.gate = lambda url: self.fail(f"{url} reached the gate: the path guard must stop it first")
         for url in (f"{B}/sn/post/1", f"{B}/api/load-more?page=2", f"{B}/", "https://emploisenegal.sn/"):
             with self.subTest(url), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
                 m.request(url)

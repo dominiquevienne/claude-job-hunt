@@ -51,7 +51,7 @@ LINK_RE = re.compile(r'href="https://afriqueemplois\.com/sn/post/(\d+)"')
 CATEGORY_RE = re.compile(r'href="(https://afriqueemplois\.com/sn/category/\d+)"')
 H3_RE = re.compile(r"<h3[^>]*>(.*?)</h3>", re.S)
 BADGE_RE = re.compile(r'<span class="inline-flex[^"]*">(.*?)</span>', re.S)
-DATE_RE = re.compile(r'data-lucide="calendar"[^>]*></i>\s*(?:<span[^>]*>)?([^<]*)')   # «08 janv. 2027», or «Non spécifié» in a span of its own
+DATE_RE = re.compile(r'data-lucide="calendar"[^>]*></i>\s*([^<]*)')   # «08 janv. 2027»; «Non spécifié» sits in a span of its own, so nothing here
 MONTHS_FR = {"janv.": 1, "févr.": 2, "mars": 3, "avr.": 4, "mai": 5, "juin": 6, "juil.": 7, "août": 8, "sept.": 9, "oct.": 10, "nov.": 11, "déc.": 12}
 
 _PACE = Pace(HOST, own=3.0)   # Crawl-delay 1 written; 3 s is ours, as for Emplois Burkina on the same network
