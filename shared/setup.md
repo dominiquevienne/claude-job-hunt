@@ -1458,6 +1458,7 @@ address and its date are on the card):
 | `yemenyp.md` | access by automated means |
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
+| `afriqueemplois-sn.md` | § 4.2 «Usages interdits» |
 | `seek-au.md` | § 7 d: robots, scraping |
 | `seek-nz.md` | § 7 d: robots, scraping |
 | `makesense-jobs.md` | robot, spider |
