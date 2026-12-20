@@ -1302,6 +1302,7 @@ address and its date are on the card):
 | `goafricaonline-ne.md` | the paragraph on extracting data from the site |
 | `goafricaonline.md` | the paragraph on extracting data from the site |
 | `goafricaonline-cg.md` | the paragraph on extracting data from the site |
+| `goafricaonline-ci.md` | the paragraph on extracting data from the site |
 | `goafricaonline-dj.md` | the paragraph on extracting data from the site |
 | `goafricaonline-ml.md` | the paragraph on extracting data from the site |
 | `goafricaonline-bj.md` | the paragraph on extracting data from the site |
@@ -1459,6 +1460,7 @@ address and its date are on the card):
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
 | `seek-au.md` | § 7 d: robots, scraping |
+| `seek-nz.md` | § 7 d: robots, scraping |
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
