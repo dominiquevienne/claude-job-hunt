@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Edarabia's jobs in Kuwait and in Oman (`www.edarabia.com`), each advert opened for its posting day (#2237).
 
-  edarabia.py list [--country kuwait|oman] [--pages N] [--max-age DAYS]
+  edarabia.py list [--country kuwait|oman|lebanon] [--pages N] [--max-age DAYS]
 
 `/jobs/<country>/` states its total («446 Jobs in Kuwait») and names 25 adverts in its data, with a link to the next page
 (`rel="next"`, `?pg=2`), which the run follows as the page writes it. Each advert is opened for its `JobPosting`.
@@ -27,7 +27,7 @@ from _open import Open, add_max_age, today_utc
 from _site import EXIT_PARTIAL, Site, contacts_in, declare, emit, flat, scrub
 
 S = Site("edarabia", "www.edarabia.com", "en", own=3.0)
-COUNTRIES = {"kuwait": ("KW", "Kuwait"), "oman": ("OM", "Oman")}
+COUNTRIES = {"kuwait": ("KW", "Kuwait"), "oman": ("OM", "Oman"), "lebanon": ("LB", "Lebanon")}
 LD = re.compile(r'(?s)<script type="application/ld\+json"[^>]*>(.*?)</script>')
 NEXT = re.compile(r'<link rel="next" href="([^"]+)"')
 # An advert lives at /<slug>/ or /<number>/<slug>/; nothing under an account, a form or the site's own machinery.
@@ -133,7 +133,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Edarabia, Kuwait and Oman: each advert opened for the day it was posted.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="the adverts of the first page of each country, 25 each")
-    s.add_argument("--country", choices=sorted(COUNTRIES), help="one country (default: both)")
+    s.add_argument("--country", choices=sorted(COUNTRIES), help="one country (default: every one)")
     s.add_argument("--pages", type=int, default=1, help="pages of 25 per country (default 1; 0: all, about half an hour)")
     add_max_age(s)
     s.set_defaults(fn=cmd_list)
