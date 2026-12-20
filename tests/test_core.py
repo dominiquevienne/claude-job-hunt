@@ -84768,7 +84768,7 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
             mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None, max_age=60), get=lambda u: (200, ""), today=self.TODAY)
         self.assertIn("unknown instance(s) ZZ", err.getvalue())
-        self.assertEqual(sorted(mod.INSTANCES), ["AR", "BO", "CR", "DO", "EC", "GT", "NI", "PE", "PY", "SV"])
+        self.assertEqual(sorted(mod.INSTANCES), ["AR", "BO", "CR", "DO", "EC", "GT", "NI", "PE", "PY", "SV", "UY", "VE"])
         spec = importlib.util.spec_from_file_location("_t1996_tt_g", os.path.join(SCRIPTS, "toptrabajos.py"))
         raw = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(raw)
