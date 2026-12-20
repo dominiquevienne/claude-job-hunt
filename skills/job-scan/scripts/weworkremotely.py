@@ -62,7 +62,6 @@ EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 ITEM_RE = re.compile(r"(?s)<item>(.*?)</item>")
 GUID_RE = re.compile(r"^https://weworkremotely\.com/remote-jobs/([A-Za-z0-9-]+)$")
-FLAG_RE = re.compile("[\U0001F1E6-\U0001F1FF]")
 RUN_CONTRACT = {"fields": ("title", "ledger_id", "url"), "sweep": ("list",)}
 _PACES = {}
 
