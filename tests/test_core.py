@@ -75021,7 +75021,9 @@ class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCas
     def test_the_country_code_is_the_measured_slugs_and_null_for_any_other(self):
         # Congo-Brazzaville exercised live on 2026-12-08: 200 served of 894 stated.
         # Gabon and Burkina Faso exercised live on 2026-12-09 (#1984, #1988): 200 served of 1056 and 1304.
-        for pays, iso in (("congo-brazzaville", "CG"), ("niger", "NE"), ("gabon", "GA"), ("burkina-faso", "BF"), ("mauritanie", None)):
+        for pays, iso in (("congo-brazzaville", "CG"), ("niger", "NE"), ("gabon", "GA"), ("burkina-faso", "BF"),
+                          ("guinee", "GN"), ("togo", "TG"), ("mali", "ML"), ("cameroun", "CM"),
+                          ("mauritanie", None)):
             with self.subTest(pays=pays):
                 url = "https://simoon-cv.com/emplois/pays/" + pays
                 pages = {url: (200, self._page())}
