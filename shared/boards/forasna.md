@@ -117,3 +117,13 @@ Read on 2026-12-13, in a tab (the home page answered 403 to our client): the wor
 The footer link «اتفاقية الاستخدام» (terms of use) leads to «اتفاقية الاستخدام وسياسة الخصوصية», 15 118 characters, in
 Arabic: what personal data the site collects and how it uses it. No robot, no rule on reading or copying the adverts is
 named.
+
+## Sudan: pages, and no adverts (2026-12-20)
+
+**Measured for the pilote's coverage of countries with four adapters** (2026-12-20). The pilote ordered a browser read, with Q40: a visible challenge means stop.
+- A search result returned Forasna pages for Sudan (`/a/وظائف-…-في-السودان`). `_robots.allowed` is open, certain, on `/` and on those paths. The terms are as above.
+- In a tab, with `navigate` and DOM reads only, **no challenge was shown**:
+  - `/` at 13:59:18Z links no Sudan page;
+  - `/a/وظائف-حرف-في-السودان`, from the search result, showed «0 وظائف خالية» and «لا توجد وظائف حالياً» at 13:59:27Z. It links some twenty Sudan filter pages, but no whole-country page;
+  - the widest of them, `/a/وظائف-يوم-كامل-في-السودان` (full-time), linked from that page, also showed **0** at 13:59:37Z.
+- **Sudan is not an instance:** the site writes the pages but holds no Sudan advert. `countries:` stays `EG`. Remeasure only if a Sudan page states a non-zero count.
