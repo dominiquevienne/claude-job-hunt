@@ -183,13 +183,10 @@ def entries_of(lines):
         c = CLOSE_RE.match(line)
         if c:
             day = iso(*c.groups())
-            if cur is not None and cur["closing_own"] is None:
+            if cur is not None and cur["closing_own"] is None:   # a date written inside a post is that post's own
                 cur["closing_own"] = day
             else:
-                closing = day
-                for p in posts:
-                    if p["annex"] is head and p["closing"] is None:
-                        p["closing"] = day      # the annexure's date written after its first post
+                closing = day                   # the annexure's date, binding the posts after it
             continue
         if cur is not None and DEPT_RE.match(line) and _pdf.is_caps(line):
             dept = " ".join(line.split())       # a provincial annexure holds several departments, each under its own heading
@@ -200,7 +197,7 @@ def entries_of(lines):
             if head is not None and dept is None:
                 dept, province = _department(head)
             cur = {"no": p.group(1), "title": p.group(2), "dept": dept, "province": province, "closing": closing,
-                   "closing_own": None, "salary": None, "centre": None, "contact": set(), "annex": head}
+                   "closing_own": None, "salary": None, "centre": None, "contact": set()}
             posts.append(cur)
             cont = 0
             continue

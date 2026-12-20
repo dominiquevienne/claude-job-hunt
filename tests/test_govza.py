@@ -79,10 +79,10 @@ class TheContactsNeverLeave(unittest.TestCase):
     def test_a_number_inside_an_emitted_field_is_replaced_and_named_but_a_salary_is_not_a_number(self):
         m = load()
         e = {"no": "44/09", "title": "CLERK call 012 555 0199", "ref": None, "dept": "D", "province": None,
-             "centre": f"Pretoria {MAIL}", "salary": "R486 501 R573 897 per annum (6/8th)", "closing": "2099-12-21", "contact": set()}
+             "centre": f"Pretoria {MAIL}", "salary": "R486 501 - 573 897 per annum (6/8th)", "closing": "2099-12-21", "contact": set()}
         r = m.record({"number": "44", "date": None, "part": "National", "url": "u"}, e)
         self.assertEqual((r["title"], r["centre"], r["salary"]),
-                         ("CLERK call [telephone withheld]", "Pretoria [e-mail withheld]", "R486 501 R573 897 per annum (6/8th)"))
+                         ("CLERK call [telephone withheld]", "Pretoria [e-mail withheld]", "R486 501 - 573 897 per annum (6/8th)"))
         self.assertEqual(r["withheld_fields"], ["email", "telephone"])
 
 
@@ -106,7 +106,7 @@ class TheCircularsLayout(unittest.TestCase):
         self.assertEqual([(e["no"], e["dept"], e["province"]) for e in entries],
                          [("44/299", "DEPARTMENT OF INVENTED WORKS", "Eastern Cape"), ("44/300", "OFFICE OF THE PREMIER", "Eastern Cape")])
 
-    def test_the_annexures_date_written_after_its_first_post_binds_it(self):
+    def test_a_date_written_inside_a_post_is_that_posts_own(self):
         m = load()
         entries, bad = m.entries_of(["ANNEXURE B", "DEPARTMENT OF LATE DATES", "POST 44/05 : ANALYST REF NO: 1/2099",
                                      "CENTRE : Pretoria", "CLOSING DATE : 22 December 2099"])
