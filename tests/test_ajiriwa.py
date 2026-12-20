@@ -107,9 +107,30 @@ class ARun(unittest.TestCase):
         got, err, code, asked = self.run_list({B + "/": (200, "<html></html>")})
         self.assertEqual((got, code), ([], 6))
 
-    def test_every_request_goes_under_claude_user(self):
+    def test_the_count_stated_is_the_first_page_s(self):
+        p = self.pages()
+        p[f"{B}/browse-jobs?page=2"] = (200, lst(["b-2", "c-3"], total=99))
+        got, err, code, asked = self.run_list(p)
+        self.assertIn("of the 3 stated", err)
+
+    def test_every_request_is_sent_under_claude_user(self):
         m = load()
-        self.assertIn("Claude-User", m.ua_for(m.TOKEN))
+        sent = []
+
+        class Stop(Exception):
+            pass
+
+        def fake_open(req, timeout=None):
+            sent.append(req.get_header("User-agent"))
+            raise Stop()
+        m.gate = lambda url: {"allowed": True}
+        m.Pace = lambda host, own=0.0: type("P", (), {"wait": lambda self: None})()
+        self.addCleanup(setattr, m._gated, "urlopen", m._gated.urlopen)
+        m._gated.urlopen = fake_open
+        with self.assertRaises(Stop):
+            m.request(f"{B}/browse-jobs")
+        self.assertIn("Claude-User", sent[0])
+        self.assertNotIn("ClaudeBot", sent[0])
 
 
 if __name__ == "__main__":
