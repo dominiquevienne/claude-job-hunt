@@ -57,6 +57,13 @@ class TheReaderTakesALoneCarriageReturn(unittest.TestCase):
         raw = b"%PDF-1.6" + cr + obj(3, PAGE, cr) + stream(4, TEXT, cr, length=b"9 0 R") + obj(5, FONT, cr) + obj(9, b"0", cr)
         self.assertEqual(lines(m, raw), ["POST 9/99: INVENTED CLERK", "CLOSING DATE: 1 January 2099"])
 
+    def test_an_unfiltered_stream_without_a_direct_length_ends_before_its_end_of_line(self):
+        m = load()
+        for eol in (b"\r", b"\n", b"\r\n"):
+            with self.subTest(eol=eol):
+                body = b"<</Length 9 0 R>>" + eol + b"stream" + eol + TEXT + eol + b"endstream"
+                self.assertEqual(m._stream(body), TEXT)
+
     def test_the_usual_crlf_and_lf_still_read(self):
         m = load()
         for eol in (b"\n", b"\r\n"):
