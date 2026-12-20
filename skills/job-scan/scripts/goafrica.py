@@ -82,7 +82,7 @@ import _refusal  # #2273: the publisher refuses in words, so it is asked before 
 import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.goafricaonline.com"
-COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML", "bj": "BJ", "bi": "BI", "tg": "TG", "cm": "CM", "gn": "GN", "bf": "BF", "sn": "SN"}   # the instances measured; others are not guessed
+COUNTRIES = {"ne": "NE", "ga": "GA", "cg": "CG", "dj": "DJ", "ml": "ML", "bj": "BJ", "bi": "BI", "tg": "TG", "cm": "CM", "gn": "GN", "bf": "BF", "sn": "SN", "ci": "CI"}   # the instances measured; others are not guessed
 PAGE_SIZE = 30                           # what the site's own pager steps by
 WINDOW_DAYS = 180                        # #1957: the walk stops at the first card posted before today − this
 MAX_AGE = 60                             # #2051: an advert without a deadline is emitted up to this age
@@ -111,15 +111,16 @@ REFUSED = {"board": "goafricaonline", "host": "www.goafricaonline.com", "by": "t
                    "interdite",
            "means": "using automated systems or software to extract data from the site, in particular its content "
                     "and its CV database, for any purpose, commercial or not, is strictly forbidden",
-           "note": "one publisher and one text for its twelve country sections (Benin, Burkina Faso, Burundi, "
-                   "Cameroon, Congo, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who "
+           "note": "one publisher and one text for its thirteen country sections (Benin, Burkina Faso, Burundi, "
+                   "Cameroon, Congo, Côte d'Ivoire, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who "
                    "hold a written licence",
            "boards": {"www.goafricaonline.com/ne": "goafricaonline-ne", "www.goafricaonline.com/ga": "goafricaonline",
                      "www.goafricaonline.com/cg": "goafricaonline-cg", "www.goafricaonline.com/dj": "goafricaonline-dj",
                      "www.goafricaonline.com/ml": "goafricaonline-ml", "www.goafricaonline.com/bj": "goafricaonline-bj",
                      "www.goafricaonline.com/bi": "goafricaonline-bi", "www.goafricaonline.com/tg": "goafricaonline-tg",
                      "www.goafricaonline.com/cm": "goafricaonline-cm", "www.goafricaonline.com/gn": "goafricaonline-gn",
-                     "www.goafricaonline.com/bf": "goafricaonline-bf", "www.goafricaonline.com/sn": "goafricaonline-sn"},
+                     "www.goafricaonline.com/bf": "goafricaonline-bf", "www.goafricaonline.com/sn": "goafricaonline-sn",
+                     "www.goafricaonline.com/ci": "goafricaonline-ci"},
            "at": "https://www.goafricaonline.com/page/cgu", "read": "2026-12-10"}
 
 

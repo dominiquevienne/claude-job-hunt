@@ -75021,7 +75021,9 @@ class SimoonCvReadsTheTwoHundredItsPageServesAndSaysItIsASample(unittest.TestCas
     def test_the_country_code_is_the_measured_slugs_and_null_for_any_other(self):
         # Congo-Brazzaville exercised live on 2026-12-08: 200 served of 894 stated.
         # Gabon and Burkina Faso exercised live on 2026-12-09 (#1984, #1988): 200 served of 1056 and 1304.
-        for pays, iso in (("congo-brazzaville", "CG"), ("niger", "NE"), ("gabon", "GA"), ("burkina-faso", "BF"), ("mauritanie", None)):
+        for pays, iso in (("congo-brazzaville", "CG"), ("niger", "NE"), ("gabon", "GA"), ("burkina-faso", "BF"),
+                          ("guinee", "GN"), ("togo", "TG"), ("mali", "ML"), ("cameroun", "CM"),
+                          ("mauritanie", None)):
             with self.subTest(pays=pays):
                 url = "https://simoon-cv.com/emplois/pays/" + pays
                 pages = {url: (200, self._page())}
@@ -84768,7 +84770,7 @@ class TopTrabajosWalksEachInstanceAndCountsTheOthersCards(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
             mod.cmd_list(argparse.Namespace(country="AR,ZZ", limit=None, max_age=60), get=lambda u: (200, ""), today=self.TODAY)
         self.assertIn("unknown instance(s) ZZ", err.getvalue())
-        self.assertEqual(sorted(mod.INSTANCES), ["AR", "BO", "CR", "DO", "EC", "GT", "NI", "PE", "PY", "SV"])
+        self.assertEqual(sorted(mod.INSTANCES), ["AR", "BO", "CR", "DO", "EC", "GT", "NI", "PE", "PY", "SV", "UY", "VE"])
         spec = importlib.util.spec_from_file_location("_t1996_tt_g", os.path.join(SCRIPTS, "toptrabajos.py"))
         raw = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(raw)
