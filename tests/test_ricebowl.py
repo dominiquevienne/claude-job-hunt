@@ -144,7 +144,8 @@ class TheCards(unittest.TestCase):
     def test_a_card_that_does_not_read_is_counted_not_emitted(self):
         bad = (card("BadHref001", href="/company/x"), card("NoDate0001", when="soon"), card("x/y"),
                card("Mismatch01", href="/job/Other00001-x"), card("NoTitle001", title=" "),
-               card("BadJson001").replace('locations="', 'locations="[{'))
+               card("BadJson001").replace('locations="', 'locations="[{'),
+               card("NotList001", places=()).replace('locations="[]"', 'locations="{}"'))
         code, rows, err, _ = run({board.LIST: page(card(), *bad)})
         self.assertEqual(([r["id"] for r in rows], code), (["GUa3Se2y4b"], board._adverts.EXIT_PARTIAL))
         self.assertIn(f"{len(bad)} card(s) or page(s) that do not read", err)
