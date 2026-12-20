@@ -3,7 +3,7 @@
 page links (categories and regions), each walked with the pager the list writes, adverts
 deduplicated by id across lists.
 
-  caribbeanjobs.py list --country JM|TT [--limit N]
+  caribbeanjobs.py list --country JM|TT|BB|DM|VC [--limit N]
 
 THE RULES (#1982): **ClaudeBot is named and refused**; Claude-User falls under `*`, which allows
 the landing pages, the lists, `?Page=N` and the adverts. Every URL is guarded with
@@ -11,7 +11,8 @@ the landing pages, the lists, `?Page=N` and the adverts. Every URL is guarded wi
 
 THE ROUTE
 
-`/browse-all` links `/Jamaica` and `/Trinidad-and-Tobago`. Each landing page links its lists,
+`/browse-all` links `/Jamaica` and `/Trinidad-and-Tobago`; `/job-locations` links `/Barbados`, `/Dominica` and
+`/St-Vincent-and-the-Grenadines` (#2557, 2026-12-20). Jamaica, Trinidad and Barbados: each landing page links its lists,
 `/<Country>/<Category-or-Region>-Jobs` (36 for Jamaica on 2026-12-09); the six adverts on the
 landing page itself are site-wide features and are not read. Each list is server-rendered, 25
 cards a page, and writes its pager `?Page=N`; the walk follows it to the highest page the pages
@@ -47,9 +48,14 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 HOST = "www.caribbeanjobs.com"
 BASE = f"https://{HOST}"
 AGENTS = ("claude-user",)
-COUNTRIES = {"JM": "Jamaica", "TT": "Trinidad-and-Tobago"}   # the instances exercised; others are not guessed
-CARD = re.compile(r'<div class="module job-result job-card\s*">(.*?)(?=<div class="module job-result job-card\s*">|\Z)', re.S)
-TITLE = re.compile(r"<a jobId=\"(\d+)\" href='(/[^']*-Job-\1\.aspx)'\s*>(.*?)</a>", re.S)
+COUNTRIES = {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",   # the instances exercised; others are not guessed
+             "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"}
+# #2557: these landing pages link no category lists of their own, but ONE whole-country list,
+# `/East-Caribbean/<Country>-Jobs` — read only when the landing page links it.
+WHOLE_COUNTRY = {"DM", "VC"}
+# #2557: a PROMOTED card is `job-card highlighted`, and its link carries `?p=1|application_confirmed` then `alt=promoted`.
+CARD = re.compile(r'<div class="module job-result job-card(?: highlighted)?\s*">(.*?)(?=<div class="module job-result job-card(?: highlighted)?\s*">|\Z)', re.S)
+TITLE = re.compile(r"<a jobId=\"(\d+)\" href='(/[^'?]*-Job-\1\.aspx)(?:\?[^']*)?'[^>]*>(.*?)</a>", re.S)
 COMPANY = re.compile(r'<h3 itemprop="name" class="job-card__company">(.*?)</h3>', re.S)
 SALARY = re.compile(r'job-card__meta-item--salary">(.*?)</li>', re.S)
 UPDATED = re.compile(r'job-card__meta-item--date">\s*Updated\s+(\d{2})/(\d{2})/(\d{4})')
@@ -103,8 +109,11 @@ def text(s):
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
 
 
-def lists(landing, country_path):
-    """The lists the landing page links, in its order, each once."""
+def lists(landing, country_path, whole=False):
+    """The lists the landing page links, in its order, each once; for a whole-country instance, only that one list."""
+    if whole:
+        p = f"/East-Caribbean/{country_path}-Jobs"
+        return [p] if re.search(r"""href=["']""" + re.escape(p) + r"""["']""", landing) else []   # written in double quotes
     out = []
     for p in re.findall(r"href='(/" + re.escape(country_path) + r"/[A-Za-z0-9-]+-Jobs)'", landing):
         if p not in out:
@@ -140,7 +149,7 @@ def cmd_list(a, get=None):
     cpath = COUNTRIES[cc]
     landing_url = f"{BASE}/{cpath}"
     code, landing = get(landing_url)
-    paths = lists(landing, cpath) if code == 200 else []
+    paths = lists(landing, cpath, cc in WHOLE_COUNTRY) if code == 200 else []
     if not paths:
         die(f"{landing_url}: HTTP {code}, no list linked — the markup changed; a misreading, not an empty board.", EXIT_PARTIAL)
     seen, emitted, appearances, unread, pages_read = set(), 0, 0, [], 0
