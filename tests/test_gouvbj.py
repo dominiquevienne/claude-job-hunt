@@ -95,6 +95,12 @@ class GouvBj(unittest.TestCase):
         rows = self._run(m, page(item(1, close="20 Dec 2026 à 12:00"), item(2, close="20 Dec 2026 à 12:31")), now=at)[1]
         self.assertEqual([r["id"] for r in rows], ["2"])
 
+    def test_an_item_closing_this_very_minute_is_still_open(self):
+        m = self._m()
+        at = datetime.datetime(2026, 12, 20, 11, 0, tzinfo=datetime.timezone.utc)   # 12:00 in Cotonou
+        rows = self._run(m, page(item(1, close="20 Dec 2026 à 12:00")), now=at)[1]
+        self.assertEqual([r["id"] for r in rows], ["1"])
+
     def test_closing_dates(self):
         m = self._m()
         self.assertEqual(m.closing("07 Aug 2026 à 17:00").isoformat(), "2026-08-07T17:00:00+01:00")
