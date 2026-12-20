@@ -15,10 +15,10 @@
 ## What was read, 2026-12-19
 
 `code-europe`, the declared client, `hote-libre` first:
-- **`job.ocsc.go.th/robots.txt`** (15:40Z). The file holds one `Disallow: /` and no `User-agent:` line at all. That directive belongs to no group (RFC 9309 §2.2.1), and `_robots` answers `INDETERMINATE`. We honour the intention of a `Disallow`: the operator wrote a refusal of every path, so nothing more was read from this host.
+- **`job.ocsc.go.th/robots.txt`** (15:40Z). The file holds one `Disallow: /` and no `User-agent:` line at all. That directive belongs to no group (RFC 9309 §2.2.1), and `_robots` answers `INDETERMINATE`. We honour the intention of a `Disallow`: the operator wrote a refusal of every path, so nothing more was read from this host. This is the reverse of a former defect of ours (#180, `ihararejobs.com`, 2026-09-07): seven `Disallow` lines with no `User-agent` line were read as `allowed` on all seven, because the guard invented a `*` group. A groupless refusal was then opened by our own reading; here it is kept as written.
 - **`job3.ocsc.go.th/robots.txt`**: 404, a certain absence of rules. `/` (15:40:29Z, 271 B) is a refresh to `/OCSRegisterWeb/enrollhome`, the exam enrolment, with a commented «ยังไม่เปิดให้บริการ» (not yet open). It is no vacancy list, so it was not followed.
 
-**What would lift it:** a `robots.txt` on `job.ocsc.go.th` whose groups open the job pages, or the owner's ruling on a groupless `Disallow: /`. Then the terms, then the list.
+**What would lift it:** a `robots.txt` on `job.ocsc.go.th` whose groups open the job pages. Then the terms, then the list. (Pilote, 2026-12-19: no ruling from the owner is needed; the intention of the `Disallow` decides.)
 
 **Also in Thailand:** the Department of Employment's `smartjob-th.md`.
 
