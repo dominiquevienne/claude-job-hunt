@@ -1487,6 +1487,7 @@ address and its date are on the card):
 | `justjoinit.md` | Just Join IT Regulamin, § 11.3 |
 | `profession.md` | profession.hu Felhasználási Feltételek, chapter VI, point 1 |
 | `bebee.md` | beBee terms of use (French version), § 10.2 |
+| `karir-jakarta.md` | 03. Users: robots, net crawlers, spiders, screen scraping |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
