@@ -65,6 +65,10 @@ class TheRecord(unittest.TestCase):
         r = load().record(f"{B}/job/a/", advert("104", schema=False))
         self.assertEqual((r["id"], r["title"], r["closes"], r["employer"]), ("104", "Invented Officer", "2099-01-31", None))
 
+    def test_a_header_block_without_its_title_takes_the_jobposting_s(self):
+        page = advert("106").replace("Job Title: Invented Officer", "Role")
+        self.assertEqual(load().record(f"{B}/job/a/", page)["title"], "Invented Officer")
+
     def test_a_same_as_that_is_an_address_is_not_an_employer(self):
         self.assertIsNone(load().record(f"{B}/job/a/", advert("102", same="https://example.org/"))["employer"])
 
