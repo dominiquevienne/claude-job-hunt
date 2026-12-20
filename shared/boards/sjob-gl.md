@@ -54,4 +54,4 @@ redirects there.
 
 **What was not done:** the API was not called, and no advert page was walked.
 
-**Greenland, the same day:** `www.jobindex.gl` also refuses everyone (`Disallow: /`).
+**Greenland, the same day:** `www.jobindex.gl` also refuses everyone (`Disallow: /`). *On 2026-12-20 the pilot decided that this refusal also closes the way through `www.jobindex.dk` (its Greenland page): see `jobindex.md`, «Greenland is not read through this host».*
