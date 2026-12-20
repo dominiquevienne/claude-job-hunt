@@ -35,8 +35,10 @@ The adapter stops (exit 2) on rules that are not the careersite's.
 Each new employer's terms are read before its first advert. The adapter keeps facts and the address, never the advert's text.
 
 **The route:** the sitemap the rules declare, on the same host, lists every advert with its `lastmod`. The newest are opened
-first; each page carries a full `JobPosting`. **The search page is never asked**: its rows are not in the served HTML
-(SA Power Networks, 2026-12-08), and `?query=` is refused. 5 s between requests, as the host writes.
+first; each page carries a full `JobPosting`. **The search page is never asked**: its rows were not in the served HTML
+(SA Power Networks, 2026-12-08), and `?query=` is refused. Other instances differ: the «career pages» of the WA and
+Tasmanian governments serve their cards and count in `/jobs/search` (2026-12-20), read by `_careerpages.py`
+(`wa-jobs.md`, `tas-jobs.md`). 5 s between requests, as the host writes.
 
 **Commands:** `list --host careers.duratec.com.au [--query engineer] [--max-ads 60 | --full] [--max-age 60] [--limit N]`,
 `ad <url>`.

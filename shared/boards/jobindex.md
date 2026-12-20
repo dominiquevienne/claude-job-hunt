@@ -198,3 +198,11 @@ is withheld whole** — it names the person — with `withheld_fields` and
 `contacts_withheld`. *A name on a line without either is not recognised.* When
 the canonical page has no `/jobannonce/` link (two of the four above), the text
 is still the canonical page's, its menus included.
+
+## Greenland is not read through this host — decided 2026-12-20
+
+`www.jobindex.dk` has a Greenland page (`/cms/groenland`), and `jobindex.py` takes `--area`. But the same operator's
+Greenlandic host, **`www.jobindex.gl`, answers `Disallow: /` to everyone** (read on the card `sjob-gl.md`). Reading
+Greenland's adverts through `.dk` would get around what that refusal says for Greenland. **The pilot decided on
+2026-12-20 (coverage pass over the 3-adapter countries, proposed by `code`): no `--area` for Greenland, and no
+Greenland instance of this adapter.** That route is not to be taken up again unless `jobindex.gl` lifts its refusal.
