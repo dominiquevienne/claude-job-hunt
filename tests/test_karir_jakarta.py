@@ -132,6 +132,10 @@ class TheCards(unittest.TestCase):
         _, rows, _, _ = run({board.FIRST: first(card("a", kind="Part Time", new=True))}, pages=1)
         self.assertEqual(rows[0]["employment_type"], "Part Time")
 
+    def test_an_empty_contract_label_is_no_contract(self):
+        _, rows, _, _ = run({board.FIRST: first(card("a", kind=" "))}, pages=1)
+        self.assertIsNone(rows[0]["employment_type"])
+
     def test_magang_is_an_internship(self):
         _, rows, _, _ = run({board.FIRST: first(card("intern", title="Business Administration", kind="Magang"))},
                             pages=1)
