@@ -1488,6 +1488,8 @@ address and its date are on the card):
 | `profession.md` | profession.hu Felhasználási Feltételek, chapter VI, point 1 |
 | `bebee.md` | beBee terms of use (French version), § 10.2 |
 | `karir-jakarta.md` | 03. Users: robots, net crawlers, spiders, screen scraping |
+| `ricebowl.md` | 2. Use of the Platform: scrape, crawl, or systematically extract data |
+| `wa-jobs.md` | Using the WA.gov.au website in the right way: «no automation», bots or artificial intelligence |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
