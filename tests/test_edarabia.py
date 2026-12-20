@@ -19,7 +19,7 @@ import edarabia as m  # noqa: E402
 H = "https://www.edarabia.com"
 # Fixed identifiers, written here: `hash()` is salted per process, and a drawn id once carried
 # "2222", the digits the contact test asserts absent (macOS 3.12, run on #2463, 2026-12-18).
-IDS = {"old-one": "31001", "new-one": "31002", "a": "31003", "b": "31004", "c": "31005"}
+IDS = {"old-one": "31001", "new-one": "31002", "a": "31003", "b": "31004", "c": "31005", "q": "31006"}
 
 
 def lst(slugs, total, country="Kuwait", nxt=None):
@@ -110,11 +110,24 @@ class ThePagesAndTheirLimits(unittest.TestCase):
         for first in (403, "<html></html>", "<h1>5 Jobs in Kuwait</h1>"):
             self.assertEqual(run({f"{H}/jobs/kuwait/": first})[::2][:2], ([], 6), first)
 
-    def test_both_countries_by_default(self):
-        got, err, code, _ = run({f"{H}/jobs/kuwait/": lst(["a"], 1), f"{H}/jobs/oman/": lst(["b"], 1, country="Oman"),
-                                 f"{H}/a/": ad("a"), f"{H}/b/": ad("b", country="OM")}, country=None, max_age=0)
-        self.assertEqual(([r["country"] for r in got], code), (["KW", "OM"], 0))
+    def test_every_country_by_default(self):
+        got, err, code, asked = run({f"{H}/jobs/kuwait/": lst(["a"], 1), f"{H}/jobs/oman/": lst(["b"], 1, country="Oman"),
+                                     f"{H}/jobs/lebanon/": lst(["c"], 1, country="Lebanon"), f"{H}/jobs/bahrain/": lst(["new-one"], 1, country="Bahrain"), f"{H}/jobs/qatar/": lst(["q"], 1, country="Qatar"), f"{H}/q/": ad("q", country="QA"),
+                                     f"{H}/a/": ad("a"), f"{H}/b/": ad("b", country="OM"), f"{H}/c/": ad("c", country="LB"),
+                                     f"{H}/new-one/": ad("new-one", country="BH")},
+                                    country=None, max_age=0)
+        self.assertEqual(([r["country"] for r in got], code), (["KW", "OM", "LB", "BH", "QA"], 0))
+        self.assertIn("Bahrain: 1 of the 1 stated", err)
+        self.assertIn("Qatar: 1 of the 1 stated", err)
         self.assertIn("Oman: 1 of the 1 stated", err)
+        self.assertIn("Lebanon: 1 of the 1 stated", err)
+        self.assertIn(f"{H}/jobs/lebanon/", asked)
+
+    def test_lebanon_reads_its_own_list_and_states_its_total(self):
+        got, err, code, asked = run({f"{H}/jobs/lebanon/": lst(["c"], 15, country="Lebanon"), f"{H}/c/": ad("c", country="LB")},
+                                    country="lebanon", max_age=0)
+        self.assertEqual((asked, [r["country"] for r in got], code), ([f"{H}/jobs/lebanon/", f"{H}/c/"], ["LB"], 0))
+        self.assertIn("Lebanon: 1 of the 15 stated", err)
 
 
 if __name__ == "__main__":
