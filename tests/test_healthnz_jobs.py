@@ -100,7 +100,7 @@ class TheRow(unittest.TestCase):
 
     def test_an_address_that_is_neither(self):
         for h in ("/jobs/", "/jobs/a/b/c", "/jobs/a b", "https://elsewhere.example/jobs/X1", "jncustomsearch.viewFullSingle"
-                  "?in_organid=1&in_jnCounterX=5", "/jobs/x?y=1", "javascript:alert(1)"):
+                  "?in_organid=1&in_jnCounterX=5", "jncustomsearch.viewFullSingle?in_organid=1&in_jnCounter=5x", "/jobs/x?y=1", "javascript:alert(1)"):
             self.assertIsNone(board.row_of(job(href=h)), h)
         self.assertIsNone(board.row_of(dict(job(), href="")))
         self.assertIsNone(board.row_of(dict(job(), href=None)))

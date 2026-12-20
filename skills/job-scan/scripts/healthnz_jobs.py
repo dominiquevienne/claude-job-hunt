@@ -15,8 +15,8 @@ THE RECORD: title, agency (the district of Health NZ), place, region, island, co
 expertise, reference, listing day and closing day (`dd-Mon-yyyy`; the `timestamp` beside it carries a wrong
 offset, +10:00, and is not read). **«01-Jan-2099» is no closing day**: the standing adverts (talent pools, 38 on
 2026-12-20) carry it; they are emitted without `closes`, tagged «Ongoing», and kept whatever their age, since the
-site still lists them. A field the platform left as its template (`<OCCUPATION>`, `<MULTIH07C>`) is
-no value. Two forms of address: `jncustomsearch.viewFullSingle?…&in_jnCounter=<n>` (its id is `n`) and
+site still lists them. A field the platform left as its template (`<OCCUPATION>`, `<MULTIH07C>`) reads as a
+tag, so as no value. Two forms of address: `jncustomsearch.viewFullSingle?…&in_jnCounter=<n>` (its id is `n`) and
 `/jobs/<reference>` (its id is the reference; one or two segments, the address quoted as needed: the
 site serves `/jobs/19739/KHJ-OT` and `/jobs/HNZ-196`533`). No job page is opened.
 
@@ -51,7 +51,6 @@ COUNTER = re.compile(r"^jncustomsearch\.viewFullSingle\?in_organid=\d+&in_jnCoun
 JOBS = re.compile(r"^/jobs/([^\s/'\"<>?#%]{1,40}(?:/[^\s/'\"<>?#%]{1,40})?)$")   # one or two segments, as served
 DAY = re.compile(r"^(\d{2})-(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)-(\d{4})$")
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-TEMPLATE = re.compile(r"^<[A-Z0-9_]+>$")
 ONGOING = 2099   # «01-Jan-2099»: the standing adverts (talent pools) carry it in place of a closing day
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id", "employer", "posted", "closes"), "sweep": ("list",)}
@@ -69,9 +68,8 @@ def list_url(words=None, usid=None):
 
 
 def value(v):
-    """A field's text, or `None` when it is empty or still the platform's template."""
-    v = text(html.unescape(v)) if isinstance(v, str) else None
-    return None if not v or TEMPLATE.match(v) else v
+    """A field's text, or `None` when it is empty. The platform's template (`<OCCUPATION>`) reads as a tag: nothing."""
+    return (text(v) or None) if isinstance(v, str) else None
 
 
 def day(v):
