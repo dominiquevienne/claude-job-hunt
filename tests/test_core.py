@@ -83735,12 +83735,53 @@ class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase
 
     def test_only_the_exercised_countries_and_the_country_path(self):
         mod = self._mod()
-        self.assertEqual(mod.COUNTRIES, {"JM": "Jamaica", "TT": "Trinidad-and-Tobago"})
+        self.assertEqual(mod.COUNTRIES, {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",
+                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"})
+        self.assertEqual(mod.WHOLE_COUNTRY, {"DM", "VC"})
         code, recs, err, sent = self._run(mod, {mod.BASE + "/Trinidad-and-Tobago": "<a href='/Trinidad-and-Tobago/Hotel-Jobs'>x</a>",
                                                 mod.BASE + "/Trinidad-and-Tobago/Hotel-Jobs": self._c("9")}, country="tt")
         self.assertEqual([(r["id"], r["country"]) for r in recs], [("9", "TT")])
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             mod.cmd_list(argparse.Namespace(country="LC", limit=None), get=lambda u: (200, ""))
+
+    # #2557, measured LIVE 2026-12-20: Dominica's only card is PROMOTED — `job-card highlighted`, its link
+    # `?p=1|application_confirmed` then `alt=promoted` — and the parser of #1982 read 0 of it.
+    def _promoted(self, jid):
+        return (self.CARD.replace("242775", jid).replace('job-card ">', 'job-card highlighted">', 1)
+                .replace(f"-Job-{jid}.aspx' >", f"-Job-{jid}.aspx?p=1|application_confirmed' alt=promoted>", 1))
+
+    def test_a_promoted_card_is_read_and_its_url_cut_before_the_query(self):
+        mod = self._mod()
+        page = self._c("1") + self._promoted("2") + self._c("3")
+        recs = mod.cards(page, "DM")
+        self.assertEqual([r["id"] for r in recs], ["1", "2", "3"])
+        self.assertEqual(recs[1]["url"], "https://www.caribbeanjobs.com/ASSISTANT-ACCOUNTANT-COSTING-OFFICER-Job-2.aspx")
+        self.assertEqual((recs[1]["title"], recs[1]["updated"]), ("ASSISTANT ACCOUNTANT/COSTING OFFICER", "2026-12-08"))
+        self.assertEqual(recs[0]["updated"], "2026-12-08")
+
+    def test_a_whole_country_instance_reads_only_the_list_its_landing_links(self):
+        mod = self._mod()
+        B = mod.BASE
+        landing = ('<a href="/East-Caribbean/Dominica-Jobs">Dominica</a><a href="/East-Caribbean/Grenada-Jobs">Grenada</a>'
+                   "<a href='/Dominica/Hotel-Jobs'>not a list of this instance</a>")
+        pages = {B + "/Dominica": landing,
+                 B + "/East-Caribbean/Dominica-Jobs": '<a href="/East-Caribbean/Dominica-Jobs?Page=2">2</a>' + self._promoted("7"),
+                 B + "/East-Caribbean/Dominica-Jobs?Page=2": self._c("8")}
+        code, recs, err, sent = self._run(mod, pages, country="DM")
+        self.assertEqual(sent, [B + "/Dominica", B + "/East-Caribbean/Dominica-Jobs", B + "/East-Caribbean/Dominica-Jobs?Page=2"])
+        self.assertEqual([(r["id"], r["country"]) for r in recs], [("7", "DM"), ("8", "DM")])
+        self.assertEqual(code, 0)
+        code, recs, err, sent = self._run(mod, {B + "/St-Vincent-and-the-Grenadines": '<a href="/East-Caribbean/Grenada-Jobs">x</a>'}, country="VC")
+        self.assertEqual((code, recs, sent), (mod.EXIT_PARTIAL, [], [B + "/St-Vincent-and-the-Grenadines"]))
+
+    def test_barbados_walks_its_own_lists_like_jamaica(self):
+        mod = self._mod()
+        B = mod.BASE
+        pages = {B + "/Barbados": "<a href='/Barbados/Bridgetown-Jobs'>x</a><a href='/East-Caribbean/Barbados-Jobs'>not read</a>",
+                 B + "/Barbados/Bridgetown-Jobs": self._c("5")}
+        code, recs, err, sent = self._run(mod, pages, country="BB")
+        self.assertEqual(sent, [B + "/Barbados", B + "/Barbados/Bridgetown-Jobs"])
+        self.assertEqual([(r["id"], r["country"]) for r in recs], [("5", "BB")])
 
     def test_a_landing_without_lists_is_a_misreading_and_an_unread_page_is_partial(self):
         mod = self._mod()
