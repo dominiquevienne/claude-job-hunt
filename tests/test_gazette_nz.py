@@ -72,6 +72,7 @@ class TheDays(unittest.TestCase):
         self.assertEqual(board.listed_day("Fri 18 Dec", TODAY), datetime.date(2026, 12, 18))
         self.assertEqual(board.listed_day("Sun 5 Oct", TODAY), datetime.date(2025, 10, 5))   # a Monday in 2026
         self.assertIsNone(board.listed_day("Tue 5 Oct", TODAY))   # neither year
+        self.assertIsNone(board.listed_day("Wed 23 Dec", TODAY))  # a Wednesday in 2026, but after today
         self.assertEqual(board.listed_day("Mon 5 Oct", TODAY), datetime.date(2026, 10, 5))
         self.assertIsNone(board.listed_day("Mon 22 Dec", datetime.date(2027, 1, 3)))   # never two years back
         self.assertEqual(board.listed_day("Tue 22 Dec", datetime.date(2027, 1, 3)), datetime.date(2026, 12, 22))
@@ -81,6 +82,7 @@ class TheDays(unittest.TestCase):
         self.assertEqual(board.closing_day("Tue 19 Jan, 4pm", since), datetime.date(2027, 1, 19))
         self.assertEqual(board.closing_day("Fri 18 Dec, 5pm", since), datetime.date(2026, 12, 18))
         self.assertEqual(board.closing_day("Sun 14 Nov, 5pm", since), datetime.date(2027, 11, 14))
+        self.assertIsNone(board.closing_day("Thu 17 Dec, 5pm", since))  # a Thursday in 2026, but before the listing
         for s in ("Wed 19 Jan, 4pm", "Tue 31 Feb", "19 Jan", "Tuesday 19 Jan", None):
             self.assertIsNone(board.closing_day(s, since), s)
 
