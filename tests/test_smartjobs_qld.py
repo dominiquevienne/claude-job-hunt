@@ -111,7 +111,7 @@ class TheResult(unittest.TestCase):
         self.assertIsNone(board.row_of(item(closes=None))["closes"])
 
     def test_pay_only_as_a_yearly_range(self):
-        for sal in (("", ""), ("77250", ""), ("97991", "77250"), ("0", "0"), ("<SAL1>", "<SAL2>")):
+        for sal in (("", ""), ("77250", ""), ("97991", "77250"), ("0", "0"), ("-5", "90000"), ("<SAL1>", "<SAL2>")):
             r = board.row_of(item(sal=sal))
             self.assertEqual((r["salary_min"], r["salary_max"], r["salary_unit"]), (None, None, None), sal)
 
