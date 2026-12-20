@@ -98,6 +98,8 @@ class CareerCenter(unittest.TestCase):
         m = self._m()
         self.assertEqual(self._run(m, page([], None))[0], m.EXIT_BROKEN)
         self.assertEqual(self._run(m, (503, ""))[0], m.EXIT_BROKEN)
+        # a refusal page that happens to state zero must still be a broken route, not an empty list
+        self.assertEqual(self._run(m, (503, page([], 0)[1]))[0], m.EXIT_BROKEN)
         rc, rows, err, _ = self._run(m, page([], 0))
         self.assertIsNone(rc, err)
         self.assertEqual(rows, [])
