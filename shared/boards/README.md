@@ -364,6 +364,7 @@ board being covered and a card naming it.
 | Emploitic | `emploitic.md` | **Off since 2026-12-10: refused in writing by the publisher, until the user writes `boards.emploitic.terms_acknowledged: true` (#2273).** **Shipped.** Algeria's generalist board. Its `robots.txt` names the sitemap this adapter reads; its terms refuse automated collection without prior authorisation |
 | EmployTT | `employtt.md` | **Shipped.** Trinidad and Tobago's public employment service. **The status code cannot be the check** — a withdrawn advertisement still answers 200 |
 | JobIvoire | `jobivoire.md` | **Shipped.** Côte d'Ivoire's generalist board. **227 of 3 884 sitemap entries are advertisements**, and the freshest was five weeks old when measured |
+| Educarriere (Côte d'Ivoire) | `educarriere.md` | **`educarriere.py` (#2609, 2026-12-20): the adverts the front page writes, each one's JobPosting; 26 emitted of the 906 stated (no list or pager address answers, none composed). `robots.txt` 404; no terms published. No description read.** |
 | NEXT (jobs.gov.pk) | `jobs-gov-pk.md` | **Shipped.** Pakistan's federal job portal. **The same counter label carries different numbers on two pages** — read the data, never the counter **Only open adverts are emitted since #2168**: 2 of 1 546 on 2026-12-10. |
 | Federal Public Service Commission (Pakistan) | `fpsc-pk.md` | **Measured 2026-12-19, nothing read: TLS chain does not verify.** | — |
 | Punjab Public Service Commission (Pakistan) | `ppsc-pk.md` | **Measured 2026-12-19, nothing read: `robots.txt` timed out.** | — |
