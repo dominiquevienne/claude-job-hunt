@@ -96,7 +96,7 @@ class TheRow(unittest.TestCase):
         self.assertEqual(board.row_of(pos(ident=U + "-1"))["id"], U + "-1")
 
     def test_a_position_that_does_not_read(self):
-        for bad in (pos(ident="x"), pos(ident=U + "-1234"), pos(ident=None), pos(name=" "), pos(entity=None),
+        for bad in (pos(ident="x"), pos(ident="zz" + U), pos(ident=U + "-1234"), pos(name=5), pos(instruction="x"), pos(ident=None), pos(name=" "), pos(entity=None),
                     pos(end=None), pos(end="2026-12-23"), pos(instruction=None), pos(masEntity="x"), "x"):
             self.assertIsNone(board.row_of(bad), bad if isinstance(bad, str) else bad.get("id"))
         self.assertIsNone(board.row_of(pos(start="soon"))["posted"])
@@ -158,6 +158,15 @@ class TheRun(unittest.TestCase):
         self.assertEqual((code, len(rows)), (board._adverts.EXIT_PARTIAL, 1))
         self.assertIn("BAD-ONE", err)
 
+    def test_an_open_flag_that_is_not_true_is_withdrawn(self):
+        code, rows, err, _ = run({P(1): answer([pos(ident=uid(1), is_open=None), pos(ident=uid(2))])})
+        self.assertEqual((code, [r["id"] for r in rows]), (0, [uid(2)]))
+        self.assertIn("1 withdrawn", err)
+
+    def test_the_count_is_the_first_page_s(self):
+        code, rows, err, sent = run({P(1): answer(many(0, 500), 520), P(2): answer(many(500, 520), 9000)})
+        self.assertEqual((code, sent, len(rows)), (0, [P(1), P(2)], 520), err)
+
     def test_a_position_met_twice(self):
         code, rows, err, _ = run({P(1): answer([pos(), pos()])})
         self.assertEqual((code, len(rows)), (0, 1))
@@ -169,6 +178,8 @@ class TheRun(unittest.TestCase):
         code, rows, err, sent = run({P(1): answer(rows_)}, query=["хуулийн"])
         self.assertEqual((code, sorted(r["id"] for r in rows), sent), (0, [uid(1), uid(3)], [P(1)]))
         self.assertIn("1 not matching --query", err)
+        code, rows, _, _ = run({P(1): answer(rows_)}, query=["засаг"])
+        self.assertEqual(len(rows), 3)
 
     def test_an_empty_query_dies_before_any_request(self):
         code, _, err, sent = run({}, query=["  "])
