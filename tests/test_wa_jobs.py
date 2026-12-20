@@ -190,6 +190,10 @@ class TheRun(unittest.TestCase):
         code, rows, _, sent = run({P1: page(many(0, 20), 1, 40), P2: page(many(20, 40), 21, 40)})
         self.assertEqual((code, len(rows), sent), (0, 40, [P1, P2]))
 
+    def test_the_count_is_the_first_pages_even_when_a_later_page_states_none(self):
+        code, rows, err, sent = run({P1: page(many(0, 20), 1, 40), P2: page(many(20, 40))})
+        self.assertEqual((code, len(rows), sent), (0, 40, [P1, P2]), err)
+
     def test_an_empty_page_ends_the_pass(self):
         code, rows, err, _ = run({P1: page(many(0, 20), 1, 99), P2: page([], 21, 99)})
         self.assertEqual((code, len(rows)), (0, 20))
