@@ -112,10 +112,12 @@ class ThePagesAndTheirLimits(unittest.TestCase):
 
     def test_every_country_by_default(self):
         got, err, code, asked = run({f"{H}/jobs/kuwait/": lst(["a"], 1), f"{H}/jobs/oman/": lst(["b"], 1, country="Oman"),
-                                     f"{H}/jobs/lebanon/": lst(["c"], 1, country="Lebanon"),
-                                     f"{H}/a/": ad("a"), f"{H}/b/": ad("b", country="OM"), f"{H}/c/": ad("c", country="LB")},
+                                     f"{H}/jobs/lebanon/": lst(["c"], 1, country="Lebanon"), f"{H}/jobs/bahrain/": lst(["new-one"], 1, country="Bahrain"),
+                                     f"{H}/a/": ad("a"), f"{H}/b/": ad("b", country="OM"), f"{H}/c/": ad("c", country="LB"),
+                                     f"{H}/new-one/": ad("new-one", country="BH")},
                                     country=None, max_age=0)
-        self.assertEqual(([r["country"] for r in got], code), (["KW", "OM", "LB"], 0))
+        self.assertEqual(([r["country"] for r in got], code), (["KW", "OM", "LB", "BH"], 0))
+        self.assertIn("Bahrain: 1 of the 1 stated", err)
         self.assertIn("Oman: 1 of the 1 stated", err)
         self.assertIn("Lebanon: 1 of the 1 stated", err)
         self.assertIn(f"{H}/jobs/lebanon/", asked)
