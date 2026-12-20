@@ -83,7 +83,7 @@ def cards(body):
             out.append(None)
             continue
         kinds = [text(k) for k in KIND.findall(block)]
-        kind = next((k for k in kinds if k and k != "Baru"), None)
+        kind = next((k for k in kinds if k), None)
         emp = EMPLOYER.search(block)
         out.append({"source": SOURCE, "country": "ID", "ledger_id": f"{SOURCE}:{slug}", "id": slug,
                     "url": f"https://{HOST}/job/{slug}", "title": title,

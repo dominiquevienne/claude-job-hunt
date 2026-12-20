@@ -97,6 +97,12 @@ class OffByDefault(unittest.TestCase):
         self.assertIn("boards.karir-jakarta.terms_acknowledged: true", err.getvalue())
         self.assertIn("net crawlers, spiders", err.getvalue())
 
+    def test_the_refusal_is_said_before_the_query_is_even_looked_at(self):
+        with Workspace(False), self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()) as err:
+            board.cmd_list(argparse.Namespace(query=["--"], pages=5, limit=None), get=lambda u: (200, ""))
+        self.assertEqual(e.exception.code, board._refusal.EXIT_REFUSED)
+        self.assertIn("net crawlers, spiders", err.getvalue())
+
     def test_every_request_of_the_reader_passes_the_refusal_first(self):
         with Workspace(False), self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
             board.READER.gate(board.FIRST)
@@ -141,8 +147,8 @@ class TheCards(unittest.TestCase):
         self.assertEqual((code, rows), (board._adverts.EXIT_BROKEN, []))
         self.assertIn("a misreading, not an empty board", err)
 
-    def test_a_refused_first_page_is_a_misreading(self):
-        code, _, err, _ = run({board.FIRST: (403, "")})
+    def test_a_refused_first_page_is_a_misreading_whatever_its_body_holds(self):
+        code, _, err, _ = run({board.FIRST: (403, first(card("a"))[1])})
         self.assertEqual(code, board._adverts.EXIT_BROKEN)
         self.assertIn("HTTP 403", err)
 
@@ -173,9 +179,9 @@ class TheWalk(unittest.TestCase):
         self.assertIn("the end of the list", err)
 
     def test_a_refused_batch_makes_the_run_partial(self):
-        code, rows, err, _ = run({board.FIRST: first(card("a")), board.more_url(1, 3953): (500, "")})
+        code, rows, err, _ = run({board.FIRST: first(card("a")), board.more_url(1, 3953): (403, batch(card("b"))[1])})
         self.assertEqual((code, len(rows)), (board._adverts.EXIT_PARTIAL, 1))
-        self.assertIn("HTTP 500", err)
+        self.assertIn("HTTP 403", err)
 
     def test_a_page_without_a_cursor_makes_the_run_partial(self):
         code, _, err, sent = run({board.FIRST: (200, card("a"))})
