@@ -127,6 +127,26 @@ class Shaqo(unittest.TestCase):
         self.assertEqual([r["closes"] for r in rows], ["2027-01-07", "2026-12-27"])
         self.assertEqual([r["place"] for r in rows], ["Hargeisa", "Djibouti"])
 
+    def test_a_field_missing_from_its_own_object_is_not_taken_from_the_next(self):
+        m = self._m()
+        code, body = page([J1, J3])
+        body = body.replace('closing_date:"2027-01-07T00:00:00+00:00",', "", 1)
+        rows = self._run(m, (code, body))[1]
+        self.assertEqual([r["closes"] for r in rows], [None, "2026-12-27"])
+
+    def test_a_refused_status_is_broken_even_with_a_readable_body(self):
+        m = self._m()
+        self.assertEqual(self._run(m, (403, page([J1])[1]))[0], m.EXIT_BROKEN)
+
+    def test_a_row_with_no_title_anywhere_is_partial(self):
+        m = self._m()
+        code, body = page([J1, J3])
+        body = body.replace('title:"Supply Associate",', "", 1).replace(">Supply Associate</a>", "></a>", 1)
+        rc, rows, err, _ = self._run(m, (code, body))
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("1 row(s) with no readable title", err)
+
     def test_a_page_without_query_or_data_is_broken(self):
         m = self._m()
         self.assertEqual(self._run(m, (200, "<html>maintenance</html>"))[0], m.EXIT_BROKEN)
