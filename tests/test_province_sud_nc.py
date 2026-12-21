@@ -75,7 +75,7 @@ class TheRow(unittest.TestCase):
     def test_the_day_is_the_notice_s_own(self):
         self.assertEqual(board.day("2027-01-15T00:00:00+1100"), datetime.date(2027, 1, 15))
         self.assertEqual(board.day("2027-01-15T23:30:00+11:00"), datetime.date(2027, 1, 15))
-        for bad in ("2027-01-15", "2027-02-30T00:00:00+1100", "soon", None, 5):
+        for bad in ("2027-01-15", "2027-02-30T00:00:00+1100", "2027-01-15T00:00:00+1100Z", "soon", None, 5):
             self.assertIsNone(board.day(bad), bad)
 
     def test_the_agents_never_leave(self):
@@ -114,7 +114,7 @@ class TheRun(unittest.TestCase):
         self.assertNotIn("_published", out[0])
 
     def test_an_unread_list_dies(self):
-        for ans in ((503, ""), (200, "<html/>"), answer([], success=False)):
+        for ans in ((503, ""), (200, "<html/>"), answer([], success=False), (404, answer([avp()])[1])):
             code, out, err, _ = run(ans)
             self.assertEqual((code, out), (2, []), ans)
             self.assertIn("a misreading, not an empty board", err)
