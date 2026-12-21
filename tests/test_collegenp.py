@@ -143,6 +143,7 @@ class TheNotices(unittest.TestCase):
     def test_a_notice_without_a_title_is_counted_not_emitted(self):
         self.assertEqual(board.notices(page(item("x", title=" "), lead("y", title=""))[1]), [None, None])
         self.assertEqual(board.notices('<article class="nl-card nl-card--lead"><p>no link</p></article>'), [None])
+        self.assertEqual(board.notices(page(item("x").replace('<h5 class="mt-0">', "<h6>"))[1]), [None])
 
     def test_a_day_that_is_not_a_date(self):
         self.assertIsNone(board.notices(page(item("x", posted="2026-13-40"))[1])[0]["posted"])
@@ -160,6 +161,14 @@ class TheWalk(unittest.TestCase):
         self.assertEqual(sent, [V, f"{V}?page=2"])
         self.assertIn("1 past their deadline, 1 without one and older than 60 days", err)
         self.assertIn("page 2, which holds no notice", err)
+
+    def test_a_notice_with_neither_a_day_nor_a_deadline_is_set_aside(self):
+        code, rows, err, _ = run({V: page(item("new"), item("nodate", posted="2026-13-40", deadline=None))}, pages=1)
+        self.assertEqual([r["id"] for r in rows], ["new"])
+        self.assertIn("1 without one", err)
+
+    def test_the_day_is_nepal_s(self):
+        self.assertEqual(board.NEPAL.utcoffset(None), datetime.timedelta(hours=5, minutes=45))
 
     def test_an_old_dated_notice_still_open_is_kept(self):
         code, rows, _, _ = run({V: page(item("long", posted="2026-09-01", deadline="Friday, Jan 1, 2027"),
@@ -189,7 +198,7 @@ class TheWalk(unittest.TestCase):
         self.assertIn("page 2, HTTP 502", err)
 
     def test_a_notice_that_does_not_read_is_partial(self):
-        code, rows, _, _ = run({V: page(item("a"), item("b", title=""))})
+        code, rows, _, _ = run({V: page(item("a"), item("b", title=""))}, pages=1)
         self.assertEqual((code, len(rows)), (board._adverts.EXIT_PARTIAL, 1))
 
     def test_a_notice_met_twice(self):
