@@ -3,6 +3,7 @@
 <!-- hosts: www.infoempleo.com -->
 <!-- script: infoempleo.py -->
 <!-- countries: ES -->
+<!-- terms-read: personal-use · https://www.infoempleo.com/avisolegal/ · 2026-12-21 -->
 
 **7 621 active ads.** The third Spanish adapter here and the first that is not
 a public register: `empleate.md` and `oposiciones.md` are both the SEPE's, and
@@ -257,6 +258,12 @@ done
 Some of those eight will say `deflate` and some will say nothing. Both must
 yield four `ld+json` blocks after `get()`.
 
-## The terms of use have not been read
+## The terms of use: personal use, no robot named
 
-Tried on 2026-12-11 (#2273). The terms exist, at <https://www.infoempleo.com/avisolegal/>, but `robots.txt` closes that address to everyone. Not read is not forbidden.
+**Read on 2026-12-21 (#2273, Q74), from the text the owner pasted.** The address <https://www.infoempleo.com/avisolegal/> stays closed to everyone by `robots.txt`, so we did not request it; the owner read it and pasted it.
+
+- **§ 4** allows using, viewing, printing, downloading and storing the contents «exclusivamente para su uso personal, privado y no lucrativo», and forbids commercial use.
+- **§ 2.2 (ix)** forbids obtaining the contents by means other than those offered, or than those «que se empleen habitualmente en Internet por no entrañar un riesgo de daño» to the site. It names no robot, scraping or automatic means.
+- **§ 8** names no sum.
+
+**The reading applied:** `personal-use` (`shared/reading-terms.md`). No clause names automation, so the board stays on by default. Read for one user's own search: keep the link and the facts, not the text of the advert. Our requests stay ordinary and paced, which is what § 2.2 (ix) asks.
