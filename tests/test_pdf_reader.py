@@ -104,5 +104,40 @@ class TheReaderOpensObjectStreams(unittest.TestCase):
         self.assertEqual(objs[5].strip(), b"<</Top 1>>")
 
 
+class TheTextMatrixScales(unittest.TestCase):
+    """#2654: `10 0 0 10 x y Tm` with a one-point font is ten-point text, and its `Td` moves ten points a unit."""
+
+    @staticmethod
+    def page(text):
+        return b"%PDF-1.4\n" + obj(3, PAGE) + stream(4, text) + obj(5, FONT)
+
+    def test_a_scaled_matrix_moves_in_scaled_units(self):
+        m = load()
+        text = (b"BT /F1 1 Tf 10 0 0 10 50 700 Tm (LEFT COLUMN) Tj 0 -1.2 Td (SECOND LINE) Tj ET "
+                b"BT /F1 1 Tf 10 0 0 10 300 700 Tm (RIGHT COLUMN) Tj 2.5 -1.2 Td (INDENTED) Tj ET")
+        objs = m._objects(self.page(text))
+        (_n, contents, fonts), = m._page_objects(objs)
+        runs = m._runs(m._stream(objs[contents[0]]), {}, fonts, m._metrics(objs))
+        self.assertEqual([(y, x, t, s) for y, x, t, s, _w in runs],
+                         [(700.0, 50.0, "LEFT COLUMN", 10.0), (688.0, 50.0, "SECOND LINE", 10.0),
+                          (700.0, 300.0, "RIGHT COLUMN", 10.0), (688.0, 325.0, "INDENTED", 10.0)])
+        # widths in page points: the default 500 units a character, at ten points — not a tenth of that
+        self.assertEqual([w for *_r, w in runs], [55.0, 55.0, 60.0, 40.0])
+
+    def test_a_vertical_scale_of_its_own(self):
+        m = load()
+        text = b"BT /F1 2 Tf 3 0 0 5 10 500 Tm (A) Tj 4 -2 Td (B) Tj ET"
+        objs = m._objects(self.page(text))
+        (_n, contents, fonts), = m._page_objects(objs)
+        runs = m._runs(m._stream(objs[contents[0]]), {}, fonts, m._metrics(objs))
+        self.assertEqual([(y, x, s) for y, x, _t, s, _w in runs], [(500.0, 10.0, 10.0), (490.0, 22.0, 10.0)])
+
+    def test_the_unscaled_matrix_reads_as_before(self):
+        m = load()
+        text = b"BT /F1 12 Tf 1 0 0 1 72 700 Tm (ONE) Tj 0 -20 Td (TWO) Tj ET"
+        self.assertEqual([(x, y, line) for page in m.pdf_lines(self.page(text)) for x, y, line in page],
+                         [(72.0, 700.0, "ONE"), (72.0, 680.0, "TWO")])
+
+
 if __name__ == "__main__":
     unittest.main()
