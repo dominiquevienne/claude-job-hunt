@@ -45,7 +45,7 @@ def column(x, y, *lines):
     return [(x, y - 12 * i, t) for i, t in enumerate(lines)]
 
 
-COVER = column(55, 760, "Posts - Vacant ... 4246", "Examinations, Results of Examinations &c. ... 4253")
+COVER = column(55, 760, "Posts \u2013 Vacant", "4246", "Examinations, Results of Examinations &c.", "4253")   # the index
 NOTICE_A = column(55, 700, "Posts – Vacant", "MINISTRY OF INVENTED AFFAIRS", "Recruitment to Grade III of the",
                   "Invented Service", "APPLICATIONS are invited from citizens to fill", "the posts, to be received on",
                   "or before 05.01.2027. Late ones are rejected.")
@@ -137,6 +137,13 @@ class ThePdf(unittest.TestCase):
                                  ("DEPARTMENT OF MADE-UP REVENUE", "Recruitment on contract basis to the post of Keeper",
                                   datetime.date(2026, 12, 18))])
 
+    def test_two_runs_on_one_baseline_keep_their_space(self):
+        self.assertEqual(board.lines_of(pdf([(55, 700, "ONE"), (85, 700, "TWO")])), ["ONE TWO"])
+
+    def test_a_long_title_stops_at_four_lines(self):
+        found = board.notices(["Posts \u2013 Vacant", "MINISTRY OF LONG TITLES", "a", "b", "c", "d", "e", "f"])
+        self.assertEqual(found, [("MINISTRY OF LONG TITLES", "a b c d", None)])
+
     def test_no_section_is_none(self):
         self.assertIsNone(board.notices(["MINISTRY OF NOTHING", "a line"]))
 
@@ -162,6 +169,21 @@ class TheWalk(unittest.TestCase):
         self.assertEqual(r["ledger_id"], "gazette-lk:2026-11-27-ministry-of-invented-affairs-recruitment-to-grade-iii-of-the-invented")
         self.assertIn("1 without their English section yet; 2 notice(s), 1 past their closing date", err)
         self.assertEqual(sent, [H + "/web/gazettes", H + "/web/Gazette?date=2026-12-18", H + "/web/Gazette?date=2026-11-27", URL])
+
+    def test_a_notice_closing_today_is_kept(self):
+        today = pdf(COVER, page_with(column(55, 700, "Posts \u2013 Vacant", "MINISTRY OF TODAY", "Post of Clerk",
+                                            "01. Applications on or before 21.12.2026.")), END)
+        code, rows, _, _ = run(self.PAGES, {URL: (200, today)})
+        self.assertEqual((code, [r["closes"] for r in rows]), (0, ["2026-12-21"]))
+
+    def test_the_same_notice_twice_is_one_row(self):
+        twice = pdf(COVER, page_with(column(55, 700, "Posts \u2013 Vacant", "MINISTRY OF ECHOES", "Post of Clerk",
+                                            "01. Applications on or before 05.01.2027."),
+                                     column(310, 700, "MINISTRY OF ECHOES", "Post of Clerk",
+                                            "01. Applications on or before 05.01.2027.")), END)
+        code, rows, err, _ = run(self.PAGES, {URL: (200, twice)})
+        self.assertEqual((code, len(rows)), (0, 1))
+        self.assertIn("1 met twice", err)
 
     def test_the_issue_cap(self):
         code, rows, _, sent = run(self.PAGES, {URL: (200, ISSUE_PDF)}, issues=1)
@@ -201,6 +223,30 @@ class TheWalk(unittest.TestCase):
     def test_an_empty_query_dies_before_any_request(self):
         code, _, _, sent = run(self.PAGES, {}, query=["?"])
         self.assertEqual((code, sent), (2, []))
+
+    def test_the_rules_are_read_and_only_this_host_is_sent(self):
+        from unittest import mock
+        for verdict, code in (({"allowed": False, "reason": "Disallow"}, board._adverts.EXIT_REFUSED),
+                              ({"allowed": None, "reason": "unread"}, board._adverts.EXIT_UNKNOWN)):
+            with mock.patch.object(board, "robots_allowed", lambda h, p, agents: verdict), \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+                board.gate(URL)
+            self.assertEqual(e.exception.code, code)
+        with mock.patch.object(board, "robots_allowed", lambda h, p, agents: {"allowed": True}), \
+                contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            board.gate("https://www.documents.gov.lk/web/gazettes")
+        self.assertEqual(e.exception.code, board._adverts.EXIT_REFUSED)
+
+    def test_the_pdf_passes_the_guard_first(self):
+        from unittest import mock
+        seen = []
+
+        def refuse(url):
+            seen.append(url)
+            raise SystemExit(7)
+        with mock.patch.object(board, "gate", refuse), self.assertRaises(SystemExit):
+            board.fetch_pdf(URL)
+        self.assertEqual(seen, [URL])
 
     def test_the_day_is_colombo_s(self):
         self.assertEqual(board.COLOMBO.utcoffset(None), datetime.timedelta(hours=5, minutes=30))
