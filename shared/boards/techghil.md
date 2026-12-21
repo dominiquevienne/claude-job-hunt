@@ -1,40 +1,57 @@
-# Board measurement — TECHGHIL, Agence nationale pour l'emploi (`network.techghil.mr`, Mauritania): **87 offers of less than a month read in a real tab on 2026-12-10**; the 2 488 «ouvertes» it states are mostly past their deadline, so the date filter is part of the route
+# Board adapter — TECHGHIL, Agence nationale pour l'emploi (`network.techghil.mr`, Mauritania): **13 offers with a deadline today or later, of the 2 500 the page calls «ouvertes» (2026-12-21)**; adapter `techghil.py` (#1808, Q78)
 
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-21 -->
 
 <!-- hosts: network.techghil.mr, techghil.mr -->
-<!-- script: none -->
+<!-- script: techghil.py -->
 <!-- countries: MR -->
 <!-- terms-read: none-found · https://network.techghil.mr/ · 2026-12-13 -->
-<!-- content: measured · **a real tab, 2026-12-10 07:45:53 then about 07:47 UTC: `/fr/jobs` states 2 488 offers «ouvertes»; its own filter «Moins d'un mois» reduces them to 87 (3 months: 285; 6 months: 569), and the «Grille» view lists them with title, city, age, contract, employer and level.** No sign-in, no challenge. The one full read of 2026-12-08 had found 42 of 2 482 still before their deadline · 2026-12-10 -->
-<!-- content: indeterminate · **2 482 «ouvertes» stated, 42 with a deadline today or later on 2026-12-08** — one read of the proxy at 17:29:48–17:33:17Z (104/104 pages, 2 482 distinct: 2 321 past their own deadline, 119 not «Validée»). The route sends the page's `x-agent-token` header; that class («a header or key the page itself sends») is with the owner, so no adapter ships and the proxy is not called again until he decides · 2026-12-08 -->
-<!-- witness: the page states «2488», then «87 offres sont ouvertes» under the filter · 2026-12-10 -->
-<!-- route: browser · 87 · 2026-12-10 -->
-<!-- witness-before: the proxy's own `meta.total: 2482` and `maxPage: 104`, read once, before the ruling · 2026-12-08 -->
+<!-- content: measured · **`techghil.py jobs`, 2026-12-21 07:24:43–07:28:54Z, exit 0, under Claude-User: the `x-agent-token` value read from the page's own bundle (20 of its 37 scripts read), then 105 of 105 pages of the agency's proxy, 2 500 distinct (= `meta.total`): 13 emitted («Validée», deadline 2026-12-21 to 2027-11-06), 2 368 past their own deadline, 119 not «Validée», 0 without a deadline, 0 unreadable.** No e-mail and no telephone in the 13 records · 2026-12-21 -->
+<!-- witness: the answer's own `meta.total: 2500` (the number the page prints as «N offres sont ouvertes») and `maxPage: 105`, against 2 500 distinct keys read · 2026-12-21 -->
+<!-- route: http · 13 · 2026-12-21 -->
 
-## The tab of 2026-12-10: the route
+## The route: the page's own query (owner, 2026-12-21, Q78: «oui»)
 
-The owner decided on 2026-12-10: **read it in Chrome**. The page sends its own value itself; our client never sends it, and it is
-not extracted from the tab, printed or stored. No script. At most 10 actions, stop at the first sign-in or visible challenge.
+The adapter sends the agency's proxy, `/api/hrflow/jobs/`, the browse query that `/fr/jobs` itself sends, with
+the one header the page adds, `x-agent-token`. The owner allowed it on 2026-12-21 (Q78), for this proxy only.
 
-**The recipe.** Open `/fr/jobs`; click «Moins d'un mois»; click «Grille»; scroll the list.
+- **The value is read from the page's own bundle on every run**, and it is written nowhere in the repository.
+  The adapter reads the scripts `/fr/jobs` names, in the page's order, until it has the one that spells the
+  header's name and the one whose tenant configuration (`message:"Tenant configuration",data:{key:<name>`) names
+  the literal `<name>="…"`. On 2026-12-21 those were the 18th (configuration) and 20th (header) of 37.
+- The configuration served in the page carries the same word. **If the two differ, or either is missing, the run
+  exits 6 and the proxy is not asked.** The value is never printed.
+- **No HrFlow key** (`has_secret_key: true`; the key is not served), no cookie, no account. `board_keys` come
+  from the page's configuration, on every run.
+- **Only offers «Validée» with a deadline today or later are emitted.** Every run states that count against the
+  «ouvertes» the page shows. The list is sorted by creation, not by deadline, so every page is read (≈ 105
+  requests, 2 s apart, about 4 minutes).
+- Each record: title, employer, place, wilaya, contract, posts, publication date, deadline, the agency's
+  reference and its address (`techghil.mr/offres/show/…`). **The description is counted, never copied**, so no
+  contact is carried.
 
-- **«Ouvertes» is the agency's word.** On 2026-12-08, 2 321 of 2 482 offers were past their own deadline. The list does not show
-  the deadline: say that it is to be checked on the offer, and never present the 2 488 as open.
+```
+techghil.py jobs [--limit N]
+```
+
+## Fallback: the tab (owner, 2026-12-10)
+
+If the run stops (the bundle changed, the proxy refuses), the vacancies can still be read in a tab, where the page
+sends its own value itself. At most 10 actions; stop at the first sign-in or visible challenge.
+
+**The recipe.** Open `/fr/jobs`; click «Moins d'un mois»; click «Grille»; scroll the list. On 2026-12-10 this
+showed 87 offers (3 months: 285; 6 months: 569) of 2 488 «ouvertes».
+
+- **«Ouvertes» is the agency's word.** On 2026-12-21, 2 368 of 2 500 offers were past their own deadline. The
+  list does not show the deadline: say that it is to be checked on the offer, and never present the total as open.
 - Internships («Stage») are mixed in: count them apart.
 - «Déposer mon CV» and «Connexion» are never clicked.
 
-## Before the decision (2026-12-07 and 2026-12-08)
+## The host
 
-**What the page does.** `techghil.mr` links its offers to `network.techghil.mr/fr/jobs`,
-built on HrFlow.ai. That page reads them from the agency's proxy, `/api/hrflow/jobs/`, with
-board identifiers from its configuration and one header, `x-agent-token`, whose value is a
-literal in the page's bundle. The HrFlow key itself is not served
-(`has_secret_key: true`).
-
-**Why nothing ships.** Sending a header the page takes from its own bundle belongs to the
-class the pilot has put to the owner (2026-12-08). The adapter written and measured that day
-stays off the repository: the decision of 2026-12-10 is the tab.
+**What the page does.** `techghil.mr` links its offers to `network.techghil.mr/fr/jobs`, built on HrFlow.ai.
+That page reads them from the agency's proxy with board identifiers from its configuration and the header above.
+The first full read (2026-12-08 17:29–17:33Z, before any ruling) had found 42 of 2 482 still before their deadline.
 
 **The certificate.** The host sends its leaf twice and no intermediate. `_tls` now supplies
 the one the leaf's own AIA names (Sectigo DV R36, chained to Root R46), for this host only,
