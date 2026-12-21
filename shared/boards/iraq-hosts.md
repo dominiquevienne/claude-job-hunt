@@ -240,3 +240,23 @@ written beside the body. No host was composed.
 ## Terms of use
 
 *Note of 2026-12-19 (#2273):* this is a grouped card: 19 hosts and as many publishers, so one `terms-read:` line cannot speak for them. It stays in `tests/terms-backlog.txt`, and it is to be split as soon as one of its hosts gets an adapter. That host's card then reads its own terms first (pilote, 2026-12-19: a grouped line is filed whole or not at all).
+
+**Readings of 2026-12-21 (#2273, `code`), kept here for the split, not a line.** Each host's root was read as
+Claude-User, with `hote-libre.py` (exit 0) first, then `bin/fetch-body.py` (03:33–03:37Z). The terms pages the roots
+link were then read. No advert page was requested.
+
+| Host | Root | Terms |
+| :-- | :-- | :-- |
+| `works-jobsiq.com` | 200 | `/cms/terms-of-use`, read 03:36:56Z: nothing on robots, scraping, automatic means, AI or personal use, so **`no-clause`** |
+| `vacanciesiniraq.com` | 200 | `/term-of-use/`, read 03:36:58Z: «You agree not to copy, modify, or distribute our services, our copyrights or trademarks». Nothing on automation, so **`no-clause`**; the copying ban restricts what is kept |
+| `iqjscout.com` | 200, now titled «Yadanoo» | `/page/terms-of-service?lang=en` serves the home page's bytes (a script-built site): the terms are **not readable over HTTP**, and need a tab |
+| `www.iraqhire.com` | 200 | `terms-and-conditions.html` (653 B) reads «The DEMO version only includes 4 pages…»: **a Wayback-downloader demo copy, not a live board** |
+| `kar.molsa.gov.krd` | 200 | `/LegalInformation` is a list of regulations (social security, training centres), not terms of use of the site: **`none-found`** |
+| `careeriraq.com`, `jobs.krd`, `taeen.iq`, `ngosjobs-bids.com`, `masteriraq.com`, `eshjob.com`, `atgroup.iq` | 200 | no terms linked from the root: **`none-found`** |
+| `www.t9iq.com` | 200 | only `/p/privacy-policy.html` linked: **`none-found`** for terms of use |
+| `pharmajobs.skpi.krd`, `www.evtc-krg.org` | 403 (787 B, 4 573 B) | unread |
+| `www.kurdistanjob.com` | 500, 0 B | unread |
+| `www.employiq.net`, `www.hawa.jobs` | TLS `CERTIFICATE_VERIFY_FAILED` (TLS not weakened) | unread |
+| `lvtd.gov.iq` | timed out | unread |
+
+**No host's terms forbid automated access.** Six hosts stay unread, so the grouped line is still not filed.
