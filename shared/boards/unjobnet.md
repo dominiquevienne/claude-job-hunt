@@ -4,7 +4,7 @@
 
 <!-- hosts: www.unjobnet.org -->
 <!-- script: unjobnet.py -->
-<!-- countries: BS BZ CF CU CV DJ GM GW LR LY SO YE -->
+<!-- countries: * -->
 <!-- terms-read: permitted-in-writing · https://www.unjobnet.org/terms · 2026-12-21 -->
 <!-- content: measured · **`unjobnet.py list --country <ISO2>`, 2026-12-21 01:34:23–01:35:23Z, exit 0 for each, under Claude-User — YE 37 of 37 (2 pages), CF 22 of 22 (2 pages), SO 19, LY 11, LR 10, DJ 6, BZ 6, GM 5, GW 3, CV 2, BS 2, CU 1: 124 emitted, each equal to the total its own page states, 0 expired, 0 unreadable; every record carries the flag of the country asked for.** 33 of the 124 have no closing date · 2026-12-21 -->
 <!-- witness: each country page's own `pager.total`, against the distinct `JobID`s read · 2026-12-21 -->
@@ -15,10 +15,14 @@ banks, EU agencies, international NGOs and foundations — each filed under its 
 01:32:03Z. Found by the pilote's coverage pass on the countries with one or two adapters (2026-12-21); the Eritrea search
 had already read its country page on 2026-09-13 (#420). Issue #2622.
 
-**Why it matters for coverage:** in many small or crisis-affected countries the international organisations are among
-the few employers that publish their vacancies at all. The twelve countries run first are those of that pass that the
-index shows today. **Eritrea, Equatorial Guinea and Eswatini have no card on the index on 2026-12-21**, so they are not
-declared; `unjobnet.py countries` says which countries have jobs on a given day.
+**A worldwide board that counts in no country** (owner, 2026-12-21, Q82: «Mondial»): UNjobnet, like every
+aggregator of UN vacancies, is declared `countries: *`. It sits in the «world» rows and adds to no country's count.
+`list --country <ISO2>` stays a sweep filter, and each record keeps the country of its duty station.
+
+**Why it matters for a user:** in many small or crisis-affected countries the international organisations are among
+the few employers that publish their vacancies at all. The twelve countries run first (BS BZ CF CU CV DJ GM GW LR LY
+SO YE) are those of the coverage pass that the index shows today; Eritrea, Equatorial Guinea and Eswatini had no card on
+2026-12-21. `unjobnet.py countries` says which countries have jobs on a given day.
 
 ## The rules, the terms and the name we send
 
