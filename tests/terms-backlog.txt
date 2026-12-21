@@ -2,7 +2,6 @@
 # Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
 computrabajo.md
-directoresparachile.md
 hh.md
 iraq-hosts.md
 ish-mehnat-uz.md
