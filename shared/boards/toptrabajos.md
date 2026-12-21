@@ -1,11 +1,12 @@
-# Board adapter — TopTrabajos (`www.toptrabajos.com`, ten instances: AR, CR, DO, EC, NI, PE, PY, GT, SV, BO): shipped as `toptrabajos.py` — **each instance's list and the pager it writes; the other instances' cards a list also shows are counted apart, and emitted + set aside equals the board's own count on all ten — 628 emitted**
+# Board adapter — TopTrabajos (`www.toptrabajos.com`, twelve instances: AR, CR, DO, EC, NI, PE, PY, GT, SV, BO, UY, VE): shipped as `toptrabajos.py` — **each instance's list and the pager it writes; the other instances' cards a list also shows are counted apart, and emitted + set aside equals the board's own count on all ten — 628 emitted**
 
-<!-- verified: 2026-12-10 -->
+<!-- verified: 2026-12-20 -->
 
 <!-- hosts: www.toptrabajos.com -->
 <!-- script: toptrabajos.py -->
-<!-- countries: AR CR DO EC NI PE PY GT SV BO -->
+<!-- countries: AR CR DO EC NI PE PY GT SV BO UY VE -->
 <!-- terms-read: forbids-automation · https://www.toptrabajos.com/blog/terminos-del-servicio/ · 2026-12-10 -->
+<!-- content: measured · **UY and VE added 2026-12-20 (one Q56 read, the host's development pause lifted by the pilote for it): `toptrabajos.py list --country UY,VE --limit 5`, exit 0, ended 14:54:41Z, through a throwaway config that wrote `terms_acknowledged` (deleted after) — UY «29 empleos encontrados», 2 pages, 29 cards of which 21 other instances, 5 emitted (the limit); VE «50 empleos encontrados», 3 pages, 50 cards of which 15 other instances, 5 emitted (the limit)** · 2026-12-20 -->
 <!-- content: measured · **`toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT,SV,BO`, 2026-12-10 07:33:04–07:34:39Z, exit 0 — emitted / set aside (other instances) / stated: AR 23 / 22 / 45; CR 7 / 23 / 30; DO 44 / 23 / 67; EC 14 / 23 / 37; NI 85 / 23 / 108; PE 126 / 23 / 149; PY 6 / 23 / 29; GT 130 / 22 / 152; SV 188 / 19 / 207; BO 5 / 23 / 28. 628 emitted; 0 unread pages, 0 cards that do not read, 0 posted more than 60 days ago; 27 cards with no date (emitted, `posted` null).** The day before, the first eight gave 434 (19:47:10–19:51:30Z) · 2026-12-10 -->
 <!-- witness: the board's own «N empleos encontrados» on each instance — met exactly by emitted + set aside, on all ten · 2026-12-10 -->
 <!-- terms: forbids-automation · Sección 9 · 2026-12-10 -->
