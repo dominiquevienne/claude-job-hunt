@@ -146,6 +146,30 @@ class TheListIsWalkedAndCounted(unittest.TestCase):
         self.assertNotIn("n0", [r["id"] for r in recs])
         self.assertIn("no body", err)
 
+    def test_an_empty_body_is_unread(self):
+        self.pages[f"{B}/offre-demploi/n0"] = (200, notice("   "))
+        recs, err, code = Run(self.mod, self.pages).go()
+        self.assertEqual(code, 6)
+        self.assertIn("no body", err)
+
+    def test_a_body_served_with_an_error_status_is_unread(self):
+        self.pages[f"{B}/offre-demploi/n0"] = (500, notice(JOB_CICR))
+        recs, err, code = Run(self.mod, self.pages).go()
+        self.assertEqual(code, 6)
+        self.assertNotIn("n0", [r["id"] for r in recs])
+
+    def test_a_notice_on_two_pages_is_read_once(self):
+        self.pages[f"{B}/offres-demploi/page/135?page=1"] = (200, listing(["n0"] + [f"m{i}" for i in range(9)], pages=(2,)))
+        for i in range(9):
+            self.pages[f"{B}/offre-demploi/m{i}"] = (200, notice(JOB_GD))
+        r = Run(self.mod, self.pages)
+        recs, err, code = r.go("--pages", "2")
+        self.assertEqual(r.asked.count(f"{B}/offre-demploi/n0"), 1)
+        self.assertIn("19 distinct", err)
+
+    def test_a_typographic_apostrophe_is_matched(self):
+        self.assertEqual(self.mod.kind_of("Offre d\u2019emploi")[0], "job")
+
     def test_an_empty_list_is_not_an_empty_board(self):
         self.pages[f"{B}/offre-demploi"] = (200, "<html></html>")
         recs, err, code = Run(self.mod, self.pages).go()
