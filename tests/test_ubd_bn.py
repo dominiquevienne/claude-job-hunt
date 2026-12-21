@@ -108,6 +108,11 @@ class TheRow(unittest.TestCase):
                   "https://ubd.edu.bn/?p=12"):
             self.assertEqual(board.post_id({"identifier": {"value": v}}), "12", v)
         self.assertIsNone(board.post_id({"identifier": {"value": "https://ubd.edu.bn/?page=12"}}))
+        self.assertIsNone(board.post_id({"identifier": {"value": "https://ubd.edu.bn/?step=12"}}))
+
+    def test_the_post_id_is_read_from_the_value_not_the_name(self):
+        self.assertEqual(board.post_id({"identifier": {"name": "https://x.example/?p=5",
+                                                       "value": "https://ubd.edu.bn/?p=12"}}), "12")
         self.assertIsNone(board.post_id({}))
 
 
@@ -135,6 +140,25 @@ class TheWalk(unittest.TestCase):
         code, rows, err, _ = run(pages)
         self.assertEqual((code, len(rows)), (board._adverts.EXIT_PARTIAL, 1))
         self.assertIn("1 unread", err)
+
+    def test_a_sitemap_not_served_in_200_dies_even_when_readable(self):
+        def get(url):
+            return (503, MAP)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as e:
+            board.cmd_list(argparse.Namespace(query=[], max_ads=60, full=False, max_age=60, limit=None), get=get, today=TODAY)
+        self.assertEqual(e.exception.code, 2)
+
+    def test_the_sitemap_order_wins_over_the_number_in_a_slug(self):
+        pages = {board.SITEMAP: sitemap((J + "post-9/", "2026-12-20"), (J + "post-10/", "2026-12-01")),
+                 J + "post-9/": advert("Nine", "2026-12-20", "2027-01-01", pid="9"),
+                 J + "post-10/": advert("Ten", "2026-12-01", "2027-01-01", pid="10")}
+        code, rows, _, _ = run(pages)
+        self.assertEqual((code, [r["id"] for r in rows]), (0, ["9", "10"]))
+
+    def test_full_opens_past_the_cap(self):
+        code, rows, _, sent = run(PAGES, max_ads=1, full=True)
+        self.assertEqual((code, len(rows), len(sent)), (0, 2, 4))
 
     def test_the_cap_opens_the_newest(self):
         code, rows, _, sent = run(PAGES, max_ads=1)
