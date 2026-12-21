@@ -122,6 +122,15 @@ class MmoEmpregoReadsTheDeclaredSitemapAndEachJobPosting(unittest.TestCase):
         self.assertEqual((recs, code), ([], 6))
         self.assertIn("cannot tell", err)
 
+    def test_a_url_block_without_loc_is_skipped(self):
+        got = self.mod.entries(f"<urlset><url><lastmod>2026-12-20</lastmod></url><url><loc>{vaga('a-um')}</loc></url></urlset>")
+        self.assertEqual(got, [(vaga("a-um"), None)])
+
+    def test_a_jobposting_without_a_title_is_unreadable(self):
+        rec, why = self.mod.record(vaga("a-um"), None, page(title=""))
+        self.assertIsNone(rec)
+        self.assertIn("without a title", why)
+
     def test_a_country_that_is_not_a_code_is_null(self):
         rec, why = self.mod.record(vaga("a-um"), None, page(country="Moçambique"))
         self.assertIsNone(why)
