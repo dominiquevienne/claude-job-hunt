@@ -118,7 +118,8 @@ class TheWalk(unittest.TestCase):
 
     def test_the_first_page_not_the_list_is_a_misreading(self):
         for ans in ((200, "<!DOCTYPE html><html></html>"), (503, ""), (0, ""), (200, '{"data":{"returnObject":{}}}'),
-                    (200, '{"data":{"returnObject":{"data":[],"count":true}}}'), (404, answer(proc())[1])):
+                    (200, '{"data":{"returnObject":{"data":[],"count":true}}}'), (404, answer(proc())[1]),
+                    (200, '{"data":{"returnObject":{"data":"x","count":1}}}')):
             code, rows, err, _ = run([ans])
             self.assertEqual((code, rows), (2, []), ans)
             self.assertIn("a misreading, not an empty board", err)
