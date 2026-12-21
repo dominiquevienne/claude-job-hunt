@@ -18,7 +18,7 @@ The publisher refuses automated access in its terms of use, the paragraph on ext
 
 In English: using automated systems or software to extract data from the site, in particular its content and its CV database, for any purpose, commercial or not, is strictly forbidden.
 
-Scope: one publisher and one text for its twelve country sections (Benin, Burkina Faso, Burundi, Cameroon, Congo, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who hold a written licence.
+Scope: one publisher and one text for its thirteen country sections (Benin, Burkina Faso, Burundi, Cameroon, Congo, Côte d'Ivoire, Djibouti, Gabon, Guinea, Mali, Niger, Senegal, Togo); it excepts those who hold a written licence.
 
 <https://www.goafricaonline.com/page/cgu>, read 2026-12-10. No directive of `robots.txt` repeats it, so
 `allowed()` cannot see it.
