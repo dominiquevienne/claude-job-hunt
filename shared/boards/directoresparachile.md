@@ -5,6 +5,7 @@
 <!-- hosts: directoresparachile.cl -->
 <!-- script: none -->
 <!-- countries: CL -->
+<!-- terms-read: none-found · https://directoresparachile.cl/ · 2026-12-21 -->
 <!-- route: browser · 81 · 2026-12-09 -->
 <!-- content: measured · **«Convocatorias Abiertas 81 resultados encontrados» on `/pub/convocatorias/convocatorias.aspx`, read in a real browser tab closed before 20:52:42 UTC: 81 table rows, 81 distinct call links — equal. Our client: `/` 403 ×2, 118 B, md5 bad2e8579dcd identical (nginx's default page), 20:51:57Z and 20:51:58Z; the guard read no rules (`no-rules-403`, an absence of rules under #283)** · 2026-12-09 -->
 <!-- witness: the list's own «81 resultados encontrados» against 81 rows · 2026-12-09 -->
@@ -31,6 +32,14 @@ DOM only. No call is opened, and the «Postule aquí» links are never followed.
 
 **Never:** the sign-in («Iniciar Sesión») and account pages, the applications, any finished call.
 
-## The terms of use have not been read
+## Terms of use: none found
 
-Not read (2026-12-13, #2273), one attempt: `robots.txt` and the home page both answered HTTP 403 (118 bytes, not saved) at 10:59:40Z, so the page that would link the terms was not opened. Not read is not forbidden; it goes to the failure review of 2026-12-16.
+**The owner decided on 2026-12-21 (Q77): «conditions introuvables».** → `none-found`.
+
+- The root answers **403 to our client** (118 B, 2026-12-13 10:59:40Z and 2026-12-21 03:30:55Z). In a tab
+  (no challenge, Q40) it links «Términos y Condiciones de Uso» to
+  `/documentos/DocumentosLegales/docs/doc_20130117161514.pdf` (12 pages, Word 2013, 912 772 bytes;
+  `fetch-body.py` 403 at 03:31:19Z).
+- **That document is not terms of use.** Per the owner's copy, it is the «Anexo 3 – Declaración jurada simple»:
+  a sworn-statement form for candidates. It says nothing about how the site may be used. Nothing is copied from it.
+- No other terms were found. Found nothing is not forbidden. **The route is unchanged: `browser · 81`.**
