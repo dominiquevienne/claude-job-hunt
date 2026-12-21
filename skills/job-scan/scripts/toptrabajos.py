@@ -4,7 +4,7 @@
 also shows are counted apart, never emitted under the wrong country.
 
   toptrabajos.py list --country AR [--limit N]
-  toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT,SV,BO [--max-age 60]
+  toptrabajos.py list --country AR,CR,DO,EC,NI,PE,PY,GT,SV,BO,UY,VE,HN [--max-age 60]
 
 THE RULES (#1996): Claude-User falls under `*`, and ClaudeBot under its own group; both allow
 `/<cc>/empleos`. `/curriculum` is never asked. Every URL is guarded with `agents=("claude-user",)`.
@@ -52,7 +52,7 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 HOST = "www.toptrabajos.com"
 BASE = f"https://{HOST}"
 # Instances exercised (#1996); the slug is the board's own path segment.
-INSTANCES = {"AR": "ar", "CR": "cr", "DO": "do", "EC": "ec", "NI": "ni", "PE": "pe", "PY": "py", "GT": "gt", "SV": "sv", "BO": "bo"}
+INSTANCES = {"AR": "ar", "CR": "cr", "DO": "do", "EC": "ec", "NI": "ni", "PE": "pe", "PY": "py", "GT": "gt", "SV": "sv", "BO": "bo", "UY": "uy", "VE": "ve", "HN": "hn"}
 CARD = re.compile(r'<div data-row="([^"]+)"[^>]*>\s*<div[^>]*>\s*<a [^>]*?href="/([a-z]{2})/empleos/([^"/?#]+)"[^>]*>(.*?)</a>', re.S)
 MONTHS = {"ene": 1, "feb": 2, "mar": 3, "abr": 4, "may": 5, "jun": 6, "jul": 7, "ago": 8, "sep": 9, "set": 9,
           "oct": 10, "nov": 11, "dic": 12}

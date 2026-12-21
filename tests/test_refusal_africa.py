@@ -66,11 +66,11 @@ class OneCardAnswersForItself(unittest.TestCase):
                 self.assertEqual((code, asked), (None, True) if cc == "ne" else (7, False))
                 self.assertIn(f"boards.{card}.terms_acknowledged", err)
 
-    def test_the_twelve_countries_are_one_line_of_the_warning(self):
+    def test_the_thirteen_countries_are_one_line_of_the_warning(self):
         rows = [r for b, r in sorted(_refusal.declared().items()) if b.startswith("goafricaonline")]
-        self.assertEqual(len(rows), 12)
+        self.assertEqual(len(rows), 13)
         out = _refusal.warning(rows)
-        self.assertIn("**12 board(s) are off", out)
+        self.assertIn("**13 board(s) are off", out)
         self.assertEqual(out.count("est strictement interdite"), 1)
         for r in rows:
             self.assertIn(f"`{r['board']}`", out)
