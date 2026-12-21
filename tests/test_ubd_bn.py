@@ -142,12 +142,16 @@ class TheWalk(unittest.TestCase):
         self.assertIn("1 unread", err)
 
     def test_a_sitemap_not_served_in_200_dies_even_when_readable(self):
+        sent = []
+
         def get(url):
+            sent.append(url)
             return (503, MAP)
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as e:
             board.cmd_list(argparse.Namespace(query=[], max_ads=60, full=False, max_age=60, limit=None), get=get, today=TODAY)
-        self.assertEqual(e.exception.code, 2)
+        self.assertEqual((e.exception.code, sent), (2, [board.SITEMAP]))     # no advert page asked
+        self.assertIn("HTTP 503", err.getvalue())
 
     def test_the_sitemap_order_wins_over_the_number_in_a_slug(self):
         pages = {board.SITEMAP: sitemap((J + "post-9/", "2026-12-20"), (J + "post-10/", "2026-12-01")),
