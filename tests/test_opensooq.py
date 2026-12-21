@@ -98,6 +98,13 @@ class ARun(unittest.TestCase):
         self.assertEqual((ids, code), (["1", "2"], 0))
         self.assertIn("3 postings over 1 page(s), the list states 3; 2 distinct ads (1 repeated in their page)", err)
 
+    def test_a_page_number_another_list_links_is_not_followed(self):
+        other = urllib.parse.quote("/ar/عمان/وظائف/وظائف-شاغرة")
+        first = page([job("1"), job("2")], 4, links=(2,)) + f'<a href="{B}{other}?page=9">9</a>'
+        pages = {f"{B}/": (200, ROOT), f"{B}{LIST}": (200, first), f"{B}{LIST}?page=2": (200, page([job("3"), job("4")], 4))}
+        ids, err, code, asked = self.run_list(pages)
+        self.assertEqual((ids, code, asked), (["1", "2", "3", "4"], 0, [f"{B}/", f"{B}{LIST}", f"{B}{LIST}?page=2"]))
+
     def test_a_shortfall_against_the_stated_count_is_a_partial_run(self):
         pages = {f"{B}/": (200, ROOT), f"{B}{LIST}": (200, page([job("1")], 3))}
         self.assertEqual(self.run_list(pages)[2], 6)
