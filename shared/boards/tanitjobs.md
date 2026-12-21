@@ -4,7 +4,7 @@
 
 <!-- hosts: www.tanitjobs.com, tanitjobs.com -->
 <!-- script: tanitjobs.py -->
-<!-- countries: TN LY FR CD MR CM MA QA -->
+<!-- countries: TN LY MR -->
 <!-- terms-read: personal-use · https://www.tanitjobs.com/terms-of-use/ · 2026-12-10 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-08 (#1787): `tanitjobs.py jobs` at 16:09:33–16:14:31Z read 148 pages of `/jobs/?page=N`, the list stating 2934 offres: 2 895 distinct, 2 895 emitted, 0 unreadable, exit 6 (39 short).** The sitemap names 2 767 adverts, of which 37 never appeared in the walk; walk ∪ sitemap = 2 932. The list shifts while it is paged, as #1130 Hanploi. **Run of 2026-12-21, 02:28:10–02:32:39Z (#2635, the country read from each card's place): 135 pages, «2669» stated, 2 617 distinct, exit 6 (52 short, the same shift). Countries read: TN 2 565, LY 6, FR 4, CD 3, MR 3, CM 2, MA 1, QA 1, and 32 places naming none (null)** · 2026-12-21 -->
 <!-- witness: «N offres disponibles» (`<p class="sj-results-count">`), printed beside the distinct count; 20 `sj-job-card` a page after three featured cards · 2026-12-08 -->
@@ -13,8 +13,10 @@
 «Benghazi, Libye», and the search for Mauritania found TanitJobs ads in Nouakchott. The country now comes from the
 last segment of the card's own place (after a comma or a « - »). A place that names no country, or a name not in the
 script's table, gives `null`, and nothing is guessed: that covers «Tunis» on its own, and «Tripoli», which may be
-Libya or Lebanon. The 2026-12-21 run read eight countries; `countries:` lists those eight, with their counts on the
-`content:` line.
+Libya or Lebanon. The 2026-12-21 run read eight countries (counts on the `content:` line). **`countries:` keeps TN, LY and MR
+only** (pilot's decision, 2026-12-21): it names a market the board exercises, not an ad that strayed. The criterion
+applied to that run is Tunisia and its Maghreb neighbours with ads in it (LY 6, MR 3). FR 4, CD 3, CM 2, MA 1 and QA 1
+are isolated ads; their records keep their real country, and only the declaration leaves them out.
 
 **The rules (2026-12-08):** `/robots.txt` → 200, 3 774 B. `User-agent: *` gets `Allow: /`.
 The rules refuse the keyword search (`/*keyword`), the `searchID`/`backPage` lists, the CVs
