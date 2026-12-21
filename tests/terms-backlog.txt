@@ -16,7 +16,6 @@ karirhub.md
 kor-tj.md
 lakodoposla.md
 mabumbe.md
-mustakbil.md
 myanmarjob-gov.md
 paperpk.md
 philjobnet.md

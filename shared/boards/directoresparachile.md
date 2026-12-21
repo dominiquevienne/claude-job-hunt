@@ -34,3 +34,10 @@ DOM only. No call is opened, and the «Postule aquí» links are never followed.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: `robots.txt` and the home page both answered HTTP 403 (118 bytes, not saved) at 10:59:40Z, so the page that would link the terms was not opened. Not read is not forbidden; it goes to the failure review of 2026-12-16.
+
+**Terms, 2026-12-21 (#2273, `code`), not yet read.**
+- The root answers **403 to our client** (118 B, 03:30:55Z).
+- In a tab (no challenge, Q40) the root links «Términos y Condiciones de Uso»: `/documentos/DocumentosLegales/docs/doc_20130117161514.pdf`. That is a 12-page PDF made with Word 2013, 912 772 bytes.
+- `fetch-body.py` gets 403 on that PDF too (03:31:19Z).
+- The tab displays the PDF, but no tool here extracts its text: the viewer exposes none, and decoding it in the page froze the renderer.
+- **It stays in `tests/terms-backlog.txt`**, to be read by eye in a tab.
