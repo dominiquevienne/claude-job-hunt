@@ -184,7 +184,8 @@ class TechghilReadsTheHeaderFromThePagesOwnBundle(unittest.TestCase):
         bad = ["https://network.techghil.mr/fr/jobs?x=1", "https://network.techghil.mr/dashboard",
                "https://techghil.mr/fr/jobs", "http://network.techghil.mr/fr/jobs",
                "https://network.techghil.mr/_next/static/chunks/a.js?v=1",
-               "https://network.techghil.mr/_next/static/chunks/a.css", m.API]
+               "https://network.techghil.mr/_next/static/chunks/a.css", m.API,
+               "https://elsewhere.invalid/_next/static/chunks/a.js", "https://elsewhere.invalid/api/hrflow/jobs/?page=1"]
         self.assertEqual([u for u in ok if not m._ours(u)], [])
         self.assertEqual([u for u in bad if m._ours(u)], [])
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
