@@ -20,6 +20,7 @@ sys.path.insert(0, SCRIPTS)
 KEY = "AIza" + "X" * 35                     # invented, the shape only
 PROJECT = "invented-0000"
 PAGE_HTML = ('<link href="/_nuxt/aaa111.js" rel="preload"><script src="/_nuxt/aaa111.js"></script>'
+             '<script src="/_nuxt/aaa111.js"></script>'
              '<script src="/_nuxt/bbb222.js"></script><script src="/_nuxt/ccc333.js"></script>')
 CONFIG_JS = (f'var wr={{apiKey:"{KEY}",authDomain:"{PROJECT}.firebaseapp.com",projectId:"{PROJECT}",'
              'storageBucket:"x.appspot.com"}')
