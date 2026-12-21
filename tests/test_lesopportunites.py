@@ -109,6 +109,16 @@ class ARun(unittest.TestCase):
             recs, err, code, asked = self.run_list(pages)
             self.assertEqual((recs, code), ([], 6))
 
+    def test_a_root_that_no_longer_links_the_list_is_not_followed_to_it(self):
+        feed = (200, rss(("a0", "Sat, 19 Dec 2099 08:52:19 +0000")))
+        pages = {f"{B}/": (200, f'<a href="{B}/tchad">x</a>'), L: (200, page(self.full(0))), FEED: feed}
+        recs, err, code, asked = self.run_list(pages)
+        self.assertEqual((recs, code, asked), ([], 6, [f"{B}/"]))
+
+    def test_a_list_with_no_card_and_no_pager_is_a_partial_run_not_an_empty_success(self):
+        pages = {f"{B}/": (200, ROOT), L: (200, page([])), FEED: (200, rss(("a0", "Sat, 19 Dec 2099 08:52:19 +0000")))}
+        self.assertEqual(self.run_list(pages)[1:3][1], 6)
+
     def test_an_unreadable_card_is_a_partial_run(self):
         pages = {f"{B}/": (200, ROOT), L: (200, page(self.full(0)[:9]) + card("z", title="")),
                  FEED: (200, rss(("a0", "Sat, 19 Dec 2099 08:52:19 +0000")))}
