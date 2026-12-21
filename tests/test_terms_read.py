@@ -19,6 +19,7 @@ FROZEN = 1009                    # names on 2026-12-10; only ever lowered
 RESULTS = ("forbids-automation", "competing-use", "permitted-in-writing", "personal-use", "no-clause", "none-found", "unreadable")
 LINE = re.compile(r"(" + "|".join(RESULTS) + r") · (https?://\S+) · (20\d\d-\d\d-\d\d)")
 VENDOR = re.compile(r"vendor · Q63 · 20\d\d-\d\d-\d\d")   # owner, 2026-12-16: an ATS vendor's own terms turn no ATS adapter off
+OWNER_UNREAD = re.compile(r"owner · Q79 · 20\d\d-\d\d-\d\d")  # owner, 2026-12-21: Regione Liguria ships with its terms unread (#2208)
 
 
 def backlog():
@@ -62,7 +63,7 @@ def complaint(name, text, excused):
     if _cards.card_script(text) and not d.get("route", "").startswith("none"):
         if m.group(1) == "forbids-automation" and "terms" not in d and not vendor:
             return f"{name}: its terms forbid automated access and it ships a script. Withdraw it; only the owner opens it (`terms:`)."
-        if m.group(1) == "unreadable":
+        if m.group(1) == "unreadable" and not OWNER_UNREAD.fullmatch(d.get("terms-scope", "")):
             return f"{name}: it ships a script and its terms were never read. Read them in a tab first."
     return None
 
@@ -138,6 +139,11 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
         forbids, unread = "forbids-automation · https://a.example/terms · 2026-12-10", "unreadable · https://a.example/terms · 2026-12-10"
         self.assertIn("Withdraw it", complaint("a.md", card(forbids), {"a.md"}))
         self.assertIn("never read", complaint("a.md", card(unread), set()))
+        # Q79 (owner, 2026-12-21): only the owner's own line lets a script ship over unread terms, and only that line.
+        self.assertIsNone(complaint("a.md", card(unread, more="<!-- terms-scope: owner · Q79 · 2026-12-21 -->\n"), set()))
+        for wrong in ("vendor · Q63 · 2026-12-16", "owner · Q78 · 2026-12-21", "owner · Q79", "owner"):
+            with self.subTest(wrong):
+                self.assertIn("never read", complaint("a.md", card(unread, more=f"<!-- terms-scope: {wrong} -->\n"), set()))
         tab = "<!-- route: browser · 12 · 2026-12-10 -->\n"
         self.assertIn("owes a `terms:` line", complaint("a.md", card(forbids, script="none", more=tab), {"a.md"}))
         self.assertIsNone(complaint("a.md", card(forbids, script="none", more=tab + "<!-- terms: forbids-automation · § 4 · 2026-12-10 -->\n"), set()))
