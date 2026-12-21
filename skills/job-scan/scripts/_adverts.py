@@ -1,7 +1,7 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
 Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py`, `medienjobs_ch.py`, `mantu.py` and `itewiki.py`;
-`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py`, `lebakonect.py`, `gojobs.py`, `gazette_mv.py`, `jobs4bw.py`, `gov_ls_jobs.py`, `nbn_jobboard.py`, `ijob_am.py`, `mkk_gov_kg.py`, `ncss_cn.py`, `karir_jakarta.py`, `ricebowl.py`, `apsjobs.py`, `careers_vic.py`, `smartjobs_qld.py`, `wa_jobs.py`, `tas_jobs.py`, `nt_jobs.py`, `gazette_nz.py`, `healthnz_jobs.py` and `csc_mn.py` use its reader and its rules on rows.
+`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py`, `lebakonect.py`, `gojobs.py`, `gazette_mv.py`, `jobs4bw.py`, `gov_ls_jobs.py`, `nbn_jobboard.py`, `ijob_am.py`, `mkk_gov_kg.py`, `ncss_cn.py`, `karir_jakarta.py`, `ricebowl.py`, `apsjobs.py`, `careers_vic.py`, `smartjobs_qld.py`, `wa_jobs.py`, `tas_jobs.py`, `nt_jobs.py`, `gazette_nz.py`, `healthnz_jobs.py`, `csc_mn.py`, `province_sud_nc.py` and `collegenp.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
 
