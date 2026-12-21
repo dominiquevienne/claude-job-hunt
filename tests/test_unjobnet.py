@@ -99,6 +99,11 @@ class ARun(unittest.TestCase):
         pages = {f"{B}/countries": (200, INDEX), f"{B}/countries/invented-land": (200, "<html>changed</html>")}
         self.assertEqual(self.run_cmd(pages, "list", "--country", "XA")[2], 6)
 
+    def test_a_page_with_its_list_but_without_its_pager_is_a_partial_run(self):
+        listed = f'<script> var app = {{ jobs : {json.dumps([job("1")])}, initialPage : 1 }}</script>'
+        pages = {f"{B}/countries": (200, INDEX), f"{B}/countries/invented-land": (200, listed)}
+        self.assertEqual(self.run_cmd(pages, "list", "--country", "XA")[2], 6)
+
     def test_a_country_without_a_card_is_refused_before_any_country_page(self):
         out, err, code, asked = self.run_cmd({f"{B}/countries": (200, INDEX)}, "list", "--country", "XC")
         self.assertEqual((code, asked), (7, [f"{B}/countries"]))
