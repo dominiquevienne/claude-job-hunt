@@ -21,7 +21,7 @@ _robots.allowed('www.gov.vc', '/index.php/citizens/vacancies')   open
 GET https://www.gov.vc/index.php/citizens/vacancies   200 ×2 — one vacancy, deadline 2025-03-28
 ```
 
-The live public-service list is the Service Commissions Department's (`psc-gov-vc.md`); this page is the portal's stale mirror of it. The Department of Labour's own listings are named here and not linked — a host to find, not to compose.
+The live public-service list is the Service Commissions Department's (`psc-gov-vc.md`); this page is the portal's stale mirror of it. The Department of Labour's own listings were named here and not linked. The host was found by search on 2026-12-21, not composed: `dol.gov.vc`, «Current Vacancies» at `/dol/index.php/employment` (`dol-gov-vc.md`, #2632).
 
 ## What the terms of use say
 
