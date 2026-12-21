@@ -5,6 +5,7 @@
 <!-- hosts: bdjobs.com, www.bdjobs.com, jobs.bdjobs.com, api.bdjobs.com -->
 <!-- script: bdjobs.py -->
 <!-- countries: BD -->
+<!-- terms-read: no-clause · https://bdjobs.com/h/terms-condition · 2026-12-21 -->
 <!-- content: indeterminate · **`/robots.txt` on the three site hosts (2026-12-08 18:53–18:54 UTC, the apex again on 2026-12-10): a `*` group closed by `Disallow: /`, and groups of their own for Googlebot, Mediapartners-Google, Slurp, Bingbot, GA Checker, Screaming Frog SEO Spider, Pigafetta, LinkedInBot, facebookexternalhit and Facebot. Neither ClaudeBot nor Claude-User is named: `allowed` False, certain, `host-closed`. `api.bdjobs.com/robots.txt` answers 404 (2026-12-10). Nothing else was requested** · 2026-12-10 -->
 <!-- witness: none — no list was read · 2026-12-10 -->
 <!-- route: http -->
@@ -59,7 +60,16 @@ telephones are withheld from the emitted fields; a person's name in a title woul
 **The country's public service:** no live portal was found on 2026-12-08. The national job portal funded by
 the World Bank is a project and the «Employment Exchange Center» an announcement: no host, so no card.
 
-## The terms of use have not been read
+## Terms of use
 
-Not read (2026-12-12, #2273), one attempt: Its `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included; the page that would link the
-terms was not opened. Not read is not forbidden.
+Address given by the owner: `https://bdjobs.com/h/terms-condition`. **Not requested by this project:** the
+`*` `Disallow: /` binds every route, a tab included. The text read is the owner's own PDF, printed from their
+browser on 2026-12-21 07:42 CET (11 pages, images, read by OCR; neither the PDF nor its text is in the repository).
+
+Sections: Disclaimer, CV Display, CV Flash, CV Development, Classified Job Listing, Subscriptions, Hot Job,
+Manual Shortlisting, Banners, SMS Services, Refund Policy, App Permission, Warning. **No clause speaks of
+robots, scraping, automated access or data extraction, and none names a sum** → `no-clause` (Q73, 2026-12-21).
+The disclaimer opens: «This is a public site with free access» (read 2026-12-21).
+
+**The terms change nothing about the route.** The rules file still closes `*`; only the user's
+`override_robots: true` and key open it.
