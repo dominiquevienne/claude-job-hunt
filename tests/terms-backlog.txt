@@ -1,12 +1,8 @@
 # #2273 — cards written before 2026-12-10 that do not record whether the publisher's terms were read.
 # Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
-bdjobs.md
-bulldogjob.md
 computrabajo.md
-directoresparachile.md
 hh.md
-infoempleo.md
 iraq-hosts.md
 ish-mehnat-uz.md
 jobmada.md
@@ -16,7 +12,6 @@ karirhub.md
 kor-tj.md
 lakodoposla.md
 mabumbe.md
-mustakbil.md
 myanmarjob-gov.md
 paperpk.md
 philjobnet.md

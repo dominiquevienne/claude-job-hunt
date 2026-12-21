@@ -61,3 +61,5 @@ measures with the same two requests.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: its `robots.txt` is `User-agent: * / Disallow: /`, which binds every route, a tab included. Not read is not forbidden.
+
+**Terms, 2026-12-21 (#2273, `code`), not readable by any route.** `fetch-body.py` refused `https://www.jobmada.com/` before sending: the host's `robots.txt` is `User-agent: *` / `Disallow: /`. A `Disallow` that has been read binds every route, the tab included, so the terms are not requested. **It stays in `tests/terms-backlog.txt`.**

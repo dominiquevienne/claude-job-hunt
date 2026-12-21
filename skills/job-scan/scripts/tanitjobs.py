@@ -40,10 +40,16 @@ EACH ADVERT
 From its card (`<div class="sj-job-card" id="N">`): the advert id, its address `/job/N/<slug>/`,
 the title, the employer, the place, the contract, the date («08/12/2026»). The teaser is the
 recruiter's text: **counted**, never copied, so no contact can be carried.
+
+**The country is read from the card's own place**, its last segment («…, Tunisie» → TN, «…, Libye» → LY,
+«…, Mauritanie» → MR), never assumed (#2635: until 2026-12-21 every record said TN, and page 1 that day held
+«Benghazi, Libye»). A place naming no country, or a name not in `COUNTRY`, gives `country: null`; the run's
+note counts the countries read and names those places.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
 import argparse
+import collections
 import html as html_mod
 import json
 import re
@@ -66,6 +72,13 @@ COMPANY = re.compile(r'(?s)<div class="sj-card-company">\s*<a [^>]*>(.*?)</a>')
 TAG = re.compile(r'(?s)<span class="sj-card-tag sj-(loc|type)">(.*?)</span>')
 DATE = re.compile(r'(?s)<span class="sj-card-date">\s*(\d{2})/(\d{2})/(\d{4})\s*</span>')
 DESC = re.compile(r'(?s)<div class="sj-card-desc">(.*?)</div>')
+# The country is the last segment of the card's own location («Tunis, Tunis, Tunisie», «Benghazi, Libye»): measured
+# 2026-12-21 (#2635), when one card in 23 was Libyan and the search showed Nouakchott. A location naming no country
+# («LAMTA , KSIBET EL MEDYOUNI», «Tripoli»: Libya or Lebanon) or a name not here gives `country: null`, and the run's note says it.
+COUNTRY = {"tunisie": "TN", "libye": "LY", "mauritanie": "MR", "algérie": "DZ", "algerie": "DZ", "maroc": "MA",
+           "france": "FR", "qatar": "QA", "arabie saoudite": "SA", "émirats arabes unis": "AE", "emirats arabes unis": "AE",
+           "sénégal": "SN", "senegal": "SN", "côte d'ivoire": "CI", "cote d'ivoire": "CI", "egypte": "EG", "égypte": "EG",
+           "cameroun": "CM", "rd congo": "CD", "république démocratique du congo": "CD"}
 STATED = re.compile(r'(?s)<p class="sj-results-count">\s*<span>\s*([\d\s,. ]+?)\s*</span>')
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
@@ -128,6 +141,12 @@ def stated(page):
     return int(digits) if digits else None
 
 
+def country_of(loc):
+    """The ISO2 code of the last segment of the card's location, or None when it names no country this table knows."""
+    last = re.split(r",|\s-\s", loc or "")[-1].strip().lower()      # «Tunis, Tunisie» and «Nouakchott - Mauritanie»
+    return COUNTRY.get(last)
+
+
 def cards(page):
     """[(id, record or None)] for the list's cards — those after the results header — in the
     page's order. The sponsored cards before the header are not the list's."""
@@ -144,7 +163,7 @@ def cards(page):
         d = DATE.search(body)
         desc = DESC.search(body)
         out.append((jid, {
-            "source": "tanitjobs", "country": "TN",
+            "source": "tanitjobs", "country": country_of(tags.get("loc")),
             "ledger_id": f"tanitjobs:{jid}", "id": jid, "url": t.group(1),
             "title": title,
             "employer": text(co.group(1)) if co else None,
@@ -159,6 +178,7 @@ def cards(page):
 
 def cmd_jobs(a, get=fetch):
     seen, emitted, bad, pages, total, failed = set(), 0, 0, 0, None, None
+    places, unnamed = collections.Counter(), collections.Counter()
     n = 1
     while True:
         url = page_url(n)
@@ -187,6 +207,9 @@ def cmd_jobs(a, get=fetch):
                 continue
             seen.add(jid)
             new += 1
+            places[rec["country"]] += 1
+            if rec["country"] is None:
+                unnamed[rec["location"] or "(no location)"] += 1
             if a.limit and emitted >= a.limit:
                 continue
             print(json.dumps(rec, ensure_ascii=False))
@@ -199,6 +222,10 @@ def cmd_jobs(a, get=fetch):
          f"{emitted} emitted, {bad} card(s) unreadable"
          + (f"; FAILED at {failed}" if failed else "")
          + (f". **{short} fewer than the list states.**" if short > 0 else "."))
+    note("countries read from each card's location: " + ", ".join(f"{c or 'none'} {k}" for c, k in places.most_common()))
+    if unnamed:
+        note(f"{sum(unnamed.values())} location(s) naming no country this script knows (country null): "
+             + "; ".join(f"«{l}» {k}" for l, k in unnamed.most_common(10)))
     if not emitted:
         sys.exit(EXIT_BROKEN)
     if failed or bad or short > 0:
