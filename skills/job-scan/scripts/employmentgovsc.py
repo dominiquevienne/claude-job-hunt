@@ -174,15 +174,53 @@ def slug(s):
 # ---------------------------------------------------------------- the PDF, with the standard library
 
 def _objects(raw):
-    return {int(m.group(1)): m.group(2) for m in re.finditer(rb"(\d+)\s+\d+\s+obj\b(.*?)\bendobj", raw, re.S)}
+    """{object number: its body} — the top-level objects, AND those packed in object streams.
+
+    Since PDF 1.5 a writer may pack its dictionaries (pages, fonts, resources) into a compressed
+    `/Type /ObjStm` stream: N pairs «number offset» first, then the bodies from `/First` on. A reader
+    that scans only `N 0 obj … endobj` sees the content streams but no page at all: the South African
+    circular of 4 December 2026 (PDF-1.6, #2600) read as 0 pages. A number defined at top level keeps
+    that body.
+    """
+    objs = {int(m.group(1)): m.group(2) for m in re.finditer(rb"(\d+)\s+\d+\s+obj\b(.*?)\bendobj", raw, re.S)}
+    for body in list(objs.values()):
+        head = body.split(b"stream", 1)[0]
+        if not re.search(rb"/Type\s*/ObjStm\b", head):
+            continue
+        n, first, data = re.search(rb"/N\s+(\d+)", head), re.search(rb"/First\s+(\d+)", head), _stream(body)
+        if not (n and first and data):
+            continue
+        first = int(first.group(1))
+        nums = [int(v) for v in re.findall(rb"\d+", data[:first])]
+        pairs = list(zip(nums[0::2], nums[1::2]))[:int(n.group(1))]
+        for i, (num, off) in enumerate(pairs):
+            end = first + pairs[i + 1][1] if i + 1 < len(pairs) else len(data)
+            objs.setdefault(num, data[first + off:end])
+    return objs
 
 
 def _stream(body):
-    m = re.search(rb"stream\r?\n(.*?)\r?\nendstream", body or b"", re.S)
+    """A stream object's data, inflated when the dictionary says FlateDecode.
+
+    The data starts after the end of line that follows `stream`, and its size is the direct `/Length`.
+    That end of line may be a lone CR: the South African circular (#2600) writes `stream\r … \rendstream`,
+    and a reader that wanted `\n` there inflated nothing and read 0 pages. Without a direct length, the
+    data runs to `endstream`, less the end of line before it.
+    """
+    body = body or b""
+    m = re.search(rb"stream(\r\n|\n|\r)", body)
     if not m:
         return None
-    data = m.group(1)
-    if b"FlateDecode" not in body.split(b"stream", 1)[0]:
+    head, start = body[:m.start()], m.end()
+    ln = re.search(rb"/Length\s+(\d+)(?!\s+\d+\s+R)", head)
+    if ln and start + int(ln.group(1)) <= len(body):
+        data = body[start:start + int(ln.group(1))]
+    else:
+        end = body.find(b"endstream", start)
+        if end < 0:
+            return None
+        data = re.sub(rb"(\r\n|\n|\r)$", b"", body[start:end])
+    if b"FlateDecode" not in head:
         return data
     try:
         return zlib.decompressobj().decompress(data)
