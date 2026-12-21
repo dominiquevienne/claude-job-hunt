@@ -6,7 +6,6 @@ bulldogjob.md
 computrabajo.md
 directoresparachile.md
 hh.md
-infoempleo.md
 iraq-hosts.md
 ish-mehnat-uz.md
 jobmada.md

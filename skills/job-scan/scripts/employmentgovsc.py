@@ -252,7 +252,7 @@ def _cmap(data):
 
 
 _STR = re.compile(rb"\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>", re.S)
-_OPS = re.compile(rb"/(\w+)\s+[\d.]+\s+Tf|([\d.-]+)\s+([\d.-]+)\s+Td|[\d.-]+\s+[\d.-]+\s+[\d.-]+\s+[\d.-]+\s+([\d.-]+)\s+([\d.-]+)\s+Tm"
+_OPS = re.compile(rb"/(\w+)\s+[\d.]+\s+Tf|([\d.-]+)\s+([\d.-]+)\s+Td|([\d.-]+)\s+[\d.-]+\s+[\d.-]+\s+([\d.-]+)\s+([\d.-]+)\s+([\d.-]+)\s+Tm"
                   rb"|\[((?:[^\[\]\\]|\\.)*)\]\s*TJ|((?:\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>))\s*Tj", re.S)
 _ESC = {b"n": b"\n", b"r": b"\r", b"t": b"\t", b"b": b"\b", b"f": b"\f", b"(": b"(", b")": b")", b"\\": b"\\"}
 
@@ -330,23 +330,29 @@ def _metrics(objs):
 
 
 def _runs(stream, cmaps, font_map, metrics):
-    """A content stream → [(y, x, text, size, width)]: the positions ARE the structure of this document."""
-    out, font, x, y, size = [], None, 0.0, 0.0, 11.0
+    """A content stream → [(y, x, text, size, width)]: the positions ARE the structure of this document.
+
+    A text matrix may SCALE as well as place: `10 0 0 10 55.3 715.8 Tm` with `/F 1 Tf` sets ten-point text, and
+    every `Td` after it moves in units of ten points. Read unscaled, the Sri Lanka Gazette's two columns (#2654)
+    fell on top of each other, a tenth of their width apart. Size, width and moves are given in page points.
+    """
+    out, font, x, y, size, sx, sy = [], None, 0.0, 0.0, 11.0, 1.0, 1.0
     for m in _OPS.finditer(stream):
         if m.group(1):
             font = m.group(1).decode()
             sz = re.search(rb"[\d.]+(?=\s+Tf$)", m.group(0))
             size = float(sz.group(0)) if sz else size
         elif m.group(2) is not None:
-            x += float(m.group(2))
-            y += float(m.group(3))
+            x += float(m.group(2)) * sx
+            y += float(m.group(3)) * sy
         elif m.group(4) is not None:
-            x, y = float(m.group(4)), float(m.group(5))
+            sx, sy = abs(float(m.group(4))) or 1.0, abs(float(m.group(5))) or 1.0
+            x, y = float(m.group(6)), float(m.group(7))
         else:
             ref = font_map.get(font)
             cm = cmaps.get(ref)
             table, default, is_cid = metrics.get(ref, ({}, 500.0, False))
-            payload = m.group(6) if m.group(6) is not None else m.group(7)
+            payload = m.group(8) if m.group(8) is not None else m.group(9)
             got, units = "", 0.0
             for piece in re.finditer(rb"\((?:\\.|[^\\()])*\)|<[0-9A-Fa-f\s]*>|(-?[\d.]+)", payload, re.S):
                 if piece.group(1):
@@ -363,7 +369,7 @@ def _runs(stream, cmaps, font_map, metrics):
                         "".join(WINANSI.get(b, chr(b)) for b in val)
                 units += sum(table.get(c, default) for c in codes)
             if got.strip():
-                out.append((round(y, 1), round(x, 1), got, size, units / 1000.0 * size))
+                out.append((round(y, 1), round(x, 1), got, size * sy, units / 1000.0 * size * sx))
     return out
 
 
