@@ -227,7 +227,8 @@ class TheReadersAreStrict(unittest.TestCase):
     def test_a_line_that_does_not_parse_is_skipped(self):
         good = _cache_age.page_ages_line("h", [(1, 5, True)])
         err = "\n".join(["[page ages] {not json", "[page ages] [1, 2]", '[page ages] {"host": "h"}',
-                         "x [page ages] " + good, good])
+                         "x [page ages] " + good, "X" * len(_cache_age.PAGE_AGES) + '{"pages": [], "n": "[page ages]"}',
+                         good])
         self.assertEqual(_cache_age.read_page_ages(err), [{"host": "h", "pages": [{"page": 1, "age_s": 5, "cached": True}]}])
 
     def test_the_last_route_line_wins_and_a_bare_mark_is_none(self):
