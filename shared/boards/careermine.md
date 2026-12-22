@@ -18,10 +18,11 @@ UN country page (#1821, indeterminate). Issue #2684.
 **Why it matters for a user in Eritrea:** mining (the Bisha and Asmara projects) is one of the few sectors there that
 recruits in the open, and these are named operators with dated postings.
 
-**`countries: ER` only, and the class is asked.** The board is worldwide. Under the multi-country rule of 13.09 it
-counts in the countries it is run on, and only Eritrea is run. Q82 declared the UN aggregators `countries: *`; whether
-a worldwide sector board falls under the same reading is put to the pilote on #2684. If it does, this line becomes
-`countries: *` and `--country` stays a sweep filter.
+**`countries: ER`: the countries run, one by one.** The board is worldwide, but under the standing rules
+(#404, 13.09) a multi-country adapter counts in each country it is run on, and `countries:` carries only the instances
+exercised. Q82 (`countries: *`) is the owner's exception for UN aggregators and is not extended to sector boards: the
+pilote settled this on #2684 on 2026-12-22, with no question to the owner. A country page run later is added here when
+its run is on the card.
 
 ## The rules, the terms and the name we send
 
