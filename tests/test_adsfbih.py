@@ -201,6 +201,7 @@ class AdsFbih(unittest.TestCase):
         self.assertEqual(asked, [("ekonkurs.adsfbih.gov.ba", "/BS/Home/LoadDataKonkursi")])
         (req,) = sent
         self.assertEqual(req.get_method(), "POST")
+        self.assertEqual(req.get_header("X-requested-with"), "XMLHttpRequest")   # as the page's own call
         form = dict(urllib.parse.parse_qsl(req.data.decode(), keep_blank_values=True))
         self.assertEqual((form["start"], form["otvoren"]), ("20", "true"))
         self.assertFalse(any("csrf" in k.lower() or "token" in k.lower() for k in list(form) + list(req.headers)))
