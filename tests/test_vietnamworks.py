@@ -121,6 +121,15 @@ class TheRecord(unittest.TestCase):
         self.assertIsNone(self.m.row(job(1, anonymous=True, company="Vietnamworks' Client"))["employer"])
         self.assertIsNone(self.m.row(job(1, anonymous=False, company="Vietnamworks' Client"))["employer"])
         self.assertEqual(self.m.row(job(1, anonymous=False, company="Autoliv"))["employer"], "Autoliv")
+        # the flag alone hides the name, whatever the row's companyName says
+        self.assertIsNone(self.m.row(job(1, anonymous=True, company="Autoliv"))["employer"])
+
+    def test_a_street_only_in_the_working_locations_is_declared(self):
+        src = job(1, contact="", street="")
+        src["workingLocations"][0]["address"] = "Lô CN-XL-10, KCN Sông Khoai"
+        r = self.m.row(src)
+        self.assertNotIn("Sông Khoai", json.dumps(r, ensure_ascii=False))
+        self.assertEqual(r["withheld_fields"], ["premises:street"])
 
     def test_places_are_the_cities_once_each_in_order(self):
         r = self.m.row(job(1, cities=(("Hà Nội", "Ha Noi"), ("Hồ Chí Minh", "Ho Chi Minh"), ("Hà Nội", "Ha Noi"))))
