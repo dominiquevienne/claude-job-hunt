@@ -1496,6 +1496,7 @@ address and its date are on the card):
 | `ricebowl.md` | 2. Use of the Platform: scrape, crawl, or systematically extract data |
 | `wa-jobs.md` | Using the WA.gov.au website in the right way: «no automation», bots or artificial intelligence |
 | `collegenp.md` | You must not: «abusive automated requests, or harmful scraping» |
+| `opleht.md` | Kasutustingimused: «sisu kraapimist või reprodutseerimist» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
