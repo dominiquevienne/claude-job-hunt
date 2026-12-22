@@ -173,6 +173,32 @@ class BelRabota(unittest.TestCase):
         self.assertEqual(rc, m.EXIT_BROKEN)
         self.assertIn("states 2 and no card was read", err)
 
+    def test_a_refused_page_is_broken_even_when_it_carries_the_shape(self):
+        m = self._m()
+        cat = catalogue([("kadry-hr", "Кадры, HR", 1)])
+        rc, _, err, asked = self._run(m, {f"{BASE}/vacancy/": (503, cat[1])})
+        self.assertEqual(rc, m.EXIT_BROKEN)
+        self.assertIn("/vacancy/: HTTP 503", err)
+        self.assertEqual(len(asked), 1)
+        rc, rows, err, _ = self._run(m, {f"{BASE}/vacancy/": cat,
+                                         f"{BASE}/vacancy/kadry-hr/": (429, page([card(1)])[1])})
+        self.assertEqual(rc, m.EXIT_BROKEN)
+        self.assertIn("kadry-hr/: HTTP 429", err)
+        self.assertEqual(rows, [])
+
+    def test_a_block_without_a_title_is_not_a_card(self):
+        m = self._m()
+        banner = '<div class="list_item_wrapp banner"><a href="/prices/">Разместить вакансию</a></div>'
+        self.assertEqual([r["id"] for r in m.cards(banner + card(7) + banner, TODAY)], ["7"])
+
+    def test_a_category_of_exactly_thirty_is_read_whole(self):
+        m = self._m()
+        pages = {f"{BASE}/vacancy/": catalogue([("kadry-hr", "Кадры, HR", 30)]),
+                 f"{BASE}/vacancy/kadry-hr/": page([card(i) for i in range(1, 31)])}
+        rc, rows, err, _ = self._run(m, pages)
+        self.assertIsNone(rc, err)
+        self.assertIn("none does today", err)
+
     def test_the_year_is_the_latest_that_is_not_in_the_future(self):
         m = self._m()
         self.assertEqual(m.updated("21", "декабря", datetime.date(2026, 12, 22)), "2026-12-21")
