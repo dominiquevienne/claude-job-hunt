@@ -210,9 +210,9 @@ def cmd_list(a):
             m = STATED_RE.search(text(body) or "")
             stated = int(re.sub(r"\D", "", m.group(1))) if m else None
             if not links:
-                if stated == 0:
-                    note(empty_first_page("africarrieres", "", "offer", where=url))
-                    return
+                if stated == 0:          # #2705: the page's own body, and exit 6 — a zero is not a count (#181)
+                    die(empty_first_page("africarrieres", body, "offer", where=url).replace("[africarrieres] ", "", 1)
+                        + " The list states «0».", EXIT_PARTIAL)
                 die(f"{url}: HTTP 200, no offer link" + (f" while the list states {stated}" if stated else "")
                     + " — the page changed shape.", EXIT_PARTIAL)
         new = [u for u in links if u not in urls]
