@@ -26,7 +26,9 @@ Belize post in volume.
   `certain: True`. No `Crawl-delay` (`crawl_delay: None`); the adapter waits 2 s between requests. The request goes
   out under **Claude-User**.
 - **Terms** (`/cms/terms-of-use`, linked as «Terms Of Use» from `/`, 2026-12-22 09:02:36Z, 200, 40 106 B): the body is
-  lorem ipsum, the template's placeholder. Read, and no clause: `no-clause`.
+  lorem ipsum, the template's placeholder: **placeholder text, no terms (2026-12-22)**. Do not read it as
+  real terms. It is filed `no-clause`, not `none-found`, because the site does link a terms page and it was read
+  (`shared/reading-terms.md`: `none-found` is a site that links none). This is the class Alerte Job's lorem ipsum got.
 
 ## The route
 
