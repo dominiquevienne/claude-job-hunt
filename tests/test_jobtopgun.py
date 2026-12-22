@@ -168,6 +168,12 @@ class TheList(unittest.TestCase):
                 self.assertEqual([r["id"] for r in rows], ["j1-1"])
                 self.assertIn("1 post(s) did not read", err)
 
+    def test_a_post_that_does_not_read_is_partial_even_when_the_total_is_met(self):
+        m = load()
+        code, rows, err, _ = run(m, {L1: page([post("j1-1"), post("j2-2", when=None)], stated=1)})
+        self.assertEqual((code, [r["id"] for r in rows]), (m.EXIT_PARTIAL, ["j1-1"]))
+        self.assertNotIn("ended at page", err)
+
     def test_pages_are_followed_while_the_next_is_linked_up_to_pages(self):
         m = load()
         pages = {url(1): page([post("j1-1")], nxt=2), url(2): page([post("j2-1")], nxt=3),
