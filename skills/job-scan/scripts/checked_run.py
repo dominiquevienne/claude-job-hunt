@@ -80,6 +80,7 @@ import _refusal  # noqa: E402
 from _refusal import CROSSED, EXIT_REFUSED, STOPPED  # noqa: E402
 from _gated import PARTIAL  # noqa: E402
 from _robots import CROSSED_MARK  # noqa: E402
+from _cache_age import read_fresh_route, read_page_ages  # noqa: E402
 
 EXIT_UNVERIFIED = 9          # the child's 9 passes through: the run did not happen here
 SWEEP_COMMANDS = DEFAULT_SWEEP   # when the adapter declares no `sweep` of its own
@@ -216,6 +217,21 @@ def verdict(returncode, stdout, stderr, contract, sweep):
     if classe is None:
         classe = "own_defect"       # a code outside the adapters' convention, or 1 with no words
     return classe, count, empty, False
+
+
+EXIT_STALE = 5                  # the adapters' own: the rows are good, the list is not today's
+
+
+def fresh_route_order(adapter, site, where):
+    """What the session does next with a stale list (#2686): TAKE the measured route, not offer it."""
+    if where:
+        return (f"FRESH ROUTE {adapter} ({site}): **take it now, in this run, without asking** when the Chrome "
+                f"tools are connected — the same searches in one tab, as {where} says, then "
+                f"`checked_run.py browser {site} …`. The user enabled this board and its card gives the "
+                f"route. Stop at a challenge that stays on screen; click nothing. Without Chrome, the report "
+                f"says how old this list is and that its latest advertisements are missing.")
+    return (f"FRESH ROUTE {adapter} ({site}): **none established** — the report must say how old this "
+            f"list is and that its latest advertisements are missing; no other route gives them today.")
 
 
 def partial(stderr):
@@ -355,6 +371,14 @@ def run(script, args, log=None, now=None, out=None, err=None):
         entry["partial"] = [line + tail for line in cut]
         err.write(f"PARTIAL {adapter}: this run was cut short, {count} record(s) emitted. "
                   f"The scan report must say so: `checked_run.py disclaimers`.\n")
+    ages = read_page_ages(stderr)
+    if ages:
+        entry["page_ages"] = ages       # #2686: a day's freshness reads back without a new run
+    route = read_fresh_route(stderr) if child.returncode == EXIT_STALE else None
+    if route:
+        site, where = route
+        entry["fresh_route"] = {"site": site, "browser": where}
+        err.write(fresh_route_order(adapter, site, where) + "\n")
     over = crossed(stderr)
     if over:
         entry["crossed"] = over
