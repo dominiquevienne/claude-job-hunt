@@ -100,6 +100,22 @@ class OffByDefault(unittest.TestCase):
         self.assertIn("boards.opleht.terms_acknowledged: true", err.getvalue())
         self.assertIn("sisu kraapimist", err.getvalue())
 
+    def test_the_list_stops_before_its_reader_is_even_called(self):
+        m = load()
+        called = []
+        with Workspace(False), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            m.cmd_list(argparse.Namespace(limit=None), get=lambda url: called.append(url) or (200, ""))
+        self.assertEqual((e.exception.code, called), (m._refusal.EXIT_REFUSED, []))
+
+    def test_the_fetch_asks_the_rules_and_sends_nothing_when_they_refuse(self):
+        m = load()
+        sent = []
+        m.robots_allowed = lambda host, path: {"allowed": False, "reason": "Disallow"}
+        with Workspace(True), mock.patch.object(m._gated, "urlopen", lambda *a, **k: sent.append(a)), \
+                contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+            m.fetch(L1)
+        self.assertEqual((e.exception.code, sent), (m.EXIT_REFUSED, []))
+
     def test_the_guard_itself_stops_without_the_key(self):
         m = load()
         m.robots_allowed = lambda host, path: self.fail("the rules must not be asked before the user's line")
@@ -172,6 +188,12 @@ class TheList(unittest.TestCase):
         code, _rows, err, _ = run(m, {L1: page([post("a")], 3, nxt=2), L2: (404, "")})
         self.assertEqual(code, m.EXIT_BROKEN)
         self.assertIn("page/2/: HTTP 404", err)
+
+    def test_a_total_stated_on_page_one_still_counts_when_page_two_omits_it(self):
+        m = load()
+        code, rows, err, _ = run(m, {L1: page([post("a")], 3, nxt=2), L2: page([post("b")], None)})
+        self.assertEqual(code, m.EXIT_PARTIAL)
+        self.assertIn("against the 3 the list states", err)
 
     def test_limit_prints_fewer_and_says_so(self):
         m = load()
