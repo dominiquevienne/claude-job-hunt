@@ -854,6 +854,7 @@ board being covered and a card naming it.
 | Jobs Advert (Eswatini) | `jobsadvert.md` | **Measured 2026-12-07 (#1385): the root times out — indeterminate.** | — |
 | Government of Eswatini, Civil Service vacancies (Eswatini) | `gov-sz.md` | **Measured 2026-12-07 (#1385): the portal times out — indeterminate.** | — |
 | Mustakbil, Eswatini (Eswatini) | `mustakbil.md` | **Measured 2026-12-07 (#1385): «0 jobs in Eswatini».** | — |
+| Eswatini Jobs (Eswatini) | `eswatinijobs.md` | **`eswatinijobs.py` (#2729, 2026-12-22), OFF by default: its terms forbid scraping «whether by automated means or by hand».** Written from one reading (Q56): 40 of «40», 40 open, 22 cards with no date at all. `terms_acknowledged: true` turns it on. |
 | Africarrières, Eswatini (Eswatini) | `africarrieres-sz.md` | **SHIPPED 2026-12-07 with `africarrieres.py --country SZ` (#1540): «1 jobs found», 1 read, 1 emitted.** The offer's own description is a broken Taleo capture, passed as served | `africarrieres.py` |
 | Africarrières, Mauritania (Mauritania) | `africarrieres-mr.md` | **SHIPPED 2026-12-09 with `africarrieres.py --country MR`: the list states 2, 2 read, 2 emitted.** The section is the address the portal's root links | `africarrieres.py` |
 | Africarrières, Mauritius (Mauritius) | `africarrieres-mu.md` | **SHIPPED 2026-12-10 with `africarrieres.py --country MU` (#2083): the list states 6, 6 read, 6 emitted.** The section is the address `africarrieres.com/maurice/en` links | `africarrieres.py` |
