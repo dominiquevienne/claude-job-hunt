@@ -10,14 +10,19 @@ import _offline  # noqa: F401 — first: no test leaves the machine
 import argparse
 import contextlib
 import io
+import json
 import os
 import sys
+import tempfile
+import textwrap
 import unittest
 
 SCRIPTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                        "skills", "job-scan", "scripts")
 sys.path.insert(0, SCRIPTS)
 import jobup  # noqa: E402
+import _cache_age  # noqa: E402
+import checked_run  # noqa: E402
 
 WHOLE = "can be in this output"
 NONE = "No single bound holds for the whole output"
@@ -161,6 +166,128 @@ class TheTownIsInOneOfTwoFields(unittest.TestCase):
 
     def test_neither_stays_empty(self):
         self.assertFalse(self.place(addressLocality="", addressRegion=""))
+
+
+# #2686: a stale jobup list is followed by its fresh route, and every page's age is kept.
+# Measured 2026-12-22: 22 searches out of 22 on jobup and on jobs.ch exited 5, their cached pages
+# at `Age` 24.1 h, the edge's copy of our own sweep of the day before. Both remedies are tested
+# here without a request: the run log keeps `Age` page by page, and a stale run's launcher line
+# orders the measured browser route taken, or says there is none.
+ROUTE = "shared/boards/jobup.md § «When the list is stale: read it in the browser»"
+
+
+def lines_with(err, mark):
+    return [x for x in err.splitlines() if x.startswith(mark)]
+
+
+class TheAdapterSaysEveryPagesAge(unittest.TestCase):
+
+    def test_a_stale_run_prints_each_page_in_reading_order(self):
+        code, _out, err = run(MISS, H74)
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        (got,) = _cache_age.read_page_ages(err)
+        self.assertEqual(got, {"host": "www.jobup.ch", "pages": [
+            {"page": 1, "age_s": None, "cached": False}, {"page": 2, "age_s": 267120, "cached": True}]})
+
+    def test_a_fresh_run_prints_them_too(self):
+        code, _out, err = run(H20)
+        self.assertEqual(code, 0, err)
+        (got,) = _cache_age.read_page_ages(err)
+        self.assertEqual(got["pages"], [{"page": 1, "age_s": 72000, "cached": True}])
+        self.assertEqual(len(lines_with(err, _cache_age.PAGE_AGES)), 1)
+
+    def test_the_host_is_the_site_read(self):
+        _code, _out, err = run(H20, site="jobs-ch")
+        self.assertEqual(_cache_age.read_page_ages(err)[0]["host"], "www.jobs.ch")
+
+
+class AStaleRunNamesItsRouteOrSaysThereIsNone(unittest.TestCase):
+
+    def test_jobup_names_the_browser_route(self):
+        code, _out, err = run(H74)
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        self.assertEqual(_cache_age.read_fresh_route(err), ("jobup", ROUTE))
+
+    def test_jobs_ch_says_it_has_none(self):
+        code, _out, err = run(H74, site="jobs-ch")
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        self.assertEqual(_cache_age.read_fresh_route(err), ("jobs-ch", None))
+        self.assertIn("No fresh route is established for jobs-ch", err)
+
+    def test_a_run_that_is_not_stale_names_no_route(self):
+        for headers in ((MISS,), (H20,)):
+            code, _out, err = run(*headers)
+            self.assertEqual(code, 0, err)
+            self.assertIsNone(_cache_age.read_fresh_route(err))
+            self.assertNotIn("No fresh route", err)
+
+
+class TheReadersAreStrict(unittest.TestCase):
+
+    def test_a_line_that_does_not_parse_is_skipped(self):
+        good = _cache_age.page_ages_line("h", [(1, 5, True)])
+        err = "\n".join(["[page ages] {not json", "[page ages] [1, 2]", '[page ages] {"host": "h"}',
+                         "x [page ages] " + good, good])
+        self.assertEqual(_cache_age.read_page_ages(err), [{"host": "h", "pages": [{"page": 1, "age_s": 5, "cached": True}]}])
+
+    def test_the_last_route_line_wins_and_a_bare_mark_is_none(self):
+        self.assertIsNone(_cache_age.read_fresh_route("[fresh route]\n[fresh route] jobup:"))
+        err = "\n".join([_cache_age.fresh_route_line("a", None), _cache_age.fresh_route_line("b", "x.md § y")])
+        self.assertEqual(_cache_age.read_fresh_route(err), ("b", "x.md § y"))
+
+
+class TheRunLogKeepsThemAndTheLauncherOrdersTheRoute(unittest.TestCase):
+
+    def run_child(self, says, code):
+        with tempfile.TemporaryDirectory() as d:
+            script = os.path.join(d, "fakeboard.py")
+            with open(script, "w", encoding="utf-8") as fh:
+                fh.write(textwrap.dedent(f"""\
+                    import sys
+                    RUN_CONTRACT = {{"fields": ("title",), "sweep": ("search",)}}
+                    sys.stdout.write('{{"title": "T", "ledger_id": "x:1", "url": "u"}}\\n')
+                    sys.stderr.write({says!r})
+                    sys.exit({code})
+                    """))
+            log, err = os.path.join(d, "runs.jsonl"), io.StringIO()
+            os.environ.pop("JOB_HUNT_HOME", None)
+            got = checked_run.run(script, ["search"], log=log, out=io.StringIO(), err=err)
+            entry = [e for e in checked_run.entries(log)][0]
+            return got, entry, err.getvalue()
+
+    def test_a_stale_run_with_a_route_is_told_to_take_it(self):
+        says = "\n".join([_cache_age.page_ages_line("www.jobup.ch", [(1, 86800, True), (2, None, False)]),
+                          _cache_age.fresh_route_line("jobup", ROUTE), ""])
+        _code, entry, err = self.run_child(says, 5)
+        self.assertEqual(entry["class"], "partial_degradation")
+        self.assertEqual(entry["page_ages"], [{"host": "www.jobup.ch", "pages": [
+            {"page": 1, "age_s": 86800, "cached": True}, {"page": 2, "age_s": None, "cached": False}]}])
+        self.assertEqual(entry["fresh_route"], {"site": "jobup", "browser": ROUTE})
+        (order,) = lines_with(err, "FRESH ROUTE")
+        self.assertIn("take it now, in this run, without asking", order)
+        self.assertIn("`checked_run.py browser jobup …`", order)
+        self.assertIn(ROUTE, order)
+
+    def test_a_stale_run_without_a_route_says_so(self):
+        _code, entry, err = self.run_child(_cache_age.fresh_route_line("jobs-ch", None) + "\n", 5)
+        self.assertEqual(entry["fresh_route"], {"site": "jobs-ch", "browser": None})
+        (order,) = lines_with(err, "FRESH ROUTE")
+        self.assertIn("none established", order)
+        self.assertNotIn("take it now", order)
+
+    def test_a_route_line_outside_a_stale_exit_orders_nothing(self):
+        says = "\n".join([_cache_age.page_ages_line("www.jobup.ch", [(1, 3600, True)]),
+                          _cache_age.fresh_route_line("jobup", ROUTE), ""])
+        code, entry, err = self.run_child(says, 0)
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("fresh_route", entry)
+        self.assertEqual(lines_with(err, "FRESH ROUTE"), [])
+        self.assertEqual(entry["page_ages"][0]["pages"][0]["age_s"], 3600)
+
+    def test_a_run_that_says_no_age_keeps_no_key(self):
+        _code, entry, _err = self.run_child("", 0)
+        self.assertNotIn("page_ages", entry)
+        json.dumps(entry)
 
 
 if __name__ == "__main__":

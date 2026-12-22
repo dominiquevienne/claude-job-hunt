@@ -283,12 +283,19 @@ this skill owns the scoring, the ledger and the reporting.
   script run does. LinkedIn's health check (`shared/boards/linkedin.md`) runs
   first; this line records its outcome.
 - **The list is older than the sweep** — the adapter exits `5`, which
-  `checked_run.py` classes `partial_degradation`. Keep the rows, and take the
-  fresh route its card gives. jobup has one: the same searches in the user's
-  Chrome (`shared/boards/jobup.md`, *When the list is stale*). Without Chrome,
-  **tell the user in the report** how old the list is, that the latest
-  advertisements of that board are missing, and that jobs.ch does not cover
-  them. This state of jobup is documented (#2102): do not file it again.
+  `checked_run.py` classes `partial_degradation`, and it prints a
+  `FRESH ROUTE` line. Keep the rows. **When that line names a route and the
+  Chrome tools are connected, TAKE it in the same run — do not offer it and
+  wait** (#2686): a daily sweep at a fixed hour reads the edge's copy of its own
+  previous sweep, so without the tab it misses exactly the last day's
+  advertisements. jobup has one: the same searches in the user's Chrome
+  (`shared/boards/jobup.md`, *When the list is stale*), handed to
+  `checked_run.py browser jobup`. Without Chrome, or when the line says
+  `none established` (jobs.ch today), **tell the user in the report** how old
+  the list is, that the latest advertisements of that board are missing, and
+  that jobs.ch does not cover jobup's. The age of every page is kept in
+  `runs.jsonl` (`page_ages`). This state of jobup is documented (#2102, #2686):
+  do not file it again.
 - **A `[cache age]` line on stderr** — any adapter prints it, exit code unchanged,
   when a page it read came from a cache more than 24 h old. Give the board's
   name and the oldest age in the report: its latest advertisements may be missing.

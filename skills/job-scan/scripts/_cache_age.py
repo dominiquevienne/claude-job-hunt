@@ -23,6 +23,7 @@ was made, and `estimated_date()` counts from there.
 
 import atexit
 import datetime
+import json
 import re
 import sys
 import urllib.parse
@@ -88,6 +89,54 @@ def estimated_date(text, made):
         n = 1 if m.group(1).lower() in ("a", "an") else int(m.group(1))
         back = datetime.timedelta(**{m.group(2).lower() + "s": n})
     return (made - back).date().isoformat()
+
+
+# #2686: the age of EVERY page of a list, on every run, kept by `checked_run.py` in `runs.jsonl`.
+# Without it a day's freshness could not be read back: on 2026-12-15 a sweep 20.8 h after the
+# previous one came back almost fresh, and whether its pages were cached under the 24 h guard was
+# no longer knowable. One line, machine-read, the host named and never the address.
+PAGE_AGES = "[page ages]"
+# #2686: what a stale list's run should do next, machine-read by `checked_run.py`. `browser · <where>`
+# when a fresh route is measured, `none` when none is: then the report must say it cannot.
+FRESH_ROUTE = "[fresh route]"
+
+
+def page_ages_line(host, pages):
+    """`pages` is `[(page, seconds or None, served from a cache)]`: one line, reading order."""
+    return f"{PAGE_AGES} " + json.dumps(
+        {"host": host, "pages": [{"page": p, "age_s": a, "cached": bool(h)} for p, a, h in pages]},
+        ensure_ascii=False, sort_keys=True)
+
+
+def read_page_ages(stderr):
+    """Every `[page ages]` record a run printed, in order; a line that does not parse is skipped."""
+    out = []
+    for line in (stderr or "").splitlines():
+        line = line.strip()
+        if not line.startswith(PAGE_AGES):
+            continue
+        try:
+            got = json.loads(line[len(PAGE_AGES):])
+        except ValueError:
+            continue
+        if isinstance(got, dict) and isinstance(got.get("pages"), list):
+            out.append(got)
+    return out
+
+
+def fresh_route_line(site, where):
+    return f"{FRESH_ROUTE} {site}: " + (f"browser · {where}" if where else "none")
+
+
+def read_fresh_route(stderr):
+    """`(site, where or None)` from the last `[fresh route]` line, or `None` when there is none."""
+    for line in reversed((stderr or "").splitlines()):
+        line = line.strip()
+        if line.startswith(FRESH_ROUTE):
+            site, _sep, what = line[len(FRESH_ROUTE):].strip().partition(": ")
+            if site and what:
+                return site, (what[len("browser · "):] if what.startswith("browser · ") else None)
+    return None
 
 
 def clear():

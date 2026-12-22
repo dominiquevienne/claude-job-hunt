@@ -222,9 +222,11 @@ FRESH_ROUTE = {
 
 
 def fresh_route(site):
-    """The sentence that sends a stale run to the route that works, or `""`. #2102."""
+    """The sentence that sends a stale run to the route that works, or says there is none. #2102, #2686."""
     where = FRESH_ROUTE.get(site)
-    return (f" **A fresh list is readable in a browser tab**: {where}." if where else "")
+    return (f" **A fresh list is readable in a browser tab**: {where}." if where else
+            f" **No fresh route is established for {site}** (#2686): its latest advertisements "
+            f"are missing from this run, and the report must say so.")
 
 
 def age_bound(fraicheur):
@@ -802,6 +804,7 @@ def cmd_search(a):
     # l INSTRUMENT, exemptes du silence precisement parce qu ils ne pretendent
     # pas trancher.
     _cache_age.clear()          # said here, page by page: the shared line would repeat it
+    print(_cache_age.page_ages_line(site["host"], fraicheur), file=sys.stderr)   # #2686: kept in runs.jsonl
     lus = [(p, a) for p, a, _h in fraicheur if a is not None and a > 0]
     vieux = [(p, a) for p, a in lus if a > MAX_BODY_AGE]
     muets = [p for p, a, h in fraicheur if a is None and h]
@@ -844,6 +847,7 @@ def cmd_search(a):
              f"needs no specimen: if nothing was published for N hours, a "
              f"snapshot N hours old equals the fresh one."
              f"{fresh_route(a.site)}")
+        print(_cache_age.fresh_route_line(a.site, FRESH_ROUTE.get(a.site)), file=sys.stderr)   # #2686
         # Deux codes ne peuvent pas sortir par la meme porte. Les deux FAITS se
         # disent sur stderr, et c est le plus fondamental qui prend le code : la
         # pagination d une lecture dont on vient d etablir qu elle est bornee
