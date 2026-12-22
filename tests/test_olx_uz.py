@@ -101,6 +101,10 @@ class TheRecord(unittest.TestCase):
         self.assertIsNone(self.m.record(offer(1, company="+998 90 123 45 67"))["employer"])
         self.assertEqual(self.m.record(offer(1, company="Компасс 90 123 45 67"))["employer"], "Компасс")
         self.assertEqual(self.m.record(offer(1, company="Kia K5 2020-2024"))["employer"], "Kia K5 2020-2024")
+        self.assertIsNone(self.m.record(offer(1, company="12345"))["employer"])   # no letter, no employer
+
+    def test_the_title_is_one_line(self):
+        self.assertEqual(self.m.record(offer(1, title="  Кассир \n  повар "))["title"], "Кассир повар")
 
     def test_no_salary_is_none(self):
         self.assertIsNone(self.m.record(offer(1, salary=None))["salary"])
@@ -188,9 +192,28 @@ class TheGuards(unittest.TestCase):
         self.m = load()
 
     def test_fetch_asks_for_nothing_but_the_jobs_list(self):
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+        sent = []
+        with mock.patch.object(self.m._refusal, "stop", lambda r, host=None: None), \
+                mock.patch.object(self.m, "robots_allowed", lambda h, p: {"allowed": True, "reason": ""}), \
+                mock.patch.object(self.m._gated, "urlopen", lambda *a, **k: sent.append(a)), \
+                contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as e:
             self.m.fetch(f"{API}?category_id=7&offset=0&limit=50")
         self.assertEqual(e.exception.code, 7)
+        self.assertEqual(sent, [])
+        self.assertIn("not a call of the jobs list", err.getvalue())
+
+    def test_fetch_itself_asks_for_the_users_line_before_sending(self):
+        sent = []
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "config.yml"), "w", encoding="utf-8") as fh:
+                fh.write("boards:\n")
+            with mock.patch.dict(os.environ, {"JOB_HUNT_HOME": d}), \
+                    mock.patch.object(self.m, "robots_allowed", lambda h, p: {"allowed": True, "reason": ""}), \
+                    mock.patch.object(self.m._gated, "urlopen", lambda *a, **k: sent.append(a)), \
+                    contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
+                self.m.fetch(call(0))
+        self.assertEqual(e.exception.code, 7)
+        self.assertEqual(sent, [])
 
     def test_the_call_url_is_the_one_fetch_accepts(self):
         self.assertEqual(self.m.call_url(50), call(50))
