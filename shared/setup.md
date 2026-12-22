@@ -1475,6 +1475,7 @@ address and its date are on the card):
 | `infojobs-br.md` | candidates' legal notice: «Robot/Crawler» |
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
+| `tribuna-habana.md` | privacy policy, «Uso»: automated means, scripts, web crawlers |
 | `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
