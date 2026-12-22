@@ -585,6 +585,7 @@ board being covered and a card naming it.
 | The Standard (Gambia) | `standard-gm.md` | **Measured 2026-12-19, no adapter: «Job Vacancies» is one sponsored article of 2024; terms put bulk extraction and AI training under permission.** | — |
 | Access Gambia (Gambia) | `accessgambia.md` | **Measured 2026-12-07 (#1371): a directory, not a job board. Leaves the feasible set — owner's decision of 2026-12-08 (Q7), `route: none`.** | — |
 | Gambia civil-service vacancies (Gambia) | `gm-civil-service.md` | **Adapter `pscgambia.py` SHIPPED 2026-12-08 (#1553): the PSC vacancies page, notice by notice — 26 notices, 108 positions, grade, salary and closing date on each.** | — |
+| Connekt (Gambia) | `connekt.md` | **No route (#2717, 2026-12-22): `connekt.africa` answers NXDOMAIN.** A search still returns it as «Jobs in The Gambia»; nothing read. Remeasure on 2027-01-05. |
 | YEP (Gambia) | `yep-gm.md` | **Measured 2026-12-07 (#1371): the name resolves nowhere — indeterminate, a measure to redo.** | — |
 | Job509 (Haiti) | `job509.md` | **Measured 2026-09-20 (#771), no script: https refuses the connection, plain HTTP serves a front saying «Aucunes offres disponibles» — an archive frozen since 2012 (#779). Leaves the feasible set — owner's decision of 2026-12-10 (Q28), `route: none`.** | — |
 | JobsHQ Sierra Leone (Sierra Leone) | `jobshq.md` | **Silent 2026-09-20 (#764): NXDOMAIN on two public resolvers — nothing read; ticket adapter+blocked, non faisable; control 2026-09-23.** | — |
