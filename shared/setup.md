@@ -1468,6 +1468,7 @@ address and its date are on the card):
 | `ictjobs-ch.md` | point 5: bots |
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
+| `jobreef.md` | access by automated means, robots, scrapers |
 | `mps-gov-bb.md` | Restrictions: data mining, harvesting, extracting |
 | `bdjobslive.md` | § 2, Prohibited uses |
 | `nextjobz.md` | § 9 |
@@ -1495,6 +1496,9 @@ address and its date are on the card):
 | `ricebowl.md` | 2. Use of the Platform: scrape, crawl, or systematically extract data |
 | `wa-jobs.md` | Using the WA.gov.au website in the right way: «no automation», bots or artificial intelligence |
 | `collegenp.md` | You must not: «abusive automated requests, or harmful scraping» |
+| `opleht.md` | Kasutustingimused: «sisu kraapimist või reprodutseerimist» |
+| `jobtopgun.md` | § 3.3: «โปรแกรมดึงข้อมูล (Screen Scraping) การทำเหมืองข้อมูล (Data Mining) โรบอต (Robots)» |
+| `thaijob.md` | (9): «เว็บสไปเบอร์ การรวบรวมข้อมูล» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
