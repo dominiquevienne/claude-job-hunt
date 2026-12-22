@@ -381,6 +381,7 @@ board being covered and a card naming it.
 | NEXT (jobs.gov.pk) | `jobs-gov-pk.md` | **Shipped.** Pakistan's federal job portal. **The same counter label carries different numbers on two pages** — read the data, never the counter **Only open adverts are emitted since #2168**: 2 of 1 546 on 2026-12-10. |
 | Federal Public Service Commission (Pakistan) | `fpsc-pk.md` | **Measured 2026-12-19, nothing read: TLS chain does not verify.** | — |
 | Punjab Public Service Commission (Pakistan) | `ppsc-pk.md` | **Measured 2026-12-19, nothing read: `robots.txt` timed out.** | — |
+| Khyber Pakhtunkhwa Public Service Commission (Pakistan) | `kppsc-pk.md` | **Measured 2026-12-22 (#2727): no active advertisement; the archive holds 174 rows, one PDF per advertisement, never opened; re-measured weekly from 29.12.** | — |
 | Mihnati | `mihnati.md` | **Shipped.** Saudi Arabia. **Ten ads out of ten quote `PKR` on Saudi jobs** — a currency field that is not the country's |
 | Wadhefa | `wadhefa.md` | **Shipped 2026-12-09 (#1900).** Saudi Arabia (the Jordan page carried it). **The whole list on one page, 29 rows in ONE request, 24 inside the 60-day window** — `crawl-delay: 30`, so no advert is opened; the site writes no closing date, so `--max-age` 60 applies |
 | Sabbar, صبّار (Saudi Arabia) | `sabbar.md` | **Measured 2026-12-10: plain HTTP, 13 354 distinct adverts in its declared sitemap; ticket adapter #2091.** No script: its terms of use forbid robots, scrapers and crawlers |
