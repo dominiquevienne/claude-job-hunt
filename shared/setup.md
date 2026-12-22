@@ -1468,6 +1468,7 @@ address and its date are on the card):
 | `ictjobs-ch.md` | point 5: bots |
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
+| `jobreef.md` | access by automated means, robots, scrapers |
 | `mps-gov-bb.md` | Restrictions: data mining, harvesting, extracting |
 | `bdjobslive.md` | § 2, Prohibited uses |
 | `nextjobz.md` | § 9 |
