@@ -68,5 +68,32 @@ class TheTwoSectionsOf20261210ReadTheirOwnPath(unittest.TestCase):
                 self.assertTrue(all(u.startswith(B) for u in asked), asked)
 
 
+class AListThatStatesZeroIsNotACount(unittest.TestCase):
+    """#2705: a first page stating «0» with no offer link exits 6 and prints the page's own size; a first page that links
+    offers is read as before. Mutated (`-B`, detached copy): the body back to `""` -> the size assertion; `die(…, 6)`
+    back to `note(…)` + `return` -> the exit assertion."""
+
+    def _run(self, section, pages):
+        mod = load("africarrieres")
+        mod.get = lambda url: (200, pages[url]) if url in pages else (404, "")
+        return run(mod.cmd_list, argparse.Namespace(country=None, section=section, limit=None))
+
+    def test_a_stated_zero_exits_six_with_the_page_s_real_size(self):
+        B = "https://africarrieres.com/invented/en/emplois"
+        page = "<p>Jobs in Invented 0 jobs found</p>" + "<div>filters</div>" * 500
+        rows, err, code = self._run("invented/en", {B: page})
+        self.assertEqual((rows, code), ([], 6))
+        self.assertIn(f"from {len(page):,} characters".replace(",", " "), err)
+        self.assertNotIn("from 0 characters", err)
+        self.assertIn("The list states «0».", err)
+
+    def test_a_first_page_with_offers_is_still_read_and_exits_zero(self):
+        B = "https://africarrieres.com/invented/en/emplois"
+        ad = TheTwoSectionsOf20261210ReadTheirOwnPath._ad("XX")
+        rows, err, code = self._run("invented/en", {B: f'<p>1 jobs found</p><a href="{B}/a">a</a>', B + "/a": ad})
+        self.assertEqual(([r["id"] for r in rows], code), (["a"], 0))
+        self.assertIn("1 distinct offer(s) read, the list states 1 — equal.", err)
+
+
 if __name__ == "__main__":
     unittest.main()
