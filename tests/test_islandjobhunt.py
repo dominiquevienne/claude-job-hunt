@@ -105,7 +105,7 @@ class TheRequest(unittest.TestCase):
     def test_another_host_another_path_or_another_query_is_never_sent(self):
         m = load()
         m.gate = lambda url: self.fail(f"gated {url}")
-        for url in ("https://elsewhere.example/jobs/bahamas", f"{B}/rss/jobs", f"{B}/jobs/barbados", f"{B}/jobs/1-x",
+        for url in ("https://elsewhere.example/jobs/bahamas", f"{B}/rss/jobs", f"{B}/jobs/suriname", f"{B}/jobs/1-x",
                     f"{P1}?page=0", f"{P1}?page=2&q=x", f"{P1}?location=nassau", "http://islandjobhunt.com/jobs/bahamas"):
             with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
                 m.request(url)

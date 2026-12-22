@@ -39,8 +39,11 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "islandjobhunt.com"
 BASE = f"https://{HOST}"
-# slug → ISO2, only the instances a run has exercised (#404).
-COUNTRIES = {"bahamas": "BS"}
+# slug → ISO2, as `/` links them (2026-12-22); each one run before it enters `countries:` (#404).
+# `dominican-republic` and `suriname` are linked too and were run (2026-12-22): 1 of 99 and 1 of 84 jobs placed in
+# the country, the rest in the United States (keyword matches) — not a national list, so not read.
+COUNTRIES = {"aruba": "AW", "bahamas": "BS", "barbados": "BB", "guyana": "GY", "jamaica": "JM",
+             "st-kitts-nevis": "KN", "st-lucia": "LC", "trinidad-tobago": "TT"}
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 ITEM_RE = re.compile(r'data-jobId="(\d+)"')
