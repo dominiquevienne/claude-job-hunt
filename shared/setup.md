@@ -1498,6 +1498,7 @@ address and its date are on the card):
 | `collegenp.md` | You must not: «abusive automated requests, or harmful scraping» |
 | `opleht.md` | Kasutustingimused: «sisu kraapimist või reprodutseerimist» |
 | `jobtopgun.md` | § 3.3: «โปรแกรมดึงข้อมูล (Screen Scraping) การทำเหมืองข้อมูล (Data Mining) โรบอต (Robots)» |
+| `thaijob.md` | (9): «เว็บสไปเบอร์ การรวบรวมข้อมูล» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
