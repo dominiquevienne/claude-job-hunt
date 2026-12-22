@@ -18,8 +18,12 @@ FORM = (f"{B}/Bulletins?Query=&Series=&BOType=&Number=&Supplement=&Entity=&Part=
         "&EndDate=&Highlight=false")
 
 
-def pager(n):
-    return f"{B}/Bulletins?part=9&idxType=45&highlight=False&page={n}&rows=15"
+URGENT = FORM.replace("IdxType=45", "IdxType=38")
+NONE = "Filtrar resultados <div>\n        Não existem <b>Boletins Oficiais</b> que correspondam aos critérios de pesquisa.\n</div>"
+
+
+def pager(n, t=45):
+    return f"{B}/Bulletins?part=9&idxType={t}&highlight=False&page={n}&rows=15"
 
 
 def load():
@@ -39,14 +43,15 @@ def row(i, date="15-12-2026", summary="Torna público que se encontra aberto o c
             ' </div>\n\n </div>\n </div>\n')
 
 
-def page(rows, stated, pages=()):
-    nav = "".join(f'<a class="page-link" href="/Bulletins?part=9&amp;idxType=45&amp;highlight=False&amp;page={n}'
+def page(rows, stated, pages=(), t=45):
+    nav = "".join(f'<a class="page-link" href="/Bulletins?part=9&amp;idxType={t}&amp;highlight=False&amp;page={n}'
                   f'&amp;rows=15">{n}</a>' for n in pages)
     return f"&nbsp; Filtrar resultados <form></form>{nav}<div> {stated} resultados </div>" + "".join(rows)
 
 
 class ARun(unittest.TestCase):
     def run_list(self, pages):
+        pages = {URGENT: (200, NONE), **pages}
         m = load()
         asked = []
         m.request = lambda url: (asked.append(url), pages.get(url, (404, "")))[1]
@@ -62,9 +67,25 @@ class ARun(unittest.TestCase):
         p1 = page([row(1), row(2, date="01-06-2026")], 4, pages=(2,))
         p2 = page([row(2), row(3, summary="abertura de concurso comum interno de acesso"), row(4)], 4, pages=(1, 2))
         ids, err, code, asked = self.run_list({FORM: (200, p1), pager(2): (200, p2)})
-        self.assertEqual((code, asked, ids), (0, [FORM, pager(2)], ["1", "2", "3", "4"]), err)
-        self.assertIn("«4 resultados» stated; 4 distinct acts over 2 page(s): 4 emitted, 1 published more than 60 days "
-                      "ago (likely closed), 1 internal (serving staff only), 0 row(s) that do not read", err)
+        self.assertEqual((code, asked, ids), (0, [FORM, pager(2), URGENT], ["1", "2", "3", "4"]), err)
+        self.assertIn("Anúncio de Concurso: «4 resultados» stated; 4 distinct acts over 2 page(s), 1 published more "
+                      "than 60 days ago (likely closed), 1 internal (serving staff only), 0 row(s) that do not read", err)
+        self.assertIn("Anúncio de concurso urgente: «0 resultados» stated; 0 distinct acts over 1 page(s)", err)
+        self.assertIn("4 emitted over 2 act types", err)
+
+    def test_the_urgent_type_is_its_own_request_its_own_count_and_marked(self):
+        m = load()
+        out = io.StringIO()
+        pages = {FORM: (200, page([row(1)], 1)), URGENT: (200, page([row(5), row(6)], 2, pages=(2,), t=38)),
+                 pager(2, 38): (200, page([row(7)], 2, t=38))}
+        m.request = lambda url: pages.get(url, (404, ""))
+        err = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as e:
+            m.main(["list"])
+        recs = [json.loads(l) for l in out.getvalue().splitlines()]
+        self.assertEqual([(r["id"], r["urgent"]) for r in recs], [("1", False), ("5", True), ("6", True), ("7", True)])
+        self.assertEqual(e.exception.code, 6)    # 3 urgent read against 2 stated
+        self.assertIn("Anúncio de concurso urgente: read 3 against 2 stated", err.getvalue())
 
     def test_the_record(self):
         r = load().record(row(7))
@@ -73,7 +94,7 @@ class ARun(unittest.TestCase):
                              "bulletin": "Boletim Oficial n.º 9, II Série", "posted": "2026-12-15",
                              "entity": "MINISTÉRIO INVENTADO > Direção Geral",
                              "summary": "Torna público que se encontra aberto o concurso externo para um Técnico.",
-                             "internal": False})
+                             "internal": False, "urgent": False})
         self.assertIsNone(load().record(row(8).replace(" de 15-12-2026", "")))
 
     def test_short_of_the_count_a_failed_page_or_no_row_is_partial(self):
@@ -81,7 +102,7 @@ class ARun(unittest.TestCase):
         self.assertEqual((ids, code), (["1"], 6))
         self.assertIn("read 1 against 2 stated", err)
         self.assertEqual(self.run_list({FORM: (200, page([row(1)], 1, pages=(2,)))})[2], 6)
-        ids, err, code, _ = self.run_list({FORM: (200, "Filtrar resultados <p>nada</p>")})
+        ids, err, code, _ = self.run_list({FORM: (200, "Filtrar resultados <p>nada</p>")})   # no «Não existem»
         self.assertEqual((ids, code), ([], 6))
         self.assertIn("INDETERMINATE, not a zero", err)
 
@@ -90,7 +111,7 @@ class TheRequest(unittest.TestCase):
     def test_only_the_form_s_own_address_and_its_pager_are_sent(self):
         m = load()
         m.gate = lambda url: self.fail(f"gated {url}")
-        for url in (FORM.replace("IdxType=45", "IdxType=38"), FORM.replace("Query=", "Query=x"), f"{B}/Bulletins",
+        for url in (FORM.replace("IdxType=45", "IdxType=44"), URGENT.replace("Part=9", "Part="), FORM.replace("Query=", "Query=x"), f"{B}/Bulletins",
                     pager(1), pager(0), pager(2).replace("rows=15", "rows=500"), pager(2).replace("part=9", "part=1"),
                     pager(2) + "&x=1", pager(2).replace("https://", "http://"), f"{B}/Bulletins/View?id=1",
                     "https://www.boe.incv.cv/Bulletins?part=9&idxType=45&highlight=False&page=2&rows=15"):

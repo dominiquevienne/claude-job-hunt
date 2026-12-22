@@ -8,8 +8,11 @@ THE OWNER'S DECISION (Q88, 2026-12-22, «oui»): a site's own search form that i
 account counts as READING, and its address may be replayed. So the first request is exactly what the form at
 `/Bulletins` («Filtrar resultados») sends when a reader picks only the act type «Anúncio de Concurso» (`IdxType=45`)
 and the part «I1 - Administração Pública - concursos para cargos dirigentes ou para ingressos e acessos» (`Part=9`),
-every other field left empty. The pages after it are the result's own pager links
-(`/Bulletins?part=9&idxType=45&highlight=False&page=N&rows=15`). Nothing else is sent; no POST form is ever submitted.
+every other field left empty; then the same with «Anúncio de concurso urgente» (`IdxType=38`), a separate request
+counted apart, its records marked `urgent: true` (the pilote, 2026-12-22: same nature, same form, Q88 covers it). The
+pages after each are the result's own pager links (`/Bulletins?part=9&idxType=<t>&highlight=False&page=N&rows=15`).
+A type the site answers with «Não existem Boletins Oficiais que correspondam aos critérios de pesquisa» is a stated
+zero (the urgent type on 2026-12-22, in Part I1 and in every part alike). Nothing else is sent; no POST form is ever submitted.
 
 THE RULES: `robots.txt` answers 404 (2026-12-22): no rules, for certain; no crawl delay, 2 s is ours. Claude-User.
 
@@ -44,11 +47,15 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "boe.incv.cv"
 BASE = f"https://{HOST}"
-# What the form sends, field for field, with only the act type and the part chosen (Q88).
-FORM_URL = (f"{BASE}/Bulletins?Query=&Series=&BOType=&Number=&Supplement=&Entity=&Part=9&IdxType=45&Year="
+# What the form sends, field for field, with only the act type and the part chosen (Q88). Two act types, each its own
+# request and its own count (the pilote, 2026-12-22): «Anúncio de Concurso» and «Anúncio de concurso urgente».
+TYPES = ((45, "Anúncio de Concurso", False), (38, "Anúncio de concurso urgente", True))
+FORM_URL = (f"{BASE}/Bulletins?Query=&Series=&BOType=&Number=&Supplement=&Entity=&Part=9&IdxType={{t}}&Year="
             "&StartDate=&EndDate=&Highlight=false")
-PAGER_Q = re.compile(r"part=9&idxType=45&highlight=False&page=([2-9]|[1-9]\d+)&rows=15")
-PAGE_RE = re.compile(r'href="/Bulletins\?part=9&amp;idxType=45&amp;highlight=False&amp;page=(\d+)&amp;rows=15"')
+FORMS = {FORM_URL.format(t=t) for t, _, _ in TYPES}
+PAGER_Q = re.compile(r"part=9&idxType=(?:45|38)&highlight=False&page=(?:[2-9]|[1-9]\d+)&rows=15")
+PAGE_RE = r'href="/Bulletins\?part=9&amp;idxType={t}&amp;highlight=False&amp;page=(\d+)&amp;rows=15"'
+NONE_RE = re.compile(r"Não existem\s+Boletins Oficiais\s+que correspondam aos critérios de pesquisa")
 STATED_RE = re.compile(r"(\d[\d.]*)\s*resultados")   # a digit first: «Filtrar resultados» is a heading, not a count
 CARD_RE = re.compile(r'(?s)<div class="card mb-2">\s*<div class="card-body">(.*?)</div>\s*</div>\s*</div>')
 TITLE_RE = re.compile(r"^(.*?)\s+-\s+(Boletim Oficial n\.º.*?)\s+de\s+(\d{2})-(\d{2})-(\d{4})$")
@@ -83,13 +90,13 @@ def gate(url):
     return a
 
 
-def page_url(n):
-    return FORM_URL if n == 1 else f"{BASE}/Bulletins?part=9&idxType=45&highlight=False&page={n}&rows=15"
+def page_url(t, n):
+    return FORM_URL.format(t=t) if n == 1 else f"{BASE}/Bulletins?part=9&idxType={t}&highlight=False&page={n}&rows=15"
 
 
 def request(url):
     parts = urllib.parse.urlsplit(url)
-    if url != FORM_URL and not (parts.scheme == "https" and parts.netloc == HOST and parts.path == "/Bulletins"
+    if url not in FORMS and not (parts.scheme == "https" and parts.netloc == HOST and parts.path == "/Bulletins"
                                 and not parts.fragment and PAGER_Q.fullmatch(parts.query)):
         die(f"{url}: only the form's own address and its pager are read — never sent", EXIT_REFUSED)
     gate(url)
@@ -108,7 +115,7 @@ def text(fragment):
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", fragment or ""))).strip()
 
 
-def record(block):
+def record(block, urgent=False):
     """The row's record, or None when it gives no act id or no title with its date."""
     link = re.search(r'<a href="/Bulletins/View\?id=(\d+)">(.*?)</a>', block, re.S)
     if not link:
@@ -122,17 +129,17 @@ def record(block):
             "url": f"{BASE}/Bulletins/View?id={link.group(1)}", "title": m.group(1), "bulletin": m.group(2),
             "posted": f"{m.group(5)}-{m.group(4)}-{m.group(3)}",
             "entity": (text(ent.group(1)) or None) if ent else None, "summary": summ or None,
-            "internal": bool(re.search(r"\binterno\b", summ, re.I))}
+            "internal": bool(re.search(r"\binterno\b", summ, re.I)), "urgent": urgent}
 
 
-def cmd_list(a):
-    on = today()
-    linked, read, failed, stated = {1}, set(), [], None
-    seen, emitted, stale, internal, bad = set(), 0, 0, 0, 0
-    while linked - read and len(read) < MAX_PAGES:
-        n = min(linked - read)
-        read.add(n)
-        url = page_url(n)
+def walk(t, label, urgent, on, seen, a, tally):
+    """One act type's own list, from the form's address through its pager. Returns (stated, read, partial)."""
+    linked, done, failed, stated, mine, bad, stale, internal = {1}, set(), [], None, 0, 0, 0, 0
+    page_re = re.compile(PAGE_RE.format(t=t))
+    while linked - done and len(done) < MAX_PAGES:
+        n = min(linked - done)
+        done.add(n)
+        url = page_url(t, n)
         code, page = request(url)
         if code != 200:
             if n == 1:
@@ -143,44 +150,56 @@ def cmd_list(a):
         if m and stated is None:
             digits = re.sub(r"\D", "", m.group(1))
             stated = int(digits) if digits else None
-        linked |= {int(x) for x in PAGE_RE.findall(page)}
+        linked |= {int(x) for x in page_re.findall(page)}
         blocks = CARD_RE.findall(page)
         if not blocks:
+            if n == 1 and NONE_RE.search(text(page)):   # the site writes «<b>Boletins Oficiais</b>»
+                stated = 0                       # the site's own sentence: no act of this type, a stated zero
+                break
             if n == 1:
-                die(f"{url}: HTTP 200, no result row — the page changed shape, or the filter matches nothing; "
-                    "INDETERMINATE, not a zero.", EXIT_PARTIAL)
+                die(f"{url}: HTTP 200, no result row and no «Não existem» — the page changed shape; INDETERMINATE, "
+                    "not a zero.", EXIT_PARTIAL)
             failed.append(f"page {n} (no row)")
             continue
         for block in blocks:
-            r = record(block)
+            r = record(block, urgent)
             if r is None:
                 bad += 1
                 continue
             if r["id"] in seen:
                 continue
             seen.add(r["id"])
+            mine += 1
             if (on - dt.date.fromisoformat(r["posted"])).days > STALE_DAYS:
                 stale += 1                       # emitted all the same, and said: the rule for weak boards
             if r["internal"]:
                 internal += 1
-            if a.limit and emitted >= a.limit:
+            if a.limit and tally["emitted"] >= a.limit:
                 continue
             print(json.dumps(r, ensure_ascii=False))
-            emitted += 1
-    left = sorted(linked - read)
-    total = len(seen) + bad
-    note(f"«{stated if stated is not None else '?'} resultados» stated; {len(seen)} distinct acts over {len(read)} "
-         f"page(s): {emitted} emitted, {stale} published more than {STALE_DAYS} days ago (likely closed), {internal} "
-         f"internal (serving staff only), {bad} row(s) that do not read")
+            tally["emitted"] += 1
+    left = sorted(linked - done)
+    total = mine + bad
+    note(f"{label}: «{stated if stated is not None else '?'} resultados» stated; {mine} distinct acts over {len(done)} "
+         f"page(s), {stale} published more than {STALE_DAYS} days ago (likely closed), {internal} internal (serving "
+         f"staff only), {bad} row(s) that do not read")
     if failed:
-        note("pages that did not read: " + "; ".join(failed))
+        note(f"{label}: pages that did not read: " + "; ".join(failed))
     if left:
-        note(f"stopped at {MAX_PAGES} pages; linked and not read: {left[:5]}")
+        note(f"{label}: stopped at {MAX_PAGES} pages; linked and not read: {left[:5]}")
     if stated is None:
-        note("the list stated no count: the run cannot be said whole")
+        note(f"{label}: the list stated no count: this type cannot be said whole")
     elif total != stated:
-        note(f"read {total} against {stated} stated: the run is not whole")
-    if failed or left or bad or stated is None or total != stated:
+        note(f"{label}: read {total} against {stated} stated: this type is not whole")
+    return bool(failed or left or bad or stated is None or total != stated)
+
+
+def cmd_list(a):
+    on, seen, tally, partial = today(), set(), {"emitted": 0}, False
+    for t, label, urgent in TYPES:
+        partial |= walk(t, label, urgent, on, seen, a, tally)
+    note(f"{tally['emitted']} emitted over {len(TYPES)} act types")
+    if partial:
         sys.exit(EXIT_PARTIAL)
 
 

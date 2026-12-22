@@ -1,4 +1,4 @@
-# Board adapter — Boletim Oficial de Cabo Verde (`boe.incv.cv`, Cape Verde): the public service's competition notices, «Anúncio de Concurso», read through the site's own GET search form (Q88) — `gazette_cv.py`, 152 of «152» on 2026-12-22, none current (#2707)
+# Board adapter — Boletim Oficial de Cabo Verde (`boe.incv.cv`, Cape Verde): the public service's competition notices, «Anúncio de Concurso», read through the site's own GET search form (Q88) — `gazette_cv.py`, 152 of «152» and 0 urgent of «0» on 2026-12-22, none current (#2707)
 
 <!-- verified: 2026-12-22 -->
 
@@ -6,8 +6,8 @@
 <!-- script: gazette_cv.py -->
 <!-- countries: CV -->
 <!-- terms-read: no-clause · https://boe.incv.cv/Documents/Index/7 · 2026-12-22 -->
-<!-- content: measured · **`gazette_cv.py list`, 2026-12-22 14:54:58–14:55:19Z, exit 0: «152 resultados» stated, 152 distinct acts over 11 pages, 152 emitted — all published more than 60 days ago (newest 2026-10-20; 37 from 2026, 115 from 2025), 29 internal (serving staff only), 36 entities.** A competition's deadline runs from its publication: today none is likely open · 2026-12-22 -->
-<!-- witness: stated — «152 resultados»; read 152, met · 2026-12-22 -->
+<!-- content: measured · **`gazette_cv.py list`, 2026-12-22 15:01:42–15:02:05Z, exit 0: «Anúncio de Concurso» — «152 resultados» stated, 152 distinct acts over 11 pages, 152 emitted — all published more than 60 days ago (newest 2026-10-20; 37 from 2026, 115 from 2025), 29 internal (serving staff only), 36 entities; «Anúncio de concurso urgente» — the site's own «Não existem Boletins Oficiais que correspondam aos critérios de pesquisa», a stated zero.** A competition's deadline runs from its publication: today none is likely open · 2026-12-22 -->
+<!-- witness: stated — per act type: «152 resultados», read 152, met; urgent «Não existem…», read 0, met · 2026-12-22 -->
 <!-- route: http · 152 · 2026-12-22 -->
 
 **What it is:** the Official Gazette of Cape Verde, published by the Imprensa Nacional (INCV). Its Part II carries the
@@ -25,9 +25,13 @@ So the first request is exactly what that form sends when a reader picks only:
 - the act type «Anúncio de Concurso» (`IdxType=45`);
 - the part «I1 - Administração Pública - concursos para cargos dirigentes ou para ingressos e acessos» (`Part=9`);
 
-with every other field left empty (`Query=&Series=&…&Highlight=false`). The pages after it are the result's own pager
-links (`/Bulletins?part=9&idxType=45&highlight=False&page=N&rows=15`). The request leaves for nothing else. «Anúncio
-de concurso urgente» (`IdxType=38`) is a separate type and is not asked for.
+with every other field left empty (`Query=&Series=&…&Highlight=false`). **A second request does the same with
+«Anúncio de concurso urgente» (`IdxType=38`)**: the same nature and the same form, so Q88 covers it (the pilote,
+2026-12-22). It is walked and counted apart, and its records carry `urgent: true`. The pages after each are the result's
+own pager links (`/Bulletins?part=9&idxType=<t>&highlight=False&page=N&rows=15`). The request leaves for nothing else.
+On 2026-12-22 the urgent type gave «Não existem Boletins Oficiais que correspondam aos critérios de pesquisa» in Part I1,
+and also with no part chosen (one read at 15:00:22Z): the run reads that sentence as a stated zero. A first page with
+no row and without that sentence is INDETERMINATE.
 
 ## The terms
 
@@ -39,7 +43,8 @@ Clause 6 forbids copying:
 In English: copying the site, in whole or in part, including any of its content, is forbidden without the INCV's prior
 leave. **`no-clause`**, read as Kalibrr's case (`shared/reading-terms.md`): a copy clause restricts storing and
 publishing, not reading. The record carries the act's title, bulletin, date, entity and the list's own one-line summary,
-and sends the reader to the act. It carries no act text.
+and sends the reader to the act. It carries no act text. **The summary stays one line**: it is the only field that
+names the post, so it does the work of a title (the pilote, 2026-12-22), and it never grows into the act's text.
 
 ## The rules and the name we send
 
