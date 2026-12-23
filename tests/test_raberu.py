@@ -41,7 +41,7 @@ def uid(n):
 def vac(n, anon=False, manager=True):
     """A vacancy in Nuxt's devalue shape: a flat list, objects pointing at indices."""
     return {"id": uid(n), "publicId": str(1000 + n), "title": f"Бариста {n}", "isAnonymous": anon,
-            "company": None if anon else {"title": f"ООО Ромашка {n}"}, "city": {"name": "Москва", "slug": "moscow"},
+            "company": {"title": f"ООО Ромашка {n}"}, "city": {"name": "Москва", "slug": "moscow"},
             "metro": {"name": "Пражская"}, "specialization": {"name": "Бариста", "slug": "barista"},
             "manager": {"name": "Иванова И.И.", "phone": "+7 (900) 000-00-00", "email": "hr@example.ru"} if manager
             else {"name": None, "phone": None, "email": None},
@@ -115,7 +115,7 @@ class Parts(unittest.TestCase):
         self.assertIn("not a vacancy list", err.getvalue())
 
     def test_the_payload_is_resolved_by_id(self):
-        _, body = page(2, 1, 2, extra=[{"title": "not a vacancy", "publicId": "x"}])
+        _, body = page(2, 1, 2, extra=[{"id": uid(99), "title": "not a vacancy", "publicId": "x"}])
         got = R.payload(body)
         self.assertEqual(sorted(got), [uid(1), uid(2)])
         self.assertEqual(got[uid(1)]["company"]["title"], "ООО Ромашка 1")
