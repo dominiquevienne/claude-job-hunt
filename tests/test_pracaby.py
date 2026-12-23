@@ -145,6 +145,15 @@ class List(unittest.TestCase):
         _, rows, _, _, _ = run(site(sitemap(("1", "2026-12-23")), {"https://praca.by/vacancy/1/": (200, page("1", salary=False))}))
         self.assertEqual((rows[0]["salary_min"], rows[0]["salary_currency"]), (None, None))
 
+    def test_a_salary_without_a_number_has_no_currency_and_a_one_sided_one_keeps_its_side(self):
+        for value, want in (({"unitText": "MONTH"}, (None, None, None)), ({"value": "договорная"}, (None, None, None)),
+                            ({"minValue": 900}, (900, None, "BYN")), ({"maxValue": 1500}, (None, 1500, "BYN"))):
+            body = page("1").replace('"minValue": 1000, "maxValue": 1280', json.dumps(value)[1:-1] or '"x": 0')
+            self.assertNotIn("1280", body)
+            _, rows, _, _, _ = run(site(sitemap(("1", "2026-12-23")), {"https://praca.by/vacancy/1/": (200, body)}))
+            r = rows[0]
+            self.assertEqual((r["salary_min"], r["salary_max"], r["salary_currency"]), want, value)
+
     def test_a_card_past_its_day_is_not_emitted(self):
         pages = {"https://praca.by/vacancy/1/": (200, page("1", closes="2026-12-22T10:00:00+03:00"))}
         code, rows, err, _, _ = run(site(sitemap(("1", "2026-12-23"), ("2", "2026-12-23")), pages))
@@ -152,7 +161,7 @@ class List(unittest.TestCase):
         self.assertIn("1 past their closing day", err)
 
     def test_a_card_that_does_not_read_is_partial(self):
-        for bad in ((404, ""), (200, "<html>no ld</html>"), (200, page("1", title=" "))):
+        for bad in ((404, ""), (404, page("1")), (200, "<html>no ld</html>"), (200, page("1", title=" "))):
             code, rows, err, _, _ = run(site(sitemap(("1", "2026-12-23"), ("2", "2026-12-23")),
                                              {"https://praca.by/vacancy/1/": bad}))
             self.assertEqual((code, [r["id"] for r in rows]), (6, ["2"]), bad)

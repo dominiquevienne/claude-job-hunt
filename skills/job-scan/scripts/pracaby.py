@@ -158,14 +158,15 @@ def record(ident, url, body):
     v = pay.get("value") if isinstance(pay.get("value"), dict) else {}
     lo = v.get("minValue", v.get("value"))
     hi = v.get("maxValue", v.get("value"))
-    numeric = all(isinstance(x, (int, float)) for x in (lo, hi))
+    lo, hi = (x if isinstance(x, (int, float)) and not isinstance(x, bool) else None for x in (lo, hi))
+    numeric = lo is not None or hi is not None
     kind = jp.get("employmentType")
     return {
         "source": "praca-by", "ledger_id": f"praca-by:{ident}", "id": ident, "url": url,
         "title": text(jp.get("title")), "employer": text(org.get("name")), "place": place,
         "country": "BY", "posted": day(jp.get("datePosted")), "closes": day(jp.get("validThrough")),
         "employment": ", ".join(kind) if isinstance(kind, list) else kind,
-        "salary_min": lo if numeric else None, "salary_max": hi if numeric else None,
+        "salary_min": lo, "salary_max": hi,
         "salary_currency": pay.get("currency") if numeric else None,
         "salary_period": v.get("unitText") if numeric else None,
     }
