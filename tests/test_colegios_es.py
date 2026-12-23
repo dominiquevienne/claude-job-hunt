@@ -198,11 +198,12 @@ class List(unittest.TestCase):
         self.assertEqual((code, asked), (7, []))
 
     def test_a_card_that_does_not_read_is_partial(self):
-        for bad in (card("z-9", title=" "), card("z-9", day="pronto"), card("z-9", place=" "),
+        for bad in (card("z-9", title=" "), card("z-9", day="pronto"), card("z-9", day="31/02/2026"), card("z-9", place=" "),
                     '<article class="oferta-item"><h3>sin enlace</h3></article>'):
             code, rows, err, _ = run({P1: page(1, card("a-1"), bad, of=1)})
             self.assertEqual((code, len(rows)), (6, 1), bad[:240])
             self.assertIn("1 card(s) did not read", err)
+            self.assertNotIn("counted apart", err)
 
     def test_a_changed_page_is_broken(self):
         for got, said in (((503, ""), "HTTP 503"), ((403, ""), "HTTP 403"), ((200, "<html>Just a moment</html>"), "no card")):
