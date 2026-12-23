@@ -24,7 +24,7 @@ In English: [the user may not] use any devices, programs, procedures, algorithms
 
 Scope: § 6.1 says the agreement is accepted by registering on the Portal and/or by entering the personal account; whether it binds a reader who never registers is not decided here.
 
-That scope question goes to the owner through the pilot. § 1.2.2 defines the «Пользователь» as a person who has accepted the agreement.
+§ 1.2.2 defines the «Пользователь» as a person who has accepted the agreement. **The owner answered the scope question on 2026-12-23 (Q91, #2792): «désactivé par défaut avec possibilité d'activation sur demande de l'utilisateur => affichage d'un disclaimer»** — off by default whatever § 6.1 binds, read only once the user writes the line, with the warning.
 
 **Off by default** (the owner's Q46 and Q48). Until the user writes `boards.qsamruk.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `qsamruk.py` sends nothing to this site, not even for `robots.txt`, and the scan report names the board as not read, with the clause. The run of 2026-12-23 is the single reading allowed to an adapter that is off (Q56).
 
