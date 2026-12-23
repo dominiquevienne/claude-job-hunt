@@ -77,8 +77,10 @@ class ARun(unittest.TestCase):
         recs, err, code, _ = self.run_list({B + "/jobs": P1})
         self.assertEqual((code, [r["id"] for r in recs]), (6, ["101"]))
         self.assertIn(B + "/jobs/2: HTTP 404, no row — not read, named here", err)
-        broken = P1.replace('Date posted: Dec 21, 2026', 'Date posted: soon')
-        _, err, code, _ = self.run_list({B + "/jobs": broken, B + "/jobs/2": P2})
+        # every row of page 1 shares the broken date; the site states 3 and 3 rows read: only the unreadable rows can make this run partial
+        broken = P1.replace('Date posted: Dec 21, 2026', 'Date posted: soon').replace("of 6 postings", "of 3 postings")
+        _, err, code, _ = self.run_list({B + "/jobs": broken, B + "/jobs/2": P2.replace("of 6 postings", "of 3 postings")})
+        self.assertIn("3 posting(s) of the 3 it states", err)
         self.assertEqual(code, 6)
         self.assertIn("a row that does not read, named here: Manager", err)
 
