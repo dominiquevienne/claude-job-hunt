@@ -3,7 +3,7 @@
 page links (categories and regions), each walked with the pager the list writes, adverts
 deduplicated by id across lists.
 
-  caribbeanjobs.py list --country JM|TT|BB|DM|VC [--limit N]
+  caribbeanjobs.py list --country JM|TT|BB|DM|VC|AG [--limit N]
 
 THE RULES (#1982): **ClaudeBot is named and refused**; Claude-User falls under `*`, which allows
 the landing pages, the lists, `?Page=N` and the adverts. Every URL is guarded with
@@ -12,7 +12,8 @@ the landing pages, the lists, `?Page=N` and the adverts. Every URL is guarded wi
 THE ROUTE
 
 `/browse-all` links `/Jamaica` and `/Trinidad-and-Tobago`; `/job-locations` links `/Barbados`, `/Dominica` and
-`/St-Vincent-and-the-Grenadines` (#2557, 2026-12-20). Jamaica, Trinidad and Barbados: each landing page links its lists,
+`/St-Vincent-and-the-Grenadines` (#2557, 2026-12-20), and `/Antigua-and-Barbuda` (#2821, 2026-12-23: its landing page
+links one list, `/Antigua-and-Barbuda/St-John-Jobs`; 3 adverts). Jamaica, Trinidad and Barbados: each landing page links its lists,
 `/<Country>/<Category-or-Region>-Jobs` (36 for Jamaica on 2026-12-09); the six adverts on the
 landing page itself are site-wide features and are not read. Each list is server-rendered, 25
 cards a page, and writes its pager `?Page=N`; the walk follows it to the highest page the pages
@@ -49,7 +50,7 @@ HOST = "www.caribbeanjobs.com"
 BASE = f"https://{HOST}"
 AGENTS = ("claude-user",)
 COUNTRIES = {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",   # the instances exercised; others are not guessed
-             "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"}
+             "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines", "AG": "Antigua-and-Barbuda"}
 # #2557: these landing pages link no category lists of their own, but ONE whole-country list,
 # `/East-Caribbean/<Country>-Jobs` — read only when the landing page links it.
 WHOLE_COUNTRY = {"DM", "VC"}

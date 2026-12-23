@@ -1,12 +1,12 @@
 # Board adapter — CaribbeanJobs.com (`www.caribbeanjobs.com`, Jamaica, Trinidad and Tobago, Barbados, Dominica, St Vincent and the Grenadines): shipped as `caribbeanjobs.py --country JM|TT|BB|DM|VC`: every list a country's landing page links, each with its own pager, deduplicated by advert id — **JM 363, TT 174 emitted; no total stated**; ClaudeBot refused by name, Claude-User under `*`
 
-<!-- verified: 2026-12-20 -->
+<!-- verified: 2026-12-23 -->
 
 <!-- hosts: www.caribbeanjobs.com -->
 <!-- script: caribbeanjobs.py -->
-<!-- countries: JM TT BB DM VC -->
+<!-- countries: JM TT BB DM VC AG -->
 <!-- terms-read: no-clause · https://www.caribbeanjobs.com/about/terms · 2026-12-10 -->
-<!-- content: measured · **#2557, 2026-12-20: three more instances, each linked by `/job-locations`, and promoted cards read.** `--country BB` 10:44:05Z, exit 0: 12 lists linked by `/Barbados`, 13 pages, 0 unread; 122 card appearances, 72 repeats; **50 emitted**. `--country DM` 10:44:32Z, exit 0: the whole-country list `/East-Caribbean/Dominica-Jobs` linked by `/Dominica`, **1 emitted**, a promoted card the parser of #1982 had missed. `--country VC` 10:44:36Z, exit 0: `/East-Caribbean/St-Vincent-and-the-Grenadines-Jobs`, **9 emitted**. `/Bahamas` links no Bahamas list (its 6 cards are site-wide Jamaican recommendations), so it is not an instance · 2026-12-20 -->
+<!-- content: measured · **#2557, 2026-12-20: three more instances, each linked by `/job-locations`, and promoted cards read.** `--country BB` 10:44:05Z, exit 0: 12 lists linked by `/Barbados`, 13 pages, 0 unread; 122 card appearances, 72 repeats; **50 emitted**. `--country DM` 10:44:32Z, exit 0: the whole-country list `/East-Caribbean/Dominica-Jobs` linked by `/Dominica`, **1 emitted**, a promoted card the parser of #1982 had missed. `--country VC` 10:44:36Z, exit 0: `/East-Caribbean/St-Vincent-and-the-Grenadines-Jobs`, **9 emitted**. `/Bahamas` links no Bahamas list (its 6 cards are site-wide Jamaican recommendations), so it is not an instance **Antigua and Barbuda (#2821): `caribbeanjobs.py list --country AG`, 2026-12-23 15:57:40–15:57:43Z, exit 0 — `/job-locations` links `/Antigua-and-Barbuda`, whose landing page links 1 list; 3 adverts, 3 emitted, all in St. John's, updated 2026-11-25 to 2026-12-22.** · 2026-12-23 -->
 <!-- content: measured · **`caribbeanjobs.py list --country JM`, 2026-12-09 17:23:02–17:25:11Z, exit 0: 36 lists linked by `/Jamaica`, 64 pages read, 0 unread; 1 114 card appearances, 751 of them an advert already met in another list; 363 emitted. `--country TT`, 17:25:11–17:26:34Z, exit 0: 35 lists, 41 pages, 0 unread; 496 appearances, 322 repeats; 174 emitted. 6 adverts are in both countries' lists.** The site states no total. ab's measurement of 15:52Z is kept below. · 2026-12-09 -->
 <!-- witness: none — no total stated; the lists overlap across categories and regions · 2026-12-09 -->
 
@@ -66,3 +66,15 @@ forms are read now, and the URL is cut before `?`. The JM and TT runs of 2026-12
 above may be short by their promoted cards.
 
 The live runs are on the first `content:` line of this card.
+
+## Antigua and Barbuda (#2821, 2026-12-23)
+
+Found by the coverage pass on Antigua and Barbuda: a web search returned `/Antigua-and-Barbuda/St-John-Jobs`. The terms
+(`/about/terms`) were read again on their own first, unchanged: `no-clause`. `/job-locations` links `/Antigua-and-Barbuda`;
+its landing page links **one** list, `/Antigua-and-Barbuda/St-John-Jobs`, read like Jamaica's (not a whole-country list).
+
+Live, 15:57:40Z, exit 0: **3 adverts, 3 emitted** — an accountant (employer hidden on the card), a conference and events
+manager (American University of Antigua College of Medicine), a head butler (Royalton Hotels & Resorts); all in St. John's,
+updated 2026-11-25 to 2026-12-22. **One title arrived with a zero-width character between every letter** («Accountant» as
+served); the adapter emits it as served, and that is a pre-existing behaviour of the record, not of this instance.
+

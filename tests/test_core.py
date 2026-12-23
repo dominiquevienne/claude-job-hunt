@@ -83769,7 +83769,8 @@ class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase
     def test_only_the_exercised_countries_and_the_country_path(self):
         mod = self._mod()
         self.assertEqual(mod.COUNTRIES, {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",
-                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"})
+                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines",
+                                         "AG": "Antigua-and-Barbuda"})   # #2821: AG's landing page links its own list
         self.assertEqual(mod.WHOLE_COUNTRY, {"DM", "VC"})
         code, recs, err, sent = self._run(mod, {mod.BASE + "/Trinidad-and-Tobago": "<a href='/Trinidad-and-Tobago/Hotel-Jobs'>x</a>",
                                                 mod.BASE + "/Trinidad-and-Tobago/Hotel-Jobs": self._c("9")}, country="tt")
