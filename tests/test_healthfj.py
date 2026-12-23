@@ -107,6 +107,10 @@ class List(unittest.TestCase):
         for k in H.RUN_CONTRACT["fields"]:
             self.assertTrue(r[k], k)
 
+    def test_a_job_with_no_closing_time_says_so(self):
+        _, rows, _, _, _ = run(answer([job(1, closes="", closes_ts="")]))
+        self.assertEqual((rows[0]["closes"], rows[0]["state"]), ("open until filled", "open"))
+
     def test_two_jobs_on_one_advert_keep_two_addresses(self):
         pdf = "https://www.health.gov.fj/wp-content/uploads/2026/12/A.pdf"
         _, rows, _, _, _ = run(answer([job(1, advert_url=pdf), job(2, advert_url=pdf)]))
