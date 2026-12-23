@@ -1460,6 +1460,8 @@ address and its date are on the card):
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
 | `opensooq.md` | § 1.6 and § 6.1 (15): robots, spiders, scraping |
+| `qsamruk.md` | § 5.3.1 |
+| `careerist.md` | § 9.7 |
 | `afriqueemplois-sn.md` | § 4.2 «Usages interdits» |
 | `seek-au.md` | § 7 d: robots, scraping |
 | `seek-nz.md` | § 7 d: robots, scraping |
@@ -1475,6 +1477,7 @@ address and its date are on the card):
 | `infojobs-br.md` | candidates' legal notice: «Robot/Crawler» |
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
+| `eswatinijobs.md` | use of the site: scrape, crawl, harvest, automated means |
 | `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
@@ -1499,6 +1502,7 @@ address and its date are on the card):
 | `opleht.md` | Kasutustingimused: «sisu kraapimist või reprodutseerimist» |
 | `jobtopgun.md` | § 3.3: «โปรแกรมดึงข้อมูล (Screen Scraping) การทำเหมืองข้อมูล (Data Mining) โรบอต (Robots)» |
 | `thaijob.md` | (9): «เว็บสไปเบอร์ การรวบรวมข้อมูล» |
+| `olx-uz.md` | the rule on automated access: «Запрещается автоматизированный доступ к Веб-сайту» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
