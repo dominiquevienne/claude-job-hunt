@@ -1321,6 +1321,7 @@ address and its date are on the card):
 | `subito.md` | comment in robots.txt |
 | `willhaben-jobs.md` | comment in robots.txt |
 | `elempleo.md` | comment in robots.txt |
+| `goodwork-ca.md` | comment in robots.txt |
 | `trademe-jobs.md` | § 3.3 |
 | `infostud-rs.md` | «Smernice», the list of what is not allowed |
 | `nofluffjobs.md` | § 2 (9) |
