@@ -88,7 +88,7 @@ class Gate(unittest.TestCase):
         for good in (N.ROOT, P2, N.page_url("eyJzZWFyY2hBdCI6IjIwMjYifQ==")):
             self.assertTrue(N.is_asked(good), good)
         for bad in ("https://www.newjobs.gr/search?q=x", "https://www.newjobs.gr/api/v1/jobs",
-                    P2 + "&q=driver", "https://www.newjobs.gr/api/v1/jobs?pageToken=a%20b", N.page_url("x"),
+                    P2 + "&q=driver", P2 + "&pageToken=tok2abcd==", "https://www.newjobs.gr/api/v1/jobs?pageToken=a%20b", N.page_url("x"),
                     "http://www.newjobs.gr/", "https://www.newjobs.gr/api/v1/companies/x?pageToken=tok1abcd==", P2 + "#f", ""):
             self.assertFalse(N.is_asked(bad), bad)
 
@@ -118,6 +118,11 @@ class List(unittest.TestCase):
         self.assertIn("3 job(s) read on 3 page(s); the site states 3; the chain ended.", err)
         for k in N.RUN_CONTRACT["fields"]:
             self.assertTrue(r[k], k)
+
+    def test_a_job_abroad_has_no_country(self):
+        _, rows, _, _, _ = run({N.ROOT: home([job(1, location={"city": "Nicosia", "countryName": "Cyprus"},
+                                                   locations=["Nicosia, Cyprus"])], None, total=1)})
+        self.assertEqual((rows[0]["country"], rows[0]["place"]), (None, "Nicosia, Cyprus"))
 
     def test_the_bound_is_said_and_is_not_a_failure(self):
         code, rows, err, asked, _ = run({N.ROOT: home([job(1)]), P2: api([job(2)], "tok2abcd==")}, pages=2)
