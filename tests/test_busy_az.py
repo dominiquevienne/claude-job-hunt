@@ -155,7 +155,7 @@ class List(unittest.TestCase):
             self.assertIn("1 card(s) did not read", err)
 
     def test_a_changed_page_is_broken(self):
-        for got, said in (((503, ""), "HTTP 503"), ((200, "<html>Just a moment</html>"), "no card")):
+        for got, said in (((503, ""), "HTTP 503"), ((403, ""), "HTTP 403"), ((200, "<html>Just a moment</html>"), "no card")):
             code, rows, err, _ = run({P1: got})
             self.assertEqual((code, rows), (2, []), said)
             self.assertIn(said, err)
