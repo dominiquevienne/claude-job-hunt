@@ -58628,7 +58628,7 @@ function page(o){
   global.document={body:{innerText:o.text||'Jobs · 25 results'},
     querySelectorAll(sel){ if(sel==='li[data-occludable-job-id]') return lis;
                            if(sel==='a[href*="currentJobId"]') return links;
-                           if(sel==='div[role="button"][componentkey]') return keys; return []; }};
+                           if(sel==='[componentkey]') return keys; return []; }};
   global.location={pathname:o.path, search:o.search};
   const raw=(SNIPPET); const r=JSON.parse(raw); r._len=raw.length; return r;
 }
@@ -58640,6 +58640,9 @@ const old=[].concat(...key.slice(0,10).map(i=>[`/jobs/search-results/?currentJob
 console.log(JSON.stringify({
   keys:   page({keys:key.concat(key.slice(0,5),['auto-component-1f0e','7','123456789012','']), links:pane, text:'Tech Lead\n99+ results\nAI Implementation Lead', path:SR, search:Q}),
   many:   page({keys:many, text:'2 259 results', path:SR, search:Q}),
+  refs:   page({keys:key.map(i=>'job-card-component-ref-'+i).concat(['job-card-component-ref-7','job-card-component-ref-123456789012',
+                'job-card-component-ref-'+key[0], 'x-job-card-component-ref-4400000001', 'auto-component-87d77d87-9867-4581-9504-2']),
+                text:'Tech Lead\n99+ results', path:SR, search:Q}),
   pane:   page({links:pane, text:'Tech Lead\n99+ results\nShare negative feedback', path:SR, search:Q}),
   old:    page({links:old, text:'25 results', path:SR, search:Q}),
   zeroNew:page({links:pane, text:'Laravel\n0 results\nNo results found\nTry shortening or rephrasing your search.', path:SR, search:Q}),
@@ -58684,6 +58687,14 @@ console.log(JSON.stringify({
         self.assertEqual((m["layout"], m["idCount"], len(m["ids"]), m["header"]), ("keys", 60, 30, "2259"))
         self.assertLess(m["_len"], 1000)                                               # shared/page-js-output-ceiling.md
         self.assertEqual((out["one"]["layout"], out["one"]["header"]), ("keys", "1"))
+
+    def test_the_prefixed_key_of_2026_12_14_is_read_as_an_id_and_nothing_around_it_is(self):
+        # #2779: `job-card-component-ref-<ID>`, read by the owner's scan on 14.12 09:57Z on 25 of 25 items,
+        # was refused by the bare-number pattern, and every scan that met it read BROKEN (exit 16).
+        r = self._run(self._snippet())["refs"]
+        self.assertEqual((r["layout"], r["idCount"], r["ids"][:2]), ("keys", 26, ["4497321236", "4497321237"]))
+        for bad in ("7", "123456789012", "4400000001"):          # too short, too long, prefix not anchored
+            self.assertNotIn(bad, r["ids"])
 
     def test_a_stated_list_with_no_key_is_broken_never_one_result_nor_zero(self):
         out = self._run(self._snippet())
