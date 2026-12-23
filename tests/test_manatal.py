@@ -112,7 +112,7 @@ class List(unittest.TestCase):
         self.assertIn("stopped at the --pages bound (1) with `next` still set", err)
 
     def test_a_changed_route_is_broken(self):
-        for got in ((200, "<html>"), (200, json.dumps({"results": []})), (200, json.dumps({"count": 1, "results": []})),
+        for got in ((200, "<html>"), (200, json.dumps({"results": []})), (200, json.dumps({"count": 1, "results": []})), (200, json.dumps({"count": "1", "next": None, "results": []})),
                     (200, json.dumps([1, 2])), (503, ""), (404, "")):
             code, rows, err, _ = run({u(1): got})
             self.assertEqual((code, rows), (2, []), got)
