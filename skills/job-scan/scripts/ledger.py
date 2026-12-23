@@ -67,6 +67,7 @@ import os
 import re
 import sys
 from _cards import canonical_id
+from _invisible import visible
 
 DEFAULT = os.path.join(
     os.environ.get("JOB_HUNT_HOME",
@@ -92,9 +93,13 @@ def escape(text):
     - `|` becomes `\\|` — unless it already is one, so escaping twice is
       escaping once;
     - a line break becomes a space — a newline inside a cell ends the row
-      just as surely as a bare pipe splits it.
+      just as surely as a bare pipe splits it;
+    - a character that prints as nothing (U+200B, U+2060, U+FEFF; U+200C and
+      U+200D between Latin letters) is removed (#2824): «A\u200bc\u200bc…»
+      prints «Accountant» and matches nothing typed. No adapter is spared,
+      since every row is written through here.
     """
-    text = re.sub(r"[\r\n]+", " ", text or "")
+    text = re.sub(r"[\r\n]+", " ", visible(text or ""))
     return re.sub(r"(?<!\\)\|", r"\\|", text).strip()
 
 

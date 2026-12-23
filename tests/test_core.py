@@ -5857,6 +5857,22 @@ class ALedgerCellIsEscapedAtTheWriteNotRepairedAtTheRead(unittest.TestCase):
         self.assertEqual(once, "Antaes \\| Meeting confirmation")
         self.assertEqual(ledger.escape(once), once)
 
+    def test_a_title_served_with_zero_width_spaces_is_written_as_it_prints(self):
+        """#2824: CaribbeanJobs served «Accountant» with U+200B between every
+        two letters (2026-12-23). Whatever an adapter emits, the ledger keeps
+        the ten letters; a no-break space and a joiner inside a non-Latin
+        word are kept."""
+        import ledger
+        served = "\u200b".join("Accountant")
+        self.assertEqual(len(served), 19)
+        self.assertEqual(ledger.escape(served), "Accountant")
+        self.assertEqual(ledger.escape("\ufeffHead | Ops\u2060"), "Head \\| Ops")
+        self.assertEqual(ledger.escape("Caf\u00e9\u00a0Nord"), "Caf\u00e9\u00a0Nord")
+        self.assertEqual(ledger.escape("\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"),
+                         "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645")
+        line = ledger.row({"ID": "caribbeanjobs:243382", "Role": served, "Status": "todo"}, self.COLS)
+        self.assertEqual(ledger.cells(line)[1], "Accountant")
+
     def test_the_reader_and_the_writer_agree_on_the_escaped_pipe(self):
         """`cells()` keeps `\\|` inside its cell; `escape()` writes exactly
         that. The witness that a naive split would have split: the same
