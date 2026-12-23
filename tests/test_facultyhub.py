@@ -123,7 +123,8 @@ class List(unittest.TestCase):
 
     def test_a_changed_page_is_broken(self):
         for got, said in (((503, ""), "HTTP 503"), ((200, "<html>Just a moment</html>"), "no job list"),
-                          ((200, '<script>self.__next_f.push([1,"\\"initial\\":{\\"jobs\\": broken"])</script>'), "no job list")):
+                          ((200, '<script>self.__next_f.push([1,"\\"initial\\":{\\"jobs\\": broken"])</script>'), "no job list"),
+                          (page("not a list"), "no job list")):
             code, rows, err, _, _ = run(got)
             self.assertEqual((code, rows), (2, []), said)
             self.assertIn(said, err)
