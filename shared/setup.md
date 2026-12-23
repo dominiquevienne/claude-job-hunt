@@ -1478,6 +1478,7 @@ address and its date are on the card):
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
 | `eswatinijobs.md` | use of the site: scrape, crawl, harvest, automated means |
+| `tribuna-habana.md` | privacy policy, «Uso»: automated means, scripts, web crawlers |
 | `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
