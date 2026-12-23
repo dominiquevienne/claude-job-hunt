@@ -82278,6 +82278,26 @@ class TheMozambicanJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
         self.assertNotIn("353 of 567", sig)     # the Zimbabwe node's figure
 
 
+class TheGambianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
+    """#2719, measured LIVE 2026-12-22 11:04Z: `gambiajobsearch.com` 546 of 546 at `/job-vacancy-gambia/`
+    (read from its home page). Its own marks: 484 of 546 at the template, «SSP» against `D`. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+
+    def test_the_gambian_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "gambiajobsearch.com", "/job-vacancy-gambia/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "gm"], lambda url: (
+            (200, self._N._page(H, P, [5], 1)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 1, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("gambiajobsearch:5", "GM"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Gambia", "#2719", "484 of 546", "`D`"):
+            self.assertIn(want, sig)
+        self.assertNotIn("350 of 424", sig)     # the Mozambique node's figure
+
+
 class VacancyMailNeverEmitsAnAdvertPastTheClosingDateItsCardStates(unittest.TestCase):
     """#1913, measured LIVE 2026-12-09: `vacancymail.co.zw/jobs/`, ten `a.job-listing` cards a
     page, a pager naming 51, each card with «Expires 18 Dec 2026». Footer items are read by
