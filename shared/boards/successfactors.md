@@ -212,6 +212,27 @@ concluded the parameters did nothing.
 - `totalJobs` is reliable and is what the script reports against.
 
 
+## The classic format, `career0NN.successfactors.eu/career?company=`: no route (#2761, 2026-12-23)
+
+SAP's **classic** Recruiting pages live on a host shared by a whole data centre, the customer in a
+parameter: `https://career012.successfactors.eu/career?career_ns=job_listing&company=banquepict&career_job_req_id=125604`
+(a Banque Pictet ad found on HiringCafe, 22.12.2026). `career_ns=job_search` would be the list.
+
+| Measure (#2761) | Result |
+| :-- | :-- |
+| 1. Rules of `career012.successfactors.eu`, read 2026-12-23 11:33:50Z (`_robots`, HTTP 200, 59 bytes, `server: Successfactors`) | `User-agent: *` · `Disallow: /` · `Disallow: /*company` · `Allow: /login`. `allowed()` refuses `/career?company=…` (rule `/*company`) and `/` to every agent, `certain: True`. No `Crawl-delay` |
+| 2. Terms of the host | **Not read**: its root is refused too, and no SAP address is composed. As above, the terms that count are each employer's, on its own domain |
+| 3. What `job_listing` / `job_search` serve | **Not measured**: it would cross a written `Disallow` aimed at everyone (borne 1 of the browser route too) |
+| 4. A site in the RMK format for the same employer | **Not established** for Pictet: no `jobs.<employer>` host was seen on a real ad. SICPA has both: its classic hop redirects to `jobs.sicpa.com` (2026-09-02) |
+
+**So the classic format is `route: none` for this adapter**, unless the user writes
+`boards.successfactors.override_robots: true`, which no code here honours for this format yet.
+An employer that also has an RMK site is read there, with `--host`, once that host is seen on a real ad.
+
+`tenant_offer.py` no longer takes the shared host for a tenant: it returns `tenant: null`, the
+customer in `company`, and a `tenant_unresolved` sentence, so `scan` rates it `tenant-unresolved`
+and never offers SAP's data centre as an employer. Before #2761 it offered it (`tenant-missing`).
+
 ## The open/closed check reads a `JobPosting` block, not a title
 
 **The tell, the two URL shapes and the numbers live in
