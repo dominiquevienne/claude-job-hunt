@@ -123,6 +123,10 @@ class List(unittest.TestCase):
         for k in R.RUN_CONTRACT["fields"]:
             self.assertTrue(r[k], k)
 
+    def test_the_highlight_inside_a_word_leaves_no_space(self):
+        _, rows, _, _, _ = run({P1: page(1, card(1, title="Автотестировщик Java/<span style='background-color: yellow'>Python</span>"))})
+        self.assertEqual(rows[0]["title"], "Автотестировщик Java/Python")
+
     def test_no_day_no_salary_no_company(self):
         _, rows, _, _, _ = run({P1: page(1, card(1, when="", company="", pay="з.п. не указана"))})
         self.assertEqual((rows[0]["posted"], rows[0]["salary"], rows[0]["employer"]), (None, None, None))
