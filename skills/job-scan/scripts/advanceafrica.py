@@ -2,7 +2,7 @@
 """Advance Africa (`www.advance-africa.com`): a pan-African site of jobs and scholarships with one page per country,
 read on that page alone — each job link states its own deadline. Issue #2825.
 
-  advanceafrica.py list --country SS [--limit N]
+  advanceafrica.py list --country SS|ET|KE|MW|NG|RW|ZA|TZ|UG|ZM [--limit N]
 
 THE RULES (`robots.txt`, 200, 1 754 B, 2026-12-23): the `*` group refuses `/cgi-bin/`, `/bin/`, `/dyn/`, `/objects/`,
 `/help/` and PDFs; the country pages are open. The 30 s crawl delays are written for bingbot, msnbot and others, not
@@ -41,12 +41,19 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 
 HOST = "www.advance-africa.com"
 BASE = f"https://{HOST}"
-COUNTRIES = {"SS": ("South-Sudan", "South Sudan")}   # the pages exercised; the home page links others, not guessed
+COUNTRIES = {"SS": ("South-Sudan", "South Sudan"), "ET": ("Ethiopia", "Ethiopia"), "KE": ("Kenya", "Kenya"),
+             "MW": ("Malawi", "Malawi"), "NG": ("Nigeria", "Nigeria"), "RW": ("Rwanda", "Rwanda"),
+             "ZA": ("South-Africa", "South Africa"), "TZ": ("Tanzania", "Tanzania"), "UG": ("Uganda", "Uganda"),
+             "ZM": ("Zambia", "Zambia")}
+# the pages the home page links and a run read with >= 1 open job (2026-12-23); Ghana's read 2, both past: not declared
+MONTHS = {m[:3].lower(): i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July",
+                                                  "August", "September", "October", "November", "December"), 1)}
 LINK_RE = re.compile(r'(?s)<a\b[^>]*href="(https://www\.advance-africa\.com/([a-z0-9][a-z0-9-]*)\.html)"[^>]*>(.*?)</a>')
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
 RUN_CONTRACT = {"fields": ("title", "ledger_id", "url"), "sweep": ("list",)}
 _PACES = {}
+UNREAD = []   # the deadlines as written that did not read, named in the run's note
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -100,16 +107,26 @@ def job_re(name):
                       r"\s+([A-Z][a-z]+)\s+(\d{4})$")
 
 
+def deadline(day, month, year):
+    """The month by its first three letters: the site writes «Janury» and «Janua» (Kenya, 2026-12-23). A word that is
+    no month («Apply») does not read."""
+    mon = MONTHS.get(month[:3].lower()) if len(month) >= 3 else None
+    try:
+        return dt.date(int(year), mon, int(day)).isoformat() if mon else None
+    except ValueError:
+        return None
+
+
 def jobs(page, cc):
     rx, out = job_re(COUNTRIES[cc][1]), []
     for url, slug, inner in LINK_RE.findall(page or ""):
         m = rx.match(text(inner))
         if not m:
             continue
-        try:
-            closes = dt.datetime.strptime(f"{m.group(2)} {m.group(3)} {m.group(4)}", "%d %B %Y").date().isoformat()
-        except ValueError:
-            closes = None
+        stated = f"{m.group(2)} {m.group(3)} {m.group(4)}"
+        closes = deadline(m.group(2), m.group(3), m.group(4))
+        if closes is None:
+            UNREAD.append(stated)
         out.append({"source": "advanceafrica", "country": cc, "ledger_id": f"advanceafrica:{slug}", "id": slug,
                     "url": url, "title": m.group(1).strip() or None, "closes": closes})
     return out
@@ -144,6 +161,7 @@ def cmd_list(a):
     note(f"{url}: {len(seen)} job link(s) read — the page states no total; {emitted} emitted, {past} past their "
          f"deadline (not emitted), {undated} with a deadline that does not read")
     if undated:
+        note(f"deadlines that do not read, as written: {', '.join(repr(x) for x in UNREAD[:5])}")
         sys.exit(EXIT_PARTIAL)
 
 

@@ -62,12 +62,19 @@ class ARun(unittest.TestCase):
         recs, err, rc, _ = self.run_list(link("writing-prize", "A Prize - Apply by 27th January 2027"))
         self.assertEqual((recs, rc), ([], 6))
         self.assertIn("INDETERMINATE", err)
-        self.assertEqual(self.run_list(link("x-jobs", "X Jobs - Apply by 31st Decembre 2026"))[2], 6)
+        self.assertEqual(self.run_list(link("x-jobs", "X Jobs - Apply by 30th Apply 2027"))[2], 6)
+
+    def test_a_misspelt_month_reads_by_its_first_three_letters_and_a_word_does_not(self):
+        m = load()
+        self.assertEqual([m.deadline(*x) for x in (("14", "Janury", "2027"), ("20", "Janua", "2027"), ("30", "Apply", "2027"),
+                                                    ("31", "February", "2027"), ("8", "December", "2026"))],
+                         ["2027-01-14", "2027-01-20", None, None, "2026-12-08"])
+        self.assertNotIn("GH", m.COUNTRIES)   # read 2, both past, 2026-12-23: not declared
 
     def test_nothing_but_an_exercised_country_page_is_sent(self):
         m = load()
         m.gate = lambda url: self.fail(f"gated {url}")
-        for url in ("https://www.advance-africa.com/", "https://www.advance-africa.com/Jobs-in-Kenya.html",
+        for url in ("https://www.advance-africa.com/", "https://www.advance-africa.com/Jobs-in-Ghana.html",
                     "https://www.advance-africa.com/acme-jobs-in-south-sudan.html", PAGE + "?x=1"):
             with self.assertRaises(SystemExit) as e, contextlib.redirect_stderr(io.StringIO()):
                 m.request(url)
