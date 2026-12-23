@@ -28,6 +28,8 @@ writes `boards.quebec-fonction-publique.terms_acknowledged: true` in their own `
 answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
 as before, in the user's name. The refusal stands either way. What follows was measured before the sentence was found (#2273).
 
+**Reopened on 2026-12-23 (issue #2222)** under the owner's Q48/Q51 of 2026-12-11 («no board closed without recourse»): off by default as above, never closed. **No request was sent for this**: our client is answered 403, so a reading by `bin/fetch-body.py` sees nothing, and its only route is the tab. **The shape below is ab's tab reading of 2026-12-10 and may have aged**: the first tab opened under `terms_acknowledged: true` is the one that dates it again.
+
 ## What was measured
 
 **What it is:** The recruitment platform of Québec's civil service, linked by quebec.ca. In no card and no issue before; not the public employment service, which has its own card.
