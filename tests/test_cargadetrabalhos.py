@@ -79,8 +79,10 @@ class ARun(unittest.TestCase):
         self.assertIn("1 past their closing day. **3 emitted.**", err)
 
     def test_a_failed_page_or_an_unreadable_date_is_partial(self):
-        recs, err, code, _ = self.run_list({B + "/ofertas/": P1})
+        # page 1 states its own 3: only the page that failed can make this run partial
+        recs, err, code, _ = self.run_list({B + "/ofertas/": P1.replace("de 4 ofertas", "de 3 ofertas")})
         self.assertEqual((code, len(recs)), (6, 2))
+        self.assertIn("3 advert(s) of the 3 the site states", err)
         self.assertIn("1 page(s) read; ", err)
         self.assertIn(B + "/ofertas/page/2/: HTTP 404, no advert — not read, named here", err)
         bad = page(1, 1, [advert("designer-1", "Designer", closing="em breve")])
