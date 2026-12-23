@@ -62,7 +62,9 @@ class ARun(unittest.TestCase):
         recs, err, rc, _ = self.run_list(link("writing-prize", "A Prize - Apply by 27th January 2027"))
         self.assertEqual((recs, rc), ([], 6))
         self.assertIn("INDETERMINATE", err)
-        self.assertEqual(self.run_list(link("x-jobs", "X Jobs - Apply by 30th Apply 2027"))[2], 6)
+        _, err, rc, _ = self.run_list(link("x-jobs", "X Jobs - Apply by 30th Apply 2027"))
+        self.assertEqual(rc, 6)
+        self.assertIn("deadlines that do not read, as written: '30 Apply 2027'", err)
 
     def test_a_misspelt_month_reads_by_its_first_three_letters_and_a_word_does_not(self):
         m = load()
