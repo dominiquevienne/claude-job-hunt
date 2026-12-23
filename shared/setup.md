@@ -1465,6 +1465,7 @@ address and its date are on the card):
 | `michraziya.md` | § 6 |
 | `praca-by.md` | § 7.7 |
 | `newjobs-gr.md` | § 10: software or scripts |
+| `facultyhub.md` | terms of use: automated scraping |
 | `qsamruk.md` | § 5.3.1 |
 | `careerist.md` | § 9.7 |
 | `raberu.md` | § 4.2.2 |
