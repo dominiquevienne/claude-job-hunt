@@ -146,6 +146,9 @@ class List(unittest.TestCase):
                       {L: (503, "")}):
             code, rows, err, _ = run(m, pages)
             self.assertEqual((code, rows), (2, []), err)
+        code, rows, err, _ = run(m, {L: (503, "<p>Found 3 jobs on 1 pages</p>")})
+        self.assertEqual((code, rows), (2, []))
+        self.assertIn("HTTP 503", err)                  # the status is the reason, not the body after it
 
     def test_limit_prints_fewer_and_says_so(self):
         m = load()
