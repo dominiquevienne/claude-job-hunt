@@ -130,6 +130,15 @@ class Cards(unittest.TestCase):
         (_, r), = M.cards(page(1, card("b-2", emp="Bybit", initial="B", kind=None))[1])
         self.assertEqual((r["type"], r["workplace"]), (None, "On-site"))
 
+    def test_a_salary_in_euro_signs_or_in_eur_alone(self):
+        for salary in ("€3,000 monthly", "3000 EUR monthly"):
+            (_, r), = M.cards(page(1, card("s-1", salary=salary))[1])
+            self.assertEqual((r["salary"], r["place"]), (salary, "Vilnius, Lithuania"), salary)
+
+    def test_a_salary_is_never_taken_for_the_place(self):
+        (_, r), = M.cards(page(1, card("s-2", place=""))[1])
+        self.assertIsNone(r)
+
     def test_no_badge_no_salary_and_remote(self):
         (_, r), = M.cards(page(1, card("l-1", kind=None, salary=None, work="Remote", place="Lithuania"))[1])
         self.assertEqual((r["type"], r["salary"], r["workplace"], r["place"]), (None, None, "Remote", "Lithuania"))
