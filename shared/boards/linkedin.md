@@ -179,8 +179,8 @@ instead of six hundred of noise. Unquoted keywords are matched very loosely (a
 ## The ad id and its URL
 
 The id is `data-occludable-job-id` on the result card in the card layout, and
-the numeric `componentkey` of the list item in the key layout (the health
-check returns it either way). In the ledger it is
+the list item's `componentkey` in the key layout, bare (`<ID>`) or prefixed
+(`job-card-component-ref-<ID>`) (the health check returns it either way). In the ledger it is
 recorded **prefixed**, as `linkedin:<ID>`. Rebuild the canonical URL from it:
 
 ```
@@ -226,8 +226,8 @@ card.** It returns no URL (a path segment and two booleans, never
  const ZERO=[/No matching jobs found/i,/Aucune offre correspondante/i,/No results found/i,/^\s*0\s+results?\b/m];
  const SUGG=[/Jobs you may be interested in/i,/Offres susceptibles de vous int/i];
  const cards=document.querySelectorAll('li[data-occludable-job-id]').length;
- const ids=[...new Set([...document.querySelectorAll('div[role="button"][componentkey]')]
-   .map(e=>e.getAttribute('componentkey')||'').filter(k=>/^\d{9,11}$/.test(k)))];
+ const ids=[...new Set([...document.querySelectorAll('[componentkey]')]
+   .map(e=>(/^(?:job-card-component-ref-)?(\d{9,11})$/.exec(e.getAttribute('componentkey')||'')||[])[1]).filter(Boolean))];
  const pane=new Set([...document.querySelectorAll('a[href*="currentJobId"]')]
    .map(a=>(/[?&]currentJobId=(\d+)/.exec(a.getAttribute('href')||'')||[])[1]).filter(Boolean)).size;
  const h=/^[ \t]*(\d[\d,.' ]*?)(\+?)[ \t]+(?:results?|résultats?)\b/im.exec(t);
@@ -264,7 +264,8 @@ card.** It returns no URL (a path segment and two booleans, never
   the banner is localised.
 - **`layout: "cards"`** → the card layout: *Extracting search results* below.
 - **`layout: "keys"`** → the list served on 2026-12-14: *The key layout* below.
-  The ids are the list items' numeric `componentkey`. **`currentJobId` links
+  The ids are the list items' `componentkey`, in either of its two measured
+  forms: a bare number, or `job-card-component-ref-<ID>` (#2779). **`currentJobId` links
   are not list ids any more**: on 2026-12-14 the only ones on the page were in
   the detail pane, so a 99+ search read as one result. They are counted apart
   as `paneIds` and never enter `ids`. The run report says *"<idCount> keys of
@@ -349,6 +350,15 @@ On 2026-12-14 those links were in the detail pane only, and the list item became
 `div[role=button][componentkey=<id>]`, whose text starts with the title. The
 check no longer reads ids from links: a page with links and no key is
 `BROKEN`.*
+
+*Requalified 2026-12-23 (#2779): the key has two forms. A bare number
+(`div[role=button][componentkey=<ID>]`, the form the 14.12 check was written on)
+and `job-card-component-ref-<ID>`, which the owner's scan of 2026-12-14 09:57Z
+read on all 25 list items of a 99+ search, and the scan of 16.12 named again.
+The check accepted only the first, on `div[role=button]` only, so from 14.12 to
+23.12 every scan that met the second read `BROKEN`, reported `method_stale` and
+fell back on clicking each card. The check now reads both forms, on any element;
+`auto-component-<uuid>` keys are still not ids.*
 
 The list's ids come from the health check (`ids`, at most 30 returned;
 `idCount` is the whole), read after the scroll and the wait above. **No card text is read in this layout** — no selector
