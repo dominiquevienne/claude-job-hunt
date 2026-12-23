@@ -143,7 +143,7 @@ def cards(body):
         ident = s.group(2)
         title = text((re.search(r'<div class="title">(.*?)</div>', blk, re.S) or [0, ""])[1])
         poster, place, day = line_parts(text((re.search(r'<div class="time-line">(.*?)</div>', blk, re.S) or [0, ""])[1]))
-        if s.group(4) != ident or not (title and place and day):
+        if s.group(4) != ident or not (title and place):  # line_parts gives place and day together, or neither
             out.append((ident, None))
             continue
         salary = re.search(r"<div class='salary'>(.*?)</div>", blk, re.S)
