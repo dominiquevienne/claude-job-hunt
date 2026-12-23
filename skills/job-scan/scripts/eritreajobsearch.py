@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Eritrea Job Search (`eritreajobsearch.com`, a node of the `*jobsearch.com` network operated from India): the only host naming Eritrea that publishes a list — «468 Jobs Available» in its own counter — read by the site's own per-page form (`?jobs_ppp=384`, its largest option) and its pager, the advert's JobPosting; and a SUSPICION FLAG on every row, because the adverts bear the marks of fabrication and nobody has established it either way (#549, the owner's decision: «pourquoi les écarter ?»).
 
-  eritreajobsearch.py jobs [--host er|sz|ls|tn|sd|zw|mz] [--per-page 384]
+  eritreajobsearch.py jobs [--host er|sz|ls|tn|sd|zw|mz|gm] [--per-page 384]
   eritreajobsearch.py ad --url https://<node>/job/<slug>/
 
 OTHER NODES OF THE SAME GENERATOR (#1581, #1564, 2026-12-08; #1891, #1906, 2026-12-09): `tunisiajobsearch.com`
 (`/job-vacancy-tunisia/`, TN), `sudanjobsearch.com` (`/job-vacancy-in-sudan/` — with
 «in», as its home page links it, SD), `zimbabwejobsearch.com` (`/job-vacancy-in-zimbabwe/`,
 ZW, #1910), `mozambiquejobsearch.com` (`/job-vacancy-mozambique/`, MZ, #1917),
+`gambiajobsearch.com` (`/job-vacancy-gambia/`, GM, #2719, 2026-12-22),
 `eswatinijobsearch.com`
 (`/job-vacancy-eswatini/`, SZ) and `lesothojobsearch.com` (`/job-vacancy-lesotho/`, LS)
 answer the same template — the counter, the `article.job-grid` cards, the `jobs_ppp`
@@ -79,6 +80,7 @@ BOARDS = {
     "sd": ("sudanjobsearch", "sudanjobsearch.com", "/job-vacancy-in-sudan/", "SD"),
     "zw": ("zimbabwejobsearch", "zimbabwejobsearch.com", "/job-vacancy-in-zimbabwe/", "ZW"),
     "mz": ("mozambiquejobsearch", "mozambiquejobsearch.com", "/job-vacancy-mozambique/", "MZ"),
+    "gm": ("gambiajobsearch", "gambiajobsearch.com", "/job-vacancy-gambia/", "GM"),
 }
 BOARD, HOST, COUNTRY = "eritreajobsearch", "eritreajobsearch.com", "ER"
 BASE = f"https://{HOST}"
@@ -97,6 +99,7 @@ NODE_SIGNALS = {
     "zw": ["fabrication-suspected (2026-12-09): the generator and template of eritreajobsearch.com (#549); 353 of 567 titles at one template «<role> Job Vacancy in <town>, Zimbabwe – <sector>»; the advert read printed «SSP 300,000 – 500,000 per month» (South Sudanese pound) against a JobPosting currency `ZWD` — consigned in #1910, not established"],
     "sd": ["fabrication-suspected (2026-12-09): the generator and template of eritreajobsearch.com (#549); 592 of 671 titles at one template «<role> Job Vacancy in <town>, Sudan – <sector>»; the advert read printed «150,000 – 250,000 SSP per month» (South Sudanese pound) against a JobPosting currency `SDG` — consigned in #1906, not established"],
     "tn": ["fabrication-suspected (2026-12-09): the generator and template of eritreajobsearch.com (#549); 543 of 655 titles at one template «<role> Job Vacancy in <town>, Tunisia – <sector>»; the advert read printed «2500 – 3500 SSP per month» (South Sudanese pound) against a JobPosting currency `د.ت` — consigned in #1891, not established"],
+    "gm": ["fabrication-suspected (2026-12-22): the generator and template of eritreajobsearch.com (#549); 484 of 546 titles at one template «<role> Job Vacancy in <town>, Gambia – <sector>»; the advert read printed «SSP 15,000 – SSP 25,000 per month» (South Sudanese pound) against a JobPosting currency `D` — consigned in #2719, not established"],
     "ls": ["fabrication-suspected (2026-12-08): the generator and template of eritreajobsearch.com (#549); 439 of 510 titles at one template «<role> Job Vacancy in <town>, Lesotho – <sector>»; the advert read printed «SSP 250,000 – 350,000 per month» (South Sudanese pound) against a JobPosting currency `L` — consigned in #1564, not established"],
 }
 
@@ -327,7 +330,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Eritrea Job Search — the list by the site's own per-page form and pager to its stated counter, the advert's JobPosting, a suspicion flag on every row (#549).")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("jobs", help="the listing at ?jobs_ppp=N (the form's own options) and its pager; «N emitted — the site states M: equal/short»")
-    s.add_argument("--host", default="er", help="the node: er (eritreajobsearch.com, default), sz (eswatinijobsearch.com), ls (lesothojobsearch.com), tn (tunisiajobsearch.com), sd (sudanjobsearch.com), zw (zimbabwejobsearch.com), mz (mozambiquejobsearch.com)")
+    s.add_argument("--host", default="er", help="the node: er (eritreajobsearch.com, default), sz (eswatinijobsearch.com), ls (lesothojobsearch.com), tn (tunisiajobsearch.com), sd (sudanjobsearch.com), zw (zimbabwejobsearch.com), mz (mozambiquejobsearch.com), gm (gambiajobsearch.com)")
     s.add_argument("--per-page", type=int, default=384, help="one of the form's own options: 12 24 48 96 192 384")
     s.set_defaults(fn=cmd_jobs)
     d = sub.add_parser("ad", help="one advert by its address; JobPosting + the page's description, scrubbed")
