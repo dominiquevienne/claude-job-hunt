@@ -94,6 +94,10 @@ class List(unittest.TestCase):
         for k in J.RUN_CONTRACT["fields"]:
             self.assertTrue(r[k], k)
 
+    def test_a_fragment_on_the_page_address_is_not_carried_into_the_offers(self):
+        code, rows, err, asked = run({PAGE + "#/list": page(), API: (200, json.dumps([offer(1)]))}, page_url=PAGE + "#/list")
+        self.assertEqual((code, rows[0]["url"], rows[0]["employer_page"]), (0, PAGE + "#/offer/1/poste-1", PAGE), err)
+
     def test_the_rate(self):
         self.assertEqual([J.rate("100", "100"), J.rate("80", "100"), J.rate("50", None), J.rate(None, "60"),
                           J.rate(None, None), J.rate("", "")], ["100%", "80-100%", "50%", "60%", None, None])

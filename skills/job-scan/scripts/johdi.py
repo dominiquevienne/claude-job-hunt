@@ -42,7 +42,6 @@ from _ua import UA
 
 ATS = "ats.johdisuite.ch"
 WIDGET = re.compile(r'<div\b[^>]*\bid="ats-offers"[^>]*>', re.S)
-KEY = re.compile(r"[A-Za-z0-9+/=_-]{20,1000}")
 API = re.compile(r"https://ats\.johdisuite\.ch/api/company/([A-Za-z0-9+/=_-]{20,1000})/publicationFlows/([a-z]{1,20})/offers/([a-z]{2})")
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
@@ -150,7 +149,7 @@ def cmd_list(a, get=fetch):
     if w is None:
         die(f"{page}: HTTP 200 and no JOHDI widget (`div#ats-offers`) — not a JOHDI page, or it changed.")
     key, flow, locale = w
-    url = api_url(key, flow, locale) if KEY.fullmatch(key or "") else None
+    url = api_url(key, flow, locale)
     if url is None:
         die(f"{page}: the widget's key, flow or locale is not of the shape measured — refused before sending.",
             EXIT_REFUSED)
