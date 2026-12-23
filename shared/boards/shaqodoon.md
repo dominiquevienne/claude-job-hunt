@@ -1,14 +1,14 @@
-# Board adapter — Shaqodoon (`shaqodoon.net`, Somalia): «Somalia's No.1 Job Portal» — `shaqodoon.py`, on its own list and pager: **92 read against «of 92 jobs», equal; 52 emitted, 40 past their closing date (2026-12-23)** (#2777)
+# Board adapter — Shaqodoon (`shaqodoon.net`, Somalia and Somaliland by the job's place): «Somalia's No.1 Job Portal» — `shaqodoon.py`, on its own list and pager: **96 read against «of 96 jobs», equal; 56 emitted (10 placed in Somaliland), 40 past their closing date (2026-12-23)** (#2777)
 
 <!-- verified: 2026-12-23 -->
 
 <!-- hosts: shaqodoon.net -->
 <!-- script: shaqodoon.py -->
-<!-- countries: SO -->
+<!-- countries: SO SOL -->
 <!-- terms-read: personal-use · https://shaqodoon.net/terms-of-service/ · 2026-12-23 -->
-<!-- content: measured · **`shaqodoon.py list`, 2026-12-23 10:15:08–10:15:36Z, exit 0, under Claude-User: 10 list pages, 92 distinct jobs against «Showing 1–10 of 92 jobs», equal; 52 emitted, 40 past their closing date (not emitted), 0 unreadable.** Employers: MSF, the Federal Ministry of Finance, NGOs, firms · 2026-12-23 -->
-<!-- witness: stated — «Showing 1–10 of 92 jobs»; read 92, equal · 2026-12-23 -->
-<!-- route: http · 52 · 2026-12-23 -->
+<!-- content: measured · **`shaqodoon.py list`, 2026-12-23 16:13:07–16:13:36Z, exit 0, under Claude-User: 10 list pages, 96 distinct jobs against «Showing 1–10 of 96 jobs», equal; 56 emitted — 46 `SO`, 10 `SOL` (Hargeisa, Berbera) — 40 past their closing date (not emitted), 0 unreadable.** The first run, 10:15:08Z, read 92 of «92», 52 emitted · 2026-12-23 -->
+<!-- witness: stated — «Showing 1–10 of 96 jobs»; read 96, equal · 2026-12-23 -->
+<!-- route: http · 56 · 2026-12-23 -->
 
 **What it is:** Shaqodoon, a WordPress board on the Jobmonster theme, with jobs from UN agencies, NGOs, ministries and
 Somali firms in Mogadishu, Hargeisa, Baidoa and elsewhere. Found on 2026-12-23 by a web search during the coverage pass
@@ -35,3 +35,10 @@ dd/mm/yyyy», posted and closing.
 - **By date:** a job past its closing date is counted and not emitted (40 of 92 on 2026-12-23).
 - A count that differs from the stated N, a short page before the last, a card that does not read or a failed page
   makes the run partial (exit 6). A pager over 60 pages is not walked.
+- **Somaliland by place (#2777, the pilote's coverage pass on SOL):**
+  - **The rule:** a record is `SOL` only when **every** place its card names is a Somaliland town (Hargeisa, Berbera,
+    Burao, Borama, Erigavo, Gabiley, Sheikh, Wajaale) or «Somaliland».
+  - **What stays `SO`:** a card that also names a place elsewhere in Somalia («Hargeisa, Mogadishu, Somalia,
+    Somaliland») and **Las Anod**, which is contested between the two. The board does not say, so we do not decide for it.
+  - **The run:** on 2026-12-23 at 16:13Z, 10 of the 56 emitted were `SOL`.
+

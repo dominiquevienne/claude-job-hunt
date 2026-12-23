@@ -43,6 +43,7 @@ PAGE_RE = re.compile(r"^https://shaqodoon\.net/jobs/page/(\d{1,3})/$")
 JOB_RE = re.compile(r"^https://shaqodoon\.net/jobs/([a-z0-9%][a-z0-9%-]*)/$")
 ART_RE = re.compile(r'(?s)<article\b[^>]*class="[^"]*\bnoo_job\b[^"]*"[^>]*>.*?</article>')
 STATED_RE = re.compile(r"Showing\s+\d+\s*(?:&ndash;|–|-)\s*\d+\s+of\s+(\d[\d,]*)\s+jobs")
+SOMALILAND = {"somaliland", "hargeisa", "berbera", "burao", "borama", "erigavo", "gabiley", "sheikh", "wajaale"}
 DATE_RE = re.compile(r"(\d{2})/(\d{2})/(\d{4})")
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
 EXIT_REFUSED, EXIT_UNKNOWN = 7, 8
@@ -119,15 +120,24 @@ def last_page(page):
     return max(pages) if pages else 1
 
 
+def country(location):
+    """`SOL` only when EVERY place the card names is a Somaliland town or «Somaliland»; a card that also names a place
+    elsewhere in Somalia, or names Las Anod (contested between the two), stays `SO` — the board does not say, so we
+    do not decide for it (#2777)."""
+    places = [p.strip().lower() for p in re.split(r"\s*,\s*", location or "") if p.strip()]
+    return "SOL" if places and all(p in SOMALILAND for p in places) else "SO"
+
+
 def card(block):
     m = re.search(r'data-url="([^"]+)"', block)
     j = JOB_RE.match(m.group(1)) if m else None
     if not j:
         return None
-    return {"source": "shaqodoon", "country": "SO", "ledger_id": f"shaqodoon:{j.group(1)}", "id": j.group(1),
+    where = field(block, r'class="job-location">(.*?)</span>')
+    return {"source": "shaqodoon", "country": country(where), "ledger_id": f"shaqodoon:{j.group(1)}", "id": j.group(1),
             "url": m.group(1), "title": field(block, r'<h3 class="loop-item-title">(.*?)</h3>'),
             "company": field(block, r'<span class="job-company"\s*>(.*?)</span>\s*</a>'),
-            "location": field(block, r'class="job-location">(.*?)</span>'),
+            "location": where,
             "posted": date(field(block, r'class="job-date__posted"\s*>(.*?)</span>')),
             "closes": date(field(block, r'class="job-date__closing"\s*>(.*?)</span>'))}
 

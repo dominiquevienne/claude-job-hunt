@@ -76,6 +76,14 @@ class ARun(unittest.TestCase):
         self.assertEqual((recs, rc, asked), ([], 6, [LIST]))
         self.assertIn("INDETERMINATE", err)
 
+    def test_somaliland_only_when_every_place_named_is_in_somaliland(self):
+        m = load()
+        self.assertEqual([m.country(x) for x in ("Hargeisa", "Berbera", "Hargeisa , Somaliland", "Mogadishu",
+                                                  "Hargeisa , Mogadishu , Somalia , Somaliland", "Las Anod", "", None)],
+                         ["SOL", "SOL", "SOL", "SO", "SO", "SO", "SO", "SO"])
+        recs, err, rc, _ = self.run_list({LIST: (200, page(1, 1, art("h", "H").replace(">Baidoa<", ">Hargeisa<")))})
+        self.assertEqual([(r["location"], r["country"]) for r in recs], [("Hargeisa", "SOL")], err)
+
     def test_nothing_but_the_list_and_its_pager_is_sent(self):
         m = load()
         m.gate = lambda url: self.fail(f"gated {url}")
