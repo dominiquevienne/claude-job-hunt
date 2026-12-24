@@ -7,11 +7,14 @@ numerator AND a denominator, and a measure a source cannot give is NAMED, never 
 
     job_stats.py [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--events CSV] [--recent-days 14]
 
-THE COHORT is the `applied` rows whose send date falls in [from, to]. **A `rejected` row
-keeps only its refusal date** (`shared/pipeline-format.md`: the transition costs the send
-date), so it cannot be placed in a window: it is counted apart, never given an inferred
-date, and the measures it limits are named (the owner's Q98 decides whether a marker keeps
-that date).
+THE COHORT is the applications whose send date falls in [from, to]: an `applied` row by its
+status date, a `rejected` row by its `` `SENT:YYYY-MM-DD` `` marker (the owner's Q98, read
+FIRST: the status date of a `rejected` row is the refusal's). **A `rejected` row without the
+marker** cannot be placed in a window: it is counted apart and never given an inferred date.
+Its refusal is still counted as a refusal if it is in the window. A BACKFILL is only
+PROPOSED (`--propose-sent`), from a date in its `Note` prose or from the sheet's
+`date_envoi` (`--candidatures`). This script never writes it: the agent writes the marker
+after the user says yes.
 
 ANSWERS are read from markers and events only, never from prose: `IV:` (a meeting) and
 `OK:` (a positive answer, #2781) in `Note`; `accuse_reception`, `demande_action`,
@@ -50,13 +53,15 @@ RECENT_DAYS = 14
 IV_RE = re.compile(r"`IV:(\d{4}-\d{2}-\d{2})\b[^`]*`")
 OK_RE = re.compile(r"`OK:(\d{4}-\d{2}-\d{2})\b[^`]*`")
 MATCH_RE = re.compile(r"(\d{1,3})\s*%")
+ISO_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+MARKER_SPAN_RE = re.compile(r"`[^`]*`")
 
 # The four answers this report counts, and where each can come from.
 ANSWERS = {
     "acknowledged": {"events": ("accuse_reception",), "markers": ()},
     "contacted": {"events": ("demande_action",), "markers": ("OK",)},
     "interview": {"events": ("entretien",), "markers": ("IV",)},
-    "refused": {"events": ("refus",), "markers": ()},
+    "refused": {"events": ("refus",), "markers": ("REJECTED",)},
 }
 
 NOT_IN_TRANCHE_1 = [
@@ -135,7 +140,38 @@ def gaps(dates, start, end):
     return [{"from": a.isoformat(), "to": b.isoformat(), "days": (b - a).days + 1} for a, b in out]
 
 
-def compute(rows, ev, start, end, today, recent_days=RECENT_DAYS):
+def propose(r, sheet=None):
+    """Candidate send dates for a `rejected` row without `SENT:`, each with its source. Never written here.
+
+    From the `Note` prose: every ISO date outside a backticked marker, before the refusal. From the
+    sheet: its `date_envoi`, which is written once and never rewritten (`events-sheet.md`)."""
+    out = []
+    prose = MARKER_SPAN_RE.sub(" ", r.get("note", "") or "")
+    for d in sorted(set(ISO_RE.findall(prose))):
+        if d < r["date"]:
+            out.append({"date": d, "from": "note prose"})
+    envoi = ((sheet or {}).get(r.get("id")) or "").strip()[:10]
+    if ISO_RE.fullmatch(envoi) and envoi <= r["date"]:
+        out.append({"date": envoi, "from": "sheet date_envoi"})
+    return out
+
+
+def load_candidatures(path):
+    """`{id: date_envoi}` from the `candidatures` tab exported as CSV; exit 4 unreadable, 5 not that tab."""
+    import csv
+    try:
+        with open(path, encoding="utf-8", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+    except (OSError, UnicodeDecodeError) as e:
+        print(f"error: {path}: {e}", file=sys.stderr)
+        raise SystemExit(4)
+    if not rows or not {"id", "date_envoi"} <= set(rows[0]):
+        print(f"error: {path}: not the `candidatures` tab (no `id` and `date_envoi` columns)", file=sys.stderr)
+        raise SystemExit(5)
+    return {x["id"]: x.get("date_envoi") or "" for x in rows}
+
+
+def compute(rows, ev, start, end, today, recent_days=RECENT_DAYS, sheet=None):
     """Everything the report says, as data. `ev` is `walk()`'s result or None (no source)."""
     window_end = min(end, today)
     by_id = {}
@@ -150,8 +186,17 @@ def compute(rows, ev, start, end, today, recent_days=RECENT_DAYS):
             if start <= sent <= end:
                 cohort.append((r, sent))
         elif r.get("kind") in ("rejected", "refusé", "refuse") and r.get("date"):
-            if day(r["date"]) >= start:
-                lost.append({"id": r.get("id"), "refused": r["date"]})
+            mark = r.get("sent_marker")
+            why = ("two different `SENT:` dates" if r.get("sent_marker_conflict") else
+                   "its `SENT:` date is after its refusal" if mark and mark > r["date"] else
+                   None if mark else "no `SENT:` marker")
+            if why is None:
+                sent = day(mark)
+                if start <= sent <= end:
+                    cohort.append((r, sent))
+            elif day(r["date"]) >= start:
+                lost.append({"id": r.get("id"), "refused": r["date"], "why": why,
+                             "proposals": propose(r, sheet)})
 
     recent_cut = today - dt.timedelta(days=recent_days)
     settled = [(r, s) for r, s in cohort if s <= recent_cut]
@@ -159,7 +204,8 @@ def compute(rows, ev, start, end, today, recent_days=RECENT_DAYS):
 
     def answers(r, sent):
         note = r.get("note", "") or ""
-        marks = {"IV": [day(m) for m in IV_RE.findall(note)], "OK": [day(m) for m in OK_RE.findall(note)]}
+        marks = {"IV": [day(m) for m in IV_RE.findall(note)], "OK": [day(m) for m in OK_RE.findall(note)],
+                 "REJECTED": ([day(r["date"])] if r.get("kind") in ("rejected", "refusé", "refuse") else [])}
         evs = by_id.get(r.get("id"), [])
         got = {}
         for name, src in ANSWERS.items():
@@ -167,7 +213,7 @@ def compute(rows, ev, start, end, today, recent_days=RECENT_DAYS):
             for mk in src["markers"]:
                 when += marks[mk]
             got[name] = min(when) if when else None
-        dated = [day(e["date_evenement"][:10]) for e in evs] + marks["IV"] + marks["OK"]
+        dated = [day(e["date_evenement"][:10]) for e in evs] + marks["IV"] + marks["OK"] + marks["REJECTED"]
         got["first"] = min(dated) if dated else None
         return got
 
@@ -197,8 +243,7 @@ def compute(rows, ev, start, end, today, recent_days=RECENT_DAYS):
     news = sum(1 for _r, _s, a in got if a["first"])
     out["no_news"] = rate(len(got) - news, len(got)) if (ev or got) else None
     out["delays"]["send_to_first_answer"] = median_days([(a["first"] - s).days for _r, s, a in got if a["first"]])
-    out["delays"]["send_to_refusal"] = (median_days([(a["refused"] - s).days for _r, s, a in got if a["refused"]])
-                                        if ev else None)
+    out["delays"]["send_to_refusal"] = median_days([(a["refused"] - s).days for _r, s, a in got if a["refused"]])
 
     for key, fn in (("site", lambda r: site_of(r.get("id"))), ("score", lambda r: band_of(r.get("match")))):
         split = {}
@@ -263,8 +308,13 @@ def text(out):
     if s["count"]:
         lines.append("")
         lines.append(f"! {s['count']} refused row(s) have lost their send date (refused on or after {w['from']}): "
-                     + ", ".join(x["id"] for x in s["rows"]))
+                     + ", ".join(f"{x['id']} ({x['why']})" for x in s["rows"]))
         lines.append("  not placed in the window, no date inferred. This limits: " + "; ".join(s["limits"]) + ".")
+        if out.get("propose_sent"):
+            lines.append("  Proposed `SENT:` dates — written only if the user says yes, never by this script:")
+            for x in s["rows"]:
+                p = "; ".join(f"{q['date']} ({q['from']})" for q in x["proposals"]) or "none found: ask the user"
+                lines.append(f"    {x['id']}: {p}")
     e = out.get("events")
     if e:
         lines.append("")
@@ -297,6 +347,9 @@ def main(argv=None):
     ap.add_argument("--events", help="the `evenements` tab as CSV; without it the mailbox measures are named, not counted")
     ap.add_argument("--recent-days", type=int, default=RECENT_DAYS,
                     help=f"applications younger than this are shown apart (default {RECENT_DAYS})")
+    ap.add_argument("--candidatures", help="the `candidatures` tab as CSV: its `date_envoi` is offered as a `SENT:` proposal")
+    ap.add_argument("--propose-sent", action="store_true",
+                    help="list a proposed `SENT:` date for each refused row without one (written by nobody here)")
     ap.add_argument("--today", help="YYYY-MM-DD, for testing")
     ap.add_argument("--format", choices=("text", "json"), default="text")
     a = ap.parse_args(argv)
@@ -312,7 +365,9 @@ def main(argv=None):
     for line in _ledger_table.skipped_lines(skipped):
         print(line, file=sys.stderr)
     ev = load_events(a.events) if a.events else None
-    out = compute(rows, ev, start, end, today, a.recent_days)
+    sheet = load_candidatures(a.candidatures) if a.candidatures else None
+    out = compute(rows, ev, start, end, today, a.recent_days, sheet)
+    out["propose_sent"] = bool(a.propose_sent)
     if a.format == "json":
         # DATA, read by a parent process: pure ASCII, so no console code page can break or garble it (#1166).
         print(json.dumps(out, ensure_ascii=True, indent=1))
