@@ -1147,7 +1147,10 @@ with `—`, and **tell the user you migrated their file.**
 Never use one for the other: a count of real applications is `applied` +
 `rejected`, and putting a sent application under `no-go` erases it from every
 such count. When the user later tells you an employer said no, move that row
-from `applied` to `rejected`.
+from `applied` to `rejected` **and, in the same write, copy its `applied` date
+into `Note` as `` `SENT:YYYY-MM-DD` ``** (the owner's Q98, 2026-12-24): the new
+status carries the refusal's date, and the marker is the only place the send
+date survives (`shared/pipeline-format.md`).
 
 `applied` requires a **confirmed** send: either 8.6 saw the confirmation, or the
 user says they sent it. Otherwise write `todo` with a `dossier generated <date>`

@@ -7,6 +7,7 @@ import _offline  # noqa: F401 — first: no test leaves the machine
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -72,7 +73,8 @@ class TheRatesCarryBothTerms(Run, unittest.TestCase):
         rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03"), row("jobup:z", "rejected 2026-11-20")], [])
         self.assertEqual(out["cohort"]["sent"], 1)
         self.assertEqual(out["send_date_lost"]["count"], 1)
-        self.assertEqual(out["send_date_lost"]["rows"], [{"id": "jobup:z", "refused": "2026-11-20"}])
+        self.assertEqual(out["send_date_lost"]["rows"], [{"id": "jobup:z", "refused": "2026-11-20",
+                                                           "why": "no `SENT:` marker", "proposals": []}])
         self.assertIn("the refusal rate", out["send_date_lost"]["limits"])
 
     def test_recent_applications_are_shown_apart_and_left_out_of_the_rates(self):
@@ -90,7 +92,8 @@ class WhatCannotBeCountedIsNamed(Run, unittest.TestCase):
         rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03")])
         self.assertEqual(rc, 0, err)
         self.assertIsNone(out["rates"]["acknowledged"])
-        self.assertIsNone(out["rates"]["refused"])
+        # A refusal recorded in the ledger is a source of its own (`rejected` + `SENT:`, Q98); the mailbox's is not.
+        self.assertEqual(out["rates"]["refused"], {"num": 0, "den": 1, "pct": 0.0, "from": ["REJECTED"]})
         self.assertEqual(out["rates"]["interview"]["den"], 1)     # IV: lives in the ledger
         self.assertTrue(any("no events file" in n for n in out["not_computable"]))
         self.assertTrue(any("sender column" in n for n in out["not_computable"]))
@@ -139,6 +142,96 @@ class WhatCannotBeCountedIsNamed(Run, unittest.TestCase):
     def test_prose_is_not_an_answer(self):
         rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03", "they called, IV 2026-11-20 maybe, OK 2026-11-21")])
         self.assertEqual(out["rates"]["interview"]["num"], 0)
+
+
+
+class ARefusedRowKeepsItsSendDateUnderSENT(Run, unittest.TestCase):
+    """The owner's Q98 (2026-12-24, #2804): whoever writes `rejected` keeps the `applied` date as `SENT:`."""
+
+    def test_a_marked_refusal_joins_the_cohort_by_its_send_date_and_counts_as_refused(self):
+        rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03"),
+                                   row("jobup:z", "rejected 2026-12-10", "`SENT:2026-11-05` relancé")], [])
+        self.assertEqual(rc, 0, err)
+        self.assertEqual((out["cohort"]["sent"], out["send_date_lost"]["count"]), (2, 0))
+        self.assertEqual(out["rates"]["refused"]["num"], 1)
+        self.assertEqual(out["delays"]["send_to_refusal"], {"n": 1, "median_days": 35})
+
+    def test_the_marker_is_read_first_the_status_date_is_the_refusals(self):
+        rc, out, err = self.stats([row("jobup:z", "rejected 2026-11-20", "`SENT:2026-10-28`")], [])
+        self.assertEqual((out["cohort"]["sent"], out["send_date_lost"]["count"]), (0, 0))   # sent in October
+
+    def test_a_marker_after_the_refusal_or_two_different_markers_give_no_date(self):
+        rc, out, err = self.stats([row("jobup:y", "rejected 2026-11-20", "`SENT:2026-11-25`"),
+                                   row("jobup:x", "rejected 2026-11-20", "`SENT:2026-11-02` `SENT:2026-11-04`"),
+                                   row("jobup:w", "rejected 2026-11-20", "`SENT:2026-11-02` `SENT: 2026-11-02`")], [])
+        why = {x["id"]: x["why"] for x in out["send_date_lost"]["rows"]}
+        self.assertEqual(why, {"jobup:y": "its `SENT:` date is after its refusal",
+                               "jobup:x": "two different `SENT:` dates"})
+        self.assertEqual(out["cohort"]["sent"], 1)
+
+    def test_a_backfill_is_proposed_from_prose_and_the_sheet_and_the_ledger_is_not_touched(self):
+        with tempfile.TemporaryDirectory() as d:
+            led, sheet = os.path.join(d, "job-pipeline.md"), os.path.join(d, "candidatures.csv")
+            body = HEAD + row("jobup:z", "rejected 2026-11-20", "envoyé 2026-10-30 `IV:2026-11-10 phone`") + \
+                row("jobup:q", "rejected 2026-11-21") + "\n## Log\n"
+            with open(led, "w", encoding="utf-8") as fh:
+                fh.write(body)
+            with open(sheet, "w", encoding="utf-8") as fh:
+                fh.write("id,entreprise,alias_entreprise,domaines_expediteurs,poste,canal,statut_ledger,date_envoi,"
+                         "date_statut,statut_pre\njobup:q,Acme,,,Dev,jobup,rejected,2026-11-01,2026-11-21,\n")
+            p = subprocess.run([sys.executable, SCRIPT, "--file", led, "--from", "2026-11-01", "--to", "2026-11-30",
+                                "--today", "2026-12-24", "--candidatures", sheet, "--propose-sent"],
+                               capture_output=True, text=True, env={**os.environ, "JOB_HUNT_HOME": d})
+            with open(led, encoding="utf-8") as fh:
+                after = fh.read()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(after, body)
+        self.assertIn("never by this script", p.stdout)
+        self.assertIn("jobup:z: 2026-10-30 (note prose)", p.stdout)        # the IV: date is not offered
+        self.assertNotIn("2026-11-10 (note prose)", p.stdout)
+        self.assertIn("jobup:q: 2026-11-01 (sheet date_envoi)", p.stdout)
+
+    def test_a_file_that_is_not_the_candidatures_tab_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = os.path.join(d, "x.csv")
+            with open(bad, "w", encoding="utf-8") as fh:
+                fh.write("a,b\n1,2\n")
+            rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03")], None, "--candidatures", bad)
+        self.assertEqual(rc, 5, err)
+
+
+class EveryWriterOfRejectedKeepsTheDate(unittest.TestCase):
+    """A `rejected` write that drops the send date is the defect Q98 closes: the format says it, and so does
+    every skill that tells the agent to move a row to `rejected`."""
+
+    def read(self, *parts):
+        with open(os.path.join(ROOT, *parts), encoding="utf-8") as fh:
+            return re.sub(r"\s+", " ", fh.read())
+
+    def test_the_ledger_format_documents_the_marker(self):
+        fmt = self.read("shared", "pipeline-format.md")
+        self.assertIn("`` `SENT:YYYY-MM-DD` ``", fmt)
+        self.assertIn("Never strip a `` `SENT:", fmt)
+
+    def test_each_skill_that_moves_a_row_to_rejected_says_to_write_sent(self):
+        writers = []
+        for name in sorted(os.listdir(os.path.join(ROOT, "skills"))):
+            path = os.path.join("skills", name, "SKILL.md")
+            if not os.path.exists(os.path.join(ROOT, path)):
+                continue
+            text = self.read(path)
+            for m in re.finditer(r"(move|moves|moving|mark|marks) (that|the|this) (row|line) from `applied` to `rejected`", text):
+                writers.append(path)
+                self.assertIn("`SENT:", text[m.start():m.start() + 600], path)
+        self.assertIn("skills/cover-letter/SKILL.md", writers)
+
+    def test_the_annotated_row_carries_the_marker_and_its_conflict(self):
+        sys.path.insert(0, os.path.join(ROOT, "skills", "job-report", "scripts"))
+        import _ledger_table
+        r = _ledger_table.annotate({"statut": "rejected 2026-11-20", "note": "`SENT:2026-11-02`"})
+        self.assertEqual((r["sent_marker"], r["sent_marker_conflict"]), ("2026-11-02", []))
+        r = _ledger_table.annotate({"statut": "rejected 2026-11-20", "note": "SENT:2026-11-02 in prose"})
+        self.assertIsNone(r["sent_marker"])
 
 
 if __name__ == "__main__":
