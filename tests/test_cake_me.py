@@ -160,6 +160,12 @@ class Records(unittest.TestCase):
         self.assertEqual((r["salary"], r["place"], r["places"]), (None, None, []))
         self.assertEqual(M.record(ad("b", salary={"min": "1000", "max": None, "currency": "TWD", "type": "per_month"}))["salary"]["min"],
                          "1000")
+        self.assertEqual(M.record(ad("c", salary={"min": None, "max": "90000", "currency": "TWD", "type": "per_month"}))["salary"]["max"],
+                         "90000")
+
+    def test_page_map_keys_are_read_in_page_order(self):
+        ids, _, _ = M.payload(page(1, ad("a"))[1].replace('{"1": ["cake:a"]}', '{"10": ["cake:z"], "9": ["cake:a"]}'))
+        self.assertEqual(ids, ["cake:a", "cake:z"])
 
     def test_a_missing_field_is_none(self):
         for bad in (ad(""), ad("a", company=""), ad("a", title=" "), ad("a", name=""), ad("a", country="")):
