@@ -2,7 +2,7 @@
 
 <!-- verified: 2026-09-20 -->
 
-<!-- hosts: aarhus.career.emply.com, aalborg.career.emply.com, toender.career.emply.com, via.career.emply.com, au.career.emply.com -->
+<!-- hosts: aarhus.career.emply.com, aalborg.career.emply.com, toender.career.emply.com, via.career.emply.com, au.career.emply.com, naalakkersuisut.career.emply.com -->
 <!-- host-forms: {tenant}.career.emply.com -->
 <!-- host-forms-basis: read — `emply.py:DOMAIN` with the tenant as its subdomain (`tenant_of`), one per run, every other host refused before the gate; the vendor's `emply.com` (refused the client on 13.09, 6 478 B) is not a board · 2026-09-20 -->
 <!-- script: emply.py -->
@@ -46,6 +46,12 @@ The adapter reads the page, takes the section with the largest `count`
 Referer, and advances `offset` by the vacancies received to the stated
 `count`, bounded by that count's last call; a call that repeats dies with
 6. Two seconds between requests are ours.
+
+## Greenland's government, `naalakkersuisut` (2026-12-23)
+
+Found during the GL coverage pass. The Greenland tax agency's vacancy page (`aka.gl/da/om_os/ledige-stillinger`, read 15:32:36Z) sends applicants to `naalakkersuisut.career.emply.com/da/apply/…`: Naalakkersuisut, the government, recruits for its ministries and agencies on Emply. The tenant's root (15:33:36Z) links no terms (`none-found`); the vendor's clause below applies as everywhere (Q63).
+
+`emply.py jobs --tenant naalakkersuisut --country-code GL`, 15:32:58–15:33:21Z, **exit 0: 61 read over 11 calls, the site states 61, 61 emitted for GL** — Nuuk 49, Qaqortoq 5, Sisimiut 3, and others. The contact's name and e-mail and the street are withheld and declared.
 
 ## What the adapter emits, and withholds
 

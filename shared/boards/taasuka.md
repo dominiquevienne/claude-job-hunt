@@ -5,6 +5,7 @@
 <!-- hosts: www.taasuka.gov.il, taasuka.gov.il -->
 <!-- script: none -->
 <!-- countries: IL -->
+<!-- terms-read: unreadable · https://www.taasuka.gov.il/ · 2026-12-19 -->
 <!-- content: indeterminate · **the browser is refused too**: in a tab (`navigate` only, 2026-12-08 ~15:3xZ) `/robots.txt` and `/` both render a bare «403 Forbidden», not a challenge page. The refusal is not aimed at our client alone; whether it is a geographic restriction is not established. No route; never worked around · 2026-12-08 -->
 <!-- content-2026-12-07: indeterminate · **`https://www.taasuka.gov.il/` 403 ×2 (134 B, md5 cf4bf23ae244 identical, `via: 1.1 google`), «403 Forbidden»; `/robots.txt` the same 403 — rules unread, `certain: False`. The country page had recorded the same refusal on 2026-09-02** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
