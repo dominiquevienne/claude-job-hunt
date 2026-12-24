@@ -232,6 +232,8 @@ class EveryWriterOfRejectedKeepsTheDate(unittest.TestCase):
         self.assertEqual((r["sent_marker"], r["sent_marker_conflict"]), ("2026-11-02", []))
         r = _ledger_table.annotate({"statut": "rejected 2026-11-20", "note": "SENT:2026-11-02 in prose"})
         self.assertIsNone(r["sent_marker"])
+        r = _ledger_table.annotate({"statut": "rejected 2026-11-20", "note": "`SENT:2026-11-02` `SENT:2026-11-04`"})
+        self.assertEqual((r["sent_marker"], r["sent_marker_conflict"]), (None, ["2026-11-02", "2026-11-04"]))
 
 
 if __name__ == "__main__":
