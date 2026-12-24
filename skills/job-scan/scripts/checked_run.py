@@ -130,6 +130,23 @@ def observed(returncode, stderr):
     return kw
 
 
+_NO_SUCH_COMMAND = re.compile(r"invalid choice: '([^']+)'")
+
+
+def wrong_command(args, stderr, contract):
+    """The line that names a sub-command the adapter does not have (#2872), or None.
+
+    `SKILL.md` once wrote every sweep as `<script>.py search …`; `ats.py` has no `search`, and
+    argparse's exit 2 was filed as our own defect with no word on why."""
+    m = _NO_SUCH_COMMAND.search(stderr or "")
+    if not (args and m and m.group(1) == args[0]):
+        return None
+    sweep = "`, `".join(sweeps(contract)) if contract else None
+    return (f"`{args[0]}` is not a command of this adapter"
+            + (f"; its sweep is `{sweep}` (its RUN_CONTRACT)" if sweep else "")
+            + ". The call was wrong, not the board: take the command from the card (#2872).")
+
+
 _DECODER = json.JSONDecoder()
 
 
@@ -384,6 +401,10 @@ def run(script, args, log=None, now=None, out=None, err=None):
         entry["crossed"] = over
         err.write(f"DISCLAIMER {adapter}: this run crossed {len(over)} written refusal(s) under the "
                   f"user's own key. The scan report must say so: `checked_run.py disclaimers`.\n")
+    wrong = wrong_command(args, stderr, contract) if child.returncode else None
+    if wrong:
+        entry["usage"] = wrong
+        err.write(f"USAGE {adapter}: {wrong}\n")
     if classe:
         exit_code = code(classe)
         _num, action, decider, kind = CLASSES[classe]
