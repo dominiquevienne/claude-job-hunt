@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """JobLab.by (`joblab.by`) — a Belarusian job board outside the HeadHunter network, read on the one list page its rules leave open: 30 rows against the figure the page states, **a declared sample that the rules, not we, bound**.
 
-  joblab.py list [--limit N]
+  joblab.py list [--host by|kg] [--limit N]
+
+TWO INSTANCES OF ONE PLATFORM (#2826, 2026-12-24): `joblab.kg` (Kyrgyzstan) has the same `robots.txt`
+layout, the same `/vacancy.php` and the same row markup as `joblab.by`, and its agreement is word for word
+the Belarusian one but for the country (read from the owner's PDF, Q93). `--host by` (the default, keys
+unchanged: `joblab:<id>`) or `--host kg` (`joblab-kg:<id>`, country KG). An unknown host is refused before
+any request.
 
 NOT THE HEADHUNTER NETWORK: the owner excluded the HeadHunter network on 14.09 by its
 hosts (`hh.md`: `rabota.by`, `hh.ru`…). This host is not among them and its pages name
@@ -40,15 +46,37 @@ from _decode import decode_body
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 
+INSTANCES = {
+    "by": {"host": "joblab.by", "country": "BY", "key": "joblab"},
+    "kg": {"host": "joblab.kg", "country": "KG", "key": "joblab-kg"},
+}
+INSTANCE = dict(INSTANCES["by"], code="by")   # rewired by --host before any request
 HOST = "joblab.by"
 BASE = "https://joblab.by"
 LIST = BASE + "/vacancy.php"
+
+
+def use_instance(host):
+    """`--host by|kg` or a hostname → HOST, BASE and LIST rewired; an unknown one is refused before any request."""
+    global INSTANCE, HOST, BASE, LIST
+    h = (host or "by").strip().lower()
+    for k, i in INSTANCES.items():
+        if h in (k, i["host"], "www." + i["host"]):
+            INSTANCE = dict(i, code=k)
+            HOST, BASE = i["host"], f"https://{i['host']}"
+            LIST = BASE + "/vacancy.php"
+            return INSTANCE
+    die(f"--host {host!r}: not an instance this adapter reads — "
+        + ", ".join(f"{k} ({i['host']})" for k, i in INSTANCES.items()))
 ROW = re.compile(r'<td class="brd"[^>]*>(.*?)</td>', re.S)
 TITLE = re.compile(r'<p class="prof"><a href="/vacancy/(\d+)"[^>]*>(.*?)</a>', re.S)
 PAY = re.compile(r'<p style="padding-bottom:6px;">(.*?)<span style="float:right;">(.*?)</span>', re.S)
 EMPLOYER = re.compile(r'<p class="org">(.*?)</p>', re.S)
 TERMS = re.compile(r'<p class="descr1"[^>]*>(.*?)</p>', re.S)
-DATE = re.compile(r'<font color="#[0-9A-Fa-f]{6}">(\d{1,2}) ([а-я]+) (\d{4})')
+# #2826, joblab.kg 2026-12-24 10:56:00Z: a row posted TODAY wraps its date in `<font color="#009900">`; an
+# older row prints it bare — `<div class="small" style="float:right; padding-top:8px;">23 декабря 2026, 15:04`.
+# The first pattern read only the first form: 7 dates on 30 rows. Both forms, inside the row's `div.small`.
+DATE = re.compile(r'<div class="small"[^>]*>\s*(?:<font color="#[0-9A-Fa-f]{6}">)?\s*(\d{1,2}) ([а-я]+) (\d{4})')
 STATED = re.compile(r"(\d[\d\s\xa0]*)\s*ваканси[яий]")
 MONTHS = {m: i for i, m in enumerate(("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа",
                                        "сентября", "октября", "ноября", "декабря"), 1)}
@@ -109,7 +137,8 @@ def rows(body):
         if d and d.group(2) in MONTHS:
             posted = f"{d.group(3)}-{MONTHS[d.group(2)]:02d}-{int(d.group(1)):02d}"
         out.append({
-            "source": "joblab", "country": "BY", "ledger_id": f"joblab:{t.group(1)}", "id": t.group(1),
+            "source": INSTANCE["key"], "country": INSTANCE["country"], "ledger_id": f"{INSTANCE['key']}:{t.group(1)}",
+            "id": t.group(1),
             "url": f"{BASE}/vacancy/{t.group(1)}",
             "title": text(t.group(2)),
             "pay": text(p.group(1)) if p else None,
@@ -144,12 +173,14 @@ def cmd_list(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="JobLab.by (Belarus, not the HeadHunter network) — the one list page its rules leave open, a declared sample; no advert page, no description.")
+    p = argparse.ArgumentParser(description="JobLab.by (Belarus) and JobLab.kg (Kyrgyzstan), not the HeadHunter network — the one list page its rules leave open, a declared sample; no advert page, no description.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("list", help="the newest 30 rows")
+    s_.add_argument("--host", help="by (default) · kg — the instance, or its hostname")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_list)
     a = p.parse_args()
+    use_instance(a.host)
     a.fn(a)
 
 

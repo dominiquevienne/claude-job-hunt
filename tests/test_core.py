@@ -13279,6 +13279,55 @@ class JobLabReadsTheOneListPageItsRulesLeaveOpenAndNeverEmitsTheDescription(unit
             self._run(mod, "<title>403</title>")
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+    def test_the_kyrgyz_instance_reads_its_own_host_and_keys_and_belarus_is_unchanged(self):
+        # #2826, 2026-12-24: joblab.kg is the same platform; its own host, country and ledger key
+        mod = self._mod()
+        self.assertEqual((mod.INSTANCE["code"], mod.LIST), ("by", "https://joblab.by/vacancy.php"))
+        for name in ("kg", "joblab.kg", "www.joblab.kg", "KG"):
+            self.assertEqual(mod.use_instance(name)["host"], "joblab.kg", name)
+        body = self._row(7, "Бухгалтер", "Бишкек", "ОсОО Альфа").replace("руб.", "сом")
+        asked, recs, out, err = self._run(mod, body)
+        self.assertEqual(asked, ["https://joblab.kg/vacancy.php"])
+        self.assertEqual((recs[0]["ledger_id"], recs[0]["country"], recs[0]["source"], recs[0]["url"]),
+                         ("joblab-kg:7", "KG", "joblab-kg", "https://joblab.kg/vacancy/7"))
+        self.assertEqual((recs[0]["place"], recs[0]["pay"]), ("Бишкек", "от 1 600 сом"))
+        mod.use_instance(None)
+        asked, recs, _, _ = self._run(mod, self._row(7, "Кассир", "Минск", "ИП"))
+        self.assertEqual((asked, recs[0]["ledger_id"], recs[0]["country"], recs[0]["url"]),
+                         (["https://joblab.by/vacancy.php"], "joblab:7", "BY", "https://joblab.by/vacancy/7"))
+
+    # VERBATIM from joblab.kg/vacancy.php, 2026-12-24 10:56:00Z: a row posted today, and an older one
+    TODAY = '<div class="small" style="float:right; padding-top:8px;"><font color="#009900">24 декабря 2026, 09:34</font></div>'
+    OLDER = '<div class="small" style="float:right; padding-top:8px;">23 декабря 2026, 15:04</div>'
+
+    def test_an_older_row_prints_its_date_bare_and_is_read_too(self):
+        mod = self._mod()
+        mod.use_instance("kg")
+        base = self._row(1, "Кассир", "Ош", "ОсОО")
+        old = base.replace('<div class="small"><font color="#009900">8 декабря 2026, 17:36</font></div>', self.OLDER)
+        new = self._row(2, "Повар", "Бишкек", "ИП").replace(
+            '<div class="small"><font color="#009900">8 декабря 2026, 17:36</font></div>', self.TODAY)
+        self.assertNotEqual(old, base)
+        _, recs, _, _ = self._run(mod, new + old)
+        self.assertEqual([r["posted"] for r in recs], ["2026-12-24", "2026-12-23"])
+        for r in recs:
+            for k in mod.RUN_CONTRACT["fields"]:
+                self.assertTrue(r[k], k)
+
+    def test_a_date_outside_the_rows_small_block_is_not_taken(self):
+        mod = self._mod()
+        row = self._row(3, "Кассир", "Ош", "ОсОО").replace(
+            '<div class="small"><font color="#009900">8 декабря 2026, 17:36</font></div>', "<p>23 декабря 2026</p>")
+        _, recs, _, _ = self._run(mod, row)
+        self.assertIsNone(recs[0]["posted"])
+
+    def test_an_unknown_instance_is_refused_before_any_request(self):
+        mod = self._mod()
+        for name in ("joblab.kz", "kz", "notjoblab.kg", "joblab.kg.example"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                mod.use_instance(name)
+            self.assertEqual(cm.exception.code, mod.EXIT_BROKEN, name)
+
 
 class AnofmReadsEveryOfferAgainstTheTotalItsApiReturns(unittest.TestCase):
     """**`anofm.py`, 2026-12-08 (#1785).** Romania's public employment service: the JSON its own page
