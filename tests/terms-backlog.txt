@@ -5,7 +5,6 @@ computrabajo.md
 hh.md
 iraq-hosts.md
 ish-mehnat-uz.md
-jobmada.md
 jobwebrwanda.md
 jumush-kg.md
 karirhub.md
@@ -18,15 +17,9 @@ philjobnet.md
 raadsojobs.md
 sajjil.md
 smartjob-th.md
-svgjobsonline.md
-taasuka.md
 topcv.md
 townwork.md
-trabalhabrasil.md
-tuempleo-gt.md
-viatrabajo-uy.md
 vieclam-gov-vn.md
 werkzoeken.md
 worknet-ge.md
 worknet-kr.md
-yep-gm.md
