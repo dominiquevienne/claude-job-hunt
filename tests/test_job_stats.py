@@ -137,7 +137,7 @@ class WhatCannotBeCountedIsNamed(Run, unittest.TestCase):
         self.assertIn("no date inferred", p.stdout)
 
     def test_prose_is_not_an_answer(self):
-        rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03", "they called, IV next week")])
+        rc, out, err = self.stats([row("jobup:a", "applied 2026-11-03", "they called, IV 2026-11-20 maybe, OK 2026-11-21")])
         self.assertEqual(out["rates"]["interview"]["num"], 0)
 
 
