@@ -78,6 +78,7 @@ from _decode import decode_body  # noqa: E402
 from _failure_report import write as write_report  # noqa: E402
 import _refusal  # noqa: E402
 from _refusal import CROSSED, EXIT_REFUSED, STOPPED  # noqa: E402
+from _withdrawn import LINE as WITHDRAWN  # noqa: E402
 from _gated import PARTIAL  # noqa: E402
 from _robots import CROSSED_MARK  # noqa: E402
 from _cache_age import read_fresh_route, read_page_ages  # noqa: E402
@@ -284,6 +285,13 @@ def crossed(stderr):
     return out
 
 
+def withdrawn_line(returncode, stderr):
+    """The sentence of an owner's withdrawal that kept the adapter from running, or None (`_withdrawn.py`, Q96)."""
+    if returncode != EXIT_UNVERIFIED:
+        return None
+    return next((x.strip() for x in (stderr or "").splitlines() if WITHDRAWN in x), None)
+
+
 def stopped(returncode, stderr):
     """The sentence of a written refusal that kept the adapter from running, or None (`_refusal.py`)."""
     if returncode != EXIT_REFUSED:
@@ -312,6 +320,15 @@ def stopped_block(rows):
     return "\n".join(["**Boards you enabled that were NOT read: their publisher refuses automated access in writing.** "
                       "They found nothing because nothing was asked. Whether they are read is your decision; "
                       "each line gives what to write."]
+                     + [f"- **{adapter}**, run of {at}: {line}" for adapter, line, at in rows])
+
+
+def withdrawn_block(rows):
+    """The boards the user enabled that the owner has withdrawn (Q96), or nothing."""
+    if not rows:
+        return ""
+    return "\n".join(["**Boards you enabled that the owner has WITHDRAWN: they are no longer offered, and no "
+                      "setting reopens them.** They found nothing because nothing was asked."]
                      + [f"- **{adapter}**, run of {at}: {line}" for adapter, line, at in rows])
 
 
@@ -388,6 +405,9 @@ def run(script, args, log=None, now=None, out=None, err=None):
              "verified": verified,
              "unverified": child.returncode == EXIT_UNVERIFIED}
     kept_out = stopped(child.returncode, stderr)
+    gone = withdrawn_line(child.returncode, stderr)
+    if gone:
+        classe, entry["class"], entry["unverified"], entry["withdrawn"] = None, None, True, [gone]
     if kept_out:
         classe, entry["class"], entry["unverified"], entry["stopped"] = None, None, True, [kept_out]
     cut = partial(stderr)
@@ -423,6 +443,10 @@ def run(script, args, log=None, now=None, out=None, err=None):
         err.write(f"CONTRACT {adapter}: {classe} (exit {exit_code}; the adapter exited "
                   f"{child.returncode}, {count} record(s)) — {action}. Decides: {decider}. "
                   f"Issue: {kind}. A class is a hypothesis, not a verdict.\n")
+    elif gone:
+        exit_code = EXIT_UNVERIFIED
+        err.write(f"CONTRACT {adapter}: withdrawn (exit 9) — the owner withdrew this board: no request, no zero, "
+                  f"no defect, and no key reopens it. The scan report must say so: `checked_run.py disclaimers`.\n")
     elif kept_out:
         exit_code = EXIT_UNVERIFIED
         err.write(f"CONTRACT {adapter}: off (exit 9) — the publisher refuses in writing and the user has not acknowledged it: "
@@ -708,6 +732,9 @@ def main(argv=None):
         off = stopped_block(disclaimers(log, a.since, "stopped"))
         if off:
             print("\n" + off)
+        gone = withdrawn_block(disclaimers(log, a.since, "withdrawn"))
+        if gone:
+            print("\n" + gone)
         cut = partial_block(disclaimers(log, a.since, "partial"))
         if cut:
             print("\n" + cut)

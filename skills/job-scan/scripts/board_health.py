@@ -82,7 +82,9 @@ def failures(runs):
         s = state.setdefault(a, {"adapter": a, "open": False, "first": None, "streak": 0,
                                  "all_time": 0, "relapses": 0, "last_held": None,
                                  "classes": [], "last": None, "site": None, "ever_held": False})
-        if e.get("verified"):
+        if e.get("withdrawn"):     # #2273, Q96: the owner's withdrawal ends an episode; it is not a failure
+            s.update(open=False, first=None, streak=0, classes=[])
+        elif e.get("verified"):
             s.update(open=False, first=None, streak=0, classes=[], last_held=e["at"], ever_held=True)
         elif e.get("class"):
             if not s["open"] and s["ever_held"]:
@@ -96,6 +98,15 @@ def failures(runs):
             if e["class"] not in s["classes"]:
                 s["classes"].append(e["class"])
     return {a: s for a, s in state.items() if s["open"]}
+
+
+def withdrawn(runs):
+    """`{adapter: (line, at)}` for every adapter whose LAST run met the owner's withdrawal (Q96)."""
+    last = {}
+    for e in runs:
+        if e.get("adapter"):
+            last[e["adapter"]] = e
+    return {a: ((e.get("withdrawn") or [""])[0], e["at"]) for a, e in sorted(last.items()) if e.get("withdrawn")}
 
 
 def answer_for(answers, adapter, since):
@@ -140,7 +151,7 @@ def _line(it):
     return "".join(parts) + "\n"
 
 
-def render(transient, others, delayed, today):
+def render(transient, others, delayed, today, gone=None):
     out = [f"# Relevé des pannes de boards — {today.isoformat()}\n\n",
            "Calculé par `board_health.py report` sur `runs.jsonl` et `answers.jsonl` ; "
            "à lire tel quel, jamais à recomposer (#1398).\n\n",
@@ -150,6 +161,9 @@ def render(transient, others, delayed, today):
     out += [_line(i) for i in others] or ["Aucune.\n"]
     out += [f"\n## Sous délai du propriétaire, hors relevé jusqu'à l'échéance ({len(delayed)})\n\n"]
     out += [f"- {i['adapter']} jusqu'au {i['answer']['until']}\n" for i in delayed] or ["Aucune.\n"]
+    if gone:
+        out += [f"\n## Retirés par le propriétaire (Q96) — ni panne ni relevé ({len(gone)})\n\n"]
+        out += [f"- **{a}** — withdrawn (Q96), dernier passage {at[:10]} : {line}\n" for a, (line, at) in gone.items()]
     return "".join(out)
 
 
@@ -194,8 +208,8 @@ def main(argv=None):
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(json.dumps(rec, ensure_ascii=False))
         return 0
-    text = render(*build(_read(os.path.join(health, "runs.jsonl")),
-                         _read(os.path.join(health, "answers.jsonl")), today), today)
+    runs = _read(os.path.join(health, "runs.jsonl"))
+    text = render(*build(runs, _read(os.path.join(health, "answers.jsonl")), today), today, withdrawn(runs))
     os.makedirs(health, exist_ok=True)
     path = os.path.join(health, f"report-{today.isoformat()}.md")
     with open(path, "w", encoding="utf-8") as fh:
