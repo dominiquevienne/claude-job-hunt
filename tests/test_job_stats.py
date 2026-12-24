@@ -235,6 +235,29 @@ class EveryWriterOfRejectedKeepsTheDate(unittest.TestCase):
         r = _ledger_table.annotate({"statut": "rejected 2026-11-20", "note": "`SENT:2026-11-02` `SENT:2026-11-04`"})
         self.assertEqual((r["sent_marker"], r["sent_marker_conflict"]), (None, ["2026-11-02", "2026-11-04"]))
 
+class AWindowsConsoleDoesNotBreakIt(unittest.TestCase):
+    """Windows CI, 2026-12-24 (#2881): under cp1252 the report's «→» raised UnicodeEncodeError and exited 1."""
+
+    def run_under(self, *extra):
+        with tempfile.TemporaryDirectory() as d:
+            led = os.path.join(d, "l.md")
+            with open(led, "w", encoding="utf-8") as fh:
+                fh.write(HEAD + row("jobup:a", "applied 2026-11-03") + row("jobup:z", "rejected 2026-11-20"))
+            return subprocess.run([sys.executable, SCRIPT, "--file", led, "--from", "2026-11-01", "--to", "2026-11-30",
+                                   "--today", "2026-12-24", *extra], capture_output=True,
+                                  env={**os.environ, "JOB_HUNT_HOME": d, "PYTHONIOENCODING": "cp1252"})
+
+    def test_the_json_is_ascii_and_parses_whatever_the_code_page(self):
+        p = self.run_under("--format", "json")
+        self.assertEqual(p.returncode, 0, p.stderr.decode("cp1252", "replace"))
+        self.assertTrue(all(b < 128 for b in p.stdout))
+        self.assertIn("send \u2192 refusal delay", json.loads(p.stdout.decode("ascii"))["send_date_lost"]["limits"][2])
+
+    def test_the_text_report_degrades_instead_of_crashing(self):
+        p = self.run_under()
+        self.assertEqual(p.returncode, 0, p.stderr.decode("cp1252", "replace"))
+        self.assertIn(b"have lost their send date", p.stdout)
+        self.assertIn(b"send ? refusal", p.stdout)
 
 if __name__ == "__main__":
     unittest.main()
