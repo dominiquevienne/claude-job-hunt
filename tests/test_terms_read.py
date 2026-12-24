@@ -12,6 +12,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "skills", "job-scan", "scripts"))
 import _cards  # noqa: E402
+import _withdrawn  # noqa: E402
 
 BOARDS = os.path.join(ROOT, "shared", "boards")
 BACKLOG = os.path.join(ROOT, "tests", "terms-backlog.txt")
@@ -34,6 +35,14 @@ def not_owed(text):
     if _cards.card_script(text):
         return False
     return "sort du faisable" in d.get("route", "") or d.get("content", "").startswith("out-of-domain")
+
+
+SCRIPTS = os.path.join(ROOT, "skills", "job-scan", "scripts")
+
+
+def withdrawn_in(script):
+    """The `WITHDRAWN` literal of `script` (`_withdrawn.py`, Q96), or None."""
+    return _withdrawn.declared_in(os.path.join(SCRIPTS, script))
 
 
 def complaint(name, text, excused):
@@ -60,6 +69,11 @@ def complaint(name, text, excused):
     vendor = VENDOR.fullmatch(d.get("terms-scope", ""))
     if m.group(1) == "forbids-automation" and d.get("terms-scope") is not None and not vendor:
         return f"{name}: `terms-scope:` is not `vendor · Q63 · YYYY-MM-DD`: {d['terms-scope'][:60]!r}"
+    owner = OWNER_UNREAD.get(name)
+    if (_cards.card_script(text) and m.group(1) == "unreadable" and d.get("route", "").startswith("none")
+            and not (owner and owner.fullmatch(d.get("terms-scope", ""))) and not withdrawn_in(_cards.card_script(text))):
+        return (f"{name}: its terms were never read and its script stays behind `route: none`. Declare `WITHDRAWN` in "
+                f"{_cards.card_script(text)} (_withdrawn.py, the owner's Q96), or read the terms.")
     if _cards.card_script(text) and not d.get("route", "").startswith("none"):
         if m.group(1) == "forbids-automation" and "terms" not in d and not vendor:
             return f"{name}: its terms forbid automated access and it ships a script. Withdraw it; only the owner opens it (`terms:`)."
@@ -157,6 +171,11 @@ class ACardSaysWhetherTheTermsWereRead(unittest.TestCase):
         self.assertIsNone(complaint("a.md", card("competing-use · https://a.example/terms · 2026-12-10"), set()))
         self.assertIsNone(complaint("a.md", card(forbids, more="<!-- terms: forbids-automation · clause 4 · 2026-12-10 -->\n"), set()))
         self.assertIsNone(complaint("a.md", card(forbids, more="<!-- route: none · non faisable · 2026-12-10 -->\n"), set()))
+        # Q96 (owner, 2026-12-24): `route: none` no longer hides a script over unread terms; only a WITHDRAWN script does.
+        off = "<!-- route: none · withdrawn until its terms are read — owner, Q96, 2026-12-24 · 2026-12-24 -->\n"
+        self.assertIn("Declare `WITHDRAWN`", complaint("a.md", card(unread, more=off), set()))
+        self.assertIsNone(complaint("mabumbe.md", card(unread, script="mabumbe.py", more=off), set()))
+        self.assertIn("Declare `WITHDRAWN`", complaint("a.md", card(unread, script="jobup.py", more=off), set()))
 
 
 if __name__ == "__main__":

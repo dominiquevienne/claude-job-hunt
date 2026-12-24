@@ -98,6 +98,14 @@ SHAPES = (
 # reader knows the redirect was expected rather than incidental.
 REDIRECTORS = ("contactrh.com", "career012.successfactors.eu")
 
+# **SuccessFactors' CLASSIC format, #2761.** `career0NN.successfactors.eu|.com` is a host SHARED
+# by every customer of one data centre; the customer is the `company=` parameter
+# (`/career?career_ns=job_listing&company=banquepict&career_job_req_id=125604`, a Banque Pictet ad,
+# 22.12.2026). Read as a per-tenant host it made the SHARED host a tenant, and `scan` offered it
+# (`tenant-missing`, `offer: true`). And no route reads it: `career012.successfactors.eu/robots.txt`,
+# read 2026-12-23 11:33:50Z, is `User-agent: *` / `Disallow: /` / `Disallow: /*company` / `Allow: /login`.
+SHARED_SF = re.compile(r"^career\d+\.successfactors\.(?:eu|com)$")
+
 
 def die(msg, code=2):
     print(f"ERROR: {msg}", file=sys.stderr)
@@ -174,6 +182,18 @@ def identify(url):
             tenant = host[: -len(suffix)] if host.endswith(suffix) else None
         else:
             tenant = host
+        if board == "successfactors" and SHARED_SF.match(host):
+            company = (urllib.parse.parse_qs(p.query).get("company") or [None])[0]
+            return {"provider": board, "tenant": None, "host": host, "company": company,
+                    "redirector": host.endswith(REDIRECTORS),
+                    "tenant_unresolved": (
+                        f"{host} is SuccessFactors' CLASSIC format, a host shared by a whole data centre: "
+                        f"it is nobody's tenant. "
+                        + (f"The customer is company={company!r}. " if company else "The URL names no company=. ")
+                        + "career012.successfactors.eu's rules refuse /*company to every agent (read "
+                        "2026-12-23; other data centres not read), and no route of successfactors.py reads "
+                        "this format. Only the employer's own career site (RMK, e.g. "
+                        "jobs.<employer>) can be a tenant, and only if it was seen on a real ad (#2761).")}
         return {"provider": board, "tenant": tenant, "host": host,
                 "redirector": host.endswith(REDIRECTORS)}
     return {"provider": None, "tenant": None, "host": host,
