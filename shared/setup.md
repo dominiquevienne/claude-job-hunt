@@ -1460,8 +1460,10 @@ address and its date are on the card):
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
 | `opensooq.md` | § 1.6 and § 6.1 (15): robots, spiders, scraping |
+| `michraziya.md` | § 6 |
 | `qsamruk.md` | § 5.3.1 |
 | `careerist.md` | § 9.7 |
+| `raberu.md` | § 4.2.2 |
 | `afriqueemplois-sn.md` | § 4.2 «Usages interdits» |
 | `seek-au.md` | § 7 d: robots, scraping |
 | `seek-nz.md` | § 7 d: robots, scraping |
@@ -1478,6 +1480,7 @@ address and its date are on the card):
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
 | `eswatinijobs.md` | use of the site: scrape, crawl, harvest, automated means |
+| `tribuna-habana.md` | privacy policy, «Uso»: automated means, scripts, web crawlers |
 | `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |
