@@ -72982,6 +72982,9 @@ class HaysSpainIsTheSameRouteWithItsLocaleAndItsAdvertPathSwapped(unittest.TestC
         for name in ("es", "www.hays.es", "hays.es"):
             self.assertEqual(mod.use_board(name)["key"], "hays-es", name)
         self.assertEqual(mod.BOARD["host"], "www.hays.es")      # the terms and config key stay the board's (#2309)
+        # www.hays.com carries every Hays country: an advert of another locale is not a Spanish one
+        self.assertIsNone(mod.slug_tail("https://www.hays.com/pt-PT/detalles-vacante/kam-lisboa_1"))
+        self.assertEqual(mod.slug_tail("https://www.hays.com/es-ES/detalles-vacante/kam-madrid_1"), "kam-madrid")
 
     def test_the_stray_dash_before_the_scheme_is_skipped(self):
         mod = self._mod()
