@@ -1472,6 +1472,7 @@ address and its date are on the card):
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
+| `dirba-lt.md` | use of the Portal by automated means (scraping, bots) |
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
 | `jobreef.md` | access by automated means, robots, scrapers |
