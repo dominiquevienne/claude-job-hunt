@@ -6,7 +6,7 @@
 <!-- script: jobmajestic.py -->
 <!-- countries: MY -->
 <!-- terms-read: no-clause · https://www.jobmajestic.com/en/terms-of-use · 2026-12-24 -->
-<!-- content: measured · **2026-12-24: `/en/job-vacancy` (200, 11:05:26Z) and `/en/job-vacancy/2` (200, 11:07:10Z), 10 distinct cards each, none shared. On page 1, 7 of the 10 are external (syndicated), on page 2 all 10; each page's pager names the next. No total is stated** · 2026-12-24 -->
+<!-- content: measured · **2026-12-24: `/en/job-vacancy` (200, 11:05:26Z) and `/en/job-vacancy/2` (200, 11:07:10Z), 10 distinct cards each, none shared. On page 1, 7 of the 10 are external (syndicated), on page 2 all 10; each page's pager names the next. No total is stated. Live run 11:18:28Z (`--pages 3`): 30 read, 27 external, contract filled on 30/30** · 2026-12-24 -->
 <!-- witness: none — the board states no count; a run says how many pages it read and why it stopped · 2026-12-24 -->
 
 **What it is:** a Malaysian job board, in English, Chinese and Malay. It was attested by the Manatal guide «15 Best Job Posting Sites in Malaysia» (2026-12-23, #2854). Beside its own adverts, **the list carries adverts it syndicates**: `data-is-external="true"`, with a logo linking Hiredly with a utm, read 2026-12-24.
@@ -30,7 +30,7 @@
 
 «Terms Of Use», undated. **No clause on robots, spiders, scraping, crawling, automated access or AI use by others.** The «AI-powered matching» section is about the site's own engine. The **Use License** is the stock template: «Permission is granted to temporarily download one copy of the materials … for personal, non-commercial transitory viewing only». It also says you may not «Modify or copy the materials», use them «for any commercial purpose, or for any public display», or «"mirror" the materials on any other server». A candidate's own search, for their own use, is personal and non-commercial (Q85). The adapter never republishes or mirrors. So `no-clause`, **on by default**.
 
-**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-24, 11:04:56–11:07:10Z: the rules, the root, `/en/job-vacancy`, the pager's script and `/en/job-vacancy/2`. **The script has not been run against the site yet.**
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-24, 11:04:56–11:07:10Z: the rules, the root, `/en/job-vacancy`, the pager's script and `/en/job-vacancy/2`. **Run once against the site: `jobmajestic.py list --pages 3`, 2026-12-24 11:18:28–11:18:36Z, exit 0 — 30 jobs on 3 pages (27 external, marked), title, address, employer, place and salary on 30/30, no street kept; stopped by `--pages 3` while the pager named page 4.**
 
 **Ticket:** #2854.
 
