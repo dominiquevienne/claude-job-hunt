@@ -1481,6 +1481,7 @@ address and its date are on the card):
 | `skelbiu-lt.md` | § 8.2.3: automated means, bots, scraping (§ 8.2.2 names AI) |
 | `workwork-lt.md` | user representations, (3): bot, script or otherwise |
 | `colegios-es.md` | Propiedad intelectual e industrial: extraction by manual or automated means |
+| `wanted.md` | 제19조 7: macro, bot, spider or scraper |
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
 | `jobreef.md` | access by automated means, robots, scrapers |
