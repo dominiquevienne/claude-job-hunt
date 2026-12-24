@@ -112,6 +112,41 @@ class TheCards(unittest.TestCase):
         self.assertEqual(M.cards(more)[0]["more_places"], 0)
 
 
+class Survivors(unittest.TestCase):
+
+    def _second(self):
+        ts = list(M.TITLE.finditer(PAGE))
+        return ts[0].end(), ts[1].start(), M.cards(PAGE)[1]
+
+    def test_a_card_without_its_employer_does_not_borrow_the_previous_one(self):
+        lo, hi, second = self._second()
+        body = PAGE[:lo] + M.EMPLOYER.sub("", PAGE[lo:hi]) + PAGE[hi:]
+        self.assertNotEqual(body, PAGE)
+        self.assertIsNone(M.cards(body)[1]["employer"])
+
+    def test_a_stray_employer_link_before_a_card_does_not_win(self):
+        lo, hi, second = self._second()
+        stray = '<a class="x" href="https://www.lakodoposla.com/poslodavci/1">Stray</a>'
+        body = PAGE[:lo] + stray + PAGE[lo:]
+        self.assertEqual(M.cards(body)[1]["employer"], second["employer"])
+
+    def test_other_icons_are_not_the_place_or_the_dates(self):
+        star = '<img alt="star.svg"><span>Istaknuto <strong>+9</strong></span><img alt="star.svg"><span>01.01.2020 - 02.01.2020</span>'
+        i = PAGE.index('<img alt="location.svg">')
+        row = M.cards(PAGE[:i] + star + PAGE[i:])[0]
+        self.assertEqual((row["city"], row["more_places"], row["posted_at"]), ("Gornji Milanovac", 0, "2026-12-24"))
+
+    def test_more_places_needs_its_plus(self):
+        self.assertEqual(M.cards(PAGE.replace("<strong></strong>", "<strong>x5</strong>", 1))[0]["more_places"], 0)
+        self.assertEqual(M.cards(PAGE.replace("<strong></strong>", "<strong>+5</strong>", 1))[0]["more_places"], 5)
+
+    def test_a_pager_naming_only_page_one_refuses_nothing(self):
+        body = re.sub(r'href="https://www\.lakodoposla\.com/oglasi\?page=([2-9])"', 'href="#"', PAGE)
+        self.assertIn("oglasi?page=1", body)
+        _, _, err = run([one(self, body)])
+        self.assertNotIn("refused", err)
+
+
 class Broken(unittest.TestCase):
 
     def test_a_card_without_employer_place_or_date_does_not_count(self):
