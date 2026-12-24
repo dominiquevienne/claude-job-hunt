@@ -29,7 +29,7 @@ are statistical:
 «Job Seekers Registered» is a counter in its «employment» section. Occurrences of `vacanc`,
 `شاغر`, `apply`, `deadline`: **0**. The shell links nothing; the declared sitemap lists nothing.
 
-**The Ministry's adverts are on Sajjil** (`sajjil.md`, `sajjil.py`, #1790).
+**The Ministry's adverts are on Sajjil** (`sajjil.md`, `sajjil.py`, #1790), *withdrawn since 2026-12-24 (owner, Q96): its terms could not be read*.
 
 Whether this host leaves the feasible denominator (`route: none`) was the owner's decision, per
 object (§2 sexies). He gave it on 2026-12-10 (below).

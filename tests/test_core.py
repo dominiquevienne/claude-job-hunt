@@ -35616,6 +35616,9 @@ class ABoardWhoseHostChallengesTheClientOnEveryPathAndWhoseTabServesAWordPressRE
         spec = importlib.util.spec_from_file_location("_mabumbe", os.path.join(SCRIPTS, "mabumbe.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        # #2273, Q96: mabumbe is WITHDRAWN and its main() stops first (tests/test_withdrawn.py proves it).
+        # The code stays for the day its terms are read, so it stays under test: these tests step past the stop.
+        mod._withdrawn = types.SimpleNamespace(stop=lambda w: None)
         return mod
 
     @staticmethod
