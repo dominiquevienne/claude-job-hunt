@@ -431,6 +431,11 @@ full list is in `shared/pipeline-format.md`):
   and this step used to read none of them — see below.
 - **Anything the company index from step 0 matches to an existing row for a
   comparable role** — see below.
+- **Except a duplicate of a post already `applied` or `rejected` through ANOTHER
+  recipient (#2781).** It is not dropped in silence: run `ledger.py prior` on every
+  linked id and propose it as its `advice` says, with the recipients, send dates and
+  answers — the rule and its table are in `shared/pipeline-format.md`, *A duplicate of
+  a post already applied to*.
 
 ### Cross-board duplicates: read `duplicate_of` first
 
