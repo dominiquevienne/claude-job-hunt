@@ -133,6 +133,12 @@ class Cards(unittest.TestCase):
         (_, r), = M.cards(page(card("9", where=None))[1])
         self.assertEqual((r["place"], r["experience"]), (None, None))
 
+    def test_an_empty_name_attribute_falls_back_to_the_visible_text(self):
+        b = page(card("5"))[1].replace('data-position-name="백엔드 개발자"', 'data-position-name=""').replace(
+            'data-company-name="원티드랩"', 'data-company-name=""')
+        (_, r), = M.cards(b)
+        self.assertEqual((r["title"], r["employer"]), ("백엔드 개발자", "원티드랩"))
+
     def test_an_id_that_disagrees_with_its_address_is_not_read(self):
         (i, r), = M.cards(page(card("1", href="2"))[1])
         self.assertEqual((i, r), ("2", None))
