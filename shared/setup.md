@@ -1461,9 +1461,11 @@ address and its date are on the card):
 | `afriqueemplois.md` | § 4.2: automated systems |
 | `opensooq.md` | § 1.6 and § 6.1 (15): robots, spiders, scraping |
 | `michraziya.md` | § 6 |
+| `praca-by.md` | § 7.7 |
 | `qsamruk.md` | § 5.3.1 |
 | `careerist.md` | § 9.7 |
 | `raberu.md` | § 4.2.2 |
+| `busy-az.md` | (b): automated collection of vacancies (bots, scraping) |
 | `afriqueemplois-sn.md` | § 4.2 «Usages interdits» |
 | `seek-au.md` | § 7 d: robots, scraping |
 | `seek-nz.md` | § 7 d: robots, scraping |
