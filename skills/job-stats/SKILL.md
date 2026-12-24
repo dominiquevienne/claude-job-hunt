@@ -53,15 +53,21 @@ script prints it: `num / den`, never a bare percentage.
 | Send → first answer, send → refusal | medians, each over its own `n` | |
 | Answered at least once | by site (the id's prefix), by score band | |
 
-**The cohort is the `applied` rows whose send date is in the window.** Answers are counted
+**The cohort is the applications whose send date is in the window**: `applied` rows by their
+status date, `rejected` rows by their `` `SENT:YYYY-MM-DD` `` marker (Q98), read first. Answers are counted
 up to the report day. Prose in `Note` is never read as an answer: only the markers are.
 
 ## Read every `!` line before you report a rate
 
 - **Refused rows that have lost their send date.** A `rejected` status keeps only the
-  refusal's date (`shared/pipeline-format.md`). Those rows are listed, never placed in the
-  window, and never given a guessed date. Say which measures they limit, as printed: the
-  cohort, the refusal rate, the send → refusal delay.
+  refusal's date (`shared/pipeline-format.md`); a row without `SENT:` (older than the rule,
+  or with two different dates, or one after the refusal) is listed with the reason, never
+  placed in the window, and never given a guessed date. Say which measures they limit, as
+  printed: the cohort, the refusal rate, the send → refusal delay.
+- **Backfill, only on a yes.** `--propose-sent` (with `--candidatures <the tab as CSV>` for
+  the sheet's `date_envoi`) prints a proposed date and its source for each such row. Show
+  the list to the user; **write `` `SENT:<date>` `` into a row's `Note` only for the rows
+  they accept**, and nothing for a row with no proposal. The script writes nothing.
 - **Recent applications** are shown apart and left out of the rates: they have not had time
   to be answered.
 - **Unattributed events** name no single application. They are counted apart and attached
