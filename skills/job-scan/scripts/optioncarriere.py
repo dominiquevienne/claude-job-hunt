@@ -60,8 +60,7 @@ def note(msg):
 
 
 def text(s):
-    s = re.sub(r"<svg.*?</svg>", " ", s or "", flags=re.S)
-    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s)).replace("\xa0", " ")).strip() or None
+    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or "")).replace("\xa0", " ")).strip() or None
 
 
 def posted(phrase, read_at):
