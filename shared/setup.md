@@ -1419,6 +1419,7 @@ address and its date are on the card):
 | `emploiburkina.md` | «Code de bonne conduite» |
 | `emploi-ma.md` | «Code de bonne conduite» |
 | `nigerjob.md` | «logiciels robot ou similaires» |
+| `tanqeeb.md` | § 5 «Prohibited Conduct» |
 | `namijob.md` | § 3 «Conduct Rules» |
 | `southsudanjob.md` | § 3 «Conduct Rules» |
 | `liberiawork.md` | § 3 «Conduct Rules» |
