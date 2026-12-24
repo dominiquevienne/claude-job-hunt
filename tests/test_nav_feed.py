@@ -155,6 +155,32 @@ class TheToken(unittest.TestCase):
         self.assertTrue(seen["ua"])
         self.assertNotIn(TOK, out.getvalue() + err.getvalue())
 
+    def test_a_later_page_carries_no_if_modified_since(self):
+        seen = {}
+
+        class R:
+            headers = {}
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return b'{"items": [], "next_url": null}'
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+        def opened(req, timeout):
+            seen["ims"] = req.get_header("If-modified-since")
+            return R()
+        with mock.patch.object(M, "robots_allowed", return_value={"allowed": True, "reason": "s"}), \
+                mock.patch.object(M._PACE, "wait", return_value=None), mock.patch.object(M._gated, "urlopen", side_effect=opened):
+            self.assertEqual(M.get_json(F2, TOK, None), (200, {"items": [], "next_url": None}))
+        self.assertIsNone(seen["ims"])
+
     def test_a_refused_token_is_said_without_printing_it(self):
         for code in (401, 403):
             c, _, err, _, out = run({F1: (code, None)})
@@ -276,6 +302,12 @@ class Ad(unittest.TestCase):
         for e in (entry(uuid=U2), {"json": {}}):
             code, out, _ = self.ad((200, e))
             self.assertEqual((code, out), (6, ""))
+
+    def test_an_entry_whose_inner_uuid_disagrees_is_not_read(self):
+        e = entry()
+        e["json"]["uuid"] = U2
+        code, out, _ = self.ad((200, e))
+        self.assertEqual((code, out), (6, ""))
 
     def test_a_refused_or_broken_answer(self):
         self.assertEqual(self.ad((401, None))[0], 7)

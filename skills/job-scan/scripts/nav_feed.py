@@ -112,8 +112,7 @@ def get_json(url, tok, since=None):
         die(f"{url}: {a['reason']}", EXIT_UNKNOWN)
     if not a["allowed"]:
         die(f"{url}: {a['reason']}", EXIT_REFUSED)
-    u = feed_url(url)
-    if u is None or u != url:
+    if feed_url(url) is None:
         die(f"{url}: not an address of {HOST}'s API — never sent", EXIT_REFUSED)
     _PACE.wait()
     headers = {"User-Agent": UA, "Accept": "application/json", "Authorization": f"Bearer {tok}"}
