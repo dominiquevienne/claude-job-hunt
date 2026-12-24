@@ -5,6 +5,8 @@
 <!-- hosts: raadsojobs.com -->
 <!-- script: raadsojobs.py -->
 <!-- countries: SOL -->
+<!-- terms-read: unreadable · https://raadsojobs.com/ · 2026-12-15 -->
+<!-- route: none · fermé par le propriétaire (Q96, domaine parqué) — owner, Q96, 2026-12-24 · 2026-12-24 -->
 <!-- content: measured · **ADAPTER DELIVERED 2026-12-07 (#1577): the board's own list `/jobs-list/` states «Showing 0 jobs» and links no job (14:52 UTC). The WordPress REST collection `/wp-json/wp/v2/job` publishes 19 job posts the same minute, the newest «Office Administrator and Personal Assistant» dated 2026-01-23 (Djibouti office): the Jobster theme hides from the list the jobs it holds expired, and that expiry is not a REST field. `raadsojobs.py list` takes the list as the authority on what is open, fills listed jobs from REST (title, date, location, type, description), and names the unlisted: 0 emitted on 2026-12-07, said as such. Locations seen: Hargeisa, Berbera, Gabiley/Mogadishu, Djibouti, Kenya, Zimbabwe — the record's country follows the location. Rules open** · 2026-12-07 -->
 <!-- witness: the list's own «Showing N jobs» against the job addresses it links — 0 = 0 on 2026-12-07 14:52 UTC · 2026-12-07 -->
 
@@ -40,3 +42,14 @@ GET https://raadsojobs.com/jobs-list/              200 ×2 — «Showing 0 jobs�
 ```
 
 Zero today is a count, not a closure: the list exists and is empty.
+
+## Withdrawn — owner, Q96, 2026-12-24
+
+**This board is no longer offered, and its script refuses to run** (`WITHDRAWN` in `skills/job-scan/scripts/raadsojobs.py`,
+exit 9, no request). No key in `config.yml` reopens it, `terms_acknowledged` included. The owner's rule (#2273):
+terms searched for and not found may ship; terms that exist and could not be read are withdrawn until they are read.
+
+Why: the domain is parked (#2164, read 2026-12-15): **declared closed by the owner** (Q96, 2026-12-24).
+
+**What would bring it back:** its terms read in full, filed on this card as `terms-read:` with any result other than
+`unreadable`, and then the withdrawal removed from the script in a PR that says so. The code stays as it was.
