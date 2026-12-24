@@ -1474,6 +1474,8 @@ address and its date are on the card):
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
 | `dirba-lt.md` | use of the Portal by automated means (scraping, bots) |
+| `skelbiu-lt.md` | § 8.2.3: automated means, bots, scraping (§ 8.2.2 names AI) |
+| `workwork-lt.md` | user representations, (3): bot, script or otherwise |
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
 | `jobreef.md` | access by automated means, robots, scrapers |

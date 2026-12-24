@@ -283,6 +283,13 @@ column, the log and everything you say to the user follow the user's
   pre-empted here. **This marker adds a date to a row, nothing else** — which
   is precisely what makes it safe to ship before that decision is taken.
 
+- **Never strip a `` `OK:YYYY-MM-DD` `` marker.** It records **a positive answer
+  from the recipient** — an invitation to an interview, a request for more (references,
+  availability, the full file), or an offer: `` `OK:2026-12-21 interview invitation` ``.
+  **An automatic acknowledgement is not one.** Like `IV:`, it does not change the
+  status. It is what the duplicate rule below reads (#2781): an answer written only in
+  the prose of `Note` is invisible to it.
+
 - **Never strip a `` `WA:<CC>` `` marker.** It records that the employer sits
   outside `location.work_authorization` — *local employment excluded, service
   provision perhaps open* — and it is a route note, never a verdict: it does
@@ -333,7 +340,8 @@ If a row exists for the same company **and a comparable role**, stop and tell
 the user: applying twice to one role through regional postings adds nothing and
 reads as careless in a shared applicant-tracking system. Mark the new id
 `discarded` with the duplicate reason, and only proceed if the user confirms it
-is genuinely a different position.
+is genuinely a different position — **unless the existing row went to ANOTHER
+recipient**: then the next section decides.
 
 ### When you suspect a duplicate but cannot confirm one
 
@@ -365,6 +373,33 @@ the end.
 **A detail deep in the description often settles it** — a named product, a
 sector, a mission statement, a customer count. Read for that before asking, so
 the question you put to the user is the one you genuinely could not answer.
+
+### A duplicate of a post already applied to — #2781
+
+**Owner, 2026-12-23:** *«&nbsp;lorsqu'un duplicata est constaté et qu'une première
+postulation a été réalisée, conseiller de postuler si aucune réponse positive n'a été émise
+par le premier (ou un des suivants) destinataires&nbsp;»*.
+
+When an ad is the duplicate, confirmed or probable, of a post the ledger holds as
+`applied` or `rejected`, read the answers of **every** recipient already sent to — not
+only the first:
+
+```bash
+python3 "$S/ledger.py" prior --ids <every linked id, comma-separated> --recipient "<the new ad's Company>"
+```
+
+| What the linked rows hold | `advice` | What to tell the user |
+| :-- | :-- | :-- |
+| No answer, or only refusals (`rejected`) | `apply` | **Advise applying**, and asking the client's name before the file is passed on: two intermediaries may present the same person to the same client |
+| At least one `OK:` or `IV:` marker | `do-not-advise` | Do not advise it; **name the recipient that answered** (`positive_from`) |
+| The same recipient, seen on a second site | `same-recipient` | The new id stays `discarded`: that recipient already has the application |
+| A `no-go` among them | `keep-no-go` | Nothing reopens: a `no-go` records the user's decision |
+| Nothing linked was ever sent | `no-application` | The ordinary duplicate rule above applies |
+
+**It is advice; the decision stays the user's.** Show the recipients, their send dates
+and their answers (`applications`) with it, whichever way it goes. A positive answer
+counts only as a marker (`OK:` or `IV:`): prose in `Note` is not read. An id the ledger
+does not hold is listed under `not_found`, never dropped.
 
 ## Noise to discard on sight
 
