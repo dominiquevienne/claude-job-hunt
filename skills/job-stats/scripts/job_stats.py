@@ -313,8 +313,22 @@ def main(argv=None):
         print(line, file=sys.stderr)
     ev = load_events(a.events) if a.events else None
     out = compute(rows, ev, start, end, today, a.recent_days)
-    print(json.dumps(out, ensure_ascii=False, indent=1) if a.format == "json" else text(out))
+    if a.format == "json":
+        # DATA, read by a parent process: pure ASCII, so no console code page can break or garble it (#1166).
+        print(json.dumps(out, ensure_ascii=True, indent=1))
+    else:
+        say(text(out))
     return 0
+
+
+def say(s):
+    """The text report is read by a HUMAN: printed as is, and only if this console cannot encode it (cp1252 on
+    Windows, #1166) is each unencodable character replaced — a degraded line, never a traceback."""
+    try:
+        print(s)
+    except UnicodeEncodeError:
+        enc = sys.stdout.encoding or "ascii"
+        sys.stdout.write(s.encode(enc, "replace").decode(enc) + "\n")
 
 
 if __name__ == "__main__":
