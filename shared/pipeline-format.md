@@ -238,9 +238,17 @@ column, the log and everything you say to the user follow the user's
   every cell escaped. **`verify` now refuses a table with a shifted row**
   (exit 6), the way it refuses a lost one — a row whose status cannot be
   trusted is a lost row that still counts.
-- **The transition to `rejected` costs the send date, and nothing recovers
-  it.** `applied 2026-08-20` becoming `rejected 2026-09-02` leaves one date on
-  the row, and it is the employer's answer. **So the same set of statuses is
+- **The transition to `rejected` costs the send date — unless it is kept in
+  `` `SENT:YYYY-MM-DD` ``** (the owner's Q98, 2026-12-24, #2804).
+  `applied 2026-08-20` becoming `rejected 2026-09-02` leaves one date in the
+  status, and it is the employer's answer. **Whoever writes `rejected` first
+  copies the `applied` date into `Note` as `` `SENT:2026-08-20` ``**, in the
+  same write and under that write's usual agreement with the user. Rows refused
+  before the rule carry no marker: **no silent backfill** — `job-stats` proposes
+  a date (from the note's prose or the sheet's `date_envoi`) and the marker is
+  written only when the user says yes. **Never strip a `` `SENT:` `` marker**,
+  and never write two: two different dates give no date at all. Readers take
+  `SENT:` first; without it, the rest of this bullet holds. **So the same set of statuses is
   right for asking *whether* an application left and wrong for asking *when*** —
   a window, a period, a declaration date. Anything that dates an application
   must either restrict itself to `applied` rows or say that it could not.
@@ -249,7 +257,8 @@ column, the log and everything you say to the user follow the user's
 - **Never rewrite an `applied`, `rejected` or `no-go` row.** Those record what
   actually happened. A later scan may add to the note; it may not change the
   verdict. The one legitimate transition is `applied` → `rejected`, when the
-  employer's answer arrives.
+  employer's answer arrives — and it writes `` `SENT:<the applied date>` `` in
+  `Note` (above).
 - **Build the exclusion set first**, from every row whose status is `applied`,
   `rejected`, `no-go` or `discarded`. Those ads are never proposed again.
 - **Append one `Log` line per run** — date, what was searched, what came back.
