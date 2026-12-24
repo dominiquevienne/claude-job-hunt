@@ -60,6 +60,7 @@ COUNTRIES = ("co", "cl", "pe", "mx", "ar", "ec", "ve", "cr", "pa", "gt",
              "bo", "do", "uy", "sv", "hn", "ni", "py", "pr")
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 # The query parameters the shared robots.txt disallows on the listing path.
 # Named here so the refusal can quote them.
@@ -254,7 +255,12 @@ def cmd_ad(a):
     }, ensure_ascii=False))
 
 
+WITHDRAWN = {"board": "computrabajo", "why": "its terms exist and could not be read",
+             "decided": "Q96", "since": "2026-12-24", "card": "shared/boards/computrabajo.md"}
+
+
 def main():
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)

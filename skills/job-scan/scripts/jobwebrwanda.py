@@ -101,6 +101,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _open import Open, add_max_age, today_utc
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 BASE = "https://jobwebrwanda.com"
 SITEMAP = BASE + "/job_listing-sitemap.xml"
@@ -350,7 +351,12 @@ def cmd_ad(a):
     print(json.dumps(card(row, post, mode), ensure_ascii=False, indent=1))
 
 
+WITHDRAWN = {"board": "jobwebrwanda", "why": "its terms exist and could not be read",
+             "decided": "Q96", "since": "2026-12-24", "card": "shared/boards/jobwebrwanda.md"}
+
+
 def main():
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)

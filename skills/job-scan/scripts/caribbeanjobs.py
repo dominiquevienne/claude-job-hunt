@@ -39,6 +39,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _invisible import visible
 from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -106,7 +107,8 @@ def fetch(url):
 
 
 def text(s):
-    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+    # #2824: a title served with U+200B between its letters (advert 243382, 2026-12-23) prints and never matches
+    return visible(re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip())
 
 
 def lists(landing, country_path, whole=False):
