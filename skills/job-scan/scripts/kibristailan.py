@@ -86,7 +86,7 @@ def rows(page):
         spans = [x for x in (text(s) for s in re.findall(r"<span>(.*?)</span>", p.group(1), re.S)) if x] if p else []
         out.append({
             "source": "kibristailan", "country": "CYN", "id": ident,
-            "ledger_id": f"kibristailan:{ident}" if ident else None, "url": url if ident else None, "title": title,
+            "ledger_id": f"kibristailan:{ident}" if ident else None, "url": url, "title": title,
             "pay": pay if pay not in (None, "0") else None, "pay_negotiable": pay == "Görüşülür",
             "posted_on": date_of(DATE.search(r)), "city": spans[0] if spans else None,
             "district": spans[1] if len(spans) > 1 else None,
