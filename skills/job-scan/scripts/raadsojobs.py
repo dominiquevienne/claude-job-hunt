@@ -46,6 +46,7 @@ from _ua import UA
 from _withheld import withheld_a_contact
 from _open import stated_zero
 import _gated  # #1607
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 HOST = "raadsojobs.com"
 BASE = "https://raadsojobs.com"
@@ -227,7 +228,12 @@ def cmd_list(a):
         note(f"0 emitted, while the list states {stated} — not a zero the board said.")
 
 
+WITHDRAWN = {"board": "raadsojobs", "why": "its domain is parked: closed by the owner",
+             "decided": "Q96", "since": "2026-12-24", "card": "shared/boards/raadsojobs.md"}
+
+
 def main():
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(description="Raadso Jobs — the board's own /jobs-list/ says what is open; the REST collection fills the fields; a zero is said.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("list", help="the jobs the board's own list shows")
