@@ -216,10 +216,10 @@ class EveryWriterOfRejectedKeepsTheDate(unittest.TestCase):
     def test_each_skill_that_moves_a_row_to_rejected_says_to_write_sent(self):
         writers = []
         for name in sorted(os.listdir(os.path.join(ROOT, "skills"))):
-            path = os.path.join("skills", name, "SKILL.md")
-            if not os.path.exists(os.path.join(ROOT, path)):
+            path = f"skills/{name}/SKILL.md"      # a label: `/` on every platform (Windows CI, 2026-12-24)
+            if not os.path.exists(os.path.join(ROOT, "skills", name, "SKILL.md")):
                 continue
-            text = self.read(path)
+            text = self.read("skills", name, "SKILL.md")
             for m in re.finditer(r"(move|moves|moving|mark|marks) (that|the|this) (row|line) from `applied` to `rejected`", text):
                 writers.append(path)
                 self.assertIn("`SENT:", text[m.start():m.start() + 600], path)
