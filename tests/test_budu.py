@@ -127,7 +127,7 @@ class List(unittest.TestCase):
 
     def test_every_vacancy_of_the_sitemap_against_the_stated_count(self):
         code, rows, err, asked = run({M.LIST: listing(3), M.SITEMAP: sitemap(A, B, C),
-                                      V(A): ad(), V(B): ad(until="2020-01-01"), V(C): (404, "")})
+                                      V(A): ad(), V(B): ad(until="2020-01-01"), V(C): (410, "")})
         self.assertEqual((code, [r["id"] for r in rows]), (0, [A]), err)
         self.assertEqual(asked, [M.LIST, M.SITEMAP, V(A), V(B), V(C)])
         self.assertIn("1 vacancy(ies) read from 3 in the sitemap, against 3 stated by the list; counted apart and not "
@@ -136,18 +136,23 @@ class List(unittest.TestCase):
         for k in M.RUN_CONTRACT["fields"]:
             self.assertTrue(rows[0][k], k)
 
+    def test_a_404_page_is_gone_too(self):
+        code, rows, err, _ = run({M.LIST: listing(1), M.SITEMAP: sitemap(A), V(A): (404, "")})
+        self.assertEqual((code, rows), (0, []))
+        self.assertIn("counted apart and not emitted: 1 gone", err)
+
     def test_a_disagreement_is_said(self):
         code, rows, err, _ = run({M.LIST: listing(24), M.SITEMAP: sitemap(A), V(A): ad()})
         self.assertIn("the sitemap lists 1 vacancies and the list states 24: they disagree today", err)
 
     def test_limit_reads_only_the_first_pages(self):
-        code, rows, err, asked = run({M.LIST: listing(3), M.SITEMAP: sitemap(A, B, C), V(A): ad(), V(B): ad()}, limit=2)
+        code, rows, err, asked = run({M.LIST: listing(24), M.SITEMAP: sitemap(A, B, C), V(A): ad(), V(B): ad()}, limit=2)
         self.assertEqual((code, len(rows), asked[-1]), (0, 2, V(B)))
         self.assertIn("(2 asked under --limit)", err)
         self.assertNotIn("disagree", err)
 
     def test_a_page_that_does_not_read_is_partial(self):
-        for got in ((200, "<html>no ld</html>"), (500, ""), ad(title="")):
+        for got in ((200, "<html>no ld</html>"), (500, ""), (500, ad()[1]), ad(title="")):
             code, rows, err, _ = run({M.LIST: listing(2), M.SITEMAP: sitemap(A, B), V(A): ad(), V(B): got})
             self.assertEqual((code, len(rows)), (6, 1), got)
             self.assertIn("1 vacancy page(s) did not read", err)
