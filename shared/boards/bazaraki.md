@@ -50,7 +50,7 @@ The «Terms and conditions» (`/about/rules/`, read 2026-12-23 at 17:30:36Z) for
 - **§ 4.1** forbids «any automated systems or other software, including bots or spiders […] for the purpose of scraping data».
 - **§ 4** forbids using the content to train «or operating artificial intelligence or machine learning models» without written consent, and reserves text and data mining.
 - **§ 4.4** names suspension, legal action, damages and injunctive relief. No sum of money is named.
-- **§ 5.3.1 (l)** forbids bypassing «measures used to prevent or restrict access». The adapter bypasses nothing. It sends no request; the user's own browser shows the page, and the user passes any check themselves.
+- **§ 5.3.1 (l)** forbids bypassing «measures used to prevent or restrict access». The adapter bypasses nothing. It sends no request and never clicks a check. **A human passing their own browser's check is ordinary use, not a bypass by us** (the pilot, 2026-12-24, under Q40 and Q75).
 
 Allowed in writing: «User-agent: anthropic-ai / User-agent: ClaudeBot […] Allow: /»
 
