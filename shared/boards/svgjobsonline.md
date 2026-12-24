@@ -5,6 +5,7 @@
 <!-- hosts: www.svgjobsonline.com -->
 <!-- script: none -->
 <!-- countries: VC -->
+<!-- terms-read: unreadable · https://www.svgjobsonline.com/ · 2026-12-19 -->
 <!-- content: indeterminate · **the root answers 503 on two reads by the declared client (07:56:00–07:56:22 UTC; 4 278 B, md5 29f18927cac9 identical) and to curl — the site's own holding page, «Our website will be live again soon», not a provider's error; nothing read, rules not read (`_robots.allowed` → open, `certain: False`)** — **second control 2026-09-21, 06:23:34 and 06:23:46 UTC: the same 503 twice — 4 278 B, md5 29f18927cac9, the holding page of 2026-09-18 byte for byte; nothing read** · 2026-09-21 -->
 <!-- witness: none — nothing was read · 2026-09-18 -->
 <!-- route: none · non faisable — décision du propriétaire du 18.09.2026 (un hôte muet reçoit un ticket adapter+blocked qui dit pourquoi et ce qui lèverait), #751 · 2026-09-19 -->
