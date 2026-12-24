@@ -222,8 +222,12 @@ this skill owns the scoring, the ledger and the reporting.
   adapter alone:
 
   ```bash
-  python3 "$S/checked_run.py" run "$S/<script>.py" search <the card's arguments>
+  python3 "$S/checked_run.py" run "$S/<script>.py" <the card's command> <the card's arguments>
   ```
+
+  **The command is the card's, never `search` by default** (#2872): adapters differ — `jobup.py search`,
+  `ats.py list`, `africatalents.py jobs` — and the adapter's `RUN_CONTRACT` names its sweep. A command the
+  adapter does not have exits 2 in argparse; `checked_run.py` then prints a `USAGE` line naming the right one.
 
   Its stdout is the adapter's, byte for byte. It checks the adapter's
   `RUN_CONTRACT` on that output (no extra request), prints one
