@@ -1465,6 +1465,7 @@ address and its date are on the card):
 | `qsamruk.md` | § 5.3.1 |
 | `careerist.md` | § 9.7 |
 | `raberu.md` | § 4.2.2 |
+| `busy-az.md` | (b): automated collection of vacancies (bots, scraping) |
 | `afriqueemplois-sn.md` | § 4.2 «Usages interdits» |
 | `seek-au.md` | § 7 d: robots, scraping |
 | `seek-nz.md` | § 7 d: robots, scraping |
