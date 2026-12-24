@@ -124,6 +124,8 @@ class TheCards(unittest.TestCase):
 
     def test_read_at_is_parsed_or_refused(self):
         self.assertEqual(M.read_at_of("2026-12-24T11:05Z"), AT)
+        now = dt.datetime.now(dt.timezone.utc)
+        self.assertLess(abs((M.read_at_of(None) - now).total_seconds()), 60)
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
             M.read_at_of("24.12.2026")
         self.assertEqual(e.exception.code, 2)
@@ -153,6 +155,21 @@ class Broken(unittest.TestCase):
         self.assertIn("no job card", err)
         code, rows, err = run(["/nonexistent/page.html"])
         self.assertEqual((code, rows), (2, []))
+
+    def test_a_card_without_its_job_type_says_none_rather_than_the_next_feature(self):
+        first = M.CARD.search(PAGE).group(0)
+        bare = re.sub(r'(whitespace-nowrap text-base-muted-foreground">)(Full-time|Part-time|Temporary)<', r"\1<", first,
+                      count=1)
+        self.assertNotEqual(bare, first)
+        (row,) = M.cards(bare, AT)
+        self.assertIsNone(row["job_type"])
+        self.assertTrue(row["experience"])
+
+    def test_the_count_stated_is_the_first_page_s(self):
+        later = self._one(PAGE.replace("<!-- -->842</span>", "<!-- -->999</span>"))
+        self.assertNotEqual(open(later, encoding="utf-8").read(), PAGE)
+        _, _, err = run([FIXTURE, later])
+        self.assertIn("against 842 stated", err)
 
     def test_two_saved_pages_dedupe_across_them(self):
         code, rows, err = run([FIXTURE, FIXTURE])
