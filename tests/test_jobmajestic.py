@@ -148,6 +148,21 @@ class Cards(unittest.TestCase):
         c = card(5).replace("clinic-assistant-5", "clinic-assistant-6")
         self.assertIsNone(M.cards(c)[0]["url"])
 
+    def test_an_own_link_over_http_or_with_a_query_has_no_address(self):
+        good = "https://www.jobmajestic.com/en/clinic-job/clinic-assistant-5"
+        for bad in ("http://www.jobmajestic.com/en/clinic-job/clinic-assistant-5", good + "?utm_source=x"):
+            self.assertIsNone(M.cards(card(5).replace(good, bad))[0]["url"], bad)
+
+    def test_the_pager_condition_by_condition(self):
+        def raw(cur, nxt, disabled=False):
+            return (f'<div id="job-list-pagination" data-url="/en/job-vacancy"> <button type="button" value="{cur}" '
+                    f'aria-current="true" class="current-btn paged-btn"></button> <button type="button" value="{nxt}" '
+                    f'class="next-btn d-grid place-items-center"{" disabled" if disabled else ""}> &gt; </button> </div>')
+        self.assertEqual(M.next_page(raw(2, 3), 2), 3)
+        self.assertIsNone(M.next_page(raw(2, 3, disabled=True), 2))    # disabled, though it names n + 1
+        self.assertIsNone(M.next_page(raw(2, 4), 2))                   # names a page that is not the next
+        self.assertIsNone(M.next_page(raw(5, 3), 2))                   # says it is another page
+
     def test_the_pager_names_the_next_page_only_when_it_is_the_next(self):
         self.assertEqual(M.next_page(pager(1), 1), 2)
         self.assertEqual(M.next_page(pager(2), 2), 3)
@@ -198,6 +213,9 @@ class Walk(unittest.TestCase):
         code, rows, err, _ = run({P1: page(1, card(1), card(2, title=""), last=True)})
         self.assertEqual((code, [r["id"] for r in rows]), (6, ["1"]))
         self.assertIn("1 card(s) did not read", err)
+        for broken in (card(2, employer=""), card(2).replace("https://www.jobmajestic.com/en/clinic-job/", "https://evil.example/")):
+            code, rows, err, _ = run({P1: page(1, card(1), broken, last=True)})
+            self.assertEqual((code, [r["id"] for r in rows]), (6, ["1"]))
 
 
 if __name__ == "__main__":
