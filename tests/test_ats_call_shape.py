@@ -61,5 +61,18 @@ class ACommandTheAdapterLacksIsNamed(unittest.TestCase):
         self.assertNotIn("USAGE", err)
 
 
+
+class AFailedRunKeepsItsLastWord(unittest.TestCase):
+    def test_the_log_names_the_missing_argument(self):
+        rc, err, entry = run(["list", "--tenant", "x"])
+        self.assertIn("the following arguments are required: --provider", entry["stderr_last"])
+
+    def test_a_long_line_is_cut_and_a_silent_child_records_nothing(self):
+        self.assertEqual(len(checked_run.last_words("x" * 1000)), 240)
+        self.assertTrue(checked_run.last_words("x" * 1000).endswith("…"))
+        self.assertEqual(checked_run.last_words("first\nlast\n\n"), "last")
+        self.assertIsNone(checked_run.last_words(" \n"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -147,6 +147,15 @@ def wrong_command(args, stderr, contract):
             + ". The call was wrong, not the board: take the command from the card (#2872).")
 
 
+def last_words(stderr, limit=240):
+    """The child's last non-empty stderr line, cut to `limit` characters, or None."""
+    lines = [ln.strip() for ln in (stderr or "").splitlines() if ln.strip()]
+    if not lines:
+        return None
+    s = lines[-1]
+    return s if len(s) <= limit else s[:limit - 1] + "…"
+
+
 _DECODER = json.JSONDecoder()
 
 
@@ -401,6 +410,9 @@ def run(script, args, log=None, now=None, out=None, err=None):
         entry["crossed"] = over
         err.write(f"DISCLAIMER {adapter}: this run crossed {len(over)} written refusal(s) under the "
                   f"user's own key. The scan report must say so: `checked_run.py disclaimers`.\n")
+    last = last_words(stderr) if child.returncode else None
+    if last:
+        entry["stderr_last"] = last     # #2872: ten `own_defect` lines kept no word of why
     wrong = wrong_command(args, stderr, contract) if child.returncode else None
     if wrong:
         entry["usage"] = wrong
