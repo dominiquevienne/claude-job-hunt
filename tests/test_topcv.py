@@ -117,6 +117,7 @@ class TheCards(unittest.TestCase):
         self.assertEqual(S("Tới 20 triệu"), (None, 20_000_000, "VND"))
         self.assertEqual(S("1,000 - 2,000 USD"), (1000, 2000, "USD"))
         self.assertEqual(S("<i></i> 15 - 25 triệu "), (15_000_000, 25_000_000, "VND"))
+        self.assertEqual(S("1,5 - 2 triệu"), (None, 2_000_000, "VND"))   # a comma is not a triệu decimal
         for bad in ("Thoả thuận", "", "15 - 25 trieu", "1.000 - 2.000 USD", "Từ x triệu"):
             self.assertEqual(S(bad)[:2], (None, None), bad)
 
