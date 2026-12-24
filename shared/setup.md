@@ -1418,6 +1418,7 @@ address and its date are on the card):
 | `workinnonprofits.md` | the list of what the user agrees not to do, o) |
 | `emploiburkina.md` | «Code de bonne conduite» |
 | `emploi-ma.md` | «Code de bonne conduite» |
+| `tanqeeb.md` | § 5 «Prohibited Conduct» |
 | `namijob.md` | § 3 «Conduct Rules» |
 | `southsudanjob.md` | § 3 «Conduct Rules» |
 | `liberiawork.md` | § 3 «Conduct Rules» |

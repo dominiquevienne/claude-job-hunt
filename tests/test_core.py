@@ -52810,8 +52810,9 @@ class AMarkerInHostsIsNotAMachineNameAndTheGuardIsNotAskedAboutIt(unittest.TestC
     vocabulary is how two copies of one rule begin.
     """
 
+    # tanqeeb left on 2026-12-24: its card now names its one exercised host (Q94); michaelpage keeps `per-country`.
     CARTES = ("applifly", "oraclecloud", "successfactors", "workday",
-              "michaelpage", "tanqeeb")
+              "michaelpage")
 
     def _hd(self):
         import contextlib  # noqa: F401  (l'idiome du fichier : import local)
