@@ -56,7 +56,7 @@ to fetch a fresh one from.
 import datetime
 import ssl
 
-__all__ = ["HOSTS", "AIA_URL", "CHAINS", "Expired", "context_for", "expires", "check"]
+__all__ = ["HOSTS", "AIA_URL", "CHAINS", "LEGACY_CIPHERS", "Expired", "context_for", "expires", "check"]
 
 # The two names the certificate covers and the adapter reads. **A set, not a
 # suffix match**: `notempleate.gob.es` must not pick this up.
@@ -159,6 +159,17 @@ CHAINS = {
 }
 HOSTS = frozenset(CHAINS)
 
+# **Q92, the owner's decision of 2026-12-24, verbatim « ok pour a » (#2807).** `merkava.mrp.gov.il`, the
+# Israeli Civil Service Commission's job site, offers ONE cipher: `AES128-SHA` (TLS 1.2, RSA key exchange,
+# no forward secrecy), measured 2026-12-23 with `openssl s_client` and Python's own `ssl`. Python's default
+# context excludes it, so every request failed with `TLS_ALERT_HANDSHAKE_FAILURE`. **Accepted for that host
+# alone, by exact name — never a suffix, never a second host by analogy.** The context keeps certificate and
+# host-name verification exactly as the default; only the cipher list changes, to that one cipher, at TLS 1.2.
+# No credential and no personal data is ever sent to this host: it serves public job adverts.
+LEGACY_CIPHERS = {
+    "merkava.mrp.gov.il": "AES128-SHA",
+}
+
 
 class Expired(Exception):
     """The embedded certificate is past its validity. Named, never silent."""
@@ -185,6 +196,11 @@ def context_for(host, now=None):
     `None` is not a failure: it is *this host needs nothing special*, which is
     every host not named in `CHAINS`.
     """
+    if host in LEGACY_CIPHERS:
+        ctx = ssl.create_default_context()          # verification untouched: CERT_REQUIRED, check_hostname
+        ctx.maximum_version = ssl.TLSVersion.TLSv1_2
+        ctx.set_ciphers(LEGACY_CIPHERS[host])
+        return ctx
     if host not in CHAINS:
         return None
     pem, aia = CHAINS[host]
