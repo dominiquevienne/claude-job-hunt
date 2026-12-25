@@ -1,20 +1,58 @@
-# Board adapter — Tanqeeb (per-country, Arabic-speaking markets)
+# Board adapter — Tanqeeb (per-country, Arabic-speaking markets): an aggregator; Palestine read in a tab on 2026-12-24 — off by default, its terms refuse automated collection
 
-<!-- verified: 2026-12-18 -->
+<!-- verified: 2026-12-24 -->
 
-<!-- hosts: per-country -->
+<!-- hosts: palestine.tanqeeb.com -->
 <!-- script: none -->
-<!-- countries: DZ EG PS SY YE -->
-<!-- terms-read: unreadable · https://palestine.tanqeeb.com/ · 2026-12-10 -->
+<!-- countries: PS -->
+<!-- terms-read: forbids-automation · https://palestine.tanqeeb.com/ar/privacy-policy · 2026-12-24 -->
+<!-- route: browser · 20 · 2026-12-24 -->
+<!-- terms: forbids-automation · § 5 «Prohibited Conduct» · 2026-12-24 -->
+<!-- content: measured · **2026-12-24 ~12:3xZ–12:4xZ, the pilote's tab at the owner's request in chat (Q94), no challenge shown: `https://palestine.tanqeeb.com/ar/jobs/search` page 1 — 20 cards (a Telegram promotion in the list is not one), the location filter states «الجميع (١٫١٣٥)» = 1 135, pager «التالي» → `/ar/jobs/search/page/2`. Our client the same day: `/` 202, 0 B (11:54:00Z), the AWS WAF challenge** · 2026-12-24 -->
+<!-- witness: the location filter's «الجميع» count, 1 135 on 2026-12-24 — 20 of them read (page 1) · 2026-12-24 -->
 <!-- content: indeterminate · **re-measured 2026-12-18 16:50:14 UTC (the 60 s `Crawl-delay` honoured): `https://palestine.tanqeeb.com/` HTTP 202, 0 B, as on 2026-12-08 when the header said `x-amzn-waf-action: challenge`; HTTP only, no tab** · 2026-12-18 -->
 <!-- content: indeterminate · all five hosts (palestine, algerie, egypt, syria, yemen) answer their root with HTTP 202, 0 bytes, `server: awselb/2.0` and `x-amzn-waf-action: challenge` — an AWS WAF challenge, never worked around (bound 2); the rules (200) open `/` to `*` · 2026-12-08 -->
 <!-- content-2026-12-08-morning: indeterminate · palestine.tanqeeb.com now serves its rules (200), but its sitemap and its root still answer HTTP 202 with a 0-byte body; the other hosts as on 2026-09-05 · 2026-12-08 -->
 <!-- witness: bin/fetch-body.py, declared client, one root read per host, 2026-12-08 15:14:41Z–15:18:45Z (Crawl-delay 60 s honoured); provenance kept the header since #1716 -->
 
-**The terms**, 2026-12-10: not readable. The five hosts answered an AWS challenge on 2026-12-08; a challenge is never worked around. Next reading on 2026-12-15.
+## Refused in writing by the publisher
 
-**No adapter exists and none can be written until this changes.** The state is
-**indeterminate**, not closed: nothing here says the operator refuses us.
+The terms sit in the privacy page, «Terms of Service and Privacy Policy» (Izam, Inc., last updated 2 December 2026;
+Egyptian law, the Cairo courts). § 5 «Prohibited Conduct» forbids, without written permission:
+
+> «scrape, harvest or collect data from the Site by automated means»
+
+<https://palestine.tanqeeb.com/ar/privacy-policy>, read 2026-12-24 in the pilote's tab (on 2026-12-10 they were
+unreadable: every host answered an AWS challenge to our client).
+
+**Off by default.** This board is read in a browser tab, and a tab that Claude drives is automation too. Until the user
+writes `boards.tanqeeb.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `checked_run.py tab tanqeeb`
+answers «off»: no tab is opened on it, and the scan report names it as not read, with the clause. With the line it is read
+in the user's name. The refusal stands either way (owner, Q46/Q48).
+
+**Tanqeeb is itself an aggregator**: it says it brings jobs from the major recruitment sites. An advert read here may
+be another board's; its link is kept as Tanqeeb gives it, and a duplicate of an advert read at its source is the
+ledger's to catch (`shared/pipeline-format.md`, #2781).
+
+## The procedure a session follows (Palestine; 2026-12-24)
+
+1. guard `palestine.tanqeeb.com` on `/ar/jobs/search` first. **Only paths without a «?»**: the rules refuse
+   `/search/*?`, `/*?keywords`, `/*?countries` and `/*?job_id` to everyone;
+2. `navigate https://palestine.tanqeeb.com/ar/jobs/search` in the session's own tab (the root redirects to `/ar`).
+   **A check that lifts by itself is waited out and the list read after it (Q75); a check that asks for a click, a
+   CAPTCHA or a sign-in: stop, click nothing.** Read the location filter's «الجميع (N)» — **N is the site's count**,
+   in Arabic-Indic digits;
+3. walk the pager as it writes itself, `/ar/jobs/search/page/P` («التالي»), 1.5 s apart, until a page carries no card;
+   collect the distinct `/ar/jobs-in-palestine/all/jobs/<id>.html` addresses (the id is nine digits);
+4. each card: the title as given, the employer («جهة العمل غير مُفصح عنه» when undisclosed: emitted as no employer), the
+   field, the place («فلسطين - نابلس»), and the relative date («منذ 23 ساعة») turned into a day from the read time;
+5. print **«n emitted, site states N — equal / k short»**, close the tab, then `checked_run.py browser tanqeeb …`.
+
+**Some cards carry a person's or a shop's name as their title, not a job.** The title is emitted as the site gives
+it, and nothing more about a person is kept: no poster name beyond the employer field, no profile is opened.
+
+The other hosts (algerie, egypt, syria, yemen) were not read on 2026-12-24 and stay as measured below:
+`countries:` names Palestine only, the one instance exercised.
 
 ## The measurement, dated
 

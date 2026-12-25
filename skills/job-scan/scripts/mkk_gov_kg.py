@@ -32,6 +32,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
+from _invisible import visible
 import argparse
 import datetime
 import json
@@ -47,7 +48,6 @@ PAGES = 10
 PER = 100
 NOT_A_COMPETITION = re.compile(r"(?i)новост|жаңылык|күн тартиб|курс|uncategorized|правов")
 LINK = re.compile(r"^https://mkk\.gov\.kg/")
-INVISIBLE = re.compile("[\u200b-\u200d\ufeff]")
 
 RUN_CONTRACT = {"fields": ("title", "url", "ledger_id"), "sweep": ("list",)}
 
@@ -104,7 +104,7 @@ def cmd_list(a, get=None, today=None):
             if p == 1:
                 READER.die(f"{categories_url(1)}: no category list read -- a misreading, not an empty board.")
             break
-        names.update({c["id"]: INVISIBLE.sub("", text(c.get("name") or "")).strip()
+        names.update({c["id"]: visible(text(c.get("name") or ""), joiners=True).strip()   # #2824: Cyrillic, the joiners mean nothing
                       for c in got if isinstance(c, dict) and "id" in c})
         if len(got) < PER:
             break

@@ -4,6 +4,8 @@
 <!-- script: computrabajo.py -->
 <!-- verified: 2026-12-18 -->
 <!-- countries: CO CL PE MX AR EC VE PA CR GT HN NI SV DO BO PY UY PR -->
+<!-- terms-read: unreadable · https://co.computrabajo.com/ · 2026-12-18 -->
+<!-- route: none · withdrawn until its terms are read — owner, Q96, 2026-12-24 · 2026-12-24 -->
 <!-- countries-basis: read — the eighteen `hosts:` above end in `pr.computrabajo.com`, the body's own list reads `… py pr`, and `computrabajo.py:58` declares `pr`. **`US` stood here alone against all four, and the title says Latin America** · 2026-09-08 -->
 <!-- content: indeterminate · **2026-12-18, under the owner's Q72 («q72: browser»): a real tab still gets a bare «403 Forbidden» (13 characters, no challenge) on `co` `/robots.txt` (08:01:28Z), `co` `/` (08:01:33Z) and `mx` `/` (08:01:40Z). No list, no rules and no terms could be read** · 2026-12-18 -->
 <!-- content-2026-12-10: indeterminate · **403 in a real tab too, on `pe` at 13:19:20 UTC and on `co` at 13:19:30 UTC, 2026-12-10: a bare «403 Forbidden», the page our client gets on `co`, `mx`, `pe` and `ar` (#2258). No list was read** · 2026-12-10 -->
@@ -383,3 +385,14 @@ Not read on 2026-12-18 either: the home page that links them answers 403 in a ta
 
 
 Not read (2026-12-13, #2273), one attempt: its hosts are paused on this project's list (403 even on `robots.txt`, 2026-12-11), so no request was sent. Not read is not forbidden.
+
+## Withdrawn — owner, Q96, 2026-12-24
+
+**This board is no longer offered, and its script refuses to run** (`WITHDRAWN` in `skills/job-scan/scripts/computrabajo.py`,
+exit 9, no request). No key in `config.yml` reopens it, `terms_acknowledged` included. The owner's rule (#2273):
+terms searched for and not found may ship; terms that exist and could not be read are withdrawn until they are read.
+
+Why: its terms were never read: a real tab got a bare «403 Forbidden» on 2026-12-18 (Q72), and the hosts were paused when #2273 read the others. The tab retry dated 25.12 (#2455) is **on hold with the other Q94 tabs**: this session's classifier refused a tab reading on 2026-12-24 (nigerjob).
+
+**What would bring it back:** its terms read in full, filed on this card as `terms-read:` with any result other than
+`unreadable`, and then the withdrawal removed from the script in a PR that says so. The code stays as it was.
