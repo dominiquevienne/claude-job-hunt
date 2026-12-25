@@ -49,12 +49,22 @@ from _robots import allowed as robots_allowed, full_path
 BOARDS = {
     "fr": {"host": "www.hays.fr", "locale": "fr-FR", "ad": "description-emploi",
            "lang": "fr-FR,fr;q=0.9", "key": "hays-fr", "country": "FR"},
-    "es": {"host": "www.hays.es", "locale": "es-ES", "ad": "detalles-vacante",
-           "lang": "es-ES,es;q=0.9", "key": "hays-es", "country": "ES"},
+    "es": {"host": "www.hays.es", "locale": "es-ES", "ad": "es-ES/detalles-vacante",
+           "lang": "es-ES,es;q=0.9", "key": "hays-es", "country": "ES",
+           "site": "www.hays.com", "index": "https://www.hays.com/jobs-siteindex.xml"},
 }
+# #2880 (2026-12-24 09:35–09:43Z): `www.hays.es/robots.txt` now REDIRECTS to `www.hays.com/es-ES/robots.txt`,
+# byte for byte the rules of `www.hays.com`, and no longer declares `/sitemap/es-ES/job-sitemap.xml`. They
+# declare `www.hays.com/jobs-siteindex.xml`, whose six children include `/sitemap/es-ES-job-sitemap.xml`
+# (528 adverts under `www.hays.com/es-ES/detalles-vacante/`). So the Spanish front READS THE DECLARED INDEX and
+# takes its own locale's child from it — no sitemap address is composed for it. `host` stays `www.hays.es`:
+# it names the board for its terms and its config line (#2309), not the host requests go to (`site`).
+# The French front still declares `/sitemap/fr-FR/job-sitemap.xml` on `www.hays.fr` (2 430 adverts) and is
+# unchanged.
 BOARD = dict(BOARDS["fr"], code="fr")   # rewired by --host before any request
 BASE = "https://www.hays.fr"
 SITEMAP = BASE + "/sitemap/fr-FR/job-sitemap.xml"
+INDEX = None    # a front whose rules declare a sitemap INDEX reads its locale's child from it (#2880)
 from _pace import Pace
 from _ua import UA, browser_fallback
 import _refusal  # #2273: the publisher refuses in words, so it is asked before anything is sent
@@ -74,20 +84,23 @@ URL_BLOCK_RE = re.compile(r"(?s)<url>(.*?)</url>")
 # `<lastmod>` and 0 `<loc>`**. A sitemap with dates and no URLs is impossible,
 # so the reader was wrong. Had the file carried neither, "Hays publishes an
 # empty sitemap" would have been written down and published.
-LOC_RE = re.compile(r"<loc>\s*(?:<!\[CDATA\[)?\s*([^\s\]<]+)")
+# #2880: 4 of the 528 Spanish entries read `<![CDATA[ -https://www.hays.com/es-ES/… ]]>` — a stray dash
+# before the scheme (2026-12-24). It is skipped, so the advert is read rather than kept as a non-URL.
+LOC_RE = re.compile(r"<loc>\s*(?:<!\[CDATA\[)?\s*-?\s*([^\s\]<]+)")
 MOD_RE = re.compile(r"<lastmod>\s*(?:<!\[CDATA\[)?\s*([^\s\]<]+)")
 AD_RE = re.compile(r"/description-emploi/(.+)$")
 
 
 def use_board(host):
     """`--host fr|es` or a hostname → BASE, SITEMAP and AD_RE rewired; an unknown one is refused before any request."""
-    global BOARD, BASE, SITEMAP, AD_RE
+    global BOARD, BASE, SITEMAP, AD_RE, INDEX
     h = (host or "fr").strip().lower()
     for k, b in BOARDS.items():
         if h in (k, b["host"], b["host"].replace("www.", "")):
             BOARD = dict(b, code=k)
-            BASE = f"https://{b['host']}"
-            SITEMAP = f"{BASE}/sitemap/{b['locale']}/job-sitemap.xml"
+            BASE = f"https://{b.get('site', b['host'])}"
+            INDEX = b.get("index")
+            SITEMAP = None if INDEX else f"{BASE}/sitemap/{b['locale']}/job-sitemap.xml"
             AD_RE = re.compile(r"/" + re.escape(b["ad"]) + r"/(.+)$")
             return BOARD
     die(f"--host {host!r}: not a front this adapter reads — " + ", ".join(f"{k} ({b['host']})" for k, b in BOARDS.items()))
@@ -208,7 +221,21 @@ def get(url, gone_is_ok=False, retries=2):
     return ""
 
 
+def child_of(index):
+    """The locale's job sitemap, as the declared index LISTS it — on the front's own site, never composed."""
+    want = f"/sitemap/{BOARD['locale']}-job-sitemap.xml"
+    for loc in re.findall(r"<loc>\s*(?:<!\[CDATA\[)?\s*([^\s\]<]+)", index or ""):
+        p = urllib.parse.urlsplit(loc)
+        if p.scheme == "https" and p.netloc == urllib.parse.urlsplit(BASE).netloc and p.path == want and not p.query:
+            return loc
+    die(f"{INDEX} lists no {want} child on {urllib.parse.urlsplit(BASE).netloc} — the index changed; "
+        "a read failure, not an empty board.")
+
+
 def entries():
+    global SITEMAP
+    if SITEMAP is None:
+        SITEMAP = child_of(get(INDEX))
     page = get(SITEMAP)
     blocks = URL_BLOCK_RE.findall(page)
     if not blocks:

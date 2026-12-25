@@ -1490,15 +1490,60 @@ OUR_AGENTS = ("claudebot", "claude-web", "claude-user", "claude-searchbot",
               "anthropicbot", "anthropic-ai")
 
 
+def _orphan_delays(body):
+    """The line numbers and values of the `Crawl-delay` lines that belong to NO
+    group — #2851, pilot's ruling of 2026-12-23: they bind the whole host.
+
+    **The specimen is `www.iimjobs.com`** (2026-12-23): `User-agent: *` and its
+    `Disallow` lines, then `User-agent: Yandex` / `Disallow: /`, a blank line,
+    `Sitemap: …`, a blank line, and `Crawl-delay: 10` last. Read as a directive
+    of the Yandex record, the delay bound nobody we are, and two requests left
+    one second apart.
+
+    A `Crawl-delay` is an orphan when it stands before any `User-agent`, or when
+    it follows a blank line, a `Sitemap:` line or a record that refuses `/`, **and
+    no `User-agent`, `Allow` or `Disallow` comes after it**: a delay followed by
+    more rules is still its record's. A delay costs only time, and we honour the
+    intent of the rules (CLAUDE.md §3 bis), so the doubt goes to the delay.
+    """
+    lines = [ln.split("#", 1)[0].strip() for ln in (body or "").lstrip("\ufeff").splitlines()]
+    keys = [ln.partition(":")[0].strip().lower() if ln else "" for ln in lines]
+    candidates, seen_agent, gap, blocks_all = [], False, False, False
+    for i, (ln, k) in enumerate(zip(lines, keys)):
+        if not ln or k == "sitemap":
+            gap = True
+        elif k == "user-agent":
+            if i and keys[i - 1] != "user-agent":
+                blocks_all = False
+            seen_agent, gap = True, False
+        elif k in ("disallow", "allow"):
+            gap = False
+            if k == "disallow" and ln.partition(":")[2].strip() == "/":
+                blocks_all = True
+        elif k == "crawl-delay" and (not seen_agent or gap or blocks_all):
+            candidates.append(i)
+    out = {}
+    for i in candidates:
+        later = keys[i + 1:]
+        if not seen_agent or i < keys.index("user-agent") or not any(
+                k in ("user-agent", "allow", "disallow") for k in later):
+            out[i] = lines[i].partition(":")[2].strip()
+    return out
+
+
 def _groups(body):
     """Every record in the file: `(agents, [(kind, value), …])`.
 
     Consecutive `User-agent` lines form one record; a record ends at the first
-    `User-agent` that follows a directive.
+    `User-agent` that follows a directive. **An orphan `Crawl-delay`
+    (`_orphan_delays`) is in no record** (#2851).
     """
     out, agents, rules = [], set(), []
+    orphans = _orphan_delays(body)
     # a body handed in already decoded may still carry the mark (#738)
-    for line in (body or "").lstrip("\ufeff").splitlines():
+    for i, line in enumerate((body or "").lstrip("\ufeff").splitlines()):
+        if i in orphans:
+            continue
         line = line.split("#", 1)[0].strip()
         if not line:
             continue
@@ -1758,7 +1803,15 @@ def delay_for(body, agents=OUR_AGENTS):
                 continue
             (ours if names & set(agents) else
              star if "*" in names else []).append(d)
-    pool = ours or star
+    orphan = []
+    for raw in _orphan_delays(body).values():     # #2851: host-wide, after every record's own
+        try:
+            d = float(raw)
+        except ValueError:
+            continue
+        if d > 0:
+            orphan.append(d)
+    pool = ours or star or orphan
     return max(pool) if pool else None
 
 
