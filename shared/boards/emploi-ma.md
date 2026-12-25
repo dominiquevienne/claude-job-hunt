@@ -8,7 +8,8 @@
 <!-- terms-read: forbids-automation · https://www.emploi.ma/conditions-generales-utilisation · 2026-12-10 -->
 <!-- content: measured · **639 distinct advertisement addresses** over `/recherche-jobs-maroc?page=0…` (25 × 25 + 14; the next page empty), read from a connected browser tab, **against «644 Offres d'emploi trouvées» stated by the page — 5 short (a walk of a live board that posts as it is read; not a page missed: the walk started at zero)**; the pager is zero-based, as on every AfricaWork host read since `ghanajob.md`; the rules as on the 12th — `ClaudeBot` refused, `*` open, the 2026-09-07 doctrine and #230 · 2026-09-13 -->
 <!-- witness: the page's own «644 Offres d'emploi trouvées», read on every page of the walk and printed beside the distinct count («639 emitted, site states 644 — 5 short») · 2026-09-13 -->
-<!-- route: browser · 639 · 2026-09-13 -->
+<!-- route: browser · 803 · 2026-12-24 -->
+<!-- route-before-2026-12-24: browser · 639 · 2026-09-13 -->
 <!-- terms: forbids-automation · «Code de bonne conduite» · 2026-12-10 -->
 
 ## Refused in writing by the publisher
@@ -91,6 +92,12 @@ GET /offre-emploi-maroc/hotesse-air-steward-casablanca-9006473                  
 advertisement (the id is the trailing number): guard → tab → `?page=0, 1,
 2 …` until empty, 1.5 s apart → **«n emitted, site states N»** → the
 JobPosting read tolerantly → close.
+
+## 2026-12-24 — read again in a tab, at the owner's request (Q94)
+
+The pilote's tab, opened at the owner's own request in chat, before 11:06Z: `https://www.emploi.ma/recherche-jobs-maroc` → **«803 Offres d'emploi trouvées»**, the same cards as in September (title link, employer in capitals, excerpt, the labelled facts, a `DD.MM.YYYY` date), the pager zero-based. After the 6 s wait no check was on screen; one that lifts by itself may have passed before the look, which is not established. Nothing was clicked. No script ships, and this session ran no tab (its own tab was refused by the classifier on 2026-12-24; the pilote's was not).
+
+**A check that lifts by itself is waited out (owner, Q75, 2026-12-21; Q94, 2026-12-24).** If the tab first shows Cloudflare's «Vérification de sécurité en cours» / «Un instant…» and then «Vérification réussie» **with no click**, wait for the list (about 6 s on 2026-12-24) and read after it. A check that asks for a click, a CAPTCHA or a sign-in: stop, click nothing, and say so. A `Disallow` read on the path closes every route.
 
 ## What this card is, and is not
 

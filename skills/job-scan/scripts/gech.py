@@ -74,6 +74,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _invisible import visible
 from _decode import decode_body
 from _ldjson import absent_reason, postings
 from _pace import Pace
@@ -178,7 +179,7 @@ def text(markup):
     # and some a second time (`&amp;#58;` → `&#58;` → `:`), measured on id
     # 2067's `experienceRequirements`. A literal `&amp;` in prose would lose a
     # level too, and that is the cheaper error.
-    markup = htmlmod.unescape(htmlmod.unescape(markup)).replace("\u200b", "")
+    markup = visible(htmlmod.unescape(htmlmod.unescape(markup)))   # #2824: the shared set, U+200B among them
     return re.sub(r"\s+", " ", markup).strip()
 
 
