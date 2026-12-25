@@ -163,6 +163,14 @@ class Broken(unittest.TestCase):
         self.assertNotEqual(body, PAGE)
         self.assertEqual(run([one(self, body)])[:2][0], 6)
 
+    def test_both_links_elsewhere_and_agreeing_still_do_not_count(self):
+        url = re.search(r'<a class="w-fit"[^>]*href="([^"]+)"', card()).group(1)
+        for bad in (url.replace("https://www.loker.id", "https://evil.example"), url.replace(".html", ".htm")):
+            body = PAGE.replace('href="%s"' % url, 'href="%s"' % bad)
+            self.assertEqual(body.count('href="%s"' % bad), 2)          # the title link and the overlay, both
+            code, rows, _ = run([one(self, body)])
+            self.assertEqual((code, len(rows)), (6, 9), bad)
+
     def test_a_contract_the_place_does_not_repeat_does_not_count(self):
         code, rows, err = run([swap(self, "> · Full Time</span>", "> · Kontrak</span>")])
         self.assertEqual((code, len(rows)), (6, 9))
