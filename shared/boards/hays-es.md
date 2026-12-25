@@ -2,9 +2,9 @@
 
 *Shipped 2026-12-07 as `hays.py --host es` (#1029).*
 
-<!-- verified: 2026-12-07 -->
+<!-- verified: 2026-12-24 -->
 
-<!-- hosts: www.hays.es, hays.es -->
+<!-- hosts: www.hays.es, hays.es, www.hays.com -->
 <!-- script: hays.py -->
 <!-- countries: ES -->
 <!-- host-forms-basis: `www.hays.es` read, 7 196 B, md5 05eb5d588c6c, `certain: True`, **24 user-agent groups**: `*` with 52 `Disallow`, **69 `Allow`** and `Crawl-delay: 10`, then 23 named-bot groups of which 18 get `Disallow: /` (trovitBot, spbot, seoscanners, SiteExplorer in four spellings, ltx71, ScoutJet, Feedly, Arquivo-web-crawler, a DomainAppender UA written out in full, Siteimprove…) and 6 get only a `Crawl-delay: 10` — among them `JobCrawlerBot` and `InnovantageBot`, the latter carrying the directive TWICE — and **no token of this project is named anywhere**, so we fall under `*` and `identity()` returns `claude-user` / `http`. Its file also carries **17 exact duplicate `Disallow` lines** and declares **four** sitemaps · 2026-10-05 -->
@@ -128,4 +128,19 @@ RANDSTAD  ni l'une ni l'autre
 **An instance of the French adapter, not a second one.** The route is the French one with two segments swapped: `BOARDS` names the host, the sitemap locale (`es-ES`), the advert path (`/detalles-vacante/`), the language asked for, the ledger key (`hays-es`) and the country. `--host fr` stays the default and its keys are unchanged.
 
 **Run against the live host at 23:21Z:** the declared sitemap held **471 adverts** (467 on 2026-10-05). `Pace` read the host's `Crawl-delay: 10` and announced it («10s, asked for by www.hays.es»). Four adverts were read: `Hays` as the employer on each, the town in `addressLocality`, `EUR` as the currency, and an empty salary text on all four. **No e-mail and no 9-digit number in 11 839 characters of description.** Like the French front, this adapter applies no contact scrub; a description that ever carries one is a measurement to redo, not an assumption to make.
+
+## Re-pointed on 2026-12-24 — the Spanish front moved under `www.hays.com/es-ES/` (#2880)
+
+**Read on 2026-12-24 at 09:35–09:43Z** by `bin/fetch-body.py`, as Claude-User, under the pilot's lift. The terms were not read again.
+- **`www.hays.es/robots.txt` redirects to `www.hays.com/es-ES/robots.txt`.** That file is byte for byte `www.hays.com/robots.txt`: 45 975 B, one `*` group, no `Crawl-delay`.
+- **It no longer declares `/sitemap/es-ES/job-sitemap.xml`.** It declares `www.hays.com/jobs-siteindex.xml`, whose six children are `/sitemap/{es-ES,en-US,en-PL,pl-PL,it-IT,pt-PT}-job-sitemap.xml`.
+- **The Spanish child held 528 adverts**, all distinct, under `https://www.hays.com/es-ES/detalles-vacante/<slug>_<id>`, still CDATA-wrapped.
+
+**So `hays.py --host es` reads the declared index and takes the `es-ES` child from the index's own list.** The child must be on `www.hays.com`, over https, with no query; otherwise the run stops as a read failure. No sitemap address is composed for this front.
+- Adverts are matched under `/es-ES/detalles-vacante/`.
+- `www.hays.es` still names the board for its terms and its config line (#2309).
+
+**A trap, under a test:** 4 of the 528 entries read `<![CDATA[ -https://… ]]>`, with a stray dash before the scheme. The dash is skipped.
+
+**Not re-measured:** the advert pages and their JSON-LD. **The script was not run** (it is off by default, and the reading served as fixtures). The test bodies are verbatim excerpts of the 2026-12-24 reading.
 
