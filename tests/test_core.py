@@ -13279,6 +13279,55 @@ class JobLabReadsTheOneListPageItsRulesLeaveOpenAndNeverEmitsTheDescription(unit
             self._run(mod, "<title>403</title>")
         self.assertEqual(cm.exception.code, mod.EXIT_PARTIAL)
 
+    def test_the_kyrgyz_instance_reads_its_own_host_and_keys_and_belarus_is_unchanged(self):
+        # #2826, 2026-12-24: joblab.kg is the same platform; its own host, country and ledger key
+        mod = self._mod()
+        self.assertEqual((mod.INSTANCE["code"], mod.LIST), ("by", "https://joblab.by/vacancy.php"))
+        for name in ("kg", "joblab.kg", "www.joblab.kg", "KG"):
+            self.assertEqual(mod.use_instance(name)["host"], "joblab.kg", name)
+        body = self._row(7, "Бухгалтер", "Бишкек", "ОсОО Альфа").replace("руб.", "сом")
+        asked, recs, out, err = self._run(mod, body)
+        self.assertEqual(asked, ["https://joblab.kg/vacancy.php"])
+        self.assertEqual((recs[0]["ledger_id"], recs[0]["country"], recs[0]["source"], recs[0]["url"]),
+                         ("joblab-kg:7", "KG", "joblab-kg", "https://joblab.kg/vacancy/7"))
+        self.assertEqual((recs[0]["place"], recs[0]["pay"]), ("Бишкек", "от 1 600 сом"))
+        mod.use_instance(None)
+        asked, recs, _, _ = self._run(mod, self._row(7, "Кассир", "Минск", "ИП"))
+        self.assertEqual((asked, recs[0]["ledger_id"], recs[0]["country"], recs[0]["url"]),
+                         (["https://joblab.by/vacancy.php"], "joblab:7", "BY", "https://joblab.by/vacancy/7"))
+
+    # VERBATIM from joblab.kg/vacancy.php, 2026-12-24 10:56:00Z: a row posted today, and an older one
+    TODAY = '<div class="small" style="float:right; padding-top:8px;"><font color="#009900">24 декабря 2026, 09:34</font></div>'
+    OLDER = '<div class="small" style="float:right; padding-top:8px;">23 декабря 2026, 15:04</div>'
+
+    def test_an_older_row_prints_its_date_bare_and_is_read_too(self):
+        mod = self._mod()
+        mod.use_instance("kg")
+        base = self._row(1, "Кассир", "Ош", "ОсОО")
+        old = base.replace('<div class="small"><font color="#009900">8 декабря 2026, 17:36</font></div>', self.OLDER)
+        new = self._row(2, "Повар", "Бишкек", "ИП").replace(
+            '<div class="small"><font color="#009900">8 декабря 2026, 17:36</font></div>', self.TODAY)
+        self.assertNotEqual(old, base)
+        _, recs, _, _ = self._run(mod, new + old)
+        self.assertEqual([r["posted"] for r in recs], ["2026-12-24", "2026-12-23"])
+        for r in recs:
+            for k in mod.RUN_CONTRACT["fields"]:
+                self.assertTrue(r[k], k)
+
+    def test_a_date_outside_the_rows_small_block_is_not_taken(self):
+        mod = self._mod()
+        row = self._row(3, "Кассир", "Ош", "ОсОО").replace(
+            '<div class="small"><font color="#009900">8 декабря 2026, 17:36</font></div>', "<p>23 декабря 2026</p>")
+        _, recs, _, _ = self._run(mod, row)
+        self.assertIsNone(recs[0]["posted"])
+
+    def test_an_unknown_instance_is_refused_before_any_request(self):
+        mod = self._mod()
+        for name in ("joblab.kz", "kz", "notjoblab.kg", "joblab.kg.example"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as cm:
+                mod.use_instance(name)
+            self.assertEqual(cm.exception.code, mod.EXIT_BROKEN, name)
+
 
 class AnofmReadsEveryOfferAgainstTheTotalItsApiReturns(unittest.TestCase):
     """**`anofm.py`, 2026-12-08 (#1785).** Romania's public employment service: the JSON its own page
@@ -72930,10 +72979,13 @@ class AdeccoSpainIsADeclaredCountryFileAndItsPhonesAreWithheldOnThatFrontAlone(u
 
 
 class HaysSpainIsTheSameRouteWithItsLocaleAndItsAdvertPathSwapped(unittest.TestCase):
-    """**`hays.py --host es`, 2026-12-07 (#1029).** `www.hays.es` declares
-    `/sitemap/es-ES/job-sitemap.xml`, CDATA-wrapped like the French one, and its adverts live
-    under `/detalles-vacante/<slug>_<id>`. The French front stays the default, keys unchanged.
-    Nothing here touches the network."""
+    """**`hays.py --host es`.** On 2026-12-07 (#1029) `www.hays.es` declared `/sitemap/es-ES/job-sitemap.xml`.
+    **On 2026-12-24 (#2880)** its `robots.txt` redirects to `www.hays.com/es-ES/robots.txt`, which declares
+    `www.hays.com/jobs-siteindex.xml` instead: the Spanish front reads that index and takes its own locale's
+    child from it, and its adverts live under `www.hays.com/es-ES/detalles-vacante/<slug>_<id>`. The bodies
+    below are VERBATIM: the whole index and two `<url>` blocks of the child, one of the four that carry a
+    stray `-` before the scheme. The French front stays the default, keys unchanged. Nothing here touches
+    the network."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_hays_es", os.path.join(SCRIPTS, "hays.py"))
@@ -72941,37 +72993,73 @@ class HaysSpainIsTheSameRouteWithItsLocaleAndItsAdvertPathSwapped(unittest.TestC
         spec.loader.exec_module(mod)
         return mod
 
-    SM = ('<urlset><url><loc>\n  <![CDATA[ https://www.hays.es/detalles-vacante/programador-react-python-barcelona_1132236 ]]>\n'
+    INDEX = '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap>\n    <loc>https://www.hays.com/sitemap/en-US-job-sitemap.xml</loc>\n    <lastmod>2026-12-08</lastmod>\n  </sitemap>\n  <sitemap>\n    <loc>https://www.hays.com/sitemap/en-PL-job-sitemap.xml</loc>\n    <lastmod>2026-12-08</lastmod>\n  </sitemap>\n  <sitemap>\n    <loc>https://www.hays.com/sitemap/pl-PL-job-sitemap.xml</loc>\n    <lastmod>2026-12-08</lastmod>\n  </sitemap>\n  <sitemap>\n    <loc>https://www.hays.com/sitemap/it-IT-job-sitemap.xml</loc>\n    <lastmod>2026-12-08</lastmod>\n  </sitemap>\n  <sitemap>\n    <loc>https://www.hays.com/sitemap/es-ES-job-sitemap.xml</loc>\n    <lastmod>2026-12-08</lastmod>\n  </sitemap>\n  <sitemap>\n    <loc>https://www.hays.com/sitemap/pt-PT-job-sitemap.xml</loc>\n    <lastmod>2026-12-08</lastmod>\n  </sitemap>\n</sitemapindex>'
+
+    SM = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url>\n                              <loc>\n                                    <![CDATA[ https://www.hays.com/es-ES/detalles-vacante/t%C3%A9cnico-comercial-inmobiliaria-barcelona_1132912 ]]>\n                               </loc>\n                            <lastmod>\n                                    <![CDATA[ 2026-12-23T15:16+00:00 ]]>\n                            </lastmod>\n                             <changefreq>\n                                 <![CDATA[ DAILY ]]>\n                            </changefreq>\n                             <priority>\n                                    <![CDATA[ 0.8 ]]>\n                                </priority>\n                            </url>\n<url>\n                                  <loc>\n                                        <![CDATA[ -https://www.hays.com/es-ES/detalles-vacante/technical-sales-international-%7C-water-treatment-barcelona-_1132517 ]]>\n                                   </loc>\n                                    <lastmod>\n                                        <![CDATA[ 2026-12-09T10:45+00:00 ]]>\n                                    </lastmod>\n                                 <changefreq>\n                                     <![CDATA[ DAILY ]]>\n                                </changefreq>\n                                 <priority>\n                                        <![CDATA[ 0.8 ]]>\n                                    </priority>\n                                </url>\n</urlset>\n'
+
+    FR = ('<urlset><url><loc>\n  <![CDATA[ https://www.hays.fr/description-emploi/comptable-paris_1453408 ]]>\n'
           '</loc><lastmod><![CDATA[ 2026-12-04T16:50+00:00 ]]></lastmod></url></urlset>')
 
-    def _discover(self, mod, host):
+    def _discover(self, mod, host, index=None, lieu="barcelona"):
         asked = []
+        pages = {"https://www.hays.com/jobs-siteindex.xml": self.INDEX if index is None else index,
+                 "https://www.hays.com/sitemap/es-ES-job-sitemap.xml": self.SM,
+                 "https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml": self.FR}
         def get(url, gone_is_ok=False, retries=2):
             asked.append(url)
-            return self.SM.replace("www.hays.es", mod.BOARD["host"])
+            return pages[url]
         mod.get = get
         mod.use_board(host)
         out, err = io.StringIO(), io.StringIO()
+        code = 0
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            mod.cmd_discover(argparse.Namespace(lieu="barcelona", since=None, limit=None))
-        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], asked
+            try:
+                mod.cmd_discover(argparse.Namespace(lieu=lieu, since=None, limit=None))
+            except SystemExit as e:
+                code = e.code
+        return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], asked, code, err.getvalue()
 
-    def test_the_spanish_front_reads_its_own_sitemap_and_keys(self):
+    def test_the_spanish_front_reads_the_declared_index_then_its_own_child(self):
         mod = self._mod()
-        rows, asked = self._discover(mod, "es")
-        self.assertEqual(asked, ["https://www.hays.es/sitemap/es-ES/job-sitemap.xml"])
-        self.assertEqual((rows[0]["ledger_id"], rows[0]["place_from_url"]),
-                         ("hays-es:1132236", "programador-react-python-barcelona"))
+        rows, asked, code, err = self._discover(mod, "es")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(asked, ["https://www.hays.com/jobs-siteindex.xml",
+                                 "https://www.hays.com/sitemap/es-ES-job-sitemap.xml"])
+        self.assertEqual([r["ledger_id"] for r in rows], ["hays-es:1132912", "hays-es:1132517"])
+        self.assertEqual(rows[0]["place_from_url"], "técnico-comercial-inmobiliaria-barcelona")
         self.assertEqual(mod.BOARD["lang"], "es-ES,es;q=0.9")
         for name in ("es", "www.hays.es", "hays.es"):
             self.assertEqual(mod.use_board(name)["key"], "hays-es", name)
+        self.assertEqual(mod.BOARD["host"], "www.hays.es")      # the terms and config key stay the board's (#2309)
+        # www.hays.com carries every Hays country: an advert of another locale is not a Spanish one
+        self.assertIsNone(mod.slug_tail("https://www.hays.com/pt-PT/detalles-vacante/kam-lisboa_1"))
+        self.assertEqual(mod.slug_tail("https://www.hays.com/es-ES/detalles-vacante/kam-madrid_1"), "kam-madrid")
+
+    def test_the_stray_dash_before_the_scheme_is_skipped(self):
+        mod = self._mod()
+        rows, _, _, _ = self._discover(mod, "es")
+        dashed = [r for r in rows if r["ledger_id"] == "hays-es:1132517"]
+        self.assertEqual(len(dashed), 1)
+        self.assertTrue(dashed[0]["url"].startswith("https://www.hays.com/es-ES/detalles-vacante/"), dashed[0]["url"])
+
+    def test_an_index_without_the_locale_child_is_a_read_failure(self):
+        mod = self._mod()
+        for index in (self.INDEX.replace("es-ES-job", "es-MX-job"),
+                      self.INDEX.replace("https://www.hays.com/sitemap/es-ES", "https://evil.example/sitemap/es-ES"),
+                      self.INDEX.replace("https://www.hays.com/sitemap/es-ES", "http://www.hays.com/sitemap/es-ES"),
+                      self.INDEX.replace("es-ES-job-sitemap.xml", "es-ES-job-sitemap.xml?x=1")):
+            rows, asked, code, err = self._discover(mod, "es", index=index)
+            self.assertEqual((code, rows, asked), (2, [], ["https://www.hays.com/jobs-siteindex.xml"]), index)
+            self.assertIn("lists no /sitemap/es-ES-job-sitemap.xml child", err)
 
     def test_the_french_front_is_still_the_default_and_unchanged(self):
         mod = self._mod()
-        self.assertEqual((mod.BASE, mod.SITEMAP), ("https://www.hays.fr", "https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml"))
-        mod.use_board(None)
-        self.assertEqual((mod.BOARD["key"], mod.SITEMAP), ("hays-fr", "https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml"))
-        self.assertIsNone(mod.slug_tail("https://www.hays.es/detalles-vacante/kam-barcelona_1"))
+        self.assertEqual((mod.BASE, mod.SITEMAP, mod.INDEX),
+                         ("https://www.hays.fr", "https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml", None))
+        rows, asked, code, _ = self._discover(mod, None, lieu="paris")
+        self.assertEqual((code, asked), (0, ["https://www.hays.fr/sitemap/fr-FR/job-sitemap.xml"]))
+        self.assertEqual((mod.BOARD["key"], [r["ledger_id"] for r in rows]), ("hays-fr", ["hays-fr:1453408"]))
+        self.assertIsNone(mod.slug_tail("https://www.hays.com/es-ES/detalles-vacante/kam-barcelona_1"))
         self.assertEqual(mod.slug_tail("https://www.hays.fr/description-emploi/comptable-paris_1"), "comptable-paris")
 
     def test_an_unknown_front_is_refused_before_any_request(self):
