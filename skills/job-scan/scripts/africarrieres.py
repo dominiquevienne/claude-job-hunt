@@ -15,7 +15,7 @@ filters are never posted: the unfiltered list is the list. Pagination, when
 a section has more than one page, is followed by `?page=N` while the page
 links it.
 
-**Twelve sections are exercised, so twelve are declared.** Djibouti (`djibouti/fr`, «1 offres
+**Fifteen sections are exercised, so fifteen are declared.** Djibouti (`djibouti/fr`, «1 offres
 trouvées», «Directeur Financier (H/F) – Fonds Souverain de Djibouti», AfricSearch, valid
 through 2026-12-25) and Eswatini (`eswatini/en`, «1 jobs found», a World Health Organization
 agreement), 2026-12-07 14:04–14:12 UTC; **Mauritania** (`mauritania/en`, the address linked
@@ -26,7 +26,10 @@ from the portal's own root), 2026-12-09 14:01:04Z: «2» stated, 2 read, 2 emitt
 stated, read and emitted — equal; **Congo** (`congo/fr`, #2001), 2026-12-09: 39 of 39; **Zimbabwe**
 (`zimbabwe/en`, #2027) and **Senegal** (`senegal/fr`, #2052), 2026-12-10 07:18:52–07:23:18Z: 108
 and 143 stated, read and emitted — equal; **Central African Republic** (`central-african-republic/en`, #2709,
-linked from the section's own guide page), 2026-12-22 10:22:36Z: «1» stated, read and emitted. Other sections exist; `--section
+linked from the section's own guide page), 2026-12-22 10:22:36Z: «1» stated, read and emitted; **Sudan** (`sudan/en`, #2830, linked from the section's own guide
+page), 2026-12-23 16:28:55Z: «2» stated, read and emitted; **Sierra Leone** (`sierra-leone/fr`) and **Niger** (`niger/en`), #2832,
+each linked from a page of its own section a search returned, 16:33:47–16:34:04Z: «7» and «6» stated, read and emitted.
+Other sections exist; `--section
 <country>/<lang>` reads one, unexercised and undeclared.
 
 THE WITNESS: the list's own «N offres trouvées / jobs found» against the
@@ -68,7 +71,7 @@ import _gated  # #1607
 HOST = "africarrieres.com"
 BASE = "https://africarrieres.com"
 # the sections exercised — and so declared in `countries:` — on 2026-12-07
-SECTIONS = {"CF": "central-african-republic/en", "CG": "congo/fr", "DJ": "djibouti/fr", "MR": "mauritania/en", "MU": "mauritius/en", "NA": "namibia/en", "SN": "senegal/fr", "SS": "south-sudan/en", "SZ": "eswatini/en", "TD": "chad/en", "TZ": "tanzania/en", "ZW": "zimbabwe/en"}
+SECTIONS = {"CF": "central-african-republic/en", "SD": "sudan/en", "SL": "sierra-leone/fr", "NE": "niger/en", "CG": "congo/fr", "DJ": "djibouti/fr", "MR": "mauritania/en", "MU": "mauritius/en", "NA": "namibia/en", "SN": "senegal/fr", "SS": "south-sudan/en", "SZ": "eswatini/en", "TD": "chad/en", "TZ": "tanzania/en", "ZW": "zimbabwe/en"}
 STATED_RE = re.compile(r"(\d[\d\s \xa0]*)\s+(?:offres?\s+trouv[ée]es?|jobs?\s+found)", re.I)
 
 MAIL_RE = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")

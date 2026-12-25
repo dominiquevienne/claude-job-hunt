@@ -11345,6 +11345,8 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         """No link from the root leads to a Lesotho section (ab, #1961): it is not guessed."""
         self.assertNotIn("LS", self._mod().SECTIONS)
         self.assertEqual(self._mod().SECTIONS["SS"], "south-sudan/en")
+        self.assertEqual(self._mod().SECTIONS["SD"], "sudan/en")   # #2830: Sudan is not South Sudan
+        self.assertEqual((self._mod().SECTIONS["SL"], self._mod().SECTIONS["NE"]), ("sierra-leone/fr", "niger/en"))   # #2832
 
     def test_the_mauritania_section_is_the_address_the_root_links(self):
         """2026-12-09: the portal's root links `https://africarrieres.com/mauritania/en`."""
