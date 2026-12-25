@@ -41,7 +41,10 @@ def page(*cards_, n=179):
     return 200, f'<h1>Posao <span>({n} oglasa)</span></h1>{"".join(cards_)}'
 
 
-def run(pages, max_pages=20, limit=None):
+READ_DAY = "2026-12-25"          # pinned: the cards' deadline (2027-01-09) must stay ahead of it whatever the clock says
+
+
+def run(pages, max_pages=20, limit=None, day=READ_DAY):
     asked = []
 
     def get(u):
@@ -49,7 +52,7 @@ def run(pages, max_pages=20, limit=None):
         return pages[u]
     out, err = io.StringIO(), io.StringIO()
     code = 0
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), mock.patch.object(M, "today", return_value=day):
         try:
             M.cmd_list(argparse.Namespace(pages=max_pages, limit=limit), get=get)
         except SystemExit as e:
@@ -143,6 +146,26 @@ class List(unittest.TestCase):
         self.assertEqual((code, len(rows)), (0, 1))
         self.assertIn("(1 printed under --limit)", err)
 
+
+
+class PastAndUnmarked(unittest.TestCase):
+    """#2188, the pilot's ruling of 2026-12-25: a past deadline is counted from the card; non-job notices are not
+    marked by the source, and the run says so — never «0», which would claim a count we did not make."""
+
+    def test_a_past_deadline_is_counted_apart_and_a_deadline_today_is_open(self):
+        body = page(card(1, end="24.12.2026."), card(2, end="25.12.2026."), card(3), n=3)
+        code, rows, err, _ = run({P1: body})
+        self.assertEqual((code, [r["id"] for r in rows]), (0, ["2", "3"]))
+        self.assertIn("1 past their deadline (before 2026-12-25), counted apart and not emitted", err)
+
+    def test_non_job_notices_are_said_unmarked_never_zero(self):
+        _code, _rows, err, _ = run({P1: page(card(1), n=1)})
+        self.assertIn("non-job notices: not marked by the source", err)
+        self.assertNotRegex(err, r"\b0 non-job")
+        self.assertIn("0 past their deadline", err)          # this one IS a count: the deadline is on every card
+
+    def test_the_read_day_is_today_in_utc(self):
+        self.assertRegex(M.today(), r"^\d{4}-\d\d-\d\d$")
 
 if __name__ == "__main__":
     unittest.main()

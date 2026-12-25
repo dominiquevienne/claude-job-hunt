@@ -41,7 +41,7 @@
   - `posted_local`, the `datetime` as printed (`2026-12-24T16:31:52`), **with no zone: the page prints none, so none is assumed**; `posted_ago` («5 jam yang lalu»); `new` for «Baru».
 - **The count:** «12.945 lowongan» above the list, set against the cards read. One page holds 21; the pager goes to page 617 (617 × 21 = 12 957 slots).
 - **Not established:** the list's order. Every card read on 2026-12-14 (42) and on 2026-12-24 (21) is «Prioritas», so the list is not shown to run newest first.
-- **Not counted apart (the issue asks it):** expired adverts and non-job notices. No card on the page read marks either.
+- **Expired and non-job notices: not marked by the source** (the pilot's ruling of 2026-12-25 on #2228). `https://www.loker.id/cari-lowongan-kerja`, read on 2026-12-24 (the owner's saved page) and 2026-12-14 (a tab): every card is «Prioritas», with no closing date and no notice type. So nothing is counted apart, and the run says «expired and non-job notices: not marked by the source», never «0». Opening each advert for its `datePosted` would be a separate improvement.
 
 ## The terms
 

@@ -55,6 +55,8 @@ CURRENT = re.compile(r'aria-current="page">(\d{1,4})</span>')
 NEXT = re.compile(r'<a rel="next"[^>]*href="(https://www\.loker\.id/cari-lowongan-kerja/page/(\d{1,4}))"')
 JUTA = re.compile(r"^Rp (\d{1,4}(?:\.\d{1,2})?)(?: - (\d{1,4}(?:\.\d{1,2})?))? Juta$")
 PROMOTED = "Prioritas"
+# #2228, the pilot's ruling of 2026-12-25: the list marks neither, so nothing is counted and no «0» is ever printed
+NOT_MARKED = "expired and non-job notices: not marked by the source"
 
 
 def die(msg, code=EXIT_BROKEN):
@@ -155,7 +157,7 @@ def cmd_list(a):
     for r in rows:
         print(json.dumps(r, ensure_ascii=False))
     note(f"{len(rows)} job(s) read from {len(a.from_files)} saved page(s), against "
-         f"{said if said is not None else 'no count'} stated by the page.")
+         f"{said if said is not None else 'no count'} stated by the page; {NOT_MARKED}.")
     if nxt:
         note(f"the last page's own pager links the next one: {nxt}")
     if broken:

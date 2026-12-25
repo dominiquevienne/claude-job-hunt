@@ -35,6 +35,9 @@ python3 skills/job-scan/scripts/helloworld_rs.py list [--pages N] [--limit N]
   - **The adapter itself was never run live**: it is off, and it is never run with its guard removed.
 - **The walk:** `/oglasi-za-posao/`, then `/stranica/30`, `/60`… up to the stated count, an empty page, or `--pages` (default 20). Every run sets the cards read against the stated count. The sitemap is never read. No advert page is opened.
 - **The record:** id, address, title, employer, place and mode as printed, deadline (ISO), and country RS. It gets **no country** for «Inostranstvo» (abroad), «(BiH)» or a bare «Remote». On 2026-12-23 the last page was 29 «Remote» cards of foreign employers.
+- **Counted apart** (the pilot's ruling of 2026-12-25 on #2188):
+  - **past their deadline:** every card on `/oglasi-za-posao/` prints its deadline (read on 2026-12-23), so a card whose deadline is before the read day (UTC) is counted apart and not emitted. A deadline on the read day is still open. The run always prints the count, «N past their deadline», a count made from the cards;
+  - **non-job notices: not marked by the source.** No card on the list tells a notice from a job advert, so the run says «non-job notices: not marked by the source», never «0».
 - **Exits:** 2 a page fails or changed; 6 a card without title, employer or deadline; 7 off by default, a refused rule or address, or `--pages` below 1; 8 unreadable rules.
 
 **Never:** an account, a CV or a job-seeker section, a contact.
