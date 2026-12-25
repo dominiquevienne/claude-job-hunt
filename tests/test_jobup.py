@@ -180,6 +180,38 @@ def lines_with(err, mark):
     return [x for x in err.splitlines() if x.startswith(mark)]
 
 
+# Q99 (owner, 24.12, « a », #2686): read `Age`, warn above 24 h with the age in hours, and send nothing more.
+# The two header sets the host served on 24.12, copied from the provenance of the +48 h reads: lower-case keys,
+# as recorded, so the case fallback of `cache_age` is exercised as well.
+JOBUP_2412 = {"age": "172800", "cache-control": 'no-cache="Set-Cookie"', "x-cache": "Hit from cloudfront"}   # 19:40:28Z
+JOBSCH_2412 = {"cache-control": 'no-cache="Set-Cookie"', "x-cache": "Miss from cloudfront"}                   # 19:40:29Z
+
+
+class TheHeadersServedOn24DecemberAreReadAsQ99Asks(unittest.TestCase):
+
+    def test_the_jobup_hit_at_48_h_warns_in_hours_and_exits_stale(self):
+        self.assertEqual(jobup.cache_age(JOBUP_2412), (172800, True))
+        code, _out, err = run(JOBUP_2412)
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+        self.assertIn("`Age: 172800` s = 48.0 h", err)
+        self.assertIn("exceeded 24 h", err)
+
+    def test_the_jobs_ch_miss_has_no_age_and_no_warning(self):
+        self.assertEqual(jobup.cache_age(JOBSCH_2412), (None, False))
+        code, _out, err = run(JOBSCH_2412, site="jobs-ch")
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("BOUNDED", err)
+        self.assertNotIn("cache age:", err)
+        self.assertEqual(_cache_age.read_page_ages(err)[0]["pages"], [{"page": 1, "age_s": None, "cached": False}])
+
+    def test_the_warning_starts_strictly_above_24_h(self):
+        code, _out, err = run(hit(86400))
+        self.assertEqual(code, 0, err)
+        self.assertIn("= 24.0 h", err)
+        code, _out, err = run(hit(86401))
+        self.assertEqual(code, jobup.EXIT_STALE, err)
+
+
 class TheAdapterSaysEveryPagesAge(unittest.TestCase):
 
     def test_a_stale_run_prints_each_page_in_reading_order(self):

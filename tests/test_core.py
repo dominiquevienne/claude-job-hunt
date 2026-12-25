@@ -5857,6 +5857,22 @@ class ALedgerCellIsEscapedAtTheWriteNotRepairedAtTheRead(unittest.TestCase):
         self.assertEqual(once, "Antaes \\| Meeting confirmation")
         self.assertEqual(ledger.escape(once), once)
 
+    def test_a_title_served_with_zero_width_spaces_is_written_as_it_prints(self):
+        """#2824: CaribbeanJobs served «Accountant» with U+200B between every
+        two letters (2026-12-23). Whatever an adapter emits, the ledger keeps
+        the ten letters; a no-break space and a joiner inside a non-Latin
+        word are kept."""
+        import ledger
+        served = "\u200b".join("Accountant")
+        self.assertEqual(len(served), 19)
+        self.assertEqual(ledger.escape(served), "Accountant")
+        self.assertEqual(ledger.escape("\ufeffHead | Ops\u2060"), "Head \\| Ops")
+        self.assertEqual(ledger.escape("Caf\u00e9\u00a0Nord"), "Caf\u00e9\u00a0Nord")
+        self.assertEqual(ledger.escape("\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"),
+                         "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645")
+        line = ledger.row({"ID": "caribbeanjobs:243382", "Role": served, "Status": "todo"}, self.COLS)
+        self.assertEqual(ledger.cells(line)[1], "Accountant")
+
     def test_the_reader_and_the_writer_agree_on_the_escaped_pipe(self):
         """`cells()` keeps `\\|` inside its cell; `escape()` writes exactly
         that. The witness that a naive split would have split: the same
@@ -11329,6 +11345,8 @@ class AfricarrieresReadsOneCountrySectionAgainstItsOwnCount(unittest.TestCase):
         """No link from the root leads to a Lesotho section (ab, #1961): it is not guessed."""
         self.assertNotIn("LS", self._mod().SECTIONS)
         self.assertEqual(self._mod().SECTIONS["SS"], "south-sudan/en")
+        self.assertEqual(self._mod().SECTIONS["SD"], "sudan/en")   # #2830: Sudan is not South Sudan
+        self.assertEqual((self._mod().SECTIONS["SL"], self._mod().SECTIONS["NE"]), ("sierra-leone/fr", "niger/en"))   # #2832
 
     def test_the_mauritania_section_is_the_address_the_root_links(self):
         """2026-12-09: the portal's root links `https://africarrieres.com/mauritania/en`."""
@@ -35600,6 +35618,9 @@ class ABoardWhoseHostChallengesTheClientOnEveryPathAndWhoseTabServesAWordPressRE
         spec = importlib.util.spec_from_file_location("_mabumbe", os.path.join(SCRIPTS, "mabumbe.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        # #2273, Q96: mabumbe is WITHDRAWN and its main() stops first (tests/test_withdrawn.py proves it).
+        # The code stays for the day its terms are read, so it stays under test: these tests step past the stop.
+        mod._withdrawn = types.SimpleNamespace(stop=lambda w: None)
         return mod
 
     @staticmethod
@@ -52794,8 +52815,9 @@ class AMarkerInHostsIsNotAMachineNameAndTheGuardIsNotAskedAboutIt(unittest.TestC
     vocabulary is how two copies of one rule begin.
     """
 
+    # tanqeeb left on 2026-12-24: its card now names its one exercised host (Q94); michaelpage keeps `per-country`.
     CARTES = ("applifly", "oraclecloud", "successfactors", "workday",
-              "michaelpage", "tanqeeb")
+              "michaelpage")
 
     def _hd(self):
         import contextlib  # noqa: F401  (l'idiome du fichier : import local)
@@ -82309,6 +82331,26 @@ class TheGambianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
         self.assertNotIn("350 of 424", sig)     # the Mozambique node's figure
 
 
+class TheLiberianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
+    """#2764, measured LIVE 2026-12-23 09:12Z: `liberiajobsearch.com` 736 of 736 at `/job-vacancy-in-liberia/`
+    (with «in», read from its home page). Its own marks: 627 of 736 at the template, «SSP» printed. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+
+    def test_the_liberian_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "liberiajobsearch.com", "/job-vacancy-in-liberia/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "lr"], lambda url: (
+            (200, self._N._page(H, P, [5], 1)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 1, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("liberiajobsearch:5", "LR"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Liberia", "#2764", "627 of 736", "SSP"):
+            self.assertIn(want, sig)
+        self.assertNotIn("484 of 546", sig)     # the Gambian node's figure
+
+
 class VacancyMailNeverEmitsAnAdvertPastTheClosingDateItsCardStates(unittest.TestCase):
     """#1913, measured LIVE 2026-12-09: `vacancymail.co.zw/jobs/`, ten `a.job-listing` cards a
     page, a pager naming 51, each card with «Expires 18 Dec 2026». Footer items are read by
@@ -83769,8 +83811,30 @@ class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase
     def test_only_the_exercised_countries_and_the_country_path(self):
         mod = self._mod()
         self.assertEqual(mod.COUNTRIES, {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",
-                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"})
-        self.assertEqual(mod.WHOLE_COUNTRY, {"DM", "VC"})
+                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines",
+                                         "AG": "Antigua-and-Barbuda",   # #2821: AG's landing page links its own list
+                                         "LC": "St-Lucia", "BS": "Bahamas", "BM": "Bermuda", "KY": "Cayman-Islands",
+                                         "GY": "Guyana", "AI": "Anguilla", "VG": "British-Virgin-Islands", "GD": "Grenada",
+                                         "KN": "St-Kitts-and-Nevis", "SR": "Suriname"})   # #2833, each read 2026-12-23
+        self.assertEqual(mod.WHOLE_COUNTRY, {"DM", "VC", "AI", "VG", "GD", "KN"})
+        self.assertEqual(mod.SEARCHED, {"LC", "SR"})
+        self.assertNotIn("MS", mod.COUNTRIES)   # Montserrat's landing page linked no list and carried no form
+
+    def test_a_searched_country_reads_its_own_forms_first_option_and_the_pager_it_writes(self):
+        """#2833: St Lucia's landing page links no list; its own GET form «Find Jobs In St Lucia» opens its place select
+        on the whole country (129). A form naming another country is not read. Its pager is `&amp;Page=N`."""
+        mod = self._mod()
+        form = ('<p class="job-finder__title">Find Jobs In %s</p>\n<form class="job-finder__form" method="get" '
+                'action="/ShowResults.aspx"><select class="job-finder__select" id="Location" name="Location">'
+                '<option value="129">Where?</option><option value="107">Castries</option></select></form>')
+        landing = (form % "St Lucia") + "<a href='/ShowResults.aspx?Keywords=&amp;Location=85'>St. Kitts &amp; Nevis</a>"
+        self.assertEqual(mod.searched(landing, "St-Lucia"), ["/ShowResults.aspx?Keywords=&Location=129"])
+        self.assertEqual(mod.searched(form % "Grenada", "St-Lucia"), [])
+        S = mod.BASE + "/ShowResults.aspx?Keywords=&Location=129"
+        p1 = self._c("1") + '<a href="http://www.caribbeanjobs.com/ShowResults.aspx?Keywords=&amp;Location=129&amp;Page=2">2</a>'
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/St-Lucia": landing, S: p1, S + "&Page=2": self._c("2")}, country="lc")
+        self.assertEqual([(r["id"], r["country"]) for r in recs], [("1", "LC"), ("2", "LC")], err)
+        self.assertEqual(sent, [mod.BASE + "/St-Lucia", S, S + "&Page=2"])
         code, recs, err, sent = self._run(mod, {mod.BASE + "/Trinidad-and-Tobago": "<a href='/Trinidad-and-Tobago/Hotel-Jobs'>x</a>",
                                                 mod.BASE + "/Trinidad-and-Tobago/Hotel-Jobs": self._c("9")}, country="tt")
         self.assertEqual([(r["id"], r["country"]) for r in recs], [("9", "TT")])

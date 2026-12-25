@@ -30,7 +30,7 @@ and the type.
 **It republishes Sajjil (`sajjil.md`, #1790) by Sajjil's own id.** A slug `sajjil-<id>` is the
 Ministry platform's opportunity `<id>`: 17 of 17 feed items matched the `sajjil.py` run of
 2026-12-08 by id and employer, and 142 of the first run's 143. Those rows are **emitted** with
-`same_as: "sajjil:<id>"`, so a sweep that runs both boards can drop the duplicate.
+`same_as: "sajjil:<id>"`, so a sweep that runs both boards can drop the duplicate. *(Sajjil is withdrawn since 2026-12-24, owner Q96: its terms could not be read. Those rows are this board's own until it returns.)*
 `marriott-<id>` rows name `republished_from: "Marriott careers"`.
 
 **No closing date on the site's own adverts:** their JobPosting carries `datePosted` and no
