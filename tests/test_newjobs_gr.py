@@ -115,7 +115,7 @@ class List(unittest.TestCase):
                          ("newjobs-gr:id-1", "Οδηγός 1", "Sinc.", "Chalandri, Attica, Greece", ["Chalandri, Attica, Greece"],
                           "GR", "2026-12-18", "2026-12-19", "Full-time", "on_site", False))
         self.assertNotIn("never kept", raw)
-        self.assertIn("3 job(s) read on 3 page(s); the site states 3; the chain ended.", err)
+        self.assertIn("3 job(s) read on 3 page(s); the site states 3; the chain ended; non-job notices: not marked by the source.", err)
         for k in N.RUN_CONTRACT["fields"]:
             self.assertTrue(r[k], k)
 
@@ -167,6 +167,14 @@ class List(unittest.TestCase):
         self.assertEqual((code, len(rows)), (0, 1))
         self.assertIn("(1 printed under --limit)", err)
 
+
+
+class Unmarked(unittest.TestCase):
+
+    def test_non_job_notices_are_said_unmarked_never_zero(self):
+        self.assertEqual(N.NOT_MARKED, "non-job notices: not marked by the source")
+        src = open(os.path.join(SCRIPTS, "newjobs_gr.py"), encoding="utf-8").read()
+        self.assertNotRegex(src, r"0 non-job|non-job notices: 0")
 
 if __name__ == "__main__":
     unittest.main()

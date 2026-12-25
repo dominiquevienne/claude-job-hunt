@@ -54,7 +54,8 @@ python3 skills/job-scan/scripts/newjobs_gr.py list [--pages N] [--limit N]
 - **Page 2 asks for a token (`nextPageToken`): never sent.** One list gives 20 adverts at most; many lists by trade are linked.
 - **Two dates disagree**: the same advert is of 2026-11-30 on the list and 2026-05-30 in its `JobPosting`. Keep both, say which is used.
 - Its overlap with `workable` (read employer by employer) was not measured.
-- Public-sector notices are mixed in.
+- Public-sector notices are mixed in. **Non-job notices: not marked by the source** (the pilot's ruling of 2026-12-25 on #2247). The records of `/` and `/api/v1/jobs?pageToken=…`, read on 2026-12-23, carry no field that tells a notice from a job advert. So they are not counted apart, and the run says «non-job notices: not marked by the source», never «0».
+- **Not published:** a record whose `state` is not «published» is counted apart and not emitted («N not published»). What such a state means (expired, withdrawn, draft) is not established: said as is.
 - **A clause names software and scripts, and is ambiguous** — <https://www.newjobs.gr/terms>, § 10, read on 2026-12-10: users agree not to create viruses «ή εφαρμόζετε οποιαδήποτε μορφή λογισμικού ή σεναρίων στην Ιστοσελίδα» (apply any form of software or scripts to the site). § 19.2 grants candidates access for looking for a job. Quoted, not interpreted: the owner decides. Nothing is asked of the host until then.
 
 **Ticket:** #2247 (adapter).

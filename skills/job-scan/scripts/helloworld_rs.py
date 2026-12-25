@@ -53,6 +53,19 @@ REFUSED = {"board": "helloworld-rs", "host": "www.helloworld.rs", "by": "terms",
 
 _PACE = Pace(HOST, own=2.0)
 
+# #2188, the pilot's ruling of 2026-12-25: non-job notices are not marked, so they are not counted and no «0» is
+# printed. A deadline IS printed on every card, so a past one is counted apart, from the page, with no request.
+NOT_MARKED = "non-job notices: not marked by the source"
+
+
+def today(now=None):
+    """The read day (UTC). A deadline ON this day is still open; only one before it is past.
+
+    The deadline is a Serbian date, and UTC is kept on purpose: Belgrade is always ahead of UTC (+1, +2 in summer),
+    so the UTC day is Belgrade's or the day BEFORE it, never after. The only error UTC can make is to keep an
+    advert open up to two hours past its last local day; it can never drop a live one. `zoneinfo` would need tzdata
+    on Windows, which no script here depends on."""
+    return (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc).date().isoformat()
 
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
@@ -153,7 +166,7 @@ def cards(body):
 def cmd_list(a, get=fetch):
     if a.pages < 1:
         die("--pages must be at least 1.", EXIT_REFUSED)
-    out, seen, broken, said, why, n = [], set(), 0, None, None, 0
+    out, seen, broken, said, why, n, past, day = [], set(), 0, None, None, 0, 0, today()
     while True:
         n += 1
         url = page_url(n)
@@ -170,6 +183,8 @@ def cmd_list(a, get=fetch):
             seen.add(ident)
             if r is None:
                 broken += 1
+            elif r["deadline"] < day:
+                past += 1                       # counted apart, not emitted
             else:
                 out.append(r)
         if not got or (said is not None and n * PER_PAGE >= said):
@@ -181,7 +196,8 @@ def cmd_list(a, get=fetch):
     for r in out[:a.limit] if a.limit else out:
         print(json.dumps(r, ensure_ascii=False))
     note(f"{len(out)} advert(s) read on {n} page(s) against {said if said is not None else 'no'} stated, stopped at "
-         f"{why}" + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
+         f"{why}" + (f" ({a.limit} printed under --limit)" if a.limit else "")
+         + f"; {past} past their deadline (before {day}), counted apart and not emitted; {NOT_MARKED}.")
     if broken:
         note(f"{broken} card(s) did not read (no title, employer or deadline).")
         sys.exit(EXIT_PARTIAL)

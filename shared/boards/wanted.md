@@ -1,17 +1,44 @@
-# Board measurement — Wanted (`www.wanted.co.kr`, Korea): the IT-leaning board, a Next.js front served — **its rules file, which the country page found refused (403), answers 200 today** (718 B, open, a sitemap declared); no adapter yet
+# Board adapter — Wanted (`www.wanted.co.kr`, South Korea): the IT-leaning board — **`wanted.py`, OFF BY DEFAULT: a sample, the first 20 cards of `/wdlist`, the one page of its list open to us**
 
-<!-- verified: 2026-12-09 -->
+<!-- verified: 2026-12-24 -->
 
 <!-- hosts: www.wanted.co.kr, wanted.co.kr -->
-<!-- script: none -->
+<!-- script: wanted.py -->
 <!-- countries: KR -->
-<!-- terms-read: forbids-automation · https://www.wanted.co.kr/terms · 2026-12-10 -->
-<!-- content: indeterminate · **re-measured 2026-12-09 (level 5, one read): guard on `/sitemap.xml` `*`, allowed, certain; `https://www.wanted.co.kr/sitemap.xml` 403, 919 B, md5 1797911b6282 (19:04:14Z) — the sitemap is now refused at the transport; the list routes stay under the written `Disallow: /api/`** · 2026-12-09 -->
-<!-- content: indeterminate · **no open route lists the postings (2026-12-08): the list routes the front calls sit under `Disallow: /api/` and `/search` (written, certain); `/wdlist` carries no `/wd/<id>` link; the one declared sitemap answers 403 — to our client (CloudFront `Error from cloudfront`, 919 B) AND to a real browser tab at 14:34:45 UTC («ERROR: The request could not be satisfied», 981 B): refused to everyone, not to the client. Wanted's postings reach the plugin through Work24 (#1466), provider named** · 2026-12-08 -->
-<!-- content: measured · **`/` 200 ×2 (212 627 B, md5 70a7b530ad45 / 0f2fe01c151c), Next.js (`__NEXT_DATA__`), no count in the markup. `/robots.txt` 200 (718 B), `*` open on `/`, `Sitemap: https://www.wanted.co.kr/sitemap.xml`** · 2026-12-07 -->
-<!-- witness: none — no count stated · 2026-12-07 -->
+<!-- terms-read: forbids-automation · https://www.wanted.co.kr/terms · 2026-12-24 -->
+<!-- terms: forbids-automation · 제19조 7 · 2026-12-24 -->
+<!-- content: measured · **Q56 reading, 2026-12-24: `/wdlist` (200, 08:21:13Z) now server-renders 20 job cards, 20 of 20 read (none on 2026-12-08); no count, no pager, no link to a further page — the rest loads from `/api/`, still refused in writing (`robots.txt`, 744 B, 08:21:05Z), as is `/search`** · 2026-12-24 -->
+<!-- witness: none — no count stated; a run reads the first 20 of a list it cannot page · 2026-12-24 -->
 
-**The publisher refuses automated access in writing**, read on 2026-12-10 at 18:23Z: The terms name automated means (macro programs, robots, spiders, scrapers) and forbid, without the company’s prior leave, collecting what is posted on the service: «자동화된 수단(예: 매크로 프로그램, 로봇(봇), 스파이더, 스크래퍼 등)을 이용하여 … 서비스에 게재된 다른 회원의 아이디(ID), 게시물 등을 수집». No script is shipped, and no request goes to this host (#2273).
+**`wanted.py list [--limit N]`** reads **one page**, `/wdlist`, and says on every run that it read **the first 20 of a list it can't page**. That's the #2048 pattern, on the pilot's ruling of 2026-12-24.
+- **Why one page:** since 2026-12-24 (or some day between the 8th and then), `/wdlist` renders its first 20 cards in the markup. It prints no count, no pager and no link to a further page. The rest of the list loads as the reader scrolls, from `/api/`, which `robots.txt` refuses in writing.
+- **`/api/` and `/search` are refused by the script before any request**, whatever the user's config says, and a test pins both. No advert page (`/wd/<id>`) is opened.
+- **For the whole list**, Work24 (#1466) still relays Wanted's postings with the provider named.
+
+**The record** (the card's own data attributes and text):
+- id (the position id, checked against the card's `/wd/<id>` address), address, title, employer;
+- the company id, the category id, the employment type as Wanted spells it (`regular` 19, `intern` 1 on 2026-12-24);
+- the place and the experience asked as printed («서울 종로구 · 경력 4-6년»), the referral reward as printed («합격보상금 100만원»), country KR.
+
+## Refused in writing by the publisher
+
+> «"회원"은 "회사"의 사전 허락 없이 자동화된 수단(예: 매크로 프로그램, 로봇(봇), 스파이더, 스크래퍼 등)을 이용하여 … 서비스에 게재된 다른 회원의 아이디(ID), 게시물 등을 수집하거나 … 시도하지 않아야 한다»
+
+<https://www.wanted.co.kr/terms>, 제19조 (회원의 의무) 7; read 2026-12-10, read again 2026-12-24 (08:21:09Z), unchanged.
+
+Scope: article 19 (the member's duties), item 7; article 21 gives general damages for a breach, and no sum is stated.
+
+In English: without the company's prior leave, a member may not use automated means (macro programs, robots, spiders, scrapers) to collect the IDs, posts and the like that other members have put on the service.
+
+The clause names the means, so it binds (`shared/reading-terms.md`). Nothing in it names AI, and `robots.txt` allows no AI crawler in words, so nothing more permissive stands against it (Q52).
+
+**Off by default** (owner, 2026-12-10, Q46; Q48). Until the user writes `boards.wanted.terms_acknowledged: true` in their own `config.yml` (`shared/setup.md` 5j), `wanted.py` sends nothing to this site, not even for the rules; the warning quotes the clause above.
+
+**Read** by `bin/fetch-body.py` as Claude-User on 2026-12-24 in the single Q56 reading. The pilot's lift was at 08:20:47Z, for 3 requests: rules, terms, `/wdlist` (08:21:13Z, the last). No `/api/`, `/search`, sitemap or XHR. The script has never been run against the site: it is off.
+
+**Ticket:** #1473 (adapter).
+
+## History: no open route on 2026-12-08
 
 **Found by the Korea search of #1376 (a country never searched) — the hosts
 the country page already named first, then two searches — measured 2026-12-07

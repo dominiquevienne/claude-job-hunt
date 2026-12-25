@@ -57,6 +57,9 @@ TOKEN = re.compile(r"[A-Za-z0-9+/=_-]{8,400}")
 VIEW = re.compile(r"https://www\.newjobs\.gr/view/[A-Za-z0-9]{6,40}/[^\s\"'<>]{0,2000}")   # a Greek slug, percent-encoded, runs past 600
 _PACE = Pace(HOST, own=2.0)
 
+# #2247, the pilot's ruling of 2026-12-25: public-sector notices are mixed in and no field tells them apart, so they
+# are not counted and no «0» is printed. What `state` other than «published» means is not established: said as is.
+NOT_MARKED = "non-job notices: not marked by the source"
 
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
@@ -199,7 +202,7 @@ def cmd_list(a, get=fetch):
     note(f"{len(out)} job(s) read on {n} page(s); the site states {total}"
          + (f"; {skipped} not published, not emitted" if skipped else "")
          + ("; the chain ended" if ended else f"; stopped at --pages {a.pages} with a next page still offered")
-         + (f" ({a.limit} printed under --limit)" if a.limit else "") + ".")
+         + (f" ({a.limit} printed under --limit)" if a.limit else "") + f"; {NOT_MARKED}.")
     if broken:
         note(f"{broken} job(s) did not read (no id, title or /view/ address).")
         sys.exit(EXIT_PARTIAL)
