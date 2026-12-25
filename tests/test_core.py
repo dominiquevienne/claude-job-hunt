@@ -83809,8 +83809,30 @@ class CaribbeanJobsWalksEveryListOfACountryAndCountsTheRepeats(unittest.TestCase
     def test_only_the_exercised_countries_and_the_country_path(self):
         mod = self._mod()
         self.assertEqual(mod.COUNTRIES, {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",
-                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"})
-        self.assertEqual(mod.WHOLE_COUNTRY, {"DM", "VC"})
+                                         "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines",
+                                         "AG": "Antigua-and-Barbuda",   # #2821: AG's landing page links its own list
+                                         "LC": "St-Lucia", "BS": "Bahamas", "BM": "Bermuda", "KY": "Cayman-Islands",
+                                         "GY": "Guyana", "AI": "Anguilla", "VG": "British-Virgin-Islands", "GD": "Grenada",
+                                         "KN": "St-Kitts-and-Nevis", "SR": "Suriname"})   # #2833, each read 2026-12-23
+        self.assertEqual(mod.WHOLE_COUNTRY, {"DM", "VC", "AI", "VG", "GD", "KN"})
+        self.assertEqual(mod.SEARCHED, {"LC", "SR"})
+        self.assertNotIn("MS", mod.COUNTRIES)   # Montserrat's landing page linked no list and carried no form
+
+    def test_a_searched_country_reads_its_own_forms_first_option_and_the_pager_it_writes(self):
+        """#2833: St Lucia's landing page links no list; its own GET form «Find Jobs In St Lucia» opens its place select
+        on the whole country (129). A form naming another country is not read. Its pager is `&amp;Page=N`."""
+        mod = self._mod()
+        form = ('<p class="job-finder__title">Find Jobs In %s</p>\n<form class="job-finder__form" method="get" '
+                'action="/ShowResults.aspx"><select class="job-finder__select" id="Location" name="Location">'
+                '<option value="129">Where?</option><option value="107">Castries</option></select></form>')
+        landing = (form % "St Lucia") + "<a href='/ShowResults.aspx?Keywords=&amp;Location=85'>St. Kitts &amp; Nevis</a>"
+        self.assertEqual(mod.searched(landing, "St-Lucia"), ["/ShowResults.aspx?Keywords=&Location=129"])
+        self.assertEqual(mod.searched(form % "Grenada", "St-Lucia"), [])
+        S = mod.BASE + "/ShowResults.aspx?Keywords=&Location=129"
+        p1 = self._c("1") + '<a href="http://www.caribbeanjobs.com/ShowResults.aspx?Keywords=&amp;Location=129&amp;Page=2">2</a>'
+        code, recs, err, sent = self._run(mod, {mod.BASE + "/St-Lucia": landing, S: p1, S + "&Page=2": self._c("2")}, country="lc")
+        self.assertEqual([(r["id"], r["country"]) for r in recs], [("1", "LC"), ("2", "LC")], err)
+        self.assertEqual(sent, [mod.BASE + "/St-Lucia", S, S + "&Page=2"])
         code, recs, err, sent = self._run(mod, {mod.BASE + "/Trinidad-and-Tobago": "<a href='/Trinidad-and-Tobago/Hotel-Jobs'>x</a>",
                                                 mod.BASE + "/Trinidad-and-Tobago/Hotel-Jobs": self._c("9")}, country="tt")
         self.assertEqual([(r["id"], r["country"]) for r in recs], [("9", "TT")])
