@@ -701,6 +701,12 @@ exists for the same company **and a comparable role**, stop and tell the user;
 mark the new id `discarded` with the duplicate reason. Only proceed if they
 confirm it is genuinely a different position.
 
+**If the existing row is `applied` or `rejected` and went to another recipient, the
+gate's recommended option is `ledger.py prior`'s `advice`** (#2781): read every linked
+row, not the first; advise applying when no recipient answered positively, and name the
+one that did otherwise. The table is in `shared/pipeline-format.md`, *A duplicate of a
+post already applied to*.
+
 **When you suspect a duplicate but cannot confirm one, the user decides — not
 you.** Do not proceed on the assumption it is fine, and do not discard on the
 assumption it is not: one risks a second application to a single role, the other
@@ -1147,7 +1153,10 @@ with `—`, and **tell the user you migrated their file.**
 Never use one for the other: a count of real applications is `applied` +
 `rejected`, and putting a sent application under `no-go` erases it from every
 such count. When the user later tells you an employer said no, move that row
-from `applied` to `rejected`.
+from `applied` to `rejected` **and, in the same write, copy its `applied` date
+into `Note` as `` `SENT:YYYY-MM-DD` ``** (the owner's Q98, 2026-12-24): the new
+status carries the refusal's date, and the marker is the only place the send
+date survives (`shared/pipeline-format.md`).
 
 `applied` requires a **confirmed** send: either 8.6 saw the confirmation, or the
 user says they sent it. Otherwise write `todo` with a `dossier generated <date>`

@@ -166,9 +166,26 @@ def fetch(url):
         with _gated.urlopen(req, timeout=60) as r:
             return r.getcode(), decode_body(r.read(), r.headers)[0]
     except urllib.error.HTTPError as e:
-        return e.code, ""
+        try:
+            body = decode_body(e.read(), e.headers)[0]
+        except Exception:  # noqa: BLE001 - a refusal's body is only read for its title
+            body = ""
+        return e.code, body
     except (urllib.error.URLError, OSError) as e:
         die(f"{url}: {type(e).__name__}: {e}")
+
+
+# 2026-12-24 08:05Z: both nodes answered the list with HTTP 403 «Just a moment...» (Cloudflare's
+# challenge) to our client. A challenge is said as one, never as an empty board, and never defeated.
+CHALLENGE = re.compile(r"<title>\s*Just a moment\.\.\.\s*</title>|/cdn-cgi/challenge-platform/", re.I)
+
+
+def refused(n, code, page):
+    """What a page that did not answer 200 says to the user."""
+    if CHALLENGE.search(page or ""):
+        return (f"page {n}: HTTP {code}, a Cloudflare challenge page served to our client — not defeated; "
+                f"what was not read is NOT READ, neither absent nor zero")
+    return f"page {n}: HTTP {code}"
 
 
 def text(s):
@@ -232,7 +249,9 @@ def cmd_jobs(a):
         url = list_url(n)
         code, page = fetch(url)
         if code != 200:
-            failed = f"page {n}: HTTP {code}"
+            failed = refused(n, code, page)
+            if stated is None:
+                die(f"{url}: {failed}.")
             break
         if stated is None:
             s = STATED.search(page)

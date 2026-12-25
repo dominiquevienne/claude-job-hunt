@@ -102,6 +102,10 @@ plugin says which folder before it writes anything in it.
 - **`job-report`** — how many applications you actually sent over a period,
   which ones reached an interview, and which are still undeclared to an
   unemployment office. Counts what went out, not what you looked at.
+- **`job-stats`** — what came back for the applications sent over a period:
+  acknowledgements, contacts, interviews, refusals, no news, and how long the first
+  answer and a refusal took. Every rate shows its numerator and denominator, and what
+  the ledger cannot tell is named rather than shown as zero.
 
 The unusual part is what it *refuses* to do: it will not claim a skill you do
 not have, will not answer a screening question by guessing, will not report an
@@ -583,6 +587,8 @@ five PDFs remain as a fallback for anyone who prefers them.
 /job-report                      # applications sent this month
 /job-report --interviews         # the ones that reached a meeting
 /job-report --from 2026-07-01 --to 2026-07-31
+/job-stats                       # what came back for this month's applications
+/job-stats --from 2026-11-09 --to 2026-12-22
 ```
 
 You will be asked for, in this order: your profile documents, your contact
