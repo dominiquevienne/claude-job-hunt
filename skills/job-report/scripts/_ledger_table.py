@@ -200,6 +200,11 @@ JR_WAIVED_RE = re.compile(r"JR:waived(?:\s+(\d{4}-\d{2}-\d{2}))?")
 #  at every session. `JR:result <date>` is the day the negative answer was
 #  entered; the date is REQUIRED, because the test compares it to the refusal.
 JR_RESULT_RE = re.compile(r"JR:result\s+(\d{4}-\d{2}-\d{2})")
+#  The owner's Q98 (2026-12-24, #2804): `applied → rejected` overwrites the
+#  send date, so whoever writes `rejected` first copies the `applied` date into
+#  the note as `` `SENT:YYYY-MM-DD` ``. One marker, one date; two different
+#  dates are a conflict and give no date at all.
+SENT_MARK_RE = re.compile(r"`SENT:\s?(\d{4}-\d{2}-\d{2})`")
 
 
 def annotate(row: dict) -> dict:
@@ -223,6 +228,9 @@ def annotate(row: dict) -> dict:
     row["jr_waived"] = (w.group(1) or True) if w else None
     r = JR_RESULT_RE.search(note)
     row["jr_result"] = r.group(1) if r else None
+    marks = sorted(set(SENT_MARK_RE.findall(note)))
+    row["sent_marker"] = marks[0] if len(marks) == 1 else None
+    row["sent_marker_conflict"] = marks if len(marks) > 1 else []
     return row
 
 
