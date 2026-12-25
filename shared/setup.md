@@ -1376,6 +1376,7 @@ address and its date are on the card):
 | `seemehired.md` | § 2.5.2 |
 | `kumarijob.md` | the list of what users must not do |
 | `merojob.md` | the limits of the licence |
+| `mourjan.md` | the prohibited uses: robot, spider, scraper |
 | `ergodotisi.md` | § 5 |
 | `isgar.md` | § 6 |
 | `umana.md` | «Condizioni d’uso del sito» |
