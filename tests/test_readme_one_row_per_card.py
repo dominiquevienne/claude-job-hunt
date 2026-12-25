@@ -83,5 +83,32 @@ class OneRowPerCardAndCountry(unittest.TestCase):
         self.assertIsNone(countries("X (`x.com`)"))
 
 
+
+CLOSED = "## Investigated and closed — eight national public employment services"
+
+
+def repeated_in_closed(text):
+    """Cards listed in the closed-services table AND in «Which boards are available» (#2897, pilot's ruling (b),
+    2026-12-25): a shipped board is listed in the main table alone, never again under a heading that calls it closed."""
+    lines = text.split("\n")
+    main = {m.group(2) for _n, line in section(text) for m in [ROW.match(line)] if m}
+    start = lines.index(CLOSED)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    return sorted(m.group(2) for line in lines[start:end] for m in [ROW.match(line)] if m and m.group(2) in main)
+
+
+class NoShippedBoardUnderTheClosedHeading(unittest.TestCase):
+
+    def test_the_closed_table_repeats_no_card_of_the_main_table(self):
+        with open(README, encoding="utf-8") as fh:
+            got = repeated_in_closed(fh.read())
+        self.assertEqual(got, [], "listed again under «%s»: %s" % (CLOSED, got))
+
+    def test_the_reader_sees_a_repeat(self):
+        text = ("%s\n\n| Board | File | Status |\n|---|---|---|\n| A (Chad) | `a.md` | x |\n\n%s\n\n"
+                "| Country | Service | What was measured |\n| :-- | :-- | :-- |\n| Chad | ONEFOP | x |\n"
+                "| A (Chad) | `a.md` | see above |\n| B (Mali) | `b.md` | measured |\n" % (SECTION, CLOSED))
+        self.assertEqual(repeated_in_closed(text), ["a.md"])
+
 if __name__ == "__main__":
     unittest.main()
