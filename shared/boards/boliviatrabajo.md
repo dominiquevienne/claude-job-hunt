@@ -88,3 +88,12 @@ La mesure du 2026-09-14 ci-dessus reste juste pour son jour. Depuis, le `robots.
 Read on 2026-12-12: one attempt.
 
 Its `robots.txt` closes the whole host to `claude-user`, so the page that would link the terms was not opened. One attempt was made, as for every card of #2273; not read is not forbidden.
+
+## Withdrawn — owner, Q96, 2026-12-24
+
+**Its script refuses to run** (`WITHDRAWN` in `skills/job-scan/scripts/boliviatrabajo.py`, exit 9, no request). The board
+was already closed by the owner on 2026-12-01 (#1248): its `robots.txt` names `Claude-User` with `Disallow: /`. Its terms
+were never read (`unreadable`, 2026-12-12), and under the owner's rule of 2026-12-24 (#2273) a script over unread terms
+does not stay runnable. No key in `config.yml` reopens it. **What would bring it back:** the rules file opening to us,
+and the terms read and filed here with any result other than `unreadable`.
+

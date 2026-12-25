@@ -7,6 +7,8 @@
 <!-- host-forms-basis: read — `jobwebrwanda.py:BASE`, a single literal. `www.jobwebrwanda.com` answers 302 into the same login loop as the apex and is never fetched · 2026-09-08 -->
 <!-- script: jobwebrwanda.py -->
 <!-- countries: RW -->
+<!-- terms-read: unreadable · https://jobwebrwanda.com/ · 2026-12-15 -->
+<!-- route: none · withdrawn until its terms are read — owner, Q96, 2026-12-24 · 2026-12-24 -->
 <!-- content: measured · 558 advertisements in `job_listing-sitemap.xml` out of 559 `<loc>`, the extra being `/jobs/` itself; 167 distinct dates 2019-05-08 → 2026-06-24, busiest day 8 (1.4 %), and **0 dated on or after 2026-08-01** · 2026-09-08 -->
 <!-- witness: none published by the site; 558 is the count of `/jobs/<slug>/` entries in its own sitemap. Rwanda's country page recorded «201 offres vivantes» on 2026-09-04 — a different question, and see below · 2026-09-08 -->
 
@@ -151,3 +153,14 @@ date, it stops 60 days after its posting (`--max-age`).
 
 Not read (2026-12-11, #2273): the home page answered 302 towards its own login page, whose address repeats itself at each
 turn. Nothing was followed. Not read is not forbidden.
+
+## Withdrawn — owner, Q96, 2026-12-24
+
+**This board is no longer offered, and its script refuses to run** (`WITHDRAWN` in `skills/job-scan/scripts/jobwebrwanda.py`,
+exit 9, no request). No key in `config.yml` reopens it, `terms_acknowledged` included. The owner's rule (#2273):
+terms searched for and not found may ship; terms that exist and could not be read are withdrawn until they are read.
+
+Why: its terms were never read: the home page answered a 302 into its own login loop on 2026-12-15 (and redirected on 2026-12-10).
+
+**What would bring it back:** its terms read in full, filed on this card as `terms-read:` with any result other than
+`unreadable`, and then the withdrawal removed from the script in a PR that says so. The code stays as it was.
