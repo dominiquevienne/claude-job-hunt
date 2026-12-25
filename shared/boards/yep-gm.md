@@ -5,6 +5,7 @@
 <!-- hosts: www.yep.gm, yep.gm -->
 <!-- script: none -->
 <!-- countries: GM -->
+<!-- terms-read: unreadable · https://www.yep.gm/ · 2026-12-19 -->
 <!-- content: indeterminate · **`https://www.yep.gm/`: `URLError [Errno 8] nodename nor servname provided` on two reads (07:57 UTC); no rules read (`certain: False`). The country page carried it as non-feasible, «vérifié le 04.09.2026»** · 2026-12-07 -->
 <!-- witness: none read · 2026-12-07 -->
 **Found by the Gambia search of #1371 (a country never searched) — the hosts
