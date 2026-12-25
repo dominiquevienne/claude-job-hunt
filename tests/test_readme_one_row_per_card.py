@@ -110,5 +110,32 @@ class NoShippedBoardUnderTheClosedHeading(unittest.TestCase):
                 "| A (Chad) | `a.md` | see above |\n| B (Mali) | `b.md` | measured |\n" % (SECTION, CLOSED))
         self.assertEqual(repeated_in_closed(text), ["a.md"])
 
+
+def closed_rows(text):
+    """The rows of the services table under CLOSED: every `|` line after its `| Country | Service |` header."""
+    lines = text.split("\n")
+    start = lines.index(CLOSED)
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    head = next(i for i in range(start, end) if lines[i].startswith("| Country | Service |"))
+    rows = []
+    for line in lines[head + 2:end]:
+        if not line.startswith("|"):
+            break
+        rows.append(line)
+    return rows
+
+
+class TheClosedTableHoldsItsEightServices(unittest.TestCase):
+    """The heading says eight, and so must the table (#2897, the pilot's ruling (a) on Q2, 2026-12-25): the boards
+    measured during that pass are listed under their country in «Which boards are available», not here."""
+
+    def test_exactly_eight_rows_and_no_card_among_them(self):
+        with open(README, encoding="utf-8") as fh:
+            rows = closed_rows(fh.read())
+        self.assertEqual(len(rows), 8, rows)
+        self.assertEqual([r for r in rows if ROW.match(r)], [])
+        self.assertEqual([r.split("|")[1].strip() for r in rows],
+                         ["Portugal", "Netherlands", "Denmark", "United Kingdom", "Poland", "Finland", "Norway", "Italy"])
+
 if __name__ == "__main__":
     unittest.main()
