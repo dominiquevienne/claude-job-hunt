@@ -44,6 +44,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 HOST = "trabajo.info.bo"
 BASE = f"https://{HOST}"
@@ -267,7 +268,12 @@ def cmd_ad(a):
     print(json.dumps(declare(r), ensure_ascii=False))
 
 
+WITHDRAWN = {"board": "boliviatrabajo", "why": "closed by the owner (2026-12-01, #1248): its robots.txt refuses Claude-User by name, and its terms were never read",
+             "decided": "Q96", "since": "2026-12-24", "card": "shared/boards/boliviatrabajo.md"}
+
+
 def main():
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = p.add_subparsers(dest="cmd", required=True)
     l = sub.add_parser("list", help="walk the list")

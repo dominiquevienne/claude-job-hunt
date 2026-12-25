@@ -3,7 +3,7 @@
 page links (categories and regions), each walked with the pager the list writes, adverts
 deduplicated by id across lists.
 
-  caribbeanjobs.py list --country JM|TT|BB|DM|VC [--limit N]
+  caribbeanjobs.py list --country JM|TT|BB|DM|VC|AG|LC [--limit N]
 
 THE RULES (#1982): **ClaudeBot is named and refused**; Claude-User falls under `*`, which allows
 the landing pages, the lists, `?Page=N` and the adverts. Every URL is guarded with
@@ -12,7 +12,8 @@ the landing pages, the lists, `?Page=N` and the adverts. Every URL is guarded wi
 THE ROUTE
 
 `/browse-all` links `/Jamaica` and `/Trinidad-and-Tobago`; `/job-locations` links `/Barbados`, `/Dominica` and
-`/St-Vincent-and-the-Grenadines` (#2557, 2026-12-20). Jamaica, Trinidad and Barbados: each landing page links its lists,
+`/St-Vincent-and-the-Grenadines` (#2557, 2026-12-20), and `/Antigua-and-Barbuda` (#2821, 2026-12-23: its landing page
+links one list, `/Antigua-and-Barbuda/St-John-Jobs`; 3 adverts). Jamaica, Trinidad and Barbados: each landing page links its lists,
 `/<Country>/<Category-or-Region>-Jobs` (36 for Jamaica on 2026-12-09); the six adverts on the
 landing page itself are site-wide features and are not read. Each list is server-rendered, 25
 cards a page, and writes its pager `?Page=N`; the walk follows it to the highest page the pages
@@ -39,6 +40,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from _invisible import visible
 from _decode import decode_body
 from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
@@ -49,10 +51,17 @@ HOST = "www.caribbeanjobs.com"
 BASE = f"https://{HOST}"
 AGENTS = ("claude-user",)
 COUNTRIES = {"JM": "Jamaica", "TT": "Trinidad-and-Tobago", "BB": "Barbados",   # the instances exercised; others are not guessed
-             "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines"}
+             "DM": "Dominica", "VC": "St-Vincent-and-the-Grenadines", "AG": "Antigua-and-Barbuda", "LC": "St-Lucia",
+             "BS": "Bahamas", "BM": "Bermuda", "KY": "Cayman-Islands", "GY": "Guyana", "AI": "Anguilla",
+             "VG": "British-Virgin-Islands", "GD": "Grenada", "KN": "St-Kitts-and-Nevis", "SR": "Suriname"}
 # #2557: these landing pages link no category lists of their own, but ONE whole-country list,
 # `/East-Caribbean/<Country>-Jobs` — read only when the landing page links it.
-WHOLE_COUNTRY = {"DM", "VC"}
+WHOLE_COUNTRY = {"DM", "VC", "AI", "VG", "GD", "KN"}
+# #2833: a landing page that links no list but carries the site's own GET search form, «Find Jobs In <country>», whose
+# place select opens on the whole country; its submission as served (Keywords empty) is a read (Q88). Measured, not guessed.
+SEARCHED = {"LC", "SR"}
+FORM = re.compile(r'<p class="job-finder__title">Find Jobs In ([^<]+)</p>\s*<form class="job-finder__form" method="get" '
+                  r'action="/ShowResults\.aspx">(.*?)</form>', re.S)
 # #2557: a PROMOTED card is `job-card highlighted`, and its link carries `?p=1|application_confirmed` then `alt=promoted`.
 CARD = re.compile(r'<div class="module job-result job-card(?: highlighted)?\s*">(.*?)(?=<div class="module job-result job-card(?: highlighted)?\s*">|\Z)', re.S)
 TITLE = re.compile(r"<a jobId=\"(\d+)\" href='(/[^'?]*-Job-\1\.aspx)(?:\?[^']*)?'[^>]*>(.*?)</a>", re.S)
@@ -106,7 +115,8 @@ def fetch(url):
 
 
 def text(s):
-    return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+    # #2824: a title served with U+200B between its letters (advert 243382, 2026-12-23) prints and never matches
+    return visible(re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip())
 
 
 def lists(landing, country_path, whole=False):
@@ -122,8 +132,20 @@ def lists(landing, country_path, whole=False):
 
 
 def pages_named(page, path):
-    """The page numbers the list writes for itself (its pager uses double quotes, its cards single)."""
-    return {int(n) for n in re.findall(r"""href=["']""" + re.escape(path) + r"""\?Page=(\d+)["']""", page)}
+    """The page numbers the list writes for itself (its pager uses double quotes, its cards single); a search list writes
+    `&amp;Page=N` after its own query, sometimes with the scheme and host."""
+    return {int(n) for n in re.findall(r"""href=["'](?:https?://""" + re.escape(HOST) + r""")?""" + re.escape(path)
+                                       + r"""[?&]Page=(\d+)["']""", htmlmod.unescape(page or ""))}
+
+
+def searched(landing, country_path):
+    """The search list the landing page's own form submits as served: its place select's FIRST option, the whole country.
+    The form must name this country, or nothing is read."""
+    f = FORM.search(landing or "")
+    if not f or f.group(1).strip().replace(" ", "-") != country_path.replace(".", ""):
+        return []
+    sel = re.search(r'<select[^>]*\bname="Location"[^>]*>\s*<option[^>]*\bvalue="(\d+)"', f.group(2))
+    return [f"/ShowResults.aspx?Keywords=&Location={sel.group(1)}"] if sel else []
 
 
 def cards(page, cc):
@@ -149,14 +171,15 @@ def cmd_list(a, get=None):
     cpath = COUNTRIES[cc]
     landing_url = f"{BASE}/{cpath}"
     code, landing = get(landing_url)
-    paths = lists(landing, cpath, cc in WHOLE_COUNTRY) if code == 200 else []
+    paths = ((searched(landing, cpath) if cc in SEARCHED else lists(landing, cpath, cc in WHOLE_COUNTRY))
+             if code == 200 else [])
     if not paths:
         die(f"{landing_url}: HTTP {code}, no list linked — the markup changed; a misreading, not an empty board.", EXIT_PARTIAL)
     seen, emitted, appearances, unread, pages_read = set(), 0, 0, [], 0
     for path in paths:
         last, n = 1, 1
         while n <= last:
-            url = BASE + path + ("" if n == 1 else f"?Page={n}")
+            url = BASE + path + ("" if n == 1 else ("&" if "?" in path else "?") + f"Page={n}")
             code, page = get(url)
             got = cards(page, cc) if code == 200 else []
             if code != 200 or (n > 1 and not got):
