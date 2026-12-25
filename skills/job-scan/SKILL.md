@@ -222,8 +222,12 @@ this skill owns the scoring, the ledger and the reporting.
   adapter alone:
 
   ```bash
-  python3 "$S/checked_run.py" run "$S/<script>.py" search <the card's arguments>
+  python3 "$S/checked_run.py" run "$S/<script>.py" <the card's command> <the card's arguments>
   ```
+
+  **The command is the card's, never `search` by default** (#2872): adapters differ — `jobup.py search`,
+  `ats.py list`, `africatalents.py jobs` — and the adapter's `RUN_CONTRACT` names its sweep. A command the
+  adapter does not have exits 2 in argparse; `checked_run.py` then prints a `USAGE` line naming the right one.
 
   Its stdout is the adapter's, byte for byte. It checks the adapter's
   `RUN_CONTRACT` on that output (no extra request), prints one
@@ -383,10 +387,10 @@ themselves first. If the extension is absent, follow `shared/prerequisites.md`
 **Read that block rather than assuming it.** Most adapters do not drive the
 browser at all. `hiringcafe.md`, `job-room.md`, `france-travail.md`, `apec.md`,
 `meteojob.md`, `hellowork.md` and the ATS family (`workday.md`,
-`greenhouse.md`, `lever.md`, `ashby.md`, `workable.md`, `teamtailor.md`, `swissdevjobs.md`, `taleez.md`, `flatchr.md`, `digitalrecruiters.md`, `talentsoft.md`, `emploi-territorial.md`, `labonnealternance.md`, `jobology.md`, `batiactu.md`, `anefa.md`, `adecco.md`, `randstad-fr.md`, `crit.md`, `hays-fr.md`, `empleate.md`, `oposiciones.md`, `infoempleo.md`, `turijobs.md`, `arbeitsagentur.md`, `jobsireland.md`, `platsbanken.md`, `personio.md`, `recruitee.md`, `pinpoint.md`, `oraclecloud.md`, `stepstone.md`, `mycareersfuture.md`, `kalibrr.md`, `jobup.md`, `jobs-ch.md`, `jobbkk.md`, `adzuna.md`, `computrabajo.md`, `icims.md`, `vieclam24h.md`, `philjobnet.md`) are plain HTTP, and `jobstore.md` is plain HTTP for discovery but needs the browser to read an ad, and need no extension,
+`greenhouse.md`, `lever.md`, `ashby.md`, `workable.md`, `teamtailor.md`, `swissdevjobs.md`, `taleez.md`, `flatchr.md`, `digitalrecruiters.md`, `talentsoft.md`, `emploi-territorial.md`, `labonnealternance.md`, `jobology.md`, `batiactu.md`, `anefa.md`, `adecco.md`, `randstad-fr.md`, `crit.md`, `hays-fr.md`, `empleate.md`, `oposiciones.md`, `infoempleo.md`, `turijobs.md`, `arbeitsagentur.md`, `jobsireland.md`, `platsbanken.md`, `personio.md`, `recruitee.md`, `pinpoint.md`, `oraclecloud.md`, `stepstone.md`, `mycareersfuture.md`, `kalibrr.md`, `jobup.md`, `jobs-ch.md`, `jobbkk.md`, `adzuna.md`, `icims.md`, `vieclam24h.md`, `philjobnet.md`) are plain HTTP, and `jobstore.md` is plain HTTP for discovery but needs the browser to read an ad, and need no extension,
 no login and no Chrome. Only `linkedin.md`,
-`indeed.md`, `cadremploi.md`, `figaro-emploi.md`, `softy.md`, `mabumbe.md` (closed to us by name since 2026-12-10, so only under the user's `override_robots`; the tab fetches the REST collection, `mabumbe.py --from` reads the saved answers) and `wttj.md` (for reading; its discovery half is plain HTTP) need the user's own browser — and of those,
-only LinkedIn needs them logged in. Announcing requirements a board does not have costs the user a
+`indeed.md`, `cadremploi.md`, `figaro-emploi.md`, `softy.md` and `wttj.md` (for reading; its discovery half is plain HTTP) need the user's own browser — and of those,
+only LinkedIn needs them logged in. *(`computrabajo.md` and `mabumbe.md` are withdrawn since 2026-12-24, owner Q96: their terms could not be read, and they are not offered — `shared/boards/README.md`.)* Announcing requirements a board does not have costs the user a
 setup they did not need — and when the extension really is missing, HiringCafe
 is a sweep that still runs, not just a fallback to `cover-letter`.
 
@@ -427,6 +431,11 @@ full list is in `shared/pipeline-format.md`):
   and this step used to read none of them — see below.
 - **Anything the company index from step 0 matches to an existing row for a
   comparable role** — see below.
+- **Except a duplicate of a post already `applied` or `rejected` through ANOTHER
+  recipient (#2781).** It is not dropped in silence: run `ledger.py prior` on every
+  linked id and propose it as its `advice` says, with the recipients, send dates and
+  answers — the rule and its table are in `shared/pipeline-format.md`, *A duplicate of
+  a post already applied to*.
 
 ### Cross-board duplicates: read `duplicate_of` first
 

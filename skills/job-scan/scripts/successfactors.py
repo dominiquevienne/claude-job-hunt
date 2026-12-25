@@ -53,6 +53,7 @@ import urllib.request
 
 from _closing import a_date, closing
 from _decode import decode_body
+from _invisible import visible
 from _open import Open, add_max_age, day, today_utc
 from _robots import allowed as robots_allowed, full_path
 from _robots import verdict as robots_verdict
@@ -391,7 +392,7 @@ def _cells_by_id(body):
 def closes_of(text, valid_through):
     """The closing day of an advert, or None. **Its text is read before its `validThrough`**: on the two provinces measured
     the second is the day AFTER the first, and a placeholder of 2028 where the text says «until filled»."""
-    text = re.sub(r"[\u200b\ufeff]", "", re.sub(r"\s+", " ", text or ""))
+    text = visible(re.sub(r"\s+", " ", text or ""))   # #2824: the shared set, U+200B and U+FEFF among them
     if NO_END_RE.search(text):
         return None
     label = LABEL_RE.search(text)

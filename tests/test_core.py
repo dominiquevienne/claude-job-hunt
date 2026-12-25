@@ -5857,6 +5857,22 @@ class ALedgerCellIsEscapedAtTheWriteNotRepairedAtTheRead(unittest.TestCase):
         self.assertEqual(once, "Antaes \\| Meeting confirmation")
         self.assertEqual(ledger.escape(once), once)
 
+    def test_a_title_served_with_zero_width_spaces_is_written_as_it_prints(self):
+        """#2824: CaribbeanJobs served «Accountant» with U+200B between every
+        two letters (2026-12-23). Whatever an adapter emits, the ledger keeps
+        the ten letters; a no-break space and a joiner inside a non-Latin
+        word are kept."""
+        import ledger
+        served = "\u200b".join("Accountant")
+        self.assertEqual(len(served), 19)
+        self.assertEqual(ledger.escape(served), "Accountant")
+        self.assertEqual(ledger.escape("\ufeffHead | Ops\u2060"), "Head \\| Ops")
+        self.assertEqual(ledger.escape("Caf\u00e9\u00a0Nord"), "Caf\u00e9\u00a0Nord")
+        self.assertEqual(ledger.escape("\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"),
+                         "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645")
+        line = ledger.row({"ID": "caribbeanjobs:243382", "Role": served, "Status": "todo"}, self.COLS)
+        self.assertEqual(ledger.cells(line)[1], "Accountant")
+
     def test_the_reader_and_the_writer_agree_on_the_escaped_pipe(self):
         """`cells()` keeps `\\|` inside its cell; `escape()` writes exactly
         that. The witness that a naive split would have split: the same
@@ -35600,6 +35616,9 @@ class ABoardWhoseHostChallengesTheClientOnEveryPathAndWhoseTabServesAWordPressRE
         spec = importlib.util.spec_from_file_location("_mabumbe", os.path.join(SCRIPTS, "mabumbe.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        # #2273, Q96: mabumbe is WITHDRAWN and its main() stops first (tests/test_withdrawn.py proves it).
+        # The code stays for the day its terms are read, so it stays under test: these tests step past the stop.
+        mod._withdrawn = types.SimpleNamespace(stop=lambda w: None)
         return mod
 
     @staticmethod
@@ -52794,8 +52813,9 @@ class AMarkerInHostsIsNotAMachineNameAndTheGuardIsNotAskedAboutIt(unittest.TestC
     vocabulary is how two copies of one rule begin.
     """
 
+    # tanqeeb left on 2026-12-24: its card now names its one exercised host (Q94); michaelpage keeps `per-country`.
     CARTES = ("applifly", "oraclecloud", "successfactors", "workday",
-              "michaelpage", "tanqeeb")
+              "michaelpage")
 
     def _hd(self):
         import contextlib  # noqa: F401  (l'idiome du fichier : import local)
@@ -82307,6 +82327,26 @@ class TheGambianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
         for want in ("Gambia", "#2719", "484 of 546", "`D`"):
             self.assertIn(want, sig)
         self.assertNotIn("350 of 424", sig)     # the Mozambique node's figure
+
+
+class TheLiberianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
+    """#2764, measured LIVE 2026-12-23 09:12Z: `liberiajobsearch.com` 736 of 736 at `/job-vacancy-in-liberia/`
+    (with «in», read from its home page). Its own marks: 627 of 736 at the template, «SSP» printed. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+
+    def test_the_liberian_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "liberiajobsearch.com", "/job-vacancy-in-liberia/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "lr"], lambda url: (
+            (200, self._N._page(H, P, [5], 1)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 1, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("liberiajobsearch:5", "LR"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Liberia", "#2764", "627 of 736", "SSP"):
+            self.assertIn(want, sig)
+        self.assertNotIn("484 of 546", sig)     # the Gambian node's figure
 
 
 class VacancyMailNeverEmitsAnAdvertPastTheClosingDateItsCardStates(unittest.TestCase):
