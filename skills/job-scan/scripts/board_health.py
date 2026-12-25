@@ -32,6 +32,12 @@ measured, never the silence.
 - a board that alternates keeps its history: the report prints the failing runs of all time
   and the number of returns to failure after a green, « un signal en soi, pas un bruit ».
 
+**A SCRIPT REFUSED WHILE ITS TAB WORKS IS NOT AN OUTAGE** (the owner, 2026-12-24, « d'accord »):
+an `access_refused` episode on a board's script route, when the same board's `.browser` route has
+a verified run within `BROWSER_OK_DAYS` days of the report day, is listed apart as « script
+refused, browser OK (last verified <date>) ». Past that, with no verified tab run, it is an
+outage again. HiringCafe CH: the script challenged since 15.09 (#1404), the tab verified.
+
 The failures not presumed transient (a structure change, a refusal…) are in the report too,
 in their own section: their action is a code fix or an owner's decision, but the owner's
 rule is that none is silent.
@@ -50,6 +56,8 @@ from _contract import CLASSES  # noqa: E402
 
 # The classes whose action is « wait and retry »: the table of #1398, row « Serveur en panne ».
 TRANSIENT = ("server_down",)
+# A refused script whose tab route held within this many days is not an outage (owner, 2026-12-24).
+BROWSER_OK_DAYS = 7
 
 
 def _read(path):
@@ -82,7 +90,9 @@ def failures(runs):
         s = state.setdefault(a, {"adapter": a, "open": False, "first": None, "streak": 0,
                                  "all_time": 0, "relapses": 0, "last_held": None,
                                  "classes": [], "last": None, "site": None, "ever_held": False})
-        if e.get("verified"):
+        if e.get("withdrawn"):     # #2273, Q96: the owner's withdrawal ends an episode; it is not a failure
+            s.update(open=False, first=None, streak=0, classes=[])
+        elif e.get("verified"):
             s.update(open=False, first=None, streak=0, classes=[], last_held=e["at"], ever_held=True)
         elif e.get("class"):
             if not s["open"] and s["ever_held"]:
@@ -98,16 +108,46 @@ def failures(runs):
     return {a: s for a, s in state.items() if s["open"]}
 
 
+def withdrawn(runs):
+    """`{adapter: (line, at)}` for every adapter whose LAST run met the owner's withdrawal (Q96)."""
+    last = {}
+    for e in runs:
+        if e.get("adapter"):
+            last[e["adapter"]] = e
+    return {a: ((e.get("withdrawn") or [""])[0], e["at"]) for a, e in sorted(last.items()) if e.get("withdrawn")}
+
+
 def answer_for(answers, adapter, since):
     """The owner's latest answer to THIS episode (given on or after its first failure), or None."""
     mine = [x for x in answers if x.get("adapter") == adapter and x.get("at", "") >= since[:10]]
     return mine[-1] if mine else None
 
 
+def browser_ok(runs, today):
+    """`{script adapter: last verified tab run}` for every open `access_refused`-only episode of a script
+    route whose `<adapter>.browser` route held within `BROWSER_OK_DAYS` days of `today`."""
+    held = {}
+    for e in runs:
+        a = e.get("adapter") or ""
+        if a.endswith(".browser") and e.get("verified") and e.get("at"):
+            held[a] = max(held.get(a, ""), e["at"])
+    out = {}
+    for a, s in failures(runs).items():
+        last = held.get(a + ".browser")
+        if (not a.endswith(".browser") and s["classes"] == ["access_refused"] and last
+                and 0 <= (today - _day(last)).days <= BROWSER_OK_DAYS):
+            out[a] = last
+    return out
+
+
 def build(runs, answers, today):
-    """`(transient, others, delayed)` — the report's three parts, as lists of dicts."""
+    """`(transient, others, delayed)` — the report's three parts, as lists of dicts. A refused script whose
+    tab held (`browser_ok`) is in none of them."""
     transient, others, delayed = [], [], []
+    covered = browser_ok(runs, today)
     for a, s in sorted(failures(runs).items()):
+        if a in covered:
+            continue
         ans = answer_for(answers, a, s["first"])
         item = dict(s, answer=ans, came_back=None, silent_days=None)
         if ans and ans.get("until"):
@@ -140,7 +180,7 @@ def _line(it):
     return "".join(parts) + "\n"
 
 
-def render(transient, others, delayed, today):
+def render(transient, others, delayed, today, gone=None, browser_ok_ones=None):
     out = [f"# Relevé des pannes de boards — {today.isoformat()}\n\n",
            "Calculé par `board_health.py report` sur `runs.jsonl` et `answers.jsonl` ; "
            "à lire tel quel, jamais à recomposer (#1398).\n\n",
@@ -150,6 +190,13 @@ def render(transient, others, delayed, today):
     out += [_line(i) for i in others] or ["Aucune.\n"]
     out += [f"\n## Sous délai du propriétaire, hors relevé jusqu'à l'échéance ({len(delayed)})\n\n"]
     out += [f"- {i['adapter']} jusqu'au {i['answer']['until']}\n" for i in delayed] or ["Aucune.\n"]
+    ok = browser_ok_ones or {}
+    out += [f"\n## Script refusé, onglet vérifié — pas une panne ({len(ok)})\n\n"]
+    out += [f"- **{a}** — script refused, browser OK (last verified {last[:10]})\n"
+            for a, last in sorted(ok.items())] or ["Aucune.\n"]
+    if gone:
+        out += [f"\n## Retirés par le propriétaire (Q96) — ni panne ni relevé ({len(gone)})\n\n"]
+        out += [f"- **{a}** — withdrawn (Q96), dernier passage {at[:10]} : {line}\n" for a, (line, at) in gone.items()]
     return "".join(out)
 
 
@@ -194,8 +241,9 @@ def main(argv=None):
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         print(json.dumps(rec, ensure_ascii=False))
         return 0
-    text = render(*build(_read(os.path.join(health, "runs.jsonl")),
-                         _read(os.path.join(health, "answers.jsonl")), today), today)
+    runs = _read(os.path.join(health, "runs.jsonl"))
+    text = render(*build(runs, _read(os.path.join(health, "answers.jsonl")), today), today, withdrawn(runs),
+                  browser_ok_ones=browser_ok(runs, today))
     os.makedirs(health, exist_ok=True)
     path = os.path.join(health, f"report-{today.isoformat()}.md")
     with open(path, "w", encoding="utf-8") as fh:

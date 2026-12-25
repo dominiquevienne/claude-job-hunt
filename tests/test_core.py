@@ -5857,6 +5857,22 @@ class ALedgerCellIsEscapedAtTheWriteNotRepairedAtTheRead(unittest.TestCase):
         self.assertEqual(once, "Antaes \\| Meeting confirmation")
         self.assertEqual(ledger.escape(once), once)
 
+    def test_a_title_served_with_zero_width_spaces_is_written_as_it_prints(self):
+        """#2824: CaribbeanJobs served «Accountant» with U+200B between every
+        two letters (2026-12-23). Whatever an adapter emits, the ledger keeps
+        the ten letters; a no-break space and a joiner inside a non-Latin
+        word are kept."""
+        import ledger
+        served = "\u200b".join("Accountant")
+        self.assertEqual(len(served), 19)
+        self.assertEqual(ledger.escape(served), "Accountant")
+        self.assertEqual(ledger.escape("\ufeffHead | Ops\u2060"), "Head \\| Ops")
+        self.assertEqual(ledger.escape("Caf\u00e9\u00a0Nord"), "Caf\u00e9\u00a0Nord")
+        self.assertEqual(ledger.escape("\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645"),
+                         "\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645")
+        line = ledger.row({"ID": "caribbeanjobs:243382", "Role": served, "Status": "todo"}, self.COLS)
+        self.assertEqual(ledger.cells(line)[1], "Accountant")
+
     def test_the_reader_and_the_writer_agree_on_the_escaped_pipe(self):
         """`cells()` keeps `\\|` inside its cell; `escape()` writes exactly
         that. The witness that a naive split would have split: the same
@@ -35600,6 +35616,9 @@ class ABoardWhoseHostChallengesTheClientOnEveryPathAndWhoseTabServesAWordPressRE
         spec = importlib.util.spec_from_file_location("_mabumbe", os.path.join(SCRIPTS, "mabumbe.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
+        # #2273, Q96: mabumbe is WITHDRAWN and its main() stops first (tests/test_withdrawn.py proves it).
+        # The code stays for the day its terms are read, so it stays under test: these tests step past the stop.
+        mod._withdrawn = types.SimpleNamespace(stop=lambda w: None)
         return mod
 
     @staticmethod
@@ -52794,8 +52813,9 @@ class AMarkerInHostsIsNotAMachineNameAndTheGuardIsNotAskedAboutIt(unittest.TestC
     vocabulary is how two copies of one rule begin.
     """
 
+    # tanqeeb left on 2026-12-24: its card now names its one exercised host (Q94); michaelpage keeps `per-country`.
     CARTES = ("applifly", "oraclecloud", "successfactors", "workday",
-              "michaelpage", "tanqeeb")
+              "michaelpage")
 
     def _hd(self):
         import contextlib  # noqa: F401  (l'idiome du fichier : import local)
@@ -58628,7 +58648,7 @@ function page(o){
   global.document={body:{innerText:o.text||'Jobs · 25 results'},
     querySelectorAll(sel){ if(sel==='li[data-occludable-job-id]') return lis;
                            if(sel==='a[href*="currentJobId"]') return links;
-                           if(sel==='div[role="button"][componentkey]') return keys; return []; }};
+                           if(sel==='[componentkey]') return keys; return []; }};
   global.location={pathname:o.path, search:o.search};
   const raw=(SNIPPET); const r=JSON.parse(raw); r._len=raw.length; return r;
 }
@@ -58640,6 +58660,9 @@ const old=[].concat(...key.slice(0,10).map(i=>[`/jobs/search-results/?currentJob
 console.log(JSON.stringify({
   keys:   page({keys:key.concat(key.slice(0,5),['auto-component-1f0e','7','123456789012','']), links:pane, text:'Tech Lead\n99+ results\nAI Implementation Lead', path:SR, search:Q}),
   many:   page({keys:many, text:'2 259 results', path:SR, search:Q}),
+  refs:   page({keys:key.map(i=>'job-card-component-ref-'+i).concat(['job-card-component-ref-7','job-card-component-ref-123456789012',
+                'job-card-component-ref-'+key[0], 'x-job-card-component-ref-4400000001', 'auto-component-87d77d87-9867-4581-9504-2']),
+                text:'Tech Lead\n99+ results', path:SR, search:Q}),
   pane:   page({links:pane, text:'Tech Lead\n99+ results\nShare negative feedback', path:SR, search:Q}),
   old:    page({links:old, text:'25 results', path:SR, search:Q}),
   zeroNew:page({links:pane, text:'Laravel\n0 results\nNo results found\nTry shortening or rephrasing your search.', path:SR, search:Q}),
@@ -58684,6 +58707,14 @@ console.log(JSON.stringify({
         self.assertEqual((m["layout"], m["idCount"], len(m["ids"]), m["header"]), ("keys", 60, 30, "2259"))
         self.assertLess(m["_len"], 1000)                                               # shared/page-js-output-ceiling.md
         self.assertEqual((out["one"]["layout"], out["one"]["header"]), ("keys", "1"))
+
+    def test_the_prefixed_key_of_2026_12_14_is_read_as_an_id_and_nothing_around_it_is(self):
+        # #2779: `job-card-component-ref-<ID>`, read by the owner's scan on 14.12 09:57Z on 25 of 25 items,
+        # was refused by the bare-number pattern, and every scan that met it read BROKEN (exit 16).
+        r = self._run(self._snippet())["refs"]
+        self.assertEqual((r["layout"], r["idCount"], r["ids"][:2]), ("keys", 26, ["4497321236", "4497321237"]))
+        for bad in ("7", "123456789012", "4400000001"):          # too short, too long, prefix not anchored
+            self.assertNotIn(bad, r["ids"])
 
     def test_a_stated_list_with_no_key_is_broken_never_one_result_nor_zero(self):
         out = self._run(self._snippet())
@@ -82296,6 +82327,26 @@ class TheGambianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
         for want in ("Gambia", "#2719", "484 of 546", "`D`"):
             self.assertIn(want, sig)
         self.assertNotIn("350 of 424", sig)     # the Mozambique node's figure
+
+
+class TheLiberianJobSearchNodeIsInTheTableWithItsOwnFlag(unittest.TestCase):
+    """#2764, measured LIVE 2026-12-23 09:12Z: `liberiajobsearch.com` 736 of 736 at `/job-vacancy-in-liberia/`
+    (with «in», read from its home page). Its own marks: 627 of 736 at the template, «SSP» printed. Both directions."""
+
+    _N = TheJobSearchNetworkNodesOfEswatiniAndLesothoAreTheSameRouteWithTheirOwnFlag
+    _mod, _run = _N._mod, _N._run
+
+    def test_the_liberian_node_walks_its_own_path_with_its_own_flag(self):
+        mod = self._mod()
+        H, P = "liberiajobsearch.com", "/job-vacancy-in-liberia/"
+        code, rows, err, sent = self._run(mod, ["jobs", "--host", "lr"], lambda url: (
+            (200, self._N._page(H, P, [5], 1)) if url == f"https://{H}{P}?jobs_ppp=384" else (404, "")))
+        self.assertEqual((code, len(rows), sent), (0, 1, [f"https://{H}{P}?jobs_ppp=384"]), err)
+        self.assertEqual((rows[0]["ledger_id"], rows[0]["country"]), ("liberiajobsearch:5", "LR"))
+        sig = rows[0]["source_signals"][0]
+        for want in ("Liberia", "#2764", "627 of 736", "SSP"):
+            self.assertIn(want, sig)
+        self.assertNotIn("484 of 546", sig)     # the Gambian node's figure
 
 
 class VacancyMailNeverEmitsAnAdvertPastTheClosingDateItsCardStates(unittest.TestCase):

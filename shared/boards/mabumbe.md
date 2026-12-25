@@ -5,9 +5,11 @@
 <!-- hosts: mabumbe.com, www.mabumbe.com -->
 <!-- script: mabumbe.py -->
 <!-- countries: TZ -->
+<!-- terms-read: unreadable · https://www.mabumbe.com/robots.txt · 2026-12-10 -->
 <!-- content: measured · **2026-09-20 14:16–14:22 UTC, the declared client and a connected tab.** Rules (`/robots.txt`, 200, 1 956 B — no longer the Cloudflare managed file of 11.09): `ChatGPT-User`, `python`, `curl`, `wget` and some thirty SEO crawlers refused `/`; `User-agent: *` closes `/wp-admin/`, `/wp-includes/`, `/cgi-bin/` only — neither `Claude-User` nor `ClaudeBot` named, the `*` group applies, `/jobs/` and `/wp-json/` permitted. Transport to the client: `/jobs/`, `/sitemap.xml`, `/wp-json/wp/v2/posts`, `/wp-json/wp/v2/noo_job` — HTTP 403 ×2 each, 5 652–5 790 B «Just a moment...», md5 moving at constant size (the challenge of 11.09, unchanged; never defeated). The tab: `/jobs/` served, «44,523 jobs found», 14 cards on page 1 (`article.ajzjp-card`, `data-job-id`, the employer in `.ajzjp-card-company`), pager to `/jobs/page/3425/`; and from inside the page `fetch('/wp-json/wp/v2/noo_job?per_page=100&page=N&_embed=wp:term')` answers 200 — `x-wp-total` **44 523** (= the page's counter: the archive since the site began), `x-wp-totalpages` 446, `per_page` capped at 100 (101 → 400), ten calls in a row served; `after=2026-08-21T00:00:00` → **619** (7 pages), `after=2026-09-13T00:00:00` → **146** over 2 pages, 146 distinct ids — equal; 133 of the 146 titles carry « at <employer> », 78 of 146 a deadline in one of three prose forms. Each item: `date`/`date_gmt`, `modified`, `link`, `title`, `content` (the whole advert, 2 000–16 000 characters), `excerpt`, and the terms `job_category` (NGO and Social Work 8 053, Administration 5 991, Government 5 123, Banking and Finance 4 558 …), `job_location` (60; Dar es Salaam 26 956, Arusha 3 230, Dodoma 2 807), `job_type` (Full time Jobs; the rest SEO tags). No JobPosting, no employer field · 2026-09-20 -->
 <!-- witness: none — nothing was served. The site's own «44 156» (2026-09-02, `shared/plausible-and-false.md`) is a WordPress archive counter with expired advertisements inside it, cited there and not re-read here · **browser, 2026-09-14 10:04 UTC: `/jobs/` served to a connected tab without the interstitial — «44,393 jobs found», WordPress posts 15 a page, `/jobs/page/2/ … /3415/`, the last carrying 14; the count is the archive's (posts since the site began — tenders, notices and results among them), not a count of live advertisements; the ad page carries a WebPage / BreadcrumbList / WebSite / Organization graph and no JobPosting** · **the bound, one page, 10:16 UTC: page 1 of `/jobs/` holds 15 posts, every title dated «September 2026» (the cards render no `<time>`; the month lives in the title), 13 of them vacancies (a job at a named employer, or a recruitment digest of a named body — TIRA 9 posts, NSI 13, councils 59), 1 a tender, 1 a digest of other posts; the archive's 44 393 is the site's counter, the live fraction is what a walk stopped at the first older month yields** -->
-<!-- route: browser · 619 · 2026-09-20 -->
+<!-- route: none · withdrawn until its terms are read — owner, Q96, 2026-12-24 · 2026-12-24 -->
+<!-- route-before-2026-12-24: browser · 619 · 2026-09-20 -->
 
 ## Refused by name since 2026-12-10: no request, no tab
 
@@ -194,3 +196,13 @@ deadline forms and their absence, the scrub, the apply link, a repeated id
 once, a bad file refused, another host never sent — 6 mutations, 6 red
 (2026-09-20).
 
+## Withdrawn — owner, Q96, 2026-12-24
+
+**This board is no longer offered, and its script refuses to run** (`WITHDRAWN` in `skills/job-scan/scripts/mabumbe.py`,
+exit 9, no request). No key in `config.yml` reopens it, `terms_acknowledged` included. The owner's rule (#2273):
+terms searched for and not found may ship; terms that exist and could not be read are withdrawn until they are read.
+
+Why: its terms were never read: on 2026-12-10 its `robots.txt` closed the whole host to `Claude-User` by name, and the host has been paused since.
+
+**What would bring it back:** its terms read in full, filed on this card as `terms-read:` with any result other than
+`unreadable`, and then the withdrawal removed from the script in a PR that says so. The code stays as it was.
