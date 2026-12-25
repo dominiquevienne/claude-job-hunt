@@ -8,7 +8,8 @@
 <!-- terms-read: forbids-automation · https://www.ghanajob.com/terms-conditions-use · 2026-12-10 -->
 <!-- content: measured · **262 distinct advertisement addresses** over the 11 pages of `/job-vacancies-search-ghana?page=0…10` (10 × 25 + 12; `?page=11` empty), read from a connected browser tab, **and the page states «262 Job ads found» — equal**; a first walk that started at `?page=1` found 237 and reported «25 short» — the pager is zero-based and `?page=1` is the SECOND page · 2026-09-12 -->
 <!-- witness: the page's own «262 Job ads found», read on every page of the walk and printed beside the distinct count («262 emitted, site states 262 — equal»); the 25 the first walk missed were page 0 · 2026-09-12 -->
-<!-- route: browser · 262 · 2026-09-12 -->
+<!-- route: browser · 257 · 2026-12-24 -->
+<!-- route-before-2026-12-24: browser · 262 · 2026-09-12 -->
 <!-- terms: forbids-automation · § 3 «Conduct Rules» · 2026-12-10 -->
 
 ## Refused in writing by the publisher
@@ -88,7 +89,9 @@ spaces first) and reports the parse failure beside the read, never «none».
 1. guard `www.ghanajob.com` on `/job-vacancies-search-ghana` and on
    `/job-vacancies-ghana/…` before anything;
 2. `navigate https://www.ghanajob.com/job-vacancies-search-ghana` in the
-   session's own tab; read «N Job ads found» — **N is the site's count**;
+   session's own tab; **if a check that lifts by itself is shown, wait it out
+   and read after it (Q75); one that asks for a click: stop** (see «2026-12-24»
+   below); read «N Job ads found» — **N is the site's count**;
 3. from the tab, `fetch('/job-vacancies-search-ghana?page=P')` for
    **P = 0, 1, 2, …** until a page carries no card, 1.5 s apart; collect
    the distinct `/job-vacancies-ghana/<slug>-<id>` addresses; the id is
@@ -99,6 +102,12 @@ spaces first) and reports the parse failure beside the read, never «none».
 5. one advertisement page for the body: the JSON-LD JobPosting, parsed
    tolerantly (control characters), else the labelled lines;
 6. close the tab.
+
+## 2026-12-24 — read again in a tab, at the owner's request (Q94)
+
+The pilote's tab, opened at the owner's own request in chat, before 11:06Z: `https://www.ghanajob.com/job-vacancies-search-ghana` → **«257 Job ads found»**, the same cards as in September (title link, employer in capitals, excerpt, the labelled facts, a `DD.MM.YYYY` date), the pager zero-based. **The list first served Cloudflare's «Vérification de sécurité en cours», which turned to «Vérification réussie» by itself, with no click; about 6 s later the list showed** — the Q75 class. Nothing was clicked. No script ships, and this session ran no tab (its own tab was refused by the classifier on 2026-12-24; the pilote's was not).
+
+**A check that lifts by itself is waited out (owner, Q75, 2026-12-21; Q94, 2026-12-24).** If the tab first shows Cloudflare's «Vérification de sécurité en cours» / «Un instant…» and then «Vérification réussie» **with no click**, wait for the list (about 6 s on 2026-12-24) and read after it. A check that asks for a click, a CAPTCHA or a sign-in: stop, click nothing, and say so. A `Disallow` read on the path closes every route.
 
 ## What this card does not establish
 
