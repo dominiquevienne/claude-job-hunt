@@ -1462,6 +1462,7 @@ address and its date are on the card):
 | `yemenyp.md` | access by automated means |
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
+| `etcareers.md` | § 7: scrape data |
 | `charityvillage.md` | the terms and conditions: data mining, robots, spiders |
 | `cargadetrabalhos.md` | the terms and conditions: robots, bots, automated tools |
 | `opensooq.md` | § 1.6 and § 6.1 (15): robots, spiders, scraping |
