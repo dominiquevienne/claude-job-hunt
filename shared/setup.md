@@ -1418,6 +1418,8 @@ address and its date are on the card):
 | `workinnonprofits.md` | the list of what the user agrees not to do, o) |
 | `emploiburkina.md` | «Code de bonne conduite» |
 | `emploi-ma.md` | «Code de bonne conduite» |
+| `nigerjob.md` | «logiciels robot ou similaires» |
+| `tanqeeb.md` | § 5 «Prohibited Conduct» |
 | `namijob.md` | § 3 «Conduct Rules» |
 | `southsudanjob.md` | § 3 «Conduct Rules» |
 | `liberiawork.md` | § 3 «Conduct Rules» |
@@ -1459,15 +1461,27 @@ address and its date are on the card):
 | `yemenyp.md` | access by automated means |
 | `staff-am.md` | § 7 (11) and (12): robots, scraping |
 | `afriqueemplois.md` | § 4.2: automated systems |
+| `cargadetrabalhos.md` | the terms and conditions: robots, bots, automated tools |
 | `opensooq.md` | § 1.6 and § 6.1 (15): robots, spiders, scraping |
+| `michraziya.md` | § 6 |
+| `praca-by.md` | § 7.7 |
+| `newjobs-gr.md` | § 10: software or scripts |
+| `facultyhub.md` | terms of use: automated scraping |
 | `qsamruk.md` | § 5.3.1 |
 | `careerist.md` | § 9.7 |
+| `raberu.md` | § 4.2.2 |
+| `busy-az.md` | (b): automated collection of vacancies (bots, scraping) |
 | `afriqueemplois-sn.md` | § 4.2 «Usages interdits» |
 | `seek-au.md` | § 7 d: robots, scraping |
 | `seek-nz.md` | § 7 d: robots, scraping |
 | `makesense-jobs.md` | robot, spider |
 | `medienjobs-ch.md` | point 5: bots |
 | `ictjobs-ch.md` | point 5: bots |
+| `dirba-lt.md` | use of the Portal by automated means (scraping, bots) |
+| `skelbiu-lt.md` | § 8.2.3: automated means, bots, scraping (§ 8.2.2 names AI) |
+| `workwork-lt.md` | user representations, (3): bot, script or otherwise |
+| `colegios-es.md` | Propiedad intelectual e industrial: extraction by manual or automated means |
+| `wanted.md` | 제19조 7: macro, bot, spider or scraper |
 | `3amal.md` | § 3 «Conduct Rules»: bots |
 | `catho.md` | § 4.1 (vi): robots, crawlers, scraping |
 | `jobreef.md` | access by automated means, robots, scrapers |
@@ -1478,6 +1492,7 @@ address and its date are on the card):
 | `sudancareers.md` | § 3 «Conduct Rules»: bots |
 | `enbek-kz.md` | § 5.3.1: automatic devices |
 | `eswatinijobs.md` | use of the site: scrape, crawl, harvest, automated means |
+| `tribuna-habana.md` | privacy policy, «Uso»: automated means, scripts, web crawlers |
 | `karieri.md` | Economedia terms § 5: bots, spiders, scrapers, crawlers, AI training |
 | `helloworld-rs.md` | any automated use of the system |
 | `ejobs-ro.md` | § 7.5: robots, bots, spiders, crawlers, text and data mining |

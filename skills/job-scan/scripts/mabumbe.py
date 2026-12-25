@@ -79,6 +79,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA, browser_fallback
 from _withheld import taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 BOARD, HOST, COUNTRY = "mabumbe", "mabumbe.com", "TZ"
 BASE = f"https://{HOST}"
@@ -335,7 +336,12 @@ def cmd_ad(a):
     print(json.dumps(record(items[0]), ensure_ascii=False))
 
 
+WITHDRAWN = {"board": "mabumbe", "why": "its terms exist and could not be read",
+             "decided": "Q96", "since": "2026-12-24", "card": "shared/boards/mabumbe.md"}
+
+
 def main(argv=None):
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(description="Mabumbe (Tanzania) — the WordPress REST collection of its job posts, from the user's tab (the declared client is challenged); the archive's count named as an archive; no contact. Issue #332.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("jobs", help="the posts of the last --days (default 30), 100 a page; or --from the JSON saved from the tab")

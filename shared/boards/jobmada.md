@@ -5,6 +5,7 @@
 <!-- hosts: jobmada.com, www.jobmada.com -->
 <!-- script: none -->
 <!-- countries: MG -->
+<!-- terms-read: unreadable · https://www.jobmada.com/robots.txt · 2026-09-11 -->
 <!-- witness: none — nothing was read past the rules file, which is the only body this card holds: 26 bytes, the same on both hosts, four reads · 2026-09-11 -->
 
 **This card is a measurement and not an adapter, and the measurement is one
