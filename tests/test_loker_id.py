@@ -222,5 +222,14 @@ class Broken(unittest.TestCase):
         self.assertEqual(run([one(self, PAGE.replace(">12.945 lowongan<", ">lowongan<"))])[2].count("no count"), 1)
 
 
+
+class Unmarked(unittest.TestCase):
+    """#2228, the pilot's ruling of 2026-12-25: the list marks neither, so the run says so and never prints «0»."""
+
+    def test_the_run_says_not_marked_and_never_zero(self):
+        _code, _rows, err = run([FIXTURE])
+        self.assertIn("12945 stated by the page; expired and non-job notices: not marked by the source.", err)
+        self.assertNotRegex(err, r"\b0 (expired|non-job)")
+
 if __name__ == "__main__":
     unittest.main()
