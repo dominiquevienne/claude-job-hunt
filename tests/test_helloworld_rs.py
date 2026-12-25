@@ -164,7 +164,19 @@ class PastAndUnmarked(unittest.TestCase):
         self.assertNotRegex(err, r"\b0 non-job")
         self.assertIn("0 past their deadline", err)          # this one IS a count: the deadline is on every card
 
+    def test_a_belgrade_midnight_keeps_the_advert_open_never_drops_it(self):
+        # 2026-12-25 00:30 in Belgrade is 2026-12-24 23:30 UTC: the read day is the 24th, so a deadline of the 24th,
+        # Belgrade's yesterday, is still emitted, and nothing of the 25th or later is ever counted past
+        body = page(card(1, end="24.12.2026."), card(2, end="25.12.2026."), card(3, end="23.12.2026."), n=3)
+        _code, rows, err, _ = run({P1: body}, day="2026-12-24")
+        self.assertEqual([r["id"] for r in rows], ["1", "2"])
+        self.assertIn("1 past their deadline (before 2026-12-24)", err)
+
     def test_the_read_day_is_today_in_utc(self):
+        import datetime as real
+        belgrade = real.timezone(real.timedelta(hours=1))
+        self.assertEqual(M.today(real.datetime(2026, 12, 25, 0, 30, tzinfo=belgrade)), "2026-12-24")   # local 00:30
+        self.assertEqual(M.today(real.datetime(2026, 12, 25, 1, 30, tzinfo=belgrade)), "2026-12-25")
         self.assertRegex(M.today(), r"^\d{4}-\d\d-\d\d$")
 
 if __name__ == "__main__":

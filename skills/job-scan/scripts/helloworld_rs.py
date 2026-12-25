@@ -58,9 +58,14 @@ _PACE = Pace(HOST, own=2.0)
 NOT_MARKED = "non-job notices: not marked by the source"
 
 
-def today():
-    """The read day (UTC). A deadline ON this day is still open; only one before it is past."""
-    return dt.datetime.now(dt.timezone.utc).date().isoformat()
+def today(now=None):
+    """The read day (UTC). A deadline ON this day is still open; only one before it is past.
+
+    The deadline is a Serbian date, and UTC is kept on purpose: Belgrade is always ahead of UTC (+1, +2 in summer),
+    so the UTC day is Belgrade's or the day BEFORE it, never after. The only error UTC can make is to keep an
+    advert open up to two hours past its last local day; it can never drop a live one. `zoneinfo` would need tzdata
+    on Windows, which no script here depends on."""
+    return (now or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc).date().isoformat()
 
 def die(msg, code=EXIT_BROKEN):
     print(f"ERROR: {msg}", file=sys.stderr)
