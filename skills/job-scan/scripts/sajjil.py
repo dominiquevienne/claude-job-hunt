@@ -52,6 +52,7 @@ from _pace import Pace
 from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 HOST = "sajjil.gov.jo"
 LIST = f"https://{HOST}/opportunities"
@@ -230,7 +231,12 @@ def cmd_jobs(a, get=fetch, today=None):
         sys.exit(EXIT_PARTIAL)
 
 
+WITHDRAWN = {"board": "sajjil", "why": "its terms exist and could not be read",
+             "decided": "Q96", "since": "2026-12-24", "card": "shared/boards/sajjil.md"}
+
+
 def main():
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(description="Sajjil (Jordan)'s open opportunities, through the list its own site renders.")
     sub = p.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("jobs", help="every opportunity the list renders, up to the pager's last page")
