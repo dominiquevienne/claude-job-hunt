@@ -238,9 +238,17 @@ column, the log and everything you say to the user follow the user's
   every cell escaped. **`verify` now refuses a table with a shifted row**
   (exit 6), the way it refuses a lost one — a row whose status cannot be
   trusted is a lost row that still counts.
-- **The transition to `rejected` costs the send date, and nothing recovers
-  it.** `applied 2026-08-20` becoming `rejected 2026-09-02` leaves one date on
-  the row, and it is the employer's answer. **So the same set of statuses is
+- **The transition to `rejected` costs the send date — unless it is kept in
+  `` `SENT:YYYY-MM-DD` ``** (the owner's Q98, 2026-12-24, #2804).
+  `applied 2026-08-20` becoming `rejected 2026-09-02` leaves one date in the
+  status, and it is the employer's answer. **Whoever writes `rejected` first
+  copies the `applied` date into `Note` as `` `SENT:2026-08-20` ``**, in the
+  same write and under that write's usual agreement with the user. Rows refused
+  before the rule carry no marker: **no silent backfill** — `job-stats` proposes
+  a date (from the note's prose or the sheet's `date_envoi`) and the marker is
+  written only when the user says yes. **Never strip a `` `SENT:` `` marker**,
+  and never write two: two different dates give no date at all. Readers take
+  `SENT:` first; without it, the rest of this bullet holds. **So the same set of statuses is
   right for asking *whether* an application left and wrong for asking *when*** —
   a window, a period, a declaration date. Anything that dates an application
   must either restrict itself to `applied` rows or say that it could not.
@@ -249,7 +257,8 @@ column, the log and everything you say to the user follow the user's
 - **Never rewrite an `applied`, `rejected` or `no-go` row.** Those record what
   actually happened. A later scan may add to the note; it may not change the
   verdict. The one legitimate transition is `applied` → `rejected`, when the
-  employer's answer arrives.
+  employer's answer arrives — and it writes `` `SENT:<the applied date>` `` in
+  `Note` (above).
 - **Build the exclusion set first**, from every row whose status is `applied`,
   `rejected`, `no-go` or `discarded`. Those ads are never proposed again.
 - **Append one `Log` line per run** — date, what was searched, what came back.
@@ -282,6 +291,13 @@ column, the log and everything you say to the user follow the user's
   application *reached an interview* is issue #52's decision and is not
   pre-empted here. **This marker adds a date to a row, nothing else** — which
   is precisely what makes it safe to ship before that decision is taken.
+
+- **Never strip a `` `OK:YYYY-MM-DD` `` marker.** It records **a positive answer
+  from the recipient** — an invitation to an interview, a request for more (references,
+  availability, the full file), or an offer: `` `OK:2026-12-21 interview invitation` ``.
+  **An automatic acknowledgement is not one.** Like `IV:`, it does not change the
+  status. It is what the duplicate rule below reads (#2781): an answer written only in
+  the prose of `Note` is invisible to it.
 
 - **Never strip a `` `WA:<CC>` `` marker.** It records that the employer sits
   outside `location.work_authorization` — *local employment excluded, service
@@ -333,7 +349,8 @@ If a row exists for the same company **and a comparable role**, stop and tell
 the user: applying twice to one role through regional postings adds nothing and
 reads as careless in a shared applicant-tracking system. Mark the new id
 `discarded` with the duplicate reason, and only proceed if the user confirms it
-is genuinely a different position.
+is genuinely a different position — **unless the existing row went to ANOTHER
+recipient**: then the next section decides.
 
 ### When you suspect a duplicate but cannot confirm one
 
@@ -365,6 +382,33 @@ the end.
 **A detail deep in the description often settles it** — a named product, a
 sector, a mission statement, a customer count. Read for that before asking, so
 the question you put to the user is the one you genuinely could not answer.
+
+### A duplicate of a post already applied to — #2781
+
+**Owner, 2026-12-23:** *«&nbsp;lorsqu'un duplicata est constaté et qu'une première
+postulation a été réalisée, conseiller de postuler si aucune réponse positive n'a été émise
+par le premier (ou un des suivants) destinataires&nbsp;»*.
+
+When an ad is the duplicate, confirmed or probable, of a post the ledger holds as
+`applied` or `rejected`, read the answers of **every** recipient already sent to — not
+only the first:
+
+```bash
+python3 "$S/ledger.py" prior --ids <every linked id, comma-separated> --recipient "<the new ad's Company>"
+```
+
+| What the linked rows hold | `advice` | What to tell the user |
+| :-- | :-- | :-- |
+| No answer, or only refusals (`rejected`) | `apply` | **Advise applying**, and asking the client's name before the file is passed on: two intermediaries may present the same person to the same client |
+| At least one `OK:` or `IV:` marker | `do-not-advise` | Do not advise it; **name the recipient that answered** (`positive_from`) |
+| The same recipient, seen on a second site | `same-recipient` | The new id stays `discarded`: that recipient already has the application |
+| A `no-go` among them | `keep-no-go` | Nothing reopens: a `no-go` records the user's decision |
+| Nothing linked was ever sent | `no-application` | The ordinary duplicate rule above applies |
+
+**It is advice; the decision stays the user's.** Show the recipients, their send dates
+and their answers (`applications`) with it, whichever way it goes. A positive answer
+counts only as a marker (`OK:` or `IV:`): prose in `Note` is not read. An id the ledger
+does not hold is listed under `not_found`, never dropped.
 
 ## Noise to discard on sight
 

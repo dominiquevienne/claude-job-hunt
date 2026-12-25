@@ -290,7 +290,8 @@ OWED = {"goafrica": ["--country", "ga"], "jobup": ["--site", "jobup", "--term", 
         "governmentjobs": ["--keyword", "dev"], "umantis": ["--host", "recruitingapp-1234.umantis.com"],
         "bebee": ["--country", "ch"], "opensooq": ["--site", "jo"],
         "careerist": ["--text", "dev"],     # what a sweep of this adapter cannot start without
-        "raberu": ["--city", "moscow"]}     # what a sweep of this adapter cannot start without
+        "raberu": ["--city", "moscow"],     # what a sweep of this adapter cannot start without
+        "michraziya": ["--field", "it"]}     # what a sweep of this adapter cannot start without
 ADVERT = {}                                                          # an address its `ad` accepts, when the plain one is refused before the stop
 ADVERTS = 0
 

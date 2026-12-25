@@ -127,3 +127,24 @@ this adds 38 adverts: 132 emitted instead of 94.** One run per section, 2026-12-
 
 **Whether those 38 are still open is not established:** the advert gives no date, and 60 days is our limit, not
 the site's. Senegal was shipped under this rule and is on its own card.
+
+## Haiti: read once, not declared (#2836, 2026-12-23)
+
+- **Where the address came from:** a web search during the pilote's coverage pass on Haiti returned `/ht/emploi`.
+- **The lift:** the pilote lifted the host's pause line for one Q56 reading. The only tool allowed was `bin/fetch-body.py`,
+  with **no run of `goafrica.py`**. The line was put back afterwards.
+- **`robots.txt`** (16:56:02Z, 200, 3 019 B): Claude-User is allowed under `*`. ClaudeBot is refused by name, which does
+  not bind Claude-User.
+- **The list** (`/ht/emploi`, 16:56:12Z, 200, 143 283 B) states «2 résultats».
+- **What the parser reads:** the adapter's own `stated`, `cards` and `card_dates`, run on that saved page, read 2 cards.
+  Both are «RECRUTEMENT OIIPC CANADA», an organisation that helps people emigrate to Canada, recruiting its own staff:
+  job-23117 (Saint-Marc, posted 2026-10-22) and job-19512 (Port-au-Prince, posted 2026-05-04).
+- **What is unknown:** no advert page was read, so the deadlines are unknown. Both cards are past the 60-day `MAX_AGE`.
+
+**Haiti is not declared, and no `ht` instance is written** (the pilote, 2026-12-23, after #404). Nothing was run, and
+the two cards are probably stale.
+- **Why no instance either:** each GoAfrica instance carries its own card, which holds the user's `terms_acknowledged`
+  answer. A card that names `goafrica.py` must declare its country, so an instance cannot exist undeclared.
+
+**DÛ:** when a later Q56 reading runs `goafrica.py` on `ht` and reads a current advert, add `"ht": "HT"` to
+`COUNTRIES` together with a Haiti card of its own (`countries: HT`), as for the other thirteen sections.

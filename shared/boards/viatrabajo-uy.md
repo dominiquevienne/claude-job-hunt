@@ -5,6 +5,7 @@
 <!-- hosts: viatrabajo.mtss.gub.uy -->
 <!-- script: none -->
 <!-- countries: UY -->
+<!-- terms-read: unreadable · https://viatrabajo.mtss.gub.uy/ · 2026-12-19 -->
 <!-- content: indeterminate · **`https://viatrabajo.mtss.gub.uy/` fails with `CERTIFICATE_VERIFY_FAILED`, self-signed certificate (`fetch-body.py`, Claude-User, attempted 2026-12-09T20:44:00Z, no body); the guard read no rules (robots.txt answered HTTP 200, 1 521 B, state `unrecognised`); `portalempleo.mtss.gub.uy` `no-rules-connection`, not probed. TLS is never bypassed, and no tab was opened** · 2026-12-09 -->
 <!-- witness: none — no list was served · 2026-12-09 -->
 

@@ -45,6 +45,9 @@ the issue names for any migration.
     ledger.py escape <text>         imported text, made safe for a cell
     ledger.py row '<json>'          a whole row, every cell escaped, in the
                                     ledger's own column order
+    ledger.py prior --ids A,B --recipient '<Company>'
+                                    the advice for a duplicate of a post already
+                                    applied to (#2781): every linked row is read
 
 WHY THE LAST TWO — issue #200. **A `|` in imported text is a column break
 the moment it is written into a cell**, and nothing that composes a row —
@@ -67,6 +70,7 @@ import os
 import re
 import sys
 from _cards import canonical_id
+from _invisible import visible
 
 DEFAULT = os.path.join(
     os.environ.get("JOB_HUNT_HOME",
@@ -92,9 +96,13 @@ def escape(text):
     - `|` becomes `\\|` — unless it already is one, so escaping twice is
       escaping once;
     - a line break becomes a space — a newline inside a cell ends the row
-      just as surely as a bare pipe splits it.
+      just as surely as a bare pipe splits it;
+    - a character that prints as nothing (U+200B, U+2060, U+FEFF; U+200C and
+      U+200D between Latin letters) is removed (#2824): «A\u200bc\u200bc…»
+      prints «Accountant» and matches nothing typed. No adapter is spared,
+      since every row is written through here.
     """
-    text = re.sub(r"[\r\n]+", " ", text or "")
+    text = re.sub(r"[\r\n]+", " ", visible(text or ""))
     return re.sub(r"(?<!\\)\|", r"\\|", text).strip()
 
 
@@ -171,6 +179,80 @@ def status_of(row):
     """`applied 2026-09-01` → `applied`. The vocabulary is fixed and English."""
     s = (row.get("Status") or "").strip()
     return s.split()[0].lower() if s else ""
+
+
+OK_RE = re.compile(r"`OK:(\d{4}-\d{2}-\d{2})\b[^`]*`")
+IV_RE = re.compile(r"`IV:(\d{4}-\d{2}-\d{2})\b[^`]*`")
+SENT_RE = re.compile(r"^(?:applied|rejected)\s+(\d{4}-\d{2}-\d{2})\b", re.I)
+
+
+def recipient_key(company):
+    """The form two `Company` cells are compared in: case, spacing and punctuation folded."""
+    return re.sub(r"[\W_]+", " ", visible(company or "").casefold()).strip()
+
+
+def prior_advice(rows, recipient):
+    """#2781: what to advise for an ad that duplicates a post already applied to.
+
+    `rows` are the ledger rows of that post, ALL of them (the caller links them: a
+    `duplicate_of`, or the same company and a comparable role); `recipient` is the new
+    ad's `Company`. A positive answer is an `OK:` marker (an invitation, a request for
+    more, an offer; never an automatic acknowledgement) or an `IV:` one (a meeting
+    happened). `rejected` is a refusal. Nothing else in the row is read as an answer."""
+    apps, nogo = [], []
+    for d in rows:
+        st, ident = status_of(d), d.get("ID", "")
+        if st == "no-go":
+            nogo.append(ident)
+            continue
+        if st not in ("applied", "rejected"):
+            continue
+        whole = " ".join(str(v) for v in d.values())
+        ok, iv = OK_RE.search(whole), IV_RE.search(whole)
+        sent = SENT_RE.match((d.get("Status") or "").strip())
+        answer = ("positive" if (ok or iv) else "refused" if st == "rejected" else "none")
+        apps.append({"id": ident, "recipient": d.get("Company", ""), "status": d.get("Status", ""),
+                     "sent": sent.group(1) if sent and st == "applied" else None,
+                     "answer": answer,
+                     "answered": (ok or iv).group(1) if (ok or iv) else None})
+    out = {"recipient": recipient, "applications": apps}
+    mine = recipient_key(recipient)
+    if nogo:
+        out.update(advice="keep-no-go", ids=nogo,
+                   why="the user decided not to apply to this post; a no-go is not reopened")
+    elif not apps:
+        out.update(advice="no-application",
+                   why="no linked row was sent: the ordinary duplicate rule applies")
+    elif any(recipient_key(x["recipient"]) == mine for x in apps):
+        out.update(advice="same-recipient",
+                   why="this recipient already has the application: the new id stays discarded")
+    elif any(x["answer"] == "positive" for x in apps):
+        out.update(advice="do-not-advise",
+                   positive_from=[x["recipient"] for x in apps if x["answer"] == "positive"],
+                   why="a recipient answered positively: name it, and do not advise a second application")
+    else:
+        out.update(advice="apply",
+                   why="no recipient answered positively; advise applying, and asking the client's "
+                       "name before the file is passed on: two intermediaries may present the same "
+                       "person to the same client")
+    return out
+
+
+def cmd_prior(a):
+    text = read(a.file)
+    cols, rows = ads_table(text, a.file)
+    data = parsed(cols, rows, a.file)
+    wanted = [i.strip() for i in a.ids.split(",") if i.strip()]
+    forms = {canonical_id(i): i for i in wanted}
+    found = [d for d in data if d.get("ID") in wanted or canonical_id(d.get("ID", "")) in forms]
+    seen = {d.get("ID") for d in found} | {canonical_id(d.get("ID", "")) for d in found}
+    missing = [i for i in wanted if i not in seen and canonical_id(i) not in seen]
+    out = prior_advice(found, a.recipient)
+    if missing:
+        out["not_found"] = missing
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+    if not found:
+        die(f"none of {', '.join(wanted)} is a row of {a.file}: nothing to advise on.", code=1)
 
 
 def cmd_index(a):
@@ -500,7 +582,9 @@ def main():
                         ("escape", cmd_escape,
                          "imported text, made safe for one cell"),
                         ("row", cmd_row,
-                         "a whole row from JSON, every cell escaped")):
+                         "a whole row from JSON, every cell escaped"),
+                        ("prior", cmd_prior,
+                         "advice for a duplicate of a post already applied to")):
         c = sub.add_parser(name, help=h)
         if name != "escape":
             c.add_argument("--file", default=DEFAULT)
@@ -515,6 +599,11 @@ def main():
                            help="only the statuses that exclude an ad")
         if name == "rows":
             c.add_argument("--status", default="todo")
+        if name == "prior":
+            c.add_argument("--ids", required=True,
+                           help="every ledger id of the post, comma-separated")
+            c.add_argument("--recipient", required=True,
+                           help="the new ad's Company: who would receive this application")
         if name == "due":
             # **#934: N = 10 by the owner's decision of 2026-09-30.** It is a
             # flag so that the workspace setting has somewhere to land, and

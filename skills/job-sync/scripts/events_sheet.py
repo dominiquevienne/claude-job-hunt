@@ -420,20 +420,15 @@ def date_of(row):
     return m.group(1) if m else None
 
 
-def events(path):
-    """Latest event per application, plus everything that has no single one.
+def walk(path):
+    """Every readable event once, in SHEET ORDER: `attributed` (one application each),
+    `sans_candidature`, `sans_date_lisible`, `valeurs_inconnues`, `lus`, `doublons_message_id`.
 
-    Three things are measured rather than assumed. **Deduplication is by
-    `message_id`** — a replayed scan is idempotent on the producer's side and
-    must be on ours. **«Latest» is by `date_evenement`, and ties keep the order
-    in the sheet**, which is why the rows are never sorted: a stable scan of the
-    sheet order cannot reorder a tie. **And a row whose date does not parse is
-    not ordered against the others**: it leaves under its own name, because
-    comparing it would put an unknown instant somewhere precise.
-    """
+    Deduplicated by `message_id`; a row whose date does not parse, or that names no single
+    application, leaves under its own name and is never attributed."""
     rows = read_tab(path, EVENEMENTS)
     seen, twice = set(), 0
-    latest, sans_date, sans_candidature, inconnus = {}, [], [], []
+    attributed, sans_date, sans_candidature, inconnus = [], [], [], []
     for row in rows:
         mid, _s = declared(row.get("message_id"))
         if mid is not None:
@@ -472,18 +467,47 @@ def events(path):
                 if possibles else [])
             sans_candidature.append(record)
             continue
-        held = latest.get(cid)
-        #  STRICTLY greater: on a tie the row already held wins, which is the
-        #  sheet's own order, and the scan never sorts.
-        if held is None or when > held["date_evenement"]:
-            latest[cid] = record
+        attributed.append(record)
     return {
-        "dernier_par_candidature": latest,
+        "attributed": attributed,
         "sans_candidature": sans_candidature,
         "sans_date_lisible": sans_date,
         "valeurs_inconnues": inconnus,
         "lus": len(rows),
         "doublons_message_id": twice,
+    }
+
+
+def events(path):
+    """Latest event per application, plus everything that has no single one.
+
+    The walk itself is `walk()`, shared with `job_stats.py` (#2804), which needs EVERY
+    event of an application and not only its latest: one reading, two summaries.
+
+    Three things are measured rather than assumed. **Deduplication is by
+    `message_id`** — a replayed scan is idempotent on the producer's side and
+    must be on ours. **«Latest» is by `date_evenement`, and ties keep the order
+    in the sheet**, which is why the rows are never sorted: a stable scan of the
+    sheet order cannot reorder a tie. **And a row whose date does not parse is
+    not ordered against the others**: it leaves under its own name, because
+    comparing it would put an unknown instant somewhere precise.
+    """
+    w = walk(path)
+    latest = {}
+    for record in w["attributed"]:
+        cid = record["candidature_id"]
+        held = latest.get(cid)
+        #  STRICTLY greater: on a tie the row already held wins, which is the
+        #  sheet's own order, and the scan never sorts.
+        if held is None or record["date_evenement"] > held["date_evenement"]:
+            latest[cid] = record
+    return {
+        "dernier_par_candidature": latest,
+        "sans_candidature": w["sans_candidature"],
+        "sans_date_lisible": w["sans_date_lisible"],
+        "valeurs_inconnues": w["valeurs_inconnues"],
+        "lus": w["lus"],
+        "doublons_message_id": w["doublons_message_id"],
     }
 
 
