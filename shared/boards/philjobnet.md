@@ -5,6 +5,8 @@
 <!-- hosts: philjobnet.gov.ph -->
 <!-- script: philjobnet.py -->
 <!-- countries: PH -->
+<!-- terms-read: unreadable · https://philjobnet.gov.ph/ · 2026-12-26 -->
+<!-- route: none · withdrawn until its terms are read — owner, Q96, 2026-12-26 · 2026-12-26 -->
 The Philippines' public employment portal, run by the Department of Labor and
 Employment. **5 145 vacancies** on the day, ten to a page, employer named on
 every card. **No key, no account, no browser.**
@@ -181,3 +183,16 @@ does advance.
 ## The terms of use have not been read
 
 Not read (2026-12-11, #2273): the only attempt ended when the host cut the secure connection. Not read is not forbidden.
+
+**Second attempt, 2026-12-26 08:46:48Z** (`bin/fetch-body.py`, Claude-User, hote-libre 0): the root answered **HTTP 403, 1 148 B, «Web App - Unavailable»**: «Error 403 - This web app is stopped. The web app you have attempted to reach is currently stopped and does not accept any requests.» That is the hosting provider's page for a stopped application, not a refusal aimed at our client, but one reading does not establish that everyone gets it. The terms were not read either time.
+
+## Withdrawn — owner, Q96, 2026-12-26
+
+**This board is no longer offered, and its script refuses to run** (`WITHDRAWN` in `skills/job-scan/scripts/philjobnet.py`,
+exit 9, no request). No key in `config.yml` reopens it, `terms_acknowledged` included. The owner's rule (#2273):
+terms searched for and not found may ship; terms that exist and could not be read are withdrawn until they are read.
+
+Why: its terms were never read: on 2026-12-11 the host cut the secure connection, and on 2026-12-26 it answered «This web app is stopped» (HTTP 403).
+
+**What would bring it back:** its terms read in full, filed on this card as `terms-read:` with any result other than
+`unreadable`, and then the withdrawal removed from the script in a PR that says so. The code stays as it was.
