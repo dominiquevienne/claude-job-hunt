@@ -114,6 +114,12 @@ class EmpleoNuevo(unittest.TestCase):
         self.assertEqual(rc, m.EXIT_PARTIAL)
         self.assertEqual(recs, [])
 
+    def test_a_place_that_names_no_argument_is_partial_not_emitted_without_it(self):
+        m = self._m()
+        rc, recs, _ = self._run(m, page([pub(1, city="zz")]))
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertEqual(recs, [])
+
     def test_a_bots_flag_that_names_no_argument_is_partial_not_emitted(self):
         m = self._m()
         rc, recs, _ = self._run(m, page([pub(1, bots="zz")]))
