@@ -1522,6 +1522,7 @@ address and its date are on the card):
 | `jobtopgun.md` | § 3.3: «โปรแกรมดึงข้อมูล (Screen Scraping) การทำเหมืองข้อมูล (Data Mining) โรบอต (Robots)» |
 | `thaijob.md` | (9): «เว็บสไปเบอร์ การรวบรวมข้อมูล» |
 | `olx-uz.md` | the rule on automated access: «Запрещается автоматизированный доступ к Веб-сайту» |
+| `talenteca.md` | § A.6: «no usar ningún sistema automatizado ni manual (bots, scrapers, arañas, IA, Agentic AI, etc)» — AI named |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
