@@ -1526,6 +1526,8 @@ address and its date are on the card):
 | `talenteca.md` | § A.6: «no usar ningún sistema automatizado ni manual (bots, scrapers, arañas, IA, Agentic AI, etc)» — AI named |
 | `dice.md` | (aa): «Use any robot, spider, site search/retrieval application … to retrieve, index, "data mine"» — AI named in (k) |
 | `trampos.md` | § 2.5: «cópias mediante tecnologias de buscador tipo "Robot/Crawler" … está expressamente proibido» |
+| `botswajob.md` | § 3 «Conduct Rules»: «Not to use bots or alike» |
+| `emploi-bi.md` | § 3 «Code de bonne conduite»: «ne pas recourir à l’utilisation de logiciels robot ou similaires» |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
