@@ -43,7 +43,10 @@ def card(jid, title="Example Analyst", company="Example Co", place="Springfield,
             f'<a href="/company/x" data-id="company-title" class="x"><span>{company}</span></a>'
             f'<h2 class="x">{head}</h2><span class="fs-xs"><i class="fa-regular fa-clock"></i>Reposted 2 Hours Ago</span>'
             f'{fact("fa-house-building", "Hybrid")}{loc}{sal}{fact("fa-trophy", "Mid level")}'
-            f'<div id="drop-data-{jid}" class="collapse"><a href="/job/other/999">not this card</a></div></div></div>')
+            # The collapsed detail (measured: it repeats the face's salary and seniority, then a summary)
+            # is cut off; here it carries a title-shaped link, which must never stand in for the card's.
+            f'<div id="drop-data-{jid}" class="collapse">{fact("fa-trophy", "Mid level")}'
+            f'<a href="/job/other/999" data-id="job-card-title" class="x">not this card</a></div></div></div>')
 
 
 def page(cards, items=None, next_n=None):
