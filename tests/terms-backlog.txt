@@ -5,4 +5,3 @@
 hh.md
 iraq-hosts.md
 paperpk.md
-smartjob-th.md
