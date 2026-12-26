@@ -101,6 +101,13 @@ class BJemploi(unittest.TestCase):
         self.assertEqual([r["id"] for r in recs], ["12"])
         self.assertIn("1 block(s) with no link or no title", err)
 
+    def test_the_last_block_takes_nothing_from_what_follows_the_list(self):
+        m = self._m()
+        last = block(12).replace('<span title="Recruteur: Organisation Exemple">Organisation Exemple</span>', "")
+        tail = '<div class="a_la_une"><span title="Recruteur: Promue Ailleurs">Promue Ailleurs</span></div>'
+        _, recs, _ = self._run(m, page([block(11), last]).replace("</div><footer>", "</div>" + tail + "<footer>"))
+        self.assertEqual([r["employer"] for r in recs], ["Organisation Exemple", None])
+
     def test_an_impossible_date_is_null(self):
         m = self._m()
         _, recs, _ = self._run(m, page([block(11, posted="31/02/2026")]))
