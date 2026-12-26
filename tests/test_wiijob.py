@@ -97,6 +97,14 @@ class WiiJob(unittest.TestCase):
         self.assertEqual([r["id"] for r in recs], ["11", "12"])
         self.assertIn("on 2 page(s) against 2 stated", err)
 
+    def test_a_pager_that_links_the_last_page_first_still_leads_to_the_next(self):
+        m = self._m()
+        p2, p5 = "https://wiijob.com/offres-emploi/page/2/", "https://wiijob.com/offres-emploi/page/5/"
+        first = page([art(11)], 2, next_n=2).replace("<nav>", f'<nav><a href="{p5}">5</a>')
+        rc, recs, err, asked = self._run(m, {LIST: (200, first), p2: (200, page([art(12)], 2))})
+        self.assertIsNone(rc, err)
+        self.assertEqual(asked, [LIST, p2])
+
     def test_fewer_offers_than_stated_is_partial(self):
         m = self._m()
         rc, recs, err, _ = self._run(m, {LIST: (200, page([art(11)], 18))})
