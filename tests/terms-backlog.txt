@@ -1,5 +1,6 @@
 # #2273 — cards written before 2026-12-10 that do not record whether the publisher's terms were read.
-# Frozen at 1009 names. It may only shrink: read the terms, write `terms-read:` on the card, remove its line.
+# Frozen at 1009 names on 2026-12-10. It may only shrink: read the terms, write `terms-read:` on the card, remove its line,
+# and lower FROZEN in tests/test_terms_read.py to the new count in the same commit.
 # A card that is NOT here and has no `terms-read:` fails tests/test_terms_read.py. Never add a name.
 hh.md
 iraq-hosts.md
