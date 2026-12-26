@@ -254,9 +254,12 @@ link were then read. No advert page was requested.
 | `kar.molsa.gov.krd` | 200 | `/LegalInformation` is a list of regulations (social security, training centres), not terms of use of the site: **`none-found`** |
 | `careeriraq.com`, `jobs.krd`, `taeen.iq`, `ngosjobs-bids.com`, `masteriraq.com`, `eshjob.com`, `atgroup.iq` | 200 | no terms linked from the root: **`none-found`** |
 | `www.t9iq.com` | 200 | only `/p/privacy-policy.html` linked: **`none-found`** for terms of use |
-| `pharmajobs.skpi.krd`, `www.evtc-krg.org` | 403 (787 B, 4 573 B) | unread |
-| `www.kurdistanjob.com` | 500, 0 B | unread |
-| `www.employiq.net`, `www.hawa.jobs` | TLS `CERTIFICATE_VERIFY_FAILED` (TLS not weakened) | unread |
-| `lvtd.gov.iq` | timed out | unread |
+| `pharmajobs.skpi.krd`, `www.evtc-krg.org` | 403 (787 B, 4 573 B); **the same again on 2026-12-26** (08:26:39Z md5 `ff715af41f83`, 08:26:43Z md5 `d1640d276f8e`) | unread |
+| `www.kurdistanjob.com` | 500, 0 B; **the same again on 2026-12-26** (08:26:46Z) | unread |
+| `www.employiq.net` | TLS `CERTIFICATE_VERIFY_FAILED` on 2026-12-21; **200, 35 576 B on 2026-12-26** (08:26:50Z, the certificate now verifies) | `/ar/policy-for-terms-of-use` (linked from the root as «سياسة شروط الاستخدام»), 200, 34 947 B, md5 `c9dc3c5f8a32`, read 08:30:23Z, `allowed()` True (`robots.txt` 404): a licence «لعرض وتنزيل نسخة واحدة من المواد الموجودة على الموقع للاستخدام الشخصي غير التجاري فقط» (one copy, personal non-commercial use only). The prohibited uses (أ)–(م) name interference «باستخدام أي جهاز أو برنامج أو روتين» with the site's working, spam and resale, and nothing on automated access as such, so **`personal-use`** |
+| `www.hawa.jobs` | TLS `CERTIFICATE_VERIFY_FAILED`; on 2026-12-26 «certificate has expired» (TLS not weakened) | unread |
+| `lvtd.gov.iq` | timed out; **again on 2026-12-26**, asked twice | unread |
 
 **No host's terms forbid automated access.** Six hosts stay unread, so the grouped line is still not filed.
+
+**Remeasured 2026-12-26 (#2273, `code`)**: the six unread roots asked once each, `hote-libre.py` first, then `bin/fetch-body.py` as Claude-User (08:26–08:27Z). `www.employiq.net` now answers and its terms read `personal-use` (above). **Five stay unread** (`pharmajobs.skpi.krd`, `www.evtc-krg.org`, `www.kurdistanjob.com`, `www.hawa.jobs`, `lvtd.gov.iq`), so the grouped line is still not filed and the card stays in `tests/terms-backlog.txt` (a grouped line is filed whole or not at all, pilote 2026-12-19). No advert page was requested.
