@@ -86,6 +86,12 @@ class Dice(unittest.TestCase):
         self.assertEqual([r["id"] for r in recs], [guid(3)])
         self.assertIn("2 offer(s) with no detail address of their own", err)
 
+    def test_an_address_off_the_host_with_the_right_guid_is_partial(self):
+        m = self._m()
+        rc, recs, _ = self._run(m, page([offer(1, url=f"https://elsewhere.example/job-detail/{guid(1)}"), offer(2)]))
+        self.assertEqual(rc, m.EXIT_PARTIAL)
+        self.assertEqual([r["id"] for r in recs], [guid(2)])
+
     def test_an_offer_twice_is_emitted_once(self):
         m = self._m()
         _, recs, _ = self._run(m, page([offer(1), offer(1)]))
