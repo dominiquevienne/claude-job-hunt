@@ -7,12 +7,10 @@ ish-mehnat-uz.md
 jumush-kg.md
 karirhub.md
 kor-tj.md
-lakodoposla.md
 myanmarjob-gov.md
 paperpk.md
 philjobnet.md
 smartjob-th.md
-topcv.md
 townwork.md
 vieclam-gov-vn.md
 werkzoeken.md
