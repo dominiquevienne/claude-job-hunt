@@ -143,6 +143,22 @@ class WhatDoesNotRead(unittest.TestCase):
         self.assertEqual(len(rows), 6)
         self.assertIn("1 row(s) or page(s) that do not read", note)
 
+    def test_a_row_short_of_a_cell_is_counted_not_emitted(self):
+        cells = '<span class="list__result-table-content dib">'
+        row = P95.index("<tr class=\"list__result-table-drow")
+        first = P95.index(cells, row)                                  # the publisher's cell, dropped
+        short = P95[:first] + P95[P95.index("</span>", first) + len("</span>"):]
+        self.assertEqual(short.count(cells), P95.count(cells) - 1)
+        rows, _, note, code = run(site(**{T95: short}))
+        self.assertEqual((len(rows), code), (6, board._adverts.EXIT_PARTIAL))
+        self.assertIn("1 row(s) or page(s) that do not read", note)
+
+    def test_a_row_without_a_title_is_counted_not_emitted(self):
+        title = "Մրցույթ՝ քաղաքացիական ծառայության թափուր պաշտոնն զբաղեցնելու մասին"
+        self.assertEqual(P95.count(title), 1)
+        rows, _, _, code = run(site(**{T95: P95.replace(title, "")}))
+        self.assertEqual((len(rows), code), (6, board._adverts.EXIT_PARTIAL))
+
     def test_a_date_that_does_not_exist_is_counted(self):
         rows, _, _, code = run(site(**{T95: P95.replace("18.04.2025", "31.02.2025")}))
         self.assertEqual((len(rows), code), (6, board._adverts.EXIT_PARTIAL))
