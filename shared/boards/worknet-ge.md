@@ -5,6 +5,7 @@
 <!-- hosts: worknet.gov.ge, worknet.moh.gov.ge -->
 <!-- script: none -->
 <!-- countries: GE -->
+<!-- terms-read: unreadable · https://worknet.gov.ge/ · 2026-12-26 -->
 <!-- content: indeterminate · **`/robots.txt` read (200, 2 676 B, 2026-12-09 08:19:29 UTC): Cloudflare's managed file — `*` `Allow: /` with `Content-Signal: search=yes,ai-train=no,use=reference`, ~30 AI crawlers refused `/` by name (`ClaudeBot`, `anthropic-ai`, `Claude-Web` among them, `Claude-User` not named), so `*` governs this project: `allowed("worknet.gov.ge", "/")` allowed, certain. `/` timed out twice — attempts recorded 08:21:58 and 08:24:38 UTC (`URLError: timed out`)** — no page read · 2026-12-09 -->
 <!-- witness: none — no page read · 2026-12-09 -->
 
@@ -22,3 +23,5 @@ gets its data and confront that address with the rules before any route.
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page timed out to our client and did not load in a tab. Not read is not forbidden.
+
+**Second attempt, 2026-12-26** (`bin/fetch-body.py`, Claude-User, hote-libre 0, #2273): the root redirected to `worknet.moh.gov.ge`, which timed out twice, 08:50:22–08:53:43Z (`URLError: timed out`). The terms are still unread, so the card says `unreadable`. It ships no script, so nothing is withdrawn.

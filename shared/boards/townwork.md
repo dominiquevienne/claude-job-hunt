@@ -5,6 +5,7 @@
 <!-- hosts: townwork.net -->
 <!-- script: none -->
 <!-- countries: JP -->
+<!-- terms-read: unreadable · https://townwork.net/ · 2026-12-26 -->
 <!-- content: indeterminate · 1 host, rules read twice and certain — 85 `Disallow` to `*`, query-string patterns like its Recruit sibling, no Sitemap line; the root answers 200 and REDIRECTS a session-less client to `/session/destroy/?type=webSSO` (5 460 B, a Next.js shell with no visible text) **that loads `edge.sdk.awswaf.com/…/challenge.js`** — an AWS WAF challenge, passive; `/sitemap.xml` 404; nothing of the board was served, 3 paths tried · 2026-09-11 18:40 UTC -->
 <!-- witness: the site's own per-prefecture count — «1,080件» on `/prefectures/tokyo/job_search/`, read from a connected tab at 10:19 UTC; the national figure is the sum of the 47 prefectures' counts, not summed here; nothing is served to the declared client (the AWS WAF challenge), so no script prints anything · 2026-09-14 -->
 <!-- route: browser · 1080 · 2026-09-14 -->
@@ -64,3 +65,5 @@ script: the declared client gets the challenge (#404).
 ## The terms of use have not been read
 
 Not read (2026-12-13, #2273), one attempt: the home page answers 307 towards a session path that the host's `robots.txt` refuses to every client; the redirect was not followed. Not read is not forbidden.
+
+**Second attempt, 2026-12-26** (`bin/fetch-body.py`, Claude-User, hote-libre 0, #2273): the root answered HTTP 307 towards `/session/destroy/?type=webSSO`, a path its own rules refuse to `*` (`Disallow: /session/destroy`), 08:46:48Z; the redirect was not followed. The terms are still unread, so the card says `unreadable`. It ships no script, so nothing is withdrawn.

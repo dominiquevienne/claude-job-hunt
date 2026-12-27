@@ -24,6 +24,7 @@ import board_health  # noqa: E402
 import checked_run  # noqa: E402
 
 TRANCHE_B = ("raadsojobs", "mabumbe", "sajjil", "jobwebrwanda", "computrabajo")
+TRANCHE_C = ("philjobnet",)                      # #2273, 2026-12-26: terms unread twice
 
 # A child that cannot open a socket: any request would raise before leaving the machine.
 NO_NET = ("import socket, runpy, sys\n"
@@ -44,6 +45,10 @@ class AWithdrawnScriptRefusesToRun(unittest.TestCase):
     def test_tranche_b_is_withdrawn(self):
         got = {w["board"] for w in withdrawn_scripts().values()}
         self.assertTrue(set(TRANCHE_B) <= got, sorted(set(TRANCHE_B) - got))
+
+    def test_tranche_c_is_withdrawn(self):
+        got = {w["board"] for w in withdrawn_scripts().values()}
+        self.assertTrue(set(TRANCHE_C) <= got, sorted(set(TRANCHE_C) - got))
 
     def test_each_exits_9_with_its_line_even_when_the_user_acknowledged_and_overrode(self):
         with tempfile.TemporaryDirectory() as home:
@@ -93,7 +98,7 @@ class AWithdrawnBoardIsOfferedNowhere(unittest.TestCase):
             with self.subTest(name):
                 rows = re.findall(r"(?m)^\| [^|\n]+ \| `" + re.escape(name) + r"` \| ([^\n]*)$", readme)
                 self.assertEqual(len(rows), 1)
-                self.assertRegex(rows[0][:200], r"(?i)withdrawn since 2026-12-24 \((owner, )?Q96\)|Closed by the owner \(Q96")
+                self.assertRegex(rows[0][:200], r"(?i)withdrawn since " + re.escape(w["since"]) + r" \((owner, )?Q96\)|Closed by the owner \(Q96")
 
     def test_job_scan_lists_none_of_them_as_a_board_to_run(self):
         with open(os.path.join(ROOT, "skills", "job-scan", "SKILL.md"), encoding="utf-8") as fh:

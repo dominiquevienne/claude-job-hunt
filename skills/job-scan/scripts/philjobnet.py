@@ -63,6 +63,7 @@ BASE = "https://philjobnet.gov.ph"
 LIST = BASE + "/job-vacancies/"
 from _ua import UA
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _withdrawn  # noqa: E402  (#2273, Q96)
 
 GRID = "ctl00$BodyContentPlaceHolder$GridView1"
 CARD = re.compile(r'<div class="jobcard".*?(?=<div class="jobcard"|\Z)', re.S)
@@ -314,7 +315,12 @@ def cmd_ad(a):
     }, ensure_ascii=False))
 
 
+WITHDRAWN = {"board": "philjobnet", "why": "its terms exist and could not be read",
+             "decided": "Q96", "since": "2026-12-26", "card": "shared/boards/philjobnet.md"}
+
+
 def main():
+    _withdrawn.stop(WITHDRAWN)     # #2273, Q96: the owner withdrew this board; no key reopens it
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
