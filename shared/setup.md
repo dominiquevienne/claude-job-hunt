@@ -1524,6 +1524,7 @@ address and its date are on the card):
 | `olx-uz.md` | the rule on automated access: «Запрещается автоматизированный доступ к Веб-сайту» |
 | `builtin.md` | § 3 (f): «bots, spiders, scrapers, web crawlers, indexing agents, or other automated devices or mechanisms» |
 | `talenteca.md` | § A.6: «no usar ningún sistema automatizado ni manual (bots, scrapers, arañas, IA, Agentic AI, etc)» — AI named |
+| `dice.md` | (aa): «Use any robot, spider, site search/retrieval application … to retrieve, index, "data mine"» — AI named in (k) |
 
 **The decision behind this step, verbatim** — the repository's owner,
 2026-09-14 04:4x UTC, on Trabajópolis (#428): «&nbsp;4. navigateur avec
