@@ -16,7 +16,7 @@ import _withdrawn  # noqa: E402
 
 BOARDS = os.path.join(ROOT, "shared", "boards")
 BACKLOG = os.path.join(ROOT, "tests", "terms-backlog.txt")
-FROZEN = 1009                    # names on 2026-12-10; only ever lowered
+FROZEN = 15                      # 1009 names on 2026-12-10; lowered with every cut (15 on 2026-12-26)
 RESULTS = ("forbids-automation", "competing-use", "permitted-in-writing", "personal-use", "no-clause", "none-found", "unreadable")
 LINE = re.compile(r"(" + "|".join(RESULTS) + r") · (https?://\S+) · (20\d\d-\d\d-\d\d)")
 VENDOR = re.compile(r"vendor · Q63 · 20\d\d-\d\d-\d\d")   # owner, 2026-12-16: an ATS vendor's own terms turn no ATS adapter off
