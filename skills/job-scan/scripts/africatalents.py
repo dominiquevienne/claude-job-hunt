@@ -46,6 +46,15 @@ siblings — `emploi.ga`, `emploi.ma`, `ghanajob.com`, `liberiawork.com`,
 `namijob.com`, `southsudanjob.com` — serve a 2 676-byte rules file and answer
 the home page with an HTTP 403 of about 5.4 KB: they stay out, and they are
 never probed further. None is a node of the `*jobsearch.com` network.
+
+TWO MORE NODES, EXERCISED OVER HTTP ON 2026-12-26 (#2933, #2950)
+
+`www.botswajob.com` (BW, the English template, «118 Job ads found», 08:05:13Z) and
+`www.emploi.bi` (BI, the French template, «75 Offres d'emploi trouvées», 08:05:35Z) each
+served their first list page to the declared client, 25 cards read in full by these very
+patterns. At 02:51Z the same night the first had timed out and the second answered 503:
+a node that failed once is said to fail, not dropped. Each has its own terms (§ 3), read
+2026-12-25, so both are off until the user acknowledges them.
 """
 
 import _console  # noqa: F401  (patches argparse's writer -- see #1166)
@@ -72,6 +81,13 @@ BOARDS = {
     # #1662, exercised over HTTP 2026-12-08 00:20Z: «122 Job ads found» — the English template
     "et": {"host": "www.ethiopiawork.com", "list": "/job-vacancies-search-ethiopia",
            "ad": "/job-vacancies-ethiopia/", "country": "ET", "key": "ethiopiawork", "lang": "en"},
+    # #2933, exercised over HTTP 2026-12-26 08:05:13Z: «118 Job ads found» — the English template;
+    # Botswana's fixed lines have seven digits, so seven make a telephone here
+    "bw": {"host": "www.botswajob.com", "list": "/job-vacancies-search-botswana",
+           "ad": "/job-vacancies-botswana/", "country": "BW", "key": "botswajob", "lang": "en", "digits": 7},
+    # #2950, exercised over HTTP 2026-12-26 08:05:35Z: «75 Offres d'emploi trouvées» — the French template
+    "bi": {"host": "www.emploi.bi", "list": "/recherche-jobs-burundi",
+           "ad": "/offre-emploi-burundi/", "country": "BI", "key": "emploi-bi", "lang": "fr-FR,fr;q=0.9"},
 }
 BOARD = dict(BOARDS["cf"], code="cf")
 
@@ -113,13 +129,31 @@ REFUSED = {"board": "emploi-cf", "host": "www.emploi.cf", "by": "terms",
            "note": "the sentence is in the rules a registered candidate accepts; the text does not say whether it "
                    "binds a reader without an account, so it is read strictly",
            "boards": {"www.emploi.cf": "emploi-cf", "emploi.cf": "emploi-cf",
-                      "www.ethiopiawork.com": "ethiopiawork", "ethiopiawork.com": "ethiopiawork"},
+                      "www.ethiopiawork.com": "ethiopiawork", "ethiopiawork.com": "ethiopiawork",
+                      "www.botswajob.com": "botswajob", "botswajob.com": "botswajob",
+                      "www.emploi.bi": "emploi-bi", "emploi.bi": "emploi-bi"},
            "words": {"www.ethiopiawork.com": {"clause": "the list of what users undertake", "says": "Not to use bots or alike", "means": "",
                                              "note": "the same list also says «Do not use the services of the Site for commercial purposes»",
                                              "at": "https://www.ethiopiawork.com/terms-conditions-use"},
                      "ethiopiawork.com": {"clause": "the list of what users undertake", "says": "Not to use bots or alike", "means": "",
                                              "note": "the same list also says «Do not use the services of the Site for commercial purposes»",
-                                             "at": "https://www.ethiopiawork.com/terms-conditions-use"}},
+                                             "at": "https://www.ethiopiawork.com/terms-conditions-use"},
+                     "www.botswajob.com": {"clause": "§ 3 «Conduct Rules»", "says": "Not to use bots or alike", "means": "", "read": "2026-12-25",
+                                           "note": "the same list also says «Do not use the services of the Site for commercial purposes»",
+                                           "at": "https://www.botswajob.com/terms-conditions-use"},
+                     "botswajob.com": {"clause": "§ 3 «Conduct Rules»", "says": "Not to use bots or alike", "means": "", "read": "2026-12-25",
+                                           "note": "the same list also says «Do not use the services of the Site for commercial purposes»",
+                                           "at": "https://www.botswajob.com/terms-conditions-use"},
+                     "www.emploi.bi": {"clause": "§ 3 «Code de bonne conduite»",
+                                       "says": "ne pas recourir à l’utilisation de logiciels robot ou similaires",
+                                       "means": "not to resort to robot software or the like", "read": "2026-12-25",
+                                       "note": "the same list also says «ne pas utiliser les services du Site à des fins commerciales»",
+                                       "at": "https://www.emploi.bi/conditions-generales-utilisation"},
+                     "emploi.bi": {"clause": "§ 3 «Code de bonne conduite»",
+                                       "says": "ne pas recourir à l’utilisation de logiciels robot ou similaires",
+                                       "means": "not to resort to robot software or the like", "read": "2026-12-25",
+                                       "note": "the same list also says «ne pas utiliser les services du Site à des fins commerciales»",
+                                       "at": "https://www.emploi.bi/conditions-generales-utilisation"}},
            "at": "https://www.emploi.cf/conditions-generales-utilisation", "read": "2026-12-10"}
 
 
@@ -194,7 +228,7 @@ def text(s):
 
 def _phone(m):
     g = m.group(0)
-    if sum(c.isdigit() for c in g) < DIGITS_FOR_A_PHONE or is_date(g):
+    if sum(c.isdigit() for c in g) < BOARD.get("digits", DIGITS_FOR_A_PHONE) or is_date(g):
         return g
     return "[telephone withheld]"
 
