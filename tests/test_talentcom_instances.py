@@ -96,5 +96,30 @@ class EachCountryReadsItsOwnHostAndFranceIsUnchanged(unittest.TestCase):
         self.assertEqual(self._run("fr", {"100001": self._ad("2024-01-01", "fr", "Lyon")}, max_age=60)[0], [])
 
 
+class CanadaReadsViewEnLikeFrance(unittest.TestCase):
+    """**#2904, 2026-12-28.** `ca.talent.com` declares `view-en` (79 files of up to 10 000), read like France: no age
+    limit by default, the country from the advert's own `addressCountry`, and its own words in `REFUSED`.
+
+    Mutated (`-B`, detached copy): Canada given `view-fr` -> the sitemap assertion; Canada given 60 days -> the old
+    advert; the CA words dropped from `REFUSED` -> the refusal case; the CA board name changed -> the refusal case."""
+
+    def test_canada_reads_view_en_keeps_old_adverts_and_stamps_nothing(self):
+        t = EachCountryReadsItsOwnHostAndFranceIsUnchanged
+        rows, err, code, asked = t._run(t(), "ca", {"100001": t._ad("2024-01-01", "ca", "Toronto", "Invented Co"),
+                                                    "100002": t._ad("2026-12-01", "us", "Buffalo", "Invented Co")})
+        self.assertEqual(code, 0)
+        self.assertEqual([(r["id"], r["country"]) for r in rows], [("100001", "CA"), ("100002", "US")])
+        self.assertIn("https://ca.talent.com/sitemaps/view-en/sitemap.xml", asked)
+        self.assertFalse([u for u in asked if "ca.talent.com" not in u])
+
+    def test_canada_is_refused_in_its_own_words(self):
+        mod = load("talentcom")
+        self.assertEqual(mod.REFUSED["boards"]["ca.talent.com"], "talent-com-ca")
+        w = mod.REFUSED["words"]["ca.talent.com"]
+        self.assertEqual((w["clause"], w["at"], w["read"]),
+                         ("5. Prohibited use of our Services", "https://ca.talent.com/terms-of-service", "2026-12-28"))
+        self.assertIn('"scraping" for any purpose', w["says"])
+
+
 if __name__ == "__main__":
     unittest.main()
