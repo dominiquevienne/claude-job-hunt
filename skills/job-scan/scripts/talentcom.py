@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Talent.com (`fr.talent.com`, `sn.talent.com`, `ao.talent.com`) — the aggregator's adverts for one country, from the sitemaps that country's host declares.
+"""Talent.com (`fr.talent.com`, `sn.talent.com`, `ao.talent.com`, `ca.talent.com`) — the aggregator's adverts for one country, from the sitemaps that country's host declares.
 
-  talentcom.py discover [--country fr|sn|ao] [--since YYYY-MM-DD] [--files N]
-  talentcom.py search   [--country fr|sn|ao] [--since YYYY-MM-DD] [--files N] [--limit N] [--max-age N]
+  talentcom.py discover [--country fr|sn|ao|ca] [--since YYYY-MM-DD] [--files N]
+  talentcom.py search   [--country fr|sn|ao|ca] [--since YYYY-MM-DD] [--files N] [--limit N] [--max-age N]
 
 ONE HOST PER COUNTRY (#2054). `--country` is `fr` unless said otherwise. Each host's
 `robots.txt` declares its own `view-<lang>` sitemap: `view-fr` for France and Senegal,
-`view-pt` for Angola. Only these three hosts were measured; another one is not guessed.
+`view-pt` for Angola, `view-en` for Canada (#2904). Only these four hosts were measured; another
+one is not guessed.
+
+Canada is read like France: 79 `view-en` files of up to 10 000 adverts (2026-12-28), so no age
+limit by default and `--since` is the route; the country of a record is the advert's own
+`addressCountry`.
 
 Senegal and Angola are small enough to read whole, and their `lastmod` is not freshness: the
 advert 534436379715897318, posted 2025-10-06, is in the Senegalese sitemap of 2026-12. So on
@@ -64,7 +69,8 @@ import _gated  # #1607: redirects follow only where the rules allow the target
 # #2054: {country: (host, the sitemap family its robots.txt declares, default --max-age)}
 INSTANCES = {"fr": ("fr.talent.com", "view-fr", None),
              "sn": ("sn.talent.com", "view-fr", 60),
-             "ao": ("ao.talent.com", "view-pt", 60)}
+             "ao": ("ao.talent.com", "view-pt", 60),
+             "ca": ("ca.talent.com", "view-en", None)}
 HOST, FAMILY, _ = INSTANCES["fr"]
 CHILD = re.compile(r"(?s)<sitemap>\s*<loc>\s*([^<\s]+)\s*</loc>")
 URL_RE = re.compile(r"(?s)<url>\s*<loc>\s*([^<\s]+)\s*</loc>(?:\s*<lastmod>\s*([^<\s]+)\s*</lastmod>)?")
@@ -84,7 +90,7 @@ REFUSED = {"board": "talent-com-fr", "host": "fr.talent.com", "by": "terms", "cl
                    "sem limitação, através de qualquer \"raspagem\" automatizada ou não automatizada para qualquer fim",
            "means": "to duplicate, reproduce, distribute or disclose any part of the Services in any medium, including, "
                    "without limitation, by any automated or non-automated \"scraping\" for any purpose",
-           "boards": {"fr.talent.com": "talent-com-fr", "sn.talent.com": "talent-com-sn"},
+           "boards": {"fr.talent.com": "talent-com-fr", "sn.talent.com": "talent-com-sn", "ca.talent.com": "talent-com-ca"},
            "note": "read on the Angolan edition of the terms; those of this country were not read",
            "at": "https://ao.talent.com/terms-of-service", "read": "2026-12-10",
            # **Senegal read on its own edition, 2026-12-18 (#2054)**: the same clause, in French.
@@ -92,7 +98,13 @@ REFUSED = {"board": "talent-com-fr", "host": "fr.talent.com", "by": "terms", "cl
                                        "says": 'dupliquer, reproduire, distribuer ou divulguer toute partie des Services sur tout support, y compris, sans s’y limiter, par tout « moissonnage » automatisé ou non automatisé à quelque fin que ce soit',
                                        "means": 'to duplicate, reproduce, distribute or disclose any part of the Services on any medium, including, without limitation, by any automated or non-automated "harvesting" for any purpose',
                                        "note": 'read on the Senegalese edition of the terms, in French, last updated 2026-11-24',
-                                       "at": "https://sn.talent.com/terms-of-service", "read": "2026-12-18"}}}
+                                       "at": "https://sn.talent.com/terms-of-service", "read": "2026-12-18"},
+                     # **Canada read on its own edition, 2026-12-28 (#2904)**: the same clause, in English.
+                     "ca.talent.com": {"clause": '5. Prohibited use of our Services',
+                                       "says": 'duplicating, reproducing, distributing, or disclosing any part of the Services in any medium, including without limitation by any automated or non-automated "scraping" for any purpose',
+                                       "means": 'to duplicate, reproduce, distribute or disclose any part of the Services in any medium, including by any automated or non-automated "scraping" for any purpose',
+                                       "note": 'read on the Canadian edition of the terms, in English, last updated 2026-11-24',
+                                       "at": "https://ca.talent.com/terms-of-service", "read": "2026-12-28"}}}
 
 
 def die(msg, code=EXIT_BROKEN):
