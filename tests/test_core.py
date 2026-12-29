@@ -2193,6 +2193,61 @@ class EmbeddedIntermediate(unittest.TestCase):
         self.assertIn(self._tls.TECHGHIL_AIA_URL, str(caught.exception))
         self.assertNotIn(self._tls.AIA_URL, str(caught.exception))
 
+    def test_fpsc_is_given_its_own_intermediate_and_no_lookalike_is(self):
+        """#2513 (owner, Q100, 2026-12-27): `fpsc.gov.pk` sends a WRONG intermediate. Its own,
+        «GoGetSSL RSA DV SSL CA 2», ends 2035-08-19 (read from the certificate on 2026-12-29),
+        and the failure on that day names ITS AIA URL."""
+        import datetime
+        for host in ("fpsc.gov.pk", "www.fpsc.gov.pk"):
+            with self.subTest(host=host):
+                self.assertIs(self._tls.CHAINS[host][0], self._tls.FPSC_INTERMEDIATE)
+                self.assertEqual(self._tls.CHAINS[host][1], self._tls.FPSC_AIA_URL)
+        end = self._tls.expires("fpsc.gov.pk")
+        self.assertEqual(f"{end:%Y-%m-%d}", "2035-08-19")
+        with self.assertRaises(self._tls.Expired) as caught:
+            self._tls.context_for("www.fpsc.gov.pk", now=end + datetime.timedelta(days=1))
+        self.assertIn(self._tls.FPSC_AIA_URL, str(caught.exception))
+        for other in ("gov.pk", "kppsc.gov.pk", "ppsc.gov.pk", "x.fpsc.gov.pk", "fpsc.gov.pk.evil.test",
+                      "notfpsc.gov.pk", "FPSC.GOV.PK", "www.fpsc.gov.pk:443"):
+            with self.subTest(host=other):
+                self.assertIsNone(self._tls.context_for(other))
+
+    def test_a_false_leaf_is_still_refused_under_the_fpsc_context(self):
+        """Q100: «vérifie normalement … test qui prouve qu'une feuille fausse échoue toujours». A
+        self-signed `fpsc.gov.pk` leaf, made here and thrown away, served by a local TLS server:
+        the fpsc context refuses it — the added intermediate trusts nothing it did not sign."""
+        import shutil, socket, ssl, subprocess, tempfile, threading
+        if not shutil.which("openssl"):
+            self.skipTest("no openssl CLI here to make the throwaway leaf")
+        with tempfile.TemporaryDirectory() as d:
+            key, crt = os.path.join(d, "k.pem"), os.path.join(d, "c.pem")
+            subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2",
+                            "-subj", "/CN=fpsc.gov.pk", "-addext", "subjectAltName=DNS:fpsc.gov.pk,DNS:www.fpsc.gov.pk",
+                            "-keyout", key, "-out", crt], check=True, capture_output=True)
+            server = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            server.load_cert_chain(crt, key)
+            lst = socket.socket()
+            lst.bind(("127.0.0.1", 0))
+            lst.listen(1)
+            port = lst.getsockname()[1]
+
+            def serve():
+                conn, _ = lst.accept()
+                try:
+                    server.wrap_socket(conn, server_side=True)
+                except (ssl.SSLError, OSError):
+                    pass
+                finally:
+                    conn.close()
+            t = threading.Thread(target=serve, daemon=True)
+            t.start()
+            ctx = self._tls.context_for("www.fpsc.gov.pk")
+            with socket.create_connection(("127.0.0.1", port), timeout=10) as raw:
+                with self.assertRaises(ssl.SSLCertVerificationError):
+                    ctx.wrap_socket(raw, server_hostname="www.fpsc.gov.pk")
+            t.join(10)
+            lst.close()
+
     def test_it_is_still_valid_today(self):
         """A reminder with a date on it, rather than a surprise."""
         import datetime
