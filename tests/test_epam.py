@@ -121,12 +121,12 @@ class NoFilterOfTheSiteIsEverAsked(unittest.TestCase):
         _, asked, note, code = run(site(**{P2: filtered}))
         self.assertEqual((code, asked), (0, [board.FIRST, P2]))
 
-    def test_the_filters_are_refused_by_the_rules_we_read(self):
-        """The walk does not lean on them, but the rules say so: robots.txt of 2026-12-29 refuses `?search=` and
-        `?country=` — the issue's «a test says so»."""
-        self.assertIsNone(board.LISTING_PATH.match("/en/jobs/switzerland"))
-        self.assertIsNone(board.LISTING_PATH.match("/en/jobs?search=x"))
-        self.assertTrue(board.LISTING_PATH.match("/en/jobs/page/381"))
+    def test_only_a_bare_page_number_is_a_next_page(self):
+        """robots.txt of 2026-12-29 refuses `?search=` and `?country=`: no link carrying them is ever a next page."""
+        for link in ('/en/jobs/page/2?search=x', '/en/jobs/page/2?country=CH', '/en/jobs/switzerland', '/en/jobs/page/2/x'):
+            with self.subTest(link=link):
+                self.assertIsNone(board.next_page(f'<a href="{link}">2</a>', 1))
+        self.assertEqual(board.next_page('<a href="/en/jobs/page/2">2</a>', 1), P2)
 
 
 class TheCountryIsTheFacetsAndMatchedByItsId(unittest.TestCase):
@@ -184,6 +184,14 @@ class TheRecord(unittest.TestCase):
         self.assertNotIn("contact_email\": [", raw)
         self.assertTrue(all(r["withheld_fields"] == ["contact_email"] and r["contacts_withheld"] for r in rows))
         self.assertIn("`contact_email` (the recruiters' addresses) is never emitted", note)
+
+    def test_a_city_of_another_country_is_not_the_place(self):
+        def move(d):
+            j = d["props"]["pageProps"]["jobs"]["jobs"][1]          # Lviv, Ukraine
+            j["country"].append({"id": "1", "name": "Poland"})
+            j["city"].append({"id": "2", "name": "Krakow", "country": {"id": "1", "name": "Poland"}})
+        rows, _, _, _ = run(site(**{board.FIRST: with_data(ONE, move)}), max_pages=1)
+        self.assertEqual(rows[1]["place"], "Lviv")
 
     def test_a_job_met_on_two_pages_is_counted_once(self):
         def dup(d):

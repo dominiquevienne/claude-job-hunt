@@ -44,7 +44,6 @@ import argparse
 import html
 import json
 import re
-import urllib.parse
 
 import _adverts
 from _withheld import withheld_a_contact
@@ -52,8 +51,9 @@ from _withheld import withheld_a_contact
 HOST = "careers.epam.com"
 SOURCE = "epam"
 FIRST = f"https://{HOST}/en/jobs"
-LISTING_PATH = re.compile(r"^/en/jobs(?:/page/(\d{1,4}))?$")
 NEXT_DATA = re.compile(r'(?s)<script id="__NEXT_DATA__" type="application/json">(.*?)</script>')
+# The only addresses ever built: a page links `/en/jobs/page/<N>`, nothing after the number; a link carrying a
+# query string does not match and is not followed.
 PAGE_LINK = re.compile(r'href="(/en/jobs/page/(\d{1,4}))"')
 VACANCY_LINK = re.compile(r'href="(/en/vacancy/[^"?#]{1,240})"')
 
@@ -186,11 +186,6 @@ def cmd_list(a, get=None):
             break
         if a.pages and current >= a.pages:
             stop = f"--pages {a.pages} reached (the page links page {current + 1})"
-            break
-        path = urllib.parse.urlsplit(nxt).path
-        if not LISTING_PATH.match(path):            # never anything but the pager
-            n["broken"] += 1
-            stop = f"{nxt}: not a page of the job list -- never sent"
             break
         current += 1
         code, page = get(nxt)
