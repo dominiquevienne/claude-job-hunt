@@ -40,6 +40,9 @@ NARROW ON PURPOSE. `context_for()` returns `None` for every host not named in
 `CHAINS`, and the caller then uses the ordinary default context. **Nothing here
 widens trust globally**; the augmented store exists for these hosts only.
 
+A THIRD, 2026-12-29 (#2513, owner Q100): `www.fpsc.gov.pk` sends a wrong intermediate
+instead of none; the same four checks were made on the right one (`FPSC_INTERMEDIATE`).
+
 A SECOND HOST, 2026-12-08 (#1808). `network.techghil.mr` has the same fault and
 the same four checks were made on its intermediate (see `TECHGHIL_INTERMEDIATE`).
 `CHAINS` maps each host to ITS certificate, never another's.
@@ -148,6 +151,53 @@ JEltkYnTAH41QJ6SAWO66GrrUESwN/cgZzL4JLEqz1Y=
 -----END CERTIFICATE-----
 """
 
+# #2513, measured 2026-12-29 (owner, Q100 «a», 2026-12-27): `www.fpsc.gov.pk` (Pakistan's Federal
+# Public Service Commission) sends its leaf, then a WRONG intermediate — «GoGetSSL RSA DV CA»
+# (SKI F9:FB…), not the leaf's issuer «GoGetSSL RSA DV SSL CA 2» (AKI A2:39…) — then USERTrust
+# and AAA. `openssl s_client`: «Verify return code: 21». The leaf's AIA names the URL below;
+# fetched by `bin/fetch-body.py` (08:04:09Z, 200, 1 570 B, md5 04289202…): its subject is the
+# leaf's issuer and its SKI the leaf's AKI, its issuer «Sectigo Public Server Authentication
+# Root R46» is in Python's default store, and `openssl verify -untrusted inter.pem leaf.pem`
+# answered OK (the served wrong CA alone: error 20). **Checked, not assumed from the name.**
+FPSC_AIA_URL = "http://crt.sectigo.com/GoGetSSLRSADVSSLCA2.crt"
+FPSC_INTERMEDIATE = """\
+-----BEGIN CERTIFICATE-----
+MIIGHjCCBAagAwIBAgIRAKmWRHPh0AHswhf4RLEmCdIwDQYJKoZIhvcNAQEMBQAw
+XzELMAkGA1UEBhMCR0IxGDAWBgNVBAoTD1NlY3RpZ28gTGltaXRlZDE2MDQGA1UE
+AxMtU2VjdGlnbyBQdWJsaWMgU2VydmVyIEF1dGhlbnRpY2F0aW9uIFJvb3QgUjQ2
+MB4XDTI1MDgyMDAwMDAwMFoXDTM1MDgxOTIzNTk1OVowQzELMAkGA1UEBhMCTFYx
+ETAPBgNVBAoTCEdvR2V0U1NMMSEwHwYDVQQDExhHb0dldFNTTCBSU0EgRFYgU1NM
+IENBIDIwggGiMA0GCSqGSIb3DQEBAQUAA4IBjwAwggGKAoIBgQCiZUtexunY9sQY
+LmkHHAcaTdLwW2T7S27OAsLp0RtUPtTBBF4hr+79A7AnBFcu00Ls8tDIzUF/OTgd
+cDEes/KT3SCBPXbl5Q/9KSbePYsjtUm78fZbPOVcnyh8HSchFSr86jd37PmrrZFe
+LFtz0wWVawet0LOmn/agivfFLu+5hzYM0E8HPIDGKFvBK/eO73pPFrskIxGKQ2kc
+tvSb3INWm+xSt/41SujxKM6DFN8vh0pGmgJpzaILfbMYA/Pbal0AkLB8e4Hz3yqj
+b8C9qJBsQzulJbGW/leNI2Wfp/2aAz5YOM7RW7Pwljo+DAkykaGeDDRAQqLmdLwP
+qMO/rNucmIdQLABFTdfYbXboK4LsBnC/ZMYz16D6uJQ52fqAHThZ6Ccn1F1pSJ4t
+0wr0N2KonE6SMRfPzPPnjU40Y3zBGKQHK3bM9ZGqbEMctzluLHcxHVz8E+txS4Ir
++8oAsj+cEFHU3sKvj/tRW/PUQCxSyLNR78orpkbzltOu2yp2u9UCAwEAAaOCAW8w
+ggFrMB8GA1UdIwQYMBaAFFZzWGSV+ZIasBIqBGJ5oUAViCFJMB0GA1UdDgQWBBSi
+OZTYJ7COCvjo6ho3fevC4XepjTAOBgNVHQ8BAf8EBAMCAYYwEgYDVR0TAQH/BAgw
+BgEB/wIBADATBgNVHSUEDDAKBggrBgEFBQcDATATBgNVHSAEDDAKMAgGBmeBDAEC
+ATBUBgNVHR8ETTBLMEmgR6BFhkNodHRwOi8vY3JsLnNlY3RpZ28uY29tL1NlY3Rp
+Z29QdWJsaWNTZXJ2ZXJBdXRoZW50aWNhdGlvblJvb3RSNDYuY3JsMIGEBggrBgEF
+BQcBAQR4MHYwTwYIKwYBBQUHMAKGQ2h0dHA6Ly9jcnQuc2VjdGlnby5jb20vU2Vj
+dGlnb1B1YmxpY1NlcnZlckF1dGhlbnRpY2F0aW9uUm9vdFI0Ni5wN2MwIwYIKwYB
+BQUHMAGGF2h0dHA6Ly9vY3NwLnNlY3RpZ28uY29tMA0GCSqGSIb3DQEBDAUAA4IC
+AQA662//hIbvyr34YaNoZVUXu/CDIa5wOTk5hA6YtWEBTwJKyJ4YCYmBBIIRJIn1
+hvYHDjbfFnxR/Ovpdt02yugT07H0AjMzK86g6RxikAhmoW0y03FgBFBRyQKy9Vle
+vfXLxh+4zUQxzdpr4wGPGonhWiAeQME1p3jzEZT1/kHVSZi21PHKxRa2YTR8IO5w
+dwOfbFgyLszDVm5gcWY8X/JUPZLCZq/q/wwIFci/i5A8iCBFEpU2wmSqdkIRgf8B
+3PIZmvXkVIdMdupjg8NmM2JRiVBFaYgwwVivYSIukEk+mBlpuJhzN1ueqv56rty6
+WfBT/3vz0bjVHUbJIBeIQM2xArTPsUlXyrm85MhZn9LkKE0tWhgDGs+RJsRW4KrH
+K0cAPcz2jJKQNvyeC0zlO7qmuGzycMmhDE2r8KGtloNQkb8knmgTUWKhD057o46I
+z6ICpIPAaYuyVSfTNgotH27msLomFpDf2tQ/fTh21UWFENR3GmasZZy7xl81sNsP
+A8TQq9sI19Q87HmXoudqowrXHfAByqPO2oF9t9DhJArNjTQ2Nep1H28/bO30C8xI
+eJgkM52eAQOKagE+ofCbt6ASZk6lUYXssIG5yK0Pd1+v5gk9XpfEpP1zkrMeeSHT
+wesst8+Fsnezm88KNuiJcz2dLoSOj0Hhs5AjmdXyMFFFNQ==
+-----END CERTIFICATE-----
+"""
+
 # **Each host to ITS intermediate, by exact name.** A table of names, never a suffix match:
 # `notempleate.gob.es`, and `techghil.mr` itself (another server, behind another CDN), get
 # nothing.
@@ -156,6 +206,8 @@ CHAINS = {
     "www.empleate.gob.es": (INTERMEDIATE, AIA_URL),
     "network.techghil.mr": (TECHGHIL_INTERMEDIATE, TECHGHIL_AIA_URL),
     "www.network.techghil.mr": (TECHGHIL_INTERMEDIATE, TECHGHIL_AIA_URL),
+    "fpsc.gov.pk": (FPSC_INTERMEDIATE, FPSC_AIA_URL),
+    "www.fpsc.gov.pk": (FPSC_INTERMEDIATE, FPSC_AIA_URL),
 }
 HOSTS = frozenset(CHAINS)
 
