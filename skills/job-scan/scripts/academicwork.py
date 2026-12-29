@@ -62,6 +62,10 @@ BOARDS = {
     "no": {"host": "www.academicwork.no", "list": "/ledige-stillinger", "prefix": "/ledige-stillinger/j/", "key": "academicwork-no", "country": "NO", "lang": "nb"},
     # #1878, 2026-12-09: the same stack, «399 lediga jobb» stated, 399 job rows in the sitemap.
     "se": {"host": "www.academicwork.se", "list": "/lediga-jobb", "prefix": "/lediga-jobb/j/", "key": "academicwork-se", "country": "SE", "lang": "sv"},
+    # #2983, 2026-12-29: the Swiss front, «48 Résultats» (`totalItems` 48), 48 job rows in the sitemap under TWO
+    # paths — 39 French, 9 German. `more` names the other paths, each with its own Accept-Language.
+    "ch": {"host": "www.academicwork.ch", "list": "/offres-emploi", "prefix": "/offres-emploi/j/", "key": "academicwork-ch", "country": "CH", "lang": "fr",
+           "more": (("/de/offene-stellenangebote/j/", "de"),)},
 }
 
 EXIT_BROKEN, EXIT_GONE, EXIT_PARTIAL = 2, 3, 6
@@ -73,6 +77,8 @@ ROW_RE = re.compile(r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>
 FLIGHT_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', re.S)
 # #1878: Swedish forms — +46 (0)8-123 45 67, 070-123 45 67, 08-12 34 56 — a leading 0 or +46, then 6 to 9 digits.
 PHONE_SE_RE = re.compile(r"(?<![\d+])(?:\+46[\s\u00a0]?(?:\(0\)[\s\u00a0]?)?|0)\d{1,3}[\s\u00a0-]?\d{2,3}(?:[\s\u00a0-]?\d{2}){1,2}(?!\d)")
+# #2983: Swiss forms — +41 44 123 45 67, +41 (0)44 123 45 67, 044 123 45 67, 079 123 45 67.
+PHONE_CH_RE = re.compile(r"(?<![\d+])(?:\+41[\s\u00a0]?(?:\(0\)[\s\u00a0]?)?|0)\d{2}[\s\u00a0]?\d{3}[\s\u00a0]?\d{2}[\s\u00a0]?\d{2}(?!\d)")
 TOTAL_RE = re.compile(r'"totalItems":(\d+)')
 TREFF_RE = re.compile(r'"children":"(\d[\d ]*) treff"')
 
@@ -106,8 +112,18 @@ def board_of(host):
     die(f"--host {host}: not a board this script knows ({', '.join(BOARDS)}) — another front gets its own `adapter` issue first")
 
 
+def paths(b):
+    """`[(advert path prefix, its language)]` — the board's own, then any it names in `more` (#2983)."""
+    return [(b["prefix"], b["lang"])] + list(b.get("more", ()))
+
+
 def ad_re(b):
-    return re.compile(r"^" + re.escape(b["prefix"]) + r"([^/]+)/([A-Z0-9]{6})/?$")
+    return re.compile(r"^(?:" + "|".join(re.escape(p) for p, _ in paths(b)) + r")([^/]+)/([A-Z0-9]{6})/?$")
+
+
+def lang_of(b, path):
+    """The language of the advert path `path` belongs to; the board's own otherwise."""
+    return next((l for p, l in paths(b) if path.startswith(p)), b["lang"])
 
 
 def gate(url):
@@ -128,7 +144,7 @@ def request(url):
     if parts.netloc not in _PACES:
         _PACES[parts.netloc] = Pace(parts.netloc, own=2.0)   # no Crawl-delay written; 2 s is ours
     _PACES[parts.netloc].wait()
-    lang = next((b["lang"] for b in BOARDS.values() if parts.netloc in (b["host"], b["host"].removeprefix("www."))), "nb")
+    lang = next((lang_of(b, parts.path) for b in BOARDS.values() if parts.netloc in (b["host"], b["host"].removeprefix("www."))), "nb")
     req = urllib.request.Request(wire_url(url), headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9", "Accept-Language": lang})
     try:
         with _gated.urlopen(req, timeout=60) as r:
@@ -147,6 +163,7 @@ def scrub(s):
     if not s:
         return None
     s = MAIL_RE.sub("[e-mail withheld]", s)
+    s = PHONE_CH_RE.sub("[telephone withheld]", s)
     s = PHONE_SE_RE.sub("[telephone withheld]", s)
     return PHONE_RE.sub("[telephone withheld]", s).strip() or None
 
@@ -284,9 +301,9 @@ def sitemap_rows(b):
         if m.group(2) in seen:
             continue
         seen.add(m.group(2))
-        rows.append({"source": b["key"], "country": b["country"], "ledger_id": f"{b['key']}:{m.group(2)}", "id": m.group(2), "url": loc, "slug": m.group(1), "lastmod": lastmod or None,"language": b["lang"]})
+        rows.append({"source": b["key"], "country": b["country"], "ledger_id": f"{b['key']}:{m.group(2)}", "id": m.group(2), "url": loc, "slug": m.group(1), "lastmod": lastmod or None, "language": lang_of(b, urllib.parse.urlsplit(loc).path)})
     if not rows:
-        die(f"{url}: 200 and not one {b['prefix']}<slug>/<id> row among {th(other)} — the sitemap's shape changed", EXIT_PARTIAL)
+        die(f"{url}: 200 and not one {' or '.join(p for p, _ in paths(b))}<slug>/<id> row among {th(other)} — the sitemap's shape changed", EXIT_PARTIAL)
     return rows, other
 
 
@@ -358,14 +375,14 @@ def cmd_ad(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Academic Work Norway — the listing's stated count beside the sitemap's inventory, each ad read from its page's own object; the consultant never emitted. Issue #370.")
+    p = argparse.ArgumentParser(description="Academic Work Norway, Sweden and Switzerland — the listing's stated count beside the sitemap's inventory, each ad read from its page's own object; the consultant never emitted. Issue #370.")
     sub = p.add_subparsers(dest="cmd", required=True)
     s_ = sub.add_parser("sitemap", help="every job row of sitemap.xml (1 request)")
-    s_.add_argument("--host", help="board code or hostname (no)")
+    s_.add_argument("--host", help="board code or hostname: no, se or ch (no)")
     s_.add_argument("--limit", type=int)
     s_.set_defaults(fn=cmd_sitemap)
     l_ = sub.add_parser("list", help="the listing's count, then the sitemap's ads read from their pages")
-    l_.add_argument("--host", help="board code or hostname (no)")
+    l_.add_argument("--host", help="board code or hostname: no, se or ch (no)")
     l_.add_argument("--limit", type=int)
     l_.set_defaults(fn=cmd_list)
     ad = sub.add_parser("ad")
