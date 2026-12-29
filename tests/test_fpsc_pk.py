@@ -81,6 +81,14 @@ class TheTwoSectionsAreReadFromTheRootAndTheirOwnData(unittest.TestCase):
         _, _, note, _ = run(site(**{GR: shown}))
         self.assertIn("section GR: the page renders its list and its data holds 1 item(s)", note)
 
+    def test_the_sentence_inside_the_pages_data_is_not_what_it_renders(self):
+        """The flight payload may carry the sentence too: only what is outside the scripts is the render."""
+        shown = PGR.replace(board.NONE_RENDERED, "Situation Vacant").replace(
+            '\\"title\\":\\"Situation Vacant', '\\"note\\":\\"' + board.NONE_RENDERED + '\\",\\"title\\":\\"Situation Vacant')
+        self.assertIn(board.NONE_RENDERED, shown)
+        _, _, note, _ = run(site(**{GR: shown}))
+        self.assertIn("section GR: the page renders its list and its data holds 1 item(s)", note)
+
     def test_the_section_links_are_read_from_the_root_never_composed(self):
         self.assertEqual(board.sections(ROOT), {"GR": GR, "CSS": CSS})
         rows, asked, note, code = run(site(**{board.ROOT: ROOT.replace("section=CSS", "section=XYZ")}))
@@ -146,6 +154,12 @@ class ExpiryQueryAndLimit(unittest.TestCase):
     def test_limit(self):
         self.assertEqual(run(site(), limit=0)[0], run(site())[0])       # 0 = no limit, as elsewhere
         self.assertEqual(len(run(site(), limit=1)[0]), 1)
+
+    def test_limit_stops_at_n_of_two(self):
+        other = PCSS.replace('\\"id\\":105', '\\"id\\":106')
+        self.assertNotEqual(other, PCSS)
+        self.assertEqual(len(run(site(**{CSS: other}))[0]), 2)
+        self.assertEqual([r["id"] for r in run(site(**{CSS: other}), limit=1)[0]], ["105"])
 
     def test_a_pdf_on_another_host_is_not_the_address(self):
         moved = PGR.replace('href=\\\\\\"/uploads/content/', 'href=\\\\\\"https://evil.test/uploads/content/')
