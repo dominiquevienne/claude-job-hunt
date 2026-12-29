@@ -2474,6 +2474,14 @@ def allowed(host, path, agents=None, board=None):
     passer outre mais doit lui afficher un disclaimer»): `checked_run.py` keeps
     every line that carries `CROSSED_MARK`, and its `disclaimers` command gives
     them to the report. An adapter has nothing to declare for that.
+
+    **What it sends (#2985).** `allowed()` is a request for `robots.txt` the first
+    time a process asks about a host, unless a successful read of that host
+    younger than `REUSE_FRESH` (one hour) is stored on this machine: then that
+    read is the verdict's source, nothing is sent, `verdict(host)` carries
+    `reused_read: True` and `rules_read_at` keeps the original read's time.
+    Past the hour, or with no stored read, it is a request, and it goes behind
+    the pause guard like any other.
     """
     out = _allowed_by_rules(host, path, agents)
     if out.get("allowed") is not False:

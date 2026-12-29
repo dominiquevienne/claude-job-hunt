@@ -75941,6 +75941,12 @@ class AFailedRereadKeepsTheRulesAlreadyRead(unittest.TestCase):
         self.assertIn("served without a new request", v["reason"])
         self.assertEqual(len(asked), 1, asked)
 
+    def test_2985_allowed_says_when_it_sends_nothing(self):
+        doc = " ".join(_robots.allowed.__doc__.split())
+        self.assertIn("REUSE_FRESH", doc)
+        self.assertIn("nothing is sent", doc)
+        self.assertIn("reused_read: True", doc)
+
     def test_2985_a_read_past_the_hour_is_read_again(self):
         asked = self._counting({"state": "read", "body": self.RULES, "final": self.HOST,
                                 "status": 200, "bytes": len(self.RULES)})
