@@ -351,6 +351,18 @@ def _rules_url(host, scheme=_SCHEMES[0]):
 # machine's traffic, not about the user's search (#142).
 _LAST_READS = os.path.join(tempfile.gettempdir(), "claude-job-hunt-robots")
 LAST_READ_VALID = 24 * 3600
+# **A read this young is served, not repeated (#2985).** Every process starts
+# with an empty `_CACHE`, and the store above was consulted only AFTER a live
+# re-read had failed. So each `bin/fetch-body.py` call — its guard is
+# `allowed()` — and each script that asked `allowed()` sent one more request
+# for a file read seconds before: on 2026-12-28, during the single reading of
+# `ca.talent.com` the owner allowed (Q105), `robots.txt` was asked again at
+# 01:30:51Z, five seconds after the read at 01:30:46Z, by an offline check of
+# three paths. A successful read younger than this is the verdict's source; past
+# it, the file is read again as before, and the 24-hour store keeps its #1753
+# role for a re-read that fails. One hour: a host that adds a `Disallow` is seen
+# within the hour, and one session's reading of a host fits in it.
+REUSE_FRESH = 3600
 _REREAD_REPLACED = ("no-rules", "unreachable", "unreadable", "unrecognised",
                     "unauthenticated")
 
@@ -409,6 +421,13 @@ def _fetch(host):
     instead of becoming an absence (#1753, see `_LAST_READS`)."""
     if (host, _FETCH) in _CACHE:
         return _CACHE[(host, _FETCH)]
+    kept = _recall(host)
+    if kept and kept[1] <= REUSE_FRESH:
+        rec, age = kept
+        rec.pop("stored_at", None)
+        got = dict(rec, reused_read=True, last_read_age_s=round(age))
+        _CACHE[(host, _FETCH)] = got
+        return got
     got = _fetch_live(host)
     if got.get("state") == "read":
         _remember(host, got)
@@ -1098,6 +1117,14 @@ def verdict(host, agents=None):
 
         Prefixed here instead, where nothing downstream can clobber it.
         """
+        if got.get("reused_read"):
+            head0 = (f"**Rules from a read {got.get('last_read_age_s')} s old "
+                     f"({got.get('read_at')}), served without a new request** "
+                     f"(#2985: under {REUSE_FRESH} s a read is reused, not "
+                     f"repeated).")
+            result["reused_read"] = True
+            result["reason"] = (head0 + "\n  " + result["reason"]
+                                if result.get("reason") else head0)
         if got.get("from_last_read"):
             rr = got.get("reread") or {}
             said = ", ".join(str(rr[k]) for k in ("state", "kind", "status")
