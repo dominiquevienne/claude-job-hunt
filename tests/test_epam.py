@@ -86,6 +86,17 @@ class TheWalkFollowsThePagesOwnPager(unittest.TestCase):
         self.assertIn("13 found against the facet's 518 — 505 short", note)
         self.assertNotIn("PARTIAL", note)
 
+    def test_a_page_with_no_job_ends_the_walk_though_it_links_a_next_one(self):
+        """Live, 2026-12-29: past page 381 the pager kept linking N+1, to empty lists, up to page 999."""
+        def empty(d):
+            d["props"]["pageProps"]["jobs"]["jobs"] = []
+        three = with_data(TWO, empty).replace('href="/en/jobs/page/3"', 'href="/en/jobs/page/4"')
+        rows, asked, note, code = run(site(**{P3: three}))
+        self.assertEqual((code, asked), (0, [board.FIRST, P2, P3]))
+        self.assertIn("Ukraine: 3 page(s) read, 20 job(s) seen", note)
+        self.assertIn("13 found against the facet's 518", note)
+        self.assertNotIn("PARTIAL", note)
+
     def test_equal_when_the_facet_says_what_was_found(self):
         _, _, note, _ = run(site(**{board.FIRST: facet(ONE, "Ukraine", 13), P2: LAST}))
         self.assertIn("13 found against the facet's 13 — equal", note)

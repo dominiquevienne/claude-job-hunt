@@ -6,8 +6,9 @@ walking the listing's own pager and filtering on each job's countries. Issue #29
 
 THE ROUTE (pilot, Q13 «a», 2026-12-29): `/en/jobs` is a Next.js page whose `__NEXT_DATA__` carries `jobs.total`
 (3 807 on 2026-12-29), ten jobs, and a facet that counts the jobs of each country (Switzerland 32). The page links
-its next page, `/en/jobs/page/<N+1>`, up to the last (381): that link is READ from each page and followed, never
-composed beyond it. Each job names its countries (`country[]`, often several); the ones naming the country asked
+its next page, `/en/jobs/page/<N+1>`: that link is READ from each page and followed, never composed. Past the
+last page holding jobs (381) the pager still links a next one, to pages with an empty list, up to page 999 at least
+(live, 2026-12-29): the walk ends at the first page with no job. Each job names its countries (`country[]`, often several); the ones naming the country asked
 for are kept, counted once by id. **The country's facet is the witness**: every run sets what it found against
 it.
 
@@ -182,8 +183,8 @@ def cmd_list(a, get=None):
             n["emitted"] += 1
             _adverts.emit(r)
         nxt = next_page(page, current)
-        if not nxt:
-            break
+        if not nxt or not got[1]:       # past the last page the pager still links a next one, to pages with no job
+            break                       # (live, 2026-12-29: pages 382 to 999 empty) -- an empty page ends the list
         if a.pages and current >= a.pages:
             stop = f"--pages {a.pages} reached (the page links page {current + 1})"
             break

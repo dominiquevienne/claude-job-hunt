@@ -7,7 +7,7 @@
 <!-- countries: * -->
 <!-- terms-read: none-found · https://careers.epam.com/en · 2026-12-29 -->
 <!-- route: http -->
-<!-- content: measured · **the two listing pages of 2026-12-29 (`/en/jobs`, `/en/jobs/page/2`), read through `epam.py list` offline: `jobs.total` 3 808 then 3 807, 10 jobs a page, the pager linked to page 381, a country facet of 64 countries (Switzerland 32, Ukraine 518, United States of America 217); 13 Ukrainian jobs on the two pages, `contact_email` on 20 of 20 and never emitted** · 2026-12-29 -->
+<!-- content: measured · **the two listing pages of 2026-12-29 (`/en/jobs`, `/en/jobs/page/2`), read through `epam.py list` offline: `jobs.total` 3 808 then 3 807, 10 jobs a page, the pager linked to page 381, a country facet of 64 countries (Switzerland 32, Ukraine 518, United States of America 217); 13 Ukrainian jobs on the two pages, `contact_email` on 20 of 20 and never emitted; live, `epam.py list --country Switzerland`, 08:59:54–09:34:39Z: **32 found against the facet's 32**, 32 emitted (Zurich 13, Geneva 9, Basel and Zurich 5, Lausanne 1, unnamed 2), no address in the output** · 2026-12-29 -->
 <!-- witness: the listing's own country facet (`doc_count`), printed by every run against what the walk found; a run capped by `--pages` says it is partial and is not set against it · 2026-12-29 -->
 
 **What it is.** EPAM Systems is a global IT services firm. `careers.epam.com` is its own careers site, listing **3 807 jobs** in 64 countries on 2026-12-29. Most are in Ukraine (518), the United States (217) and Türkiye (178); Switzerland has 32. An employer's portal: the case for it is the volume and the stable addresses (#2984).
@@ -25,7 +25,7 @@
 ## The adapter
 
 - **The route (pilot, Q13 «a», 2026-12-29):** `/en/jobs` serves `__NEXT_DATA__` with `jobs.total`, ten jobs and a country facet.
-  - **The pager:** each page links the next, `/en/jobs/page/<N+1>`. That link is read from the page and followed, until the page links no next one (page 381 on 2026-12-29).
+  - **The pager:** each page links the next, `/en/jobs/page/<N+1>`. That link is read from the page and followed. **Past the last page holding jobs (381), the pager still links a next one, to pages with an empty list**: the first live run followed them to page 999 (618 needless requests, 35 min) and then stopped at page 1000 on «no job list that reads». The walk now ends at the first page with no job.
   - **Only `/en/jobs` and `/en/jobs/page/<N>` are ever requested.** A pager link that carries anything else (a query string) is not followed.
 - **The filter is ours.** `--country` keeps the jobs whose `country[]` holds the facet's `id` for that country. **By id, not by name:** the facet says «United States of America» and «Türkiye» where jobs say «USA» and «Turkiye». A job is counted once, by `uid`, even if the moving listing shows it twice.
 - **Why no country page:** no page links a `/en/jobs/<country>` address, and none was requested. It is the site's refused `?country=` filter in path form, so it is not built (pilot: «les filtres refusés par robots disent l'intention du site»).
