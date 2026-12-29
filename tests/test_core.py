@@ -75846,6 +75846,64 @@ class AFailedRereadKeepsTheRulesAlreadyRead(unittest.TestCase):
         a = _robots.allowed(self.HOST, "/search?x=1")
         self.assertIs(a["allowed"], False, a)
         self._new_process()
+        # #2985: a read younger than `REUSE_FRESH` is served without a request, so the
+        # re-reads these cases are about happen on a read past that hour, inside the day.
+        self._age(_robots.REUSE_FRESH + 60)
+
+    def _age(self, seconds):
+        path = _robots._last_path(self.HOST)
+        if not os.path.exists(path):
+            return  # the memory is off: nothing was stored, nothing to age
+        with open(path, encoding="utf-8") as fh:
+            rec = json.load(fh)
+        rec["stored_at"] -= seconds
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(rec, fh)
+
+    def _counting(self, answer):
+        asked = []
+        def once(url, host, timeout):
+            asked.append(url)
+            return dict(answer)
+        _robots._fetch_once = once
+        return asked
+
+    def test_2985_a_read_under_the_hour_is_served_without_a_request(self):
+        asked = self._counting({"state": "read", "body": self.RULES, "final": self.HOST,
+                                "status": 200, "bytes": len(self.RULES)})
+        first = _robots.allowed(self.HOST, "/search?x=1")
+        self.assertEqual(len(asked), 1)
+        self._new_process()
+        a = _robots.allowed(self.HOST, "/search?x=1")
+        b = _robots.allowed(self.HOST, "/posao?page=2")
+        self.assertEqual(len(asked), 1, asked)
+        self.assertIs(a["allowed"], False, a)
+        self.assertIs(b["allowed"], True, b)
+        self.assertEqual(a["rules_read_at"], first["rules_read_at"])
+        v = _robots.verdict(self.HOST)
+        self.assertTrue(v.get("reused_read"), v)
+        self.assertFalse(v.get("from_last_read"), v)
+        self.assertIn("served without a new request", v["reason"])
+        self.assertEqual(len(asked), 1, asked)
+
+    def test_2985_a_read_past_the_hour_is_read_again(self):
+        asked = self._counting({"state": "read", "body": self.RULES, "final": self.HOST,
+                                "status": 200, "bytes": len(self.RULES)})
+        _robots.allowed(self.HOST, "/search?x=1")
+        self._new_process()
+        self._age(_robots.REUSE_FRESH + 1)
+        _robots.allowed(self.HOST, "/search?x=1")
+        self.assertEqual(len(asked), 2, asked)
+        self.assertFalse(_robots.verdict(self.HOST).get("reused_read"))
+
+    def test_2985_with_the_memory_off_every_process_reads(self):
+        os.environ["CLAUDE_JOB_HUNT_ROBOTS_MEMORY"] = "off"
+        asked = self._counting({"state": "read", "body": self.RULES, "final": self.HOST,
+                                "status": 200, "bytes": len(self.RULES)})
+        _robots.allowed(self.HOST, "/search?x=1")
+        self._new_process()
+        _robots.allowed(self.HOST, "/search?x=1")
+        self.assertEqual(len(asked), 2, asked)
 
     def test_a_redirected_reread_keeps_the_disallow_read_before(self):
         self._read_ok()
@@ -75877,7 +75935,7 @@ class AFailedRereadKeepsTheRulesAlreadyRead(unittest.TestCase):
         path = _robots._last_path(self.HOST)
         with open(path, encoding="utf-8") as fh:
             rec = json.load(fh)
-        rec["stored_at"] -= _robots.LAST_READ_VALID + 60
+        rec["stored_at"] -= _robots.LAST_READ_VALID + 60 - (_robots.REUSE_FRESH + 60)
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(rec, fh)
         self._serve(self.VALIDATOR)
