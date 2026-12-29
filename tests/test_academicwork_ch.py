@@ -86,6 +86,42 @@ class TheSwissFrontHasTwoAdvertPaths(unittest.TestCase):
         self.assertEqual(self.mod.lang_of(b, "/de/offene-stellenangebote/j/x/ABCDEF"), "de")
         self.assertEqual(self.mod.lang_of(b, "/sitemap.xml"), "fr")
 
+    def test_the_request_itself_sends_each_paths_language(self):
+        """The header leaves with the request, not only in the row (#2983)."""
+        mod, sent = self.mod, []
+
+        class Resp:
+            headers = {}
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def getcode(self):
+                return 200
+
+            def read(self):
+                return b"<html></html>"
+
+        class Gated:
+            @staticmethod
+            def urlopen(req, timeout=None):
+                sent.append(req.get_header("Accept-language"))
+                return Resp()
+
+        class Pace:
+            def wait(self):
+                pass
+        mod._gated = Gated
+        mod.gate = lambda url: {"allowed": True}
+        mod._PACES.update({"www.academicwork.ch": Pace()})
+        mod.request(FR)
+        mod.request(DE)
+        mod.request(LIST)
+        self.assertEqual(sent, ["fr", "de", "fr"])
+
     def test_an_address_on_neither_path_is_not_an_advert(self):
         rx = self.mod.ad_re(self.mod.BOARDS["ch"])
         for path in ("/offres-emploi/j/x/ABCDEF", "/de/offene-stellenangebote/j/x/ABCDEF"):
@@ -144,7 +180,7 @@ class SwissTelephonesAreScrubbed(unittest.TestCase):
 
     def test_a_year_or_a_salary_is_not_a_telephone(self):
         mod = load()
-        for t in ("CHF 120 000", "2026", "100%", "8004 Zürich"):
+        for t in ("CHF 120 000", "2026", "100%", "8004 Zürich", "réf. 0441234567890"):
             with self.subTest(t=t):
                 self.assertEqual(mod.scrub(t), t)
 
