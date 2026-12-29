@@ -1,7 +1,7 @@
 """Read a board through its advert sitemap and the `JobPosting` of each advert page.
 
 Shared by `publicjobs_ch.py`, `zentraljob.py`, `sozjobs_ch.py`, `dealls.py`, `hiredly.py`, `makesense_jobs.py`, `medienjobs_ch.py`, `mantu.py` and `itewiki.py`;
-`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py`, `lebakonect.py`, `gojobs.py`, `gazette_mv.py`, `jobs4bw.py`, `gov_ls_jobs.py`, `nbn_jobboard.py`, `ijob_am.py`, `mkk_gov_kg.py`, `ncss_cn.py`, `karir_jakarta.py`, `ricebowl.py`, `apsjobs.py`, `careers_vic.py`, `smartjobs_qld.py`, `wa_jobs.py`, `tas_jobs.py`, `nt_jobs.py`, `gazette_nz.py`, `healthnz_jobs.py`, `csc_mn.py`, `province_sud_nc.py`, `collegenp.py`, `konkursi_rks.py`, `hse_ie.py`, `dim_az.py`, `gazette_lk.py`, `ubd_bn.py` and `azdarar_am.py` use its reader and its rules on rows.
+`hospital_jobs_ch.py`, `journal_palaces.py`, `caducee.py`, `lebakonect.py`, `gojobs.py`, `gazette_mv.py`, `jobs4bw.py`, `gov_ls_jobs.py`, `nbn_jobboard.py`, `ijob_am.py`, `mkk_gov_kg.py`, `ncss_cn.py`, `karir_jakarta.py`, `ricebowl.py`, `apsjobs.py`, `careers_vic.py`, `smartjobs_qld.py`, `wa_jobs.py`, `tas_jobs.py`, `nt_jobs.py`, `gazette_nz.py`, `healthnz_jobs.py`, `csc_mn.py`, `province_sud_nc.py`, `collegenp.py`, `konkursi_rks.py`, `hse_ie.py`, `dim_az.py`, `gazette_lk.py`, `ubd_bn.py`, `azdarar_am.py` and `fpsc_pk.py` use its reader and its rules on rows.
 
 WHAT IT SETTLES ONCE FOR ALL OF THEM
 
@@ -30,6 +30,7 @@ from _robots import allowed as robots_allowed, full_path, wire_url
 from _ua import UA
 from _withheld import dropped_blocks, filled, is_date, taken, withheld_a_contact
 import _gated  # #1607: redirects follow only where the rules allow the target
+import _tls  # noqa: E402  (#2513: a host's own intermediate, when it forgot to send it)
 import _withheld
 
 EXIT_BROKEN, EXIT_PARTIAL = 2, 6
@@ -163,7 +164,8 @@ class Reader:
         req = urllib.request.Request(wire_url(url), headers={
             "User-Agent": UA, "Accept-Language": self.lang, "Accept-Encoding": "gzip"})
         try:
-            with _gated.urlopen(req, timeout=90) as r:
+            # #2513: `None` (the default context) for every host but those `_tls.CHAINS` names.
+            with _gated.urlopen(req, timeout=90, context=_tls.context_for(self.host)) as r:
                 return r.getcode(), decode_body(decompress_body(r.read(), r.headers), r.headers)[0]
         except urllib.error.HTTPError as e:
             return e.code, ""
