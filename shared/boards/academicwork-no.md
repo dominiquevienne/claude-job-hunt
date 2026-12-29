@@ -59,4 +59,5 @@ without the advert (the template changed, never an empty market) · 7 a
 refused path. No key, no browser, no login. The other fronts (`.se`, `.fi`,
 `.dk`, `.de`, `.ch`) are the same stack under another tenant — a `--host`
 entry in `BOARDS` is the shape, each with its own `adapter` issue first;
-only `no` is measured.
+only `no` is measured. *(Since then: `.se` shipped 2026-12-09, #1878, `academicwork-se.md`; `.ch` 2026-12-29,
+#2983, `academicwork-ch.md`, under two advert paths.)*
