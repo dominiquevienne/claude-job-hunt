@@ -6,7 +6,7 @@
 <!-- script: fpsc_pk.py -->
 <!-- countries: PK -->
 <!-- terms-read: no-clause · https://www.fpsc.gov.pk/ · 2026-12-29 -->
-<!-- content: measured · **the bodies of 2026-12-29 (08:09:53Z `/`, then `/Jobs?section=GR` and `/Jobs?section=CSS`), read through `fpsc_pk.py list` offline: 1 advertisement emitted (id 105, met in both sections), 0 unreadable, 3 requests; both pages render «No active Jobs available in this section.»** · 2026-12-29 -->
+<!-- content: measured · **the bodies of 2026-12-29 (08:09:53Z `/`, then `/Jobs?section=GR` and `/Jobs?section=CSS`), read through `fpsc_pk.py list` offline: 1 advertisement emitted (id 105, met in both sections), 0 unreadable, 3 requests; both pages render «No active Jobs available in this section.»; **live run 08:23:18–08:23:23Z** (`fpsc_pk.py list`, TLS verified through the host's own intermediate): exit 0, 3 requests, the same 1 advertisement, the same render stated for both sections** · 2026-12-29 -->
 <!-- witness: none — the pages state no total, and what they render («No active Jobs») contradicts what their data holds (1); the run says both · 2026-12-29 -->
 
 **What it is.** The FPSC runs recruitment to Pakistan's federal civil service. The press names it as the source of the federal advertisements, for example «Phase-3/2026», some 524 posts, closing on 2026-08-31. Its address came from a search, not composed.
