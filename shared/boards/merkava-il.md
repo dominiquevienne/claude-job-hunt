@@ -1,0 +1,78 @@
+# Board — אתר המשרות של נציבות שירות המדינה (`merkava.mrp.gov.il/giusp/`, Israel): the Civil Service Commission's job site, every ministry's tenders — **browser route: a tab on the search results, the cards read in rendered order against the list's own «מצאנו N משרות עבורך»; page 1 of 11 read (10 of 427) on 2026-12-30**
+
+<!-- verified: 2026-12-30 -->
+
+<!-- hosts: merkava.mrp.gov.il -->
+<!-- script: none -->
+<!-- route: browser · 10 · 2026-12-30 -->
+<!-- countries: IL -->
+<!-- terms-read: no-clause · https://merkava.mrp.gov.il/giusp/#/use-condition · 2026-12-23 -->
+<!-- content: measured · **one tab (the pilot's), 2026-12-30 ~12:30Z, text rendered by the browser: the home page counts 437, no challenge; «חיפוש משרות» with no keyword → `#/search-results`, «מצאנו 427 משרות עבורך», sorted by publication date, 10 cards a page, pages 1..11 shown; page 1 read — 10 tenders, number / title / unit / place / office / deadline on 10 of 10. First load: a spinner for over 45 s and no list; reloading the same address rendered the list in ~20 s** · 2026-12-30 -->
+<!-- witness: the list's own «מצאנו N משרות עבורך» (427 on 2026-12-30) — report «n read of N stated»; the home page's counter (437 the same minute) is not the witness · 2026-12-30 -->
+
+**Issue #2807.** The Israeli Civil Service Commission's job site, an SAP UI app. It carries the tenders of every ministry and state body: hospitals, the population authority, the fire service, the labour ministry and others.
+
+**Why a tab and not a script** (pilot, Q11, 2026-12-28):
+- **TLS:** the server offers only `AES128-SHA` (TLS 1.2, RSA key exchange). The owner accepted that cipher for this host only (Q92, 2026-12-24, «ok pour a»).
+- **But our client is still not served:** with the cipher allowed, the connection is **reset after the handshake**, on the HTTP request, on 2026-12-24 and 2026-12-28. No body was received either time.
+- **A tab is served,** with no challenge (2026-12-23, 2026-12-28, 2026-12-30). A refusal at the transport doesn't close the browser route (doctrine of 07.09).
+- The Q92 code (branch `2807-merkava`) was **closed unmerged**: the route doesn't use it. The decision itself stands, should a script route ever be measured again.
+
+**Rules:** in a tab, `robots.txt` renders the site's «page not found» (2026-12-23), so there are no rules. Our client never read it.
+
+**Terms** (`#/use-condition`, footer link «תנאי שימוש», read in a tab before any list, 2026-12-23): technical requirements only (supported browsers, file sizes, national login). Nothing on automated access → `no-clause`, **on by default**.
+
+## The tab (2026-12-30)
+
+**The recipe.**
+1. `python3 "$S/checked_run.py" tab merkava-il` first (SKILL.md); any exit but 0 → open no tab.
+2. Open `https://merkava.mrp.gov.il/giusp/`. Stop at the first challenge or widget shown.
+3. Click «חיפוש משרות» **with no keyword**. The address becomes `#/search-results`.
+4. **If a spinner stays without a list** (over 45 s on 2026-12-30), reload that same address once; the list came in ~20 s. A second empty load: report the board as not read, and why.
+5. Read the head «מצאנו N משרות עבורך» (the witness), then the cards in rendered order.
+6. **Pages 2 to 11 were not read.** The page shows its own numbered pager (10 cards a page). Clicking it is the route, but it is **not measured yet**: until a tab has read a second page, report page 1 and «10 read of N stated».
+
+**A card, in rendered order:**
+- the type and number: «מכרז פומבי מספר N» (public tender) or «ועדת איתור מספר N» (search committee);
+- the title;
+- optional badges, «משרה חמה» (hot job) and «מכרז מאגר» (pool tender);
+- the unit, then «|» and the level («משרה תחילית» entry, «משרת ביניים» intermediate);
+- «מיקום המשרה» and the place (a city, a border crossing, or «כל הארץ», nationwide);
+- the office (ministry, authority, hospital);
+- a truncated description ending «...»;
+- «להורדת קובץ פרטי המשרה» (the tender's file), the deadline, then «פרטים נוספים» (more details).
+
+**The deadline has two forms:**
+- «מועד אחרון להגשה: DD.MM.YYYY», sometimes followed by «(עד היום בשעה 00:00)»;
+- «נותרו N ימים להגשת מועמדות - המועד האחרון DD.MM.YYYY».
+
+In both, the date is `closes`. «נותרו N ימים» is relative to the day of reading and is not kept.
+
+**The record:**
+- `id` and `ledger_id` `merkava-il:<number>` (the tender number);
+- `title`, `employer` (the office), `place`, `closes`;
+- `kind` («מכרז פומבי» / «ועדת איתור»), and the unit, level and badges as tags;
+- **`url`:** the address of «פרטים נוספים» **was not in the rendered text**, nor the tender file's. Until a tab reads them from the card's own link, the record's address is the search page and the tender number identifies it. **Never composed** from the number.
+- **Not read:** the tender files, «פרטים נוספים», and the description beyond its truncated excerpt.
+
+**Page 1, 2026-12-30** (10 of 10 complete; sorted by publication date):
+
+| number | title | office | place | closes |
+| :-- | :-- | :-- | :-- | :-- |
+| 138562 | סמל/ת מבצעים | הרשות הארצית לכבאות והצלה | כל הארץ | 31.12.2026 |
+| 141264 (ועדת איתור) | המדען/ית הראשי/ת | משרד להגנת הסביבה | ירושלים | 30.12.2026 |
+| 145560 | רכזת לשכה בכירה א' | נציבות שרות המדינה | כל הארץ | 30.12.2027 |
+| 146614 | בקר/ית גבול | רשות האוכלוסין וההגירה | נתב"ג | 23.02.2027 |
+| 146620 | בקר/ית גבול | רשות האוכלוסין וההגירה | גשר אלנבי | 23.02.2027 |
+| 146594 | חוקר/ת זכויות עובדים | משרד העבודה | כל הארץ | 23.02.2027 |
+| 147043 | מנהל/ת יחידה מקצועית טראומה | בית חולים הלל יפה חדרה | חדרה | 30.12.2026 |
+| 147035 | רופא/ה נפתי/ת (נפת צפת) | לשכת הבריאות מחוז הצפון | צפת | 30.12.2026 |
+| 147114 | סגן/ית מנהל המרכז הרפואי א' | בית חולים זיו צפת | צפת | 31.12.2026 |
+| 147275 | מנהל/ת יחידה מקצועית אולטרסאונד גניקולוג | בית חולים ע"ש א. וולפסון | חולון | 05.01.2027 |
+
+**Traps:**
+- **Two counts, the same minute:** the home page said 437 and the list 427. The list's own head is the witness.
+- **The list is not sorted by deadline:** «sorted by publication date» puts a tender closing in 2027 between two closing that day.
+- **«(עד היום בשעה 00:00)»** marks a tender closing at midnight on the day shown. On the day of reading it may already be closed.
+
+**Also measured, not used by this route** (2026-12-23, in a tab): the page fills its list from a public SAP OData GET, `TenderDataSet` (364 tenders that day, with `TenderNumber`, `LastSubmittingDate`, `OfficeName` …). Our client can't reach the host, so the route reads what the page renders.
