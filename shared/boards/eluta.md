@@ -6,7 +6,7 @@
 <!-- script: none -->
 <!-- countries: CA -->
 <!-- terms-read: forbids-automation · https://www.eluta.ca/terms · 2026-12-31 -->
-<!-- content: measured · **one tab (the pilot's), 2026-12-31 within 12:16–12:33Z, text rendered by the browser, no challenge: `/browse` lists jobs by employer (A–Z), by province (`?section=province&q=…`) and by category (`?section=category&q=…`); a category page lists job titles, each linking to a list (`/Software-Developer-jobs`); that list states «JOBS 1 TO 10 OF 3663», 10 a page, the pager «1 2 3 4 5 . . . 367 ›», › → `/Software-Developer-jobs?q=Software+Developer+sort%3Arank&pg=2`; a card gives title, employer, an optional «TOP EMPLOYER», city and province, a snippet, a salary when present, an age («1 hour ago») and an optional «Sponsored Job»; the title's link is `href="#!"` (a script), and the address it opens was not read.** · 2026-12-31 -->
+<!-- content: measured · **one tab (the pilot's), 2026-12-31 within 12:16–12:33Z, text rendered by the browser, no challenge: `/browse` lists jobs by employer (A–Z), by province (`?section=province&q=…`) and by category (`?section=category&q=…`); a category page lists job titles, each linking to a list (`/Software-Developer-jobs`); that list states «JOBS 1 TO 10 OF 3663», 10 a page, the pager «1 2 3 4 5 . . . 367 ›», › → `/Software-Developer-jobs?q=Software+Developer+sort%3Arank&pg=2`; a card gives title, employer, an optional «TOP EMPLOYER», city and province, a snippet, a salary when present, an age («1 hour ago») and an optional «Sponsored Job»; the title's link is `href="#!"` (a script). **13:38Z, the same tab: clicking a title («Senior Software Developer … | Scotiabank») opens a detail pane inside the list page — the address stays `/Software-Developer-jobs`, no tab opens; the pane carries the full ad text, «Apply Now» (`href="#"`, a script, not clicked) and «See all jobs at …» (`#!`); no permalink, no ad address visible.** · 2026-12-31 -->
 <!-- witness: the list's own «JOBS 1 TO 10 OF N» (3663 for «Software Developer» on 2026-12-31) — one job title's list, not the board's total; report «n read of N stated» for that title · 2026-12-31 -->
 <!-- route: browser · 3663 · 2026-12-31 -->
 <!-- terms: forbids-automation · Acceptable Use Policy · 2026-12-31 -->
@@ -38,7 +38,7 @@ in the user's name. The refusal stands either way.
 3. Choose by the site's own links: a category (`?section=category&q=…`), then the job title nearest the user's search, which opens its list (`/Software-Developer-jobs`). **The search box is never used** (`/search/` is refused); no list address is composed.
 4. Read the head «JOBS 1 TO 10 OF N» (the witness, for that title), then the cards in rendered order.
 5. **The next page: the site's own «›» link** (`…&pg=2` on 2026-12-31), 10 cards a page. Stop at `--pages`, a declared sample.
-6. **A card's address:** the title's link is `#!` (a script). It was not followed on 2026-12-31, so the address it opens is not measured. Until it is, a record keeps the list page as its `url` and the run says so; no ad address is composed.
+6. **A card has no address of its own** (the pilot's tab, 2026-12-31 13:38Z). The title's link is `#!` (a script): clicking it opens a detail pane inside the list page, with the full ad text, and **the address does not change** (no tab opens, no permalink is shown). So a record keeps the list page as its `url` and the run says so; no ad address is composed. **«Apply Now»** in the pane is `href="#"` (a script) and is **never clicked**: it likely leads to the employer's own host, unknown beforehand, so `hote-libre` cannot be run on it first.
 
 **A card:** title, employer, «TOP EMPLOYER» (optional), city and province, a snippet, a salary when present («$114,000 - $139,000», printed after the title), the age («1 hour ago»), «Sponsored Job» (optional).
 
@@ -46,7 +46,7 @@ in the user's name. The refusal stands either way.
 - `title`, `employer`, `place` (city, province), the salary as printed with amounts and currency CAD when the phrase gives them;
 - `posted_ago` as printed; a day is not claimed beyond what the phrase gives;
 - `top_employer` and `sponsored` as flags;
-- `url`: the list page (see step 6); `id` and `ledger_id` `eluta:<employer>|<title>|<place>` until a stable id is read;
+- `url`: the list page (see step 6); `id` and `ledger_id` `eluta:<employer>|<title>|<place>`, since the site shows no ad id or address (2026-12-31 13:38Z);
 - the snippet's length only.
 
 **Traps:**
@@ -55,6 +55,6 @@ in the user's name. The refusal stands either way.
 - Eluta indexes employers' own career pages: the same vacancy may also come from that employer's ATS adapter.
 - «See how this page looked when Eluta indexed it» is a cached copy (`#!`): never read (`/cache` is refused).
 
-**Not measured on 2026-12-31:** the address a title's `#!` opens, an ad page, and whether the server body of a list carries the cards.
+**Not measured on 2026-12-31:** where «Apply Now» leads (not clicked), and whether the server body of a list carries the cards. The detail pane was opened once (13:38Z) and its fields were not itemised.
 
 **Never:** the search box, `/search/`, `/rss?`, `/cache`, notifications, an account.

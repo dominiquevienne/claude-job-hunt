@@ -59,6 +59,8 @@ class ElutaIsReadInATabOnlyWithTheUsersLine(unittest.TestCase):
         self.assertIn("**The search box is never used** (`/search/` is refused)", flat)
         self.assertIn("a record keeps the list page as its `url` and the run says so; no ad address is composed", flat)
         self.assertIn("**N is one title's count, not the board's.**", flat)
+        self.assertIn("**the address does not change**", flat)
+        self.assertIn("**«Apply Now»** in the pane is `href=\"#\"` (a script) and is **never clicked**", flat)
 
 
 if __name__ == "__main__":
