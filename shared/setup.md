@@ -1440,6 +1440,7 @@ address and its date are on the card):
 | `emploi-ga.md` | «Code de bonne conduite» |
 | `emploi-ci.md` | «Code de bonne conduite» |
 | `emploi-cd.md` | «Code de bonne conduite» |
+| `emploi-cg.md` | § 3 «Code de bonne conduite» |
 | `emploi-cm.md` | «Code de bonne conduite» |
 | `zhaopin.md` | «特别提示» |
 | `zhipin.md` | articles 4, 7.5 and 7.7 |
