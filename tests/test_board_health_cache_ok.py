@@ -123,6 +123,12 @@ class AWarnedCachedListWhoseTabHeldTheSameDayIsNotAnOutage(unittest.TestCase):
         self.assertEqual(board_health.cache_ok(runs, TODAY), {})
         self.assertEqual(outages(runs), [])
 
+    def test_a_failure_of_another_kind_before_a_green_run_does_not_count(self):
+        """The episode starts after the last run that held: an `own_defect` closed by a green is not in it."""
+        runs = [{"at": "2026-12-27T06:00:00Z", "adapter": "jobup", "site": "jobup", "child_exit": 2,
+                 "class": "own_defect", "verified": False}] + JOBUP + [TAB_TODAY]
+        self.assertEqual(board_health.cache_ok(runs, TODAY), {"jobup": (["jobup"], "2026-12-31T12:20:00Z")})
+
     def test_the_command_writes_it_in_the_report(self):
         with tempfile.TemporaryDirectory() as ws:
             os.makedirs(os.path.join(ws, "board-health"))

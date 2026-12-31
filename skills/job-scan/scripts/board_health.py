@@ -172,7 +172,7 @@ def cache_ok(runs, today):
             held[a] = max(held.get(a, ""), e["at"])
     out = {}
     for a, s in failures(runs).items():
-        if a.endswith(".browser") or not s["fails"] or not all(stale_warned(f) for f in s["fails"]):
+        if a.endswith(".browser") or not all(stale_warned(f) for f in s["fails"]):   # an open episode has one
             continue
         sites = sorted({f.get("site") for f in s["fails"]})
         tabs = [held.get(f"{site}.browser") for site in sites]
