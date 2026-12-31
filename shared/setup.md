@@ -1329,6 +1329,7 @@ address and its date are on the card):
 | `talent-com-sn.md` | 5. Utilisation interdite de nos Services |
 | `talent-com-ca.md` | 5. Prohibited use of our Services |
 | `eluta.md` | Acceptable Use Policy |
+| `job2mada.md` | § 6 «Comportements strictement interdits» |
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
@@ -1441,6 +1442,7 @@ address and its date are on the card):
 | `emploi-ga.md` | «Code de bonne conduite» |
 | `emploi-ci.md` | «Code de bonne conduite» |
 | `emploi-cd.md` | «Code de bonne conduite» |
+| `emploi-cg.md` | § 3 «Code de bonne conduite» |
 | `emploi-cm.md` | «Code de bonne conduite» |
 | `zhaopin.md` | «特别提示» |
 | `zhipin.md` | articles 4, 7.5 and 7.7 |
