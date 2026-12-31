@@ -38,6 +38,14 @@ a verified run within `BROWSER_OK_DAYS` days of the report day, is listed apart 
 refused, browser OK (last verified <date>) ». Past that, with no verified tab run, it is an
 outage again. HiringCafe CH: the script challenged since 15.09 (#1404), the tab verified.
 
+**A LIST SERVED FROM CACHE, WARNED, WHILE ITS TAB WORKS THE SAME DAY IS NOT AN OUTAGE** (the owner,
+2026-12-31, Q106 « 1.a. », #3000): an open episode whose every failing run is a stale-cache run — exit 5
+(`EXIT_STALE`, classed `partial_degradation`), a cached page older than `MAX_AGE` in its `page_ages` (so
+the stale warning was printed), and a browser route named in its `fresh_route` — is listed apart as
+« page en cache, onglet OK (<date>) » when every site it failed on has a verified `<site>.browser` run ON
+THE REPORT DAY. A site whose stale run names no browser route (jobs-ch, 31.12) keeps the episode in the
+report; so does a single failing run of another kind, and so does a day with no verified tab.
+
 The failures not presumed transient (a structure change, a refusal…) are in the report too,
 in their own section: their action is a code fix or an owner's decision, but the owner's
 rule is that none is silent.
@@ -53,11 +61,14 @@ sys.path.insert(0, HERE)
 
 import _console  # noqa: F401,E402  (patches argparse's writer -- see #1166)
 from _contract import CLASSES  # noqa: E402
+from _cache_age import MAX_AGE  # noqa: E402
 
 # The classes whose action is « wait and retry »: the table of #1398, row « Serveur en panne ».
 TRANSIENT = ("server_down",)
 # A refused script whose tab route held within this many days is not an outage (owner, 2026-12-24).
 BROWSER_OK_DAYS = 7
+# The adapters' own exit for «the rows are good, the list is not today's» (#2102, `checked_run.EXIT_STALE`).
+EXIT_STALE = 5
 
 
 def _read(path):
@@ -89,11 +100,12 @@ def failures(runs):
             continue
         s = state.setdefault(a, {"adapter": a, "open": False, "first": None, "streak": 0,
                                  "all_time": 0, "relapses": 0, "last_held": None,
-                                 "classes": [], "last": None, "site": None, "ever_held": False})
+                                 "classes": [], "last": None, "site": None, "ever_held": False,
+                                 "fails": []})
         if e.get("withdrawn"):     # #2273, Q96: the owner's withdrawal ends an episode; it is not a failure
-            s.update(open=False, first=None, streak=0, classes=[])
+            s.update(open=False, first=None, streak=0, classes=[], fails=[])
         elif e.get("verified"):
-            s.update(open=False, first=None, streak=0, classes=[], last_held=e["at"], ever_held=True)
+            s.update(open=False, first=None, streak=0, classes=[], fails=[], last_held=e["at"], ever_held=True)
         elif e.get("class"):
             if not s["open"] and s["ever_held"]:
                 s["relapses"] += 1
@@ -103,6 +115,7 @@ def failures(runs):
             s["all_time"] += 1
             s["last"] = e["at"]
             s["site"] = e.get("site")
+            s["fails"].append(e)
             if e["class"] not in s["classes"]:
                 s["classes"].append(e["class"])
     return {a: s for a, s in state.items() if s["open"]}
@@ -140,11 +153,39 @@ def browser_ok(runs, today):
     return out
 
 
+def stale_warned(e):
+    """Whether a failing run is a list served from cache, said so, with a browser route named (Q106)."""
+    route = e.get("fresh_route") or {}
+    old = any(p.get("cached") and isinstance(p.get("age_s"), (int, float)) and p["age_s"] > MAX_AGE
+              for h in (e.get("page_ages") or []) for p in (h.get("pages") or []))
+    return (e.get("child_exit") == EXIT_STALE and e.get("class") == "partial_degradation" and old
+            and bool(route.get("browser")) and route.get("site") == e.get("site"))
+
+
+def cache_ok(runs, today):
+    """`{adapter: (sites, last verified tab run that day)}` for every open episode made only of warned stale-cache
+    runs whose every site has a verified `<site>.browser` run on `today` (owner, Q106, 2026-12-31)."""
+    held = {}
+    for e in runs:
+        a = e.get("adapter") or ""
+        if a.endswith(".browser") and e.get("verified") and e.get("at") and _day(e["at"]) == today:
+            held[a] = max(held.get(a, ""), e["at"])
+    out = {}
+    for a, s in failures(runs).items():
+        if a.endswith(".browser") or not s["fails"] or not all(stale_warned(f) for f in s["fails"]):
+            continue
+        sites = sorted({f.get("site") for f in s["fails"]})
+        tabs = [held.get(f"{site}.browser") for site in sites]
+        if all(tabs):
+            out[a] = (sites, max(tabs))
+    return out
+
+
 def build(runs, answers, today):
     """`(transient, others, delayed)` — the report's three parts, as lists of dicts. A refused script whose
-    tab held (`browser_ok`) is in none of them."""
+    tab held (`browser_ok`), and a warned stale list whose tab held that day (`cache_ok`), are in none of them."""
     transient, others, delayed = [], [], []
-    covered = browser_ok(runs, today)
+    covered = set(browser_ok(runs, today)) | set(cache_ok(runs, today))
     for a, s in sorted(failures(runs).items()):
         if a in covered:
             continue
@@ -180,7 +221,7 @@ def _line(it):
     return "".join(parts) + "\n"
 
 
-def render(transient, others, delayed, today, gone=None, browser_ok_ones=None):
+def render(transient, others, delayed, today, gone=None, browser_ok_ones=None, cache_ok_ones=None):
     out = [f"# Relevé des pannes de boards — {today.isoformat()}\n\n",
            "Calculé par `board_health.py report` sur `runs.jsonl` et `answers.jsonl` ; "
            "à lire tel quel, jamais à recomposer (#1398).\n\n",
@@ -194,6 +235,10 @@ def render(transient, others, delayed, today, gone=None, browser_ok_ones=None):
     out += [f"\n## Script refusé, onglet vérifié — pas une panne ({len(ok)})\n\n"]
     out += [f"- **{a}** — script refused, browser OK (last verified {last[:10]})\n"
             for a, last in sorted(ok.items())] or ["Aucune.\n"]
+    cached = cache_ok_ones or {}
+    out += [f"\n## Page en cache avertie, onglet vérifié le jour même — pas une panne (Q106) ({len(cached)})\n\n"]
+    out += [f"- **{a} · {', '.join(sites)}** — page en cache, onglet OK ({last[:10]})\n"
+            for a, (sites, last) in sorted(cached.items())] or ["Aucune.\n"]
     if gone:
         out += [f"\n## Retirés par le propriétaire (Q96) — ni panne ni relevé ({len(gone)})\n\n"]
         out += [f"- **{a}** — withdrawn (Q96), dernier passage {at[:10]} : {line}\n" for a, (line, at) in gone.items()]
@@ -243,7 +288,7 @@ def main(argv=None):
         return 0
     runs = _read(os.path.join(health, "runs.jsonl"))
     text = render(*build(runs, _read(os.path.join(health, "answers.jsonl")), today), today, withdrawn(runs),
-                  browser_ok_ones=browser_ok(runs, today))
+                  browser_ok_ones=browser_ok(runs, today), cache_ok_ones=cache_ok(runs, today))
     os.makedirs(health, exist_ok=True)
     path = os.path.join(health, f"report-{today.isoformat()}.md")
     with open(path, "w", encoding="utf-8") as fh:
