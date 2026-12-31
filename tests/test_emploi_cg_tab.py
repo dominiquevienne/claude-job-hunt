@@ -51,7 +51,7 @@ class EmploiCgIsReadInATabOnlyWithTheUsersLine(unittest.TestCase):
             err = io.StringIO()
             self.assertEqual(checked_run.tab("emploi-cg", log=log, err=err), 9, err.getvalue())
             self.assertIn("boards.emploi-cg.terms_acknowledged: true", err.getvalue())
-            self.assertIn("logiciels robot", err.getvalue())
+            self.assertIn("ne pas recourir à l'utilisation de logiciels robot ou similaires", err.getvalue())
             self.key("true")
             err = io.StringIO()
             self.assertEqual(checked_run.tab("emploi-cg", log=log, err=err), 0, err.getvalue())
