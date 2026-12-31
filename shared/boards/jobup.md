@@ -166,6 +166,13 @@ https://www.jobup.ch/fr/emplois/?term=<keywords>&publication-date=<1|3|7|30>&pag
 `publication-date` is the number of days the user asked for, at least the time since the
 last sweep. If the tab shows a challenge, stop there and report it: nothing is clicked.
 
+**In the daily failure report (owner, Q106, 2026-12-31, « 1.a. », #3000):** a stale run of this route
+(exit 5, classed `partial_degradation`) whose cache warning was printed is **not an outage** when
+`jobup.browser` has a verified run (`checked_run.py browser jobup …`) on the report day.
+`board_health.py report` then lists it apart as « page en cache, onglet OK (<date>) ». Without that
+day's verified tab it stays in « Autres pannes ouvertes ». **jobs-ch stays in the report as it is**: its
+stale runs name no browser route.
+
 The page keeps its state object in `window.__INIT__`. First the counts, which also
 prepares the cards:
 
