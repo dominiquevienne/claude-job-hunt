@@ -40,6 +40,7 @@ class Job2MadaIsReadInATabOnlyWithTheUsersLine(unittest.TestCase):
         self.assertEqual(d.get("route"), "browser · 100 · 2026-12-31")
         self.assertEqual(d.get("script"), "none")
         self.assertEqual(d.get("countries"), "MG")
+        self.assertTrue(d.get("terms-read", "").startswith("forbids-automation"))
         self.assertEqual(d.get("terms"), "forbids-automation · § 6 «Comportements strictement interdits» · 2026-12-31")
 
     def test_without_the_users_line_the_tab_is_off_with_the_clause_and_with_it_it_opens(self):
