@@ -1,13 +1,13 @@
-# Board — Агенција за администрација (`aa.mk` → `prijava.aa.mk`, North Macedonia): the civil-service competitions — **browser route: a tab on the notices list, the cards read and each one's own link kept; page 1 of 11 read (6 notices) on 2026-12-31**; the list's request is never composed
+# Board — Агенција за администрација (`aa.mk` → `prijava.aa.mk`, North Macedonia): the civil-service competitions — **browser route: a tab on the notices list, the cards read and each one's own link kept; the site's own pager clicked; pages 1–2 of 11 read (12 notices) on 2026-12-31**; the list's request is never composed
 
 <!-- verified: 2026-12-31 -->
 
 <!-- hosts: aa.mk, prijava.aa.mk -->
 <!-- script: none -->
-<!-- route: browser · 6 · 2026-12-31 -->
+<!-- route: browser · 12 · 2026-12-31 -->
 <!-- countries: MK -->
 <!-- terms-read: none-found · https://aa.mk/ · 2026-12-31 -->
-<!-- content: measured · **one tab (the pilot's), 2026-12-31 12:13–12:33Z, no challenge: `https://prijava.aa.mk/#/` «ЛИСТА НА ОГЛАСИ ЗА ДРЖАВНИ И ЈАВНИ СЛУЖБЕНИЦИ», cards after ~5 s, 6 a page, pager «1234...891011»; page 1 read — notices 1014, 1000, 988, 1001, 1015 and 1007 of 2026, number / institution / published / deadline on 6 of 6; one card's link `#/announcementDetails/6464` (notice 1014/2026) opened, the full notice and its net pay read** · 2026-12-31 -->
+<!-- content: measured · **one tab (the pilot's), 2026-12-31 12:13–12:33Z, no challenge: `https://prijava.aa.mk/#/` «ЛИСТА НА ОГЛАСИ ЗА ДРЖАВНИ И ЈАВНИ СЛУЖБЕНИЦИ», cards after ~5 s, 6 a page, pager «1234...891011»; page 1 read — notices 1014, 1000, 988, 1001, 1015 and 1007 of 2026, number / institution / published / deadline on 6 of 6; one card's link `#/announcementDetails/6464` (notice 1014/2026) opened, the full notice and its net pay read; then page 2 by the site's pager (the address unchanged, 2 cards then 6 after ~3 s), notices 966, 977, 1017, 959, 963 and 993 of 2026, the same fields; «Останати огласи» empty («Не постојат записи.», re-read after 9 s); «Админ. управување» exam slots, not notices; default sort institution, descending** · 2026-12-31 -->
 <!-- witness: none — the list prints no count; the pager's last number (11) × 6 is an upper bound (~66), never a total · 2026-12-31 -->
 
 **Issue #2586.** North Macedonia's civil-service competitions, published by the Agency for Administration. Candidates apply «in electronic form through the user profile created on the website of the Agency for Administration». The agency's site is `aa.mk`, and its link «Креирај профил / Активни огласи / Вработете се» goes to `http://prijava.aa.mk`, which redirects to `https://prijava.aa.mk/#/`. This is **not** the employment service (`av-gov-mk.md`).
@@ -34,10 +34,14 @@ If a terms page appears, it is read first.
 1. `python3 "$S/checked_run.py" tab aa-mk` first (SKILL.md); any exit but 0 → open no tab.
 2. Open `https://prijava.aa.mk/#/` (or follow `aa.mk`'s «Активни огласи»). Stop at the first challenge or widget shown. The page loads Google reCAPTCHA; on 2026-12-31 it showed none, and nothing is ever clicked on one.
 3. Wait for the cards: the first text has none, and they came after about 5 s.
-4. Read the cards of the first tab, «Државни и јавни служб.». The two others, «Админ. управување» and «Останати огласи», were **not read** on 2026-12-31.
+4. Read the cards of the first tab, «Државни и јавни служб.».
+   - **«Останати огласи»** (`#/otherAnnouncements`) has the same list and sort controls. On 2026-12-31 it said «Не постојат записи.» (no records), re-read after 9 s. **Read it too, and report zero there as zero, never as an error.**
+   - **«Админ. управување»** (`#/administrativeMenagment`) **holds no notices**: exam slots («ТЕРМИНИ СО СЛОБОДНИ МЕСТА», 7 on 2026-12-31, date, time and free places) and links to apply and to candidate lists. Not read into records.
 5. **For each card, keep its own link** (`href="#/announcementDetails/<id>"`) as the record's address. **The id is not the notice number** (notice 1014/2026 → `6464`), so it is never composed from the number.
-6. **The next pages are not measured yet.** The pager shows «1234...891011», 6 cards a page, and its links have **no `href`** (script). The address stays `#/`. Clicking the page's own number is the route, but until a tab has read page 2, report page 1 and «6 read; the pager shows 11 pages».
-7. The sort (institution, notice type, publication date, deadline; descending or ascending) is the page's. Leave it as served, and say which order it showed.
+6. **The next page: click the pager's own number** («1234...891011», 6 cards a page). Its links have **no `href`** (script), and **the address stays `#/`**, so a page is never opened by address.
+   - **Wait for six cards before reading:** on page 2 the cards filled in steps, 2 at first and 6 after about 3 s. Reading early reads a partial page.
+   - A last page may hold fewer than six. It is the one the pager shows last (11 on 2026-12-31), not the first short read.
+7. **The sort is the page's:** by default «Сортирај по» Институција, «Редослед» опаѓачки (by institution, descending; 2026-12-31). Leave it as served and say so. With that order, page 1 is not «the newest».
 
 **A card** (2026-12-31):
 - the notice number/year («1014/2026»);
@@ -73,7 +77,22 @@ A card has no position title of its own: **a record without its notice page open
 | 1015/2026 | Собрание | 30.12.2026 | 13.01.2027 |
 | 1007/2026 | Собрание | 28.12.2026 | 11.01.2027 |
 
+**Page 2, 2026-12-31** (6 of 6 complete, all primary schools):
+
+| notice | institution | published | deadline |
+| :-- | :-- | :-- | :-- |
+| 966/2026 | ООУ Тефејјуз Скопје | 18.12.2026 | 01.01.2027 |
+| 977/2026 | ООУ Стив Наумов - Скопје, Општина Гази Баба | 21.12.2026 | 04.01.2027 |
+| 1017/2026 | ООУ Саид Најдени Дебар | 30.12.2026 | 13.01.2027 |
+| 959/2026 | ООУ Гоце Делчев Василево | 17.12.2026 | 31.12.2026 |
+| 963/2026 | ООУ „Коле Неделковски“ – Центар, Скопје | 17.12.2026 | 31.12.2026 |
+| 993/2026 | ООУ Круме Волнароски с.Тополчани, Прилеп | 24.12.2026 | 07.01.2027 |
+
+**12 distinct notices over two pages.**
+
 **Traps:**
 - **No count:** «11» counts pages, not notices, and 11 × 6 is a ceiling.
 - **The notice number is not the address's id.**
-- **The list's order on page 1 is not by date or number** (1014, 1000, 988, 1001, 1015, 1007). Read the sort the page shows before saying what «the newest» are.
+- **The list's order is by institution, descending, by default**, so the numbers jump (1014, 1000, 988, 1001, 1015, 1007). Read the sort the page shows before saying what «the newest» are.
+- **A page fills in steps** (2 cards, then 6 after ~3 s): wait for the sixth.
+- **«Админ. управување» is not a list of notices**: its slots are exam sessions.
