@@ -1328,6 +1328,7 @@ address and its date are on the card):
 | `talent-com-fr.md` | the list of prohibited uses |
 | `talent-com-sn.md` | 5. Utilisation interdite de nos Services |
 | `talent-com-ca.md` | 5. Prohibited use of our Services |
+| `eluta.md` | Acceptable Use Policy |
 | `duunitori.md` | «Sisällön käyttö» |
 | `arbeidsplassen.md` | «Vilkår og retningslinjer» |
 | `rabota-md.md` | the section on unauthorised automated collection, a) |
