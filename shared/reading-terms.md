@@ -144,7 +144,7 @@ Every card carries the result in its header:
 | :-- | :-- |
 | `forbids-automation` | a clause names robots, scraping or automatic means: quote it on the card, and ship no script |
 | `competing-use` | a clause names robots or crawlers, and its whole prohibition is tied to one purpose, reproducing the service or building a similar one: quote it entire on the card, with the reading applied. Without that purpose in the clause itself it is `forbids-automation` |
-| `permitted-in-writing` | a clause forbids automated access, and another text of the same publisher allows AI crawlers, `ClaudeBot` or `Claude-User` **in words**: quote both on the card, the second on a line `Allowed in writing: «…»` |
+| `permitted-in-writing` | a clause forbids automated access, and another text of the same publisher allows AI crawlers, `ClaudeBot` or `Claude-User` **in words**: quote both on the card, the second on a line `Allowed in writing: «…»`; or the clause itself grants crawling as its `robots.txt` outlines (Q108, below) |
 | `personal-use` | copying is limited to personal use, and nothing names automation |
 | `no-clause` | terms were read and hold neither |
 | `none-found` | the site links no terms; the address is the page that was searched |
@@ -164,6 +164,15 @@ owe it. Found so far: AllJobs, 1 000 shekels for each breach; CV Keskus and both
 of our two names, in words. A `robots.txt` that merely forbids nothing is not such a permission, and the clause in the terms
 still turns the board off. Known case: Edarabia, whose `robots.txt` says «AI crawlers - ALLOWED» while its terms forbid
 scraping. Where neither text allows it, the user may still choose to go past it.
+
+**Exception of 2027-01-01 (owner, Q108: «1. a»), under Q52: a terms clause that itself grants crawling «as outlined in our
+robots.txt» is a written permission for every path that the applicable group of that `robots.txt` does not refuse.** The
+applicable group is the one that answers for the name we send, and it may be `*`. Every path that group refuses stays refused,
+and if the grant leaves the terms, or the group starts refusing the path, the clause applies in full and the board is to be
+turned off. The card files it as `permitted-in-writing`: its `Allowed in writing:` line quotes the clause with its grant.
+Precedent: SimplyHired (`simplyhired.md`, #2909), under Indeed's terms. They forbid «any automated system (bots, scrapers,
+spiders, AI or Agentic AI)» except that «we conditionally grant permission to crawl the Site solely as outlined in our
+robots.txt file». Its `robots.txt` does not name `Claude-User`, and `*` leaves `/search` and `/job/` open.
 
 This is not `terms:`, which is written only for a board the owner allows with a disclaimer (`shared/setup.md` §5j).
 Cards older than the rule are listed in `tests/terms-backlog.txt`, which may only shrink. `tests/test_terms_read.py`
