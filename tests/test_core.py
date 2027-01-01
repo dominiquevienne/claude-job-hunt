@@ -22871,7 +22871,10 @@ class AnArchiveSizedCountIsNeverComparedAndTheCardSaysWhenItCloses(unittest.Test
     reddens; the dedup removed → 3 ≠ 2; `closes_on` returning None → the
     closes case reddens; the two-months rule dropped → a January close read
     in September stays in the past (reddens); `COUNTRY` bypassed → the UG
-    case reddens."""
+    case reddens. **2027-01-01:** the walk read the wall clock and reddened
+    at the year change («3 still close», «Closes 24 Dec» read as next
+    December), blocking the release; `today` is pinned now, the walk runs
+    on 2026-09-13 AND 2027-01-01, and `closes_on` also tries last year."""
 
     def _mod(self):
         spec = importlib.util.spec_from_file_location("_ugandanjobline", os.path.join(SCRIPTS, "ugandanjobline.py"))
@@ -22904,20 +22907,29 @@ class AnArchiveSizedCountIsNeverComparedAndTheCardSaysWhenItCloses(unittest.Test
         return [json.loads(l) for l in out.getvalue().splitlines() if l.startswith("{")], err.getvalue()
 
     def test_the_pages_are_walked_the_closing_dates_read_and_the_archive_never_compared(self):
+        # «today» is PINNED: this test read the wall clock and reddened on 2027-01-01,
+        # when «Closes 24 Dec» was read as 2027-12-24 (release v1.257.16 blocked, #3009).
+        # The year change is now one of the two days it runs on.
         import datetime
-        mod = self._mod()
-        today = datetime.date.today()
-        future = (today + datetime.timedelta(days=8)).strftime("%d %b").lstrip("0")
-        past = (today - datetime.timedelta(days=8)).strftime("%d %b").lstrip("0")
-        p1 = self._page([self._card("lodge-chef", "Lodge Chef", future), self._card("ent-surgeon", "ENT Surgeon", past)])
-        p2 = self._page([self._card("lodge-chef", "Lodge Chef", future), self._card("front-desk", "Front Desk", today.strftime("%d %b").lstrip("0"))])
-        rows, err = self._list(mod, [p1, p2, p2], n=2)
-        self.assertEqual([r["id"] for r in rows], ["2026/09/lodge-chef", "2026/09/ent-surgeon", "2026/09/front-desk"])
-        self.assertEqual(rows[0]["closes"], (today + datetime.timedelta(days=8)).isoformat())
-        self.assertEqual(rows[2]["closes"], today.isoformat())
-        self.assertIn("2 page(s) read of 3; **3 distinct post(s)**; 3 carry a closing date and **2 still close on or after", err)
-        self.assertIn("site states 84 248 jobs — the archive since the site began (3 pages of 10), not the live board; never compared to the 3 read here.", err)
-        self.assertNotIn("short", err)
+        for pinned in (datetime.date(2026, 9, 13), datetime.date(2027, 1, 1)):
+            with self.subTest(today=pinned.isoformat()):
+                mod = self._mod()
+                class _Date(datetime.date):
+                    @classmethod
+                    def today(cls, _d=pinned):
+                        return cls(_d.year, _d.month, _d.day)
+                mod.date = _Date
+                future = pinned + datetime.timedelta(days=8)
+                past = pinned - datetime.timedelta(days=8)
+                day = lambda d: d.strftime("%d %b").lstrip("0")
+                p1 = self._page([self._card("lodge-chef", "Lodge Chef", day(future)), self._card("ent-surgeon", "ENT Surgeon", day(past))])
+                p2 = self._page([self._card("lodge-chef", "Lodge Chef", day(future)), self._card("front-desk", "Front Desk", day(pinned))])
+                rows, err = self._list(mod, [p1, p2, p2], n=2)
+                self.assertEqual([r["id"] for r in rows], ["2026/09/lodge-chef", "2026/09/ent-surgeon", "2026/09/front-desk"])
+                self.assertEqual([r["closes"] for r in rows], [future.isoformat(), past.isoformat(), pinned.isoformat()])
+                self.assertIn(f"2 page(s) read of 3; **3 distinct post(s)**; 3 carry a closing date and **2 still close on or after {pinned.isoformat()}**", err)
+                self.assertIn("site states 84 248 jobs — the archive since the site began (3 pages of 10), not the live board; never compared to the 3 read here.", err)
+                self.assertNotIn("short", err)
 
     def test_a_close_more_than_two_months_past_is_read_as_next_year(self):
         import datetime
@@ -22927,6 +22939,16 @@ class AnArchiveSizedCountIsNeverComparedAndTheCardSaysWhenItCloses(unittest.Test
         self.assertEqual(mod.closes_on("Closes 21 Sep", today), "2026-09-21")
         self.assertEqual(mod.closes_on("Closes 20 Aug", today), "2026-08-20")
         self.assertIsNone(mod.closes_on("no date here", today))
+
+    def test_at_the_year_change_a_december_close_is_last_year_not_next(self):
+        import datetime
+        mod = self._mod()
+        today = datetime.date(2027, 1, 1)
+        self.assertEqual(mod.closes_on("Closes 24 Dec", today), "2026-12-24")   # 8 days past
+        self.assertEqual(mod.closes_on("Closes 2 Nov", today), "2026-11-02")    # 60 days past: still last year
+        self.assertEqual(mod.closes_on("Closes 1 Nov", today), "2027-11-01")    # 61 days past: next one
+        self.assertEqual(mod.closes_on("Closes 5 Jan", today), "2027-01-05")
+        self.assertEqual(mod.closes_on("Closes 29 Feb", today), "2028-02-29")   # no 29 Feb in 2027
 
     def test_the_post_names_uganda_and_an_empty_salary_stays_null(self):
         import contextlib

@@ -127,22 +127,25 @@ def th(n):
 
 
 def closes_on(fragment, today):
-    """«Closes 21 Sep» → an ISO date in the current or the next year — the
-    card names no year, so the nearest future reading is taken; None when
-    the card carries no closing date."""
+    """«Closes 21 Sep» → an ISO date in the previous, the current or the next
+    year — the card names no year, so the EARLIEST reading no more than two
+    months past is taken; None when the card carries no closing date.
+    The previous year counts too: on 1 January, «Closes 24 Dec» is eight
+    days past, not next December (#3009, release blocked 2027-01-01)."""
     m = re.search(r"Closes\s+(\d{1,2})\s+([A-Z][a-z]{2})", fragment)
     if not m:
         return None
     d, mon = int(m.group(1)), MONTHS.get(m.group(2))
     if not mon:
         return None
-    try:
-        when = date(today.year, mon, d)
-    except ValueError:
-        return None
-    if (today - when).days > 60:          # more than two months past: the card means next year
-        when = date(today.year + 1, mon, d)
-    return when.isoformat()
+    for year in (today.year - 1, today.year, today.year + 1):
+        try:
+            when = date(year, mon, d)
+        except ValueError:                # 29 Feb outside a leap year
+            continue
+        if (today - when).days <= 60:     # at most two months past: this is the card's year
+            return when.isoformat()
+    return None
 
 
 def card(fragment, today):

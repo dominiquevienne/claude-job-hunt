@@ -52,7 +52,7 @@ GET https://theugandanjobline.com/2026/09/lodge-chef-jobs-ngonzi-crater-escape.h
 | jobs stated | **84 248** — «Latest jobs in Uganda 84,248 jobs», `/page/8425` × 10; 85 `post-sitemap` files of a thousand |
 | what it counts | **every post since the site began** — an archive, not a live board; the adapter prints it as such and never compares its count to it |
 | the card | `<article class="jc">`: title → `/<yyyy>/<mm>/<slug>.html`, employer, «Posted N days ago», **«Closes DD Mon»**, category pills; the key is `yyyy/mm/slug` |
-| the live window | «Closes» read into an ISO date (the card names no year: the nearest future reading, a close more than two months past is next year's) and counted: **3 pages, 50 posts, 50 with a date, 50 closing on or after 2026-09-13** at 10:59 UTC |
+| the live window | «Closes» read into an ISO date (the card names no year: the earliest reading at most two months past, last year's included — on 1 January «Closes 24 Dec» is eight days past; a close more than two months past is next year's) and counted: **3 pages, 50 posts, 50 with a date, 50 closing on or after 2026-09-13** at 10:59 UTC |
 | page 1 | 30 cards (featured + 20) where the pager's pages carry 10 |
 
 **The adapter walks the newest pages (`--pages`, default 20 = ~200 posts)
