@@ -112,6 +112,34 @@ from _offline import NETWORK_ALLOWED_TESTS, NETWORK_ATTEMPTS, NetworkCut  # noqa
 urllib_request_urlopen_original = urllib.request.urlopen
 
 
+def _datetime_pinned(day):
+    """#3011: a copy of the `datetime` module whose `date.today()` and `datetime.now()` answer `day`, to set on
+    an adapter's own `datetime` (or `dt`) name, so that a test never reads the wall clock. A test that did broke
+    the release at the year change (ugandanjobline, 2027-01-01, #3010); three more had a date set (#3011)."""
+    class _Date(datetime.date):
+        @classmethod
+        def today(cls):
+            return datetime.date(day.year, day.month, day.day)
+
+    class _DateTime(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.datetime(day.year, day.month, day.day, 12, 0, tzinfo=tz)
+
+        @classmethod
+        def today(cls):
+            return datetime.datetime(day.year, day.month, day.day, 12, 0)
+
+        @classmethod
+        def utcnow(cls):
+            return datetime.datetime(day.year, day.month, day.day, 12, 0)
+
+    m = types.ModuleType("datetime")
+    m.__dict__.update({k: v for k, v in vars(datetime).items() if not k.startswith("__")})
+    m.date, m.datetime = _Date, _DateTime
+    return m
+
+
 def setUpModule():
     """#2273: an adapter whose publisher refuses in words stops before its guard. These tests are about what is
     behind that stop, so it is lifted for this file; `test_written_refusal.py` tests the stop itself."""
@@ -11630,6 +11658,9 @@ class AlfredReadsTheJobSitemapAndEachPagesOwnData(unittest.TestCase):
 
     def test_the_sitemap_the_pages_and_the_count(self):
         mod = self._mod()
+        # #3011: today PINNED to the measure's day. Read from the clock, job 3 (no deadline, published
+        # 2026-12-07) fell past the 60-day `--max-age` from 2027-02-05 and the test reddened on the calendar.
+        mod.dt = _datetime_pinned(datetime.date(2026, 12, 10))
         B = "https://alfred.is"
         pages = {
             B + "/": self._page({"jobs": {"jobs": [], "totalCount": 2, "totalPages": 1}}),
@@ -68631,8 +68662,11 @@ class CareersGyReadsThePublicCollectionOnTheApiHostAndCountsWhatItsOwnDateCloses
         from unittest import mock
         page = json.dumps({"total": 2, "last_page": 1, "data": self.RECS})
         out = io.StringIO()
+        # #3011: today PINNED to the day the collection was served. Read from the clock, record 1529
+        # (`expires_at` 2027-02-24) closed on its own date and the test reddened from 2027-02-25.
         with mock.patch.object(self.m, "get", return_value=(200, page)), \
                 mock.patch.object(self.m, "robots_verdict", return_value={"sweep": True}), \
+                mock.patch.object(self.m, "datetime", _datetime_pinned(datetime.date(2026, 11, 26))), \
                 mock.patch("sys.stdout", out), mock.patch("sys.stderr", io.StringIO()):
             self.m.cmd_jobs(argparse.Namespace(limit=None, max_pages=5, include_expired=False))
         self.assertEqual([json.loads(l)["id"] for l in out.getvalue().splitlines()],
@@ -76201,6 +76235,9 @@ class GoAfricaEmitsOnlyOpenAdvertsNewestFirst(unittest.TestCase):
 
     def test_zero_open_says_so_and_exits_zero(self):
         m = self._m()
+        # #3011: `cmd_jobs` takes today from the clock; PINNED to the class's TODAY. Unpinned, the card posted
+        # «1 déc. 2026» left the 180-day window around 2027-05-30 and the test reddened on the calendar.
+        m.datetime = _datetime_pinned(self.TODAY)
         # Niger, 2026-12-08: the newest card, job-20149, was posted 12 May 2026 — before the window.
         ids = [str(20149 - k) for k in range(10)]
         get, asked = self._site({"/ne/emploi": self._list(ids, stated=776, posted={i: "12 mai 2026" for i in ids})},
