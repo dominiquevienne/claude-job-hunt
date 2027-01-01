@@ -50,7 +50,10 @@ class JobsPsAndTanqeebInATab(unittest.TestCase):
     def test_tanqeeb_is_off_without_the_users_line_and_names_its_clause(self):
         d = _cards.declarations(card("tanqeeb"))
         self.assertTrue(d.get("terms-read", "").startswith("forbids-automation · https://palestine.tanqeeb.com/"))
-        self.assertEqual(d.get("countries"), "PS")
+        self.assertEqual(d.get("countries"), "PS OM DZ KW BH IQ")      # only the instances exercised (#2937)
+        self.assertEqual(d.get("hosts"), "palestine.tanqeeb.com, oman.tanqeeb.com, algerie.tanqeeb.com, "
+                                         "kuwait.tanqeeb.com, bahrain.tanqeeb.com, iraq.tanqeeb.com")
+        self.assertEqual(d.get("route"), "browser · 20495 · 2027-01-01")
         rc, err = self.tab("tanqeeb")
         self.assertEqual(rc, 9, err)
         self.assertIn("boards.tanqeeb.terms_acknowledged: true", err)
@@ -63,6 +66,18 @@ class JobsPsAndTanqeebInATab(unittest.TestCase):
         self.assertIn("/ar/jobs/search/page/P", proc)
         self.assertIn("nothing more about a person is kept", re.sub(r"\s+", " ", proc))
         self.assertRegex(re.sub(r"\s+", " ", proc), r"lifts by itself is waited out")
+
+    def test_the_five_hosts_read_on_2027_01_01_share_the_terms_and_algeria_keeps_its_own_segment(self):
+        """#2937: the pilote's tab, 2027-01-01. The same § 5 on every host; Algeria's cards sit under
+        `/jobs-in-middle-east/`, so a record is keyed on the host and the id, never on the country segment."""
+        flat = re.sub(r"\s+", " ", card("tanqeeb"))
+        self.assertIn("The same terms on the five hosts read on 2027-01-01.", flat)
+        for host, n in (("Oman", "6 250"), ("Algeria", "2 528"), ("Kuwait", "6 339"), ("Bahrain", "2 279"), ("Iraq", "1 964")):
+            self.assertIn(f"{host} {n}", flat)
+        self.assertIn("The key is the host and the id, never the segment:", flat)
+        self.assertIn("**`/ar/jobs-in-middle-east/`**", flat)
+        self.assertIn("Two date forms:", flat)
+        self.assertIn("never a name composed for another country", flat)
 
 
 if __name__ == "__main__":
