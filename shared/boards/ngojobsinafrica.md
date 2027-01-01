@@ -9,6 +9,7 @@
 <!-- content: measured · **`ngojobsinafrica.py list --country <slug>`, 2026-12-22 10:37:08–10:37:53Z, every run exit 0, under Claude-User — Kenya 61, DR Congo 27, Nigeria 26, Ethiopia 24, Senegal 11, Central African Republic 10, Egypt 10, Ghana 3, Angola 1, South Africa 1: 174 emitted, 4 past their closing date and not emitted, 1 the site left untitled (Nigeria), 0 that do not read.** 68 of the 174 carry no closing date and were posted more than 60 days ago (emitted, counted as likely stale). Each run's pages, NGOs and dates are in «The runs» below. The pages state no count · 2026-12-22 -->
 <!-- witness: none stated — the pages give no count; the pager they render is walked until no linked page is left unread · 2026-12-22 -->
 <!-- route: http · 174 · 2026-12-22 -->
+<!-- counts: KE 61 · CD 27 · NG 26 · ET 24 · SN 11 · CF 10 · EG 10 · GH 3 · AO 1 · ZA 1 · 2026-12-22 -->
 
 **What it is:** a WordPress board (JobMonster theme) that collects NGO vacancies across Africa: international NGOs
 posting field positions, filed by country (`/job-location/<country>/`), by tag (`/job-tag/<place>/`) and by

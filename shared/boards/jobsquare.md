@@ -9,6 +9,7 @@
 <!-- content: measured · **`jobsquare.py list --city laayoune` and `--city dakhla`, 2026-12-23 15:27:16Z, exit 0: 2 of «2» and 8 of «8», equal, all 10 placed in Laâyoune-Sakia El Hamra or Dakhla-Oued Ed-Dahab (EH), dated 2026-11-04 to 2026-12-17. `jobsquare.py list`, 15:27:22–15:30:03Z, exit 6: 81 pages, 1 599 distinct offers against «1 615 offres disponibles», 16 short, 0 unreadable, 0 older than 60 days, dated 2026-10-30 to 2026-12-23.** The 16 are not explained · 2026-12-23 -->
 <!-- witness: stated — «N offres disponibles» on each list; Laâyoune 2 = 2, Dakhla 8 = 8, the whole list 1 599 against 1 615 · 2026-12-23 -->
 <!-- route: http · 1599 · 2026-12-23 -->
+<!-- counts: EH 10 · 2026-12-23 -->
 
 **What it is:** Jobsquare, a Moroccan job board run by Skills Square SARL. It has city and region pages, including
 Laâyoune and Dakhla, which it files under Morocco's regions. Found on 2026-12-23 by a web search during the coverage

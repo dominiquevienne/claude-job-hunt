@@ -9,6 +9,7 @@
 <!-- content: measured · **`shaqodoon.py list`, 2026-12-23 16:13:07–16:13:36Z, exit 0, under Claude-User: 10 list pages, 96 distinct jobs against «Showing 1–10 of 96 jobs», equal; 56 emitted — 46 `SO`, 10 `SOL` (Hargeisa, Berbera) — 40 past their closing date (not emitted), 0 unreadable.** The first run, 10:15:08Z, read 92 of «92», 52 emitted · 2026-12-23 -->
 <!-- witness: stated — «Showing 1–10 of 96 jobs»; read 96, equal · 2026-12-23 -->
 <!-- route: http · 56 · 2026-12-23 -->
+<!-- counts: SO 46 · SOL 10 · 2026-12-23 -->
 
 **What it is:** Shaqodoon, a WordPress board on the Jobmonster theme, with jobs from UN agencies, NGOs, ministries and
 Somali firms in Mogadishu, Hargeisa, Baidoa and elsewhere. Found on 2026-12-23 by a web search during the coverage pass

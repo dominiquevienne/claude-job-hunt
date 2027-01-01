@@ -10,6 +10,7 @@
 <!-- content: measured · **23 live advertisements** — `job_aggregate` with the page's own filter (`status = APPROVED`, `closing_date > now`) states 23, and the `job` query with the same filter returns 23 distinct ids (12 full-time, 5 tenders, 4 consultancies, 1 internship, 1 training; Hargeisa 3, «Somalia» 10, Mogadishu, Galkayo, Dhusamareeb, Djibouti 1); the same aggregate WITHOUT the date filter states 4 574 — the archive; from a connected browser tab at 12:11 UTC · 2026-09-12 -->
 <!-- witness: the home page's own query, `job(limit: 30, …)`: 22 rows under its limit of 30, printed beside the emitted count; rows equal to the limit make the run partial · 2026-12-20 -->
 <!-- route: http · 22 · 2026-12-20 -->
+<!-- counts: SO 13 · SOL 3 · 2026-12-20 -->
 
 **The only commercial board based in Somaliland — HarHub Building, Hargeisa
 — and it serves Somalia and Djibouti as much as Somaliland: 3 of its 23 live

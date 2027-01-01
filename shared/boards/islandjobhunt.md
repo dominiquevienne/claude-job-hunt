@@ -9,6 +9,7 @@
 <!-- content: measured · **`islandjobhunt.py list --country <slug>`, 2026-12-22, every run exit 0, under Claude-User — Bahamas 332 (09:48:54Z), Aruba 52, Barbados 209, Guyana 299, Jamaica 11, St Kitts & Nevis 5, St Lucia 40, Trinidad & Tobago 278 (09:57:26–09:58:22Z): 1 226 distinct jobs, 0 that do not read; each run's pages, employers, placed share and stale share are in «The runs» below.** The board states no count · 2026-12-22 -->
 <!-- witness: the pager's own links, walked until none was left unread (7 pages); no total is stated, so none is claimed · 2026-12-22 -->
 <!-- route: http · 1226 · 2026-12-22 -->
+<!-- counts: BS 332 · AW 52 · BB 209 · GY 299 · JM 11 · KN 5 · LC 40 · TT 278 · 2026-12-22 -->
 
 **What it is:** a Caribbean job board. Employers post there, and each job is filed under a country list
 (`/jobs/bahamas`, `/jobs/barbados`, `/jobs/jamaica`, `/jobs/trinidad-tobago` …, all linked from `/`). Found on
