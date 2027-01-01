@@ -9,6 +9,7 @@
 <!-- content: measured · **`magneto365.py list`, 2026-12-20 15:34:57–15:35:27Z, exit 0, every request under ClaudeBot — 192 emitted, 0 unreadable, 0 past expiry; emitted / first page / stated: CO 20 / 20 / 327718, MX 20 / 20 / 1144, HN 20 / 20 / 237, PE 20 / 20 / 209, CL 2 / 2 / 110, GT 20 / 20 / 73, SV 20 / 20 / 57, CR 17 / 17 / 55, VE 10 / 10 / 36, EC 12 / 12 / 32, NI 20 / 20 / 27, PA 11 / 11 / 13; AR states 0.** Posted 2026-07-07 to 2026-12-20; 29 with a confidential employer · 2026-12-20 -->
 <!-- witness: `searchResponse.totalHits` in each list page's own payload, against the rows and the cards of its first page · 2026-12-20 -->
 <!-- route: http · 192 · 2026-12-20 -->
+<!-- counts: CO 20 · MX 20 · HN 20 · PE 20 · CL 2 · GT 20 · SV 20 · CR 17 · VE 10 · EC 12 · NI 20 · PA 11 · 2026-12-20 -->
 
 **What it is:** Magneto (Magneto Global S.A.S., Colombia) runs a job platform with a list per country. A search named it
 for Venezuela on 2026-12-20. Issue #2601.

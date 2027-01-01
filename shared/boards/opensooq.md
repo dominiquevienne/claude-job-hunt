@@ -10,6 +10,7 @@
 <!-- content: measured · **`opensooq.py list --site <cc>`, 2026-12-21 02:06:20–02:08:15Z, exit 0 for each, under Claude-User with a throwaway `terms_acknowledged` config: jo 1 369 postings over 46 pages = the stated 1 369, 1 287 distinct; iq 74 = 74, 72 distinct; sy 15 = 15; ly 118 = 118, 115 distinct; ye 22 = 22. 1 511 distinct ads, 0 unreadable.** The gap between postings and distinct ads is pinned ads repeated in their page. 1 433 of the 1 511 have a `validThrough` on or after 2026-12-21; posted 2026-04-14 to 2026-12-21 · 2026-12-21 -->
 <!-- witness: each list's own «يوجد N إعلان وظيفة شاغرة», against the postings of its JSON-LD · 2026-12-21 -->
 <!-- route: http · 1511 · 2026-12-21 -->
+<!-- counts: JO 1287 · IQ 72 · SY 15 · LY 115 · YE 22 · 2026-12-21 -->
 
 **What it is:** OpenSooq («السوق المفتوح», the Open Market) is a classifieds network with one subdomain per country
 and a jobs section in each. Most adverts are posted by small employers. The `robots.txt` of `jo.opensooq.com` names

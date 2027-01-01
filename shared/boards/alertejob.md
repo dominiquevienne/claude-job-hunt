@@ -9,6 +9,7 @@
 <!-- content: measured · **`alertejob.py list`, 2026-12-21 01:52:20–01:52:31Z, exit 0, under Claude-User — «Showing 1 – 10 of 60 results», 6 pages, 60 emitted, 60 distinct, 0 unreadable.** By location: Burkina Faso 18, Senegal 18, Côte d'Ivoire 8, Togo 4, Mali 3, Niger 2, Benin 1, Ethiopia 1 (one job names three countries); 7 name only «AFRIQUE» or nothing. Contract: CDD 50, CDI 3, Full Time 3, none 4 · 2026-12-21 -->
 <!-- witness: the list's own «of 60 results», against the distinct posts read · 2026-12-21 -->
 <!-- route: http · 60 · 2026-12-21 -->
+<!-- counts: BF 18 · SN 18 · CI 8 · TG 4 · ML 3 · NE 2 · BJ 1 · ET 1 · 2026-12-21 -->
 
 **What it is:** a job-offer platform run from Ouagadougou («Plateforme de diffusion d'offres d'emplois»), on the
 WordPress Superio theme. Most offers come from NGOs, international organisations and companies in francophone West

@@ -41,6 +41,7 @@ The declaration was written, guarded for shape, and never read: a step wired
 end to end that nobody walks. This module is the reader.
 """
 
+import datetime
 import os
 import re
 
@@ -63,6 +64,55 @@ def declarations(src):
     out = {}
     for key, value in _DECL.findall(src or ""):
         out.setdefault(key, " ".join(value.split()))
+    return out
+
+
+# #3016: a card with several countries and one count in `route:` gave every country
+# page that one total (Tanqeeb: 20 495 on five pages, Iraq's own 1 964). `counts:`
+# splits it, one figure per country, each the same measure as the route's count:
+#   <!-- counts: PS 1135 · OM 6250 · IQ 1964 · 2027-01-01 -->
+#   <!-- counts: ZA 4857 (2026-12-21) · BW 3 · LS 2 · NA 9 · 2026-12-23 -->
+#   <!-- counts: not measured per country · 2026-11-14 -->
+# The last field dates the line; a pair measured another day carries its own date.
+# A country of `countries:` that the line does not name was not measured alone,
+# and nothing is to be shown for it as its own.
+COUNTS_NONE = "not measured per country"
+_COUNT_PAIR = re.compile(r"([A-Z]{2,3}) (0|[1-9][0-9]{0,8})(?: \((\d{4}-\d{2}-\d{2})\))?")
+_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _day(s):
+    if not _ISO_DAY.fullmatch(s or ""):
+        raise ValueError(f"not a date YYYY-MM-DD: {s!r}")
+    datetime.date.fromisoformat(s)
+    return s
+
+
+def country_counts(src):
+    """`{country: (count, date)}` from the card's `counts:` line (#3016).
+
+    `{}` when it says «not measured per country», `None` when the card has no such
+    line. **`ValueError` when the line does not read** — a count nobody can parse
+    is not a count, and it must not fall back to the route's total.
+    """
+    said = declarations(src).get("counts")
+    if said is None:
+        return None
+    fields = [f.strip() for f in said.split("·")]
+    if len(fields) < 2:
+        raise ValueError(f"`counts:` ends with its date: {said[:80]!r}")
+    day = _day(fields[-1])
+    body = fields[:-1]
+    if body == [COUNTS_NONE]:
+        return {}
+    out = {}
+    for f in body:
+        m = _COUNT_PAIR.fullmatch(f)
+        if not m:
+            raise ValueError(f"`counts:` holds {f!r}, not `<country> <count>` or `<country> <count> (YYYY-MM-DD)`")
+        if m.group(1) in out:
+            raise ValueError(f"`counts:` names {m.group(1)} twice")
+        out[m.group(1)] = (int(m.group(2)), _day(m.group(3)) if m.group(3) else day)
     return out
 
 

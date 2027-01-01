@@ -9,6 +9,7 @@
 <!-- content: measured · **`advanceafrica.py list --country <CC>`, 2026-12-23, under Claude-User, one page each, as job links read / open and emitted / past: South Sudan 16:07:47Z 12/3/9; Ethiopia 16:41:11Z 11/6/5; Kenya 16:42:01Z 1 548/345/1 200, exit 6 — 3 deadlines did not read («30 Apply 2027», «14 Janury 2027», «20 Janua 2027»; the two misspelt months now read by their first three letters); Malawi 3/1/2; Nigeria 59/32/27; Rwanda 12/9/3; South Africa 25/12/13; Tanzania 6/3/3; Uganda 46/26/20; Zambia 7/3/4 (16:41:17–16:41:28Z), each exit 0.** Ghana's page (16:41:12Z) read 2 job links, both past their deadline: not declared · 2026-12-23 -->
 <!-- witness: none — no page states a total; the job links were counted on each · 2026-12-23 -->
 <!-- route: http · 440 · 2026-12-23 -->
+<!-- counts: SS 3 · ET 6 · KE 345 · MW 1 · NG 32 · RW 9 · ZA 12 · TZ 3 · UG 26 · ZM 3 · 2026-12-23 -->
 
 **What it is:** Advance Africa, a site of jobs and scholarships for Africa with one page per country. Its home page links
 pages for Ethiopia, Ghana, Kenya, Malawi, Nigeria, Rwanda, South Africa, South Sudan, Tanzania, Uganda and Zambia. Found on

@@ -10,6 +10,7 @@
 <!-- content: measured · **`https://somalijobs.com/` 200 ×2 (48 291 B, the body varies), Cloudflare, «Home - Somali Jobs»; 8 mentions of Somaliland or Hargeisa against 6 of Somalia or Mogadishu. `/jobs` 200 ×2 (41 115 B), no offer link in the HTML. The rules path answers 400, no rules read (`certain: False`). The country page had recorded HTTP 400 on 2026-09-04** · 2026-12-07 -->
 <!-- witness: none — no total is stated; the list stopped at 58 on both passes · 2026-12-10 -->
 <!-- route: browser · 58 · 2026-12-10 -->
+<!-- counts: SOL 10 · 2026-12-10 -->
 <!-- witness-before: none — the list is not in the HTML · 2026-12-07 -->
 
 ## The tab of 2026-12-10: the route

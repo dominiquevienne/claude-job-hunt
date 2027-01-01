@@ -7,6 +7,7 @@
 <!-- countries: PS OM DZ KW BH IQ -->
 <!-- terms-read: forbids-automation · https://palestine.tanqeeb.com/ar/privacy-policy · 2026-12-24 -->
 <!-- route: browser · 20495 · 2027-01-01 -->
+<!-- counts: PS 1135 (2026-12-24) · OM 6250 · DZ 2528 · KW 6339 · BH 2279 · IQ 1964 · 2027-01-01 -->
 <!-- terms: forbids-automation · § 5 «Prohibited Conduct» · 2026-12-24 -->
 <!-- content: measured · **2027-01-01 09:42–10:01Z, the pilote's tab (#2937, Q40/Q94/Q75), no challenge shown (the AWS check lifted by itself): `/ar/jobs/search` on five more hosts, each reached from the root's own link, the location filter's «الجميع (N)» — Oman 6 250, Algeria 2 528, Kuwait 6 339, Bahrain 2 279, Iraq 1 964 (19 360) — pager `/ar/jobs/search/page/2`, last page N/20 rounded up on each (313, 127, 317, 114, 99), so 20 cards a page. Our client the same morning: each root 202, 0 B, `x-amzn-waf-action: challenge` (09:36:47–09:41:02Z)** · 2027-01-01 -->
 <!-- witness: the location filter's «الجميع» count per host — 1 135 (PS, 2026-12-24) + 19 360 (OM DZ KW BH IQ, 2027-01-01) = 20 495, the route's count · 2027-01-01 -->
